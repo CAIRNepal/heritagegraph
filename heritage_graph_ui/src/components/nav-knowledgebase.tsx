@@ -20,6 +20,8 @@ export interface KnowledgeNavItem {
   title: string;
   url: string;
   icon?: Icon;
+  /** Heading of the group this item belongs to; a heading is drawn where it changes. */
+  group?: string;
 }
 
 export function NavKnowledgebase({
@@ -113,12 +115,23 @@ export function NavKnowledgebase({
             </SidebarMenuButton>
           </SidebarMenuItem>
           {open
-            ? items.map((item) => {
+            ? items.map((item, index) => {
+                const startsGroup =
+                  Boolean(item.group) && item.group !== items[index - 1]?.group;
                 const isActive =
                   pathname === item.url || pathname.startsWith(`${item.url}/`);
                 const ItemIcon = item.icon;
                 return (
-                  <SidebarMenuItem key={item.url}>
+                  <React.Fragment key={item.url}>
+                  {startsGroup && state !== 'collapsed' ? (
+                    <li
+                      role="presentation"
+                      className="mt-3 ml-1 pl-3 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-sidebar-foreground/55 first:mt-1"
+                    >
+                      {item.group}
+                    </li>
+                  ) : null}
+                  <SidebarMenuItem>
                     <SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>
                       <Link
                         href={item.url}
@@ -131,7 +144,10 @@ export function NavKnowledgebase({
                               isActive ? 'text-sidebar-primary' : '',
                             )}
                           />
-                        ) : null}
+                        ) : (
+                          // Keeps the labels aligned for classes with no icon.
+                          <span className="size-[16px] shrink-0" aria-hidden="true" />
+                        )}
                         <span
                           className={
                             isActive ? 'font-medium text-sidebar-foreground' : ''
@@ -142,6 +158,7 @@ export function NavKnowledgebase({
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  </React.Fragment>
                 );
               })
             : null}

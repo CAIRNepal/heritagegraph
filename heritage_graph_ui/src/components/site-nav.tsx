@@ -15,9 +15,11 @@
  * identical everywhere; the only difference is that the workspace shell also
  * renders the sidebar trigger, because that shell has a sidebar to toggle.
  *
- * Reference material (About, Methods, Team, Contributors, Organizations) sits
- * under one menu rather than five top-level links: it is what a reader consults
- * once, not what they navigate by.
+ * Reference material (About, Methods, the graph's statistics, Team,
+ * Contributors, Organizations) sits under one menu rather than six top-level
+ * links: it is what a reader consults once, not what they navigate by. The
+ * statistics dashboard is a researcher's page — counts of triples and classes
+ * — so it lives here, not beside the museum a visitor came for.
  */
 
 import { useState } from 'react';
@@ -41,7 +43,6 @@ const PRIMARY = [
   { key: 'heritageMuseum', href: '/heritage-museum' },
   { key: 'stories', href: '/stories' },
   { key: 'contribute', href: '/contribute' },
-  { key: 'dashboard', href: '/dashboard' },
 ] as const;
 
 /**
@@ -54,6 +55,7 @@ const PRIMARY = [
 const REFERENCE = [
   { key: 'about', href: '/about' },
   { key: 'methods', href: '/methods' },
+  { key: 'dataStatistics', href: '/dashboard' },
   { key: 'team', href: '/team' },
   { key: 'contributors', href: '/community/contributors' },
   { key: 'organizations', href: '/community/organizations' },
