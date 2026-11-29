@@ -1715,7 +1715,9 @@ export default function OntologyForm({
   const setSourceAnswer = (next: SourceAnswer) =>
     setFormData((prev) => ({ ...prev, __source: next }));
   // The cultural-entity wrapper endpoint has no source columns; CIDOC records do.
-  const asksForSource = !ontologyClass.apiEndpoint.includes("cultural-entities");
+  // Every form asks, including "Something else": the server refuses to accept
+  // any record, of any type, that names no source.
+  const asksForSource = true;
   const sourceReady = !asksForSource || sourceAnswerComplete(sourceAnswer);
 
   const openSubmitConfirm = () => {

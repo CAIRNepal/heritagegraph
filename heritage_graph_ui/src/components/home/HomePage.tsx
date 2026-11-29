@@ -58,6 +58,8 @@ import { KATHMANDU_VALLEY, LUMBINI } from '@/lib/unesco/ground-truth';
 import { museumHref } from '@/lib/unesco/graph-bindings';
 import type { CorpusHit, FeaturedRecord } from '@/lib/unesco/featured-record';
 import { wideColumn } from '@/lib/design';
+import { getPublicApiUrl } from '@/lib/api-base';
+import { publicSparqlEndpoint } from '@/lib/provenance';
 
 import { ExploreTabs } from './ExploreTabs';
 import { AccessPicture, ReviewPicture, TeamPicture } from './HomePictures';
@@ -71,6 +73,7 @@ interface HomePageProps {
 export function HomePage({ featured, searchTerm, hits }: HomePageProps) {
   const t = useTranslations('home');
   const tEntry = useTranslations('unescoEntry');
+  const sparqlUrl = publicSparqlEndpoint(getPublicApiUrl());
 
   return (
     <div className="flex flex-col">
@@ -228,7 +231,21 @@ export function HomePage({ featured, searchTerm, hits }: HomePageProps) {
           { icon: <IconDatabase className="size-4.5" />, q: t('questions.from.q'), a: t('questions.from.a') },
           { icon: <IconLicense className="size-4.5" />, q: t('questions.cite.q'), a: t('questions.cite.a') },
           { icon: <IconShieldCheck className="size-4.5" />, q: t('questions.wrong.q'), a: t('questions.wrong.a') },
-          { icon: <IconWorldSearch className="size-4.5" />, q: t('questions.query.q'), a: t('questions.query.a') },
+          {
+            icon: <IconWorldSearch className="size-4.5" />,
+            q: t('questions.query.q'),
+            a: (
+              <>
+                {t('questions.query.a')}{' '}
+                <a
+                  href={sparqlUrl}
+                  className="break-all font-mono text-xs text-primary underline underline-offset-4"
+                >
+                  {sparqlUrl}
+                </a>
+              </>
+            ),
+          },
           { icon: <IconUsersGroup className="size-4.5" />, q: t('questions.consent.q'), a: t('questions.consent.a') },
         ]}
       />

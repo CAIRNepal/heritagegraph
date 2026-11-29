@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { IconArrowDown, IconSearch } from '@tabler/icons-react';
 
 import { ImageAttribution } from '@/app/(site)/heritage-museum/components/ImageAttribution';
+import { ProvenanceBadge } from '@/components/records/ProvenanceBadge';
 import { ScreenCard, Spread, SpreadText } from '@/components/page-pattern';
 import type { CorpusHit, FeaturedRecord } from '@/lib/unesco/featured-record';
 import { cn } from '@/lib/utils';
@@ -123,7 +124,9 @@ export function ExploreTabs({ featured, searchTerm, hits }: ExploreTabsProps) {
           ) : null}
           <div className="px-5 py-4">
             <dt className="text-xs text-muted-foreground">{t('check.status')}</dt>
-            <dd className="mt-1">{t('check.statusImported')}</dd>
+            <dd className="mt-1.5">
+              {featured.tier ? <ProvenanceBadge tier={featured.tier} /> : null}
+            </dd>
           </div>
         </dl>
       </ScreenCard>

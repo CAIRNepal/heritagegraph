@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import type { Message } from '@/lib/chat/useChatStore';
 import { cn } from '@/lib/utils';
@@ -26,9 +27,9 @@ function ParsedContent({ content }: { content: string }) {
             <button
               key={i}
               onClick={() =>
-                router.push(`/graphview?q=${encodeURIComponent(part)}`)
+                router.push(`/heritage-museum?q=${encodeURIComponent(part)}`)
               }
-              className="text-[#8B4E1E] dark:text-[#D4915C] underline underline-offset-2 decoration-[#8B4E1E]/40 dark:decoration-[#D4915C]/40 hover:decoration-[#8B4E1E] dark:hover:decoration-[#D4915C] transition-colors"
+              className="text-primary underline underline-offset-2 decoration-primary/40 transition-colors hover:decoration-primary"
             >
               {part}
             </button>
@@ -41,6 +42,7 @@ function ParsedContent({ content }: { content: string }) {
 }
 
 export function ChatMessage({ message }: { message: Message }) {
+  const t = useTranslations('chat');
   const isUser = message.role === 'user';
 
   return (
@@ -49,15 +51,19 @@ export function ChatMessage({ message }: { message: Message }) {
         className={cn(
           'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
           isUser
-            ? 'bg-[#2C2C2A] text-white rounded-br-md'
-            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-bl-md'
+            ? 'bg-primary text-primary-foreground rounded-br-md'
+            : 'bg-muted text-foreground rounded-bl-md'
         )}
       >
         <ParsedContent content={message.content} />
       </div>
+      {/* Every machine answer says what it is, as PadhaAI's tutor does. */}
+      {!isUser ? (
+        <p className="mt-1 px-1 text-[11px] text-muted-foreground">{t('disclaimer')}</p>
+      ) : null}
 
       {message.navigationPath && (
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500 bg-zinc-100 dark:bg-zinc-800 rounded-md px-2 py-1 w-fit mt-1">
+        <div className="mt-1 flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
           <ArrowRight size={10} />
           Navigated to {friendlyName(message.navigationPath)}
         </div>
@@ -69,7 +75,7 @@ export function ChatMessage({ message }: { message: Message }) {
 export function TypingIndicator() {
   return (
     <div className="flex items-start">
-      <div className="bg-zinc-100 dark:bg-zinc-800 rounded-2xl rounded-bl-md px-3.5 py-3 flex items-center gap-1">
+      <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-muted px-3.5 py-3">
         <span className="typing-dot" />
         <span className="typing-dot animation-delay-150" />
         <span className="typing-dot animation-delay-300" />
@@ -78,7 +84,7 @@ export function TypingIndicator() {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #9ca3af;
+            background: var(--muted-foreground);
             animation: typing-bounce 1.2s ease-in-out infinite;
           }
           .animation-delay-150 {

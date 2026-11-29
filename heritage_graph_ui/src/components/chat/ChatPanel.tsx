@@ -92,27 +92,27 @@ export function ChatPanel() {
   const showChips = messages.length === 0;
 
   return (
-    <div className="w-[320px] max-h-[480px] flex flex-col bg-white dark:bg-zinc-900 border border-[#E2DED6] dark:border-zinc-700 rounded-2xl shadow-xl overflow-hidden">
+    <div className="w-[320px] max-h-[480px] flex flex-col bg-popover text-popover-foreground border border-border rounded-2xl shadow-xl overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 h-12 border-b border-[#E2DED6] dark:border-zinc-700 shrink-0">
+      <div className="flex items-center justify-between px-4 h-12 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-full bg-[#2C2C2A] dark:bg-zinc-700 flex items-center justify-center text-[10px]">
+          <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px]">
             🕯️
           </div>
           <div>
-            <p className="text-[12px] font-semibold text-zinc-900 dark:text-zinc-100 leading-tight">
+            <p className="text-[12px] font-semibold text-foreground leading-tight">
               HeritageGraph Assistant
             </p>
-            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-tight">
+            <p className="text-[10px] text-muted-foreground leading-tight">
               Ask or navigate
             </p>
           </div>
         </div>
         <button
           onClick={close}
-          className="w-6 h-6 flex items-center justify-center rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted transition-colors"
         >
-          <X size={14} className="text-zinc-500" />
+          <X size={14} className="text-muted-foreground" />
         </button>
       </div>
 
@@ -121,7 +121,7 @@ export function ChatPanel() {
         {messages.length === 0 && (
           <div className="text-center py-6 space-y-3">
             <div className="text-2xl">🕯️</div>
-            <p className="text-[12px] text-zinc-500 dark:text-zinc-400 max-w-[240px] mx-auto leading-relaxed">
+            <p className="text-[12px] text-muted-foreground max-w-[240px] mx-auto leading-relaxed">
               Ask about Nepali cultural heritage, or navigate HeritageGraph.
             </p>
           </div>
@@ -145,7 +145,7 @@ export function ChatPanel() {
       </div>
 
       {/* Input */}
-      <div className="flex items-end gap-2 px-3 py-2.5 border-t border-[#E2DED6] dark:border-zinc-700 shrink-0">
+      <div className="flex items-end gap-2 px-3 py-2.5 border-t border-border shrink-0">
         <textarea
           ref={inputRef}
           value={input}
@@ -153,7 +153,7 @@ export function ChatPanel() {
           onKeyDown={handleKeyDown}
           placeholder="Ask something…"
           rows={1}
-          className="flex-1 resize-none bg-transparent text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none max-h-20 leading-relaxed"
+          className="flex-1 resize-none bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground outline-none max-h-20 leading-relaxed"
         />
         <button
           onClick={() => handleSend(input)}
@@ -162,7 +162,7 @@ export function ChatPanel() {
             isLoading ||
             input.trim().length > CHAT_MAX_USER_CHARS
           }
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#2C2C2A] dark:bg-zinc-700 text-white disabled:opacity-30 hover:bg-[#3C3C3A] dark:hover:bg-zinc-600 transition-colors shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-30 hover:bg-primary/90 transition-colors shrink-0"
         >
           <Send size={14} />
         </button>

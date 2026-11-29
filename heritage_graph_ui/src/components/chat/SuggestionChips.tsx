@@ -8,11 +8,7 @@ const CHIPS: Record<string, string[]> = {
   Person: ['Linked festivals', 'Related Guthis', 'Historical period'],
   Deity: ['Associated monuments', 'Related rituals', 'Iconography'],
   Guthi: ['Related festivals', 'Historical period', 'Members'],
-  default: [
-    'What is HeritageGraph?',
-    'Show me monuments',
-    'How do I contribute?',
-  ],
+  default: ['What is a guthi?', 'Festivals in Bhaktapur', 'How do I add something?'],
   dashboard: ['How do I fork?', 'Go to contribute', 'Check my queue'],
 };
 
@@ -42,7 +38,7 @@ export function SuggestionChips({
         <button
           key={chip}
           onClick={() => onSelect(chip)}
-          className="text-[11px] px-2.5 py-1 rounded-full border border-[#E2DED6] dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 hover:bg-[#8B4E1E]/10 hover:border-[#8B4E1E]/30 dark:hover:bg-[#D4915C]/10 dark:hover:border-[#D4915C]/30 hover:text-[#8B4E1E] dark:hover:text-[#D4915C] transition-colors"
+          className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
         >
           {chip}
         </button>

@@ -21,6 +21,7 @@ import {
 } from '@tabler/icons-react';
 
 import { ImageAttribution } from '@/app/(site)/heritage-museum/components/ImageAttribution';
+import { ProvenanceBadge } from '@/components/records/ProvenanceBadge';
 import type { FeaturedRecord } from '@/lib/unesco/featured-record';
 import { cn } from '@/lib/utils';
 
@@ -88,6 +89,8 @@ export function FeaturedRecordCard({ record, className }: FeaturedRecordCardProp
         {record.description ? (
           <p className="mt-2 text-sm text-muted-foreground">{record.description}</p>
         ) : null}
+        {/* Say who stands behind it before showing what it says. */}
+        {record.tier ? <ProvenanceBadge tier={record.tier} className="mt-3" /> : null}
 
         <ul className="mt-5 flex flex-col divide-y divide-border border-y border-border">
           {record.links.map((link) => {

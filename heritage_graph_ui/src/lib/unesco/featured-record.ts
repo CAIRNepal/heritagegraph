@@ -13,6 +13,7 @@
 
 import kg from '@/data/heritage-demo-kg.json';
 import type { ImageCredit } from '@/app/(site)/heritage-museum/heritage-data';
+import { provenanceTier, type ProvenanceTier } from '@/lib/heritage-museum/provenance-tier';
 
 /** Akash Bhairav temple, Indra Chowk: the corpus record with the most kinds of link. */
 export const FEATURED_RECORD_ID = 'https://cair-nepal.org/heritagegraph/resource/structure/203';
@@ -42,6 +43,8 @@ export interface FeaturedRecord {
   links: FeaturedLink[];
   citation: string;
   sourceName: string;
+  /** Who stands behind the content: reviewed, imported and unreviewed, … */
+  tier: ProvenanceTier | null;
 }
 
 interface Node {
@@ -52,8 +55,19 @@ interface Node {
   description?: string;
   imageUrl?: string;
   imageCredits?: Record<string, ImageCredit>;
-  recordSource?: { name?: string; citation?: string };
+  recordSource?: { name?: string; citation?: string; contributor?: string; status?: string };
   kgRelations?: { predicate: string; target: string }[];
+}
+
+function tierOf(rs: Node['recordSource']): ProvenanceTier | null {
+  if (!rs) return null;
+  return provenanceTier({
+    name: rs.name ?? null,
+    url: null,
+    citation: rs.citation ?? null,
+    contributor: rs.contributor ?? null,
+    status: rs.status ?? null,
+  });
 }
 
 /**
@@ -98,6 +112,7 @@ export function featuredRecord(id: string = FEATURED_RECORD_ID): FeaturedRecord 
     links,
     citation,
     sourceName: node.recordSource?.name ?? '',
+    tier: tierOf(node.recordSource),
   };
 }
 
@@ -108,6 +123,7 @@ export interface CorpusHit {
   nodeType: string;
   description: string;
   imageUrl: string | null;
+  tier: ProvenanceTier | null;
 }
 
 /**
@@ -129,5 +145,6 @@ export function searchCorpus(term: string, limit = 5): CorpusHit[] {
       nodeType: n.nodeType,
       description: n.description ?? '',
       imageUrl: n.imageUrl ? servableImage(n.imageUrl) : null,
+      tier: tierOf(n.recordSource),
     }));
 }
