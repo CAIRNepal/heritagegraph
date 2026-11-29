@@ -84,7 +84,6 @@ export function PageHero({
       aria-labelledby={titleId}
       className={cn('relative isolate overflow-hidden', surfaceClass(surface), className)}
     >
-      {background}
       <div
         className={cn(
           // The grid lets clicks through to the background (a photograph's
@@ -125,6 +124,10 @@ export function PageHero({
         </div>
         {aside ? <div className="min-w-0">{aside}</div> : null}
       </div>
+      {/* After the content in DOM order, so keyboard focus reaches the claim
+          and its actions before a background's own controls (photo credits,
+          slideshow buttons). It is positioned behind them either way. */}
+      {background}
     </section>
   );
 }

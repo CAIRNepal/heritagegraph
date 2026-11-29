@@ -148,3 +148,10 @@ export function searchCorpus(term: string, limit = 5): CorpusHit[] {
       tier: tierOf(n.recordSource),
     }));
 }
+
+/** A frozen record's name by its URL segment and key, for page titles. */
+export function frozenRecordLabel(segment: string, pk: string): string | null {
+  const graph = (kg as unknown as { '@graph': Node[] })['@graph'];
+  const suffix = `/resource/${segment}/${pk}`;
+  return graph.find((n) => n['@id'].endsWith(suffix))?.label ?? null;
+}

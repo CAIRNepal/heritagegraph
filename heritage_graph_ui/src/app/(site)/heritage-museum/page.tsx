@@ -4,7 +4,7 @@ import { HeritageMindMapClient } from './heritage-museum-client';
 import { MandalaLoader } from './components/MandalaLoader';
 
 export const metadata = {
-  title: 'Heritage Museum · HeritageGraph',
+  title: 'Heritage Museum',
   description:
     "Nepal's heritage as one collection: every record as an exhibit, on a map of Nepal, on a timeline and through its connections, each with its source.",
   openGraph: {

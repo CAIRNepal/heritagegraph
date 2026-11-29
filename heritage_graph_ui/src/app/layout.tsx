@@ -57,8 +57,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title:
-    'HeritageGraph: Preserving Cultural Heritage and Identity Through Knowledge Graphs',
+  title: {
+    default: "HeritageGraph — Nepal's heritage, connected and sourced",
+    // Every page names itself first: "Stories · HeritageGraph".
+    template: '%s · HeritageGraph',
+  },
   description:
     'HeritageGraph is a research initiative by CAIR-Nepal that uses AI and Knowledge Graphs to digitally preserve cultural heritage, history, art, and traditions—safeguarding shared identity for future generations.',
   manifest: '/manifest.json',

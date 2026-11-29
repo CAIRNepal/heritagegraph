@@ -45,7 +45,7 @@ const teamData = [
 
 /* ── Next.js Metadata export — drives <title>, <meta>, Open Graph, etc. ── */
 export const metadata: Metadata = {
-  title: 'Our Team — HeritageGraph | CAIR-Nepal',
+  title: 'Team',
   description:
     'Meet the multidisciplinary team behind HeritageGraph — researchers, engineers, and domain experts preserving cultural heritage through AI, knowledge graphs, and linked open data.',
   keywords: [

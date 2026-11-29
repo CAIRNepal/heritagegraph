@@ -10,6 +10,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import { ApiBaseWarning } from '@/components/api-base-warning';
 import { CommandMenu } from '@/components/command-menu';
+import { SkipToContent } from '@/components/public-shell';
 import { OntologyProvider } from '@/lib/ontology/OntologyProvider';
 import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner';
 import { PwaRegister } from '@/components/pwa-register';
@@ -40,6 +41,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         } as React.CSSProperties
       }
     >
+      <SkipToContent />
       <SiteBar>
         <SiteNav withSidebarTrigger />
         <HeaderControls />
@@ -69,8 +71,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
         {/* ── Main Content ── */}
         <main
-          role="main"
-          className="flex min-h-0 flex-1 flex-col @container/main gap-3 bg-background px-4 py-4 md:px-6"
+          id="main"
+          tabIndex={-1}
+          className="flex min-h-0 flex-1 flex-col @container/main gap-3 bg-background px-4 py-4 outline-none md:px-6"
         >
           {children}
         </main>
@@ -91,7 +94,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         }}
       />
 
-      {/* Global ⌘K command palette + first-visit onboarding */}
+      {/* Global ⌘K command palette */}
       <CommandMenu />
 
       {/* Chat Widget */}

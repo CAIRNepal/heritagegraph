@@ -1,5 +1,7 @@
 'use client';
 
+import { StateView } from '@/components/state-view';
+import { SampleBanner } from '@/components/records/SampleBanner';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -29,7 +31,8 @@ interface StoryClientProps {
 
 export function StoryClient({ segment, pk }: StoryClientProps) {
   const t = useTranslations('stories');
-  const { index, fetchedAt, loading, error } = useStoryGraph();
+  const tStates = useTranslations('states');
+  const { index, fetchedAt, loading, error, source } = useStoryGraph();
   const story = useMemo(() => {
     if (!index) return null;
     const id = findRecordId(index, segment, pk);
@@ -64,11 +67,35 @@ export function StoryClient({ segment, pk }: StoryClientProps) {
     if (story) document.title = `${story.focus.label} · ${t('titleSuffix')}`;
   }, [story, t]);
 
-  if (loading) return <Status text={t('loading')} />;
-  if (error) return <Status text={t('error')} />;
-  if (!story) return <Status text={t('notFound')} back={t('allStories')} />;
+  if (loading) return <StateView kind="loading" size="page" />;
+  if (error) {
+    return (
+      <StateView
+        kind="error"
+        size="page"
+        action={{ label: tStates('tryAgain'), onClick: () => window.location.reload() }}
+        secondaryAction={{ label: tStates('liveDown.action'), href: '/heritage-museum' }}
+      />
+    );
+  }
+  if (!story) {
+    return (
+      <StateView
+        kind="not-found"
+        size="page"
+        action={{ label: t('allStories'), href: '/stories' }}
+      />
+    );
+  }
   if (story.stops.length === 0)
-    return <Status text={t('tooShort')} back={t('openRecord')} href={recordHref(story.focus)} />;
+    return (
+      <StateView
+        kind="empty"
+        size="page"
+        title={t('tooShort')}
+        action={{ label: t('openRecord'), href: recordHref(story.focus) }}
+      />
+    );
 
   const { focus, stops } = story;
   const mapItems: StoryMapItem[] = stops.map((s) => ({
@@ -86,6 +113,11 @@ export function StoryClient({ segment, pk }: StoryClientProps) {
 
   return (
     <StoryShell>
+      {source === 'demo' ? (
+        <StoryContainer className="pt-4">
+          <SampleBanner />
+        </StoryContainer>
+      ) : null}
       <StoryContainer className="pt-10 pb-12 md:pt-14">
         <Link href="/stories" className="text-sm font-semibold text-story-accent underline underline-offset-4">
           ← {t('allStories')}
@@ -321,17 +353,3 @@ function CiteStory({ label, fetchedAt }: { label: string; fetchedAt: string | nu
   );
 }
 
-function Status({ text, back, href = '/stories' }: { text: string; back?: string; href?: string }) {
-  return (
-    <StoryShell>
-      <StoryContainer className="py-24">
-        <p className="text-2xl font-bold">{text}</p>
-        {back && (
-          <Link href={href} className="mt-4 inline-block font-semibold text-story-accent underline underline-offset-4">
-            {back} →
-          </Link>
-        )}
-      </StoryContainer>
-    </StoryShell>
-  );
-}

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 export const metadata = {
-  title: 'Privacy Policy — HeritageGraph',
+  title: 'Privacy',
   description: 'How HeritageGraph handles data from contributors and visitors.',
 };
 

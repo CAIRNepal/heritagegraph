@@ -1,7 +1,7 @@
 import { StoryClient } from './story-client';
 
 export const metadata = {
-  title: 'Story · HeritageGraph',
+  title: 'Story',
   description: 'A story built from the HeritageGraph knowledge graph: each stop answers a question the last one raised.',
 };
 

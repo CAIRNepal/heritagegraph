@@ -1,7 +1,7 @@
 import { StoriesClient } from './stories-client';
 
 export const metadata = {
-  title: 'Stories · HeritageGraph',
+  title: 'Stories',
   description: 'Stories built from the HeritageGraph knowledge graph: places, festivals, deities and traditions of Nepal, each link with its source.',
 };
 

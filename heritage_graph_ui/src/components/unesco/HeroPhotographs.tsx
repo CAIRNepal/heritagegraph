@@ -179,6 +179,9 @@ export function HeroPhotographs({
                     type="button"
                     onClick={() => setIndex(i)}
                     aria-label={t(s.labelKey)}
+                    // Pointer shortcuts only: one pause button is enough for a
+                    // keyboard, and eight dots were eight stops before content.
+                    tabIndex={-1}
                     aria-current={i === index}
                     className={cn(
                       'size-1.5 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',

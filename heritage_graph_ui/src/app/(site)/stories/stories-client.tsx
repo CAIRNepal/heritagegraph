@@ -1,5 +1,7 @@
 'use client';
 
+import { StateView } from '@/components/state-view';
+import { SampleBanner } from '@/components/records/SampleBanner';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -19,7 +21,8 @@ interface Card {
 
 export function StoriesClient() {
   const t = useTranslations('stories');
-  const { index, loading, error } = useStoryGraph();
+  const tStates = useTranslations('states');
+  const { index, loading, error, source } = useStoryGraph();
   const [type, setType] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [placeOnlyShown, setPlaceOnlyShown] = useState(false);
@@ -87,8 +90,14 @@ export function StoriesClient() {
       </div>
 
       <StoryContainer className="py-8">
-        {loading && <p className="text-xl font-bold">{t('loading')}</p>}
-        {error && <p className="text-xl font-bold">{t('error')}</p>}
+        {loading && <StateView kind="loading" />}
+        {error && (
+          <StateView
+            kind="error"
+            action={{ label: tStates('tryAgain'), onClick: () => window.location.reload() }}
+          />
+        )}
+        {source === 'demo' && <SampleBanner className="mb-6" />}
         {!loading && !error && (
           <>
             <p className="text-[11px] font-bold tracking-[0.14em] uppercase">{t('storyCount', { count: shown.length })}</p>

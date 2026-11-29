@@ -1,5 +1,7 @@
 'use client';
 
+import { StateView } from '@/components/state-view';
+import { SampleBanner } from '@/components/records/SampleBanner';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -18,20 +20,32 @@ interface RecordClientProps {
 
 export function RecordClient({ segment, pk }: RecordClientProps) {
   const t = useTranslations('stories');
-  const { index, loading, error } = useStoryGraph();
+  const tStates = useTranslations('states');
+  const { index, loading, error, source } = useStoryGraph();
   const story = useMemo(() => {
     if (!index) return null;
     const id = findRecordId(index, segment, pk);
     return id ? buildStory(index, id, 12) : null;
   }, [index, segment, pk]);
 
-  if (loading || error || !story) {
+  if (loading) return <StateView kind="loading" size="page" />;
+  if (error) {
     return (
-      <StoryShell>
-        <StoryContainer className="py-24">
-          <p className="text-2xl font-bold">{loading ? t('loading') : error ? t('error') : t('notFound')}</p>
-        </StoryContainer>
-      </StoryShell>
+      <StateView
+        kind="error"
+        size="page"
+        action={{ label: tStates('tryAgain'), onClick: () => window.location.reload() }}
+        secondaryAction={{ label: tStates('liveDown.action'), href: '/heritage-museum' }}
+      />
+    );
+  }
+  if (!story) {
+    return (
+      <StateView
+        kind="not-found"
+        size="page"
+        action={{ label: tStates('pageNotFound.explore'), href: '/heritage-museum' }}
+      />
     );
   }
 
@@ -44,6 +58,11 @@ export function RecordClient({ segment, pk }: RecordClientProps) {
 
   return (
     <StoryShell>
+      {source === 'demo' ? (
+        <StoryContainer className="pt-4">
+          <SampleBanner />
+        </StoryContainer>
+      ) : null}
       <div className="border-b border-story-rule">
         <StoryContainer className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-xs font-semibold">
           <Link href="/stories" className="text-story-accent underline underline-offset-4">

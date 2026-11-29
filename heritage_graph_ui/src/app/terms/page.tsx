@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Terms of Contribution — HeritageGraph',
+  title: 'Terms of contribution',
   description: 'Terms governing contributions to the HeritageGraph cultural-heritage knowledge graph.',
 };
 

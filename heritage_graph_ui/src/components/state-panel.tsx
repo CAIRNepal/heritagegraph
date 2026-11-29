@@ -1,8 +1,8 @@
-import { Loader2 } from 'lucide-react';
+'use client';
 
-import { Button } from '@/components/ui/button';
-import { glassCard } from '@/lib/design';
-import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+
+import { StateView } from '@/components/state-view';
 
 interface StatePanelProps {
   variant: 'loading' | 'empty' | 'error';
@@ -13,48 +13,18 @@ interface StatePanelProps {
 }
 
 /**
- * Consistent loading / empty / error surfaces for dashboard pages.
+ * Older name for {@link StateView} (section size), kept so existing callers
+ * render the shared state design. New code should use StateView directly.
  */
-export function StatePanel({
-  variant,
-  title,
-  description,
-  onRetry,
-  className,
-}: StatePanelProps) {
+export function StatePanel({ variant, title, description, onRetry, className }: StatePanelProps) {
+  const t = useTranslations('states');
   return (
-    <div
-      className={cn(
-        `${glassCard} p-6`,
-        variant === 'error' && 'border-destructive/30 bg-destructive/5',
-        className
-      )}
-      role={variant === 'loading' ? 'status' : undefined}
-      aria-live={variant === 'error' ? 'polite' : undefined}
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-primary dark:text-primary">
-            {title}
-          </h2>
-          {description ? (
-            <p className="mt-1 text-sm text-primary dark:text-primary">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        {variant === 'loading' ? (
-          <Loader2
-            className="size-6 shrink-0 animate-spin text-primary dark:text-primary"
-            aria-hidden
-          />
-        ) : null}
-        {variant === 'error' && onRetry ? (
-          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : null}
-      </div>
-    </div>
+    <StateView
+      kind={variant}
+      title={title}
+      body={description}
+      action={variant === 'error' && onRetry ? { label: t('tryAgain'), onClick: onRetry } : undefined}
+      className={className}
+    />
   );
 }

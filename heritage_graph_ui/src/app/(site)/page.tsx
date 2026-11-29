@@ -8,7 +8,7 @@ const SAMPLE_SEARCH = 'Bhairav';
 export async function generateMetadata() {
   const t = await getTranslations('home.meta');
   return {
-    title: t('title'),
+    title: { absolute: t('title') },
     description: t('description'),
     openGraph: { title: t('title'), description: t('description'), type: 'website' },
   };
