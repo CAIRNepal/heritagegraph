@@ -4,13 +4,13 @@
  * The entry experience at `/`.
  *
  * WHAT A VISITOR MEETS, IN ORDER
- *  1. The name. A full-bleed photograph with the wordmark over it and one line
- *     saying what this is. An earlier version led with "Seven monument zones"
+ *  1. The name. A full-bleed photograph with the wordmark over it, one line
+ *     saying what this is, and what to do next: search, explore, contribute. An earlier version led with "Seven monument zones"
  *     — true, but it told a first-time visitor what they were looking at
  *     without ever telling them where they were.
- *  2. Why a graph. One concrete example — a temple, its guthi, its festival,
- *     its deity — beside a live web of the seven zones. The idea is meant to
- *     land visually before it is read.
+ *  2. Why a graph. The idea in a paragraph, beside one real record from the
+ *     corpus with its connections and its citation — the idea shown, not
+ *     drawn.
  *  3. The seven places, as a connected index. Numbered, because the count is
  *     the point; no catalogue codes, because a visitor cannot read them.
  *  4. Lumbini, composed rather than posted.
@@ -39,10 +39,12 @@ import { imageReveal, revealOnScroll, wideColumn } from '@/lib/design';
 import { useReveal } from '@/lib/use-reveal';
 import { KATHMANDU_VALLEY, LUMBINI } from '@/lib/unesco/ground-truth';
 import { museumHref } from '@/lib/unesco/graph-bindings';
+import type { FeaturedRecord } from '@/lib/unesco/featured-record';
 
 import { Eyebrow, OpeningGround } from '@/components/editorial';
 import { GraphBoundaryNote, PropertyPhotograph, ZoneCollection } from './entry-sections';
-import { Constellation } from './Constellation';
+import { FeaturedRecordCard } from './FeaturedRecordCard';
+import { HeroActions } from './HeroActions';
 import { Wordmark } from './Wordmark';
 import { HeroPhotographs } from './HeroPhotographs';
 import { CardWeb } from './CardWeb';
@@ -50,7 +52,12 @@ import { NextSteps } from './NextSteps';
 import { AmbientWash, LiveBackdrop } from './depth';
 import { HowItWorks } from './HowItWorks';
 
-export function UnescoEntry() {
+interface UnescoEntryProps {
+  /** One real record from the corpus, resolved on the server. */
+  featured: FeaturedRecord | null;
+}
+
+export function UnescoEntry({ featured }: UnescoEntryProps) {
   const t = useTranslations('unescoEntry');
   const reveal = useReveal();
 
@@ -116,41 +123,51 @@ export function UnescoEntry() {
                 <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white/85 sm:text-lg">
                   {t('heroLede')}
                 </p>
+                {/* Over the photograph only where the frame is tall enough to
+                    hold it; on a phone the same actions sit just below. */}
+                <HeroActions variant="onImage" className="mt-7 hidden md:flex" />
               </div>
             </div>
           </HeroPhotographs>
         </motion.div>
       </section>
+      <div className={`${wideColumn} relative z-10 -mt-2 md:hidden`}>
+        <HeroActions variant="onSurface" />
+      </div>
 
       {/* ── 2. Why a graph ── prose beside a live web ── */}
       <section aria-labelledby="intro-heading" className="relative pt-16 md:pt-24">
         <div className={wideColumn}>
-          {/* The prose sits above the graph rather than beside it. In a side
-              column the constellation was ~500px wide, which is not enough room
-              for perspective to read as depth. */}
-          <div className="mx-auto max-w-3xl text-center">
+          {/* The idea in prose, beside one real record that shows it. This
+              used to be an unlabelled web of the seven zones: it looked like a
+              graph but did not say what any of it meant. */}
+          <div className="grid items-center gap-10 @3xl/main:grid-cols-[1.1fr_1fr] @3xl/main:gap-16">
             <motion.div {...reveal} variants={revealOnScroll}>
               <h2
                 id="intro-heading"
-                className="mx-auto max-w-[22ch] font-serif text-3xl leading-[1.1] text-balance sm:text-4xl"
+                className="max-w-[22ch] font-serif text-3xl leading-[1.1] text-balance sm:text-4xl"
               >
                 {t('introTitle')}
               </h2>
-              <p className="mx-auto mt-5 max-w-[58ch] leading-relaxed text-muted-foreground">
+              <p className="mt-5 max-w-[58ch] leading-relaxed text-muted-foreground">
                 {t('introBody')}
               </p>
-              <p className="mx-auto mt-4 max-w-[58ch] leading-relaxed text-foreground">
+              <p className="mt-4 max-w-[58ch] leading-relaxed text-foreground">
                 {t('introBody2')}
               </p>
+              {featured ? (
+                <p className="mt-6 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+                  {t('featured.lead')}
+                </p>
+              ) : null}
             </motion.div>
-          </div>
 
-          <motion.div {...reveal} variants={revealOnScroll} className="mt-10">
-            <Constellation className="aspect-[4/3] sm:aspect-[2/1] lg:aspect-[5/2]" />
-            <p className="mt-1 text-center text-xs text-muted-foreground">
-              {t('constellationHint')}
-            </p>
-          </motion.div>
+            {featured ? (
+              <motion.div {...reveal} variants={revealOnScroll}>
+                <FeaturedRecordCard record={featured} className="mx-auto max-w-lg" />
+              </motion.div>
+            ) : null}
+          </div>
         </div>
       </section>
       </div>

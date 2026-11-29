@@ -1,4 +1,5 @@
 import { UnescoEntry } from '@/components/unesco/UnescoEntry';
+import { featuredRecord } from '@/lib/unesco/featured-record';
 
 export const metadata = {
   title: 'HeritageGraph — Nepal on the UNESCO World Heritage List',
@@ -23,7 +24,7 @@ export const metadata = {
 export default function HomePage() {
   return (
     <div className="-mx-4 -my-4 md:-mx-6">
-      <UnescoEntry />
+      <UnescoEntry featured={featuredRecord()} />
     </div>
   );
 }

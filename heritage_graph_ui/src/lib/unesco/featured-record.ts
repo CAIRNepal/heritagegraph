@@ -1,0 +1,102 @@
+/**
+ * One real record, resolved for the front page.
+ *
+ * The entry page used to explain the graph in prose and illustrate it with an
+ * unlabelled web of dots. A first-time visitor understands a graph faster by
+ * seeing one record and what it is connected to — so the page shows one, read
+ * straight from the frozen corpus the museum also serves.
+ *
+ * Nothing here is written for the page. The name, links, photograph credit and
+ * citation are the record's own; if the record or its photograph is missing,
+ * this returns null and the page shows no card rather than an invented one.
+ */
+
+import kg from '@/data/heritage-demo-kg.json';
+import type { ImageCredit } from '@/app/(site)/heritage-museum/heritage-data';
+
+/** Akash Bhairav temple, Indra Chowk: the corpus record with the most kinds of link. */
+export const FEATURED_RECORD_ID = 'https://cair-nepal.org/heritagegraph/resource/structure/203';
+
+/** Predicates the card knows how to say in plain words (keys under `unescoEntry.featured.rel`). */
+const RELATION_KEYS: Record<string, string> = {
+  P55_has_current_location: 'location',
+  located_in: 'location',
+  dedicated_to: 'dedicatedTo',
+  hasReligiousTradition: 'tradition',
+};
+
+export interface FeaturedLink {
+  relation: string;
+  label: string;
+  labelNe: string | null;
+  nodeType: string;
+  id: string;
+}
+
+export interface FeaturedRecord {
+  id: string;
+  label: string;
+  labelNe: string | null;
+  description: string;
+  image: { url: string; credit: ImageCredit | null } | null;
+  links: FeaturedLink[];
+  citation: string;
+  sourceName: string;
+}
+
+interface Node {
+  '@id': string;
+  nodeType: string;
+  label: string;
+  labelNe?: string | null;
+  description?: string;
+  imageUrl?: string;
+  imageCredits?: Record<string, ImageCredit>;
+  recordSource?: { name?: string; citation?: string };
+  kgRelations?: { predicate: string; target: string }[];
+}
+
+/**
+ * Wikimedia's `thumb.` host serves the same files as the thumbnail path on
+ * `upload.`, which is the host next/image is configured to allow.
+ */
+function servableImage(url: string): string {
+  const m = url.match(/^https:\/\/thumb\.wikimedia\.org\/(wikipedia\/commons\/thumb\/.+?)\/\d+px-(.+)$/);
+  return m ? `https://upload.wikimedia.org/${m[1]}/960px-${m[2]}` : url;
+}
+
+export function featuredRecord(id: string = FEATURED_RECORD_ID): FeaturedRecord | null {
+  const graph = (kg as unknown as { '@graph': Node[] })['@graph'];
+  const byId = new Map(graph.map((n) => [n['@id'], n]));
+  const node = byId.get(id);
+  const citation = node?.recordSource?.citation;
+  if (!node || !citation) return null;
+
+  const links: FeaturedLink[] = [];
+  for (const rel of node.kgRelations ?? []) {
+    const relation = RELATION_KEYS[rel.predicate];
+    const target = byId.get(rel.target);
+    if (!relation || !target) continue;
+    links.push({
+      relation,
+      label: target.label,
+      labelNe: target.labelNe ?? null,
+      nodeType: target.nodeType,
+      id: target['@id'],
+    });
+  }
+
+  const rawImage = node.imageUrl;
+  return {
+    id: node['@id'],
+    label: node.label,
+    labelNe: node.labelNe ?? null,
+    description: node.description ?? '',
+    image: rawImage
+      ? { url: servableImage(rawImage), credit: node.imageCredits?.[rawImage] ?? null }
+      : null,
+    links,
+    citation,
+    sourceName: node.recordSource?.name ?? '',
+  };
+}
