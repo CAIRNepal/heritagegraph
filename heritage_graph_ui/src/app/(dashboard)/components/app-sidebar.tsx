@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { KNOWLEDGE_GROUPS, knowledgeGroupOf } from '@/lib/knowledge-groups';
 import { useSession } from 'next-auth/react';
 
 import {
@@ -139,26 +140,6 @@ function sectionFor(pathname: string): Section {
   return 'browse';
 }
 
-/** Sidebar groups for browsing records, in display order. */
-const KNOWLEDGE_GROUPS = ['places', 'beliefs', 'events', 'people', 'time', 'evidence'] as const;
-type KnowledgeGroup = (typeof KNOWLEDGE_GROUPS)[number];
-
-const KNOWLEDGE_GROUP_BY_KEY: Record<string, KnowledgeGroup> = {
-  location: 'places',
-  period: 'time',
-  calendar: 'time',
-};
-
-const KNOWLEDGE_GROUP_BY_CATEGORY: Record<string, KnowledgeGroup> = {
-  tangible: 'places',
-  conceptual: 'beliefs',
-  event: 'events',
-  social: 'people',
-  kumari: 'people',
-  spatiotemporal: 'time',
-  provenance: 'evidence',
-};
-
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
@@ -194,22 +175,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         database: IconInvoice,
       };
 
-      // Thirty-odd ontology classes in one alphabetical list read as the data
-      // model, not as a way in. Grouped the way a visitor thinks about them;
-      // a class with no explicit group falls back on its registry category.
       // `entity` is the "All records" hub above the list, so it is not repeated.
-      const groupOf = (key: string, category?: string): KnowledgeGroup => {
-        if (KNOWLEDGE_GROUP_BY_KEY[key]) return KNOWLEDGE_GROUP_BY_KEY[key];
-        return KNOWLEDGE_GROUP_BY_CATEGORY[category ?? ''] ?? 'evidence';
-      };
-
       return Object.values(registry.classes)
         .filter((c) => c.navigable && c.key !== 'entity')
         .map((c) => ({
           title: c.label,
           url: `/knowledge/${c.key}`,
           icon: c.icon ? iconMap[c.icon] : undefined,
-          groupKey: groupOf(c.key, c.category),
+          groupKey: knowledgeGroupOf(c.key, c.category),
         }))
         .sort(
           (a, b) =>

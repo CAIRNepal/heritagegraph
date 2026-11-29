@@ -12,6 +12,12 @@ interface RequireAuthProps {
   title?: string;
   description?: string;
   callbackUrl?: string;
+  /**
+   * What to show a signed-out visitor instead of the default sign-in box,
+   * given the sign-in URL. For pages whose signed-out view has to explain
+   * the page before asking for an account.
+   */
+  signedOut?: (loginHref: string) => React.ReactNode;
 }
 
 export function RequireAuth({
@@ -19,6 +25,7 @@ export function RequireAuth({
   title = 'Sign in required',
   description = 'Please sign in to continue.',
   callbackUrl,
+  signedOut,
 }: RequireAuthProps) {
   const { status } = useSession();
   const pathname = usePathname();
@@ -33,13 +40,15 @@ export function RequireAuth({
   }
 
   if (status !== 'authenticated') {
+    const loginHref = `/auth/login?callbackUrl=${encodeURIComponent(effectiveCallbackUrl)}`;
+    if (signedOut) return <>{signedOut(loginHref)}</>;
     return (
       <div className="mx-auto max-w-2xl">
         <StatePanel variant="empty" title={title} description={description} />
         <div className="mt-4">
           <Button asChild>
             <Link
-              href={`/auth/login?callbackUrl=${encodeURIComponent(effectiveCallbackUrl)}`}
+              href={loginHref}
             >
               Sign in
             </Link>
