@@ -100,3 +100,34 @@ export function featuredRecord(id: string = FEATURED_RECORD_ID): FeaturedRecord 
     sourceName: node.recordSource?.name ?? '',
   };
 }
+
+export interface CorpusHit {
+  id: string;
+  label: string;
+  labelNe: string | null;
+  nodeType: string;
+  description: string;
+  imageUrl: string | null;
+}
+
+/**
+ * What the museum's search would list for `term`: records whose name or
+ * description contains it, in corpus order. Used on the front page to show a
+ * real search result rather than a drawn one.
+ */
+export function searchCorpus(term: string, limit = 5): CorpusHit[] {
+  const needle = term.trim().toLowerCase();
+  if (!needle) return [];
+  const graph = (kg as unknown as { '@graph': Node[] })['@graph'];
+  return graph
+    .filter((n) => `${n.label} ${n.labelNe ?? ''} ${n.description ?? ''}`.toLowerCase().includes(needle))
+    .slice(0, limit)
+    .map((n) => ({
+      id: n['@id'],
+      label: n.label,
+      labelNe: n.labelNe ?? null,
+      nodeType: n.nodeType,
+      description: n.description ?? '',
+      imageUrl: n.imageUrl ? servableImage(n.imageUrl) : null,
+    }));
+}

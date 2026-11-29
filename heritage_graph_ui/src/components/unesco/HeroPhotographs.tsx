@@ -70,7 +70,14 @@ const SUBJECTS: Subject[] = [
   { key: LUMBINI.key, labelKey: `properties.${LUMBINI.key}` },
 ].filter((s) => Boolean(imageryFor(s.key)?.image));
 
-export function HeroPhotographs({ children }: { children?: React.ReactNode }) {
+export function HeroPhotographs({
+  children,
+  fill = false,
+}: {
+  children?: React.ReactNode;
+  /** Fill the parent as a background layer instead of reserving a 16:9 frame. */
+  fill?: boolean;
+}) {
   const t = useTranslations('unescoEntry');
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -102,8 +109,16 @@ export function HeroPhotographs({ children }: { children?: React.ReactNode }) {
   const currentName = t(current.labelKey);
 
   return (
-    <figure className="relative m-0 overflow-hidden bg-transparent">
-      <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
+    <figure
+      className={cn(
+        'm-0 overflow-hidden bg-transparent',
+        fill ? 'absolute inset-0 -z-10' : 'relative',
+      )}
+    >
+      <div
+        className={cn('relative w-full', fill ? 'h-full' : '')}
+        style={fill ? undefined : { aspectRatio: '16 / 9' }}
+      >
         {visible.map((subject) => {
           const image = imageryFor(subject.key)?.image;
           if (!image) return null;
