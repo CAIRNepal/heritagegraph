@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { StateView } from '@/components/state-view';
 import Link from "next/link";
 import { signIn, useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
@@ -35,6 +37,7 @@ export default function LoginRedirectPageClient({
   devAuthEnabled,
 }: LoginRedirectPageClientProps) {
   const { status } = useSession();
+  const t = useTranslations('signInPage');
   const router = useRouter();
   const searchParams = useSearchParams();
   const [localError, setLocalError] = useState<string | null>(null);
@@ -60,16 +63,7 @@ export default function LoginRedirectPageClient({
   }, [status, router, callbackUrl]);
 
   if (status === 'loading' || status === 'authenticated') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="space-y-4 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-primary border-r-transparent" />
-          <p className="text-sm text-muted-foreground">
-            {status === 'authenticated' ? 'Finishing sign-in…' : 'Checking session…'}
-          </p>
-        </div>
-      </div>
-    );
+    return <StateView kind="loading" size="page" />;
   }
 
   const configMessage =
@@ -122,11 +116,15 @@ export default function LoginRedirectPageClient({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md space-y-6 text-center">
+    <div className="flex flex-1 items-center justify-center px-4 py-16">
+      <div className="w-full max-w-sm space-y-6">
+        <div>
+          <h1 className="font-serif text-3xl leading-tight tracking-[-0.01em]">{t('title')}</h1>
+          <p className="mt-3 leading-relaxed text-muted-foreground">{t('why')}</p>
+        </div>
         {displayError && (
           <Alert variant="destructive" className="text-left">
-            <AlertTitle>Sign-in issue</AlertTitle>
+            <AlertTitle>{t('issue')}</AlertTitle>
             <AlertDescription>{displayError}</AlertDescription>
           </Alert>
         )}
@@ -134,11 +132,22 @@ export default function LoginRedirectPageClient({
         <div className="space-y-3">
           {googleOAuthConfigured ? (
             <>
-              <Button className="w-full" type="button" onClick={continueWithGoogle}>
-                {displayError ? 'Try again with Google' : 'Continue with Google'}
+              <Button className="w-full" size="lg" type="button" onClick={continueWithGoogle}>
+                {displayError ? t('retryGoogle') : t('google')}
               </Button>
-              <p className="text-xs text-muted-foreground text-center">
-                Use the same Google account you intend to contribute with.
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {t.rich('agree', {
+                  terms: (chunks) => (
+                    <Link href="/terms" className="text-primary underline underline-offset-4">
+                      {chunks}
+                    </Link>
+                  ),
+                  privacy: (chunks) => (
+                    <Link href="/privacy" className="text-primary underline underline-offset-4">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </>
           ) : null}
@@ -175,10 +184,13 @@ export default function LoginRedirectPageClient({
 
           {!canSignIn ? (
             <Button className="w-full" type="button" variant="outline" asChild>
-              <Link href="/">Back to home</Link>
+              <Link href="/">{t('home')}</Link>
             </Button>
           ) : null}
         </div>
+        <Link href="/heritage-museum" className="inline-block text-sm text-primary underline-offset-4 hover:underline">
+          ← {t('back')}
+        </Link>
       </div>
     </div>
   );

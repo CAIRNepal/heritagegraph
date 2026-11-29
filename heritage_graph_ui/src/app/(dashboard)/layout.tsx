@@ -10,12 +10,20 @@ import { Toaster } from '@/components/ui/sonner';
 import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import { ApiBaseWarning } from '@/components/api-base-warning';
 import { CommandMenu } from '@/components/command-menu';
-import { SkipToContent } from '@/components/public-shell';
+import { PublicShell, SkipToContent } from '@/components/public-shell';
+import { useSession } from 'next-auth/react';
 import { OntologyProvider } from '@/lib/ontology/OntologyProvider';
 import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner';
 import { PwaRegister } from '@/components/pwa-register';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const { status } = useSession();
+  // Signed out, there is no workspace to show: the sidebar's tools (queues,
+  // QR contributions, thirty record types) mean nothing to a visitor. Pages
+  // here that a visitor may reach (the contribute explainer, a redirect while
+  // the session resolves) render in the public shell instead.
+  if (status === 'unauthenticated') return <PublicShell>{children}</PublicShell>;
+
   return (
     <OntologyProvider>
     <PwaRegister />

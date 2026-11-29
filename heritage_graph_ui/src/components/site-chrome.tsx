@@ -11,6 +11,7 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { Github, Mail, ExternalLink } from 'lucide-react';
@@ -19,6 +20,7 @@ import AuthButtons from '@/components/AuthButtons';
 import { CommandMenuTrigger } from '@/components/command-menu';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { MobileMenu } from '@/components/site-nav';
 import { UserProgressBadge } from '@/components/progression-widgets';
 
 const NotificationBell = dynamic(
@@ -42,15 +44,34 @@ export function HeaderControls() {
       <CommandMenuTrigger />
       {authed ? <UserProgressBadge /> : null}
       {authed ? <NotificationBell /> : null}
-      <LanguageSwitcher />
-      <AuthButtons />
-      <ThemeToggle />
+      {/* On a narrow bar, language and sign-in move into the menu. */}
+      <div className="hidden items-center gap-3 @[52rem]/header:flex">
+        <LanguageSwitcher />
+        <AuthButtons />
+      </div>
+      <MobileMenu
+        extra={
+          <>
+            <LanguageSwitcher />
+            <AuthButtons />
+            <ThemeToggle withLabel className="justify-start" />
+          </>
+        }
+      />
     </div>
   );
 }
 
+const FOOTER_LINKS = [
+  { key: 'stories', href: '/stories' },
+  { key: 'methods', href: '/methods' },
+  { key: 'privacy', href: '/privacy' },
+  { key: 'terms', href: '/terms' },
+] as const;
+
 export function SiteFooter() {
   const t = useTranslations('common');
+  const tNav = useTranslations('nav');
   return (
     <footer className="border-t border-border bg-card/40 px-4 py-2 backdrop-blur-sm md:px-6">
       <div className="flex items-center justify-between gap-4 text-xs text-muted-foreground">
@@ -70,7 +91,15 @@ export function SiteFooter() {
             {t('copyright', { year: new Date().getFullYear() })}
           </span>
         </div>
+        <nav aria-label={tNav('footer')} className="hidden flex-wrap items-center gap-x-4 gap-y-1 md:flex">
+          {FOOTER_LINKS.map(({ key, href }) => (
+            <Link key={href} href={href} className="hover:text-foreground focus-visible:text-foreground">
+              {tNav(key)}
+            </Link>
+          ))}
+        </nav>
         <div className="flex items-center gap-1">
+          <ThemeToggle />
           <a
             href="https://github.com/CAIRNepal/heritagegraph"
             target="_blank"

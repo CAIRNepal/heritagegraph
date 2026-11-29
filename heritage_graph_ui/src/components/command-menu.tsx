@@ -6,6 +6,7 @@
  */
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import {
   IconLayoutDashboard,
@@ -61,7 +62,7 @@ const NAVIGATE: Entry[] = [
   { label: 'Map of Nepal', href: '/heritage-museum?lens=map', icon: IconWorld, keywords: 'atlas map globe geography places where' },
   { label: 'Heritage Museum', href: '/heritage-museum', icon: IconBuildingMonument, keywords: 'explore exhibit timeline connections live kg panorama' },
   { label: 'Stories', href: '/stories', icon: IconBuildingMonument, keywords: 'story narrative read follow' },
-  { label: 'Leaderboard', href: '/leaderboard', icon: IconTrophy, keywords: 'ranking contributors' },
+  { label: 'Contributors', href: '/community/contributors', icon: IconTrophy, keywords: 'contributors credits people' },
   { label: 'Progression', href: '/progression', icon: IconMedal, keywords: 'badges achievements' },
   { label: 'Contributors', href: '/community/contributors', icon: IconUsers, keywords: 'community people' },
   { label: 'Review Workspace', href: '/review', icon: IconListCheck, keywords: 'curation moderate' },
@@ -208,21 +209,34 @@ export function CommandMenu() {
 
 /** A header button that opens the palette and shows the ⌘K hint. */
 export function CommandMenuTrigger() {
+  const t = useTranslations('nav');
   const dispatch = React.useCallback(() => {
     document.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }),
     );
   }, []);
   return (
-    <button
-      type="button"
-      onClick={dispatch}
-      aria-label="Open search (Command or Control + K)"
-      className="hidden @[44rem]/header:inline-flex items-center gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-    >
-      <IconSearch className="h-3.5 w-3.5" />
-      <span>Search…</span>
-      <kbd className="ml-1 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
-    </button>
+    <>
+      {/* Wide bar: a labelled field with the shortcut. */}
+      <button
+        type="button"
+        onClick={dispatch}
+        aria-label={t('openSearch')}
+        className="hidden @[44rem]/header:inline-flex items-center gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+      >
+        <IconSearch className="h-3.5 w-3.5" />
+        <span>{t('searchShort')}</span>
+        <kbd className="ml-1 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+      </button>
+      {/* Narrow bar: search is still one tap away. */}
+      <button
+        type="button"
+        onClick={dispatch}
+        aria-label={t('openSearch')}
+        className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted @[44rem]/header:hidden"
+      >
+        <IconSearch className="size-5" />
+      </button>
+    </>
   );
 }

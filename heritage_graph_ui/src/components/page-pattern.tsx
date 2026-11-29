@@ -392,3 +392,43 @@ export function ScreenCard({
     </figure>
   );
 }
+
+/* ── Page header (utility pages) ───────────────────────────────────────── */
+
+interface PageHeaderProps {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  lede?: ReactNode;
+  /** At most one primary and one secondary action. */
+  actions?: ReactNode;
+  titleId?: string;
+  className?: string;
+}
+
+/**
+ * The top of every page that is not a marketing page: lists, the record
+ * page, methods, researchers, the contribute hub, workspace pages, legal.
+ * Marketing pages use `PageHero`.
+ */
+export function PageHeader({ eyebrow, title, lede, actions, titleId, className }: PageHeaderProps) {
+  return (
+    <header
+      className={cn(
+        'mb-8 flex flex-col gap-4 border-b border-border pb-6 @3xl/main:flex-row @3xl/main:items-end @3xl/main:justify-between',
+        className,
+      )}
+    >
+      <div className="min-w-0">
+        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+        <h1
+          id={titleId}
+          className="mt-2 font-serif text-3xl leading-tight tracking-[-0.01em] text-balance sm:text-4xl"
+        >
+          {title}
+        </h1>
+        {lede ? <p className="mt-3 max-w-[60ch] text-muted-foreground">{lede}</p> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap gap-3">{actions}</div> : null}
+    </header>
+  );
+}

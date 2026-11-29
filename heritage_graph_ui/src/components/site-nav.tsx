@@ -38,11 +38,16 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
-/** The destinations a visitor navigates by. */
-const PRIMARY = [
-  { key: 'heritageMuseum', href: '/heritage-museum' },
-  { key: 'stories', href: '/stories' },
+/**
+ * The destinations a visitor navigates by, one per audience: someone curious
+ * explores, someone who knows contributes, someone who studies goes to the
+ * researchers' page. Stories are reached from records and the footer until
+ * there are curated ones.
+ */
+export const PRIMARY = [
+  { key: 'explore', href: '/heritage-museum' },
   { key: 'contribute', href: '/contribute' },
+  { key: 'researchers', href: '/researchers' },
 ] as const;
 
 /**
@@ -52,10 +57,9 @@ const PRIMARY = [
  * repetition is deliberate: the label a visitor looks for when they want to
  * know who is behind this is "About", not "Reference".
  */
-const REFERENCE = [
+export const REFERENCE = [
   { key: 'about', href: '/about' },
   { key: 'methods', href: '/methods' },
-  { key: 'dataStatistics', href: '/dashboard' },
   { key: 'team', href: '/team' },
   { key: 'contributors', href: '/community/contributors' },
   { key: 'organizations', href: '/community/organizations' },
@@ -69,7 +73,6 @@ function isActive(pathname: string, href: string) {
 export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: boolean }) {
   const t = useTranslations('nav');
   const pathname = usePathname() ?? '/';
-  const [open, setOpen] = useState(false);
 
   const referenceActive = REFERENCE.some((r) => isActive(pathname, r.href));
 
@@ -141,56 +144,59 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         </DropdownMenu>
       </nav>
 
-      {/* Below that width the same links live in a sheet. A nav that silently
-          disappears on a narrow screen is worse than no nav. */}
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger
-          aria-label={t('navigation')}
-          className="ml-1 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
-        >
-          <Menu className="size-4.5" aria-hidden="true" />
-        </SheetTrigger>
-        <SheetContent side="left" className="w-72 p-0">
-          <SheetTitle className="border-b border-border px-5 py-4 font-serif text-base">
-            {t('navigation')}
-          </SheetTitle>
-          <nav className="flex flex-col gap-1 p-3">
-            {PRIMARY.map(({ key, href }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  'rounded-md px-3 py-2 text-sm transition-colors',
-                  isActive(pathname, href)
-                    ? 'bg-muted font-medium text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-                )}
-              >
-                {t(key)}
-              </Link>
-            ))}
-            <p className="mt-4 px-3 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground">
-              {t('about')}
-            </p>
-            {REFERENCE.map(({ key, href }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  'rounded-md px-3 py-2 text-sm transition-colors',
-                  isActive(pathname, href)
-                    ? 'bg-muted font-medium text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-                )}
-              >
-                {t(key)}
-              </Link>
-            ))}
-          </nav>
-        </SheetContent>
-      </Sheet>
     </div>
+  );
+}
+
+/**
+ * The phone menu: everything the bar holds on a wide screen, in one sheet at
+ * the right-hand end of the bar — search, the destinations, About, language,
+ * sign in and dark mode. Below the header's 52rem the bar itself carries only
+ * the wordmark, search and this button.
+ */
+export function MobileMenu({ extra }: { extra?: React.ReactNode }) {
+  const t = useTranslations('nav');
+  const pathname = usePathname() ?? '/';
+  const [open, setOpen] = useState(false);
+  const item = (href: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      onClick={() => setOpen(false)}
+      className={cn(
+        'rounded-md px-3 py-2.5 text-base transition-colors',
+        isActive(pathname, href)
+          ? 'bg-muted font-medium text-foreground'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+      )}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        aria-label={t('menuTitle')}
+        className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
+      >
+        <Menu className="size-5" aria-hidden="true" />
+      </SheetTrigger>
+      <SheetContent side="right" className="flex w-80 flex-col gap-0 p-0">
+        <SheetTitle className="border-b border-border px-5 py-4 font-serif text-base">{t('menuTitle')}</SheetTitle>
+        <nav aria-label={t('navigation')} className="flex flex-col gap-1 p-3">
+          {PRIMARY.map(({ key, href }) => item(href, t(key)))}
+          <p className="mt-4 px-3 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground">
+            {t('about')}
+          </p>
+          {REFERENCE.map(({ key, href }) => item(href, t(key)))}
+        </nav>
+        <div className="mt-auto flex flex-col gap-3 border-t border-border p-4" onClick={(e) => {
+          // Signing in or switching language leaves the page; close the sheet.
+          if ((e.target as HTMLElement).closest('button,a')) setOpen(false);
+        }}>
+          {extra}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

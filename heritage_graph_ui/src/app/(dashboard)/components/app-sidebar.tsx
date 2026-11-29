@@ -249,7 +249,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             ...(showAuthedNav
               ? [{ title: t('progression'), url: '/progression', icon: IconMedal }]
               : []),
-            { title: t('leaderboard'), url: '/leaderboard', icon: IconTrophy },
+            { title: t('contributors'), url: '/community/contributors', icon: IconTrophy },
           ]}
         />
         ) : null}
