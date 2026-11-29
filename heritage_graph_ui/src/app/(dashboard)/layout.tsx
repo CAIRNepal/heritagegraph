@@ -10,7 +10,6 @@ import { Toaster } from '@/components/ui/sonner';
 import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import { ApiBaseWarning } from '@/components/api-base-warning';
 import { CommandMenu } from '@/components/command-menu';
-import { WelcomeDialog } from '@/components/welcome-dialog';
 import { OntologyProvider } from '@/lib/ontology/OntologyProvider';
 import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner';
 import { PwaRegister } from '@/components/pwa-register';
@@ -94,7 +93,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Global ⌘K command palette + first-visit onboarding */}
       <CommandMenu />
-      <WelcomeDialog />
 
       {/* Chat Widget */}
       <ChatContextWrapper surface="dashboard">

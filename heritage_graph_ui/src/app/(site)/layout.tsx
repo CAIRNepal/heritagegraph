@@ -26,7 +26,6 @@ import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner
 import { HeaderControls, SiteBar, SiteFooter } from '@/components/site-chrome';
 import { SiteNav } from '@/components/site-nav';
 import { Toaster } from '@/components/ui/sonner';
-import { WelcomeDialog } from '@/components/welcome-dialog';
 import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import { OntologyProvider } from '@/lib/ontology/OntologyProvider';
 import { PwaRegister } from '@/components/pwa-register';
@@ -62,7 +61,6 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         toastOptions={{ duration: 4000 }}
       />
       <CommandMenu />
-      <WelcomeDialog />
       <ChatContextWrapper surface="dashboard">
         <></>
       </ChatContextWrapper>
