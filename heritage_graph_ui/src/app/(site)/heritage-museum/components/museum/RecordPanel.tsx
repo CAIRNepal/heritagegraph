@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { IconBook2, IconExternalLink, IconRoute } from '@tabler/icons-react';
+import { IconExternalLink, IconRoute } from '@tabler/icons-react';
 
 import { Button } from '@/components/ui/button';
 import { useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
@@ -11,7 +11,7 @@ import { distanceKm, eraOf, roundAltitude, type AtlasPlace } from '@/lib/heritag
 import { provenanceTier, wikidataIdIn } from '@/lib/heritage-museum/provenance-tier';
 import type { Lens } from '@/lib/heritage-museum/museum-state';
 import type { CollectionSource } from '@/lib/heritage-museum/use-heritage-collection';
-import { isCuratedResourceIri, resourceIriToDetailHref } from '@/lib/provenance';
+import { isCuratedResourceIri } from '@/lib/provenance';
 import { recordRef } from '@/lib/stories/build-story';
 import { cn } from '@/lib/utils';
 
@@ -157,8 +157,9 @@ export function RecordPanel({
   const rest = connections.filter((x) => !here.includes(x));
   const linkedLocated = connections.some((x) => placeById.has(x.other.id));
   const ref = isCuratedResourceIri(node.id) ? recordRef(node.id) : null;
-  const storyHref = ref && connections.length >= 2 ? `/stories/${ref.segment}/${ref.pk}` : null;
-  const detailHref = resourceIriToDetailHref(node.id);
+  // One way out to the record's own page: the story walk and the knowledge
+  // table view were two more URLs for the same record.
+  const recordPageHref = ref ? `/records/${ref.segment}/${ref.pk}` : null;
   const lede = node.significance || node.description;
   const tier = provenanceTier(node.recordSource);
   const qid = wikidataIdIn(node.recordSource?.citation);
@@ -249,11 +250,11 @@ export function RecordPanel({
             {tr('openExhibit')}
           </Button>
         ) : null}
-        {storyHref ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={storyHref}>
-              <IconBook2 className="size-3.5" aria-hidden />
-              {tr('readStory')}
+        {recordPageHref ? (
+          <Button asChild size="sm" variant={lens !== 'exhibit' ? 'outline' : 'default'}>
+            <Link href={recordPageHref}>
+              <IconExternalLink className="size-3.5" aria-hidden />
+              {tp('openRecord')}
             </Link>
           </Button>
         ) : null}
@@ -263,16 +264,11 @@ export function RecordPanel({
             {ta('showConnections')}
           </Button>
         ) : null}
-        {detailHref ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={detailHref}>
-              <IconExternalLink className="size-3.5" aria-hidden />
-              {ta('knowledgeRecord')}
-            </Link>
-          </Button>
-        ) : null}
       </div>
 
+      {/* Where and When appear only when the record has them: a whole-Nepal
+          map captioned "No location recorded" reads as content. */}
+      {c || borrowedFrom ? (
       <Section id="rp-where" title={t('where')} action={c && lens !== 'map' ? <LensLink onClick={() => onLens('map')}>{t('openMap')}</LensLink> : undefined}>
         <NepalMiniMap nodes={allNodes} selectedId={node.id} />
         {c ? (
@@ -307,23 +303,18 @@ export function RecordPanel({
               {tr('within', { place: borrowedFrom.label })}
             </button>
           </p>
-        ) : (
-          <p className="text-[13px] text-muted-foreground">{t('noLocation')}</p>
-        )}
+        ) : null}
       </Section>
+      ) : null}
 
+      {y != null ? (
       <Section id="rp-when" title={t('when')}>
         <MiniTimeline nodes={allNodes} selectedId={node.id} />
         <p className="text-[13px]">
-          {y != null ? (
-            <>
-              {words.year(y)} · {eraName(eraOf(y))}
-            </>
-          ) : (
-            <span className="text-muted-foreground">{t('noDate')}</span>
-          )}
+          {words.year(y)} · {eraName(eraOf(y))}
         </p>
       </Section>
+      ) : null}
 
       {here.length ? (
         <Section id="rp-here" title={ta('atThisPlace', { count: here.length })}>

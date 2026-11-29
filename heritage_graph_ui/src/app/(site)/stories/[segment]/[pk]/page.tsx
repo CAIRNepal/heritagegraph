@@ -1,15 +1,15 @@
-import { StoryClient } from './story-client';
-
-export const metadata = {
-  title: 'Story',
-  description: 'A story built from the HeritageGraph knowledge graph: each stop answers a question the last one raised.',
-};
+import { permanentRedirect } from 'next/navigation';
 
 interface StoryPageProps {
   params: Promise<{ segment: string; pk: string }>;
 }
 
+/**
+ * A story walk showed the same record and the same links as the record page,
+ * on a second URL. Two URLs for one object breaks citation, so the walk is
+ * now the record page's "Connected records" section.
+ */
 export default async function StoryPage({ params }: StoryPageProps) {
   const { segment, pk } = await params;
-  return <StoryClient segment={segment} pk={pk} />;
+  permanentRedirect(`/records/${segment}/${pk}#threads`);
 }

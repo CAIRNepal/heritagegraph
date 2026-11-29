@@ -23,6 +23,7 @@ import {
 import { ImageAttribution } from '@/app/(site)/heritage-museum/components/ImageAttribution';
 import { ProvenanceBadge } from '@/components/records/ProvenanceBadge';
 import type { FeaturedRecord } from '@/lib/unesco/featured-record';
+import { recordRef } from '@/lib/stories/build-story';
 import { cn } from '@/lib/utils';
 
 const RELATION_ICON: Record<string, TablerIcon> = {
@@ -31,8 +32,12 @@ const RELATION_ICON: Record<string, TablerIcon> = {
   tradition: IconBuildingCommunity,
 };
 
+/** The record's own page; anything without one opens in the museum. */
 function recordHref(id: string) {
-  return `/heritage-museum?source=demo&node=${encodeURIComponent(id)}`;
+  const ref = recordRef(id);
+  return ref
+    ? `/records/${ref.segment}/${ref.pk}`
+    : `/heritage-museum?source=demo&node=${encodeURIComponent(id)}`;
 }
 
 interface FeaturedRecordCardProps {

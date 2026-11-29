@@ -19,13 +19,18 @@ import { ImageAttribution } from '@/app/(site)/heritage-museum/components/ImageA
 import { ProvenanceBadge } from '@/components/records/ProvenanceBadge';
 import { ScreenCard, Spread, SpreadText } from '@/components/page-pattern';
 import type { CorpusHit, FeaturedRecord } from '@/lib/unesco/featured-record';
+import { recordRef } from '@/lib/stories/build-story';
 import { cn } from '@/lib/utils';
 
 const TABS = ['find', 'follow', 'check'] as const;
 type Tab = (typeof TABS)[number];
 
+/** The record's own page; anything without one opens in the museum. */
 function recordHref(id: string) {
-  return `/heritage-museum?source=demo&node=${encodeURIComponent(id)}`;
+  const ref = recordRef(id);
+  return ref
+    ? `/records/${ref.segment}/${ref.pk}`
+    : `/heritage-museum?source=demo&node=${encodeURIComponent(id)}`;
 }
 
 interface ExploreTabsProps {

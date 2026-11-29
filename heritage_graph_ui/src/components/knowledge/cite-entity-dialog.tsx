@@ -38,6 +38,9 @@ interface CiteEntityDialogProps {
   date?: string;
   id: string;
   trigger?: React.ReactNode;
+  /** Defaults to the curated-data licence; imported records carry their source's. */
+  licenseLabel?: string;
+  licenseUrl?: string;
 }
 
 export function CiteEntityDialog({
@@ -47,6 +50,8 @@ export function CiteEntityDialog({
   date,
   id,
   trigger,
+  licenseLabel = LICENSE_LABEL,
+  licenseUrl = LICENSE_URL,
 }: CiteEntityDialogProps) {
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -64,7 +69,7 @@ export function CiteEntityDialog({
   author       = {${authorStr}},
   year         = {${year}},
   howpublished = {${PUBLISHER}},
-  note         = {${typeLabel}. Licensed under ${LICENSE_LABEL}},
+  note         = {${typeLabel}. Licensed under ${licenseLabel}},
   url          = {${url}}
 }`;
 
@@ -76,7 +81,7 @@ export function CiteEntityDialog({
       `PB  - ${PUBLISHER}`,
       `KW  - ${typeLabel}`,
       `UR  - ${url}`,
-      `M2  - Licensed under ${LICENSE_LABEL}`,
+      `M2  - Licensed under ${licenseLabel}`,
       "ER  - ",
     ].join("\n");
 
@@ -90,7 +95,7 @@ export function CiteEntityDialog({
         url,
         datePublished: String(year),
         publisher: { "@type": "Organization", name: "CAIR-Nepal" },
-        license: LICENSE_URL,
+        license: licenseUrl,
         creator: (authorList.length ? authorList : ["HeritageGraph contributors"]).map((a) => ({
           "@type": "Person",
           name: a,
@@ -101,7 +106,7 @@ export function CiteEntityDialog({
     );
 
     return { bibtex, ris, jsonld };
-  }, [title, id, authorStr, authorList, year, typeLabel, url]);
+  }, [title, id, authorStr, authorList, year, typeLabel, url, licenseLabel, licenseUrl]);
 
   const copy = async (key: string, text: string) => {
     try {
@@ -146,12 +151,12 @@ export function CiteEntityDialog({
           <DialogDescription>
             Reusable under{" "}
             <a
-              href={LICENSE_URL}
+              href={licenseUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              {LICENSE_LABEL}
+              {licenseLabel}
             </a>{" "}
             with attribution. Copy a citation in your preferred format.
           </DialogDescription>

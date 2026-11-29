@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { recordRef } from '@/lib/stories/build-story';
 import {
   IconExternalLink,
   IconPlayerPause,
@@ -18,7 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { EntityRecordPanel } from '@/components/records/EntityRecordPanel';
 import { isEquirectangular } from '@/lib/heritage-museum/panorama-support';
-import { isCuratedResourceIri, resourceIriToDetailHref } from '@/lib/provenance';
+import { isCuratedResourceIri } from '@/lib/provenance';
 import { provenanceTier } from '@/lib/heritage-museum/provenance-tier';
 import { unescoStatementForLabel } from '@/lib/unesco/status';
 import { cn } from '@/lib/utils';
@@ -54,6 +55,7 @@ interface ExhibitViewProps {
 export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onExpand, expanding, onShowOnMap }: ExhibitViewProps) {
   const t = useTranslations('heritageMuseum');
   const tx = useTranslations('heritageMuseum.exhibit');
+  const tRec = useTranslations('record');
   const tp = useTranslations('heritageMuseum.panel');
   const tGloss = useTranslations('entityRecord.typeGloss');
   const tUnesco = useTranslations('unescoEntry');
@@ -64,7 +66,9 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
   const year = yearOf(node);
   const place = placeOf(connections);
   const unesco = unescoStatementForLabel(node.label);
-  const detailHref = resourceIriToDetailHref(node.id);
+  // The record's own page; the knowledge-table view is a contributor tool.
+  const ref = recordRef(node.id);
+  const detailHref = ref ? `/records/${ref.segment}/${ref.pk}` : null;
   // What the record rests on, not merely which graph it came from: most live
   // records are Wikidata imports, and "reviewed" would overstate them.
   const tier = isCuratedResourceIri(node.id) ? provenanceTier(node.recordSource) : null;
@@ -297,11 +301,12 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         </details>
       ) : null}
 
-      <section className="grid max-w-[46rem] gap-2 pt-6 pb-2" aria-labelledby="exhibit-record">
-        <h3 id="exhibit-record" className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
-          {tx('record')}
-        </h3>
-        <dl className="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-[13px]">
+      {/* Identifiers are for researchers: collapsed, not inline in front of a visitor. */}
+      <details className="grid max-w-[46rem] gap-2 pt-6 pb-2">
+        <summary className="cursor-pointer text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+          {tRec('researchers.title')}
+        </summary>
+        <dl className="m-0 mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-[13px]">
           <dt className="text-muted-foreground">ID</dt>
           <dd className="m-0 font-mono text-xs break-all text-foreground">{node.id}</dd>
           <dt className="text-muted-foreground">{tp('hgClass')}</dt>
@@ -309,7 +314,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           <dt className="text-muted-foreground">CIDOC-CRM</dt>
           <dd className="m-0 font-mono text-xs break-all text-foreground">{node.cidocMapping}</dd>
         </dl>
-      </section>
+      </details>
 
       {showPanorama && image ? (
         <PanoramaViewer imageUrl={image} node={node} reducedMotion={reducedMotion} onClose={() => setShowPanorama(false)} />

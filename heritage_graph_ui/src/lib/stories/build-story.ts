@@ -252,8 +252,9 @@ export function storyReadyRecords(index: GraphIndex, min = 2): StoryRecord[] {
     .map((s) => s.record);
 }
 
+/** A record's connected records: the story walk now lives on the record page. */
 export function storyHref(record: Pick<StoryRecord, 'segment' | 'pk'>): string {
-  return `/stories/${record.segment}/${record.pk}`;
+  return `/records/${record.segment}/${record.pk}#threads`;
 }
 
 export function recordHref(record: Pick<StoryRecord, 'segment' | 'pk'>): string {
