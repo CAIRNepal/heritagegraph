@@ -285,7 +285,12 @@ class Command(BaseCommand):
                                 loc_id=loc_id,
                                 struct_id=struct_id,
                                 person_id=person_id,
-                                editor=user,
+                                # A second account: nobody accepts their own work.
+                                editor=User.objects.create_user(
+                                    username=f"e2e_reviewer_{marker}",
+                                    email=f"e2e_reviewer_{marker}@heritagegraph.test",
+                                    password="e2e-pass-123",
+                                ),
                             )
                             report.add(
                                 "review_accept_publish",

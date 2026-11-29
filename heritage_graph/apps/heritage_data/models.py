@@ -172,6 +172,55 @@ class IllegalStatusTransition(ValueError):
     """Raised when a review decision is not a legal workflow step."""
 
 
+class SelfReview(PermissionError):
+    """Raised when a reviewer tries to decide on their own contribution."""
+
+    def __init__(self):
+        super().__init__(
+            "You can't review your own contribution. Another reviewer has to accept it."
+        )
+
+
+def _is_promoted_public_contribution(entity) -> bool:
+    """A QR/public note promoted by a curator: the curator is recorded as the
+    wrapper's contributor, but the author is the visitor who wrote the note."""
+    revision = entity.current_revision or entity.get_latest_revision()
+    data = getattr(revision, "data", None)
+    return isinstance(data, dict) and bool(data.get("_public_contribution_id"))
+
+
+def _require_other_reviewer(entity, editor) -> None:
+    """Nobody accepts their own work: what reaches the public graph has been
+    read by at least one person besides its author.
+
+    The exception is a promoted public contribution, whose author is the
+    visitor; the curator who promoted it is its first independent reader.
+    """
+    if (
+        editor is not None
+        and entity.contributor_id is not None
+        and editor.pk == entity.contributor_id
+        and not _is_promoted_public_contribution(entity)
+    ):
+        raise SelfReview()
+
+
+def _require_revision_evidence(data) -> None:
+    """A record with no linked CIDOC row is checked on its revision data, so
+    the "every accepted record names its source" rule has no gap."""
+    from apps.cidoc_data.registry_slots import MissingEvidence
+
+    if isinstance(data, dict) and (
+        data.get("source") or (str(data.get("source_citation") or "")).strip()
+    ):
+        return
+    raise MissingEvidence(
+        "This record names no source. Ask the contributor for one (Request "
+        "changes) before accepting: a book, inscription, interview, site "
+        "visit or personal knowledge."
+    )
+
+
 def _require_transition(entity, new_status: str) -> None:
     from apps.cidoc_data.canonical_status import can_transition
 
@@ -186,6 +235,7 @@ def accept_contribution(self, editor, comment=None):
     """Accept the contribution: apply the reviewed revision to the CIDOC row
     and publish it (status drives the RDF projection gate)."""
     _require_transition(self, "accepted")
+    _require_other_reviewer(self, editor)
     with transaction.atomic():
         # Accept what the reviewer is looking at: current_revision (set by
         # staging and restored by rejection). Falling back to the newest
@@ -217,6 +267,8 @@ def accept_contribution(self, editor, comment=None):
         self.save()
 
         cidoc = _resolve_linked_cidoc_instance(self)
+        if cidoc is None:
+            _require_revision_evidence(data)
         if cidoc is not None:
             from apps.cidoc_data.registry_slots import (
                 apply_revision_extras,

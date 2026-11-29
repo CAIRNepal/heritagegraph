@@ -1635,7 +1635,7 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
         from apps.cidoc_data.registry_slots import MissingEvidence
 
         from .dual_review import AwaitingSecondReview
-        from .models import IllegalStatusTransition
+        from .models import IllegalStatusTransition, SelfReview
 
         try:
             if action == "accept":
@@ -1653,6 +1653,8 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
                 )
         except (IllegalStatusTransition, MissingEvidence) as exc:
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except SelfReview as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         except AwaitingSecondReview:
             return Response(
                 {
@@ -2571,6 +2573,14 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
 
         verdict = serializer.validated_data["verdict"]
         feedback = serializer.validated_data.get("feedback", "")
+
+        # A contributor never decides on their own record, whatever the verdict.
+        from .models import SelfReview, _require_other_reviewer
+
+        try:
+            _require_other_reviewer(entity, request.user)
+        except SelfReview as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
 
         # Create the review decision record
         decision = ReviewDecision.objects.create(

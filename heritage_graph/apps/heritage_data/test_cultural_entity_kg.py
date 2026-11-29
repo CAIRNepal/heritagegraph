@@ -54,6 +54,7 @@ class CulturalEntityToKgTest(APITestCase):
                     "name": "Indra Jatra (e2e)",
                     "category": "festival",
                     "description": "Street festival of Kathmandu (e2e test).",
+                    "source_citation": "Field notes, 2026.",
                 },
             },
             format="json",

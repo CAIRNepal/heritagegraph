@@ -55,7 +55,8 @@ class KgDedupeAndGhostCleanupTest(APITestCase):
         with self.captureOnCommitCallbacks(execute=True):
             resp = self.client.post(
                 "/api/v1/cidoc/monuments/",
-                {"source_citation": "Test fixture source.", 
+                {
+                    "source_citation": "Test fixture source.",
                     "name": "Dedupe Test Stupa",
                     "latitude": "27.7215",
                     "longitude": "85.3620",
@@ -79,9 +80,7 @@ class KgDedupeAndGhostCleanupTest(APITestCase):
         cidoc_rows = engine.query(
             f"SELECT ?p WHERE {{ GRAPH ?g {{ <{cidoc_uri}> ?p ?o }} }}"
         )
-        self.assertGreater(
-            len(cidoc_rows), 0, "canonical CIDOC node must be projected"
-        )
+        self.assertGreater(len(cidoc_rows), 0, "canonical CIDOC node must be projected")
 
         wrapper_rows = engine.query(
             f"SELECT ?p WHERE {{ GRAPH ?g {{ <{wrapper_uri}> ?p ?o }} }}"
@@ -103,7 +102,10 @@ class KgDedupeAndGhostCleanupTest(APITestCase):
                     "name": "Ghost Cleanup Festival",
                     "description": "Standalone entity for ghost-node cleanup test.",
                     "category": "festival",
-                    "form_data": {"name": "Ghost Cleanup Festival"},
+                    "form_data": {
+                        "name": "Ghost Cleanup Festival",
+                        "source_citation": "Field notes, 2026.",
+                    },
                 },
                 format="json",
             )
