@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { IconLayoutSidebarLeftExpand, IconRoute } from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal, IconSearch, IconRoute } from '@tabler/icons-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,8 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
 import type { MapCommand } from '@/app/(site)/atlas/components/AtlasMap';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { Input } from '@/components/ui/input';
+import { FEATURED_RECORD_ID } from '@/lib/unesco/featured-id';
 import { nearbyPlaces, placesOf, type AtlasPlace, type EraId } from '@/lib/heritage-atlas/atlas-model';
 import { useAtlasRelief } from '@/lib/heritage-atlas/use-atlas-relief';
 import { attachRelations, kgNeighborhoodToGraph } from '@/lib/heritage-museum/live-graph';
@@ -140,11 +142,18 @@ export function HeritageMindMapClient() {
     if (!fullGraph?.nodes.length) return null;
     const asked = selectedId ? fullGraph.nodes.find((n) => n.id === selectedId) : undefined;
     if (asked) return asked;
+    // With nothing asked for and nothing filtered, open on the front page's
+    // record, so "Explore" continues from what the visitor was just shown
+    // (it used to open on a city skyline: the best-connected record).
+    if (!kind && !era && !searchQuery.trim()) {
+      const featured = visibleNodes.find((n) => n.id === FEATURED_RECORD_ID);
+      if (featured) return featured;
+    }
     const pool = visibleNodes.length ? visibleNodes : fullGraph.nodes;
     const photographed = pool.filter((n) => n.imageUrl || n.images?.length);
     const ranked = (photographed.length ? photographed : pool).slice().sort((a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0));
     return ranked[0] ?? null;
-  }, [fullGraph, selectedId, visibleNodes, degree]);
+  }, [fullGraph, selectedId, visibleNodes, degree, kind, era, searchQuery]);
 
   const connections = useMemo(
     () => (selectedNode && fullGraph ? connectionsOf(selectedNode, fullGraph) : []),
@@ -345,15 +354,27 @@ export function HeritageMindMapClient() {
         />
       }
       filters={
-        <div className="grid gap-2.5">
-          <PeriodFilter era={era} onEra={setEra} counts={periodCounts} />
-          {datedCount > 1 ? (
-            <Button type="button" onClick={startTour} className="w-full">
-              <IconRoute className="size-4" aria-hidden />
-              {ta('tour')}
-            </Button>
-          ) : null}
-        </div>
+        // Few records carry a date, so the period filter and the time walk are
+        // tucked behind a disclosure that says how many are dated, instead of
+        // a row of mostly-empty periods and a primary button promising a
+        // timeline the data can't support.
+        <details
+          className="group rounded-lg border border-border bg-card px-3 py-2"
+          open={era != null || datedCount >= visibleNodes.length / 4}
+        >
+          <summary className="cursor-pointer text-sm text-foreground">
+            {tx('periodFilter', { count: datedCount })}
+          </summary>
+          <div className="mt-2.5 grid gap-2.5">
+            <PeriodFilter era={era} onEra={setEra} counts={periodCounts} />
+            {datedCount > 1 ? (
+              <Button type="button" variant="outline" size="sm" onClick={startTour} className="w-full">
+                <IconRoute className="size-4" aria-hidden />
+                {ta('tour')}
+              </Button>
+            ) : null}
+          </div>
+        </details>
       }
     />
   );
@@ -445,7 +466,7 @@ export function HeritageMindMapClient() {
   const fullBleed = lens === 'map';
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground lg:h-full lg:overflow-hidden">
       {/* One short announcement per move, instead of re-reading the whole panel. */}
       <p className="sr-only" aria-live="polite">
         {selectedNode ? tl('announce', { label: selectedNode.label, lens: tl(lens), k: index + 1, n: visibleNodes.length }) : ''}
@@ -470,10 +491,25 @@ export function HeritageMindMapClient() {
         <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
             {!railColumn ? (
-              <Button type="button" variant="outline" size="sm" onClick={() => setRailOpen(true)} aria-label={tx('browseCollection')}>
-                <IconLayoutSidebarLeftExpand className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tx('browseCollection')}</span>
-              </Button>
+              <>
+                {/* On a narrow screen search is always visible, and the
+                    collection's filters sit behind one labelled button. */}
+                <div className="relative order-first w-full">
+                  <IconSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                  <Input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={tx('searchPlaceholder')}
+                    aria-label={tx('searchPlaceholder')}
+                    className="h-10 pl-9"
+                  />
+                </div>
+                <Button type="button" variant="outline" size="sm" onClick={() => setRailOpen(true)}>
+                  <IconAdjustmentsHorizontal className="size-4" aria-hidden />
+                  {tx('filters')}
+                </Button>
+              </>
             ) : null}
             <LensTabs lens={lens} onLens={setLens} counts={lensCounts} />
             {/* Position and shortcuts are for wide, keyboard screens; on a phone
@@ -493,7 +529,7 @@ export function HeritageMindMapClient() {
             id={LENS_PANEL_ID}
             role="tabpanel"
             aria-labelledby={`museum-lens-${lens}`}
-            className={fullBleed && wide ? 'min-h-0 overflow-hidden' : 'min-h-0 overflow-auto'}
+            className={fullBleed && wide ? 'min-h-0 overflow-hidden' : 'min-h-0 lg:overflow-auto'}
           >
             {fullBleed && !wide ? <div className="h-[62vh] min-h-[420px]">{stage}</div> : stage}
             {!wide && panel ? <div className="border-t border-border px-4 pt-5 pb-10 sm:px-6">{panel}</div> : null}

@@ -13,6 +13,7 @@ import type { Lens } from '@/lib/heritage-museum/museum-state';
 import type { CollectionSource } from '@/lib/heritage-museum/use-heritage-collection';
 import { isCuratedResourceIri } from '@/lib/provenance';
 import { recordRef } from '@/lib/stories/build-story';
+import { useRecordTypeLabel } from '@/lib/record-types';
 import { cn } from '@/lib/utils';
 
 import { NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
@@ -144,6 +145,7 @@ export function RecordPanel({
   const t = useTranslations('heritageMuseum.exhibit');
   const tp = useTranslations('heritageMuseum.panel');
   const tr = useTranslations('heritageMuseum.record');
+  const typeLabel = useRecordTypeLabel();
   const { t: ta, eraName, km } = useAtlasWords();
   const words = useExhibitWords();
   const cfg = NODE_TYPE_CONFIG[node.nodeType];
@@ -235,7 +237,7 @@ export function RecordPanel({
             <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[13.5px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                 <span className="size-[9px] rounded-full" style={{ background: cfg?.color }} aria-hidden />
-                {cfg?.label}
+                {typeLabel(node.nodeType)}
               </span>
               {y != null ? <span>{words.year(y)}</span> : null}
             </div>

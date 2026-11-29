@@ -16,7 +16,8 @@ import type { ImageCredit } from '@/app/(site)/heritage-museum/heritage-data';
 import { provenanceTier, type ProvenanceTier } from '@/lib/heritage-museum/provenance-tier';
 
 /** Akash Bhairav temple, Indra Chowk: the corpus record with the most kinds of link. */
-export const FEATURED_RECORD_ID = 'https://cair-nepal.org/heritagegraph/resource/structure/203';
+import { FEATURED_RECORD_ID } from './featured-id';
+export { FEATURED_RECORD_ID };
 
 /** Predicates the card knows how to say in plain words (keys under `unescoEntry.featured.rel`). */
 const RELATION_KEYS: Record<string, string> = {

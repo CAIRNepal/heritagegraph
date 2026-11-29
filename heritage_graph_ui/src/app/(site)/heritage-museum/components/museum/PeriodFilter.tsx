@@ -21,7 +21,8 @@ export function PeriodFilter({ era, onEra, counts }: PeriodFilterProps) {
     <div role="group" aria-label={t('whenTitle')} className="grid gap-1.5">
       <p className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{t('whenTitle')}</p>
       <div className="flex flex-wrap gap-1">
-        {ERAS.map((e) => {
+        {/* Periods with no records in view are left out rather than shown as "0". */}
+        {ERAS.filter((e) => counts[e.id] > 0 || era === e.id).map((e) => {
           const n = counts[e.id];
           const on = era === e.id;
           return (

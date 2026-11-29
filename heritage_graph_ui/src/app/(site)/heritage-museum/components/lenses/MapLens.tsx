@@ -5,11 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { MapCommand } from '@/app/(site)/atlas/components/AtlasMap';
 import { readEraColors, useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
-import { MapControls } from '@/app/(site)/atlas/components/MapChrome';
+import { kindColor, MapControls } from '@/app/(site)/atlas/components/MapChrome';
 import { eraOf, type AtlasPlace, type EraId } from '@/lib/heritage-atlas/atlas-model';
 import type { ReliefMeta } from '@/app/(site)/atlas/components/AtlasMap';
 
-import { NODE_TYPE_CONFIG } from '../../heritage-data';
 import { MandalaLoader } from '../MandalaLoader';
 
 const AtlasMap = dynamic(() => import('@/app/(site)/atlas/components/AtlasMap').then((m) => m.AtlasMap), {
@@ -62,7 +61,7 @@ export function MapLens({ places, unlocated, selectedId, onSelect, linked, relie
   );
 
   const colorOf = useCallback(
-    (p: AtlasPlace) => (colorBy === 'kind' ? NODE_TYPE_CONFIG[p.node.nodeType]?.color ?? '#888' : eraColors?.[eraOf(p.year)] ?? '#888'),
+    (p: AtlasPlace) => (colorBy === 'kind' ? kindColor(p.node.hgCategory) : eraColors?.[eraOf(p.year)] ?? '#888'),
     [colorBy, eraColors],
   );
 

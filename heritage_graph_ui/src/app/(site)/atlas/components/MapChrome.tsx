@@ -1,9 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useEffect, useState } from 'react';
 
 import { ERAS, eraOf, type AtlasPlace } from '@/lib/heritage-atlas/atlas-model';
-import { NODE_TYPE_CONFIG } from '@/app/(site)/heritage-museum/heritage-data';
 import { cn } from '@/lib/utils';
 
 import { ERA_COLOR_VARS, useAtlasWords } from './atlas-words';
@@ -36,17 +37,32 @@ interface MapControlsProps {
 }
 
 /** Extent and base-map switches, and the key, over the top-left of the map. */
+/**
+ * Map colours by broad kind, from the theme's chart tokens: five distinguishable
+ * colours for the five kinds a map shows most, a neutral for the rest. Colouring
+ * by the thirty node types gave six labels that all drew in the same green.
+ */
+const KIND_ORDER = ['tangible', 'conceptual', 'event', 'spatial', 'actor', 'temporal', 'provenance'] as const;
+const KIND_COLOR: Record<string, string> = {
+  tangible: 'var(--chart-1)',
+  conceptual: 'var(--chart-2)',
+  event: 'var(--chart-3)',
+  spatial: 'var(--chart-4)',
+  actor: 'var(--chart-5)',
+};
+export function kindColor(category: string | null | undefined): string {
+  return (category && KIND_COLOR[category]) || 'var(--muted-foreground)';
+}
+
 export function MapControls({ onExtent, basemap, onBasemap, colorBy, onColorBy, places }: MapControlsProps) {
   const { t, eraName, eraSpan } = useAtlasWords();
+  const tKind = useTranslations('museumKinds');
   // Open on wide screens; on a phone the key would cover most of the map.
   const [keyOpen, setKeyOpen] = useState(true);
   useEffect(() => setKeyOpen(window.matchMedia('(min-width: 640px)').matches), []);
   const rows: [string, string][] =
     colorBy === 'kind'
-      ? [...new Map(places.map((p) => [p.node.nodeType, NODE_TYPE_CONFIG[p.node.nodeType]])).values()]
-          .filter(Boolean)
-          .sort((a, b) => a.label.localeCompare(b.label))
-          .map((c) => [c.color, c.label])
+      ? KIND_ORDER.filter((k) => places.some((p) => p.node.hgCategory === k)).map((k) => [kindColor(k), tKind(k)])
       : ERAS.filter((e) => places.some((p) => eraOf(p.year) === e.id)).map((e) => [`var(${ERA_COLOR_VARS[e.id]})`, `${eraName(e.id)} · ${eraSpan(e.id)}`]);
   return (
     <div className="pointer-events-none absolute top-3 left-3 z-[500] grid max-w-[calc(100%-1.5rem)] justify-items-start gap-2">

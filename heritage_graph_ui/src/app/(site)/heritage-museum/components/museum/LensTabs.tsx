@@ -69,8 +69,7 @@ export function LensTabs({ lens, onLens, counts }: LensTabsProps) {
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden />
-            <span className="hidden sm:inline">{t(l)}</span>
-            <span className="sr-only sm:hidden">{t(l)}</span>
+            <span>{t(l)}</span>
             {count != null ? (
               <span className={cn('text-xs tabular-nums', active ? 'opacity-70' : 'text-muted-foreground')}>{count}</span>
             ) : null}

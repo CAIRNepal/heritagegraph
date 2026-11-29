@@ -6,6 +6,7 @@ import { IconSearch, IconX } from '@tabler/icons-react';
 
 import { cn } from '@/lib/utils';
 
+import { useRecordTypeLabel } from '@/lib/record-types';
 import { HG_CATEGORY_CONFIG, NODE_TYPE_CONFIG, type GraphNode, type HgCategory } from '../../heritage-data';
 import { NodeGlyph } from '../../node-icons';
 import { heroImageOf, sizedImage, useExhibitWords, yearOf } from './exhibit-utils';
@@ -82,6 +83,8 @@ export function CollectionRail({
   showTitle = true,
 }: CollectionRailProps) {
   const t = useTranslations('heritageMuseum');
+  const tKind = useTranslations('museumKinds');
+  const typeLabel = useRecordTypeLabel();
   const tx = useTranslations('heritageMuseum.exhibit');
   const words = useExhibitWords();
   const listRef = useRef<HTMLUListElement>(null);
@@ -155,7 +158,7 @@ export function CollectionRail({
               )}
             >
               <span className="size-2 rounded-full" style={{ background: HG_CATEGORY_CONFIG[k].color }} aria-hidden />
-              {HG_CATEGORY_CONFIG[k].label}
+              {tKind(k)}
               <span className={cn('tabular-nums', kind === k ? 'opacity-70' : 'text-muted-foreground')}>{counts[k]}</span>
             </button>
           ))}
@@ -217,7 +220,7 @@ export function CollectionRail({
                       </span>
                     ) : null}
                     <span className="block text-xs text-muted-foreground">
-                      {words.typeLabel(n)}
+                      {typeLabel(n.nodeType)}
                       {y != null ? ` · ${words.year(y)}` : ''}
                     </span>
                   </span>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { recordRef } from '@/lib/stories/build-story';
+import { useRecordTypeLabel } from '@/lib/record-types';
 import {
   IconExternalLink,
   IconPlayerPause,
@@ -24,7 +25,7 @@ import { provenanceTier } from '@/lib/heritage-museum/provenance-tier';
 import { unescoStatementForLabel } from '@/lib/unesco/status';
 import { cn } from '@/lib/utils';
 
-import { HG_CATEGORY_CONFIG, NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
+import { NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
 import { NodeGlyph } from '../../node-icons';
 import { useNarration } from '../../utils/useStoryPlayback';
 import { ImageAttribution } from '../ImageAttribution';
@@ -56,6 +57,8 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
   const t = useTranslations('heritageMuseum');
   const tx = useTranslations('heritageMuseum.exhibit');
   const tRec = useTranslations('record');
+  const tKind = useTranslations('museumKinds');
+  const typeLabel = useRecordTypeLabel();
   const tp = useTranslations('heritageMuseum.panel');
   const tGloss = useTranslations('entityRecord.typeGloss');
   const tUnesco = useTranslations('unescoEntry');
@@ -105,7 +108,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
     <article className="grid gap-0" aria-labelledby="exhibit-title">
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <span className="hidden text-[13px] text-muted-foreground sm:inline">
-          {HG_CATEGORY_CONFIG[node.hgCategory]?.label} / {cfg?.label}
+          {tKind(node.hgCategory)} / {typeLabel(node.nodeType)}
         </span>
         <span className="ml-auto flex gap-1.5">
           <Button type="button" variant="outline" size="sm" onClick={onPrev} disabled={!onPrev} aria-label={tx('previousAria')}>
@@ -163,7 +166,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
             <span className="size-[9px] rounded-full" style={{ background: cfg?.color }} aria-hidden />
-            {cfg?.label}
+            {typeLabel(node.nodeType)}
           </span>
           {year != null ? <span>{words.year(year)}</span> : null}
           {place ? <span>{place.label}</span> : null}
