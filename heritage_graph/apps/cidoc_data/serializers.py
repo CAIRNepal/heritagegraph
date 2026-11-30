@@ -579,6 +579,7 @@ class DataSourceSerializer(serializers.ModelSerializer):
             "ingest_status",
             "iiif_manifest",
             "hg_class",
+            "contributed_by",
             "created_at",
             "updated_at",
         ]

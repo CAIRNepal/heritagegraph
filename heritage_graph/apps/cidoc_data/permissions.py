@@ -53,6 +53,39 @@ class CAREAccessPermission(permissions.BasePermission):
         return user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
 
 
+def is_privileged_curator(user) -> bool:
+    """Staff, superusers, active reviewers, and Reviewers/Moderators group members."""
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_staff or user.is_superuser:
+        return True
+    role = getattr(user, "reviewer_role", None)
+    if role is not None and role.is_active:
+        return True
+    return user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
+
+
+class DataSourceOwnerOrPrivileged(permissions.BasePermission):
+    """
+    Object-level: only the uploader (``contributed_by``) or a privileged curator
+    may modify or delete a DataSource. Safe methods are not restricted here.
+    Rows with no recorded uploader (legacy/imported) are privileged-only.
+    """
+
+    message = "Only the uploader or a curator may modify this source."
+
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if is_privileged_curator(user):
+            return True
+        owner_id = getattr(obj, "contributed_by_id", None)
+        return owner_id is not None and owner_id == user.pk
+
+
 class DataSourceUploadPermission(permissions.BasePermission):
     """Authenticated users may upload; unauthenticated users may only read public sources."""
 
