@@ -17,12 +17,11 @@ changed, weakened or deleted.
 
 | Group | Count | Tests | Root cause | Disposition |
 | --- | ---: | --- | --- | --- |
-| Empty knowledge-graph store | 28 | `test_registry_contribution_matrix` (26 domains), `test_e2e_pipeline.test_full_pipeline_form_to_graph`, `test_form_links` (2), `test_pipeline_phases` (`PublishedEditLifecycleTest` x3, `QRPromotionTest`, `OutboxStaleReplayTest`) | `pyoxigraph` not installed, so projection writes nothing ("projected into the knowledge graph" assertions see `set()`/`[]`). The SHACL "Less than 1 values" lines in the log are advisory output of the same empty-projection runs, not the cause. The same note is in `backend-tests.yml`. | Environment. Passes once `pyoxigraph==0.5.8` is installed. |
+| Empty knowledge-graph store | 31 | `test_registry_contribution_matrix` (23 failing domain subtests), `test_e2e_pipeline.test_full_pipeline_form_to_graph`, `test_form_links` (2), `test_pipeline_phases` (`PublishedEditLifecycleTest` x3, `QRPromotionTest`, `OutboxStaleReplayTest`) | `pyoxigraph` not installed, so projection writes nothing ("projected into the knowledge graph" assertions see `set()`/`[]`). The SHACL "Less than 1 values" lines in the log are advisory output of the same empty-projection runs, not the cause. The same note is in `backend-tests.yml`. | Environment. Passes once `pyoxigraph==0.5.8` is installed. |
 | Snapshot schema version | 1 | `tests.RegistrySnapshotAlignmentTest.test_generated_snapshot_schema_version_matches_live_loader` | (a) `linkml` not installed, and (b) on Windows `core.autocrlf` turned the hashed YAML into CRLF, changing the SHA-256. `registry.generated.json` itself is current (`make ontology-check` passes). | Environment. Fixed for Windows by `.gitattributes` (LF for yaml/ttl); passes with linkml installed. |
 | RDF projection in `apps.heritage_data` | 3 | `test_cultural_entity_form_to_graph`, `test_cidoc_contribution_projects_one_node_not_two`, `test_deleting_cultural_entity_removes_projected_node` | Same missing `pyoxigraph`. | Environment. Pass with it installed. |
 
-(32 in `apps.cidoc_data` = 28 + 1 + the 3 remaining matrix/phase counts above; the matrix test is
-one method run as 26 subtests, which unittest reports individually.)
+The 32 `apps.cidoc_data` failures are 31 + 1. The matrix test is one method run per registry domain, which unittest reports individually.
 
 ## Remaining local-only issue
 
