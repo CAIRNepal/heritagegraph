@@ -55,7 +55,7 @@ export function AuthSessionMonitor() {
   if (showUnavailable && (!session?.error || transient)) {
     return (
       <div className="fixed top-0 left-0 right-0 z-[100] flex justify-center p-4 pointer-events-none">
-        <Alert className="max-w-lg pointer-events-auto shadow-lg" role="status">
+        <Alert className="max-w-lg pointer-events-auto" role="status">
           <AlertTitle>Temporarily unavailable</AlertTitle>
           <AlertDescription>
             <p>Some services are temporarily unavailable. Retrying automatically.</p>
