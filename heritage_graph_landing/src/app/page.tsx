@@ -3,6 +3,8 @@ import Link from "next/link";
 import { SearchBox } from "@/components/landing/SearchBox";
 import { CategoryGrid, CategoryGridSkeleton } from "@/components/landing/CategoryGrid";
 import { FeaturedRecords, FeaturedSkeleton } from "@/components/landing/FeaturedRecords";
+import { Provenance } from "@/components/landing/Provenance";
+import { ContributeCallout } from "@/components/landing/ContributeCallout";
 
 // Data comes from the live API; never bake counts or cards in at build time.
 export const dynamic = "force-dynamic";
@@ -43,6 +45,9 @@ export default function HomePage() {
           <FeaturedRecords />
         </Suspense>
       </section>
+
+      <Provenance />
+      <ContributeCallout />
     </>
   );
 }
