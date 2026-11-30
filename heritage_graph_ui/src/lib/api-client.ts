@@ -3,8 +3,22 @@
  */
 
 import { getPublicApiUrl } from "@/lib/api-base";
+import { classifyHttpFailure, type AuthFailureKind } from "@/lib/auth-error-classifier";
+
+/** Window events so the session monitor can react without importing this module. */
+export const AUTH_UNAUTHENTICATED_EVENT = "hg:auth-unauthenticated";
+export const AUTH_UNAVAILABLE_EVENT = "hg:auth-unavailable";
+
+export const UNAVAILABLE_MESSAGE =
+  "The service is temporarily unavailable. Please try again in a moment.";
+
+function emitAuthEvent(name: string): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(name));
+}
 
 export class NetworkError extends Error {
+  readonly kind: AuthFailureKind = "unavailable";
+
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "NetworkError";
@@ -14,12 +28,25 @@ export class NetworkError extends Error {
 export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
+  readonly kind: AuthFailureKind;
+  /** Machine-readable backend code (e.g. `token_invalid`), when present. */
+  readonly code: string | null;
 
   constructor(status: number, userMessage: string, body?: unknown) {
     super(userMessage);
     this.name = "ApiError";
     this.status = status;
     this.body = body;
+    this.code =
+      body && typeof body === "object" && typeof (body as { code?: unknown }).code === "string"
+        ? (body as { code: string }).code
+        : null;
+    this.kind = classifyHttpFailure({ status, code: this.code });
+  }
+
+  /** True for transient failures worth retrying (5xx, 503, provider outage). */
+  get retryable(): boolean {
+    return this.kind === "unavailable";
   }
 
   /** User-facing copy (same as `message`, kept for explicit call sites). */
@@ -37,7 +64,17 @@ export class ApiError extends Error {
         body = raw;
       }
     }
-    const userMessage = buildUserMessageFromResponse(res.status, body, raw);
+    const code =
+      body && typeof body === "object" && typeof (body as { code?: unknown }).code === "string"
+        ? (body as { code: string }).code
+        : null;
+    const failureKind = classifyHttpFailure({ status: res.status, code });
+    const userMessage =
+      failureKind === "unavailable"
+        ? UNAVAILABLE_MESSAGE
+        : failureKind === "unauthenticated"
+          ? statusFallbackMessage(401)
+          : buildUserMessageFromResponse(res.status, body, raw);
     let adjusted = userMessage;
     if (res.status === 429) {
       const ra = res.headers.get("Retry-After");
@@ -213,10 +250,15 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Pr
     }
     return res;
   } catch (e) {
-    if (e instanceof ApiError) throw e;
+    if (e instanceof ApiError) {
+      if (e.kind === "unauthenticated") emitAuthEvent(AUTH_UNAUTHENTICATED_EVENT);
+      else if (e.kind === "unavailable") emitAuthEvent(AUTH_UNAVAILABLE_EVENT);
+      throw e;
+    }
     if (e instanceof TypeError || (e instanceof Error && e.name === "NetworkError")) {
+      emitAuthEvent(AUTH_UNAVAILABLE_EVENT);
       throw new NetworkError(
-        "Unable to reach the server. Check your connection and try again.",
+        "Unable to reach the server. It may be temporarily unavailable; check your connection and try again.",
         { cause: e }
       );
     }
