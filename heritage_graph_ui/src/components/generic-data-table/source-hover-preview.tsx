@@ -112,7 +112,7 @@ function PreviewBlock({
   return (
     <div
       className={cn(
-        'rounded-lg border border-border/70 bg-card/80 p-3 shadow-sm',
+        'border border-border bg-card p-3',
         className
       )}
     >
@@ -168,7 +168,7 @@ export function SourceRecordHoverCard({
       <HoverCardContent
         className={cn(
           'flex max-h-[min(32rem,78svh)] w-[min(22rem,calc(100vw-1.25rem))] flex-col overflow-hidden p-0 sm:min-w-[26rem] sm:max-w-[28rem]',
-          'rounded-xl border-border/80 shadow-xl'
+          'border-border'
         )}
         side="right"
         align="start"
@@ -177,7 +177,7 @@ export function SourceRecordHoverCard({
       >
         <div className="relative shrink-0 border-b border-border/60 bg-gradient-to-br from-primary/[0.12] via-primary/[0.06] to-transparent px-4 pb-3 pt-4 dark:from-primary/20 dark:via-primary/10">
           <div className="flex gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-background/80 shadow-sm ring-1 ring-border/60 dark:bg-background/60">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-border bg-background">
               <BookOpen className="h-5 w-5 text-primary" aria-hidden />
             </div>
             <div className="min-w-0 flex-1 space-y-2">
@@ -288,7 +288,7 @@ export function SourceRecordHoverCard({
           ) : null}
 
           {!hasDetails ? (
-            <div className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-3 py-4 text-center">
+            <div className="border border-dashed border-border bg-muted px-3 py-4 text-center">
               <p className="text-sm text-muted-foreground">
                 No extra bibliographic fields on this row yet.
               </p>

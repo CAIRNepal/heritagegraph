@@ -177,7 +177,7 @@ export function RelatedEntities({
       <div
         className={cn(
           "text-center text-muted-foreground text-sm",
-          embedded ? "py-6 px-2" : "rounded-lg border bg-card p-8",
+          embedded ? "py-6 px-2" : "border border-border bg-card p-8",
         )}
       >
         <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-r-transparent" />
@@ -191,7 +191,7 @@ export function RelatedEntities({
       <div
         className={cn(
           "text-center text-sm text-muted-foreground",
-          embedded ? "py-4 px-1" : "rounded-lg border border-destructive/30 bg-card p-6",
+          embedded ? "py-4 px-1" : "border border-destructive/30 bg-card p-6",
         )}
       >
         {error}
@@ -212,7 +212,7 @@ export function RelatedEntities({
         variants={fadeInUp}
         className={cn(
           "text-center",
-          embedded ? "py-4 px-2" : "rounded-lg border bg-card p-10",
+          embedded ? "py-4 px-2" : "border border-border bg-card p-10",
         )}
       >
         <Lucide.Link2
@@ -262,7 +262,7 @@ export function RelatedEntities({
       <Accordion
         type="multiple"
         defaultValue={defaultOpen}
-        className={cn(embedded ? "border-0 bg-transparent px-0" : "rounded-lg border bg-card px-2")}
+        className={cn(embedded ? "border-0 bg-transparent px-0" : "border border-border bg-card px-2")}
       >
         {groups.map((g) => {
           const oc = getOntologyClass(g.domain_key);
@@ -274,32 +274,30 @@ export function RelatedEntities({
                     iconName={oc?.icon}
                     className="h-4 w-4 shrink-0 text-muted-foreground"
                   />
-                  <span className="font-semibold truncate">{g.display_type}</span>
+                  <span className="label-caps truncate">{g.display_type}</span>
                   <Badge variant="secondary" className="shrink-0 text-xs">
                     {g.count}
                   </Badge>
                 </span>
               </AccordionTrigger>
               <AccordionContent className="px-2 pb-2">
-                <motion.ul className="space-y-1" variants={staggerContainer} initial="hidden" animate="show">
+                <motion.ul className="flex flex-col gap-2" variants={staggerContainer} initial="hidden" animate="show">
                   {g.results.map((row) => (
                     <motion.li key={`${row.domain_key}-${row.id}`} variants={fadeInUp}>
                       <Link
                         href={`/knowledge/${row.domain_key}/view/${row.id}`}
                         className={cn(
-                          "flex flex-col gap-0.5 rounded-md border border-transparent px-3 py-2.5",
-                          "hover:bg-muted/60 hover:border-border transition-colors text-left"
+                          "flex flex-col gap-0.5 border border-border bg-muted px-3 py-2.5",
+                          "text-left transition-colors hover:border-primary"
                         )}
                       >
-                        <span className="font-medium text-sm leading-snug">{row.name}</span>
+                        <span className="text-sm leading-snug">
+                          <span className="text-muted-foreground">{oc?.label ?? row.display_type}: </span>
+                          <span className="font-bold text-foreground">{row.name}</span>
+                        </span>
                         {row.summary ? (
                           <span className="text-xs text-muted-foreground line-clamp-2">{row.summary}</span>
                         ) : null}
-                        <span className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline" className="text-[10px] font-normal">
-                            {oc?.label ?? row.display_type}
-                          </Badge>
-                        </span>
                       </Link>
                     </motion.li>
                   ))}

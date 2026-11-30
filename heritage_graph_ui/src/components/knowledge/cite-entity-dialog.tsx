@@ -115,7 +115,7 @@ export function CiteEntityDialog({
 
   const block = (key: string, text: string) => (
     <div className="relative">
-      <pre className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-3 text-xs leading-relaxed whitespace-pre-wrap break-words">
+      <pre className="max-h-64 overflow-auto border border-border bg-muted p-3 text-xs leading-relaxed whitespace-pre-wrap break-words">
         {text}
       </pre>
       <Button

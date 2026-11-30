@@ -255,11 +255,11 @@ export default function AboutPage() {
                 <motion.li key={key} data-web-node variants={revealOnScroll} className="group">
                   <TiltCard
                     max={1.4}
-                    className="h-full rounded-xl border border-border bg-card/70 shadow-sm backdrop-blur-[2px] transition-shadow duration-500 group-hover:shadow-xl"
+                    className="h-full border border-border bg-card/70"
                   >
                     <Link
                       href={href}
-                      className="flex h-full flex-col rounded-xl p-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                      className="flex h-full flex-col p-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                     >
                       <span
                         className="font-mono text-xs tabular-nums text-muted-foreground"
@@ -311,7 +311,7 @@ export default function AboutPage() {
             aria-hidden="true"
             className="pointer-events-none absolute -inset-y-6 inset-x-0 -z-10 rounded-[2rem] bg-primary/[0.06] blur-2xl @2xl/main:-inset-x-6"
           />
-          <div className="overflow-hidden rounded-2xl border border-border bg-card/60">
+          <div className="overflow-hidden border border-border bg-card/60">
             <div className="h-[42rem] min-h-0">
               <GraphViewEmbed embedded />
             </div>
@@ -442,11 +442,11 @@ export default function AboutPage() {
             <motion.div key={href} variants={revealOnScroll} className="group">
               <TiltCard
                 max={1.4}
-                className="h-full rounded-xl border border-border bg-card/70 shadow-sm transition-shadow duration-500 group-hover:shadow-xl"
+                className="h-full border border-border bg-card/70"
               >
                 <Link
                   href={href}
-                  className="flex items-center justify-between gap-4 rounded-xl p-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  className="flex items-center justify-between gap-4 p-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
                   <span className="font-serif text-xl leading-tight">{label}</span>
                   <IconArrowRight
