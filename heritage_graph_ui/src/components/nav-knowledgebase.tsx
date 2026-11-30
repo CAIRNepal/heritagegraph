@@ -67,7 +67,7 @@ export function NavKnowledgebase({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60">
+      <SidebarGroupLabel className="label-caps text-sidebar-foreground/70">
         {sectionTitle}
       </SidebarGroupLabel>
       <SidebarGroupContent className="flex flex-col gap-1">
@@ -76,7 +76,7 @@ export function NavKnowledgebase({
             <SidebarMenuButton asChild tooltip={hubTitle} isActive={hubActive}>
               <Link
                 href={hubUrl}
-                className="flex w-full items-center gap-2.5 rounded-lg text-sm transition-all duration-200 hover:translate-x-0.5"
+                className="flex w-full items-center gap-2.5 text-sm transition-colors duration-200"
               >
                 {HubIcon ? (
                   <HubIcon
