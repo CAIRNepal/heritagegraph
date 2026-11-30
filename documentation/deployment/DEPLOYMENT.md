@@ -83,7 +83,7 @@ Active compose services: `postgres`, `traefik`, `backend`, `frontend`, `landing`
 | `https://heritagegraph.xyz` | Frontend | Main dashboard & app |
 | `https://www.heritagegraph.xyz` | Frontend | Alias for root domain |
 | `https://api.heritagegraph.xyz` | Backend | Django REST API |
-| `https://landing.heritagegraph.xyz` | Landing | Marketing / landing page |
+| `https://landing.heritagegraph.xyz` | Landing | Public exploration site |
 
 ---
 

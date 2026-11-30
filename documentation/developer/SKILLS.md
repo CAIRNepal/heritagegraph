@@ -302,15 +302,18 @@ A three-persona review workflow for expert-reviewed heritage claims with conflic
 | Alt component | `heritage_graph_ui/src/components/data-table-alt.tsx` |
 | Features | Sorting, filtering, pagination, column visibility, drag-and-drop rows, drawer detail |
 
-### Marketing landing — Working
+### Public exploration site (landing) — Working
 
 | Layer | Files |
 |-------|-------|
-| App | `heritage_graph_landing/` (Next.js 15, port **3001** locally via `make landing`) |
-| Page | `heritage_graph_landing/src/app/page.tsx` |
-| Design tokens | Same as dashboard — `heritage_graph_landing/src/app/globals.css` (aligned with `heritage_graph_ui`) |
-| Chat (API) | `heritage_graph_landing/src/components/chat/*`, `src/lib/chat/*` (assistant → `POST /api/v1/assistant/chat/`) |
-| Env | `NEXT_PUBLIC_APP_URL` → main app origin (`http://localhost:3000` local, `http://frontend.localhost` Docker) |
+| App | `heritage_graph_landing/` (Next.js 15, port **3001** locally via `make landing`; standalone Docker build) |
+| Pages | `src/app/page.tsx` (`/`), `src/app/explore/page.tsx`, `src/app/api/page.tsx`, `src/app/view/[resource]/[id]/page.tsx` |
+| Design tokens | `heritage_graph_landing/src/app/globals.css` (DESIGN.md tokens; components use token utilities only) |
+| API client | `src/lib/api.ts` (discovery, featured, record, related), `src/lib/config.ts` (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, build-time) |
+| Chat (API) | `src/components/chat/ChatWidget.tsx`, `src/lib/assistant-client.ts` (assistant to `POST /api/v1/assistant/chat/`) |
+| Public API | `apps/cidoc_data/views.py` (`public_discovery`, `public_featured`, `related_entities`), `openapi_public.py` (`/schema/`) |
+| Smoke check | `tests/run_landing_smoke.py` (see `tests/README.md`) |
+
 
 ---
 

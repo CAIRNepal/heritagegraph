@@ -192,7 +192,7 @@ help:
 	@echo "    make entityrefs-check Fail if any relation CharField values lack EntityRef rows (CI)"
 	@echo "    make backend        Django API        →  http://localhost:8000"
 	@echo "    make frontend       Main app (UI)     →  http://localhost:3000"
-	@echo "    make landing        Marketing site    →  http://localhost:3001"
+	@echo "    make landing        Public site       →  http://localhost:3001"
 	@echo "    make dev-local      Print URLs + env reminder for all three"
 	@echo "    make kill-ports     Free ports 8000, 3000, 3001"
 	@echo ""
@@ -266,7 +266,7 @@ setup: $(VENV_PY) ## Install all deps, create venv, run migrations
 	@echo "    make dev-local   — see URLs for backend + app + landing"
 	@echo "    make backend     — Django (terminal 1)"
 	@echo "    make frontend    — main UI (terminal 2)"
-	@echo "    make landing     — marketing site (terminal 3, optional)"
+	@echo "    make landing     — public exploration site (terminal 3, optional)"
 	@echo ""
 
 superuser: $(VENV_PY) ## Create a Django admin login
@@ -305,7 +305,7 @@ museum-dev: ## Show Heritage Museum dev URLs (run museum-backend + museum-fronte
 	@echo "  Demo mode works without sign-in; Live uses your local curated KG + linked Yale LUX."
 	@echo ""
 
-landing: ## Start marketing landing on http://localhost:3001 (links to app on :3000)
+landing: ## Start public exploration site on http://localhost:3001 (links to app on :3000)
 	cd $(LANDING) && $(NODE_PATH) NEXT_PUBLIC_APP_URL=http://localhost:3000 npm run dev
 
 landing-install: ## npm install inside heritage_graph_landing only
@@ -317,7 +317,7 @@ dev-local: ## Show local dev URLs and env hints
 	@echo "  =================================="
 	@echo "    Backend (Django):     http://localhost:8000     make backend"
 	@echo "    Main app (dashboard): http://localhost:3000     make frontend"
-	@echo "    Landing (marketing): http://localhost:3001    make landing"
+	@echo "    Landing (public site): http://localhost:3001    make landing"
 	@echo ""
 	@echo "  Landing needs NEXT_PUBLIC_APP_URL (default in \`make landing\` is http://localhost:3000)."
 	@echo "  Copy $(LANDING)/.env.example → $(LANDING)/.env.local if you override ports or hosts."

@@ -55,7 +55,7 @@
 |------|---------|------|
 | `localhost` / `frontend.localhost` | frontend | 3000 |
 | `backend.localhost` | backend | 8000 |
-| `landing.localhost` | landing | 3000 |
+| `landing.localhost` | landing (public exploration site) | 3000 |
 | `traefik.localhost` | traefik dashboard | 8080 |
 
 In production, replace `.localhost` with your domain (e.g., `api.example.com`).
@@ -404,7 +404,7 @@ docker-compose up --build
   │       └── healthcheck: GET /
   │
   └── 7. landing starts (no strict dependency)
-          └── Next.js production server
+          └── Next.js standalone server (`node server.js`)
           └── healthcheck: GET /
 
   # ocr-worker — SUSPENDED (comment block in docker-compose.yml; OCR_ENABLED defaults false)
@@ -508,6 +508,9 @@ PostgreSQL (user-level access, connection limits)
 | Traefik | Backend | HTTP | Proxy Django API |
 | Frontend | Google | HTTPS | OAuth consent flow (via NextAuth) |
 | Frontend | Backend | HTTP (internal) | API calls (via browser, through Traefik) |
+| Browser | Landing | HTTP | Public exploration site |
+| Landing (server render + browser) | Backend | HTTP | Anonymous public API (`/api/v1/cidoc/discovery`, `featured`, `related`, `search`, `/schema/`) and chat (`/api/v1/assistant/chat/`); base URL baked at build time from `NEXT_PUBLIC_API_URL` (browser calls need the landing origin in backend CORS) |
+| Landing | Frontend (curator app) | link only | "Curator access" button to `NEXT_PUBLIC_APP_URL` (build-time) |
 | Backend | Google | HTTPS | Verify ID tokens (via google-auth) |
 | Backend | PostgreSQL | TCP | Database queries |
 | Backend | Redis | TCP:6379 | Django cache (optional) + Celery broker when async tasks enabled |
@@ -523,7 +526,7 @@ PostgreSQL (user-level access, connection limits)
 | **Traefik over Nginx** | Native Docker integration, automatic service discovery via labels, built-in Let's Encrypt |
 | **Google OAuth over Keycloak** | Simpler ops — no self-hosted auth server to maintain, Google handles login UI/security, fewer Docker services |
 | **JSONField for entity data** | Heritage data schemas vary widely; rigid columns don't scale |
-| **Separate landing page app** | Different tech requirements (Three.js, heavy animations), independent deploy cycle |
+| **Separate public landing app** | Public exploration site (`/`, `/explore`, `/api`, `/view/...`) deployed independently so the curator bundle never ships publicly; it reads only the anonymous public API and links to the curator app via `NEXT_PUBLIC_APP_URL` |
 | **Django + Next.js** | Django excels at data modeling/API; Next.js excels at interactive UIs |
 | **PostgreSQL single database** | Simpler ops for small team; no longer need a separate Keycloak DB |
 | **Multi-stage Docker builds** | Smaller images, faster deploys, no build tools in production |

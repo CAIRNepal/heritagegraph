@@ -283,7 +283,7 @@ heritagegraph/
 │   ├── src/app/(dashboard)/ # Route group — all authenticated pages
 │   ├── src/components/      # Shared components (shadcn/ui + custom)
 │   └── src/lib/             # API clients, auth config, utilities
-├── heritage_graph_landing/  # Marketing site (separate Next.js app)
+├── heritage_graph_landing/  # Public exploration site (separate Next.js app)
 ├── ontology/                # LinkML schema + generated artifacts
 ├── infra/                   # Traefik, Postgres init scripts
 ├── docker-compose.yml       # Dev stack
