@@ -96,13 +96,13 @@ export default function ConflictsPage() {
         </motion.div>
 
         {/* Conflict explanation card */}
-        <motion.div initial="hidden" animate="show" variants={fadeInUp} className={`${glassCard} border-warning/30 bg-warning/80`}>
+        <motion.div initial="hidden" animate="show" variants={fadeInUp} className={`${glassCard} border-warning/30 bg-warning-soft`}>
           <div className="p-6">
             <div className="flex gap-3">
-              <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-warning-on-soft shrink-0 mt-0.5" />
               <div className="text-sm space-y-1">
-                <p className="font-medium text-warning">What are conflicts?</p>
-                <p className="text-warning">
+                <p className="font-medium text-warning-on-soft">What are conflicts?</p>
+                <p className="text-warning-on-soft">
                   A conflict occurs when a new submission asserts a value for a property that contradicts an existing accepted assertion. For example, two different construction dates for the same temple. These require careful epistemic judgment — the reviewer must decide whether the new claim refines, supersedes, or genuinely contradicts the existing record.
                 </p>
               </div>

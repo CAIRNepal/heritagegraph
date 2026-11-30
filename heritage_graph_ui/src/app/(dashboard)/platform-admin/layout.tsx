@@ -30,7 +30,7 @@ export default function PlatformAdminLayout({
   if (!session) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] px-4">
-        <Card className="max-w-lg w-full border-warning/30 bg-warning/50">
+        <Card className="max-w-lg w-full border-warning/30 bg-card">
           <CardContent className="flex flex-col items-center gap-6 py-12 px-8 text-center">
             <div className="bg-warning-soft p-4">
               <LogIn className="h-8 w-8 text-warning" />

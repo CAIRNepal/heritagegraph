@@ -280,8 +280,8 @@ export default function ContributeDashboard() {
   if (contributionIntents.length === 0) {
     return (
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
-        <Alert className="border-warning/30 bg-warning/80">
-          <AlertCircle className="text-warning" />
+        <Alert className="border-warning/30 bg-warning-soft">
+          <AlertCircle className="text-warning-on-soft" />
           <AlertTitle>We couldn&apos;t load contribution options</AlertTitle>
           <AlertDescription className="space-y-3">
             <p>

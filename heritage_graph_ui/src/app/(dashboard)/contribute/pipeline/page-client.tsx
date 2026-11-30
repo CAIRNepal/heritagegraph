@@ -165,14 +165,14 @@ const AGENTS: {
     label: 'Doc Intelligence',
     description: 'Classifies heritage doc type, detects language, chunks text, selects ontology snippets',
     icon: IconFileText,
-    color: 'from-hero-from to-hero-to',
+    color: 'bg-hero-to',
   },
   {
     key: 'extraction',
     label: 'Extraction',
     description: 'Dual-temperature Ollama calls extract CIDOC-CRM triples with agreement scoring',
     icon: IconSearch,
-    color: 'from-hero-from to-hero-to',
+    color: 'bg-hero-to',
   },
   {
     key: 'shacl_validation',
@@ -666,7 +666,7 @@ export default function PipelinePage() {
                 ))}
               </div>
               {routingCounts['auto_accept'] > 0 && (
-                <div className="mt-4 border border-success/30 bg-success/50 px-4 py-3 text-sm text-success flex items-center gap-2">
+                <div className="mt-4 border border-success/30 bg-success/10 px-4 py-3 text-sm text-success flex items-center gap-2">
                   <IconCheck className="h-4 w-4 shrink-0" />
                   <span>
                     <strong>{routingCounts['auto_accept']}</strong> triple{routingCounts['auto_accept'] !== 1 ? 's' : ''} were

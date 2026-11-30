@@ -86,9 +86,9 @@ export function Leaderboard({ type }: LeaderboardProps) {
                     key={entry.rank}
                     className={cn(
                       'hover:bg-muted/60',
-                      entry.rank === 1 && 'bg-warning/60',
+                      entry.rank === 1 && 'bg-medal-gold-soft',
                       entry.rank === 2 && 'bg-muted',
-                      entry.rank === 3 && 'bg-warning-soft',
+                      entry.rank === 3 && 'bg-medal-bronze-soft',
                     )}
                   >
                     <TableCell className="font-semibold text-muted-foreground">

@@ -41,6 +41,38 @@ const RULES = [
   // Non-hero gradients. `from-hero-from to-hero-to` is the one sanctioned gradient (white-on-dark banners).
   { id: 'gradient', re: /(?<![\w-])(?:[\w-]+:)*(?:from|via|to)-(?:primary|accent|secondary|success|warning|destructive)(?:\/[\w.[\]]+)?(?![\w-])/g },
   { id: 'gradient', unless: /hero-(?:from|to)/, re: /(?<![\w-])(?:[\w-]+:)*bg-(?:gradient-to-\w+|linear-to-\w+)(?![\w-])/g },
+  // Regression guards for the mistakes the codemod left behind (PR #49 review).
+  // Solid status colours at 25%+ alpha are neither a tint nor a solid: text-X (or the
+  // default foreground) on them is unreadable. Use bg-warning-soft + text-warning-on-soft,
+  // a /5../20 tint with text-X, or a solid fill with its -foreground. State-prefixed
+  // variants (hover:bg-success/90 on a solid button) are exempt.
+  { id: 'status-alpha-fill', count: (line) => {
+      let n = 0;
+      for (const m of line.matchAll(/(?<![\w-])((?:[\w-]+:)*)bg-(?:warning|success|destructive)\/(\d+)(?![\w-])/g)) {
+        if (Number(m[2]) >= 25 && !/(?:hover|focus|focus-visible|active|group-hover):/.test(m[1])) n++;
+      }
+      return n;
+    } },
+  // from-/to-/via- stop classes only paint with a bg-gradient-to-* / bg-linear-* on the same line.
+  { id: 'orphan-gradient-stop', count: (line) =>
+      /(?<![\w-])(?:[\w-]+:)*(?:from|via|to)-(?!\[)[a-z][\w/.-]*/.test(line) && !/bg-(?:gradient|linear)-to-/.test(line) &&
+      /["'`]/.test(line) && /className|=\s*['"`]|:\s*['"`]/.test(line)
+        ? 1
+        : 0 },
+  // Dangling variants left by the motion/hover codemod: a token ending in ':' (motion-reduce:, dark:, hover:).
+  { id: 'empty-variant', re: /(?<![\w\]-])(?:[\w-]+:)*(?:motion-reduce|motion-safe|dark|hover|focus|focus-visible|group-hover|active|disabled|sm|md|lg|xl|2xl):(?=["'`}]|\s+[\w[\]-]+:)/g },
+  // bg-X ... hover:bg-X (identical): a hover that changes nothing.
+  { id: 'noop-hover', count: (line) => {
+      let n = 0;
+      const seen = new Set();
+      for (const m of line.matchAll(/(?<![\w:-])bg-([\w-]+(?:\/\d+)?)(?![\w-])/g)) {
+        if (seen.has(m[1])) continue;
+        seen.add(m[1]);
+        const esc = m[1].replace(/[/.]/g, '\$&');
+        if (new RegExp(`(?<![\w-])hover:bg-${esc}(?![\w/-])`).test(line)) n++;
+      }
+      return n;
+    } },
 ];
 
 function walk(dir, out = []) {
@@ -74,7 +106,7 @@ for (const abs of walk(SRC)) {
     if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
     for (const rule of RULES) {
       if (rule.unless && rule.unless.test(line)) continue;
-      const n = (line.match(rule.re) || []).length;
+      const n = rule.count ? rule.count(line) : (line.match(rule.re) || []).length;
       for (let k = 0; k < n; k++) {
         const rec = { file, rule: rule.id, line: i + 1, text: t.slice(0, 140) };
         (isAllowed(file, rule.id, line) ? allowed : violations).push(rec);

@@ -13,7 +13,7 @@ export default function Services() {
       name: 'Frontend Application',
       description: 'Main HeritageGraph application',
       url: 'http://localhost',
-      color: 'from-hero-from to-hero-to',
+      color: 'bg-hero-to',
       icon: '🏛️',
     },
     {
