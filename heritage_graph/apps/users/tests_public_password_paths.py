@@ -2,7 +2,7 @@
 
 Run:
     cd heritage_graph
-    DJANGO_ENV=development python manage.py test \n        apps.users.tests_public_password_paths -v2
+    DJANGO_ENV=development python manage.py test apps.users
 """
 
 import importlib
