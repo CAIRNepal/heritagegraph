@@ -252,7 +252,6 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
               name={session.user?.name || 'User'}
               tier={progress.tier}
               size="lg"
-              showGlow={false}
             />
             <div className="text-secondary-foreground">
               <h3 className="text-lg font-bold">{session.user?.name?.split(' ')[0]}</h3>
