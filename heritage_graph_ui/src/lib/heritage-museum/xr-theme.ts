@@ -29,10 +29,10 @@ export function useTimelineTranslations() {
 }
 
 export const xrGlassPanel =
-  'rounded-2xl border border-border bg-card/90 backdrop-blur-xl shadow-lg';
+  'border border-border bg-card';
 
 export const xrSubtlePanel =
-  'rounded-xl border border-border bg-card/75 backdrop-blur-md';
+  'border border-border bg-card';
 
 export const xrChip =
   'inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground';
@@ -44,4 +44,4 @@ export const xrCinematicBottom =
   'pointer-events-none absolute inset-0 bg-gradient-to-t from-background/95 via-transparent to-background/25';
 
 export const xrNavItemBase =
-  'w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';

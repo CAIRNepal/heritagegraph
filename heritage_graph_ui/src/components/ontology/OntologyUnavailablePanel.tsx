@@ -138,7 +138,7 @@ export function OntologyUnavailablePanel({ variant, missingKey }: Props) {
           </div>
         </section>
 
-        <section className="rounded-md border border-border bg-muted/40 p-4 text-xs leading-relaxed">
+        <section className="border border-border bg-muted/40 p-4 text-xs leading-relaxed">
           <p className="font-medium text-foreground">For developers and curators</p>
           <p className="mt-1">
             Add or restore a row in{" "}

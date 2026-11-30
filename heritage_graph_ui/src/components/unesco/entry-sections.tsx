@@ -87,11 +87,11 @@ export function ZoneCard({
           credit carries licence and file-description anchors, and nesting an
           <a> inside an <a> is invalid HTML — React fails hydration on it and
           regenerates the whole tree on the client. */}
-      <TiltCard className="rounded-xl shadow-sm transition-shadow duration-500 group-hover:shadow-xl">
+      <TiltCard className="transition-shadow duration-500">
         <Link
           href={museumHref(zone.key)}
           aria-label={name}
-          className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <PropertyPhotograph
             subjectKey={zone.key}
@@ -99,7 +99,7 @@ export function ZoneCard({
             aspect="4 / 3"
             creditPlacement="none"
             sizes="(max-width: 640px) 78vw, (max-width: 1024px) 52vw, 30rem"
-            imageClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            imageClassName="transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:"
           />
         </Link>
       </TiltCard>
@@ -142,7 +142,7 @@ export function SerialPropertyCaution({ className }: { className?: string }) {
   return (
     <p
       className={cn(
-        'flex items-start gap-2.5 rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm leading-relaxed text-foreground',
+        'flex items-start gap-2.5 border border-border bg-muted/50 px-4 py-3 text-sm leading-relaxed text-foreground',
         className,
       )}
     >
@@ -168,7 +168,7 @@ export function ScopeStatement() {
       aria-labelledby="unesco-scope-heading"
       className={wideColumn}
     >
-      <div className="mx-auto max-w-3xl rounded-xl border border-border bg-card p-6 sm:p-8">
+      <div className="mx-auto max-w-3xl border border-border bg-card p-6 sm:p-8">
         <Eyebrow className="mb-3">{t('alsoInscribed')}</Eyebrow>
         <h2 id="unesco-scope-heading" className="font-serif text-2xl leading-tight text-balance">
           {t('scopeHeading')}

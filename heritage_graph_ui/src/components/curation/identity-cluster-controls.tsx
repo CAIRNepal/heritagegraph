@@ -62,7 +62,7 @@ export function IdentityClusterControls({
   };
 
   return (
-    <div className="rounded-lg border bg-muted/20 p-3 space-y-2 text-sm">
+    <div className="border bg-muted/20 p-3 space-y-2 text-sm">
       <div className="font-medium">Cluster governance</div>
       <p className="text-xs text-muted-foreground">
         {cluster.canonical_label} — version {cluster.version}

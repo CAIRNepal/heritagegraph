@@ -148,16 +148,14 @@ export default function ActivityLogPage() {
       <div className="space-y-6">
         {/* ── Hero Header ── */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
             <p className="text-sm text-hero-foreground/90">Curation / Activity</p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
               <IconSparkles className="w-4 h-4" /> Event Timeline
             </div>
-            <h1 className="text-3xl font-black text-white">
-              Curation Event <span className="text-white/90">Timeline</span>
+            <h1 className="text-3xl font-black text-hero-foreground">
+              Curation Event <span className="text-hero-foreground/90">Timeline</span>
             </h1>
             <p className="text-hero-foreground/90 max-w-2xl">
               All curation activity is logged and publicly available, establishing provenance of assertions and acknowledging the work of collaborators.
@@ -207,7 +205,7 @@ export default function ActivityLogPage() {
         ) : error ? (
           <div className="text-center py-20">
             <p className="text-destructive mb-2">{error}</p>
-            <Button onClick={() => load(page)} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Retry</Button>
+            <Button onClick={() => load(page)} className="bg-primary text-primary-foreground hover:bg-primary/90">Retry</Button>
           </div>
         ) : activities.length === 0 ? (
           <div className={`${glassCard} text-center py-20 px-6`}>
@@ -230,15 +228,15 @@ export default function ActivityLogPage() {
                     const Icon = meta.icon;
                     return (
                       <div key={a.activity_id} className="relative group">
-                        <div className={`absolute -left-[33px] top-2 h-5 w-5 rounded-full ${meta.bg} flex items-center justify-center ring-2 ring-white`}>
+                        <div className={`absolute -left-[33px] top-2 h-5 w-5 rounded-full ${meta.bg} flex items-center justify-center ring-2 ring-card`}>
                           <Icon className={`h-3 w-3 ${meta.cls}`} />
                         </div>
-                        <div className="py-2 px-3 rounded-xl hover:bg-primary/10 transition-all duration-300">
+                        <div className="py-2 px-3 hover:bg-primary/10 transition-all duration-300">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
                               <p className="text-sm">
                                 <button onClick={() => router.push(`/users/${a.user.username}`)}
-                                  className="font-semibold text-primary dark:text-primary hover:text-transparent hover:bg-gradient-to-r hover:from-hero-from hover:to-hero-to hover:bg-clip-text transition-all duration-300">
+                                  className="font-semibold text-primary dark:text-primary hover:underline transition-all duration-300">
                                   {fullName(a.user)}
                                 </button>
                                 <span className="text-primary dark:text-primary"> {actionVerb(a.activity_type)} </span>

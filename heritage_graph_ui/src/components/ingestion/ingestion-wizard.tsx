@@ -597,7 +597,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
             {review.provenance &&
             typeof review.provenance === "object" &&
             Object.keys(review.provenance).length ? (
-              <pre className="mt-2 max-h-28 overflow-auto rounded-md bg-muted/40 p-2 text-[11px] leading-snug">
+              <pre className="mt-2 max-h-28 overflow-auto bg-muted/40 p-2 text-[11px] leading-snug">
                 {JSON.stringify(review.provenance, null, 2)}
               </pre>
             ) : (
@@ -678,7 +678,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
             <div
               {...getRootProps()}
               className={cn(
-                "cursor-pointer rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors",
+                "cursor-pointer border-2 border-dashed px-6 py-12 text-center transition-colors",
                 isDragActive ? "border-primary bg-primary/5" : "border-muted-foreground/25",
                 !canRun && "pointer-events-none opacity-50"
               )}
@@ -692,7 +692,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
               </p>
             </div>
             {files.length ? (
-              <ul className="max-h-36 space-y-1 overflow-auto rounded-md border p-3 text-xs">
+              <ul className="max-h-36 space-y-1 overflow-auto border p-3 text-xs">
                 {files.map((f) => (
                   <li key={`${f.name}-${f.size}`} className="truncate font-mono">
                     {f.name}
@@ -760,7 +760,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
                 {pollStatus.processing_progress &&
                 typeof pollStatus.processing_progress === "object" &&
                 Object.keys(pollStatus.processing_progress).length > 0 ? (
-                  <pre className="rounded-md border bg-muted/30 p-2 text-[11px] leading-snug">
+                  <pre className="border bg-muted/30 p-2 text-[11px] leading-snug">
                     {JSON.stringify(pollStatus.processing_progress, null, 2)}
                   </pre>
                 ) : null}
@@ -818,7 +818,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
             </div>
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">Detected lines</p>
-              <ScrollArea className="h-[min(420px,50vh)] rounded-md border">
+              <ScrollArea className="h-[min(420px,50vh)] border">
                 <div className="space-y-2 p-3">
                   {currentPage?.blocks?.length ? (
                     currentPage.blocks.map((b, idx) => (
@@ -826,7 +826,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
                         key={`${idx}-${b.text.slice(0, 24)}`}
                         type="button"
                         className={cn(
-                          "w-full rounded-md border px-2 py-1.5 text-left text-xs transition-colors",
+                          "w-full border px-2 py-1.5 text-left text-xs transition-colors",
                           selectedBlockIndex === idx ? "border-primary bg-primary/10" : "bg-card",
                           b.confidence < 0.42 && "border-destructive/60"
                         )}
@@ -886,7 +886,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
               </p>
             ) : (
               review!.extracted_fields.map((row) => (
-                <div key={row.id} className="rounded-lg border p-4 space-y-3">
+                <div key={row.id} className="border p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{row.entity_type}</Badge>
                     <span className="text-xs text-muted-foreground font-mono">{row.field_name}</span>
@@ -1011,7 +1011,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="h-[280px] rounded-md border bg-muted/10">
+            <div className="h-[280px] border bg-muted/10">
               <ReactFlowProvider>
                 <ReactFlow nodes={flowGraph.nodes} edges={flowGraph.edges} fitView>
                   <Background gap={16} />

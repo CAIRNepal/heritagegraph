@@ -52,7 +52,7 @@ export default function ProjectsReviewQueuePage() {
       </motion.div>
 
       {error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -61,7 +61,7 @@ export default function ProjectsReviewQueuePage() {
         <p className="text-sm text-muted-foreground py-8 text-center">Loading queue…</p>
       )}
       {!loading && tokenReady && !error && rows.length === 0 && (
-        <p className="text-sm text-muted-foreground py-8 text-center border rounded-xl bg-muted/20">
+        <p className="text-sm text-muted-foreground py-8 text-center border bg-muted/20">
           No projects are awaiting review right now.
         </p>
       )}

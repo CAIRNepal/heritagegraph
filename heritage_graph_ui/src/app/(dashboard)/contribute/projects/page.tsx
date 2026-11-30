@@ -130,7 +130,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
       <div
         role="button"
         tabIndex={0}
-        className={`${glassCard} p-5 cursor-pointer hover:shadow-xl transition-all duration-200 flex flex-col gap-3`}
+        className={`${glassCard} p-5 cursor-pointer transition-all duration-200 flex flex-col gap-3`}
         onClick={() => router.push(`/contribute/projects/${project.slug}`)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -291,13 +291,13 @@ export default function ProjectsListPage() {
         variants={fadeInUp}
         className={`relative overflow-hidden ${glassCard} p-6`}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-90 rounded-2xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-90" />
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-white/80 text-xs font-medium flex-wrap">
+            <div className="flex items-center gap-2 text-hero-foreground/80 text-xs font-medium flex-wrap">
               <IconFolders className="w-4 h-4" /> Contribution Projects
             </div>
-            <h1 className="text-2xl font-bold text-white">Your dossiers</h1>
+            <h1 className="text-2xl font-bold text-hero-foreground">Your dossiers</h1>
             <p className="text-hero-foreground/90 text-sm">
               Collect evidence, author entities, and request review.
             </p>
@@ -308,8 +308,8 @@ export default function ProjectsListPage() {
                 variant={listScope === "mine" ? "default" : "secondary"}
                 className={
                   listScope === "mine"
-                    ? "bg-white text-primary hover:bg-primary/10"
-                    : "bg-white/15 text-white border-white/30 hover:bg-white/25"
+                    ? "bg-card text-primary hover:bg-primary/10"
+                    : "bg-hero-foreground/15 text-hero-foreground border-hero-foreground/30 hover:bg-hero-foreground/25"
                 }
                 onClick={() => setListScope("mine")}
               >
@@ -321,8 +321,8 @@ export default function ProjectsListPage() {
                 variant={listScope === "public" ? "default" : "secondary"}
                 className={
                   listScope === "public"
-                    ? "bg-white text-primary hover:bg-primary/10"
-                    : "bg-white/15 text-white border-white/30 hover:bg-white/25"
+                    ? "bg-card text-primary hover:bg-primary/10"
+                    : "bg-hero-foreground/15 text-hero-foreground border-hero-foreground/30 hover:bg-hero-foreground/25"
                 }
                 onClick={() => setListScope("public")}
               >
@@ -332,7 +332,7 @@ export default function ProjectsListPage() {
           </div>
           <Button
             onClick={() => router.push("/contribute/projects/new")}
-            className="shrink-0 bg-white text-primary hover:bg-primary/10"
+            className="shrink-0 bg-card text-primary hover:bg-primary/10"
           >
             <IconPlus className="w-4 h-4 mr-1.5" /> New Project
           </Button>
@@ -351,14 +351,14 @@ export default function ProjectsListPage() {
             placeholder="Search projects..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-11 rounded-xl"
+            className="pl-9 h-11"
           />
         </div>
         <Select
           value={stateFilter}
           onValueChange={(v) => setStateFilter(v as StateFilter)}
         >
-          <SelectTrigger className="h-11 w-full sm:w-44 rounded-xl">
+          <SelectTrigger className="h-11 w-full sm:w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -372,7 +372,7 @@ export default function ProjectsListPage() {
       </motion.div>
 
       {error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 flex items-center justify-between gap-3">
+        <div className="border border-destructive/30 bg-destructive/10 p-4 flex items-center justify-between gap-3">
           <p className="text-sm text-destructive">{error}</p>
           <Button size="sm" variant="outline" onClick={() => void fetchFirstPage()}>
             Retry

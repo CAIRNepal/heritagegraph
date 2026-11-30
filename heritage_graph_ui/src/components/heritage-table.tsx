@@ -498,7 +498,7 @@ export function DataTable() {
         value="outline"
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
       >
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-hidden border">
           <DndContext
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis]}
@@ -653,13 +653,13 @@ export function DataTable() {
         </div>
       </TabsContent>
       <TabsContent value="past-performance" className="flex flex-col px-4 lg:px-6">
-        <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
+        <div className="aspect-video w-full flex-1 border border-dashed"></div>
       </TabsContent>
       <TabsContent value="key-personnel" className="flex flex-col px-4 lg:px-6">
-        <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
+        <div className="aspect-video w-full flex-1 border border-dashed"></div>
       </TabsContent>
       <TabsContent value="focus-documents" className="flex flex-col px-4 lg:px-6">
-        <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
+        <div className="aspect-video w-full flex-1 border border-dashed"></div>
       </TabsContent>
     </Tabs>
   );
@@ -686,7 +686,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           </Button>
         </HoverCardTrigger>
 
-        <HoverCardContent className="p-4 w-[500px] max-w-2xl space-y-3 rounded-xl shadow-lg bg-background">
+        <HoverCardContent className="p-4 w-[500px] max-w-2xl space-y-3 bg-background">
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
               @{item.contributor}
@@ -728,7 +728,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
             {!isMobile && (
               <>
-                <div className="rounded-lg border p-4">
+                <div className="border p-4">
                   <h3 className="text-lg font-medium mb-4">Submission Details</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>

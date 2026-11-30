@@ -232,7 +232,7 @@ export function ForkList({ entityId, className }: ForkListProps) {
           <a
             key={fork.id}
             href={`/knowledge/entity/view/${fork.forked_entity_id}`}
-            className="flex items-start gap-3 rounded-md border p-3 text-sm hover:bg-muted/50 transition-colors"
+            className="flex items-start gap-3 border p-3 text-sm hover:bg-muted/50 transition-colors"
           >
             <GitFork className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="flex-1 min-w-0 space-y-1.5">

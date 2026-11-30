@@ -181,7 +181,7 @@ export function OntologyFormPreviewCard({
             {chips.map(({ field, display }) => (
               <span
                 key={field.key}
-                className="inline-flex max-w-[14rem] items-center gap-1 truncate rounded-md bg-muted px-2 py-0.5 text-xs text-foreground"
+                className="inline-flex max-w-[14rem] items-center gap-1 truncate bg-muted px-2 py-0.5 text-xs text-foreground"
                 title={`${field.label}: ${display}`}
               >
                 <span className="text-muted-foreground">{field.label}:</span>
@@ -192,7 +192,7 @@ export function OntologyFormPreviewCard({
         ) : null}
 
         {isEmpty ? (
-          <p className="rounded-md bg-primary/10 px-2.5 py-1.5 text-[11px] text-primary dark:bg-primary/10 dark:text-primary">
+          <p className="bg-primary/10 px-2.5 py-1.5 text-[11px] text-primary dark:bg-primary/10 dark:text-primary">
             Tip · Begin with a name. The rest will follow.
           </p>
         ) : null}

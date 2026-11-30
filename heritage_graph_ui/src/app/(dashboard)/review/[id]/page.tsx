@@ -197,7 +197,7 @@ export default function ReviewMergeRequestPage() {
 
         {/* Summary tab */}
         <TabsContent value="summary" className="space-y-3 pt-3">
-          <div className="rounded-lg border bg-card p-4 space-y-2">
+          <div className="border bg-card p-4 space-y-2">
             <p className="text-sm font-medium">Summary</p>
             <p className="text-sm text-muted-foreground">{mr.summary || "—"}</p>
             {mr.justification && (
@@ -237,7 +237,7 @@ export default function ReviewMergeRequestPage() {
             ))}
           </div>
 
-          <div className="rounded-lg border bg-muted/30 divide-y font-mono text-xs max-h-80 overflow-y-auto">
+          <div className="border bg-muted/30 divide-y font-mono text-xs max-h-80 overflow-y-auto">
             {filteredSubjects.length === 0 && filteredConflicts.length === 0 && (
               <div className="p-3 text-muted-foreground">No triples to display.</div>
             )}
@@ -291,7 +291,7 @@ export default function ReviewMergeRequestPage() {
           initial="hidden"
           animate="show"
           transition={{ delay: 0.08 }}
-          className="rounded-lg border bg-card p-4 space-y-4"
+          className="border bg-card p-4 space-y-4"
         >
           <h3 className="text-sm font-semibold">Reviewer checklist</h3>
           <div className="space-y-2">
@@ -379,7 +379,7 @@ function PostMergeView({ mr }: { mr: MergeRequest }) {
       </p>
 
       {mr.new_pids.length > 0 && (
-        <div className="rounded-lg border bg-card p-4 space-y-2">
+        <div className="border bg-card p-4 space-y-2">
           <p className="text-sm font-semibold">New global PIDs</p>
           <ul className="space-y-1 font-mono text-xs text-muted-foreground">
             {mr.new_pids.map((pid, i) => (
@@ -390,7 +390,7 @@ function PostMergeView({ mr }: { mr: MergeRequest }) {
       )}
 
       {mr.merge_activity_uri && (
-        <div className="rounded-lg border bg-card p-4 space-y-1">
+        <div className="border bg-card p-4 space-y-1">
           <p className="text-sm font-semibold">Merge activity</p>
           <p className="font-mono text-xs text-muted-foreground break-all">
             {mr.merge_activity_uri}

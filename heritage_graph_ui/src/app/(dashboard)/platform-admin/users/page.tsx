@@ -141,7 +141,7 @@ export default function PlatformAdminUsersPage() {
         </p>
       ) : null}
 
-      <div className="rounded-md border bg-card">
+      <div className="border bg-card">
         <Table>
           <TableHeader>
             <TableRow>

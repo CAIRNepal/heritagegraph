@@ -21,8 +21,8 @@ export function ApiBaseWarning() {
         <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
         <p>
           <strong className="font-semibold">API not configured.</strong>{' '}
-          Set <code className="rounded bg-black/5 px-1 dark:bg-white/10">NEXT_PUBLIC_API_URL</code>{' '}
-          to your Django API origin and redeploy (see repository <code className="rounded bg-black/5 px-1 dark:bg-white/10">.env.example</code>).
+          Set <code className="bg-muted px-1">NEXT_PUBLIC_API_URL</code>{' '}
+          to your Django API origin and redeploy (see repository <code className="bg-muted px-1">.env.example</code>).
         </p>
       </div>
     </div>

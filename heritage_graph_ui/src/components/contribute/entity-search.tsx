@@ -212,7 +212,7 @@ export function EntitySearch({
     return (
       <div className={cn("space-y-2", className)}>
         {label && <Label>{label}</Label>}
-        <div className="flex items-center gap-2 p-2 rounded-md border bg-muted/50">
+        <div className="flex items-center gap-2 p-2 border bg-muted/50">
           <span className="text-sm font-medium">{value.name}</span>
           {value.type && (
             <Badge variant="secondary" className="text-xs">
@@ -259,7 +259,7 @@ export function EntitySearch({
           <div
             id={listboxId}
             role="listbox"
-            className="absolute z-50 w-full mt-1 bg-popover border rounded-md shadow-lg max-h-60 overflow-y-auto"
+            className="absolute z-50 w-full mt-1 bg-popover border max-h-60 overflow-y-auto"
           >
             {loading && (
               <div className="p-3 text-sm text-muted-foreground text-center">

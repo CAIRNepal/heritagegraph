@@ -37,7 +37,7 @@ export function AuthSessionMonitor() {
         }}
       />
       <div className="fixed top-0 left-0 right-0 z-[100] flex justify-center p-4 pointer-events-none">
-        <Alert variant="destructive" className="max-w-lg pointer-events-auto shadow-lg">
+        <Alert variant="destructive" className="max-w-lg pointer-events-auto">
           <AlertTitle>Session needs attention</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">
             <p>{message}</p>

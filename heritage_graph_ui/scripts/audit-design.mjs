@@ -38,7 +38,9 @@ const RULES = [
   { id: 'func-colour', re: /\b(?:rgba?|hsla?|oklch|oklab)\(\s*[\d.]/g },
   { id: 'palette-colour', re: new RegExp(String.raw`(?<![\w-])(?:[\w-]+:)*(?:${PROP})-(?:${PALETTE})-\d{2,3}(?:/\d+)?(?![\w-])`, 'g') },
   { id: 'white-black', re: new RegExp(String.raw`(?<![\w-])(?:[\w-]+:)*(?:${PROP})-(?:white|black)(?![\w/-])`, 'g') },
-  { id: 'gradient', re: /(?<![\w-])(?:[\w-]+:)*(?:bg-gradient-to-\w+|bg-linear-to-\w+|(?:from|via|to)-(?:primary|accent|secondary)(?:\/\d+)?)(?![\w-])/g },
+  // Non-hero gradients. `from-hero-from to-hero-to` is the one sanctioned gradient (white-on-dark banners).
+  { id: 'gradient', re: /(?<![\w-])(?:[\w-]+:)*(?:from|via|to)-(?:primary|accent|secondary|success|warning|destructive)(?:\/[\w.[\]]+)?(?![\w-])/g },
+  { id: 'gradient', unless: /hero-(?:from|to)/, re: /(?<![\w-])(?:[\w-]+:)*bg-(?:gradient-to-\w+|linear-to-\w+)(?![\w-])/g },
 ];
 
 function walk(dir, out = []) {
@@ -71,6 +73,7 @@ for (const abs of walk(SRC)) {
     const t = line.trim();
     if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
     for (const rule of RULES) {
+      if (rule.unless && rule.unless.test(line)) continue;
       const n = (line.match(rule.re) || []).length;
       for (let k = 0; k < n; k++) {
         const rec = { file, rule: rule.id, line: i + 1, text: t.slice(0, 140) };

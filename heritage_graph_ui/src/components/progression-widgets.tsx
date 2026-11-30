@@ -127,7 +127,7 @@ export function UserProgressBadge({ className }: { className?: string }) {
           <Link href="/progression">
             <div
               className={cn(
-                'flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 transition-all hover:scale-105',
+                'flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 transition-all',
                 'bg-muted/60 dark:bg-muted/50',
                 config.ringClass.replace('ring-', 'border-'),
                 className,
@@ -169,7 +169,7 @@ export function ProgressionWidgetMini({ className }: { className?: string }) {
 
   return (
     <Link href="/progression">
-      <Card className={cn('hover:shadow-md transition-shadow cursor-pointer', className)}>
+      <Card className={cn('transition-shadow cursor-pointer', className)}>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <RankAvatar
@@ -211,7 +211,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
               <p className="text-sm text-muted-foreground">Sign in to track your contributions</p>
             </div>
           </div>
-          <Button asChild className="">
+          <Button asChild>
             <Link href="/api/auth/signin">Sign In to Begin</Link>
           </Button>
         </div>
@@ -223,7 +223,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
     return (
       <Card className={cn('overflow-hidden', className)}>
         <div className="p-6 space-y-4">
-          <div className="h-20 bg-muted/30 rounded-lg animate-pulse" />
+          <div className="h-20 bg-muted/30 animate-pulse" />
           <div className="h-4 bg-muted/30 rounded animate-pulse w-2/3" />
           <div className="h-3 bg-muted/30 rounded animate-pulse" />
         </div>
@@ -290,7 +290,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
         )}
 
         {/* Medals */}
-        <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+        <div className="flex items-center justify-between p-3 bg-muted/30">
           <span className="text-sm font-medium">Your Seals</span>
           <div className="flex gap-3">
             <TooltipProvider>
@@ -326,7 +326,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
 
         {/* Streak */}
         {progress.streak && progress.streak > 0 && (
-          <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary p-3">
+          <div className="flex items-center gap-3 border border-border bg-secondary p-3">
             <div className="rounded-full bg-primary p-2">
               <IconFlame className="h-4 w-4 text-primary-foreground" />
             </div>
@@ -343,7 +343,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
             <h4 className="text-sm font-medium mb-2">Recent Activity</h4>
             <div className="space-y-2">
               {progress.recentActivity.slice(0, 3).map((activity, i) => (
-                <div key={i} className="flex items-center justify-between text-sm p-2 rounded-lg hover:bg-muted/30">
+                <div key={i} className="flex items-center justify-between text-sm p-2 hover:bg-muted/30">
                   <span className="text-muted-foreground">{activity.label}</span>
                   <span className="font-semibold text-success">+{activity.points} pts</span>
                 </div>
@@ -425,7 +425,7 @@ export function LeaderboardPreview({ className }: { className?: string }) {
         {session && progress && (
           <>
             <div className="border-t pt-3 mt-3">
-              <div className="flex items-center gap-3 rounded-lg bg-secondary p-2">
+              <div className="flex items-center gap-3 bg-secondary p-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-bold text-foreground">
                   {progress.rank}
                 </span>
@@ -457,7 +457,7 @@ export function AchievementToast({
     <motion.div
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-lg"
+      className="flex items-center gap-4 border border-border bg-card p-4"
     >
       <div className="text-3xl">{icon}</div>
       <div className="flex-1">

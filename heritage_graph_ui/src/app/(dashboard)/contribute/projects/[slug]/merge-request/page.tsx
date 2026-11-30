@@ -131,7 +131,7 @@ export default function OpenMergeRequestPage() {
           initial="hidden"
           animate="show"
           transition={{ delay: 0.08 }}
-          className="rounded-lg border bg-card p-4 space-y-2"
+          className="border bg-card p-4 space-y-2"
         >
           <h3 className="text-sm font-semibold">Conflict diff preview</h3>
           <div className="space-y-1 text-xs">
@@ -163,7 +163,7 @@ export default function OpenMergeRequestPage() {
         animate="show"
         transition={{ delay: 0.1 }}
         onSubmit={handleSubmit}
-        className="rounded-lg border bg-card p-4 space-y-5"
+        className="border bg-card p-4 space-y-5"
       >
         {/* Scope */}
         <div className="space-y-2">

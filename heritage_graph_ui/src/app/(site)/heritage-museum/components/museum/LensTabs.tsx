@@ -37,7 +37,7 @@ export function LensTabs({ lens, onLens, counts }: LensTabsProps) {
   };
 
   return (
-    <div role="tablist" aria-label={t('label')} className="flex overflow-hidden rounded-[10px] border border-border bg-card">
+    <div role="tablist" aria-label={t('label')} className="flex overflow-hidden border border-border bg-card">
       {LENSES.map((l, i) => {
         const Icon = ICONS[l];
         const active = l === lens;

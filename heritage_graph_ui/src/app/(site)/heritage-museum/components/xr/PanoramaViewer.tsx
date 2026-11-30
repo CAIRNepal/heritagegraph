@@ -93,7 +93,7 @@ function PanoramaStory({
           type="button"
           variant="secondary"
           size="sm"
-          className="gap-2 backdrop-blur-md"
+          className="gap-2"
           onClick={() => setCollapsed(false)}
         >
           {beat.title}
@@ -192,7 +192,7 @@ function PanoramaStory({
                     type="button"
                     onClick={() => go(i)}
                     title={b.title}
-                    className="rounded-full transition-all hover:scale-125"
+                    className="rounded-full transition-all"
                     style={{
                       width: i === safeIdx ? 14 : 5,
                       height: 5,
@@ -618,7 +618,7 @@ export function PanoramaViewer({
       <PanoramaStory node={node} reducedMotion={reducedMotion} />
 
       <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 max-w-[90vw] -translate-x-1/2">
-        <p className="rounded-full bg-card/80 px-4 py-1 text-center text-[11px] text-muted-foreground backdrop-blur-sm">
+        <p className="rounded-full bg-card px-4 py-1 text-center text-[11px] text-muted-foreground">
           {equirect === true
             ? t('panoramaTrue360')
             : equirect === false

@@ -104,7 +104,7 @@ export function TodayBSBadge({ className = '' }: { className?: string }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-md bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning border border-warning/30 ${className}`}
+      className={`inline-flex items-center gap-1.5 bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning border border-warning/30 ${className}`}
     >
       <span>📅</span>
       <span>{locale === 'ne' ? formatted.ne : formatted.en}</span>

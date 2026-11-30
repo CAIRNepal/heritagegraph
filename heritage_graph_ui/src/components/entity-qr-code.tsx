@@ -210,8 +210,8 @@ export function EntityQRCode({
   const qrContent = (
     <div className="flex flex-col items-center gap-6">
       {/* QR Code with gradient border */}
-      <div className="relative p-4 bg-white rounded-2xl shadow-lg border-2 border-primary/30">
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-2xl opacity-10" />
+      <div className="relative p-4 bg-card border-2 border-primary/30">
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-10" />
         <QRCodeCanvas
           id="qr-code-canvas"
           value={contributeUrl}
@@ -241,7 +241,7 @@ export function EntityQRCode({
       </div>
       
       {/* URL display */}
-      <div className="flex items-center gap-2 p-2 bg-muted rounded-lg w-full max-w-sm">
+      <div className="flex items-center gap-2 p-2 bg-muted w-full max-w-sm">
         <code className="text-xs flex-1 truncate">{contributeUrl}</code>
         <Button
           variant="ghost"

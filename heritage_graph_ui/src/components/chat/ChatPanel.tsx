@@ -92,7 +92,7 @@ export function ChatPanel() {
   const showChips = messages.length === 0;
 
   return (
-    <div className="w-[320px] max-h-[480px] flex flex-col bg-white border border-[#E2DED6] rounded-2xl shadow-xl overflow-hidden">
+    <div className="w-[320px] max-h-[480px] flex flex-col bg-card border border-[#E2DED6] overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4 h-12 border-b border-[#E2DED6] shrink-0">
         <div className="flex items-center gap-2.5">
@@ -162,7 +162,7 @@ export function ChatPanel() {
             isLoading ||
             input.trim().length > CHAT_MAX_USER_CHARS
           }
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#2C2C2A] text-white disabled:opacity-30 hover:bg-[#3C3C3A] transition-colors shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#2C2C2A] text-hero-foreground disabled:opacity-30 hover:bg-[#3C3C3A] transition-colors shrink-0"
         >
           <Send size={14} />
         </button>

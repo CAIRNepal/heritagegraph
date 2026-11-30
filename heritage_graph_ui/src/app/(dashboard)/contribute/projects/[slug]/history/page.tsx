@@ -129,7 +129,7 @@ function AssertionCard({ row }: { row: AssertionRow }) {
       </div>
 
       {row.supersedes && (
-        <div className="flex items-center gap-2 text-xs rounded-md bg-warning-soft border border-warning/30 px-3 py-1.5">
+        <div className="flex items-center gap-2 text-xs bg-warning-soft border border-warning/30 px-3 py-1.5">
           <IconReplace className="w-3.5 h-3.5 text-warning flex-shrink-0" />
           <span className="text-warning">
             SUPERSEDES{" "}

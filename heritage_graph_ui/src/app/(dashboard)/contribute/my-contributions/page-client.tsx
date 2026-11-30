@@ -163,7 +163,7 @@ function ContributionCard({ item }: { item: MyContribution }) {
       {item.latest_feedback?.comment ? (
         <div
           className={cn(
-            "mt-3 rounded-lg border px-3 py-2 text-sm",
+            "mt-3 border px-3 py-2 text-sm",
             canRevise
               ? "border-warning/30 bg-warning/60"
               : "border-border bg-muted/40",

@@ -69,7 +69,7 @@ export default function MergeRequestsPage() {
           initial="hidden"
           animate="show"
           transition={{ delay: i * 0.04 }}
-          className="rounded-lg border bg-card p-4 hover:border-primary/50 transition-colors"
+          className="border bg-card p-4 hover:border-primary/50 transition-colors"
         >
           <Link href={`/review/${mr.id}`} className="block space-y-1.5">
             <div className="flex items-center gap-2 justify-between">

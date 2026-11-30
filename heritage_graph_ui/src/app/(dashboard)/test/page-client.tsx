@@ -10,7 +10,7 @@ export default function TestPageClient() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted p-4">
-      <Card className="shadow-lg rounded-xl p-6">
+      <Card className="p-6">
         <CardHeader>
           <CardTitle className="text-2xl font-bold">Hello World!</CardTitle>
         </CardHeader>

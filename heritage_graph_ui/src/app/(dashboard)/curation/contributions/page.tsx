@@ -274,23 +274,21 @@ export default function ContributionQueuePage() {
       <div className="space-y-6">
         {/* ── Hero Header ── */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
             <p className="text-sm text-hero-foreground/90">Curation / Queues</p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
               <IconSparkles className="w-4 h-4" /> Curation Queues
             </div>
-            <h1 className="text-3xl font-black text-white">
-              Curation <span className="text-white/90">Queues</span>
+            <h1 className="text-3xl font-black text-hero-foreground">
+              Curation <span className="text-hero-foreground/90">Queues</span>
             </h1>
             <p className="text-hero-foreground/90 max-w-2xl">
               Fast accept/reject for straightforward submissions. For source-tier triage,
               conflicts, and provenance notes, open the{" "}
               <button
                 type="button"
-                className="underline underline-offset-2 font-medium text-white hover:text-hero-foreground/90"
+                className="underline underline-offset-2 font-medium text-hero-foreground hover:text-hero-foreground/90"
                 onClick={() => router.push('/curation/review')}
               >
                 Epistemic Review Queue
@@ -298,19 +296,19 @@ export default function ContributionQueuePage() {
               (or the eye icon on a row) before publishing.
             </p>
             {showPendingCta && (
-              <p className="text-sm text-warning border border-warning/30 bg-warning/20 rounded-lg px-4 py-2 max-w-2xl">
+              <p className="text-sm text-warning border border-warning/30 bg-warning/20 px-4 py-2 max-w-2xl">
                 Your request to become a reviewer is <strong>pending</strong>. Staff will review it in the admin panel. You can still use this list to look at submissions, but accept/reject remains limited to staff.
               </p>
             )}
             {showApplyCta && (
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 max-w-2xl">
-                <p className="text-sm text-white/90">
+                <p className="text-sm text-hero-foreground/90">
                   Want to help curate? Apply to be a community reviewer. If approved, you will be added to the Reviewers group (accept on this page still requires a staff account).
                 </p>
                 <Button
                   type="button"
                   variant="secondary"
-                  className="shrink-0 bg-white/95 text-primary hover:bg-white"
+                  className="shrink-0 bg-card text-primary hover:bg-muted"
                   onClick={() => setApplyOpen(true)}
                 >
                   <UserPlus className="h-4 w-4 mr-1.5" />
@@ -355,23 +353,23 @@ export default function ContributionQueuePage() {
         {/* Queue tabs */}
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <Tabs value={tab} onValueChange={(v) => { setTab(v as QueueTab); setPage(1); }}>
-            <TabsList className="h-auto p-1 gap-1 flex-wrap bg-white/60 backdrop-blur-sm border border-primary/30 rounded-xl">
-              <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
+            <TabsList className="h-auto p-1 gap-1 flex-wrap bg-muted border border-primary/30">
+              <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Inbox className="h-4 w-4" /> All Queue <Badge variant="secondary" className="ml-1 text-xs">{counts.all}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="new_claims" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="new_claims" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <FileText className="h-4 w-4" /> New Claims <Badge variant="secondary" className="ml-1 text-xs">{counts.new_claims}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-warning data-[state=active]:text-background">
                 <AlertTriangle className="h-4 w-4" /> Conflicts <Badge variant="secondary" className="ml-1 text-xs">{counts.conflicts}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-destructive data-[state=active]:to-destructive data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground">
                 <Flag className="h-4 w-4" /> Flagged <Badge variant="secondary" className="ml-1 text-xs">{counts.flagged}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-warning data-[state=active]:text-background">
                 <Timer className="h-4 w-4" /> Expiring <Badge variant="secondary" className="ml-1 text-xs">{counts.expiring}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="forks" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="forks" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <GitFork className="h-4 w-4" /> Forks <Badge variant="secondary" className="ml-1 text-xs">{counts.forks}</Badge>
               </TabsTrigger>
             </TabsList>
@@ -387,7 +385,7 @@ export default function ContributionQueuePage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
                   <Input placeholder="Search entities…" value={q} onChange={e => setQ(e.target.value)} className="pl-10 border-primary/30" />
                 </div>
-                <Button type="submit" size="sm" className="bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to">Search</Button>
+                <Button type="submit" size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Search</Button>
               </form>
               <Select value={cat} onValueChange={(v) => { setCat(v as CategoryType); setPage(1); }}>
                 <SelectTrigger className="w-44 border-primary/30"><SelectValue placeholder="Category" /></SelectTrigger>
@@ -420,7 +418,7 @@ export default function ContributionQueuePage() {
               ) : error ? (
                 <div className="text-center py-20">
                   <p className="text-destructive mb-2">{error}</p>
-                  <Button onClick={() => load(1)} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Retry</Button>
+                  <Button onClick={() => load(1)} className="bg-primary text-primary-foreground hover:bg-primary/90">Retry</Button>
                 </div>
               ) : items.length === 0 ? (
                 <div className="text-center py-20">
@@ -460,7 +458,7 @@ export default function ContributionQueuePage() {
                             onClick={() => router.push(`/curation/review/${c.entity_id}`)}>
                             <TableCell><Badge variant="secondary" className={`text-[11px] px-2 ${s.cls}`}>{s.label}</Badge></TableCell>
                             <TableCell>
-                              <p className="font-medium truncate max-w-[260px] text-primary dark:text-primary group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-hero-from group-hover:to-hero-to group-hover:bg-clip-text flex items-center gap-1 transition-all duration-300">
+                              <p className="font-medium truncate max-w-[260px] text-primary dark:text-primary group-hover:underline flex items-center gap-1 transition-all duration-300">
                                 {c.is_fork && <GitFork className="h-3 w-3 shrink-0 text-primary" />}
                                 {c.name} <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                               </p>
@@ -477,7 +475,7 @@ export default function ContributionQueuePage() {
                             <TableCell>
                               <button onClick={e => { e.stopPropagation(); router.push(`/users/${c.contributor.username}`); }}
                                 className="flex items-center gap-2 hover:text-primary transition-colors">
-                                <div className="h-7 w-7 rounded-full bg-gradient-to-br from-hero-from to-hero-to flex items-center justify-center text-xs font-medium text-white">
+                                <div className="h-7 w-7 rounded-full bg-gradient-to-br from-hero-from to-hero-to flex items-center justify-center text-xs font-medium text-hero-foreground">
                                   {initials(c.contributor)}
                                 </div>
                                 <div className="text-left">

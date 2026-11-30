@@ -148,7 +148,7 @@ function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProp
       </div>
 
       {alert.suggested_replacement_uri && (
-        <div className="text-xs text-muted-foreground bg-primary/10 dark:bg-primary/10 rounded-md px-3 py-1.5 border border-primary/30 dark:border-primary/30">
+        <div className="text-xs text-muted-foreground bg-primary/10 dark:bg-primary/10 px-3 py-1.5 border border-primary/30 dark:border-primary/30">
           Suggested replacement:{" "}
           <a
             href={alert.suggested_replacement_uri}

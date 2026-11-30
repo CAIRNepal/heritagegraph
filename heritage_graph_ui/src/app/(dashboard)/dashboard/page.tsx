@@ -106,7 +106,7 @@ export default function Page() {
             <Link href="/graphview" className={linkCls}>
               {t('exploreGraph')}
               <IconArrowRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
                 aria-hidden="true"
               />
             </Link>
@@ -184,11 +184,11 @@ export default function Page() {
               <motion.li key={titleKey} data-web-node variants={revealOnScroll} className="group">
                 <TiltCard
                   max={1.4}
-                  className="h-full rounded-xl border border-border bg-card/70 shadow-sm backdrop-blur-[2px] transition-shadow duration-500 group-hover:shadow-lg"
+                  className="h-full border border-border bg-card transition-shadow duration-500"
                 >
                   <Link
                     href={href}
-                    className="flex h-full items-center rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                    className="flex h-full items-center p-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                   >
                     <span className="font-serif text-base leading-tight text-balance">
                       {tShortcuts(titleKey)}
@@ -202,7 +202,7 @@ export default function Page() {
           <Link href="/knowledge/entity" className={linkCls}>
             {t('viewAllCategories')}
             <IconArrowRight
-              className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+              className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
               aria-hidden="true"
             />
           </Link>

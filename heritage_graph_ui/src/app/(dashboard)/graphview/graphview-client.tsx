@@ -865,7 +865,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
                           on
-                            ? 'border-transparent text-white'
+                            ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
                         )}
                         style={on ? { backgroundColor: val.bg, borderColor: val.border } : undefined}
@@ -889,7 +889,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
                           on
-                            ? 'border-transparent text-white'
+                            ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
                         )}
                         style={on ? { backgroundColor: val.bg, borderColor: val.border } : undefined}
@@ -1007,7 +1007,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                   Schema mapping
                 </summary>
                 <div className="space-y-2 border-t border-border px-3 pb-3 pt-2">
-                  <div className="break-all rounded-md bg-muted px-2.5 py-2 font-mono text-xs text-foreground">
+                  <div className="break-all bg-muted px-2.5 py-2 font-mono text-xs text-foreground">
                     {selectedNode.cidocMapping}
                   </div>
                   {selectedNode.parent ? (

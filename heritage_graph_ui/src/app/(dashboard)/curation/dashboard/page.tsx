@@ -107,26 +107,24 @@ export default function ReviewerDashboardPage() {
       <div className="space-y-6">
         {/* ── Hero Welcome ── */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8 md:p-10`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-primary to-accent rounded-xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to" />
           <div className="absolute top-1/2 right-1/4 w-32 h-32 bg-primary/10 rounded-full blur-2xl animate-pulse" />
           <motion.div variants={fadeInUp} className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
               <IconSparkles className="w-4 h-4" /> Reviewer Dashboard
             </div>
-            <h1 className="text-3xl md:text-4xl font-black text-white">
-              Welcome, <span className="text-white/90">{userName}</span>
+            <h1 className="text-3xl md:text-4xl font-black text-hero-foreground">
+              Welcome, <span className="text-hero-foreground/90">{userName}</span>
             </h1>
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge className="bg-white/20 text-white border-white/30 gap-1"><Shield className="h-3 w-3" /> {roleName}</Badge>
+              <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30 gap-1"><Shield className="h-3 w-3" /> {roleName}</Badge>
               {expertiseAreas.map((area) => (
-                <Badge key={area} variant="outline" className="capitalize text-xs text-primary-foreground/80 border-white/30">{area.replace(/_/g, ' ')}</Badge>
+                <Badge key={area} variant="outline" className="capitalize text-xs text-primary-foreground/80 border-hero-foreground/30">{area.replace(/_/g, ' ')}</Badge>
               ))}
             </div>
             <div className="pt-2">
               <Button onClick={() => router.push('/curation/review')}
-                className="bg-white text-primary hover:bg-white/90 rounded-full font-semibold shadow-sm transition-all gap-2">
+                className="bg-card text-primary hover:bg-muted rounded-full font-semibold transition-all gap-2">
                 <FileText className="h-4 w-4" /> Open Review Queue
               </Button>
             </div>
@@ -140,7 +138,7 @@ export default function ReviewerDashboardPage() {
           </motion.h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
-              { title: 'In My Queue', value: dashboard.queue_count, icon: FileText, gradient: 'from-hero-from to-hero-to',
+              { title: 'In My Queue', value: dashboard.queue_count, icon: FileText,
                 details: [
                   dashboard.conflicts_count > 0 && { icon: Scale, text: `${dashboard.conflicts_count} conflicts`, color: 'text-warning' },
                   dashboard.flagged_count > 0 && { icon: Flag, text: `${dashboard.flagged_count} flagged`, color: 'text-warning' },
@@ -148,13 +146,13 @@ export default function ReviewerDashboardPage() {
                 ].filter(Boolean),
                 onClick: () => router.push('/curation/review'),
               },
-              { title: 'Resolved This Week', value: dashboard.resolved_this_week, icon: ShieldCheck, gradient: 'from-success to-success',
+              { title: 'Resolved This Week', value: dashboard.resolved_this_week, icon: ShieldCheck,
                 details: [
                   { icon: CheckCircle, text: `${dashboard.accepted_this_week} accepted`, color: 'text-success' },
                   { icon: XCircle, text: `${dashboard.rejected_this_week} rejected`, color: 'text-destructive' },
                 ],
               },
-              { title: 'My Impact', value: dashboard.total_reviewed, icon: TrendingUp, gradient: 'from-hero-from to-hero-to',
+              { title: 'My Impact', value: dashboard.total_reviewed, icon: TrendingUp,
                 subtitle: 'claims reviewed',
                 details: [
                   { icon: TrendingUp, text: `${dashboard.acceptance_rate}% acceptance rate`, color: 'text-primary' },
@@ -163,7 +161,7 @@ export default function ReviewerDashboardPage() {
               },
             ].map((stat) => (
               <motion.div key={stat.title} variants={scaleIn} className="group relative">
-                <div className={`relative p-6 ${glassCard} hover:bg-white transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl ${stat.onClick ? 'cursor-pointer' : ''}`}
+                <div className={`relative p-6 ${glassCard} hover:bg-muted transition-all duration-500 overflow-hidden ${stat.onClick ? 'cursor-pointer' : ''}`}
                   onClick={stat.onClick}>
                   <div className="flex items-start justify-between">
                     <div>
@@ -178,7 +176,7 @@ export default function ReviewerDashboardPage() {
                         ))}
                       </div>
                     </div>
-                    <div className="p-3 rounded-lg bg-primary/10 text-primary">
+                    <div className="p-3 bg-primary/10 text-primary">
                       <stat.icon className="h-6 w-6" />
                     </div>
                   </div>
@@ -205,7 +203,7 @@ export default function ReviewerDashboardPage() {
                 <div className="space-y-3">
                   {dashboard.recent_domain_activity.map((activity, idx) => (
                     <div key={`${activity.entity_id}-${idx}`}
-                      className="flex items-start gap-3 py-2 border-b border-border last:border-0 cursor-pointer hover:bg-accent/40 rounded-xl px-2 -mx-2 transition-colors"
+                      className="flex items-start gap-3 py-2 border-b border-border last:border-0 cursor-pointer hover:bg-accent/40 px-2 -mx-2 transition-colors"
                       onClick={() => router.push(`/curation/review/${activity.entity_id}`)}>
                       <ActivityIcon type={activity.activity_type} />
                       <div className="flex-1 min-w-0">
@@ -235,16 +233,16 @@ export default function ReviewerDashboardPage() {
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { title: 'Review Queue', desc: 'Review pending submissions', icon: FileText, onClick: () => router.push('/curation/review'), gradient: 'from-hero-from to-hero-to' },
-              { title: 'Conflicts', desc: 'Resolve contradicting assertions', icon: Scale, onClick: () => router.push('/curation/conflicts'), highlight: dashboard.conflicts_count > 0, gradient: 'from-warning to-warning' },
-              { title: 'Contributions', desc: 'Full contributions queue', icon: CheckCircle, onClick: () => router.push('/curation/contributions'), gradient: 'from-hero-from to-hero-to' },
-              { title: 'Activity Log', desc: 'Track all platform activity', icon: Clock, onClick: () => router.push('/curation/activity'), gradient: 'from-hero-from to-hero-to' },
+              { title: 'Review Queue', desc: 'Review pending submissions', icon: FileText, onClick: () => router.push('/curation/review') },
+              { title: 'Conflicts', desc: 'Resolve contradicting assertions', icon: Scale, onClick: () => router.push('/curation/conflicts'), highlight: dashboard.conflicts_count > 0 },
+              { title: 'Contributions', desc: 'Full contributions queue', icon: CheckCircle, onClick: () => router.push('/curation/contributions') },
+              { title: 'Activity Log', desc: 'Track all platform activity', icon: Clock, onClick: () => router.push('/curation/activity') },
             ].map((item) => (
               <motion.div key={item.title} variants={scaleIn} className="group relative">
-                <div className={`relative p-5 ${glassCard} hover:bg-white transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl cursor-pointer`}
+                <div className={`relative p-5 ${glassCard} hover:bg-muted transition-all duration-500 overflow-hidden cursor-pointer`}
                   onClick={item.onClick}>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                    <div className="p-2 bg-primary/10 text-primary">
                       <item.icon className="h-5 w-5" />
                     </div>
                     <div>

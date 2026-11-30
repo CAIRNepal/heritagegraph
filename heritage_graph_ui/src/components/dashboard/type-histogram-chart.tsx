@@ -53,7 +53,7 @@ export function TypeHistogramChart({
     return (
       <div
         className={cn(
-          'flex min-h-32 items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center',
+          'flex min-h-32 items-center justify-center border border-dashed border-border bg-muted/40 p-6 text-center',
           className,
         )}
       >
@@ -72,7 +72,7 @@ export function TypeHistogramChart({
   const total = ranked.reduce((sum, r) => sum + r.count, 0);
 
   return (
-    <figure className={cn('rounded-xl border border-border bg-card p-4 sm:p-5', className)}>
+    <figure className={cn('border border-border bg-card p-4 sm:p-5', className)}>
       <figcaption className="mb-4">
         <h3 className="text-sm font-semibold text-foreground">{t('histogramTitle')}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">

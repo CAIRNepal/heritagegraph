@@ -111,7 +111,7 @@ export function ProjectAddPanel({
               <li key={p.key}>
                 <Link
                   href={`/contribute/pattern/${encodeURIComponent(p.key)}?project=${encodeURIComponent(projectSlug)}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between gap-2 border px-3 py-2 text-sm hover:bg-muted/50 transition-colors"
                 >
                   <span>
                     {p.emoji ? `${p.emoji} ` : ""}

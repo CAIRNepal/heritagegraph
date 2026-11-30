@@ -63,7 +63,7 @@ export function ChatWidget() {
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             onClick={toggle}
-            className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-[#2C2C2A] text-white flex items-center justify-center shadow-lg"
+            className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-[#2C2C2A] text-hero-foreground flex items-center justify-center"
             aria-label="Open chat"
           >
             <MessageCircle size={20} />

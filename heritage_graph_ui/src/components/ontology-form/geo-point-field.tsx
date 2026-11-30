@@ -162,7 +162,7 @@ export function GeoPointField({
           <div
             ref={mapHostRef}
             className={cn(
-              "h-48 w-full overflow-hidden rounded-md border bg-muted/40",
+              "h-48 w-full overflow-hidden border bg-muted/40",
               mapError && "hidden"
             )}
             aria-label="Map: click to set coordinates"

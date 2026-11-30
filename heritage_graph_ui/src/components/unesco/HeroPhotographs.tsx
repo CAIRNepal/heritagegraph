@@ -178,7 +178,7 @@ export function HeroPhotographs({ children }: { children?: React.ReactNode }) {
                 type="button"
                 onClick={() => setPaused((p) => !p)}
                 aria-pressed={paused}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/70 px-2.5 py-1 text-[0.7rem] text-muted-foreground backdrop-blur-sm transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[0.7rem] text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {paused ? (
                   <IconPlayerPlay className="size-3.5" aria-hidden="true" />

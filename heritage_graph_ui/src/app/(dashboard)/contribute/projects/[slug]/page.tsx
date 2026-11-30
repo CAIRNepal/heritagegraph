@@ -299,7 +299,7 @@ export default function ProjectDetailPage() {
           <ProjectStepStrip project={project} submissionBlockers={submissionBlockers} />
 
           {transitionError && (
-            <p className="text-sm text-destructive px-3 py-2 bg-destructive/10 rounded-lg border border-destructive/30">
+            <p className="text-sm text-destructive px-3 py-2 bg-destructive/10 border border-destructive/30">
               {transitionError}
             </p>
           )}

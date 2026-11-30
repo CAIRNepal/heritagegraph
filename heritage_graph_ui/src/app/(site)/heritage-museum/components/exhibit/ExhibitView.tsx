@@ -113,7 +113,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         </span>
       </div>
 
-      <figure className="m-0 overflow-hidden rounded-[14px] border border-border bg-card">
+      <figure className="m-0 overflow-hidden border border-border bg-card">
         {image && !imgFailed ? (
           // Holds its height while the photograph loads, so the label below
           // does not jump up and then down again.

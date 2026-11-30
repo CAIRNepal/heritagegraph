@@ -177,22 +177,20 @@ export default function LeaderboardPage() {
           initial="hidden"
           animate="show"
           variants={staggerContainer}
-          className="relative overflow-hidden rounded-2xl border bg-card shadow-sm"
+          className="relative overflow-hidden border bg-card"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
           <motion.div
             variants={fadeInUp}
             className="relative z-10 flex items-center justify-between p-8 md:p-10"
           >
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
                 <IconTrophy className="w-4 h-4" /> Top Contributors
               </div>
-              <h1 className="text-3xl md:text-4xl font-black text-white">
+              <h1 className="text-3xl md:text-4xl font-black text-hero-foreground">
                 Leader
-                <span className="text-white/90">
+                <span className="text-hero-foreground/90">
                   board
                 </span>
               </h1>
@@ -201,7 +199,7 @@ export default function LeaderboardPage() {
               </p>
             </div>
             <div className="hidden md:block">
-              <div className="p-4 bg-white/20 backdrop-blur-sm rounded-2xl border border-white/30">
+              <div className="p-4 bg-hero-foreground/20 border border-hero-foreground/30">
                 <IconTrophy className="w-12 h-12 text-warning" />
               </div>
             </div>
@@ -224,10 +222,10 @@ export default function LeaderboardPage() {
             <motion.div
               key={stat.label}
               variants={fadeInUp}
-              className="rounded-xl border bg-card p-4 shadow-sm"
+              className="border bg-card p-4"
             >
               <div className="flex items-center gap-3">
-                <div className={cn('p-2 rounded-lg bg-muted', stat.color)}>
+                <div className={cn('p-2 bg-muted', stat.color)}>
                   <stat.icon className="w-5 h-5" />
                 </div>
                 <div>
@@ -244,7 +242,7 @@ export default function LeaderboardPage() {
           initial="hidden"
           animate="show"
           variants={fadeInUp}
-          className="rounded-xl border bg-card p-4 shadow-sm"
+          className="border bg-card p-4"
         >
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative w-full sm:max-w-xs">
@@ -287,7 +285,7 @@ export default function LeaderboardPage() {
           whileInView="show"
           viewport={{ once: true }}
           variants={fadeInUp}
-          className="rounded-xl border bg-card shadow-sm"
+          className="border bg-card"
         >
           <div className="p-6">
             {loading ? (
@@ -477,7 +475,7 @@ export default function LeaderboardPage() {
           whileInView="show"
           viewport={{ once: true }}
           variants={fadeInUp}
-          className="rounded-xl border bg-card p-5 shadow-sm"
+          className="border bg-card p-5"
         >
           <h3 className="text-sm font-semibold mb-1">{t('scoring.title')}</h3>
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">

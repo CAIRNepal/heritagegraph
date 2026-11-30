@@ -130,16 +130,14 @@ export default function OurTeam() {
       */}
       <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8 md:p-10`}>
         <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
-        <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
         <div className="absolute top-1/2 right-1/4 w-32 h-32 bg-primary/10 rounded-full blur-2xl animate-pulse" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-3 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white mx-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground mx-auto">
             <IconSparkles className="w-4 h-4" /> Our Team
           </div>
-          <h1 className="text-3xl md:text-4xl font-black leading-tight text-white">
+          <h1 className="text-3xl md:text-4xl font-black leading-tight text-hero-foreground">
             The Minds Behind{' '}
-            <span className="text-white/90">HeritageGraph</span>
+            <span className="text-hero-foreground/90">HeritageGraph</span>
           </h1>
           <p className="text-hero-foreground/90 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
             A multidisciplinary team working at the intersection of artificial intelligence,
@@ -169,7 +167,7 @@ export default function OurTeam() {
                 aria-label={`View ${member.name}'s profile on CAIR-Nepal`}
                 className="block"
               >
-                <div className={`relative p-6 ${glassCard} hover:bg-white transition-all duration-500 overflow-hidden`}>
+                <div className={`relative p-6 ${glassCard} hover:bg-muted transition-all duration-500 overflow-hidden`}>
                   <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   <div className="flex gap-4 items-center">
                     <div className="relative">
@@ -179,7 +177,7 @@ export default function OurTeam() {
                         alt={member.name}
                         width={72}
                         height={72}
-                        className="relative rounded-full object-cover border-2 border-white"
+                        className="relative rounded-full object-cover border-2 border-card"
                         sizes="72px"
                       />
                     </div>
@@ -248,11 +246,11 @@ export default function OurTeam() {
                 rel="noopener noreferrer"
                 className="group"
               >
-                <div className={`relative p-5 ${glassCard} hover:bg-white transition-all duration-500 overflow-hidden`}>
+                <div className={`relative p-5 ${glassCard} hover:bg-muted transition-all duration-500 overflow-hidden`}>
                   <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   {'isCoreTeam' in contributor && contributor.isCoreTeam && (
                     <div className="absolute top-3 right-3">
-                      <span className="inline-flex items-center rounded-full border border-primary/30 bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-primary backdrop-blur-sm dark:border-primary/30 dark:text-primary">
+                      <span className="inline-flex items-center rounded-full border border-primary/30 bg-card px-2 py-0.5 text-[10px] font-semibold text-primary dark:border-primary/30 dark:text-primary">
                         Core team
                       </span>
                     </div>
@@ -265,7 +263,7 @@ export default function OurTeam() {
                         alt={contributor.login}
                         width={56}
                         height={56}
-                        className="relative rounded-full object-cover border-2 border-white"
+                        className="relative rounded-full object-cover border-2 border-card"
                         sizes="56px"
                       />
                     </div>
@@ -293,7 +291,7 @@ export default function OurTeam() {
           the team content above.
       */}
       <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeInUp} className="flex gap-4 flex-col sm:flex-row">
-        <Button size="lg" className="bg-primary text-primary-foreground font-semibold transition-all duration-300 hover:scale-105 gap-2" asChild>
+        <Button size="lg" className="bg-primary text-primary-foreground font-semibold transition-all duration-300 gap-2" asChild>
           <a href="https://github.com/CAIRNepal/heritagegraph" target="_blank" rel="noopener noreferrer">
             <IconBrandGithub className="w-5 h-5" /> View GitHub
           </a>

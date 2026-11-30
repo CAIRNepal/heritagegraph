@@ -106,18 +106,16 @@ export default function ContributorsPage() {
       {/* Hero Header */}
       <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
         <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
-        <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
             <IconSparkles className="w-4 h-4" /> Community
           </div>
-          <h1 className="text-3xl font-black text-white">
-            Our <span className="text-white/90">Contributors</span>
+          <h1 className="text-3xl font-black text-hero-foreground">
+            Our <span className="text-hero-foreground/90">Contributors</span>
           </h1>
           <p className="text-hero-foreground/90 max-w-lg">
             HeritageGraph depends on its community to explore, preserve, and contribute to cultural knowledge.
-            {totalCount > 0 && <span className="font-medium text-white"> {totalCount} contributors</span>}
+            {totalCount > 0 && <span className="font-medium text-hero-foreground"> {totalCount} contributors</span>}
             {' '}and counting.
           </p>
         </motion.div>

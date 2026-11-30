@@ -270,7 +270,7 @@ function FieldRenderer({
           {labelEl}
           {descEl}
           {noChoices ? (
-            <p className="text-xs text-warning rounded-md border border-warning/30 bg-warning/60 px-2 py-1.5">
+            <p className="text-xs text-warning border border-warning/30 bg-warning/60 px-2 py-1.5">
               No choices were loaded for this dropdown (
               {field.enum_range ? (
                 <>
@@ -391,7 +391,7 @@ function FieldRenderer({
         <div className="space-y-2">
           {labelEl}
           {descEl}
-          <div className="space-y-2 rounded-md border border-border p-3">
+          <div className="space-y-2 border border-border p-3">
             {opts.map((opt) => (
               <label
                 key={opt.value}
@@ -614,7 +614,7 @@ function FieldRenderer({
                 {items.map((ent) => (
                   <span
                     key={String(ent.id)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted text-sm"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted text-sm"
                   >
                     {ent.name}
                     {!disabled && (
@@ -2108,7 +2108,7 @@ export default function OntologyForm({
 
         {duplicateAlert}
 
-        <details className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
+        <details className="border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
           <summary className="cursor-pointer text-xs font-semibold text-primary dark:text-primary">
             See live preview
           </summary>
@@ -2129,7 +2129,7 @@ export default function OntologyForm({
           />
         ) : null}
         {ocrCulturalEntityId && lastOcrDocumentId && showExpertFields ? (
-          <details className="max-w-2xl rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          <details className="max-w-2xl border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
             <summary className="cursor-pointer font-medium text-foreground">
               Document used for suggestions (expert)
             </summary>
@@ -2267,7 +2267,7 @@ export default function OntologyForm({
       {duplicateAlert}
 
       {/* Mobile preview — sits at the top of the form, collapsible. */}
-      <details className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
+      <details className="border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
         <summary className="cursor-pointer text-xs font-semibold text-primary dark:text-primary">
           See live preview
         </summary>
@@ -2288,7 +2288,7 @@ export default function OntologyForm({
         />
       ) : null}
       {ocrCulturalEntityId && lastOcrDocumentId && showExpertFields ? (
-        <details className="max-w-2xl rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+        <details className="max-w-2xl border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-medium text-foreground">
             Document used for suggestions (expert)
           </summary>

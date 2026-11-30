@@ -102,7 +102,7 @@ export function AccessDenied({ requiredRole, userEmail }: AccessDeniedProps) {
               </p>
             </div>
 
-            <div className={`w-full rounded-lg border ${colors.infoBorder} ${colors.infoBg} p-4 text-left`}>
+            <div className={`w-full border ${colors.infoBorder} ${colors.infoBg} p-4 text-left`}>
               <p className={`text-xs font-medium ${colors.infoTitle} mb-2`}>
                 How to get access:
               </p>

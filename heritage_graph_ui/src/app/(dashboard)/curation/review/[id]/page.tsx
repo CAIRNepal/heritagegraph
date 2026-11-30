@@ -232,7 +232,7 @@ export default function ReviewWorkspacePage() {
         <div className="text-center">
           <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <p className="text-primary dark:text-primary mb-4">{error || 'Entity not found'}</p>
-          <Button onClick={() => router.back()} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Go Back</Button>
+          <Button onClick={() => router.back()} className="bg-primary text-primary-foreground hover:bg-primary/90">Go Back</Button>
         </div>
       </div>
     );
@@ -271,25 +271,24 @@ export default function ReviewWorkspacePage() {
       <div className="space-y-4">
         {/* Header */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-6`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10 flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => router.back()} className="text-white hover:bg-white/20">
+            <Button variant="ghost" size="sm" onClick={() => router.back()} className="text-hero-foreground hover:bg-hero-foreground/20">
               <ArrowLeft className="h-4 w-4 mr-1" /> Back
             </Button>
             <div className="flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-xs font-medium text-white mb-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-xs font-medium text-hero-foreground mb-1">
                 <IconSparkles className="w-3 h-3" /> Review Workspace
               </div>
-              <h1 className="text-2xl font-black text-white">{workspace.name}</h1>
+              <h1 className="text-2xl font-black text-hero-foreground">{workspace.name}</h1>
               <div className="flex items-center gap-2 mt-1">
-                <Badge className="bg-white/20 text-white border-white/30">{workspace.record_type ?? workspace.category}</Badge>
-                <Badge className={`border-white/30 text-white ${workspace.status === 'pending_review' ? 'bg-warning/50' : 'bg-white/20'}`}>
+                <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30">{workspace.record_type ?? workspace.category}</Badge>
+                <Badge className={`border-hero-foreground/30 text-background ${workspace.status === 'pending_review' ? 'bg-warning/50' : 'bg-hero-foreground/20'}`}>
                   {workspace.status.replace(/_/g, ' ')}
                 </Badge>
-                {hasConflicts && <Badge className="bg-destructive/50 text-white border-destructive/30"><AlertTriangle className="h-3 w-3 mr-1" /> Conflicts</Badge>}
+                {hasConflicts && <Badge className="bg-destructive/50 text-destructive-foreground border-destructive/30"><AlertTriangle className="h-3 w-3 mr-1" /> Conflicts</Badge>}
                 {workspace.is_fork && workspace.fork_context && (
-                  <Badge className="bg-primary/50 text-white border-primary/30">
+                  <Badge className="bg-primary/50 text-primary-foreground border-primary/30">
                     <GitFork className="h-3 w-3 mr-1" /> Fork — {workspace.fork_context.fork_reason_tag_display}
                   </Badge>
                 )}
@@ -557,7 +556,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
             </div>
             <Separator className="bg-primary/10" />
             {workspace.dual_review?.required ? (
-              <div className="rounded-xl border border-warning/50 bg-warning-soft p-3 text-sm text-warning-on-soft">
+              <div className="border border-warning/50 bg-warning-soft p-3 text-sm text-warning-on-soft">
                 <p className="font-medium">Needs two independent reviewers</p>
                 <p className="text-xs">
                   Because of {workspace.dual_review.reasons.join(', ')}. Approvals so far:{' '}
@@ -584,7 +583,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
               ) : <p className="text-sm text-primary dark:text-primary">No form data available</p>}
             </div>
             <Separator className="bg-primary/10" />
-            <div className="bg-primary/10 dark:bg-primary/10 rounded-xl p-3 space-y-2 border border-primary/30">
+            <div className="bg-primary/10 dark:bg-primary/10 p-3 space-y-2 border border-primary/30">
               <Label className="text-xs text-primary dark:text-primary">Submitted by</Label>
               <div className="flex items-center gap-2"><User className="h-4 w-4 text-primary" /><span className="font-medium text-primary dark:text-primary">{workspace.contributor.first_name} {workspace.contributor.last_name}</span><span className="text-sm text-primary dark:text-primary">@{workspace.contributor.username}</span></div>
               <div className="flex items-center gap-4 text-xs text-primary dark:text-primary">
@@ -606,7 +605,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
                 <div key={rev.revision_id} className={`text-xs border-l-2 pl-2 py-1 ${rev.revision_id === latestRevision?.revision_id ? 'border-l-blue-500' : 'border-l-blue-200 dark:border-l-gray-600'}`}>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-primary dark:text-primary">Rev. {rev.revision_number}</span>
-                    {rev.revision_id === latestRevision?.revision_id && <Badge className="text-[10px] h-4 bg-gradient-to-r from-hero-from to-hero-to text-white">Latest</Badge>}
+                    {rev.revision_id === latestRevision?.revision_id && <Badge className="text-[10px] h-4 bg-primary text-primary-foreground hover:bg-primary/90">Latest</Badge>}
                   </div>
                   <p className="text-primary dark:text-primary">by @{rev.created_by.username} · {new Date(rev.created_at).toLocaleDateString()}</p>
                 </div>
@@ -652,8 +651,8 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
                   { value: 'reject', label: 'Reject — do not publish', icon: XCircle, color: 'text-destructive' },
                   { value: 'escalate', label: 'Escalate to expert — beyond my domain', icon: ShieldAlert, color: 'text-primary' },
                 ] as const).map(({ value, label, icon: Icon, color }) => (
-                  <label key={value} className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-all duration-300 ${
-                    verdict === value ? 'border-primary/30 bg-primary/10 dark:bg-primary/10 shadow-md' : 'border-primary/30 hover:bg-primary/10'
+                  <label key={value} className={`flex items-center gap-3 p-3 border cursor-pointer transition-all duration-300 ${
+                    verdict === value ? 'border-primary/30 bg-primary/10 dark:bg-primary/10' : 'border-primary/30 hover:bg-primary/10'
                   }`}>
                     <input type="radio" name="verdict" value={value} checked={verdict === value} onChange={() => setVerdict(value)} className="sr-only" />
                     <Icon className={`h-4 w-4 ${color}`} /><span className="text-sm text-primary dark:text-primary">{label}</span>
@@ -729,7 +728,7 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
               <Textarea placeholder="Private notes for the review team..." value={internalNote} onChange={(e) => setInternalNote(e.target.value)} rows={2} className="border-primary/30" />
             </div>
 
-            <Button onClick={onSubmit} disabled={!verdict || isSubmitting} className="w-full bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to" size="lg">
+            <Button onClick={onSubmit} disabled={!verdict || isSubmitting} className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="lg">
               {isSubmitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Submitting...</> : 'Submit Decision'}
             </Button>
           </div>
@@ -801,7 +800,7 @@ function ForkActionsCard({ workspace }: { workspace: ReviewWorkspaceData }) {
         <Button
           onClick={() => handleForkAction('merge')}
           disabled={loading !== null}
-          className="w-full bg-gradient-to-r from-success to-success text-white hover:from-success hover:to-success"
+          className="w-full bg-success text-success-foreground hover:bg-success/90"
         >
           {loading === 'merge' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <GitMerge className="h-4 w-4 mr-2" />}
           Merge into Parent

@@ -69,28 +69,26 @@ export default function ConflictsPage() {
       <div className="space-y-6">
         {/* ── Hero Header ── */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10">
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="sm" onClick={() => router.push('/curation/review')} className="text-white/80 hover:text-white hover:bg-white/20">
+              <Button variant="ghost" size="sm" onClick={() => router.push('/curation/review')} className="text-hero-foreground/80 hover:text-hero-foreground hover:bg-hero-foreground/20">
                 <ArrowLeft className="h-4 w-4 mr-1" /> Back to Queue
               </Button>
             </div>
             <div className="mt-3 space-y-2">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
                 <Scale className="w-4 h-4" /> Highest Priority
               </div>
-              <h1 className="text-3xl font-black text-white">
-                Conflict <span className="text-white/90">Resolution</span>
+              <h1 className="text-3xl font-black text-hero-foreground">
+                Conflict <span className="text-hero-foreground/90">Resolution</span>
               </h1>
               <p className="text-hero-foreground/90 max-w-2xl">
                 Assertions that contradict existing accepted claims — highest priority for review.
               </p>
             </div>
             <div className="mt-4">
-              <Button onClick={fetchConflicts} variant="outline" className="border-white/30 text-white hover:bg-white/20 gap-2">
+              <Button onClick={fetchConflicts} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2">
                 <RefreshCw className="h-4 w-4" /> Refresh
               </Button>
             </div>
@@ -122,7 +120,7 @@ export default function ConflictsPage() {
           <div className="text-center py-12">
             <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
             <p className="text-primary dark:text-primary mb-4">{error}</p>
-            <Button onClick={fetchConflicts} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Try Again</Button>
+            <Button onClick={fetchConflicts} className="bg-primary text-primary-foreground hover:bg-primary/90">Try Again</Button>
           </div>
         ) : conflicts.length === 0 ? (
           <motion.div initial="hidden" animate="show" variants={scaleIn} className={`${glassCard} py-12 px-6 text-center`}>
@@ -134,9 +132,8 @@ export default function ConflictsPage() {
           <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={staggerContainer} className="space-y-4">
             {conflicts.map((conflict) => (
               <motion.div key={conflict.entity_id} variants={scaleIn} className="group">
-                <div className={`${glassCard} border-l-4 border-l-amber-500 hover:bg-white transition-all duration-500 transform hover:scale-[1.01] cursor-pointer overflow-hidden hover:shadow-xl`}
+                <div className={`${glassCard} border-l-4 border-l-amber-500 hover:bg-muted transition-all duration-500 cursor-pointer overflow-hidden`}
                   onClick={() => router.push(`/curation/review/${conflict.entity_id}`)}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-warning to-warning opacity-0 group-hover:opacity-5 transition-opacity duration-500 rounded-2xl" />
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 space-y-2">
@@ -154,7 +151,7 @@ export default function ConflictsPage() {
                         </div>
                       </div>
                       <Button size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/curation/review/${conflict.entity_id}`); }}
-                        className="bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to gap-1">
+                        className="bg-gradient-to-r from-hero-from to-hero-to text-hero-foreground hover:from-hero-from hover:to-hero-to gap-1">
                         <Eye className="h-4 w-4" /> Resolve
                       </Button>
                     </div>

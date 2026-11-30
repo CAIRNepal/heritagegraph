@@ -27,7 +27,7 @@ export function RecordThumb({ node, size }: RecordThumbProps) {
     <span
       className={cn(
         'grid shrink-0 place-items-center overflow-hidden bg-muted',
-        size === 'md' ? 'size-12 rounded-lg' : 'size-[34px] rounded-md',
+        size === 'md' ? 'size-12' : 'size-[34px]',
       )}
       aria-hidden="true"
     >
@@ -181,7 +181,7 @@ export function CollectionRail({
                 onKindChange(null);
                 onResetFilters?.();
               }}
-              className="cursor-pointer rounded-lg border border-border bg-card px-3 py-1.5 text-foreground"
+              className="cursor-pointer border border-border bg-card px-3 py-1.5 text-foreground"
             >
               {tx('resetFilters')}
             </button>
@@ -204,8 +204,8 @@ export function CollectionRail({
                     }
                   }}
                   className={cn(
-                    'grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)] items-center gap-2.5 rounded-[10px] p-1.5 text-left hover:bg-card',
-                    current && 'bg-card shadow-[inset_3px_0_0_var(--primary)]',
+                    'grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)] items-center gap-2.5 p-1.5 text-left hover:bg-muted',
+                    current && 'bg-card',
                   )}
                 >
                   <RecordThumb node={n} size="md" />

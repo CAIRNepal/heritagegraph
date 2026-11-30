@@ -128,7 +128,7 @@ export function ProjectOcrSuggestionDrawer({
               return (
                 <li
                   key={key}
-                  className="rounded-lg border p-3 space-y-2 cursor-pointer hover:bg-muted/40"
+                  className="border p-3 space-y-2 cursor-pointer hover:bg-muted/40"
                   onClick={() => {
                     setAccepted((prev) => {
                       const next = new Set(prev);

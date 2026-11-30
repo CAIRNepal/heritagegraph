@@ -149,7 +149,7 @@ export function CidocEntityPicker({
                   <li key={key}>
                     <button
                       type="button"
-                      className="hover:bg-accent flex w-full rounded-md px-2 py-1.5 text-left text-sm"
+                      className="hover:bg-accent flex w-full px-2 py-1.5 text-left text-sm"
                       onClick={() => handlePick(r)}
                     >
                       <span className="truncate">{label}</span>
@@ -300,7 +300,7 @@ export function DataSourcePicker({
                   <li key={r.id}>
                     <button
                       type="button"
-                      className="hover:bg-accent flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm"
+                      className="hover:bg-accent flex w-full flex-col px-2 py-1.5 text-left text-sm"
                       onClick={() => {
                         const label = summarize(r);
                         onSelect(r.id, label);
@@ -479,7 +479,7 @@ export function DataSourceAddPicker({
                       type="button"
                       disabled={taken}
                       className={cn(
-                        "flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm",
+                        "flex w-full flex-col px-2 py-1.5 text-left text-sm",
                         taken
                           ? "cursor-not-allowed opacity-50"
                           : "hover:bg-accent"
@@ -656,7 +656,7 @@ export function EntityClusterPicker({
                 <li key={r.id}>
                   <button
                     type="button"
-                    className="hover:bg-accent flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm"
+                    className="hover:bg-accent flex w-full flex-col px-2 py-1.5 text-left text-sm"
                     onClick={() => {
                       const label = `${r.canonical_label} · ${r.id.slice(0, 8)}…`;
                       onSelect(r.id, label);

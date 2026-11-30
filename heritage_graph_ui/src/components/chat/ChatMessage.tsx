@@ -47,17 +47,17 @@ export function ChatMessage({ message }: { message: Message }) {
     <div className={cn('flex flex-col', isUser ? 'items-end' : 'items-start')}>
       <div
         className={cn(
-          'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
+          'max-w-[85%] px-3.5 py-2.5 text-[13px] leading-relaxed',
           isUser
-            ? 'bg-[#2C2C2A] text-white rounded-br-md'
-            : 'bg-muted text-foreground rounded-bl-md'
+            ? 'bg-[#2C2C2A] text-hero-foreground'
+            : 'bg-muted text-foreground'
         )}
       >
         <ParsedContent content={message.content} />
       </div>
 
       {message.navigationPath && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted rounded-md px-2 py-1 w-fit mt-1">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted px-2 py-1 w-fit mt-1">
           <ArrowRight size={10} />
           Navigated to {friendlyName(message.navigationPath)}
         </div>
@@ -69,7 +69,7 @@ export function ChatMessage({ message }: { message: Message }) {
 export function TypingIndicator() {
   return (
     <div className="flex items-start">
-      <div className="bg-muted rounded-2xl rounded-bl-md px-3.5 py-3 flex items-center gap-1">
+      <div className="bg-muted px-3.5 py-3 flex items-center gap-1">
         <span className="typing-dot" />
         <span className="typing-dot animation-delay-150" />
         <span className="typing-dot animation-delay-300" />

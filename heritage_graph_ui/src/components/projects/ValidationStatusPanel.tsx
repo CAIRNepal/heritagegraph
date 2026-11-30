@@ -117,7 +117,7 @@ export function ValidationStatusPanel({
   }
 
   return (
-    <div className={cn("rounded-lg border bg-card p-4 space-y-4", className)}>
+    <div className={cn("border bg-card p-4 space-y-4", className)}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Validation Status</h3>
@@ -202,12 +202,12 @@ export function ValidationStatusPanel({
 
           {/* Block / pass banner */}
           {!canOpenMR ? (
-            <div className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <div className="flex items-center gap-2 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               <IconX />
               Cannot open Merge Request — resolve validation errors first.
             </div>
           ) : (
-            <div className="flex items-center gap-2 rounded-md bg-success/10 px-3 py-2 text-xs text-success">
+            <div className="flex items-center gap-2 bg-success/10 px-3 py-2 text-xs text-success">
               <IconCheck />
               All checks pass — ready to open Merge Request.
             </div>

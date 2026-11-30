@@ -10,49 +10,37 @@ export const tierConfig: Record<TierType, {
   name: string;
   icon: string;
   ringClass: string;
-  gradientFrom: string;
-  gradientTo: string;
-  glowClass: string;
+  fillClass: string;
 }> = {
   apprentice: {
     name: 'Apprentice',
     icon: '🕯️',
     ringClass: 'ring-primary/40 dark:ring-primary/40',
-    gradientFrom: 'from-hero-from',
-    gradientTo: 'to-hero-to',
-    glowClass: '',
+    fillClass: 'bg-hero-to text-hero-foreground',
   },
   scholar: {
     name: 'Scholar',
     icon: '📚',
     ringClass: 'ring-success',
-    gradientFrom: 'from-success',
-    gradientTo: 'to-success',
-    glowClass: 'shadow-emerald-500/30',
+    fillClass: 'bg-success text-success-foreground',
   },
   curator: {
     name: 'Curator',
     icon: '🏛️',
     ringClass: 'ring-warning',
-    gradientFrom: 'from-warning',
-    gradientTo: 'to-warning',
-    glowClass: 'shadow-amber-500/30',
+    fillClass: 'bg-warning text-background',
   },
   archivist: {
     name: 'Archivist',
     icon: '📦',
     ringClass: 'ring-primary/40 dark:ring-primary/40',
-    gradientFrom: 'from-hero-from',
-    gradientTo: 'to-hero-to',
-    glowClass: 'shadow-violet-500/30',
+    fillClass: 'bg-hero-to text-hero-foreground',
   },
   grandkeeper: {
     name: 'Grand Keeper',
     icon: '👑',
     ringClass: 'ring-warning',
-    gradientFrom: 'from-warning',
-    gradientTo: 'to-warning',
-    glowClass: 'shadow-yellow-500/40 shadow-lg',
+    fillClass: 'bg-warning text-background',
   },
 };
 
@@ -112,7 +100,6 @@ export function RankAvatar({
   name = '', 
   tier, 
   size = 'md',
-  showGlow = true,
   className 
 }: RankAvatarProps) {
   const config = tierConfig[tier];
@@ -126,19 +113,17 @@ export function RankAvatar({
   return (
     <div className={cn(
       'relative rounded-full',
-      showGlow && tier !== 'apprentice' && config.glowClass,
       className
     )}>
-      {/* Gradient ring for higher tiers */}
+      {/* Tier-coloured ring for higher tiers */}
       {tier !== 'apprentice' && (
         <div className={cn(
-          'absolute inset-0 rounded-full bg-gradient-to-br opacity-90',
-          config.gradientFrom,
-          config.gradientTo,
-          size === 'sm' && '-m-0.5 blur-[1px]',
-          size === 'md' && '-m-0.5 blur-[1px]',
-          size === 'lg' && '-m-1 blur-[2px]',
-          size === 'xl' && '-m-1 blur-[2px]',
+          'absolute inset-0 rounded-full opacity-90',
+          config.fillClass,
+          size === 'sm' && '-m-0.5',
+          size === 'md' && '-m-0.5',
+          size === 'lg' && '-m-1',
+          size === 'xl' && '-m-1',
         )} />
       )}
       <Avatar className={cn(
@@ -150,9 +135,8 @@ export function RankAvatar({
       )}>
         {src && <AvatarImage src={src} alt={name} />}
         <AvatarFallback className={cn(
-          'bg-gradient-to-br text-white font-bold',
-          config.gradientFrom,
-          config.gradientTo,
+          'font-bold',
+          config.fillClass,
           textSizeClasses[size],
         )}>
           {initials}
@@ -191,9 +175,9 @@ export function SimpleRankAvatar({
 
   return (
     <div className={cn('relative', className)}>
-      {/* Animated gradient ring for Grand Keeper */}
+      {/* Animated ring for Grand Keeper */}
       {isGrandKeeper && (
-        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-warning via-warning to-warning animate-pulse opacity-50 blur-sm" 
+        <div className="absolute inset-0 rounded-full bg-warning animate-pulse opacity-50" 
           style={{ 
             margin: size === 'xl' ? '-4px' : size === 'lg' ? '-3px' : '-2px',
           }} 
@@ -208,9 +192,8 @@ export function SimpleRankAvatar({
       )}>
         {src && <AvatarImage src={src} alt={name} className="object-cover" />}
         <AvatarFallback className={cn(
-          'bg-gradient-to-br text-white font-bold',
-          config.gradientFrom,
-          config.gradientTo,
+          'font-bold',
+          config.fillClass,
           textSizeClasses[size],
         )}>
           {initials}

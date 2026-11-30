@@ -269,8 +269,8 @@ export default function QRContributionsPage() {
       <motion.div variants={fadeInUp} className={glassCard}>
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-hero-from to-hero-to shadow-lg">
-              <QrCode className="h-6 w-6 text-white" />
+            <div className="p-3 bg-gradient-to-br from-hero-from to-hero-to">
+              <QrCode className="h-6 w-6 text-hero-foreground" />
             </div>
             <div>
               <CardTitle className="text-2xl font-bold">QR Code Contributions</CardTitle>
@@ -286,16 +286,16 @@ export default function QRContributionsPage() {
       <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
           { label: 'Total', value: stats.total, color: 'from-muted to-muted' },
-          { label: 'Pending', value: stats.pending, color: 'from-warning to-warning' },
-          { label: 'Approved', value: stats.approved, color: 'from-success to-success' },
-          { label: 'Rejected', value: stats.rejected, color: 'from-destructive to-destructive' },
+          { label: 'Pending', value: stats.pending, color: 'bg-warning' },
+          { label: 'Approved', value: stats.approved, color: 'bg-success' },
+          { label: 'Rejected', value: stats.rejected, color: 'bg-destructive' },
           { label: 'Incorporated', value: stats.incorporated, color: 'from-hero-from to-hero-to' },
         ].map((stat) => (
           <Card key={stat.label} className={glassCard}>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg bg-gradient-to-br ${stat.color}`}>
-                  <span className="text-white font-bold text-lg">{stat.value}</span>
+                <div className={`p-2 ${stat.color}`}>
+                  <span className="text-background font-bold text-lg">{stat.value}</span>
                 </div>
                 <span className="text-sm text-muted-foreground">{stat.label}</span>
               </div>
@@ -491,7 +491,7 @@ export default function QRContributionsPage() {
           {selectedContribution && (
             <div className="space-y-4">
               {/* Entity Info */}
-              <div className="p-4 bg-muted/50 rounded-lg">
+              <div className="p-4 bg-muted/50">
                 <h4 className="font-semibold mb-2">Entity: {selectedContribution.entity_name_display || selectedContribution.entity_name}</h4>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <Badge className={TYPE_STYLES[selectedContribution.contribution_type] || TYPE_STYLES.other}>
@@ -505,7 +505,7 @@ export default function QRContributionsPage() {
               {/* Content */}
               <div>
                 <Label>Contribution Content</Label>
-                <div className="mt-1 p-3 bg-muted/30 rounded-lg text-sm whitespace-pre-wrap">
+                <div className="mt-1 p-3 bg-muted/30 text-sm whitespace-pre-wrap">
                   {selectedContribution.content}
                 </div>
               </div>
@@ -514,7 +514,7 @@ export default function QRContributionsPage() {
               {selectedContribution.source_description && (
                 <div>
                   <Label>Source / How they know this</Label>
-                  <div className="mt-1 p-3 bg-muted/30 rounded-lg text-sm">
+                  <div className="mt-1 p-3 bg-muted/30 text-sm">
                     {selectedContribution.source_description}
                   </div>
                 </div>

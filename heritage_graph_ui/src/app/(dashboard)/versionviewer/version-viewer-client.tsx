@@ -167,7 +167,7 @@ const CustomNode = ({ data }: { data: any }) => {
   };
 
   return (
-    <div className="px-4 py-3 shadow-md rounded-md bg-white border border-border min-w-[240px] hover:shadow-lg transition-shadow">
+    <div className="px-4 py-3 bg-card border border-border min-w-[240px] transition-shadow">
       <div className="flex items-center justify-between">
         <div className="font-bold text-sm">{data.label}</div>
           <Badge className={`text-xs ${statusColors[data.status as keyof typeof statusColors]}`}>
@@ -392,7 +392,7 @@ export default function FormVersionViewer() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
           {/* Sidebar */}
           <div className="lg:col-span-1 space-y-4 md:space-y-6">
-            <Card className="bg-white border-border shadow-lg rounded-xl">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">Filters</CardTitle>
@@ -417,7 +417,7 @@ export default function FormVersionViewer() {
                       placeholder="Search forms..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="bg-white border-border text-foreground"
+                      className="bg-card border-border text-foreground"
                     />
                     <Button size="icon" variant="outline">
                       <Search className="h-4 w-4" />
@@ -432,7 +432,7 @@ export default function FormVersionViewer() {
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger
                       id="status"
-                      className="bg-white border-border"
+                      className="bg-card border-border"
                     >
                       <SelectValue placeholder="Filter by status" />
                     </SelectTrigger>
@@ -473,7 +473,7 @@ export default function FormVersionViewer() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white border-border shadow-lg rounded-xl">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">Forms</CardTitle>
                 <CardDescription>{filteredData.length} versions found</CardDescription>
@@ -488,7 +488,7 @@ export default function FormVersionViewer() {
                   );
 
                   return (
-                    <div key={formId} className="rounded-md overflow-hidden">
+                    <div key={formId} className="overflow-hidden">
                       <div
                         className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
                           isSelected
@@ -580,7 +580,7 @@ export default function FormVersionViewer() {
 
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-4 md:space-y-6">
-            <Card className="bg-white border-border shadow-lg rounded-xl">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-xl">
@@ -637,7 +637,7 @@ export default function FormVersionViewer() {
 
                   <Panel
                     position="top-right"
-                    className="bg-white p-2 rounded shadow-md"
+                    className="bg-card p-2 rounded"
                   >
                     <div className="text-xs font-medium mb-1">Legend</div>
                     <div className="space-y-1 text-xs">
@@ -665,7 +665,7 @@ export default function FormVersionViewer() {
 
             {/* Node Details Panel */}
             {selectedNode && (
-              <Card className="bg-white border-border shadow-lg rounded-xl">
+              <Card className="bg-card border-border">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">Version Details</CardTitle>
@@ -730,7 +730,7 @@ export default function FormVersionViewer() {
                       <Label className="text-muted-foreground">
                         Changes
                       </Label>
-                      <div className="mt-1 p-3 bg-primary/10 dark:bg-primary/10 rounded-md">
+                      <div className="mt-1 p-3 bg-primary/10 dark:bg-primary/10">
                         <p className="text-foreground">
                           {selectedNode.data.changes}
                         </p>
@@ -743,7 +743,7 @@ export default function FormVersionViewer() {
                       <Label className="text-muted-foreground">
                         Moderator Comment
                       </Label>
-                      <div className="mt-1 p-3 bg-muted rounded-md">
+                      <div className="mt-1 p-3 bg-muted">
                         <p className="text-foreground">
                           {selectedNode.data.comment}
                         </p>
@@ -770,7 +770,7 @@ export default function FormVersionViewer() {
                           placeholder="Add your comment here..."
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
-                          className="bg-white border-border text-foreground"
+                          className="bg-card border-border text-foreground"
                         />
                       </div>
 
@@ -794,7 +794,7 @@ export default function FormVersionViewer() {
                           value={selectedNode.data.status}
                           onValueChange={handleStatusChange}
                         >
-                          <SelectTrigger className="w-auto bg-white border-border">
+                          <SelectTrigger className="w-auto bg-card border-border">
                             <SelectValue placeholder="Change Status" />
                           </SelectTrigger>
                           <SelectContent>

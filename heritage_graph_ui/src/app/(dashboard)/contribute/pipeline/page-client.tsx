@@ -179,21 +179,21 @@ const AGENTS: {
     label: 'SHACL Validation',
     description: 'Validates triples against shapes, auto-corrects inverse predicates, enforces hard rules',
     icon: IconShield,
-    color: 'from-warning to-warning',
+    color: 'bg-warning',
   },
   {
     key: 'entity_resolution',
     label: 'Entity Resolution',
     description: 'Co-reference resolution, transliteration normalisation, Oxigraph SPARQL lookup or URI minting',
     icon: IconDatabase,
-    color: 'from-success to-primary',
+    color: 'bg-success',
   },
   {
     key: 'epistemic_routing',
     label: 'Epistemic Router',
     description: 'Routes assertions by confidence to auto-accept, review queues, or reject. Auto-accepted triples are written to Oxigraph.',
     icon: IconRoute,
-    color: 'from-destructive to-destructive',
+    color: 'bg-destructive',
   },
 ];
 
@@ -215,7 +215,7 @@ function agentStatusBadge(status: AgentStatus | undefined) {
   if (status === 'running')
     return <Badge className="text-[10px] bg-primary text-primary-foreground animate-pulse">Running</Badge>;
   if (status === 'complete')
-    return <Badge className="text-[10px] bg-success text-white">Done</Badge>;
+    return <Badge className="text-[10px] bg-success text-success-foreground">Done</Badge>;
   return <Badge variant="destructive" className="text-[10px]">Failed</Badge>;
 }
 
@@ -352,18 +352,16 @@ export default function PipelinePage() {
         initial="hidden" animate="show" variants={staggerContainer}
         className={`relative overflow-hidden ${glassCard} p-8`}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-xl" />
-        <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
-          <p className="text-sm text-white/70">Contribute / AI Pipeline</p>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+          <p className="text-sm text-hero-foreground/70">Contribute / AI Pipeline</p>
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
             <IconSparkles className="w-4 h-4" /> KG Ingestion Pipeline
           </div>
-          <h1 className="text-3xl font-black text-white">
-            5-Agent <span className="text-white/90">AI Pipeline</span>
+          <h1 className="text-3xl font-black text-hero-foreground">
+            5-Agent <span className="text-hero-foreground/90">AI Pipeline</span>
           </h1>
-          <p className="text-white/90 max-w-2xl">
+          <p className="text-hero-foreground/90 max-w-2xl">
             Runs an OCR-extracted document through Doc Intelligence → Extraction → SHACL Validation →
             Entity Resolution → Epistemic Router. Auto-accepted triples are written to the Django database
             and Oxigraph knowledge graph.
@@ -400,7 +398,7 @@ export default function PipelinePage() {
                       <button
                         key={doc.id}
                         onClick={() => selectDoc(doc)}
-                        className={`w-full text-left rounded-lg px-3 py-2 text-sm transition-all border ${
+                        className={`w-full text-left px-3 py-2 text-sm transition-all border ${
                           isSelected
                             ? 'border-primary/50 bg-primary/5'
                             : 'border-transparent hover:bg-muted'
@@ -485,7 +483,7 @@ export default function PipelinePage() {
                 </div>
               </div>
               {pipelineStatus === 'failed' && meta?.pipeline_error && (
-                <div className="mt-3 flex items-start gap-2 rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-2 text-sm text-destructive">
+                <div className="mt-3 flex items-start gap-2 bg-destructive/10 border border-destructive/30 px-3 py-2 text-sm text-destructive">
                   <IconAlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   {meta.pipeline_error}
                 </div>
@@ -503,9 +501,9 @@ export default function PipelinePage() {
                 <motion.div
                   key={agent.key}
                   initial="hidden" animate="show" variants={fadeInUp}
-                  className={`rounded-xl border transition-all ${
+                  className={`border transition-all ${
                     status === 'running'
-                      ? 'border-primary/40 shadow-sm'
+                      ? 'border-primary/40'
                       : status === 'complete'
                       ? 'border-success/30'
                       : status === 'failed'
@@ -552,17 +550,17 @@ export default function PipelinePage() {
       {pipelineStatus === 'complete' && (
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <Tabs defaultValue="assertions">
-            <TabsList className="h-auto p-1 gap-1 bg-muted border border-border rounded-xl">
-              <TabsTrigger value="assertions" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg">
+            <TabsList className="h-auto p-1 gap-1 bg-muted border border-border">
+              <TabsTrigger value="assertions" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <IconDatabase className="h-4 w-4" />
                 Assertions
                 <Badge variant="secondary" className="ml-1 text-xs">{assertions.length}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="graph" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg">
+              <TabsTrigger value="graph" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <IconNetwork className="h-4 w-4" />
                 Graph Preview
               </TabsTrigger>
-              <TabsTrigger value="summary" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg">
+              <TabsTrigger value="summary" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <IconBrain className="h-4 w-4" />
                 Routing Summary
               </TabsTrigger>
@@ -668,7 +666,7 @@ export default function PipelinePage() {
                 ))}
               </div>
               {routingCounts['auto_accept'] > 0 && (
-                <div className="mt-4 rounded-xl border border-success/30 bg-success/50 px-4 py-3 text-sm text-success flex items-center gap-2">
+                <div className="mt-4 border border-success/30 bg-success/50 px-4 py-3 text-sm text-success flex items-center gap-2">
                   <IconCheck className="h-4 w-4 shrink-0" />
                   <span>
                     <strong>{routingCounts['auto_accept']}</strong> triple{routingCounts['auto_accept'] !== 1 ? 's' : ''} were
@@ -818,7 +816,7 @@ function GraphPreview({
       )}
       <div className="relative" style={{ height: 480 }}>
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/60 z-10">
+          <div className="absolute inset-0 flex items-center justify-center bg-background z-10">
             <IconLoader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
@@ -904,7 +902,7 @@ function AgentResultPanel({
             <p className="text-xs font-medium text-muted-foreground mb-1">Top rejections</p>
             <div className="space-y-1 max-h-40 overflow-y-auto">
               {r.rejection_reasons.map((rr, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs rounded-md bg-muted/60 px-2 py-1">
+                <div key={i} className="flex items-start gap-2 text-xs bg-muted/60 px-2 py-1">
                   <Badge variant="outline" className="text-[9px] shrink-0">{rr.violation_type}</Badge>
                   <span className="truncate text-muted-foreground">{rr.subject} · {rr.predicate}</span>
                 </div>
@@ -933,7 +931,7 @@ function AgentResultPanel({
         {Object.entries(r.counts).map(([route, count]) => (
           <div
             key={route}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${ROUTE_STYLE[route] ?? 'bg-muted'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium ${ROUTE_STYLE[route] ?? 'bg-muted'}`}
           >
             <span>{count}</span>
             <span className="opacity-70">{route.replace(/_/g, ' ')}</span>

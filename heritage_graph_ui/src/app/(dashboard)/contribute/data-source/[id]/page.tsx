@@ -82,7 +82,7 @@ function IngestStatusBadge({ status, display }: { status: string; display: strin
 function IIIFViewerPlaceholder({ manifest }: { manifest: Record<string, unknown> | null }) {
   if (!manifest) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-12 text-center">
+      <div className="flex flex-col items-center justify-center border-2 border-dashed border-border p-12 text-center">
         <IconFile className="size-10 text-muted-foreground mb-3" />
         <p className="text-sm font-medium">IIIF viewer</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -93,7 +93,7 @@ function IIIFViewerPlaceholder({ manifest }: { manifest: Record<string, unknown>
     );
   }
   return (
-    <div className="rounded-xl border border-border overflow-hidden">
+    <div className="border border-border overflow-hidden">
       <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
         <span className="text-xs font-medium">IIIF Presentation v3 — Viewer placeholder</span>
         <Badge variant="secondary" className="ml-auto text-xs">
@@ -176,7 +176,7 @@ export default function DataSourceDetailPage() {
             Back
           </button>
           <div className="flex items-start gap-4">
-            <div className="p-2.5 rounded-xl bg-brand-blue/10 shrink-0">
+            <div className="p-2.5 bg-brand-blue/10 shrink-0">
               <IconDatabase className="size-6 text-brand-blue" />
             </div>
             <div className="min-w-0">

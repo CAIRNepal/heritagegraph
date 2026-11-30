@@ -21,7 +21,7 @@ export function KeyboardHelp() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex size-9 cursor-pointer items-center justify-center border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label={t('title')}
         >
           <IconKeyboard className="size-4" aria-hidden />

@@ -236,7 +236,7 @@ export function CalendarDatePicker({
 
       {/* Preview box */}
       {edtf && (
-        <div className="rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
+        <div className="border bg-muted/40 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
           <div>
             <span className="text-foreground font-semibold">Stored as:</span>{" "}
             EDTF &ldquo;{edtf}&rdquo;

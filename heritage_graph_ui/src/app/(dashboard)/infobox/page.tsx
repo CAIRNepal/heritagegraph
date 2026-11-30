@@ -82,9 +82,9 @@ export default function WikiPage() {
             <button
               key={v}
               onClick={() => setView(v as typeof view)}
-              className={`px-3 py-1.5 rounded-md transition-all ${
+              className={`px-3 py-1.5 transition-all ${
                 view === v
-                  ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary font-medium shadow-sm'
+                  ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary font-medium'
                   : 'bg-muted text-muted-foreground hover:bg-muted'
               }`}
             >
@@ -151,7 +151,7 @@ export default function WikiPage() {
             </p>
 
             {/* See also */}
-            <Card className="mt-8 shadow-sm border border-border rounded-lg overflow-hidden">
+            <Card className="mt-8 border border-border overflow-hidden">
               <CardContent className="p-5">
                 <h2 className="text-lg font-semibold mb-3 pb-2 border-b border-border text-foreground">
                   See also
@@ -173,7 +173,7 @@ export default function WikiPage() {
             <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-border text-foreground">
               References
             </h2>
-            <Card className="border border-border rounded-lg overflow-hidden shadow-sm">
+            <Card className="border border-border overflow-hidden">
               <div className="bg-muted px-5 py-3 font-medium text-foreground text-sm border-b border-border">
                 Reference list
               </div>
@@ -183,7 +183,7 @@ export default function WikiPage() {
                     key={i}
                     className={`px-5 py-3 text-sm leading-relaxed transition-colors ${
                       i % 2 === 0
-                        ? 'bg-white'
+                        ? 'bg-card'
                         : 'bg-muted'
                     } hover:bg-muted text-muted-foreground`}
                   >
@@ -199,7 +199,7 @@ export default function WikiPage() {
         )}
 
         {view === 'source' && (
-          <Card className="border border-border rounded-lg overflow-hidden">
+          <Card className="border border-border overflow-hidden">
             <div className="bg-muted px-4 py-2.5 font-medium text-foreground text-sm border-b border-border">
               Source code
             </div>
@@ -216,7 +216,7 @@ Banana plants are the world's largest herbaceous flowering plants...
         )}
 
         {view === 'history' && (
-          <Card className="border border-border rounded-lg overflow-hidden">
+          <Card className="border border-border overflow-hidden">
             <div className="bg-muted px-4 py-2.5 font-medium text-foreground text-sm border-b border-border">
               Revision history
             </div>
@@ -250,12 +250,12 @@ Banana plants are the world's largest herbaceous flowering plants...
       </div>
 
       {/* Infobox */}
-      <aside className="w-full lg:w-80 border border-border rounded-lg text-sm bg-white shadow-sm self-start sticky top-6">
+      <aside className="w-full lg:w-80 border border-border text-sm bg-card self-start sticky top-6">
         <div className="bg-muted px-4 py-3 font-bold text-center text-lg border-b border-border text-foreground">
           {data.title}
         </div>
         <div className="p-4 space-y-4">
-          <div className="relative w-full aspect-square border rounded-md overflow-hidden">
+          <div className="relative w-full aspect-square border overflow-hidden">
             <Image
               src={data.image}
               alt={data.imageCaption}

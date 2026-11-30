@@ -356,7 +356,7 @@ export function DataTable() {
         value="outline"
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
       >
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-hidden border">
           <DndContext
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis]}
@@ -419,7 +419,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
           {!isMobile && (
             <>
-              <div className="rounded-lg border p-4">
+              <div className="border p-4">
                 <h3 className="text-lg font-medium mb-4">Submission Details</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>

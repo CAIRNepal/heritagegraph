@@ -57,7 +57,7 @@ export function ProjectStepStrip({
                 <span
                   className={cn(
                     "w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold",
-                    done ? "bg-success text-white" : "bg-muted-foreground/30"
+                    done ? "bg-success text-success-foreground" : "bg-muted-foreground/30"
                   )}
                 >
                   {i + 1}
@@ -74,7 +74,7 @@ export function ProjectStepStrip({
 
       {submissionBlockers.length > 0 && (
         <div
-          className="rounded-lg border border-warning/30 bg-warning-soft px-3 py-2"
+          className="border border-warning/30 bg-warning-soft px-3 py-2"
           role="alert"
           aria-live="polite"
         >

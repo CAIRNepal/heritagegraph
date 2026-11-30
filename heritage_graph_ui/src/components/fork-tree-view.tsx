@@ -36,7 +36,7 @@ function TreeNode({
     <div>
       <a
         href={`/knowledge/entity/view/${node.entity_id}`}
-        className="flex items-start gap-2 p-2 rounded-md text-sm hover:bg-muted/50 transition-colors group"
+        className="flex items-start gap-2 p-2 text-sm hover:bg-muted/50 transition-colors group"
       >
         {hasChildren ? (
           <Button

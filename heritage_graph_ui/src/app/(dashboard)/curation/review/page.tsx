@@ -268,23 +268,21 @@ function ReviewQueuePageInner() {
       <div className="space-y-6">
         {/* ── Hero Header ── */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
                 <IconSparkles className="w-4 h-4" /> Epistemic Review
               </div>
-              <h1 className="text-3xl font-black text-white">
-                Review <span className="text-white/90">Queue</span>
+              <h1 className="text-3xl font-black text-hero-foreground">
+                Review <span className="text-hero-foreground/90">Queue</span>
               </h1>
               <p className="text-hero-foreground/90 max-w-lg">
                 Evaluate claims, resolve conflicts, maintain provenance. Prefer this queue for
                 source-tier triage — use{" "}
                 <button
                   type="button"
-                  className="underline underline-offset-2 hover:text-white"
+                  className="underline underline-offset-2 hover:text-hero-foreground"
                   onClick={() => router.push("/curation/contributions")}
                 >
                   Curation Queues
@@ -293,13 +291,13 @@ function ReviewQueuePageInner() {
               </p>
             </div>
             <div className="flex gap-2 flex-wrap">
-              <Button onClick={() => router.push('/curation/dashboard')} variant="outline" className="border-white/30 text-white hover:bg-white/20">Dashboard</Button>
+              <Button onClick={() => router.push('/curation/dashboard')} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20">Dashboard</Button>
               {(isModerator || isReviewer) && (
-                <Button onClick={() => router.push('/curation/schema-extensions')} variant="outline" className="border-white/30 text-white hover:bg-white/20">
+                <Button onClick={() => router.push('/curation/schema-extensions')} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20">
                   Schema extensions
                 </Button>
               )}
-              <Button onClick={handleRefresh} variant="outline" className="border-white/30 text-white hover:bg-white/20 gap-2"><RefreshCw className="h-4 w-4" /> Refresh</Button>
+              <Button onClick={handleRefresh} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2"><RefreshCw className="h-4 w-4" /> Refresh</Button>
             </div>
           </motion.div>
         </motion.div>
@@ -307,20 +305,20 @@ function ReviewQueuePageInner() {
         {/* Queue Triage Tabs */}
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <Tabs value={activeTab} onValueChange={handleTabChange}>
-            <TabsList className="grid w-full grid-cols-5 bg-white/60 backdrop-blur-sm border border-primary/30 rounded-xl p-1">
-              <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
+            <TabsList className="grid w-full grid-cols-5 bg-muted border border-primary/30 p-1">
+              <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <FileText className="h-4 w-4" /> All ({queueCounts.total})
               </TabsTrigger>
-              <TabsTrigger value="new_claims" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="new_claims" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <CheckCircle className="h-4 w-4" /> New ({queueCounts.new_claims})
               </TabsTrigger>
-              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-warning data-[state=active]:text-background">
                 <Scale className="h-4 w-4" /> Conflicts ({queueCounts.conflicts})
               </TabsTrigger>
-              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-destructive data-[state=active]:to-destructive data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground">
                 <Flag className="h-4 w-4" /> Flagged ({queueCounts.flagged})
               </TabsTrigger>
-              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-warning data-[state=active]:text-background">
                 <Clock className="h-4 w-4" /> Expiring ({queueCounts.expiring})
               </TabsTrigger>
             </TabsList>
@@ -334,7 +332,7 @@ function ReviewQueuePageInner() {
                     <Input placeholder="Search entities, contributors..." value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 border-primary/30" />
                   </div>
-                  <Button type="submit" className="bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to">Search</Button>
+                  <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">Search</Button>
                 </form>
               </div>
               <Select value={selectedCategory} onValueChange={handleCategoryChange}>
@@ -343,7 +341,7 @@ function ReviewQueuePageInner() {
               </Select>
             </div>
 
-            <div className="flex flex-col gap-3 mt-4 p-4 rounded-xl border border-primary/30 bg-white/40">
+            <div className="flex flex-col gap-3 mt-4 p-4 border border-primary/30 bg-muted">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Sort</Label>
@@ -456,7 +454,7 @@ function ReviewQueuePageInner() {
                       <div className="text-center py-12">
                         <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
                         <p className="text-primary dark:text-primary mb-4">{error}</p>
-                        <Button onClick={handleRefresh} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Try Again</Button>
+                        <Button onClick={handleRefresh} className="bg-primary text-primary-foreground hover:bg-primary/90">Try Again</Button>
                       </div>
                     ) : contributions.length === 0 ? (
                       <div className="text-center py-12">
@@ -503,7 +501,7 @@ function QueueRow({ contribution, onReview, getCategoryBadge, formatDate, format
   formatUserName: (u: UserInfo) => string; getRevisionInfo: (c: Contribution) => string;
 }) {
   return (
-    <div className={`border border-primary/30 rounded-xl p-4 hover:bg-primary/10 transition-all duration-300 cursor-pointer group hover:shadow-md hover:scale-[1.01] ${
+    <div className={`border border-primary/30 p-4 hover:bg-primary/10 transition-all duration-300 cursor-pointer group ${
       contribution.has_conflicts ? 'border-l-4 border-l-amber-500' : ''
     } ${contribution.days_in_review > 14 ? 'border-l-4 border-l-red-500' : ''}`}
       onClick={() => onReview(contribution)}>
@@ -511,7 +509,7 @@ function QueueRow({ contribution, onReview, getCategoryBadge, formatDate, format
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             {getCategoryBadge(contribution.category)}
-            <span className="font-semibold text-base truncate text-primary dark:text-primary group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-hero-from group-hover:to-hero-to group-hover:bg-clip-text transition-all duration-300">{contribution.name}</span>
+            <span className="font-semibold text-base truncate text-primary dark:text-primary group-hover:underline transition-all duration-300">{contribution.name}</span>
             {contribution.has_conflicts && (
               <Tooltip><TooltipTrigger>
                 <Badge variant="destructive" className="flex items-center gap-1 text-xs"><AlertTriangle className="h-3 w-3" /> Conflict</Badge>
@@ -558,7 +556,7 @@ function QueueRow({ contribution, onReview, getCategoryBadge, formatDate, format
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Button size="sm" onClick={(e) => { e.stopPropagation(); onReview(contribution); }}
-            className="bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to gap-1">
+            className="bg-gradient-to-r from-hero-from to-hero-to text-hero-foreground hover:from-hero-from hover:to-hero-to gap-1">
             <Eye className="h-4 w-4" /> Review
           </Button>
         </div>

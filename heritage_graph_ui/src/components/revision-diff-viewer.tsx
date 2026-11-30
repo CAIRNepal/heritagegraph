@@ -206,7 +206,7 @@ export function RevisionDiffViewer({
               </div>
 
               {/* Diff Table */}
-              <div className="rounded-md border overflow-hidden">
+              <div className="border overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted/50">
