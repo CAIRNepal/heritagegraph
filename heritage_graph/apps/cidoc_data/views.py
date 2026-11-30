@@ -1502,8 +1502,12 @@ def public_discovery(request):
     total_pages = max(1, -(-total // page_size))
     model, fields = DISCOVERY_TYPE_MAP[type_key]
     offset = (page - 1) * page_size
-    qs = filtered_discovery_queryset(model, fields, q)[offset : offset + page_size]
-    results = [discovery_row(obj, type_key) for obj in qs]
+    if offset >= total:
+        # Past the end: never hand an oversized OFFSET to the database.
+        results = []
+    else:
+        qs = filtered_discovery_queryset(model, fields, q)[offset : offset + page_size]
+        results = [discovery_row(obj, type_key) for obj in qs]
 
     return Response(
         {
@@ -1619,12 +1623,17 @@ def related_entities(request):
       - page_size: max items per group (default 10, max 50)
       - group: optional ontology key of the *referring* type (e.g. syncretism) to
         return only that bucket (for load-more per section)
+
+    Groups with zero visible records are omitted. If the viewed entity itself is
+    not visible to the caller (pending, rejected, non-public tier, unknown), the
+    response is empty rather than revealing its referrers.
     """
     from collections import defaultdict
 
     from apps.cidoc_data.list_visibility import apply_cidoc_retrieve_visibility
     from apps.cidoc_data.relation_backrefs import (
         CIDOC_RELATION_BACKREFS,
+        DOMAIN_KEY_TO_TARGET_MODEL,
         MODEL_ONTOLOGY_DOMAIN_KEY,
         REFERRED_GROUP_LABELS,
         entityref_reverse_ids_by_referrer_model,
@@ -1657,6 +1666,28 @@ def related_entities(request):
         )
     page = max(1, page)
     page_size = min(max(1, page_size), 50)
+
+    # A target the caller cannot see must not reveal who refers to it.
+    target_model = DOMAIN_KEY_TO_TARGET_MODEL.get(domain)
+    if target_model is not None:
+        try:
+            target_visible = apply_cidoc_retrieve_visibility(
+                target_model.objects.filter(pk=raw_id), request
+            ).exists()
+        except (ValueError, TypeError):
+            target_visible = False
+        if not target_visible:
+            return Response(
+                {
+                    "domain": domain,
+                    "entity_id": raw_id,
+                    "page": page,
+                    "page_size": page_size,
+                    "group": group_filter or None,
+                    "total_related": 0,
+                    "groups": [],
+                }
+            )
 
     entries_by_model = defaultdict(list)
     for model_cls, field_name, multivalued, ref_domain in CIDOC_RELATION_BACKREFS:
@@ -1698,8 +1729,10 @@ def related_entities(request):
             continue
         total_related += total
         start = (page - 1) * page_size
-        slice_qs = qs[start : start + page_size]
-        rows = [_related_entity_row(obj) for obj in slice_qs]
+        if start >= total:
+            rows = []
+        else:
+            rows = [_related_entity_row(obj) for obj in qs[start : start + page_size]]
         groups_out.append(
             {
                 "domain_key": domain_key,

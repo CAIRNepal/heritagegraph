@@ -1,6 +1,6 @@
 """OpenAPI scoping and shared shapes for the public, anonymous read API.
 
-The schema served at /schema/ advertises only the public endpoints: discovery,
+The schema served at /schema/public/ advertises only the public endpoints: discovery,
 search, featured, related and read-only record retrieval. Curator/contribute
 endpoints stay out of the published contract.
 """

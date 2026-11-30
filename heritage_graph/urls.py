@@ -31,6 +31,20 @@ urlpatterns = [
     path("health/live/", liveness_check, name="liveness"),
     # OpenAPI / Swagger / ReDoc — register before prometheus '' include; optional /docs slash
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    # Public, anonymous read subset only (see apps/cidoc_data/openapi_public.py).
+    path(
+        "schema/public/",
+        SpectacularAPIView.as_view(
+            custom_settings={
+                "TITLE": "HeritageGraph Public API",
+                "DESCRIPTION": "Anonymous, read-only endpoints for published records.",
+                "PREPROCESSING_HOOKS": [
+                    "apps.cidoc_data.openapi_public.public_endpoints_only"
+                ],
+            }
+        ),
+        name="schema-public",
+    ),
     re_path(
         r"^docs/?$",
         SpectacularSwaggerView.as_view(url_name="schema"),
