@@ -1906,10 +1906,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#marketing-landing-working" class="md-nav__link">
+  <a href="#public-exploration-site-landing-working" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Marketing landing — Working
+        Public exploration site (landing) — Working
       
     </span>
   </a>
@@ -2884,10 +2884,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#marketing-landing-working" class="md-nav__link">
+  <a href="#public-exploration-site-landing-working" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Marketing landing — Working
+        Public exploration site (landing) — Working
       
     </span>
   </a>
@@ -3898,7 +3898,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="marketing-landing-working">Marketing landing — Working</h3>
+<h3 id="public-exploration-site-landing-working">Public exploration site (landing) — Working</h3>
 <table>
 <thead>
 <tr>
@@ -3909,23 +3909,31 @@
 <tbody>
 <tr>
 <td>App</td>
-<td><code>heritage_graph_landing/</code> (Next.js 15, port <strong>3001</strong> locally via <code>make landing</code>)</td>
+<td><code>heritage_graph_landing/</code> (Next.js 15, port <strong>3001</strong> locally via <code>make landing</code>; standalone Docker build)</td>
 </tr>
 <tr>
-<td>Page</td>
-<td><code>heritage_graph_landing/src/app/page.tsx</code></td>
+<td>Pages</td>
+<td><code>src/app/page.tsx</code> (<code>/</code>), <code>src/app/explore/page.tsx</code>, <code>src/app/api/page.tsx</code>, <code>src/app/view/[resource]/[id]/page.tsx</code></td>
 </tr>
 <tr>
 <td>Design tokens</td>
-<td>Same as dashboard — <code>heritage_graph_landing/src/app/globals.css</code> (aligned with <code>heritage_graph_ui</code>)</td>
+<td><code>heritage_graph_landing/src/app/globals.css</code> (DESIGN.md tokens; components use token utilities only)</td>
+</tr>
+<tr>
+<td>API client</td>
+<td><code>src/lib/api.ts</code> (discovery, featured, record, related), <code>src/lib/config.ts</code> (<code>NEXT_PUBLIC_API_URL</code>, <code>NEXT_PUBLIC_APP_URL</code>, build-time)</td>
 </tr>
 <tr>
 <td>Chat (API)</td>
-<td><code>heritage_graph_landing/src/components/chat/*</code>, <code>src/lib/chat/*</code> (assistant → <code>POST /api/v1/assistant/chat/</code>)</td>
+<td><code>src/components/chat/ChatWidget.tsx</code>, <code>src/lib/assistant-client.ts</code> (assistant to <code>POST /api/v1/assistant/chat/</code>)</td>
 </tr>
 <tr>
-<td>Env</td>
-<td><code>NEXT_PUBLIC_APP_URL</code> → main app origin (<code>http://localhost:3000</code> local, <code>http://frontend.localhost</code> Docker)</td>
+<td>Public API</td>
+<td><code>apps/cidoc_data/views.py</code> (<code>public_discovery</code>, <code>public_featured</code>, <code>related_entities</code>), <code>openapi_public.py</code> (<code>/schema/</code>)</td>
+</tr>
+<tr>
+<td>Smoke check</td>
+<td><code>tests/run_landing_smoke.py</code> (see <code>tests/README.md</code>)</td>
 </tr>
 </tbody>
 </table>
