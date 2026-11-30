@@ -9,7 +9,9 @@
 export function getPublicApiUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (raw) {
-    return raw.replace(/\/+$/, '');
+    // Compose's `frontend` default is `http://backend.localhost/api`; the path
+    // helpers add `/api/v1/...` themselves, so keep only the origin.
+    return raw.replace(/\/+$/, '').replace(/\/api$/, '');
   }
   if (process.env.NODE_ENV === 'development') {
     return 'http://localhost:8000';

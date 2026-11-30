@@ -1,5 +1,7 @@
 "use client";
 
+import { dataApiPath } from "@/lib/api-paths";
+
 import { useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -40,11 +42,11 @@ export default function OpenMergeRequestPage() {
     // Fetch diff preview when validation passes
     if (!session?.accessToken || !project) return;
     fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/merge-requests/validate/?project_id=${project.id}&include_diff=true`,
+      `${dataApiPath("merge-requests", "validate")}/?project_id=${project.id}&include_diff=true`,
       { headers: { Authorization: `Bearer ${session.accessToken}` } }
     )
-      .then((r) => r.json())
-      .then((d) => setDiff(d.diff ?? null))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setDiff(d?.diff ?? null))
       .catch(() => {});
   }, [session, project]);
 
@@ -58,7 +60,7 @@ export default function OpenMergeRequestPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/merge-requests/`, {
+      const res = await fetch(`${dataApiPath("merge-requests")}/`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${session.accessToken}`,

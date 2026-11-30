@@ -1,5 +1,7 @@
 "use client";
 
+import { dataApiPath } from "@/lib/api-paths";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -93,9 +95,9 @@ export default function ReviewMergeRequestPage() {
     const headers = { Authorization: `Bearer ${session.accessToken}` };
 
     Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/merge-requests/${id}/`, { headers })
+      fetch(`${dataApiPath("merge-requests", id)}/`, { headers })
         .then((r) => r.json()),
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/merge-requests/${id}/rdf-diff/`, { headers })
+      fetch(`${dataApiPath("merge-requests", id, "rdf-diff")}/`, { headers })
         .then((r) => r.json()),
     ])
       .then(([mrData, diffData]) => {
@@ -111,7 +113,7 @@ export default function ReviewMergeRequestPage() {
     setActionLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/merge-requests/${mr.id}/${action}/`,
+        `${dataApiPath("merge-requests", String(mr.id), action)}/`,
         {
           method: "POST",
           headers: {
