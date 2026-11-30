@@ -8,6 +8,7 @@ uses existing generated shapes — no ontology edits.
 
 from __future__ import annotations
 
+from task_dispatch import safe_delay
 import logging
 import re
 import uuid
@@ -272,7 +273,7 @@ def _maybe_dispatch_reconciliation(instance: Any) -> None:
         try:
             from apps.cidoc_data.tasks import reconcile_assertion_async
 
-            reconcile_assertion_async.delay(str(instance.pk))
+            safe_delay(reconcile_assertion_async, str(instance.pk))
         except Exception as exc:
             logger.warning("Could not enqueue reconciliation for %s: %s", instance.pk, exc)
 

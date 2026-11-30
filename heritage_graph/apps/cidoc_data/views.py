@@ -1933,6 +1933,11 @@ class SparqlProxyView(APIView):
     def get(self, request, *args, **kwargs):
         import requests
         from apps.cidoc_data.rdf_signals import is_readonly_sparql_query
+        from apps.graph.optional_services import rdf_not_configured_response
+
+        unavailable = rdf_not_configured_response()
+        if unavailable is not None:
+            return unavailable
 
         q = (
             request.query_params.get("query") or request.query_params.get("q") or ""

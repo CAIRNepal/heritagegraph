@@ -1,3 +1,4 @@
+from task_dispatch import safe_delay
 import logging
 
 from django.contrib import admin, messages
@@ -112,7 +113,7 @@ class UploadedDocumentAdmin(admin.ModelAdmin):
                     "updated_at",
                 ]
             )
-            classify_and_route_document.delay(str(doc.id))
+            safe_delay(classify_and_route_document, str(doc.id))
             count += 1
             logger.info(
                 "admin_ocr_requeue",

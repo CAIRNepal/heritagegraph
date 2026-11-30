@@ -18,3 +18,19 @@ Isolated compose project for validating changes without touching the dev stack.
 ```
 
 Bash: `scripts/validate/validate.sh up|smoke|status|down`.
+
+## Core without optional services (bare stack)
+
+`docker-compose.validate-bare.yml` starts only postgres + backend (no redis, no
+oxigraph, no celery worker) with `RDF_SYNC_ENABLED`, `ASYNC_TASKS_ENABLED` and
+`OCR_ENABLED` off. `bare-smoke` checks health, public discovery, that the
+optional graph endpoints answer 503, that no optional service is running, and
+runs `apps.graph.test_core_without_optional_services` in the container.
+
+```powershell
+.\scripts\validate\validate.ps1 bare-up
+.\scripts\validate\validate.ps1 bare-smoke
+.\scripts\validate\validate.ps1 bare-down
+```
+
+(Written without Docker available; not yet run.)

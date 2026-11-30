@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from task_dispatch import safe_delay
 import logging
 import pathlib
 
@@ -291,7 +292,7 @@ def queue_ocr_for_media(*, media, project: Project | None = None) -> str:
         doc.save(update_fields=["project", "updated_at"])
 
     if doc.status in ("pending", "processing"):
-        classify_and_route_document.delay(str(doc.id))
+        safe_delay(classify_and_route_document, str(doc.id))
         return str(doc.id)
 
     if doc.status == "completed":
@@ -301,7 +302,7 @@ def queue_ocr_for_media(*, media, project: Project | None = None) -> str:
     doc.error_message = ""
     doc.user_safe_error = ""
     doc.save(update_fields=["status", "error_message", "user_safe_error", "updated_at"])
-    classify_and_route_document.delay(str(doc.id))
+    safe_delay(classify_and_route_document, str(doc.id))
     return str(doc.id)
 
 

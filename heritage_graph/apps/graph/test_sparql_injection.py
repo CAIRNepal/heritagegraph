@@ -12,7 +12,7 @@ Run:
 """
 
 from apps.graph.kg_engine.uris import is_safe_iri
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 BREAKOUT = "https://example.org/a> . ?s ?p ?o } UNION { GRAPH ?g { ?s ?p ?o "
 
@@ -46,6 +46,7 @@ class IsSafeIriTests(SimpleTestCase):
         self.assertFalse(is_safe_iri(None))
 
 
+@override_settings(RDF_SYNC_ENABLED=True)
 class InjectionEndpointTests(TestCase):
     def test_neighborhood_rejects_a_breakout_iri(self):
         response = self.client.get("/cidoc/kg/neighborhood/", {"uri": BREAKOUT})
