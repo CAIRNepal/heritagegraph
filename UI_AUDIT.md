@@ -1,5 +1,7 @@
 # HeritageGraph — Comprehensive UI/UX Audit (2026-06-11)
 
+> Historical snapshot. The tokens, fonts and card/radius/shadow details below describe the app before the Editorial Cultural Archive retheme (Poppins/Fraunces, blue primary, glass cards). For the current design language see `heritage_graph_ui/README.md` (Design language).
+
 Grounded in the actual codebase (`heritage_graph_ui/`). References exact tokens,
 components, and class strings.
 

@@ -302,13 +302,26 @@ A three-persona review workflow for expert-reviewed heritage claims with conflic
 | Alt component | `heritage_graph_ui/src/components/data-table-alt.tsx` |
 | Features | Sorting, filtering, pagination, column visibility, drag-and-drop rows, drawer detail |
 
+### Curator design language — Working
+
+| Layer | Files |
+|-------|-------|
+| Tokens (light `:root`, dark `.dark`) | `heritage_graph_ui/src/app/globals.css` |
+| Fonts (Inter, Newsreader, Noto Devanagari for Nepali) | `heritage_graph_ui/src/app/layout.tsx` |
+| Button / link style helpers | `heritage_graph_ui/src/lib/shell-styles.ts` |
+| Editorial utilities | `label-caps`, `reading-column`, `tabular-figures`, `field-scope`, `hairline-table` in `globals.css` |
+| Checks | `npm run check:contrast` (`scripts/check-contrast.mjs`), `npm run check:design` (`scripts/audit-design.mjs` + `scripts/audit-design.allowlist.json`) |
+| Docs | `AGENTS.md` (Design language), `heritage_graph_ui/README.md`, `heritage_graph_ui/NEW_PAGE_GUIDE.md` |
+
+Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utilities.
+
 ### Marketing landing — Working
 
 | Layer | Files |
 |-------|-------|
 | App | `heritage_graph_landing/` (Next.js 15, port **3001** locally via `make landing`) |
 | Page | `heritage_graph_landing/src/app/page.tsx` |
-| Design tokens | Same as dashboard — `heritage_graph_landing/src/app/globals.css` (aligned with `heritage_graph_ui`) |
+| Design tokens | Its own — `heritage_graph_landing/src/app/globals.css` (Poppins/Fraunces, blue primary); not the curator app's Editorial Cultural Archive tokens |
 | Chat (API) | `heritage_graph_landing/src/components/chat/*`, `src/lib/chat/*` (assistant → `POST /api/v1/assistant/chat/`) |
 | Env | `NEXT_PUBLIC_APP_URL` → main app origin (`http://localhost:3000` local, `http://frontend.localhost` Docker) |
 
