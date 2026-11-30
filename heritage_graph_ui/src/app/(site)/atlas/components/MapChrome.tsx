@@ -10,7 +10,7 @@ import { ERA_COLOR_VARS, useAtlasWords } from './atlas-words';
 
 function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex overflow-hidden rounded-[10px] border border-border bg-card">
+    <div role="group" aria-label={label} className="flex overflow-hidden border border-border bg-card">
       {options.map(([v, text]) => (
         <button
           key={v}
@@ -51,7 +51,7 @@ export function MapControls({ onExtent, basemap, onBasemap, colorBy, onColorBy, 
   return (
     <div className="pointer-events-none absolute top-3 left-3 z-[500] grid max-w-[calc(100%-1.5rem)] justify-items-start gap-2">
       <div className="pointer-events-auto flex flex-wrap gap-2">
-        <div role="group" aria-label={t('extentLabel')} className="flex overflow-hidden rounded-[10px] border border-border bg-card">
+        <div role="group" aria-label={t('extentLabel')} className="flex overflow-hidden border border-border bg-card">
           <button type="button" onClick={() => onExtent('nepal')} className="cursor-pointer px-3 py-1.5 text-[13px] whitespace-nowrap text-foreground hover:bg-muted">
             {t('extentNepal')}
           </button>
@@ -61,13 +61,13 @@ export function MapControls({ onExtent, basemap, onBasemap, colorBy, onColorBy, 
         </div>
         <Segmented label={t('basemapLabel')} value={basemap} options={[['terrain', t('basemapTerrain')], ['streets', t('basemapStreets')]]} onChange={onBasemap} />
       </div>
-      <div className="pointer-events-auto grid max-w-[15rem] gap-1 rounded-[10px] border border-border bg-card/95 px-2.5 py-2 text-[11.5px] text-foreground">
+      <div className="pointer-events-auto grid max-w-[15rem] gap-1 border border-border bg-card px-2.5 py-2 text-[11.5px] text-foreground">
         <button
           type="button"
           aria-expanded={keyOpen}
           aria-controls="atlas-key"
           onClick={() => setKeyOpen((o) => !o)}
-          className="cursor-pointer text-left text-xs font-medium text-foreground"
+          className="label-caps cursor-pointer text-left text-foreground"
         >
           {t('mapKey')} {keyOpen ? '▴' : '▾'}
         </button>

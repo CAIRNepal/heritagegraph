@@ -311,13 +311,11 @@
   .atlas-shell-grid {
     --atlas-bar-h: 40px;
     --atlas-dock-h: 80px;
-    --atlas-radius: 10px;
+    --atlas-radius: 0;
     --atlas-gap: 8px;
     --atlas-pad: 8px;
-    --atlas-card-bg: color-mix(in srgb, var(--background) 72%, transparent);
-    --atlas-card-border: color-mix(in srgb, var(--border) 55%, transparent);
-    --atlas-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.18),
-      0 0 0 1px color-mix(in srgb, var(--border) 25%, transparent) inset;
+    --atlas-card-bg: var(--card);
+    --atlas-card-border: var(--border);
     --atlas-spot-d: 560px;
     --atlas-gutter-l: 0px;
     --atlas-gutter-r: 0px;
@@ -354,12 +352,9 @@
 
   /* Shared card shell used by every atlas panel. */
   .atlas-card {
-    border-radius: var(--atlas-radius, 10px);
+    border-radius: var(--atlas-radius, 0);
     border: 1px solid var(--atlas-card-border);
     background: var(--atlas-card-bg);
-    box-shadow: var(--atlas-card-shadow);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 
   /* Standard card header row (title + action button). */
@@ -371,7 +366,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
 
@@ -432,40 +427,57 @@
    the map follows the theme without colours in the component. Marker fills
    are the ontology's node colours, passed as data. */
 .atlas-map { background: var(--muted); font-family: var(--font-sans); }
-.atlas-map .leaflet-control-attribution { background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--muted-foreground); font-size: 10.5px; }
+.atlas-map .leaflet-control-attribution { background: var(--card); color: var(--muted-foreground); font-size: 10.5px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 .atlas-map .leaflet-control-attribution a { color: var(--primary); }
-.atlas-map .leaflet-bar a { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.atlas-map .leaflet-bar { border: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.atlas-map .leaflet-bar a { background: var(--card); color: var(--foreground); border-color: var(--border); border-radius: 0; }
+.atlas-map .leaflet-bar a:hover, .atlas-map .leaflet-bar a:focus-visible { background: var(--muted); color: var(--foreground); }
+.atlas-map .leaflet-bar a.leaflet-disabled { background: var(--muted); color: var(--muted-foreground); }
 .atlas-shroud { fill: var(--background); fill-opacity: 0.62; }
 .atlas-border { fill: none; stroke: var(--foreground); stroke-opacity: 0.55; stroke-width: 1.4; }
 .atlas-dot { stroke: var(--card); stroke-width: 2; cursor: pointer; }
 .atlas-dot.is-selected { stroke: var(--foreground); stroke-width: 2.5; }
 .atlas-ring { fill: none; stroke: var(--primary); stroke-width: 2.5; }
 .atlas-link { fill: none; stroke: var(--primary); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.85; }
-.atlas-cluster { display: grid; place-items: center; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); border: 2.5px solid var(--card); font: 600 13px/1 var(--font-sans); cursor: pointer; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.atlas-cluster { display: grid; place-items: center; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); border: 2.5px solid var(--card); font: 600 13px/1 var(--font-sans); cursor: pointer; }
 .atlas-cluster.is-selected { border-color: var(--foreground); }
 .leaflet-tooltip.atlas-label,
-.leaflet-tooltip.atlas-link-label { background: transparent; border: 0; box-shadow: none; padding: 0; color: var(--foreground); font: 500 12px/1.2 var(--font-sans); text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); }
+.leaflet-tooltip.atlas-link-label { background: transparent; border: 0; box-shadow: none; padding: 0; color: var(--foreground); font: 500 12px/1.2 var(--font-sans); text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); } /* halo for legibility over tiles, not elevation */
 .leaflet-tooltip.atlas-label::before,
 .leaflet-tooltip.atlas-link-label::before { display: none; }
 .leaflet-tooltip.atlas-label.is-selected { font-weight: 600; font-size: 13.5px; }
 .leaflet-tooltip.atlas-link-label { color: var(--primary); font-size: 11px; }
 .dark .atlas-relief { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95); }
 .dark .atlas-streets { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
-/* Atlas "colour by period": ordered dark-to-light by hue family so periods read as time. */
+/* Atlas "colour by period": ordered dark-to-light by hue family so periods read as time.
+   Licchavi is shifted from the old brand green (#26584a) to a deep teal so it no
+   longer reads as the retired brand colour. Light values hold >= 3:1 on card,
+   background and muted; the .dark set is lifted to hold the same on the dark
+   surfaces. Pairwise CIEDE2000 >= 10 and distance from --primary: see
+   `npm run check:contrast`. */
 :root {
   --atlas-era-early: #8a6a1a;
-  --atlas-era-licchavi: #26584a;
+  --atlas-era-licchavi: #1c5c5e;
   --atlas-era-transitional: #6b8f7a;
   --atlas-era-malla: #945072;
   --atlas-era-shah: #476a83;
-  --atlas-era-undated: #9aa29c;
+  --atlas-era-undated: #7d857f;
+}
+.dark {
+  --atlas-era-early: #c19a3a;
+  --atlas-era-licchavi: #3a8f8c;
+  --atlas-era-transitional: #7fa28d;
+  --atlas-era-malla: #c0799c;
+  --atlas-era-shah: #6f9bbd;
+  --atlas-era-undated: #8d958f;
 }
 /* Atlas: a cluster of records on one spot opens this list. */
-.atlas-pick-popup .leaflet-popup-content-wrapper { background: var(--card); color: var(--foreground); border-radius: 10px; }
-.atlas-pick-popup .leaflet-popup-tip { background: var(--card); }
+.atlas-pick-popup .leaflet-popup-content-wrapper { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.atlas-pick-popup .leaflet-popup-tip { background: var(--card); border: 1px solid var(--border); box-shadow: none; }
+.atlas-pick-popup .leaflet-popup-close-button { color: var(--muted-foreground); }
 .atlas-pick-popup .leaflet-popup-content { margin: 8px; }
 .atlas-pick { display: grid; gap: 2px; min-width: 12rem; }
-.atlas-pick button { text-align: left; font: 500 13px/1.3 var(--font-sans); color: var(--foreground); background: none; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+.atlas-pick button { text-align: left; font: 500 13px/1.3 var(--font-sans); color: var(--foreground); background: none; border: 0; border-radius: 0; padding: 6px 8px; cursor: pointer; }
 .atlas-pick button:hover, .atlas-pick button:focus-visible { background: var(--muted); }
 
 /* Stories share the site's palette: the story names map onto the theme
