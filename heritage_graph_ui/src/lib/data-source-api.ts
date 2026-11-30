@@ -1,3 +1,5 @@
+import { cidocApiPath } from "@/lib/api-paths";
+
 export const SOURCE_TYPE_OPTIONS = [
   { value: "archival", label: "Archival Record" },
   { value: "field_survey", label: "Field Survey Dataset" },
@@ -136,7 +138,6 @@ export interface DataSourceListResponse {
   results: DataSourceSummary[];
 }
 
-const API = process.env.NEXT_PUBLIC_API_URL;
 
 function authHeaders(token: string) {
   return {
@@ -163,7 +164,7 @@ export async function listDataSources(
   if (params?.limit != null) qs.set("limit", String(params.limit));
   if (params?.offset != null) qs.set("offset", String(params.offset));
 
-  const res = await fetch(`${API}/cidoc/data-sources/?${qs}`, {
+  const res = await fetch(`${cidocApiPath("data_sources")}/?${qs}`, {
     headers: authHeaders(token),
   });
   if (!res.ok) throw new Error(`Failed to list data sources: ${res.status}`);
@@ -174,7 +175,7 @@ export async function getDataSource(
   token: string,
   id: string
 ): Promise<DataSourceDetail> {
-  const res = await fetch(`${API}/cidoc/data-sources/${id}/`, {
+  const res = await fetch(`${cidocApiPath("data_sources", id)}/`, {
     headers: authHeaders(token),
   });
   if (!res.ok) throw new Error(`Failed to fetch data source: ${res.status}`);
@@ -197,7 +198,7 @@ export async function createDataSource(
   });
   if (file) form.append("uploaded_file", file);
 
-  const res = await fetch(`${API}/cidoc/data-sources/`, {
+  const res = await fetch(`${cidocApiPath("data_sources")}/`, {
     method: "POST",
     headers: authHeaders(token),
     body: form,
@@ -213,7 +214,7 @@ export async function deleteDataSource(
   token: string,
   id: string
 ): Promise<void> {
-  const res = await fetch(`${API}/cidoc/data-sources/${id}/`, {
+  const res = await fetch(`${cidocApiPath("data_sources", id)}/`, {
     method: "DELETE",
     headers: authHeaders(token),
   });
