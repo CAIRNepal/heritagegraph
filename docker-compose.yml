@@ -122,7 +122,7 @@ services:
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/2}
       HERITAGEGRAPH_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-true}
       # CORS
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://frontend.localhost}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://frontend.localhost,http://landing.localhost}
       # OCR: configuration only (actual OCR runs in `ocr-worker`, not this container)
       OCR_ENABLED: ${OCR_ENABLED:-false}
       TESSERACT_PATH: ${TESSERACT_PATH:-/usr/bin/tesseract}
