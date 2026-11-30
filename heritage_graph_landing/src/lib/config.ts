@@ -1,22 +1,28 @@
-/**
- * Base URL of the main HeritageGraph app (heritage_graph_ui).
- * Set NEXT_PUBLIC_APP_URL in .env.local (see .env.example).
- */
-export function getAppUrl(): string {
-  const url = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') ?? '';
-  return url || 'http://localhost:3000';
+function trimSlash(url: string): string {
+  return url.replace(/\/+$/, "");
 }
 
-export function appPath(path: string): string {
-  const base = getAppUrl();
-  const p = path.startsWith('/') ? path : `/${path}`;
-  return `${base}${p}`;
+export const API_URL = trimSlash(
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+);
+export const APP_URL = trimSlash(
+  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+);
+
+export interface Category {
+  slug: string;
+  label: string;
 }
 
-/**
- * Django API origin (no trailing slash). Used by discovery and public record pages.
- */
-export function getApiBaseUrl(): string {
-  const url = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ?? '';
-  return url || 'http://localhost:8000';
+export const CATEGORIES: Category[] = [
+  { slug: "monuments", label: "Monuments" },
+  { slug: "festivals", label: "Festivals" },
+  { slug: "deities", label: "Deities" },
+  { slug: "persons", label: "People" },
+  { slug: "guthis", label: "Guthis" },
+  { slug: "rituals", label: "Rituals" },
+];
+
+export function exploreHref(category?: string): string {
+  return category ? `/explore?category=${encodeURIComponent(category)}` : "/explore";
 }

@@ -1327,11 +1327,36 @@ from apps.cidoc_data.discovery import (
     discovery_summary,
     filtered_discovery_queryset,
 )
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from . import openapi_public as oapi
 
+
+@extend_schema(
+    summary="Search all categories",
+    parameters=oapi.SEARCH_PARAMS,
+    responses={
+        200: inline_serializer(
+            "PublicSearchResponse",
+            {
+                "persons": PersonSerializer(many=True),
+                "locations": LocationSerializer(many=True),
+                "events": EventSerializer(many=True),
+                "traditions": TraditionSerializer(many=True),
+                "deities": DeitySerializer(many=True),
+                "guthis": GuthiSerializer(many=True),
+                "structures": ArchitecturalStructureSerializer(many=True),
+                "rituals": RitualEventSerializer(many=True),
+                "festivals": FestivalSerializer(many=True),
+                "monuments": MonumentSerializer(many=True),
+            },
+        ),
+        400: oapi.PublicError,
+    },
+)
 @api_view(["GET"])
 def universal_search(request):
     """Cross-model search.
@@ -1420,14 +1445,34 @@ def universal_search(request):
     return Response(results)
 
 
+DISCOVERY_DEFAULT_PAGE_SIZE = 100
+DISCOVERY_MAX_PAGE_SIZE = 100
+FEATURED_DEFAULT_LIMIT = 6
+FEATURED_MAX_LIMIT = 24
+
+
+def _page_url(request, page: int):
+    params = request.GET.copy()
+    params["page"] = str(page)
+    return request.build_absolute_uri(f"{request.path}?{params.urlencode()}")
+
+
+@extend_schema(
+    summary="Paginated discovery of published records",
+    parameters=oapi.DISCOVERY_PARAMS,
+    responses={200: oapi.PublicDiscoveryResponse, 400: oapi.PublicError},
+)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_discovery(request):
     """
-    Public faceted discovery for the marketing site.
+    Public faceted discovery for the marketing site (published records only).
     Query params:
       - type: monuments | festivals | deities | persons | guthis | rituals (default persons)
       - q: optional search string (empty = recent records)
+      - page: 1-based page number (default 1; values below 1 are clamped to 1;
+        a page past the end returns empty results, not an error)
+      - page_size: rows per page (default 100, max 100)
     """
     type_key = (request.GET.get("type") or "persons").strip()
     q = request.GET.get("q", "")
@@ -1438,13 +1483,31 @@ def public_discovery(request):
             status=400,
         )
 
+    try:
+        page = int(request.GET.get("page") or 1)
+        page_size = int(request.GET.get("page_size") or DISCOVERY_DEFAULT_PAGE_SIZE)
+    except ValueError:
+        return Response(
+            {"error": "page and page_size must be integers."},
+            status=400,
+        )
+    page = max(1, page)
+    page_size = min(max(1, page_size), DISCOVERY_MAX_PAGE_SIZE)
+
     counts = {}
     for key, (model, fields) in DISCOVERY_TYPE_MAP.items():
         counts[key] = filtered_discovery_queryset(model, fields, q).count()
 
+    total = counts[type_key]
+    total_pages = max(1, -(-total // page_size))
     model, fields = DISCOVERY_TYPE_MAP[type_key]
-    qs = filtered_discovery_queryset(model, fields, q)[:100]
-    results = [discovery_row(obj, type_key) for obj in qs]
+    offset = (page - 1) * page_size
+    if offset >= total:
+        # Past the end: never hand an oversized OFFSET to the database.
+        results = []
+    else:
+        qs = filtered_discovery_queryset(model, fields, q)[offset : offset + page_size]
+        results = [discovery_row(obj, type_key) for obj in qs]
 
     return Response(
         {
@@ -1452,6 +1515,59 @@ def public_discovery(request):
             "type": type_key,
             "counts": counts,
             "results": results,
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": total_pages,
+            "next": _page_url(request, page + 1) if page < total_pages else None,
+            "previous": (
+                _page_url(request, min(page - 1, total_pages))
+                if page > 1 and total > 0
+                else None
+            ),
+        }
+    )
+
+
+@extend_schema(
+    summary="Most recent published records",
+    parameters=oapi.FEATURED_PARAMS,
+    responses={200: oapi.PublicFeaturedResponse, 400: oapi.PublicError},
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def public_featured(request):
+    """
+    Most recently added published records across categories, newest first.
+    Uses the same publication gate as discovery (filtered_discovery_queryset).
+    Query params:
+      - type: optional single category (same keys as discovery); default all
+      - limit: max rows (default 6, max 24)
+    """
+    type_key = (request.GET.get("type") or "").strip()
+    if type_key and type_key not in DISCOVERY_TYPE_MAP:
+        return Response({"error": f"Unknown type '{type_key}'."}, status=400)
+    try:
+        limit = int(request.GET.get("limit") or FEATURED_DEFAULT_LIMIT)
+    except ValueError:
+        return Response({"error": "limit must be an integer."}, status=400)
+    limit = min(max(1, limit), FEATURED_MAX_LIMIT)
+
+    keys = [type_key] if type_key else list(DISCOVERY_TYPE_MAP)
+    candidates = []
+    for key in keys:
+        model, fields = DISCOVERY_TYPE_MAP[key]
+        qs = filtered_discovery_queryset(model, fields, "").order_by(
+            "-created_at", "-id"
+        )[:limit]
+        candidates.extend((obj.created_at, key, obj) for obj in qs)
+    candidates.sort(key=lambda c: c[0], reverse=True)
+
+    return Response(
+        {
+            "type": type_key,
+            "limit": limit,
+            "results": [discovery_row(obj, key) for _, key, obj in candidates[:limit]],
         }
     )
 
@@ -1489,6 +1605,11 @@ def _related_entity_row(instance):
     }
 
 
+@extend_schema(
+    summary="Records referencing a given record",
+    parameters=oapi.RELATED_PARAMS,
+    responses={200: oapi.PublicRelatedResponse, 400: oapi.PublicError},
+)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def related_entities(request):
@@ -1502,11 +1623,17 @@ def related_entities(request):
       - page_size: max items per group (default 10, max 50)
       - group: optional ontology key of the *referring* type (e.g. syncretism) to
         return only that bucket (for load-more per section)
+
+    Groups with zero visible records are omitted. If the viewed entity itself is
+    not visible to the caller (pending, rejected, non-public tier, unknown), the
+    response is empty rather than revealing its referrers.
     """
     from collections import defaultdict
 
+    from apps.cidoc_data.list_visibility import apply_cidoc_retrieve_visibility
     from apps.cidoc_data.relation_backrefs import (
         CIDOC_RELATION_BACKREFS,
+        DOMAIN_KEY_TO_TARGET_MODEL,
         MODEL_ONTOLOGY_DOMAIN_KEY,
         REFERRED_GROUP_LABELS,
         entityref_reverse_ids_by_referrer_model,
@@ -1540,6 +1667,28 @@ def related_entities(request):
     page = max(1, page)
     page_size = min(max(1, page_size), 50)
 
+    # A target the caller cannot see must not reveal who refers to it.
+    target_model = DOMAIN_KEY_TO_TARGET_MODEL.get(domain)
+    if target_model is not None:
+        try:
+            target_visible = apply_cidoc_retrieve_visibility(
+                target_model.objects.filter(pk=raw_id), request
+            ).exists()
+        except (ValueError, TypeError):
+            target_visible = False
+        if not target_visible:
+            return Response(
+                {
+                    "domain": domain,
+                    "entity_id": raw_id,
+                    "page": page,
+                    "page_size": page_size,
+                    "group": group_filter or None,
+                    "total_related": 0,
+                    "groups": [],
+                }
+            )
+
     entries_by_model = defaultdict(list)
     for model_cls, field_name, multivalued, ref_domain in CIDOC_RELATION_BACKREFS:
         if ref_domain != domain:
@@ -1572,12 +1721,18 @@ def related_entities(request):
         for q in q_parts[1:]:
             q_total |= q
 
-        qs = model_cls.objects.filter(q_total).order_by("-id")
+        qs = apply_cidoc_retrieve_visibility(
+            model_cls.objects.filter(q_total), request
+        ).order_by("-id")
         total = qs.count()
+        if total == 0:
+            continue
         total_related += total
         start = (page - 1) * page_size
-        slice_qs = qs[start : start + page_size]
-        rows = [_related_entity_row(obj) for obj in slice_qs]
+        if start >= total:
+            rows = []
+        else:
+            rows = [_related_entity_row(obj) for obj in qs[start : start + page_size]]
         groups_out.append(
             {
                 "domain_key": domain_key,

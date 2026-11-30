@@ -104,7 +104,7 @@ npm run dev
 Access the app at:
 
 - Main app (authenticated UI) → [http://localhost:3000/](http://localhost:3000/)
-- Marketing landing (Docker + Traefik) → [http://landing.localhost](http://landing.localhost)
+- Public exploration site (Docker + Traefik) → [http://landing.localhost](http://landing.localhost)
 - **Platform admin** (staff or expert curators only) → `/platform-admin/users` — see [Platform admin](#platform-admin-in-app) below
 
 ---

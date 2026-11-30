@@ -11,12 +11,17 @@ def _is_truthy(value: str | None) -> bool:
 
 
 def published_metadata_q() -> Q:
-    """Rows visible in the public heritage catalog (legacy null/empty = published)."""
+    """Rows visible in the public heritage catalog (legacy null/empty = published).
+
+    Mirrors ``publication_policy.is_published_for_rdf``: an approved (or legacy
+    unset) status is necessary but not sufficient, a non-public ``access_tier``
+    is withheld from every public surface.
+    """
     return (
         Q(status__in=PUBLISHED_STATUSES)
         | Q(status__isnull=True)
         | Q(status="")
-    )
+    ) & Q(access_tier="public")
 
 
 def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
@@ -44,6 +49,8 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     status = (request.query_params.get("status") or "").strip()
     if status:
         qs = queryset.filter(status=status)
+        if status in PUBLISHED_STATUSES and not is_staff:
+            qs = qs.filter(access_tier="public")
         # Any explicitly requested non-published status is private: owner or
         # staff only. Anonymous callers get nothing — previously a missing
         # username skipped the owner filter and leaked every pending row.
