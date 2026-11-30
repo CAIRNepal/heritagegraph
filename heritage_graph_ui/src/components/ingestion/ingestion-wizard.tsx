@@ -1034,7 +1034,7 @@ export function IngestionWizard({ initialDocumentId }: { initialDocumentId?: str
               {validationMessages.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No blocking warnings detected.</p>
               ) : (
-                <ul className="list-disc space-y-1 pl-5 text-xs text-amber-900 dark:text-amber-200">
+                <ul className="list-disc space-y-1 pl-5 text-xs text-warning">
                   {validationMessages.map((m) => (
                     <li key={m}>{m}</li>
                   ))}

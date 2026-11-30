@@ -15,7 +15,7 @@ export function ApiBaseWarning() {
   return (
     <div
       role="alert"
-      className="border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100"
+      className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-sm text-warning"
     >
       <div className="mx-auto flex max-w-5xl items-start gap-2">
         <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />

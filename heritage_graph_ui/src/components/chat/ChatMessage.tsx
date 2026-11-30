@@ -50,14 +50,14 @@ export function ChatMessage({ message }: { message: Message }) {
           'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
           isUser
             ? 'bg-[#2C2C2A] text-white rounded-br-md'
-            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-bl-md'
+            : 'bg-muted text-foreground rounded-bl-md'
         )}
       >
         <ParsedContent content={message.content} />
       </div>
 
       {message.navigationPath && (
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500 bg-zinc-100 dark:bg-zinc-800 rounded-md px-2 py-1 w-fit mt-1">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted rounded-md px-2 py-1 w-fit mt-1">
           <ArrowRight size={10} />
           Navigated to {friendlyName(message.navigationPath)}
         </div>
@@ -69,7 +69,7 @@ export function ChatMessage({ message }: { message: Message }) {
 export function TypingIndicator() {
   return (
     <div className="flex items-start">
-      <div className="bg-zinc-100 dark:bg-zinc-800 rounded-2xl rounded-bl-md px-3.5 py-3 flex items-center gap-1">
+      <div className="bg-muted rounded-2xl rounded-bl-md px-3.5 py-3 flex items-center gap-1">
         <span className="typing-dot" />
         <span className="typing-dot animation-delay-150" />
         <span className="typing-dot animation-delay-300" />

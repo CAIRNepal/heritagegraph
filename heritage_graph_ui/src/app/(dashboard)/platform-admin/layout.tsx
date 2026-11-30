@@ -30,10 +30,10 @@ export default function PlatformAdminLayout({
   if (!session) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] px-4">
-        <Card className="max-w-lg w-full border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20">
+        <Card className="max-w-lg w-full border-warning/30 bg-warning/50">
           <CardContent className="flex flex-col items-center gap-6 py-12 px-8 text-center">
-            <div className="rounded-full bg-amber-100 dark:bg-amber-900/40 p-4">
-              <LogIn className="h-8 w-8 text-amber-600 dark:text-amber-400" />
+            <div className="rounded-full bg-warning-soft p-4">
+              <LogIn className="h-8 w-8 text-warning" />
             </div>
             <div className="space-y-2">
               <h2 className="text-xl font-semibold tracking-tight">Sign in required</h2>

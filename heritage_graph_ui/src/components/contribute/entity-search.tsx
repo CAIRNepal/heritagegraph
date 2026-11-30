@@ -252,7 +252,7 @@ export function EntitySearch({
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-haspopup="listbox"
-          className={hasError ? "ring-2 ring-red-400/50 border-red-300 dark:border-red-700" : ""}
+          className={hasError ? "ring-2 ring-destructive border-destructive/30" : ""}
         />
 
         {showDropdown && query.length >= 2 && (

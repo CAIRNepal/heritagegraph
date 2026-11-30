@@ -9,13 +9,13 @@ export default function TestPageClient() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-muted p-4">
       <Card className="shadow-lg rounded-xl p-6">
         <CardHeader>
           <CardTitle className="text-2xl font-bold">Hello World!</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-700 dark:text-gray-300 mb-4">
+          <p className="text-muted-foreground mb-4">
             Welcome to your new Next.js page.
           </p>
           <Button onClick={handleClick}>Click Me</Button>

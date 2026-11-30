@@ -186,10 +186,10 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
         variant="outline"
         className={
           row.original.status === 'approved'
-            ? 'text-green-500'
+            ? 'text-success'
             : row.original.status === 'pending'
-            ? 'text-yellow-500'
-            : 'text-red-500'
+            ? 'text-warning'
+            : 'text-destructive'
         }
       >
         {row.original.status.charAt(0).toUpperCase() + row.original.status.slice(1)}

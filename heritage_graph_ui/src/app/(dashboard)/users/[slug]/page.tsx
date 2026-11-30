@@ -530,7 +530,7 @@ export default function UserProfilePage() {
                             className="h-6 w-full max-w-[180px] rounded border border-input bg-transparent px-1.5 text-sm outline-none focus:ring-1 focus:ring-ring"
                             disabled={handleSaving}
                           />
-                          <button onClick={saveHandle} disabled={handleSaving} className="p-0.5 rounded hover:bg-muted text-green-600 disabled:opacity-50">
+                          <button onClick={saveHandle} disabled={handleSaving} className="p-0.5 rounded hover:bg-muted text-success disabled:opacity-50">
                             {handleSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                           </button>
                           <button onClick={cancelEditingHandle} disabled={handleSaving} className="p-0.5 rounded hover:bg-muted text-muted-foreground disabled:opacity-50">
@@ -552,7 +552,7 @@ export default function UserProfilePage() {
                     )}
 
                     <div className="flex items-center gap-2 mt-1">
-                      <Award className="h-4 w-4 text-amber-500" />
+                      <Award className="h-4 w-4 text-warning" />
                       <span className="text-sm font-medium">Score: {user.score || 0}</span>
                     </div>
                   </div>
@@ -566,7 +566,7 @@ export default function UserProfilePage() {
                       <span className="text-sm truncate">{user.email}</span>
                     </a>
                     <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={copyEmail}>
-                      {emailCopied ? <CheckCheck className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                      {emailCopied ? <CheckCheck className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
                     </Button>
                   </div>
                 ) : null}

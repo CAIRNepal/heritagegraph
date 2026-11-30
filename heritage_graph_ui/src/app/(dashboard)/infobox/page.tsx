@@ -51,13 +51,13 @@ export default function WikiPage() {
       {/* Main content */}
       <div className="flex-1">
         {/* Tabs */}
-        <div className="border-b border-gray-200 dark:border-gray-700 mb-4 text-base">
+        <div className="border-b border-border mb-4 text-base">
           <ul className="flex gap-6">
             <li
               className={`cursor-pointer py-2 transition-all ${
                 tab === 'article'
-                  ? 'font-semibold border-b-2 border-primary/30 dark:border-primary/30 text-gray-900 dark:text-gray-100'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+                  ? 'font-semibold border-b-2 border-primary/30 dark:border-primary/30 text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
               onClick={() => setTab('article')}
             >
@@ -66,8 +66,8 @@ export default function WikiPage() {
             <li
               className={`cursor-pointer py-2 transition-all ${
                 tab === 'talk'
-                  ? 'font-semibold border-b-2 border-primary/30 dark:border-primary/30 text-gray-900 dark:text-gray-100'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+                  ? 'font-semibold border-b-2 border-primary/30 dark:border-primary/30 text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
               onClick={() => setTab('talk')}
             >
@@ -85,7 +85,7 @@ export default function WikiPage() {
               className={`px-3 py-1.5 rounded-md transition-all ${
                 view === v
                   ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary font-medium shadow-sm'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  : 'bg-muted text-muted-foreground hover:bg-muted'
               }`}
             >
               {v === 'read' ? 'Read' : v === 'source' ? 'View source' : 'View history'}
@@ -96,17 +96,17 @@ export default function WikiPage() {
         {/* Content */}
         {view === 'read' && (
           <article className="prose dark:prose-invert lg:prose-lg max-w-none">
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               <strong className="font-semibold">Banana</strong> is an elongated, edible
               fruit—botanically a berry—produced by several kinds of large herbaceous
               flowering plants in the genus <em>Musa</em>. In many regions, cooking
               bananas are distinguished as <em>plantains</em>.
             </p>
 
-            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-border text-foreground">
               Description
             </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               Banana plants are the world’s largest herbaceous flowering plants. What
               appears to be a trunk is actually a pseudostem formed by tightly packed
               leaf sheaths. Leaves can grow up to 2.7 m (8.9 ft) long. When mature, the
@@ -114,19 +114,19 @@ export default function WikiPage() {
               hanging bunch containing hands of bananas.
             </p>
 
-            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-border text-foreground">
               Distribution and Cultivation
             </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               Native to tropical Indomalaya and Australia, bananas were domesticated in
               New Guinea. Today they are cultivated in 135 countries, with India and
               China producing more than a quarter of the world’s supply.
             </p>
 
-            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-border text-foreground">
               Uses
             </h2>
-            <ul className="list-disc pl-5 text-gray-700 dark:text-gray-300 space-y-1.5">
+            <ul className="list-disc pl-5 text-muted-foreground space-y-1.5">
               <li>
                 <strong className="font-medium">Food:</strong> Consumed raw or cooked in
                 dishes such as curries, fritters, and chips.
@@ -141,22 +141,22 @@ export default function WikiPage() {
               </li>
             </ul>
 
-            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-border text-foreground">
               Diseases
             </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               Bananas are vulnerable to pests and diseases such as Panama disease and
               black sigatoka. These threaten Cavendish bananas, the most common variety
               in Western markets.
             </p>
 
             {/* See also */}
-            <Card className="mt-8 shadow-sm border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+            <Card className="mt-8 shadow-sm border border-border rounded-lg overflow-hidden">
               <CardContent className="p-5">
-                <h2 className="text-lg font-semibold mb-3 pb-2 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+                <h2 className="text-lg font-semibold mb-3 pb-2 border-b border-border text-foreground">
                   See also
                 </h2>
-                <ul className="list-disc pl-5 space-y-2 text-gray-700 dark:text-gray-300">
+                <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
                   {seeAlso.map((item, i) => (
                     <li
                       key={i}
@@ -170,24 +170,24 @@ export default function WikiPage() {
             </Card>
 
             {/* References */}
-            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+            <h2 className="text-xl font-semibold mt-8 mb-4 pb-2 border-b border-border text-foreground">
               References
             </h2>
-            <Card className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm">
-              <div className="bg-gray-50 dark:bg-gray-800/60 px-5 py-3 font-medium text-gray-800 dark:text-gray-200 text-sm border-b border-gray-200 dark:border-gray-700">
+            <Card className="border border-border rounded-lg overflow-hidden shadow-sm">
+              <div className="bg-muted px-5 py-3 font-medium text-foreground text-sm border-b border-border">
                 Reference list
               </div>
-              <ol className="divide-y divide-gray-100 dark:divide-gray-800">
+              <ol className="divide-y divide-border">
                 {references.map((ref, i) => (
                   <li
                     key={i}
                     className={`px-5 py-3 text-sm leading-relaxed transition-colors ${
                       i % 2 === 0
-                        ? 'bg-white dark:bg-gray-900'
-                        : 'bg-gray-50 dark:bg-gray-800/50'
-                    } hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300`}
+                        ? 'bg-white'
+                        : 'bg-muted'
+                    } hover:bg-muted text-muted-foreground`}
                   >
-                    <span className="font-medium text-gray-500 dark:text-gray-400 mr-2">
+                    <span className="font-medium text-muted-foreground mr-2">
                       [{i + 1}]
                     </span>
                     {ref}
@@ -199,11 +199,11 @@ export default function WikiPage() {
         )}
 
         {view === 'source' && (
-          <Card className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-            <div className="bg-gray-50 dark:bg-gray-800/60 px-4 py-2.5 font-medium text-gray-800 dark:text-gray-200 text-sm border-b border-gray-200 dark:border-gray-700">
+          <Card className="border border-border rounded-lg overflow-hidden">
+            <div className="bg-muted px-4 py-2.5 font-medium text-foreground text-sm border-b border-border">
               Source code
             </div>
-            <pre className="bg-gray-50 dark:bg-gray-900 text-sm p-5 overflow-x-auto text-gray-700 dark:text-gray-300 font-mono">
+            <pre className="bg-muted text-sm p-5 overflow-x-auto text-muted-foreground font-mono">
               {`== Banana ==
 '''Banana''' is an elongated, edible fruit...
 == Description ==
@@ -216,30 +216,30 @@ Banana plants are the world's largest herbaceous flowering plants...
         )}
 
         {view === 'history' && (
-          <Card className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-            <div className="bg-gray-50 dark:bg-gray-800/60 px-4 py-2.5 font-medium text-gray-800 dark:text-gray-200 text-sm border-b border-gray-200 dark:border-gray-700">
+          <Card className="border border-border rounded-lg overflow-hidden">
+            <div className="bg-muted px-4 py-2.5 font-medium text-foreground text-sm border-b border-border">
               Revision history
             </div>
-            <div className="p-5 text-sm text-gray-700 dark:text-gray-300 space-y-3">
-              <div className="pb-2 border-b border-gray-100 dark:border-gray-800 last:border-b-0 last:pb-0">
+            <div className="p-5 text-sm text-muted-foreground space-y-3">
+              <div className="pb-2 border-b border-border last:border-b-0 last:pb-0">
                 <p className="font-medium">2 Sept 2025</p>
-                  <p className="text-gray-600 dark:text-gray-400">
+                  <p className="text-muted-foreground">
                     User{' '}
                     <span className="text-primary dark:text-primary">Editor42</span>{' '}
                     added &quot;Diseases&quot; section.
                   </p>
               </div>
-              <div className="pb-2 border-b border-gray-100 dark:border-gray-800 last:border-b-0 last:pb-0">
+              <div className="pb-2 border-b border-border last:border-b-0 last:pb-0">
                 <p className="font-medium">28 Aug 2025</p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                   User{' '}
                   <span className="text-primary dark:text-primary">FruitLover</span>{' '}
                   updated production statistics.
                 </p>
               </div>
-              <div className="pb-2 border-b border-gray-100 dark:border-gray-800 last:border-b-0 last:pb-0">
+              <div className="pb-2 border-b border-border last:border-b-0 last:pb-0">
                 <p className="font-medium">15 Aug 2025</p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                   Page created by{' '}
                   <span className="text-primary dark:text-primary">Seedling99</span>.
                 </p>
@@ -250,12 +250,12 @@ Banana plants are the world's largest herbaceous flowering plants...
       </div>
 
       {/* Infobox */}
-      <aside className="w-full lg:w-80 border border-gray-200 dark:border-gray-700 rounded-lg text-sm bg-white dark:bg-gray-900 shadow-sm self-start sticky top-6">
-        <div className="bg-gray-50 dark:bg-gray-800 px-4 py-3 font-bold text-center text-lg border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+      <aside className="w-full lg:w-80 border border-border rounded-lg text-sm bg-white shadow-sm self-start sticky top-6">
+        <div className="bg-muted px-4 py-3 font-bold text-center text-lg border-b border-border text-foreground">
           {data.title}
         </div>
         <div className="p-4 space-y-4">
-          <div className="relative w-full aspect-square border rounded-md overflow-hidden dark:border-gray-700">
+          <div className="relative w-full aspect-square border rounded-md overflow-hidden">
             <Image
               src={data.image}
               alt={data.imageCaption}
@@ -265,56 +265,56 @@ Banana plants are the world's largest herbaceous flowering plants...
               priority
             />
           </div>
-          <p className="text-xs text-gray-600 dark:text-gray-400 italic text-center">
+          <p className="text-xs text-muted-foreground italic text-center">
             {data.imageCaption}
           </p>
-          <table className="w-full text-xs border-t border-gray-200 dark:border-gray-700 pt-2">
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          <table className="w-full text-xs border-t border-border pt-2">
+            <tbody className="divide-y divide-border">
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Scientific name
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">
+                <td className="py-2 text-muted-foreground">
                   {data.scientificName}
                 </td>
               </tr>
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Family
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{data.family}</td>
+                <td className="py-2 text-muted-foreground">{data.family}</td>
               </tr>
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Source plant(s)
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">
+                <td className="py-2 text-muted-foreground">
                   {data.sourcePlant}
                 </td>
               </tr>
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Part(s) of plant
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{data.parts}</td>
+                <td className="py-2 text-muted-foreground">{data.parts}</td>
               </tr>
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Uses
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{data.uses}</td>
+                <td className="py-2 text-muted-foreground">{data.uses}</td>
               </tr>
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Origin
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{data.origin}</td>
+                <td className="py-2 text-muted-foreground">{data.origin}</td>
               </tr>
               <tr>
-                <td className="font-medium py-2 pr-2 align-top text-gray-700 dark:text-gray-300">
+                <td className="font-medium py-2 pr-2 align-top text-muted-foreground">
                   Production
                 </td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">
+                <td className="py-2 text-muted-foreground">
                   {data.production}
                 </td>
               </tr>

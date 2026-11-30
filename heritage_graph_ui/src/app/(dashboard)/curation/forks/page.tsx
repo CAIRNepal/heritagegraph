@@ -45,7 +45,7 @@ function LineageTreeNode({
   const isSelected = selectedId === node.entity_id;
   const statusColor = node.fork_info
     ? FORK_STATUS_COLORS[node.fork_info.fork_status] || FORK_STATUS_COLORS.active
-    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300';
+    : 'bg-success/10 text-success';
 
   return (
     <div className="relative">
@@ -134,9 +134,9 @@ function DiffPanel({ diff }: { diff: CrossEntityDiff }) {
           </h3>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1 text-green-600"><Plus className="h-3 w-3" /> {addedCount} added</span>
-          <span className="flex items-center gap-1 text-red-600"><Minus className="h-3 w-3" /> {removedCount} removed</span>
-          <span className="flex items-center gap-1 text-amber-600"><Equal className="h-3 w-3" /> {changedCount} changed</span>
+          <span className="flex items-center gap-1 text-success"><Plus className="h-3 w-3" /> {addedCount} added</span>
+          <span className="flex items-center gap-1 text-destructive"><Minus className="h-3 w-3" /> {removedCount} removed</span>
+          <span className="flex items-center gap-1 text-warning"><Equal className="h-3 w-3" /> {changedCount} changed</span>
         </div>
       </div>
       {entries.length === 0 ? (
@@ -158,10 +158,10 @@ function DiffPanel({ diff }: { diff: CrossEntityDiff }) {
                 return (
                   <tr key={field} className="border-b last:border-b-0">
                     <td className="px-3 py-2 font-mono text-xs align-top">{field.replace(/_/g, ' ')}</td>
-                    <td className={cn('px-3 py-2 text-xs align-top break-words', isAdded && 'text-muted-foreground', !isAdded && !isRemoved && 'bg-red-50 dark:bg-red-950/20')}>
+                    <td className={cn('px-3 py-2 text-xs align-top break-words', isAdded && 'text-muted-foreground', !isAdded && !isRemoved && 'bg-destructive/10')}>
                       {isAdded ? <span className="italic">—</span> : typeof oldVal === 'object' ? <pre className="whitespace-pre-wrap font-mono">{JSON.stringify(oldVal, null, 2)}</pre> : String(oldVal)}
                     </td>
-                    <td className={cn('px-3 py-2 text-xs align-top break-words', isRemoved && 'text-muted-foreground', (isAdded || (!isAdded && !isRemoved)) && 'bg-green-50 dark:bg-green-950/20')}>
+                    <td className={cn('px-3 py-2 text-xs align-top break-words', isRemoved && 'text-muted-foreground', (isAdded || (!isAdded && !isRemoved)) && 'bg-success/10')}>
                       {isRemoved ? <span className="italic">—</span> : typeof newVal === 'object' ? <pre className="whitespace-pre-wrap font-mono">{JSON.stringify(newVal, null, 2)}</pre> : String(newVal)}
                     </td>
                   </tr>
@@ -242,7 +242,7 @@ export default function ForkViewerPage() {
     <div className="space-y-6">
       {/* Header */}
       <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-fuchsia-500 opacity-95 rounded-2xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-primary opacity-95 rounded-2xl" />
         <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">

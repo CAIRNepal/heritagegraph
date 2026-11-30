@@ -51,7 +51,7 @@ function CopyButton({ value }: { value: string }) {
       title="Copy"
     >
       {copied ? (
-        <IconCheck className="size-4 text-green-600" />
+        <IconCheck className="size-4 text-success" />
       ) : (
         <IconCopy className="size-4 text-muted-foreground" />
       )}
@@ -194,7 +194,7 @@ export default function DataSourceDetailPage() {
                   className={cn(
                     "text-xs",
                     source.access_tier === "sensitive_indigenous" &&
-                      "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+                      "bg-warning-soft text-warning"
                   )}
                 >
                   {source.access_tier_display}
@@ -286,7 +286,7 @@ export default function DataSourceDetailPage() {
                     href={uri}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:underline dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+                    className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-soft px-3 py-1 text-xs font-medium text-warning hover:underline"
                   >
                     {uri.split("/").at(-2)?.replace(/-/g, " ")}
                     <IconExternalLink className="size-3" />

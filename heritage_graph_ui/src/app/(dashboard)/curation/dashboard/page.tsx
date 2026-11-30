@@ -89,7 +89,7 @@ export default function ReviewerDashboardPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <p className="text-muted-foreground mb-4">{error || 'Failed to load dashboard'}</p>
           <Button onClick={fetchDashboard}>Try Again</Button>
         </div>
@@ -142,28 +142,28 @@ export default function ReviewerDashboardPage() {
             {[
               { title: 'In My Queue', value: dashboard.queue_count, icon: FileText, gradient: 'from-hero-from to-hero-to',
                 details: [
-                  dashboard.conflicts_count > 0 && { icon: Scale, text: `${dashboard.conflicts_count} conflicts`, color: 'text-amber-600' },
-                  dashboard.flagged_count > 0 && { icon: Flag, text: `${dashboard.flagged_count} flagged`, color: 'text-orange-600' },
-                  dashboard.expiring_count > 0 && { icon: Clock, text: `${dashboard.expiring_count} expiring`, color: 'text-red-600' },
+                  dashboard.conflicts_count > 0 && { icon: Scale, text: `${dashboard.conflicts_count} conflicts`, color: 'text-warning' },
+                  dashboard.flagged_count > 0 && { icon: Flag, text: `${dashboard.flagged_count} flagged`, color: 'text-warning' },
+                  dashboard.expiring_count > 0 && { icon: Clock, text: `${dashboard.expiring_count} expiring`, color: 'text-destructive' },
                 ].filter(Boolean),
                 onClick: () => router.push('/curation/review'),
               },
-              { title: 'Resolved This Week', value: dashboard.resolved_this_week, icon: ShieldCheck, gradient: 'from-green-500 to-emerald-500',
+              { title: 'Resolved This Week', value: dashboard.resolved_this_week, icon: ShieldCheck, gradient: 'from-success to-success',
                 details: [
-                  { icon: CheckCircle, text: `${dashboard.accepted_this_week} accepted`, color: 'text-green-600' },
-                  { icon: XCircle, text: `${dashboard.rejected_this_week} rejected`, color: 'text-red-600' },
+                  { icon: CheckCircle, text: `${dashboard.accepted_this_week} accepted`, color: 'text-success' },
+                  { icon: XCircle, text: `${dashboard.rejected_this_week} rejected`, color: 'text-destructive' },
                 ],
               },
               { title: 'My Impact', value: dashboard.total_reviewed, icon: TrendingUp, gradient: 'from-hero-from to-hero-to',
                 subtitle: 'claims reviewed',
                 details: [
                   { icon: TrendingUp, text: `${dashboard.acceptance_rate}% acceptance rate`, color: 'text-primary' },
-                  { icon: Scale, text: `${dashboard.conflicts_resolved} conflicts resolved`, color: 'text-amber-600' },
+                  { icon: Scale, text: `${dashboard.conflicts_resolved} conflicts resolved`, color: 'text-warning' },
                 ],
               },
             ].map((stat) => (
               <motion.div key={stat.title} variants={scaleIn} className="group relative">
-                <div className={`relative p-6 ${glassCard} hover:bg-white dark:hover:bg-gray-900 transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl ${stat.onClick ? 'cursor-pointer' : ''}`}
+                <div className={`relative p-6 ${glassCard} hover:bg-white transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl ${stat.onClick ? 'cursor-pointer' : ''}`}
                   onClick={stat.onClick}>
                   <div className="flex items-start justify-between">
                     <div>
@@ -236,12 +236,12 @@ export default function ReviewerDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { title: 'Review Queue', desc: 'Review pending submissions', icon: FileText, onClick: () => router.push('/curation/review'), gradient: 'from-hero-from to-hero-to' },
-              { title: 'Conflicts', desc: 'Resolve contradicting assertions', icon: Scale, onClick: () => router.push('/curation/conflicts'), highlight: dashboard.conflicts_count > 0, gradient: 'from-amber-500 to-orange-500' },
+              { title: 'Conflicts', desc: 'Resolve contradicting assertions', icon: Scale, onClick: () => router.push('/curation/conflicts'), highlight: dashboard.conflicts_count > 0, gradient: 'from-warning to-warning' },
               { title: 'Contributions', desc: 'Full contributions queue', icon: CheckCircle, onClick: () => router.push('/curation/contributions'), gradient: 'from-hero-from to-hero-to' },
               { title: 'Activity Log', desc: 'Track all platform activity', icon: Clock, onClick: () => router.push('/curation/activity'), gradient: 'from-hero-from to-hero-to' },
             ].map((item) => (
               <motion.div key={item.title} variants={scaleIn} className="group relative">
-                <div className={`relative p-5 ${glassCard} hover:bg-white dark:hover:bg-gray-900 transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl cursor-pointer`}
+                <div className={`relative p-5 ${glassCard} hover:bg-white transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl cursor-pointer`}
                   onClick={item.onClick}>
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -264,11 +264,11 @@ export default function ReviewerDashboardPage() {
 
 function ActivityIcon({ type }: { type: string }) {
   const iconMap: Record<string, { icon: typeof FileText; color: string }> = {
-    submitted: { icon: FileText, color: 'text-primary' }, accepted: { icon: CheckCircle, color: 'text-green-500' },
-    rejected: { icon: XCircle, color: 'text-red-500' }, revised: { icon: RefreshCw, color: 'text-primary' },
-    escalated: { icon: AlertTriangle, color: 'text-amber-500' }, changes_requested: { icon: ArrowRight, color: 'text-orange-500' },
-    flagged: { icon: Flag, color: 'text-red-500' }, conflict_resolved: { icon: Scale, color: 'text-green-600' },
-    commented: { icon: User, color: 'text-gray-500' },
+    submitted: { icon: FileText, color: 'text-primary' }, accepted: { icon: CheckCircle, color: 'text-success' },
+    rejected: { icon: XCircle, color: 'text-destructive' }, revised: { icon: RefreshCw, color: 'text-primary' },
+    escalated: { icon: AlertTriangle, color: 'text-warning' }, changes_requested: { icon: ArrowRight, color: 'text-warning' },
+    flagged: { icon: Flag, color: 'text-destructive' }, conflict_resolved: { icon: Scale, color: 'text-success' },
+    commented: { icon: User, color: 'text-muted-foreground' },
   };
   const config = iconMap[type] || iconMap.commented;
   const Icon = config.icon;

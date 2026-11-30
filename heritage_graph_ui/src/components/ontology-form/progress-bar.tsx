@@ -13,7 +13,7 @@ export function ProgressBar({ filled, total }: { filled: number; total: number }
           className={cn(
             "h-full rounded-full",
             pct === 100
-              ? "bg-emerald-500"
+              ? "bg-success"
               : pct > 50
                 ? "bg-primary"
                 : "bg-primary/10"

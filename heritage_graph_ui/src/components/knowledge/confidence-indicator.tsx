@@ -9,14 +9,14 @@ interface Level {
 }
 
 const NAMED_LEVELS: Record<string, Level> = {
-  certain: { label: "Certain", pct: 100, color: "bg-emerald-500" },
-  high: { label: "High confidence", pct: 90, color: "bg-emerald-500" },
-  likely: { label: "Likely", pct: 75, color: "bg-emerald-500" },
-  medium: { label: "Medium confidence", pct: 55, color: "bg-amber-500" },
-  uncertain: { label: "Uncertain", pct: 40, color: "bg-amber-500" },
-  low: { label: "Low confidence", pct: 30, color: "bg-orange-500" },
-  speculative: { label: "Speculative", pct: 18, color: "bg-red-500" },
-  unverified: { label: "Unverified", pct: 25, color: "bg-orange-500" },
+  certain: { label: "Certain", pct: 100, color: "bg-success" },
+  high: { label: "High confidence", pct: 90, color: "bg-success" },
+  likely: { label: "Likely", pct: 75, color: "bg-success" },
+  medium: { label: "Medium confidence", pct: 55, color: "bg-warning" },
+  uncertain: { label: "Uncertain", pct: 40, color: "bg-warning" },
+  low: { label: "Low confidence", pct: 30, color: "bg-warning" },
+  speculative: { label: "Speculative", pct: 18, color: "bg-destructive" },
+  unverified: { label: "Unverified", pct: 25, color: "bg-warning" },
 };
 
 function resolveLevel(value: string | number | null | undefined): Level | null {
@@ -25,7 +25,7 @@ function resolveLevel(value: string | number | null | undefined): Level | null {
   const num = typeof value === "number" ? value : Number(value);
   if (!Number.isNaN(num) && /^[\d.]+$/.test(String(value).trim())) {
     const pct = num <= 1 ? num * 100 : num;
-    const color = pct >= 70 ? "bg-emerald-500" : pct >= 45 ? "bg-amber-500" : "bg-orange-500";
+    const color = pct >= 70 ? "bg-success" : pct >= 45 ? "bg-warning" : "bg-warning";
     return { label: `${Math.round(pct)}% confidence`, pct: Math.max(6, Math.min(100, pct)), color };
   }
   return NAMED_LEVELS[String(value).trim().toLowerCase()] ?? {

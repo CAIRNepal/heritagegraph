@@ -58,10 +58,10 @@ interface HistoryResponse {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-  accepted: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-  disputed: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  superseded: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400",
+  pending: "bg-muted text-muted-foreground",
+  accepted: "bg-success/10 text-success",
+  disputed: "bg-warning-soft text-warning",
+  superseded: "bg-destructive/10 text-destructive",
 };
 
 const CONFIDENCE_LABELS: Record<string, string> = {
@@ -129,13 +129,13 @@ function AssertionCard({ row }: { row: AssertionRow }) {
       </div>
 
       {row.supersedes && (
-        <div className="flex items-center gap-2 text-xs rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3 py-1.5">
-          <IconReplace className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-          <span className="text-amber-700 dark:text-amber-300">
+        <div className="flex items-center gap-2 text-xs rounded-md bg-warning-soft border border-warning/30 px-3 py-1.5">
+          <IconReplace className="w-3.5 h-3.5 text-warning flex-shrink-0" />
+          <span className="text-warning">
             SUPERSEDES{" "}
             <span className="font-mono">{row.supersedes.asserted_property}</span>
             {" = "}
-            <span className="line-through text-amber-600/70 dark:text-amber-400/60">
+            <span className="line-through text-warning">
               {row.supersedes.asserted_value}
             </span>
           </span>

@@ -201,7 +201,7 @@ export default function ScanContributePage() {
   
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-hero-from via-hero-to to-hero-to dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-hero-from via-hero-to to-hero-to">
         <div className="text-center space-y-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
           <p className="text-muted-foreground">Loading...</p>
@@ -212,20 +212,20 @@ export default function ScanContributePage() {
   
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-hero-from via-hero-to to-hero-to dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-hero-from via-hero-to to-hero-to p-4">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5 }}
         >
-          <Card className="max-w-md w-full shadow-2xl border-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm">
+          <Card className="max-w-md w-full shadow-2xl border-0 bg-white/90 backdrop-blur-sm">
             <CardContent className="pt-8 pb-8 text-center space-y-6">
-              <div className="inline-flex p-4 rounded-full bg-green-100 dark:bg-green-900/30">
-                <CheckCircle className="h-12 w-12 text-green-600 dark:text-green-400" />
+              <div className="inline-flex p-4 rounded-full bg-success/10">
+                <CheckCircle className="h-12 w-12 text-success" />
               </div>
               
               <div className="space-y-2">
-                <h1 className="text-2xl font-bold text-green-700 dark:text-green-400">
+                <h1 className="text-2xl font-bold text-success">
                   Thank you
                 </h1>
                 <p className="text-muted-foreground">
@@ -272,7 +272,7 @@ export default function ScanContributePage() {
   }
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-hero-from via-hero-to to-hero-to dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-hero-from via-hero-to to-hero-to">
       {/* Header */}
       <div className="bg-gradient-to-r from-hero-from via-hero-to to-hero-to text-white">
         <div className="max-w-lg mx-auto px-4 py-6 text-center">
@@ -307,7 +307,7 @@ export default function ScanContributePage() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 }}
         >
-          <Card className="shadow-xl border-0 bg-white dark:bg-gray-900">
+          <Card className="shadow-xl border-0 bg-white">
             <CardHeader className="pb-2">
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-gradient-to-br from-hero-from to-hero-to shrink-0">
@@ -346,13 +346,13 @@ export default function ScanContributePage() {
           {/* Contribution Type */}
           <motion.div variants={fadeInUp} className="space-y-2">
             <Label htmlFor="type" className="text-sm font-medium">
-              What would you like to share? <span className="text-red-500">*</span>
+              What would you like to share? <span className="text-destructive">*</span>
             </Label>
             <Select
               value={formData.contributionType}
               onValueChange={(value) => setFormData({ ...formData, contributionType: value })}
             >
-              <SelectTrigger className="h-12 bg-white dark:bg-gray-900">
+              <SelectTrigger className="h-12 bg-white">
                 <SelectValue placeholder="Select contribution type" />
               </SelectTrigger>
               <SelectContent>
@@ -371,14 +371,14 @@ export default function ScanContributePage() {
           {/* Content */}
           <motion.div variants={fadeInUp} className="space-y-2">
             <Label htmlFor="content" className="text-sm font-medium">
-              Your Contribution <span className="text-red-500">*</span>
+              Your Contribution <span className="text-destructive">*</span>
             </Label>
             <Textarea
               id="content"
               placeholder="Share what you know about this place... Any stories, history, traditions, or memories are valuable!"
               value={formData.content}
               onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              className="min-h-[150px] bg-white dark:bg-gray-900 resize-none"
+              className="min-h-[150px] bg-white resize-none"
               required
             />
             <p className="text-xs text-muted-foreground">
@@ -396,7 +396,7 @@ export default function ScanContributePage() {
               placeholder="e.g., Family tradition, local elder, book, etc."
               value={formData.source}
               onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-              className="h-12 bg-white dark:bg-gray-900"
+              className="h-12 bg-white"
             />
           </motion.div>
           
@@ -416,21 +416,21 @@ export default function ScanContributePage() {
                 placeholder="Your name"
                 value={formData.contributorName}
                 onChange={(e) => setFormData({ ...formData, contributorName: e.target.value })}
-                className="h-12 bg-white dark:bg-gray-900"
+                className="h-12 bg-white"
               />
               <Input
                 type="email"
                 placeholder="Email address"
                 value={formData.contributorEmail}
                 onChange={(e) => setFormData({ ...formData, contributorEmail: e.target.value })}
-                className="h-12 bg-white dark:bg-gray-900"
+                className="h-12 bg-white"
               />
               <Input
                 type="tel"
                 placeholder="Phone number"
                 value={formData.contributorPhone}
                 onChange={(e) => setFormData({ ...formData, contributorPhone: e.target.value })}
-                className="h-12 bg-white dark:bg-gray-900"
+                className="h-12 bg-white"
               />
             </div>
           </motion.div>

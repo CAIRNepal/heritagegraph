@@ -57,12 +57,12 @@ import {
 } from "@/lib/project-contribute";
 
 const STATE_COLORS: Record<string, string> = {
-  draft: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-  in_review: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  needs_revision: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
-  approved: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  draft: "bg-muted text-muted-foreground",
+  in_review: "bg-warning-soft text-warning",
+  needs_revision: "bg-warning-soft text-warning",
+  approved: "bg-success/10 text-success",
   merged: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
-  withdrawn: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400",
+  withdrawn: "bg-destructive/10 text-destructive",
 };
 
 const TRANSITION_VARIANT: Record<string, "default" | "outline" | "destructive"> = {
@@ -299,7 +299,7 @@ export default function ProjectDetailPage() {
           <ProjectStepStrip project={project} submissionBlockers={submissionBlockers} />
 
           {transitionError && (
-            <p className="text-sm text-red-600 dark:text-red-400 px-3 py-2 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-800">
+            <p className="text-sm text-destructive px-3 py-2 bg-destructive/10 rounded-lg border border-destructive/30">
               {transitionError}
             </p>
           )}
@@ -352,7 +352,7 @@ export default function ProjectDetailPage() {
         <div className="min-w-0">
       <Tabs defaultValue="entities">
         <div className="flex items-center gap-2 flex-wrap">
-          <TabsList className="flex-wrap h-auto gap-1 p-1 bg-primary/10 dark:bg-gray-800/80">
+          <TabsList className="flex-wrap h-auto gap-1 p-1 bg-primary/10">
             <TabsTrigger value="entities" className="text-xs gap-1.5">
               <IconGraph className="w-3.5 h-3.5" /> Entities ({project.entities.length})
             </TabsTrigger>
@@ -515,13 +515,13 @@ function ValidationStatusPanel({ project }: { project: ProjectDetail }) {
       <div className="space-y-1.5 text-sm">
         <div className="flex items-center gap-2">
           <span className="w-16 text-xs text-muted-foreground shrink-0">LinkML</span>
-          <span className="text-emerald-600 dark:text-emerald-400 text-xs">
+          <span className="text-success text-xs">
             {project.entities.length > 0 ? `${project.entities.length} entities linked` : "No entities yet"}
           </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-16 text-xs text-muted-foreground shrink-0">SHACL</span>
-          <span className={`text-xs ${hasShaclErrors ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}>
+          <span className={`text-xs ${hasShaclErrors ? "text-warning" : "text-muted-foreground"}`}>
             {hasShaclErrors ? "Run validation to check constraints" : "—"}
           </span>
         </div>

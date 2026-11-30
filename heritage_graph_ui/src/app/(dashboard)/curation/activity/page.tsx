@@ -46,14 +46,14 @@ const ACTIVITY_TYPES = [
 
 const ICON_MAP: Record<string, { icon: typeof CheckCircle; cls: string; bg: string }> = {
   submitted:         { icon: Send,          cls: 'text-primary',    bg: 'bg-primary/10 dark:bg-primary/10' },
-  accepted:          { icon: CheckCircle,   cls: 'text-green-600',  bg: 'bg-green-100 dark:bg-green-900/40' },
-  rejected:          { icon: XCircle,       cls: 'text-red-600',    bg: 'bg-red-100 dark:bg-red-900/40' },
+  accepted:          { icon: CheckCircle,   cls: 'text-success',  bg: 'bg-success/10' },
+  rejected:          { icon: XCircle,       cls: 'text-destructive',    bg: 'bg-destructive/10' },
   revised:           { icon: Edit,          cls: 'text-primary', bg: 'bg-primary/10 dark:bg-primary/10' },
-  commented:         { icon: MessageSquare, cls: 'text-amber-600',  bg: 'bg-amber-100 dark:bg-amber-900/40' },
-  escalated:         { icon: ArrowUpRight,  cls: 'text-orange-600', bg: 'bg-orange-100 dark:bg-orange-900/40' },
+  commented:         { icon: MessageSquare, cls: 'text-warning',  bg: 'bg-warning-soft' },
+  escalated:         { icon: ArrowUpRight,  cls: 'text-warning', bg: 'bg-warning-soft' },
   changes_requested: { icon: RotateCcw,     cls: 'text-primary', bg: 'bg-primary/10 dark:bg-primary/10' },
-  flagged:           { icon: Flag,          cls: 'text-rose-600',   bg: 'bg-rose-100 dark:bg-rose-900/40' },
-  conflict_resolved: { icon: Scale,         cls: 'text-teal-600',   bg: 'bg-teal-100 dark:bg-teal-900/40' },
+  flagged:           { icon: Flag,          cls: 'text-destructive',   bg: 'bg-destructive/10' },
+  conflict_resolved: { icon: Scale,         cls: 'text-primary',   bg: 'bg-primary/10' },
 };
 
 function relativeTime(d: string) {
@@ -170,18 +170,18 @@ export default function ActivityLogPage() {
           <div className="flex flex-col sm:flex-row gap-3 items-end">
             <div className="flex-1 flex gap-2">
               <Select value={actType} onValueChange={v => { setActType(v); setPage(1); }}>
-                <SelectTrigger className="w-52 border-primary/30 dark:border-gray-600"><SelectValue placeholder="Activity Type" /></SelectTrigger>
+                <SelectTrigger className="w-52 border-primary/30"><SelectValue placeholder="Activity Type" /></SelectTrigger>
                 <SelectContent>{ACTIVITY_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
               <Select value={sortDir} onValueChange={v => { setSortDir(v as 'desc' | 'asc'); setPage(1); }}>
-                <SelectTrigger className="w-40 border-primary/30 dark:border-gray-600"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-40 border-primary/30"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="desc">Newest first</SelectItem>
                   <SelectItem value="asc">Oldest first</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <Button variant="outline" size="icon" className="h-9 w-9 border-primary/30 dark:border-gray-600 text-primary dark:text-primary" onClick={() => load(page)}>
+            <Button variant="outline" size="icon" className="h-9 w-9 border-primary/30 text-primary dark:text-primary" onClick={() => load(page)}>
               <RefreshCw className="h-4 w-4" />
             </Button>
           </div>
@@ -193,7 +193,7 @@ export default function ActivityLogPage() {
             {total > 0 ? `Showing ${rangeFrom}–${rangeTo} of ${total.toLocaleString()}` : 'No results'}
             {totalPages > 0 ? ` · Page ${page} of ${totalPages}` : ''}
           </p>
-          <Badge variant="outline" className="gap-1 border-primary/30 dark:border-gray-600 text-primary dark:text-primary">
+          <Badge variant="outline" className="gap-1 border-primary/30 text-primary dark:text-primary">
             <Clock className="h-3 w-3" /> Timeline
           </Badge>
         </div>
@@ -206,7 +206,7 @@ export default function ActivityLogPage() {
           </div>
         ) : error ? (
           <div className="text-center py-20">
-            <p className="text-red-600 mb-2">{error}</p>
+            <p className="text-destructive mb-2">{error}</p>
             <Button onClick={() => load(page)} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Retry</Button>
           </div>
         ) : activities.length === 0 ? (
@@ -222,18 +222,18 @@ export default function ActivityLogPage() {
                 <div className="flex items-center gap-3 mb-3">
                   <Calendar className="h-4 w-4 text-primary" />
                   <h3 className="text-sm font-semibold text-primary dark:text-primary">{day}</h3>
-                  <div className="flex-1 h-px bg-primary/10 dark:bg-gray-700" />
+                  <div className="flex-1 h-px bg-primary/10" />
                 </div>
-                <div className="relative ml-4 border-l-2 border-primary/30 dark:border-gray-700 pl-6 space-y-1">
+                <div className="relative ml-4 border-l-2 border-primary/30 pl-6 space-y-1">
                   {items.map((a) => {
-                    const meta = ICON_MAP[a.activity_type] || { icon: Clock, cls: 'text-gray-500', bg: 'bg-gray-100' };
+                    const meta = ICON_MAP[a.activity_type] || { icon: Clock, cls: 'text-muted-foreground', bg: 'bg-muted' };
                     const Icon = meta.icon;
                     return (
                       <div key={a.activity_id} className="relative group">
-                        <div className={`absolute -left-[33px] top-2 h-5 w-5 rounded-full ${meta.bg} flex items-center justify-center ring-2 ring-white dark:ring-gray-900`}>
+                        <div className={`absolute -left-[33px] top-2 h-5 w-5 rounded-full ${meta.bg} flex items-center justify-center ring-2 ring-white`}>
                           <Icon className={`h-3 w-3 ${meta.cls}`} />
                         </div>
-                        <div className="py-2 px-3 rounded-xl hover:bg-primary/10 dark:hover:bg-gray-800/50 transition-all duration-300">
+                        <div className="py-2 px-3 rounded-xl hover:bg-primary/10 transition-all duration-300">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
                               <p className="text-sm">
@@ -247,7 +247,7 @@ export default function ActivityLogPage() {
                               {a.comment && <p className="text-sm text-primary dark:text-primary mt-0.5 line-clamp-2 italic">&ldquo;{a.comment}&rdquo;</p>}
                               {a.entity_category && (
                                 <div className="flex items-center gap-2 mt-1">
-                                  <Badge variant="outline" className="text-[10px] border-primary/30 dark:border-gray-600">{a.entity_category}</Badge>
+                                  <Badge variant="outline" className="text-[10px] border-primary/30">{a.entity_category}</Badge>
                                   {a.entity_status && <Badge variant="secondary" className="text-[10px]">{a.entity_status}</Badge>}
                                 </div>
                               )}

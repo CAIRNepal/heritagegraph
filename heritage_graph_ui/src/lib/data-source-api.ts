@@ -228,8 +228,8 @@ export function ingestStatusColor(
     {
       pending: "bg-muted text-muted-foreground",
       processing: "bg-brand-blue/10 text-brand-blue",
-      ready: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-      failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+      ready: "bg-success/10 text-success",
+      failed: "bg-destructive/10 text-destructive",
     }[status] ?? "bg-muted text-muted-foreground"
   );
 }

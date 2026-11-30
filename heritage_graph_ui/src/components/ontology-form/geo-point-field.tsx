@@ -168,7 +168,7 @@ export function GeoPointField({
             aria-label="Map: click to set coordinates"
           />
           {mapError ? (
-            <p className="text-xs text-amber-700 dark:text-amber-400">{mapError}</p>
+            <p className="text-xs text-warning">{mapError}</p>
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={useGps} disabled={disabled}>

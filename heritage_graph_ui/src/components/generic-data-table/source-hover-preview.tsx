@@ -66,14 +66,14 @@ function statusBadgeClass(status: string): string {
     case 'published':
     case 'accepted':
     case 'merged':
-      return 'text-green-700 dark:text-green-300 border-green-500/50 bg-green-500/10';
+      return 'text-success border-success/30 bg-success/10';
     case 'pending':
     case 'draft':
     case 'pending_review':
     case 'pending_revision':
-      return 'text-amber-800 dark:text-amber-200 border-amber-500/50 bg-amber-500/10';
+      return 'text-warning border-warning/30 bg-warning/10';
     case 'rejected':
-      return 'text-red-700 dark:text-red-300 border-red-500/50 bg-red-500/10';
+      return 'text-destructive border-destructive/30 bg-destructive/10';
     default:
       return 'text-muted-foreground border-border bg-muted/40';
   }

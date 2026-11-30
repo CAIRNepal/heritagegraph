@@ -88,8 +88,8 @@ export function AccessDenied({ requiredRole, userEmail }: AccessDeniedProps) {
               <div className={`rounded-full ${colors.iconBg} p-5`}>
                 <Icon className={`h-10 w-10 ${colors.iconText}`} />
               </div>
-              <div className="absolute -bottom-1 -right-1 rounded-full bg-amber-100 dark:bg-amber-900/50 p-1.5">
-                <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <div className="absolute -bottom-1 -right-1 rounded-full bg-warning-soft p-1.5">
+                <ShieldAlert className="h-4 w-4 text-warning" />
               </div>
             </div>
 

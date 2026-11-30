@@ -130,7 +130,7 @@ export function ReviewerAccessRequestPanel({ className }: ReviewerAccessRequestP
       </CardHeader>
       <CardContent className="space-y-6">
         {application?.id ? (
-          <div className="rounded-lg border border-primary/30 dark:border-gray-700 bg-primary/10 dark:bg-gray-900/40 p-4 text-sm">
+          <div className="rounded-lg border border-primary/30 bg-primary/10 p-4 text-sm">
             <p className="font-medium text-primary dark:text-primary mb-1">Your application</p>
             <div className="flex flex-wrap items-center gap-2 text-primary dark:text-primary">
               {application.status === 'pending' && (
@@ -141,13 +141,13 @@ export function ReviewerAccessRequestPanel({ className }: ReviewerAccessRequestP
               )}
               {application.status === 'approved' && (
                 <>
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                   Approved — refresh the page if your access has not updated yet
                 </>
               )}
               {application.status === 'rejected' && (
                 <>
-                  <XCircle className="h-4 w-4 shrink-0 text-red-500" />
+                  <XCircle className="h-4 w-4 shrink-0 text-destructive" />
                   Not approved — you may submit a new application below
                 </>
               )}

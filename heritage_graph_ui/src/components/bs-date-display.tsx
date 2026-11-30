@@ -104,11 +104,11 @@ export function TodayBSBadge({ className = '' }: { className?: string }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-md bg-orange-50 dark:bg-orange-950/30 px-2.5 py-1 text-xs font-medium text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning border border-warning/30 ${className}`}
     >
       <span>📅</span>
       <span>{locale === 'ne' ? formatted.ne : formatted.en}</span>
-      <span className="text-orange-400 dark:text-orange-600">
+      <span className="text-warning">
         ({t('bikramSambat')})
       </span>
     </div>

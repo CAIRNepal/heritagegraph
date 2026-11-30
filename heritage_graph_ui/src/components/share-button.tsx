@@ -74,7 +74,7 @@ export function ShareButton({
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleCopy}>
           {copied ? (
-            <Check className="mr-2 h-4 w-4 text-green-500" />
+            <Check className="mr-2 h-4 w-4 text-success" />
           ) : (
             <Link2 className="mr-2 h-4 w-4" />
           )}

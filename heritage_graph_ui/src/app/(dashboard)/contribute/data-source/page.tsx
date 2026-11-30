@@ -448,7 +448,7 @@ export default function DataSourceUploadPage() {
                   </SelectContent>
                 </Select>
                 {accessTier === "sensitive_indigenous" && (
-                  <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                  <div className="mt-2 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-warning">
                     <IconAlertCircle className="size-4 mt-0.5 shrink-0" />
                     <span>
                       Sensitive indigenous sources are restricted to staff and

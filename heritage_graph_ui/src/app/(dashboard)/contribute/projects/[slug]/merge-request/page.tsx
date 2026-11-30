@@ -136,11 +136,11 @@ export default function OpenMergeRequestPage() {
           <h3 className="text-sm font-semibold">Conflict diff preview</h3>
           <div className="space-y-1 text-xs">
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-green-600 border-green-300">
+              <Badge variant="secondary" className="text-success border-success/30">
                 + {diff.added_count} triple{diff.added_count !== 1 ? "s" : ""} to add
               </Badge>
               {diff.conflict_count > 0 ? (
-                <Badge variant="secondary" className="text-amber-600 border-amber-300">
+                <Badge variant="secondary" className="text-warning border-warning/30">
                   ~ {diff.conflict_count} conflict{diff.conflict_count !== 1 ? "s" : ""}
                 </Badge>
               ) : (

@@ -34,12 +34,12 @@ import {
 import { ProjectCardSkeleton } from "@/components/projects/project-card-skeleton";
 
 const STATE_COLORS: Record<string, string> = {
-  draft: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-  in_review: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  needs_revision: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
-  approved: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  draft: "bg-muted text-muted-foreground",
+  in_review: "bg-warning-soft text-warning",
+  needs_revision: "bg-warning-soft text-warning",
+  approved: "bg-success/10 text-success",
   merged: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
-  withdrawn: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400",
+  withdrawn: "bg-destructive/10 text-destructive",
 };
 
 function ProjectCardActions({ project }: { project: ProjectSummary }) {
@@ -372,8 +372,8 @@ export default function ProjectsListPage() {
       </motion.div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/30 p-4 flex items-center justify-between gap-3">
-          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 flex items-center justify-between gap-3">
+          <p className="text-sm text-destructive">{error}</p>
           <Button size="sm" variant="outline" onClick={() => void fetchFirstPage()}>
             Retry
           </Button>

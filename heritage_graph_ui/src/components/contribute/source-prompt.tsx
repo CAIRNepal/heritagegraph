@@ -63,7 +63,7 @@ export function SourcePrompt({ value, onChange, disabled }: SourcePromptProps) {
   const set = (patch: Partial<SourceAnswer>) => onChange({ ...value, ...patch });
 
   return (
-    <div className={cn(surfaceCard, 'grid gap-3 p-4', complete ? 'border-primary/30' : 'border-amber-500/40 bg-amber-500/5')}>
+    <div className={cn(surfaceCard, 'grid gap-3 p-4', complete ? 'border-primary/30' : 'border-warning/30 bg-warning/5')}>
       <div>
         <Label htmlFor="source-citation" className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <IconBook2 className="size-4 text-primary" aria-hidden />

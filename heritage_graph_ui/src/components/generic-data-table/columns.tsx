@@ -55,16 +55,16 @@ export function getStatusColor(status?: string): string {
     case 'published':
     case 'accepted':
     case 'merged':
-      return 'text-green-600 dark:text-green-400 border-green-500';
+      return 'text-success border-success/30';
     case 'pending':
     case 'draft':
     case 'pending_review':
     case 'pending_revision':
-      return 'text-yellow-600 dark:text-yellow-400 border-yellow-500';
+      return 'text-warning border-warning/30';
     case 'rejected':
-      return 'text-red-600 dark:text-red-400 border-red-500';
+      return 'text-destructive border-destructive/30';
     default:
-      return 'text-gray-600 dark:text-gray-400';
+      return 'text-muted-foreground';
   }
 }
 

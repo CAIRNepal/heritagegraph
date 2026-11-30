@@ -240,12 +240,12 @@ function ReviewQueuePageInner() {
   const getCategoryBadge = (category: string) => {
     const colors: Record<string, string> = {
       monument: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
-      artifact: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+      artifact: 'bg-success/10 text-success',
       ritual: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
-      festival: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
-      tradition: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-      document: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-      other: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
+      festival: 'bg-warning-soft text-warning',
+      tradition: 'bg-destructive/10 text-destructive',
+      document: 'bg-warning-soft text-warning',
+      other: 'bg-muted text-foreground',
     };
     return <Badge variant="secondary" className={colors[category] || colors.other}>{category.charAt(0).toUpperCase() + category.slice(1)}</Badge>;
   };
@@ -307,20 +307,20 @@ function ReviewQueuePageInner() {
         {/* Queue Triage Tabs */}
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <Tabs value={activeTab} onValueChange={handleTabChange}>
-            <TabsList className="grid w-full grid-cols-5 bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm border border-primary/30 dark:border-gray-700 rounded-xl p-1">
+            <TabsList className="grid w-full grid-cols-5 bg-white/60 backdrop-blur-sm border border-primary/30 rounded-xl p-1">
               <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
                 <FileText className="h-4 w-4" /> All ({queueCounts.total})
               </TabsTrigger>
               <TabsTrigger value="new_claims" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
                 <CheckCircle className="h-4 w-4" /> New ({queueCounts.new_claims})
               </TabsTrigger>
-              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-orange-500 data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
                 <Scale className="h-4 w-4" /> Conflicts ({queueCounts.conflicts})
               </TabsTrigger>
-              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-rose-500 data-[state=active]:to-red-500 data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-destructive data-[state=active]:to-destructive data-[state=active]:text-white rounded-lg">
                 <Flag className="h-4 w-4" /> Flagged ({queueCounts.flagged})
               </TabsTrigger>
-              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-amber-500 data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
                 <Clock className="h-4 w-4" /> Expiring ({queueCounts.expiring})
               </TabsTrigger>
             </TabsList>
@@ -332,18 +332,18 @@ function ReviewQueuePageInner() {
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary h-4 w-4" />
                     <Input placeholder="Search entities, contributors..." value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 border-primary/30 dark:border-gray-600" />
+                      onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 border-primary/30" />
                   </div>
                   <Button type="submit" className="bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to">Search</Button>
                 </form>
               </div>
               <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-                <SelectTrigger className="w-48 border-primary/30 dark:border-gray-600"><SelectValue placeholder="Category" /></SelectTrigger>
+                <SelectTrigger className="w-48 border-primary/30"><SelectValue placeholder="Category" /></SelectTrigger>
                 <SelectContent>{categoryOptions.map((opt) => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
 
-            <div className="flex flex-col gap-3 mt-4 p-4 rounded-xl border border-primary/30 dark:border-gray-700 bg-white/40 dark:bg-gray-900/40">
+            <div className="flex flex-col gap-3 mt-4 p-4 rounded-xl border border-primary/30 bg-white/40">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Sort</Label>
@@ -355,7 +355,7 @@ function ReviewQueuePageInner() {
                       pushQuery({ ordering: v, page: '1' });
                     }}
                   >
-                    <SelectTrigger className="w-[200px] border-primary/30 dark:border-gray-600"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-[200px] border-primary/30"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="-triage_priority">Triage priority (high first)</SelectItem>
                       <SelectItem value="triage_priority">Triage priority (low first)</SelectItem>
@@ -369,7 +369,7 @@ function ReviewQueuePageInner() {
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Stale (days in review ≥)</Label>
                   <Input
-                    className="w-28 border-primary/30 dark:border-gray-600"
+                    className="w-28 border-primary/30"
                     inputMode="numeric"
                     placeholder="e.g. 7"
                     value={staleDays}
@@ -383,7 +383,7 @@ function ReviewQueuePageInner() {
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Min worst source rank</Label>
                   <Input
-                    className="w-28 border-primary/30 dark:border-gray-600"
+                    className="w-28 border-primary/30"
                     inputMode="numeric"
                     placeholder="0–6"
                     value={minWorstSourceRank}
@@ -454,13 +454,13 @@ function ReviewQueuePageInner() {
                       </div>
                     ) : error ? (
                       <div className="text-center py-12">
-                        <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+                        <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
                         <p className="text-primary dark:text-primary mb-4">{error}</p>
                         <Button onClick={handleRefresh} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Try Again</Button>
                       </div>
                     ) : contributions.length === 0 ? (
                       <div className="text-center py-12">
-                        <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                        <CheckCircle className="h-12 w-12 text-success mx-auto mb-4" />
                         <h3 className="font-semibold text-lg mb-2 text-primary dark:text-primary">Queue is clear!</h3>
                         <p className="text-primary dark:text-primary">No items need review in this category.</p>
                       </div>
@@ -478,9 +478,9 @@ function ReviewQueuePageInner() {
                             </p>
                             <div className="flex gap-2">
                               <Button variant="outline" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}
-                                className="border-primary/30 dark:border-gray-600 text-primary dark:text-primary">Previous</Button>
+                                className="border-primary/30 text-primary dark:text-primary">Previous</Button>
                               <Button variant="outline" size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}
-                                className="border-primary/30 dark:border-gray-600 text-primary dark:text-primary">Next</Button>
+                                className="border-primary/30 text-primary dark:text-primary">Next</Button>
                             </div>
                           </div>
                         )}
@@ -503,7 +503,7 @@ function QueueRow({ contribution, onReview, getCategoryBadge, formatDate, format
   formatUserName: (u: UserInfo) => string; getRevisionInfo: (c: Contribution) => string;
 }) {
   return (
-    <div className={`border border-primary/30 dark:border-gray-700 rounded-xl p-4 hover:bg-primary/10 dark:hover:bg-gray-800/50 transition-all duration-300 cursor-pointer group hover:shadow-md hover:scale-[1.01] ${
+    <div className={`border border-primary/30 rounded-xl p-4 hover:bg-primary/10 transition-all duration-300 cursor-pointer group hover:shadow-md hover:scale-[1.01] ${
       contribution.has_conflicts ? 'border-l-4 border-l-amber-500' : ''
     } ${contribution.days_in_review > 14 ? 'border-l-4 border-l-red-500' : ''}`}
       onClick={() => onReview(contribution)}>
@@ -518,12 +518,12 @@ function QueueRow({ contribution, onReview, getCategoryBadge, formatDate, format
               </TooltipTrigger><TooltipContent>Contradicts an existing accepted claim</TooltipContent></Tooltip>
             )}
             {contribution.flag_count > 0 && !contribution.has_conflicts && (
-              <Badge variant="outline" className="flex items-center gap-1 text-xs text-amber-600 border-amber-300">
+              <Badge variant="outline" className="flex items-center gap-1 text-xs text-warning border-warning/30">
                 <Flag className="h-3 w-3" /> {contribution.flag_count} flag{contribution.flag_count > 1 ? 's' : ''}
               </Badge>
             )}
             {contribution.days_in_review > 14 && (
-              <Badge variant="outline" className="flex items-center gap-1 text-xs text-red-600 border-red-300">
+              <Badge variant="outline" className="flex items-center gap-1 text-xs text-destructive border-destructive/30">
                 <Clock className="h-3 w-3" /> {contribution.days_in_review}d in review
               </Badge>
             )}

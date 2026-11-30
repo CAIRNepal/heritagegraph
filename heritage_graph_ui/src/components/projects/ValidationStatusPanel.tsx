@@ -41,7 +41,7 @@ interface ValidationStatusPanelProps {
 
 function IconCheck() {
   return (
-    <svg className="h-4 w-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="h-4 w-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
     </svg>
   );
@@ -57,7 +57,7 @@ function IconX() {
 
 function IconWarn() {
   return (
-    <svg className="h-4 w-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="h-4 w-4 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
     </svg>
   );
@@ -207,7 +207,7 @@ export function ValidationStatusPanel({
               Cannot open Merge Request — resolve validation errors first.
             </div>
           ) : (
-            <div className="flex items-center gap-2 rounded-md bg-green-500/10 px-3 py-2 text-xs text-green-700 dark:text-green-400">
+            <div className="flex items-center gap-2 rounded-md bg-success/10 px-3 py-2 text-xs text-success">
               <IconCheck />
               All checks pass — ready to open Merge Request.
             </div>
@@ -258,10 +258,10 @@ function ReconciliationSummary({
     <div className="space-y-1">
       <p className="text-xs font-medium">Reconciliation ({r.total} assertions)</p>
       <div className="flex flex-wrap gap-2 text-xs">
-        <Badge variant="secondary" className="text-green-600 border-green-300">
+        <Badge variant="secondary" className="text-success border-success/30">
           ✓ reconciled {r.reconciled}
         </Badge>
-        <Badge variant="secondary" className="text-amber-600 border-amber-300">
+        <Badge variant="secondary" className="text-warning border-warning/30">
           ~ close match {r.close_match}
         </Badge>
         <Badge variant="secondary" className="text-destructive border-destructive/30">

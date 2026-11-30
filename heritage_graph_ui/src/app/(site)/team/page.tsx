@@ -169,7 +169,7 @@ export default function OurTeam() {
                 aria-label={`View ${member.name}'s profile on CAIR-Nepal`}
                 className="block"
               >
-                <div className={`relative p-6 ${glassCard} hover:bg-white dark:hover:bg-gray-900 transition-all duration-500 overflow-hidden`}>
+                <div className={`relative p-6 ${glassCard} hover:bg-white transition-all duration-500 overflow-hidden`}>
                   <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   <div className="flex gap-4 items-center">
                     <div className="relative">
@@ -179,7 +179,7 @@ export default function OurTeam() {
                         alt={member.name}
                         width={72}
                         height={72}
-                        className="relative rounded-full object-cover border-2 border-white dark:border-gray-600"
+                        className="relative rounded-full object-cover border-2 border-white"
                         sizes="72px"
                       />
                     </div>
@@ -248,11 +248,11 @@ export default function OurTeam() {
                 rel="noopener noreferrer"
                 className="group"
               >
-                <div className={`relative p-5 ${glassCard} hover:bg-white dark:hover:bg-gray-900 transition-all duration-500 overflow-hidden`}>
+                <div className={`relative p-5 ${glassCard} hover:bg-white transition-all duration-500 overflow-hidden`}>
                   <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   {'isCoreTeam' in contributor && contributor.isCoreTeam && (
                     <div className="absolute top-3 right-3">
-                      <span className="inline-flex items-center rounded-full border border-primary/30 bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-primary backdrop-blur-sm dark:border-primary/30 dark:bg-gray-950/50 dark:text-primary">
+                      <span className="inline-flex items-center rounded-full border border-primary/30 bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-primary backdrop-blur-sm dark:border-primary/30 dark:text-primary">
                         Core team
                       </span>
                     </div>
@@ -265,7 +265,7 @@ export default function OurTeam() {
                         alt={contributor.login}
                         width={56}
                         height={56}
-                        className="relative rounded-full object-cover border-2 border-white dark:border-gray-600"
+                        className="relative rounded-full object-cover border-2 border-white"
                         sizes="56px"
                       />
                     </div>
@@ -298,7 +298,7 @@ export default function OurTeam() {
             <IconBrandGithub className="w-5 h-5" /> View GitHub
           </a>
         </Button>
-        <Button variant="outline" size="lg" className="border-primary/30 dark:border-gray-600 text-primary dark:text-primary hover:bg-primary/10 dark:hover:bg-gray-800 rounded-full font-semibold transition-all duration-300 gap-2" asChild>
+        <Button variant="outline" size="lg" className="border-primary/30 text-primary dark:text-primary hover:bg-primary/10 rounded-full font-semibold transition-all duration-300 gap-2" asChild>
           <a href="https://www.cair-nepal.org/" target="_blank" rel="noopener noreferrer">
             <ExternalLink className="w-4 h-4" /> Read Docs
           </a>

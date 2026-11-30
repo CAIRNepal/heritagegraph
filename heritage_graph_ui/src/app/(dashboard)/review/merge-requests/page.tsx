@@ -19,11 +19,11 @@ interface MergeRequestSummary {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-700",
-  changes_requested: "bg-orange-100 text-orange-700",
+  pending: "bg-warning-soft text-warning",
+  changes_requested: "bg-warning-soft text-warning",
   approved: "bg-primary/10 text-primary",
-  merged: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
+  merged: "bg-success/10 text-success",
+  rejected: "bg-destructive/10 text-destructive",
 };
 
 export default function MergeRequestsPage() {

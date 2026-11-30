@@ -60,19 +60,19 @@ type SortField = 'created_at' | 'name';
 
 const CAT: Record<string, { label: string; cls: string }> = {
   monument:  { label: 'Monument',  cls: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
-  artifact:  { label: 'Artifact',  cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  artifact:  { label: 'Artifact',  cls: 'bg-success/10 text-success' },
   ritual:    { label: 'Ritual',    cls: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
-  festival:  { label: 'Festival',  cls: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300' },
-  tradition: { label: 'Tradition', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' },
-  document:  { label: 'Document',  cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
-  other:     { label: 'Other',     cls: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300' },
+  festival:  { label: 'Festival',  cls: 'bg-warning-soft text-warning' },
+  tradition: { label: 'Tradition', cls: 'bg-destructive/10 text-destructive' },
+  document:  { label: 'Document',  cls: 'bg-warning-soft text-warning' },
+  other:     { label: 'Other',     cls: 'bg-muted text-foreground' },
 };
 
 const STAT: Record<string, { label: string; cls: string }> = {
-  draft:            { label: 'Draft',    cls: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' },
+  draft:            { label: 'Draft',    cls: 'bg-muted text-muted-foreground' },
   pending_review:   { label: 'New',      cls: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
-  accepted:         { label: 'Accepted', cls: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' },
-  rejected:         { label: 'Rejected', cls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' },
+  accepted:         { label: 'Accepted', cls: 'bg-success/10 text-success' },
+  rejected:         { label: 'Rejected', cls: 'bg-destructive/10 text-destructive' },
   pending_revision: { label: 'Revision', cls: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
 };
 
@@ -298,7 +298,7 @@ export default function ContributionQueuePage() {
               (or the eye icon on a row) before publishing.
             </p>
             {showPendingCta && (
-              <p className="text-sm text-amber-200 border border-amber-400/40 bg-amber-500/20 rounded-lg px-4 py-2 max-w-2xl">
+              <p className="text-sm text-warning border border-warning/30 bg-warning/20 rounded-lg px-4 py-2 max-w-2xl">
                 Your request to become a reviewer is <strong>pending</strong>. Staff will review it in the admin panel. You can still use this list to look at submissions, but accept/reject remains limited to staff.
               </p>
             )}
@@ -333,7 +333,7 @@ export default function ContributionQueuePage() {
               value={applyMessage}
               onChange={e => setApplyMessage(e.target.value)}
               placeholder="Why you would like to help review (optional)…"
-              className="min-h-[100px] border-primary/30 dark:border-gray-600"
+              className="min-h-[100px] border-primary/30"
               maxLength={4000}
             />
             <DialogFooter className="gap-2 sm:gap-0">
@@ -355,20 +355,20 @@ export default function ContributionQueuePage() {
         {/* Queue tabs */}
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <Tabs value={tab} onValueChange={(v) => { setTab(v as QueueTab); setPage(1); }}>
-            <TabsList className="h-auto p-1 gap-1 flex-wrap bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm border border-primary/30 dark:border-gray-700 rounded-xl">
+            <TabsList className="h-auto p-1 gap-1 flex-wrap bg-white/60 backdrop-blur-sm border border-primary/30 rounded-xl">
               <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
                 <Inbox className="h-4 w-4" /> All Queue <Badge variant="secondary" className="ml-1 text-xs">{counts.all}</Badge>
               </TabsTrigger>
               <TabsTrigger value="new_claims" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
                 <FileText className="h-4 w-4" /> New Claims <Badge variant="secondary" className="ml-1 text-xs">{counts.new_claims}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-orange-500 data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="conflicts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
                 <AlertTriangle className="h-4 w-4" /> Conflicts <Badge variant="secondary" className="ml-1 text-xs">{counts.conflicts}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-rose-500 data-[state=active]:to-red-500 data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="flagged" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-destructive data-[state=active]:to-destructive data-[state=active]:text-white rounded-lg">
                 <Flag className="h-4 w-4" /> Flagged <Badge variant="secondary" className="ml-1 text-xs">{counts.flagged}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-amber-500 data-[state=active]:text-white rounded-lg">
+              <TabsTrigger value="expiring" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-warning data-[state=active]:to-warning data-[state=active]:text-white rounded-lg">
                 <Timer className="h-4 w-4" /> Expiring <Badge variant="secondary" className="ml-1 text-xs">{counts.expiring}</Badge>
               </TabsTrigger>
               <TabsTrigger value="forks" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-hero-from data-[state=active]:to-hero-to data-[state=active]:text-white rounded-lg">
@@ -385,18 +385,18 @@ export default function ContributionQueuePage() {
               <form onSubmit={(e) => { e.preventDefault(); load(1); }} className="flex-1 flex gap-2">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
-                  <Input placeholder="Search entities…" value={q} onChange={e => setQ(e.target.value)} className="pl-10 border-primary/30 dark:border-gray-600" />
+                  <Input placeholder="Search entities…" value={q} onChange={e => setQ(e.target.value)} className="pl-10 border-primary/30" />
                 </div>
                 <Button type="submit" size="sm" className="bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to">Search</Button>
               </form>
               <Select value={cat} onValueChange={(v) => { setCat(v as CategoryType); setPage(1); }}>
-                <SelectTrigger className="w-44 border-primary/30 dark:border-gray-600"><SelectValue placeholder="Category" /></SelectTrigger>
+                <SelectTrigger className="w-44 border-primary/30"><SelectValue placeholder="Category" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
                   {Object.entries(CAT).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon" className="h-9 w-9 border-primary/30 dark:border-gray-600 text-primary dark:text-primary" onClick={() => load(page)}>
+              <Button variant="outline" size="icon" className="h-9 w-9 border-primary/30 text-primary dark:text-primary" onClick={() => load(page)}>
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
@@ -419,7 +419,7 @@ export default function ContributionQueuePage() {
                 </div>
               ) : error ? (
                 <div className="text-center py-20">
-                  <p className="text-red-600 mb-2">{error}</p>
+                  <p className="text-destructive mb-2">{error}</p>
                   <Button onClick={() => load(1)} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Retry</Button>
                 </div>
               ) : items.length === 0 ? (
@@ -432,7 +432,7 @@ export default function ContributionQueuePage() {
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-primary/10 dark:bg-gray-800/50 border-primary/30 dark:border-gray-700">
+                      <TableRow className="bg-primary/10 border-primary/30">
                         <TableHead className="w-20 text-primary dark:text-primary">Status</TableHead>
                         <TableHead className="text-primary dark:text-primary">
                           <button onClick={() => { if (sortField === 'name') setSortAsc(!sortAsc); else { setSortField('name'); setSortAsc(true); } }} className="flex items-center gap-1 hover:text-primary">
@@ -456,7 +456,7 @@ export default function ContributionQueuePage() {
                         const s = STAT[c.status] || { label: c.status, cls: '' };
                         const ct = CAT[c.category] || { label: c.category, cls: '' };
                         return (
-                          <TableRow key={c.entity_id} className="group cursor-pointer hover:bg-primary/10 dark:hover:bg-primary/10 transition-colors border-primary/30 dark:border-gray-800"
+                          <TableRow key={c.entity_id} className="group cursor-pointer hover:bg-primary/10 dark:hover:bg-primary/10 transition-colors border-primary/30"
                             onClick={() => router.push(`/curation/review/${c.entity_id}`)}>
                             <TableCell><Badge variant="secondary" className={`text-[11px] px-2 ${s.cls}`}>{s.label}</Badge></TableCell>
                             <TableCell>
@@ -496,7 +496,7 @@ export default function ContributionQueuePage() {
                             <TableCell>
                               <span className="flex items-center gap-1.5 text-sm text-primary dark:text-primary">
                                 <Calendar className="h-3.5 w-3.5" /> {relDate(c.created_at)}
-                                {c.days_in_review > 14 && <Badge variant="outline" className="text-[10px] text-orange-600 border-orange-300">{c.days_in_review}d</Badge>}
+                                {c.days_in_review > 14 && <Badge variant="outline" className="text-[10px] text-warning border-warning/30">{c.days_in_review}d</Badge>}
                               </span>
                             </TableCell>
                             <TableCell className="text-right">
@@ -505,9 +505,9 @@ export default function ContributionQueuePage() {
                                   onClick={() => router.push(`/curation/review/${c.entity_id}`)} title="Full epistemic review"><Eye className="h-4 w-4" /></Button>
                                 {c.status === 'pending_review' && (
                                   <>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50"
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-success hover:text-success hover:bg-success/10"
                                       onClick={() => setModerateConfirm({ contribution: c, action: 'accept' })} title="Quick accept (no triage workspace)"><CheckCircle className="h-4 w-4" /></Button>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                                       onClick={() => setModerateConfirm({ contribution: c, action: 'reject' })} title="Reject"><XCircle className="h-4 w-4" /></Button>
                                   </>
                                 )}
@@ -530,9 +530,9 @@ export default function ContributionQueuePage() {
             <p className="text-sm text-primary dark:text-primary">Page {page} of {pages}</p>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => load(page - 1)}
-                className="border-primary/30 dark:border-gray-600 text-primary dark:text-primary">Previous</Button>
+                className="border-primary/30 text-primary dark:text-primary">Previous</Button>
               <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => load(page + 1)}
-                className="border-primary/30 dark:border-gray-600 text-primary dark:text-primary">Next</Button>
+                className="border-primary/30 text-primary dark:text-primary">Next</Button>
             </div>
           </div>
         )}

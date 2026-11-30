@@ -25,17 +25,17 @@ export const tierConfig: Record<TierType, {
   scholar: {
     name: 'Scholar',
     icon: '📚',
-    ringClass: 'ring-emerald-500 dark:ring-emerald-400',
-    gradientFrom: 'from-emerald-500',
-    gradientTo: 'to-green-600',
+    ringClass: 'ring-success',
+    gradientFrom: 'from-success',
+    gradientTo: 'to-success',
     glowClass: 'shadow-emerald-500/30',
   },
   curator: {
     name: 'Curator',
     icon: '🏛️',
-    ringClass: 'ring-amber-500 dark:ring-amber-400',
-    gradientFrom: 'from-amber-500',
-    gradientTo: 'to-yellow-600',
+    ringClass: 'ring-warning',
+    gradientFrom: 'from-warning',
+    gradientTo: 'to-warning',
     glowClass: 'shadow-amber-500/30',
   },
   archivist: {
@@ -49,9 +49,9 @@ export const tierConfig: Record<TierType, {
   grandkeeper: {
     name: 'Grand Keeper',
     icon: '👑',
-    ringClass: 'ring-yellow-500 dark:ring-yellow-400',
-    gradientFrom: 'from-yellow-400',
-    gradientTo: 'to-amber-500',
+    ringClass: 'ring-warning',
+    gradientFrom: 'from-warning',
+    gradientTo: 'to-warning',
     glowClass: 'shadow-yellow-500/40 shadow-lg',
   },
 };
@@ -193,7 +193,7 @@ export function SimpleRankAvatar({
     <div className={cn('relative', className)}>
       {/* Animated gradient ring for Grand Keeper */}
       {isGrandKeeper && (
-        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-400 animate-pulse opacity-50 blur-sm" 
+        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-warning via-warning to-warning animate-pulse opacity-50 blur-sm" 
           style={{ 
             margin: size === 'xl' ? '-4px' : size === 'lg' ? '-3px' : '-2px',
           }} 
@@ -204,7 +204,7 @@ export function SimpleRankAvatar({
         ringWidthClasses[size],
         'ring-offset-1 ring-offset-background',
         config.ringClass,
-        isGrandKeeper && 'ring-yellow-500 dark:ring-yellow-400',
+        isGrandKeeper && 'ring-warning',
       )}>
         {src && <AvatarImage src={src} alt={name} className="object-cover" />}
         <AvatarFallback className={cn(

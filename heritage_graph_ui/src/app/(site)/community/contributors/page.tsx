@@ -134,7 +134,7 @@ export default function ContributorsPage() {
       {/* Contributors Table */}
       <motion.div initial="hidden" animate="show" variants={fadeInUp}>
         <div className={`${glassCard} overflow-hidden`}>
-          <div className="p-6 border-b border-primary/30 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-6 border-b border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h2 className="text-xl font-bold text-foreground">
               All Contributors
             </h2>

@@ -49,9 +49,9 @@ export function StepNav({
               isCurrent
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : isComplete
-                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
+                  ? "bg-success/10 text-success"
                   : warnRequired
-                    ? "bg-amber-50 text-amber-800 ring-1 ring-amber-300 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-800/60"
+                    ? "bg-warning-soft text-warning ring-1 ring-warning"
                     : "bg-muted/50 text-muted-foreground hover:bg-muted"
             )}
           >
@@ -61,9 +61,9 @@ export function StepNav({
                 isCurrent
                   ? "bg-white/20 text-white"
                   : isComplete
-                    ? "bg-emerald-500 text-white"
+                    ? "bg-success text-white"
                     : warnRequired
-                      ? "bg-amber-500 text-white"
+                      ? "bg-warning text-white"
                       : "bg-muted-foreground/20 text-muted-foreground"
               )}
             >
