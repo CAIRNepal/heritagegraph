@@ -178,7 +178,7 @@ const related = await res.json();`,
 ];
 
 export default function ApiPage() {
-  const schemaUrl = `${API_URL}/schema/`;
+  const schemaUrl = `${API_URL}/schema/public/`;
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
       <span className="label-caps text-accent">Developers</span>
