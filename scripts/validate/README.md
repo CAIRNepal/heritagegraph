@@ -18,3 +18,24 @@ Isolated compose project for validating changes without touching the dev stack.
 ```
 
 Bash: `scripts/validate/validate.sh up|smoke|status|down`.
+
+## Data inventory and restore rehearsal (issue #62)
+
+```powershell
+.\scripts\validate\restore-rehearsal.ps1 -OutDir C:\temp\hg-rehearsal   # or restore-rehearsal.sh [OUT_DIR]
+```
+
+pg_dump of `hg_validate_db`, restore into a fresh `hg_validate_restore` DB in
+the same stack, `data_inventory --json` before and after, then compare. Refuses
+any project other than `hg_validate`, and any OutDir inside the repo.
+
+Read-only management commands (run from `heritage_graph/`):
+
+```
+python manage.py data_inventory [--json]
+python manage.py export_legacy_submissions export --output-dir <dir outside repo>
+python manage.py export_legacy_submissions verify --output-dir <dir>
+```
+
+The export writes one JSONL per legacy table plus `manifest.json` (row counts,
+per-file and combined sha256); `verify` compares it with files and live counts.
