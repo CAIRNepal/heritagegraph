@@ -307,10 +307,6 @@ export default function AboutPage() {
             website. Taller, quieter framing, and `embedded` so there is one
             title on this page instead of two. */}
         <div className="relative mt-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-y-6 inset-x-0 -z-10 bg-primary/[0.06] blur-2xl @2xl/main:-inset-x-6"
-          />
           <div className="overflow-hidden border border-border bg-card">
             <div className="h-[42rem] min-h-0">
               <GraphViewEmbed embedded />

@@ -54,9 +54,9 @@ export function ConfidenceIndicator({
       title={level.label}
       aria-label={level.label}
     >
-      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-muted">
+      <span className="h-1.5 w-12 overflow-hidden bg-muted">
         <span
-          className={cn("block h-full rounded-full", level.color)}
+          className={cn("block h-full", level.color)}
           style={{ width: `${level.pct}%` }}
         />
       </span>

@@ -271,7 +271,7 @@ function ReviewQueuePageInner() {
           <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground">
                 <IconSparkles className="w-4 h-4" /> Epistemic Review
               </div>
               <h1 className="text-3xl font-black text-hero-foreground">

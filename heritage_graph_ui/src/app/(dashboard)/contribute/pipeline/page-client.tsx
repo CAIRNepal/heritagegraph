@@ -355,7 +355,7 @@ export default function PipelinePage() {
         <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
           <p className="text-sm text-hero-foreground/70">Contribute / AI Pipeline</p>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground">
             <IconSparkles className="w-4 h-4" /> KG Ingestion Pipeline
           </div>
           <h1 className="text-3xl font-black text-hero-foreground">
@@ -845,8 +845,8 @@ function ConfidenceBar({ score }: { score: number }) {
   return (
     <div className="flex flex-col items-center gap-0.5">
       <span className="text-xs font-medium">{p}%</span>
-      <div className="w-12 h-1.5 rounded-full bg-muted overflow-hidden">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${p}%` }} />
+      <div className="w-12 h-1.5 bg-muted overflow-hidden">
+        <div className={`h-full ${color}`} style={{ width:`${p}%` }} />
       </div>
     </div>
   );

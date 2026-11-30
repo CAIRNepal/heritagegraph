@@ -48,7 +48,7 @@ export function ProjectStepStrip({
             <li key={step.key} className="flex items-center gap-2">
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 border",
+                  "inline-flex items-center gap-1.5 px-2.5 py-1 border",
                   done
                     ? "bg-success/10 border-success/30 text-success"
                     : "bg-muted/50 border-border text-muted-foreground"

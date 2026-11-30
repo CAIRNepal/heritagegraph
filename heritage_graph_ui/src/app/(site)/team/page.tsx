@@ -130,9 +130,8 @@ export default function OurTeam() {
       */}
       <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8 md:p-10`}>
         <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
-        <div className="absolute top-1/2 right-1/4 w-32 h-32 bg-primary/10 rounded-full blur-2xl animate-pulse" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-3 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground mx-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground mx-auto">
             <IconSparkles className="w-4 h-4" /> Our Team
           </div>
           <h1 className="text-3xl md:text-4xl font-black leading-tight text-hero-foreground">
@@ -171,7 +170,6 @@ export default function OurTeam() {
                   <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   <div className="flex gap-4 items-center">
                     <div className="relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-full blur-sm opacity-50" />
                       <Image
                         src={member.image}
                         alt={member.name}
@@ -250,14 +248,13 @@ export default function OurTeam() {
                   <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   {'isCoreTeam' in contributor && contributor.isCoreTeam && (
                     <div className="absolute top-3 right-3">
-                      <span className="inline-flex items-center rounded-full border border-primary/30 bg-card px-2 py-0.5 text-[10px] font-semibold text-primary dark:border-primary/30 dark:text-primary">
+                      <span className="inline-flex items-center border border-primary/30 bg-card px-2 py-0.5 text-[10px] font-semibold text-primary dark:border-primary/30 dark:text-primary">
                         Core team
                       </span>
                     </div>
                   )}
                   <div className="flex items-center gap-4">
                     <div className="relative flex-shrink-0">
-                      <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-full blur-sm opacity-40" />
                       <Image
                         src={contributor.avatar_url}
                         alt={contributor.login}
@@ -296,7 +293,7 @@ export default function OurTeam() {
             <IconBrandGithub className="w-5 h-5" /> View GitHub
           </a>
         </Button>
-        <Button variant="outline" size="lg" className="border-primary/30 text-primary dark:text-primary hover:bg-primary/10 rounded-full font-semibold transition-all duration-300 gap-2" asChild>
+        <Button variant="outline"size="lg"className="border-primary/30 text-primary dark:text-primary hover:bg-primary/10 font-semibold transition-all duration-300 gap-2"asChild>
           <a href="https://www.cair-nepal.org/" target="_blank" rel="noopener noreferrer">
             <ExternalLink className="w-4 h-4" /> Read Docs
           </a>

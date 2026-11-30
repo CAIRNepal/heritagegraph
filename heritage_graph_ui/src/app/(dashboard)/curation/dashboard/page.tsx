@@ -108,9 +108,8 @@ export default function ReviewerDashboardPage() {
         {/* ── Hero Welcome ── */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8 md:p-10`}>
           <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to" />
-          <div className="absolute top-1/2 right-1/4 w-32 h-32 bg-primary/10 rounded-full blur-2xl animate-pulse" />
           <motion.div variants={fadeInUp} className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-sm font-medium text-hero-foreground">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground">
               <IconSparkles className="w-4 h-4" /> Reviewer Dashboard
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-hero-foreground">
@@ -124,7 +123,7 @@ export default function ReviewerDashboardPage() {
             </div>
             <div className="pt-2">
               <Button onClick={() => router.push('/curation/review')}
-                className="bg-card text-primary hover:bg-muted rounded-full font-semibold transition-all gap-2">
+                className="bg-card text-primary hover:bg-muted font-semibold transition-all gap-2">
                 <FileText className="h-4 w-4" /> Open Review Queue
               </Button>
             </div>

@@ -127,7 +127,7 @@ export function UserProgressBadge({ className }: { className?: string }) {
           <Link href="/progression">
             <div
               className={cn(
-                'flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 transition-all',
+                'flex cursor-pointer items-center gap-2 border px-3 py-1.5 transition-all',
                 'bg-muted/60 dark:bg-muted/50',
                 config.ringClass.replace('ring-', 'border-'),
                 className,
@@ -302,7 +302,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
                 <Tooltip key={type}>
                   <TooltipTrigger>
                     <div className={cn(
-                      'flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold',
+                      'flex items-center gap-1 px-2 py-1 text-xs font-semibold',
                       type === 'gold' && 'bg-medal-gold-soft text-medal-gold-on-soft',
                       type === 'silver' && 'bg-medal-silver-soft text-medal-silver-on-soft',
                       type === 'bronze' && 'bg-medal-bronze-soft text-medal-bronze-on-soft',
@@ -327,7 +327,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
         {/* Streak */}
         {progress.streak && progress.streak > 0 && (
           <div className="flex items-center gap-3 border border-border bg-secondary p-3">
-            <div className="rounded-full bg-primary p-2">
+            <div className="bg-primary p-2">
               <IconFlame className="h-4 w-4 text-primary-foreground" />
             </div>
             <div className="flex-1">

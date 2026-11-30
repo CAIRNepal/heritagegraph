@@ -129,7 +129,7 @@ export function CollectionRail({
             }}
             placeholder={tx('searchPlaceholder')}
             autoComplete="off"
-            className="h-10 w-full rounded-full border border-border bg-card pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-2 focus:outline-ring [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-10 w-full border border-border bg-card pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-2 focus:outline-ring [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchQuery ? (
             <button
@@ -150,7 +150,7 @@ export function CollectionRail({
               aria-pressed={kind === k}
               onClick={() => onKindChange(kind === k ? null : k)}
               className={cn(
-                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors',
                 kind === k ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-muted-foreground',
               )}
             >

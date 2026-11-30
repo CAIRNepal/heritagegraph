@@ -35,7 +35,7 @@ export const xrSubtlePanel =
   'border border-border bg-card';
 
 export const xrChip =
-  'inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground';
+  'inline-flex items-center gap-1.5 border border-border bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground';
 
 export const xrCinematicLeft =
   'pointer-events-none absolute inset-0 bg-gradient-to-r from-background/92 via-background/35 to-transparent';

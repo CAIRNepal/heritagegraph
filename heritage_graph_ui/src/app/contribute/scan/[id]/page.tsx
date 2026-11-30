@@ -220,7 +220,7 @@ export default function ScanContributePage() {
         >
           <Card className="max-w-md w-full border-0 bg-card">
             <CardContent className="pt-8 pb-8 text-center space-y-6">
-              <div className="inline-flex p-4 rounded-full bg-success/10">
+              <div className="inline-flex p-4 bg-success/10">
                 <CheckCircle className="h-12 w-12 text-success" />
               </div>
               

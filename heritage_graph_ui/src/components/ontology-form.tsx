@@ -2248,7 +2248,7 @@ export default function OntologyForm({
           </h1>
           {!isEditMode && draftSavedLabel ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success"
+              className="inline-flex items-center gap-1.5 bg-success/10 px-2.5 py-1 text-xs font-medium text-success"
               title="Drafts are saved in this browser. Nothing is shared until you submit."
             >
               <span

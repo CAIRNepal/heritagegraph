@@ -863,7 +863,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         onClick={() => toggleOntologyCategory(key)}
                         aria-pressed={on}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+                          'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all',
                           on
                             ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
@@ -887,7 +887,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         onClick={() => toggleInstanceCategory(key)}
                         aria-pressed={on}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+                          'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all',
                           on
                             ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
@@ -930,7 +930,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
           {viewMode === 'instance' && ready && !instanceLoading && instanceData?.nodes.length === 0 && (
             <div className="absolute inset-0 z-10 flex items-center justify-center p-6">
               <div className="max-w-sm space-y-3 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center bg-muted">
                   <IconDatabase className="h-7 w-7 text-muted-foreground" aria-hidden />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">{t('empty.title')}</h3>

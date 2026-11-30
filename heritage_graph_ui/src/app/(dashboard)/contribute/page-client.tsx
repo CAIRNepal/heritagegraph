@@ -405,7 +405,7 @@ export default function ContributeDashboard() {
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40"
+              className="inline-flex shrink-0 items-center gap-2 border border-border bg-card px-3.5 py-2 text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40"
             >
               <item.icon className="size-3.5 text-muted-foreground" aria-hidden />
               {item.label}
@@ -527,7 +527,7 @@ export default function ContributeDashboard() {
                       type="button"
                       onClick={() => setActiveJourney(j.key)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                        "shrink-0 border px-3.5 py-1.5 text-sm transition-colors",
                         active
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-foreground hover:border-primary/40"

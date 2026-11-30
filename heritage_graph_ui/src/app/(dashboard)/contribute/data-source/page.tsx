@@ -470,7 +470,7 @@ export default function DataSourceUploadPage() {
                         type="button"
                         onClick={() => toggleCareLabel(lbl.uri)}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                          "inline-flex items-center gap-1.5 border px-3 py-1 text-xs font-medium transition-colors",
                           active
                             ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
                             : "border-border bg-background text-muted-foreground hover:border-border/70 hover:text-foreground"

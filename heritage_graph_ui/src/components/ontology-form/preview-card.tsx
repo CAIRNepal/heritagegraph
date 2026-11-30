@@ -142,7 +142,7 @@ export function OntologyFormPreviewCard({
           <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
           {ontologyClass.label}
         </span>
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary dark:bg-primary/10 dark:text-primary">
+        <span className="bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary dark:bg-primary/10 dark:text-primary">
           Preview
         </span>
       </div>
@@ -160,7 +160,7 @@ export function OntologyFormPreviewCard({
           >
             {rootLabel ?? "Your contribution"}
           </h3>
-          <div className="mt-1.5 h-0.5 w-12 rounded-full bg-gradient-to-r from-hero-from via-hero-to to-hero-to" />
+          <div className="mt-1.5 h-0.5 w-12 bg-gradient-to-r from-hero-from via-hero-to to-hero-to" />
         </div>
 
         {description ? (
@@ -206,14 +206,14 @@ export function OntologyFormPreviewCard({
             <span className="tabular-nums">{Math.round(progressPercent)}%</span>
           </div>
           <div
-            className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted"
+            className="mt-1 h-1 w-full overflow-hidden bg-muted"
             role="progressbar"
             aria-valuenow={Math.round(progressPercent)}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-hero-from via-hero-to to-hero-to transition-[width] duration-500 ease-out"
+              className="h-full bg-gradient-to-r from-hero-from via-hero-to to-hero-to transition-[width] duration-500 ease-out"
               style={{ width: `${displayedPercent}%` }}
             />
           </div>

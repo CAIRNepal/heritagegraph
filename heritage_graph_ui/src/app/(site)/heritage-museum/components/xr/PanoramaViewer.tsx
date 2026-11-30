@@ -120,7 +120,7 @@ function PanoramaStory({
             <div className="mb-3 flex items-center justify-between gap-2">
               {/* Same hue-as-text defect fixed in ImmersiveScene: the identity
                   hue as text on a 13% wash of itself. Token pair instead. */}
-              <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-foreground">
+              <span className="border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-foreground">
                 {beat.title}
               </span>
               <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ function PanoramaStory({
                     type="button"
                     onClick={() => go(i)}
                     title={b.title}
-                    className="rounded-full transition-all"
+                    className="transition-all"
                     style={{
                       width: i === safeIdx ? 14 : 5,
                       height: 5,
@@ -618,7 +618,7 @@ export function PanoramaViewer({
       <PanoramaStory node={node} reducedMotion={reducedMotion} />
 
       <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 max-w-[90vw] -translate-x-1/2">
-        <p className="rounded-full bg-card px-4 py-1 text-center text-[11px] text-muted-foreground">
+        <p className="bg-card px-4 py-1 text-center text-[11px] text-muted-foreground">
           {equirect === true
             ? t('panoramaTrue360')
             : equirect === false

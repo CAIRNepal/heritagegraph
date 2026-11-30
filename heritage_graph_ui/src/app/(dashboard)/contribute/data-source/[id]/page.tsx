@@ -69,7 +69,7 @@ function IngestStatusBadge({ status, display }: { status: string; display: strin
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium",
         ingestStatusColor(status as never)
       )}
     >
@@ -286,7 +286,7 @@ export default function DataSourceDetailPage() {
                     href={uri}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-soft px-3 py-1 text-xs font-medium text-warning hover:underline"
+                    className="inline-flex items-center gap-1 border border-warning/30 bg-warning-soft px-3 py-1 text-xs font-medium text-warning hover:underline"
                   >
                     {uri.split("/").at(-2)?.replace(/-/g, " ")}
                     <IconExternalLink className="size-3" />

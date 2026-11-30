@@ -193,18 +193,6 @@ export function UnescoEntry() {
         <motion.div {...reveal} variants={revealOnScroll} className={wideColumn}>
           <div className="grid items-center gap-10 @3xl/main:grid-cols-[1fr_1fr] @3xl/main:gap-16">
             <div className="relative">
-              {/* A soft bloom under the picture. Without it the feathered edges
-                  fade into flat paper and read as a mistake rather than a
-                  treatment. */}
-              {/* Bleeds outward vertically at every size, horizontally only
-                  once there is room for it. `-inset-6` on a phone puts the
-                  glow's box 24px past the column and scrolls the page sideways;
-                  the blur spreads horizontally on its own, and blur is ink, not
-                  layout, so it costs no overflow. */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-y-6 inset-x-0 -z-10 bg-primary/[0.07] blur-2xl @2xl/main:-inset-x-6"
-              />
               <PropertyPhotograph
                 subjectKey="lumbini"
                 alt={t('photographOf', { name: t('properties.lumbini') })}

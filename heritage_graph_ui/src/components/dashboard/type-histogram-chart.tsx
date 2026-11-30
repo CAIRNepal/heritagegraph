@@ -91,9 +91,9 @@ export function TypeHistogramChart({
                 {name}
               </span>
               {/* Track is recessive; the bar is the only saturated thing here. */}
-              <span className="relative block h-2.5 w-full overflow-hidden rounded-full bg-muted">
+              <span className="relative block h-2.5 w-full overflow-hidden bg-muted">
                 <span
-                  className="absolute inset-y-0 left-0 rounded-full bg-chart-1 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                  className="absolute inset-y-0 left-0 bg-chart-1 transition-[width] duration-500 ease-out motion-reduce:transition-none"
                   style={{ width: `${Math.max(pct, 1.5)}%` }}
                 />
               </span>

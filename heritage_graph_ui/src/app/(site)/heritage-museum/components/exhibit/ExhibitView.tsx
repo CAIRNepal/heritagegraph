@@ -248,7 +248,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           {tp('story')}
         </h3>
         {dataSource === 'demo' && node.storyText?.trim() ? (
-          <p className="justify-self-start rounded-full bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
+          <p className="justify-self-start bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
         ) : null}
         {node.storyText?.trim() ? (
           <p className="text-base leading-[1.75] whitespace-pre-line text-foreground">{node.storyText}</p>

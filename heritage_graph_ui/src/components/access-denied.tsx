@@ -85,10 +85,10 @@ export function AccessDenied({ requiredRole, userEmail }: AccessDeniedProps) {
         <Card className={`max-w-lg w-full ${colors.border} ${colors.bg}`}>
           <CardContent className="flex flex-col items-center gap-6 py-12 px-8 text-center">
             <div className="relative">
-              <div className={`rounded-full ${colors.iconBg} p-5`}>
+              <div className={`${colors.iconBg} p-5`}>
                 <Icon className={`h-10 w-10 ${colors.iconText}`} />
               </div>
-              <div className="absolute -bottom-1 -right-1 rounded-full bg-warning-soft p-1.5">
+              <div className="absolute -bottom-1 -right-1 bg-warning-soft p-1.5">
                 <ShieldAlert className="h-4 w-4 text-warning" />
               </div>
             </div>

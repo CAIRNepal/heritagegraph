@@ -277,7 +277,7 @@ export default function ReviewWorkspacePage() {
               <ArrowLeft className="h-4 w-4 mr-1" /> Back
             </Button>
             <div className="flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-hero-foreground/20 border border-hero-foreground/30 rounded-full text-xs font-medium text-hero-foreground mb-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-hero-foreground/20 border border-hero-foreground/30 text-xs font-medium text-hero-foreground mb-1">
                 <IconSparkles className="w-3 h-3" /> Review Workspace
               </div>
               <h1 className="text-2xl font-black text-hero-foreground">{workspace.name}</h1>

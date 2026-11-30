@@ -372,7 +372,7 @@ export function RecordPanel({
             <p className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{node.recordSource.name ?? (tier ? tp(`tier.${tier}`) : '')}</span>
               {tier ? (
-                <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium', tier === 'reviewed' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}>
+                <span className={cn('px-2 py-0.5 text-[11px] font-medium', tier ==='reviewed' ?'bg-primary text-primary-foreground' :'bg-primary/10 text-primary')}>
                   {tp(`tier.${tier}`)}
                 </span>
               ) : null}
