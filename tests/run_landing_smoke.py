@@ -83,14 +83,14 @@ def main() -> int:
         for row in feat["results"]:
             check(f"featured row shape ({row.get('id')})", ROW_KEYS <= set(row))
 
-    status, schema = get_json(f"{API}/schema/?format=json")
-    check("/schema/ 200 JSON", status == 200 and schema is not None, str(status))
+    status, schema = get_json(f"{API}/schema/public/?format=json")
+    check("/schema/public/ 200 JSON", status == 200 and schema is not None, str(status))
     if schema:
         paths = set(schema.get("paths", {}))
         for p in PUBLIC_PATHS:
-            check(f"/schema/ lists {p}", p in paths)
+            check(f"/schema/public/ lists {p}", p in paths)
         leaked = [p for p in paths if p.startswith("/data/") or "/contribute" in p]
-        check("/schema/ lists no curator paths", not leaked, ", ".join(leaked[:3]))
+        check("/schema/public/ lists no curator paths", not leaked, ", ".join(leaked[:3]))
 
     # Find one published record via the API (any category with count > 0).
     record = None

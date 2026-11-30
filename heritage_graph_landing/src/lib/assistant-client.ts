@@ -29,17 +29,27 @@ export async function askAssistant(
   messages: ChatTurn[],
   signal?: AbortSignal,
 ): Promise<AssistantReply> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS);
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  // AbortSignal.any / .timeout are missing on older browsers (Safari < 17.4),
+  // so combine the caller's signal and the timeout by hand.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const onCallerAbort = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", onCallerAbort, { once: true });
+  const cleanup = () => {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onCallerAbort);
+  };
   let res: Response;
   try {
     res = await fetch(CHAT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages }),
-      signal: combined,
+      signal: controller.signal,
     });
   } catch (err) {
+    cleanup();
     if (signal?.aborted) throw err;
     throw new AssistantError("Could not reach the assistant. Check your connection and try again.");
   }
@@ -48,6 +58,8 @@ export async function askAssistant(
     body = await res.json();
   } catch {
     /* non-JSON body */
+  } finally {
+    cleanup();
   }
   const data = (body ?? {}) as {
     detail?: string;

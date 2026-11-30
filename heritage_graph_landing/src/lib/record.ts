@@ -33,26 +33,28 @@ const NARRATIVE_FIELDS = [
   "source_citation",
 ];
 
-/** Fields never shown as facts: identifiers, workflow state, internal metadata, or handled separately. */
-const HIDDEN_FIELDS = new Set([
-  "id",
-  "name",
-  "title",
-  "status",
-  "contributor",
-  "access_tier",
-  "care_labels",
-  "source",
-  "field_sources",
-  "labels",
-  "media",
-  "point",
-  "coordinates_legacy",
-  "created_at",
-  "updated_at",
-  "cultural_entity_id",
-  ...NARRATIVE_FIELDS,
-]);
+/**
+ * Display fields per category (the model's own descriptive columns). An
+ * allowlist, not a denylist: the record API also returns id-valued relation
+ * fields and internal columns that must not surface as "facts".
+ */
+const FACT_FIELDS: Record<CategoryKey, string[]> = {
+  monuments: ["monument_type", "construction_date", "location_name", "existence_status"],
+  festivals: ["festival_type", "date", "duration", "location_name"],
+  deities: ["religious_tradition", "alternate_names"],
+  persons: ["aliases", "birth_date", "death_date", "occupation"],
+  guthis: ["guthi_type", "location", "managed_structures"],
+  rituals: [
+    "ritual_type",
+    "date",
+    "recurrence_pattern",
+    "lunar_date_tithi",
+    "performed_by",
+    "location_name",
+    "start_place",
+    "end_place",
+  ],
+};
 
 export interface Fact {
   label: string;
@@ -93,9 +95,9 @@ export function recordNarrative(record: Record<string, unknown>): Fact[] {
   });
 }
 
-export function recordFacts(record: Record<string, unknown>): Fact[] {
-  return Object.keys(record)
-    .filter((key) => !HIDDEN_FIELDS.has(key))
+export function recordFacts(resource: CategoryKey, record: Record<string, unknown>): Fact[] {
+  return FACT_FIELDS[resource]
+    .filter((key) => key in record)
     .flatMap((key) => {
       const value = scalar(record[key]);
       return value ? [{ label: labelize(key), value }] : [];

@@ -53,7 +53,7 @@ export default async function RecordPage({ params }: PageProps) {
 
   const name = recordName(record);
   const narrative = recordNarrative(record);
-  const facts = [...recordFacts(record), ...recordLabels(record)];
+  const facts = [...recordFacts(resource, record), ...recordLabels(record)];
   const media = recordMedia(record);
   const groups = related?.groups.filter((g) => g.results.length > 0) ?? [];
 

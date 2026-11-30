@@ -152,7 +152,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 **Documentation:**
 - `GET /docs` — Swagger UI
 - `GET /redoc/` — ReDoc
-- `GET /schema/` — OpenAPI schema
+- `GET /schema/` — full OpenAPI schema (all APIs); the public subset is at `/schema/public/`
 
 **Heritage Data (prefix: `/data/`):**
 - **Routing note**: Most endpoints are available under both `/data/api/...` (legacy/canonical for existing clients) and `/data/...` (clean prefix). New clients should prefer `/data/...` when possible.
@@ -179,7 +179,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
   - `GET /cidoc/featured/?type=&limit=` — newest published records across categories (default limit 6, max 24). Response: `type, limit, results[]` (same row shape).
   - `GET /cidoc/related/?domain=<ontology key, e.g. deity>&id=<pk>&page=&page_size=&group=` — records referencing a record, grouped by referrer type. Applies the same publication gate as discovery (pending/rejected referrers are excluded from `results`, group `count` and `total_related`; see `test_public_related_visibility.py`).
   - `GET /cidoc/<category>/<id>/` — read-only record retrieve (published only); `GET /cidoc/search/?q=` — cross-model search.
-- `GET /schema/` — OpenAPI schema scoped to the public read endpoints only (discovery, search, featured, related, read-only record retrieve; see `apps/cidoc_data/openapi_public.py`). Served at the API root (not under `/api/v1/`); `?format=json` for JSON. Documented for humans on the landing app's `/api` page. Contract tests: `test_public_api_contract.py`, `test_public_openapi_schema.py`.
+- `GET /schema/public/` — OpenAPI schema scoped to the public read endpoints only (discovery, search, featured, related, read-only record retrieve; see `apps/cidoc_data/openapi_public.py`). Served at the API root (not under `/api/v1/`); `?format=json` for JSON. Documented for humans on the landing app's `/api` page. Contract tests: `test_public_api_contract.py`, `test_public_openapi_schema.py`.
 - **Ontology edit (UI):** From `/knowledge/<domain>/view/<id>`, **Edit** opens `/contribute/<domain>?id=<id>`. The form **GET**s the same detail resource as the view, then **PATCH**es with `Authorization: Bearer` (NextAuth). **Mutations** require an authenticated user who is **staff/superuser** or the row’s `contributor` (see `CidocObjectEditPermission` in `heritage_graph/apps/cidoc_data/permissions.py` and `ContributionFlowMixin.get_permissions` in `heritage_graph/apps/cidoc_data/views.py`).
 
 **Cultural Entities (prefix: `/data/`):**
@@ -284,7 +284,7 @@ Separate deployment; reads the public API only (anonymous, no auth, no curator c
 
 - `/` — hero + search box (submits to `/explore`), category grid with live counts (`discovery` counts), featured records (`featured/`), provenance section, curator callout. Server-rendered on demand (`force-dynamic`).
 - `/explore` — client-side search, category filter and pagination over `discovery/`; state lives in the URL.
-- `/api` — human docs for the public API (endpoint cards with example requests, link to `/schema/`).
+- `/api` — human docs for the public API (endpoint cards with example requests, link to `/schema/public/`).
 - `/view/[resource]/[id]` — public record page (`resource` is a category key, e.g. `monuments`); shows the record plus a related-records panel from `related/` when it returns groups, and a link to the record's graph view in the curator app. Unknown or unpublished records render a 404.
 - Navbar: the six categories link to filtered `/explore`; the primary **Curator access** button (and the contribute callout) links to `NEXT_PUBLIC_APP_URL`.
 - **Chat widget** (`src/components/chat/ChatWidget.tsx`, mounted in the root layout): anonymous `POST {API}/api/v1/assistant/chat/` from the browser via `src/lib/assistant-client.ts`. Needs `OPENROUTER_API_KEY` on the backend and the landing origin in the backend's `CORS_ALLOWED_ORIGINS`.

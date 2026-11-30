@@ -3,10 +3,10 @@ function trimSlash(url: string): string {
 }
 
 export const API_URL = trimSlash(
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000",
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
 );
 export const APP_URL = trimSlash(
-  process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
 );
 
 export interface Category {

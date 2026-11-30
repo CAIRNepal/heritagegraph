@@ -156,7 +156,7 @@ export function ExploreView() {
               Try again
             </button>
           </div>
-        ) : loading && !data ? (
+        ) : loading ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, i) => (
               <li key={i} className="h-36 animate-pulse border bg-surface-low" />
@@ -170,13 +170,11 @@ export function ExploreView() {
             </p>
           </div>
         ) : (
-          <ul
-            className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", loading && "opacity-60")}
-          >
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((r) => (
               <li key={`${r.resource}-${r.id}`} className="border bg-surface-low">
                 <Link
-                  href={`/view/${r.resource}/${r.id}`}
+                  href={`/view/${r.resource}/${encodeURIComponent(r.id)}`}
                   className="block h-full p-5 hover:bg-surface-high"
                 >
                   <span className="label-caps text-accent">{r.type}</span>

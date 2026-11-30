@@ -1,7 +1,8 @@
 """HTTP contract for the OpenAPI schema of the public API.
 
-Seam: anonymous GET of /schema/ (JSON). The schema must advertise the public
-read endpoints with their parameters, and must not advertise curator endpoints.
+Seam: anonymous GET of /schema/public/ (JSON). The public schema must advertise
+the public read endpoints with their parameters, and must not advertise curator
+endpoints. The full schema at /schema/ keeps documenting every API.
 """
 
 from rest_framework.test import APITestCase
@@ -14,7 +15,7 @@ class PublicOpenApiSchemaTest(APITestCase):
     def setUpTestData(cls):
         from rest_framework.test import APIClient
 
-        resp = APIClient().get("/schema/?format=json")
+        resp = APIClient().get("/schema/public/?format=json")
         cls.status = resp.status_code
         cls.schema = resp.json() if resp.status_code == 200 else {}
         cls.paths = cls.schema.get("paths", {})
@@ -69,3 +70,15 @@ class PublicOpenApiSchemaTest(APITestCase):
             for hidden in ("contribute", "assertions", "identity-candidates",
                            "entity-clusters", "review", "my-"):
                 self.assertNotIn(hidden, path)
+
+
+class FullOpenApiSchemaTest(APITestCase):
+    def test_full_schema_still_documents_non_public_endpoints(self):
+        resp = self.client.get("/schema/?format=json")
+        self.assertEqual(resp.status_code, 200)
+        paths = resp.json()["paths"]
+        self.assertIn(f"{BASE}/discovery/", paths)
+        self.assertTrue(
+            [p for p in paths if not p.startswith(f"{BASE}/")],
+            "full schema should include APIs outside the public cidoc subset",
+        )

@@ -509,7 +509,7 @@ PostgreSQL (user-level access, connection limits)
 | Frontend | Google | HTTPS | OAuth consent flow (via NextAuth) |
 | Frontend | Backend | HTTP (internal) | API calls (via browser, through Traefik) |
 | Browser | Landing | HTTP | Public exploration site |
-| Landing (server render + browser) | Backend | HTTP | Anonymous public API (`/api/v1/cidoc/discovery`, `featured`, `related`, `search`, `/schema/`) and chat (`/api/v1/assistant/chat/`); base URL baked at build time from `NEXT_PUBLIC_API_URL` (browser calls need the landing origin in backend CORS) |
+| Landing (server render + browser) | Backend | HTTP | Anonymous public API (`/api/v1/cidoc/discovery`, `featured`, `related`, `search`, `/schema/public/`) and chat (`/api/v1/assistant/chat/`); base URL baked at build time from `NEXT_PUBLIC_API_URL` (browser calls need the landing origin in backend CORS) |
 | Landing | Frontend (curator app) | link only | "Curator access" button to `NEXT_PUBLIC_APP_URL` (build-time) |
 | Backend | Google | HTTPS | Verify ID tokens (via google-auth) |
 | Backend | PostgreSQL | TCP | Database queries |
