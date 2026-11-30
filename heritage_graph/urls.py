@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 from drf_spectacular.views import (
@@ -17,7 +18,8 @@ from apps.heritage_data.auth_views import (
     ThrottledTokenRefreshView,
 )
 from apps.heritage_data.dev_auth import DevLoginView
-from apps.heritage_data.views import CurrentUserView, LogoutView, RegisterView
+from apps.heritage_data.dev_auth_utils import dev_auth_enabled
+from apps.heritage_data.views import CurrentUserView, LogoutView
 from apps.graph.lod_views import LodResourceView, VoidDatasetView
 from apps.graph.sparql_proxy import CARESparqlProxyView
 
@@ -70,23 +72,8 @@ urlpatterns = [
     path("api/v1/graph/", include("apps.graph.urls")),
     path("api/v1/assistant/", include("apps.assistant.urls")),
 
-    # Authentication
-    path("auth/", include("djoser.urls")),  # Djoser URLs
-    path("auth/", include("djoser.urls.jwt")),  # Djoser JWT URLs
+    # Authentication: Google is the only public login. Logout stays public-API.
     path("auth/logout/", LogoutView.as_view(), name="logout"),
-    # JWT Token
-    path(
-        "api/token/",
-        ThrottledTokenObtainPairView.as_view(),
-        name="token_obtain_pair",
-    ),
-    path(
-        "api/token/refresh/",
-        ThrottledTokenRefreshView.as_view(),
-        name="token_refresh",
-    ),
-    path("api/dev/login/", DevLoginView.as_view(), name="dev_login"),
-    path("api/register/", RegisterView.as_view(), name="register"),
     path("api/user/info", CurrentUserView.as_view(), name="current-user"),
     path("user/", include("apps.users.urls")),
     # Linked Open Data (Phase 1–2) — content negotiation + VoID/DCAT
@@ -98,3 +85,26 @@ urlpatterns = [
     path("sparql/", CARESparqlProxyView.as_view(), name="sparql-proxy"),
     path("api/v1/sparql/", CARESparqlProxyView.as_view(), name="sparql-proxy-v1"),
 ]
+
+# Password-based paths (SimpleJWT token pair, dev email login) are mounted only
+# when settings opt in (development). In production they are simply not routed,
+# so they answer 404. Django admin password login is unaffected. Djoser URLs
+# (registration, password reset, jwt) and /api/register/ are removed entirely:
+# no frontend caller exists.
+if getattr(settings, "PASSWORD_AUTH_PATHS_ENABLED", False):
+    urlpatterns += [
+        path(
+            "api/token/",
+            ThrottledTokenObtainPairView.as_view(),
+            name="token_obtain_pair",
+        ),
+        path(
+            "api/token/refresh/",
+            ThrottledTokenRefreshView.as_view(),
+            name="token_refresh",
+        ),
+    ]
+    if dev_auth_enabled():
+        urlpatterns.append(
+            path("api/dev/login/", DevLoginView.as_view(), name="dev_login")
+        )

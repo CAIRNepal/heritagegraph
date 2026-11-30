@@ -37,6 +37,8 @@ if not SECRET_KEY or SECRET_KEY.strip() in _INSECURE_SECRET_KEYS:
     )
 
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
+# Google is the only public login: password routes are not mounted.
+PASSWORD_AUTH_PATHS_ENABLED = False
 _allowed_raw = os.environ.get("ALLOWED_HOSTS", "")
 ALLOWED_HOSTS = [h.strip() for h in _allowed_raw.split(",") if h.strip()]
 
@@ -69,6 +71,12 @@ DATABASES = {
         "PORT": os.environ.get("DB_PORT", "5432"),
         "ATOMIC_REQUESTS": True,  # safer transactions
         "CONN_MAX_AGE": 300,  # persistent connections
+        # Validate a persistent connection before reuse so Django recovers
+        # after Postgres restarts/recreates without a backend restart.
+        "CONN_HEALTH_CHECKS": True,
+        # Fail fast when Postgres is down so /health/ answers within the
+        # container healthcheck timeout instead of hanging on connect.
+        "OPTIONS": {"connect_timeout": int(os.environ.get("DB_CONNECT_TIMEOUT", "3"))},
     }
 }
 

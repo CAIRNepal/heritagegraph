@@ -18,6 +18,8 @@
         docker-up docker-up-build docker-down docker-build \
         docker-logs docker-ps docker-shell docker-migrate \
         prod-up prod-down prod-build prod-logs \
+        dev-up dev-down dev-restart dev-rebuild dev-logs dev-migrate dev-superuser dev-health \
+        db-backup db-restore db-reset test-db-guard \
         backup restore clean prune \
         auth-dev auth-google auth-github auth-all auth-status auth-setup auth-add-github
 
@@ -218,6 +220,16 @@ help:
 	@echo "    make docker-shell   Django shell inside container"
 	@echo "    make docker-migrate Run migrations inside container"
 	@echo ""
+	@echo "  \033[1mDOCKER DEV LIFECYCLE\033[0m  (see documentation/developer/DEV_WORKFLOW.md)"
+	@echo "    make dev-up | dev-down          Start / stop stack (never removes volumes)"
+	@echo "    make dev-restart SERVICE=x      Restart a service"
+	@echo "    make dev-rebuild SERVICE=x      Rebuild + recreate backend|frontend only"
+	@echo "    make dev-logs SERVICE=x         Tail logs"
+	@echo "    make dev-migrate | dev-superuser | dev-health"
+	@echo "    make db-backup                  pg_dump -Fc into backups/"
+	@echo "    make db-restore FILE=...        Restore dump (confirms, backs up first)"
+	@echo "    make db-reset                   DESTRUCTIVE guarded drop/create of dev DB"
+	@echo ""
 	@echo "  \033[1mPRODUCTION\033[0m"
 	@echo "    make prod-up        Start production services"
 	@echo "    make prod-down      Stop production services"
@@ -402,8 +414,56 @@ docker-migrate: ## Run migrations inside backend container
 	docker-compose exec backend python manage.py migrate
 
 # ================================================================
-# PRODUCTION
+# DOCKER DEV LIFECYCLE (plain `docker compose`, main docker-compose.yml)
+# None of these use `down -v`. Only db-reset / db-restore destroy data,
+# and both take a backup first. Guards live in scripts/dev/.
 # ================================================================
+DC := docker compose
+SERVICE ?=
+
+dev-up: ## Start the dev stack (build if needed)
+	$(DC) up -d --build
+
+dev-down: ## Stop the dev stack; volumes (database) are kept
+	$(DC) down
+
+dev-restart: ## Restart one service: make dev-restart SERVICE=backend
+	@test -n "$(SERVICE)" || (echo "Usage: make dev-restart SERVICE=backend" >&2; exit 1)
+	$(DC) restart $(SERVICE)
+
+dev-rebuild: ## Rebuild + recreate backend or frontend: make dev-rebuild SERVICE=backend
+	@case "$(SERVICE)" in backend|frontend) ;; *) echo "Usage: make dev-rebuild SERVICE=backend|frontend (postgres is never rebuilt)" >&2; exit 1;; esac
+	$(DC) up -d --build --no-deps $(SERVICE)
+
+dev-logs: ## Tail logs: make dev-logs [SERVICE=backend]
+	$(DC) logs -f --tail=200 $(SERVICE)
+
+dev-migrate: ## Run Django migrations in the backend container
+	$(DC) exec backend python manage.py migrate
+
+dev-superuser: ## Create a Django superuser in the backend container
+	$(DC) exec backend python manage.py createsuperuser
+
+dev-health: ## Compose status + backend /health/ (checked inside the container)
+	$(DC) ps
+	$(DC) exec -T backend curl -fsS http://localhost:8000/health/
+	@echo ""
+
+db-backup: ## Timestamped pg_dump -Fc into backups/ (gitignored)
+	@bash scripts/dev/db-backup.sh
+
+db-restore: ## Restore a dump over dev data: make db-restore FILE=backups/x.dump
+	@test -n "$(FILE)" || (echo "Usage: make db-restore FILE=backups/hg-xxx.dump" >&2; exit 1)
+	@bash scripts/dev/db-restore.sh "$(FILE)"
+
+db-reset: ## DESTRUCTIVE: guarded drop+recreate of the dev database (see DEV_WORKFLOW.md)
+	@bash scripts/dev/db-reset.sh
+
+test-db-guard: ## Docker-free tests of the db-reset guards
+	@bash scripts/dev/tests/test-db-guard.sh
+
+# ================================================================
+# PRODUCTION
 prod-up: ## Start production services
 	docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 
