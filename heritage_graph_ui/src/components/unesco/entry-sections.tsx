@@ -99,7 +99,6 @@ export function ZoneCard({
             aspect="4 / 3"
             creditPlacement="none"
             sizes="(max-width: 640px) 78vw, (max-width: 1024px) 52vw, 30rem"
-            imageClassName="transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:"
           />
         </Link>
       </TiltCard>

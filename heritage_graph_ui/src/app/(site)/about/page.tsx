@@ -107,7 +107,7 @@ function TextLink({
     <Link href={href} className={cls}>
       {children}
       <IconArrowRight
-        className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
+        className="size-4"
         aria-hidden="true"
       />
     </Link>
@@ -446,7 +446,7 @@ export default function AboutPage() {
                 >
                   <span className="font-serif text-xl leading-tight">{label}</span>
                   <IconArrowRight
-                    className="size-5 shrink-0 text-primary transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
+                    className="size-5 shrink-0 text-primary"
                     aria-hidden="true"
                   />
                 </Link>

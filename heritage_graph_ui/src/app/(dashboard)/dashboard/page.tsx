@@ -106,7 +106,7 @@ export default function Page() {
             <Link href="/graphview" className={linkCls}>
               {t('exploreGraph')}
               <IconArrowRight
-                className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
+                className="size-4"
                 aria-hidden="true"
               />
             </Link>
@@ -202,7 +202,7 @@ export default function Page() {
           <Link href="/knowledge/entity" className={linkCls}>
             {t('viewAllCategories')}
             <IconArrowRight
-              className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
+              className="size-4"
               aria-hidden="true"
             />
           </Link>
