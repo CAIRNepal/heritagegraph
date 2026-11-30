@@ -352,7 +352,7 @@ export default function PipelinePage() {
         initial="hidden" animate="show" variants={staggerContainer}
         className={`relative overflow-hidden ${glassCard} p-8`}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-accent rounded-xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-xl" />
         <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
@@ -572,9 +572,9 @@ export default function PipelinePage() {
             <TabsContent value="assertions" className="mt-4">
               <div className={glassCard}>
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="hairline-table">
                     <TableHeader>
-                      <TableRow className="bg-muted/50 border-border">
+                      <TableRow className="border-border">
                         <TableHead className="text-muted-foreground w-36">Route</TableHead>
                         <TableHead className="text-muted-foreground">Subject</TableHead>
                         <TableHead className="text-muted-foreground">Predicate</TableHead>
@@ -587,7 +587,7 @@ export default function PipelinePage() {
                       {assertions.map((a, i) => (
                         <TableRow
                           key={i}
-                          className="border-border hover:bg-accent/40"
+                          className="border-border hover:bg-accent"
                         >
                           <TableCell>
                             <Badge variant="secondary" className={`text-[10px] ${ROUTE_STYLE[a.route] ?? ''}`}>

@@ -308,10 +308,10 @@ export function TabularIngestionWizard() {
               </Button>
             </div>
 
-            <div className="overflow-auto rounded-md border">
-              <table className="w-full text-left text-xs">
+            <div className="overflow-auto border">
+              <table className="hairline-table w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b bg-muted/40">
+                  <tr className="border-b">
                     <th className="p-2">#</th>
                     {columns.slice(0, 6).map((c) => (
                       <th key={c} className="p-2 whitespace-nowrap">

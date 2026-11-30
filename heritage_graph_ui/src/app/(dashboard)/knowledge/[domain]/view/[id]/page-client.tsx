@@ -39,6 +39,7 @@ import {
   authorNamesFromRecord,
   buildEntitySubtitleParts,
   contributorFromRecord,
+  nepaliNameFromRecord,
 } from "@/lib/knowledge/entity-view-utils";
 import { motion } from "framer-motion";
 import { cidocResourceFromApiEndpoint } from "@/lib/knowledge/cidoc-api-path";
@@ -288,6 +289,7 @@ export default function OntologyViewPage() {
     <>
       <EntityViewHeader
         displayName={displayName}
+        nepaliName={nepaliNameFromRecord(record)}
         entityTypeLabel={ontologyClass.label}
         status={status}
         subtitleParts={subtitleParts}
@@ -299,37 +301,37 @@ export default function OntologyViewPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-muted/40 p-1.5 sm:flex-nowrap">
+            <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-muted p-1.5 sm:flex-nowrap">
               <TabsTrigger
                 value="details"
-                className="flex-1 rounded-lg px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                className="flex-1 px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 Details
               </TabsTrigger>
               <TabsTrigger
                 value="discussion"
-                className="flex-1 gap-1.5 rounded-lg px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                className="flex-1 gap-1.5 px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
                 Discussion
               </TabsTrigger>
               <TabsTrigger
                 value="forks"
-                className="flex-1 gap-1.5 rounded-lg px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                className="flex-1 gap-1.5 px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <GitFork className="h-3.5 w-3.5" />
                 Forks
               </TabsTrigger>
               <TabsTrigger
                 value="history"
-                className="flex-1 gap-1.5 rounded-lg px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                className="flex-1 gap-1.5 px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <History className="h-3.5 w-3.5" />
                 History
               </TabsTrigger>
               <TabsTrigger
                 value="provenance"
-                className="flex-1 gap-1.5 rounded-lg px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                className="flex-1 gap-1.5 px-3 py-2 text-sm sm:flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <ScrollText className="h-3.5 w-3.5" />
                 Assertions
@@ -346,7 +348,7 @@ export default function OntologyViewPage() {
             </TabsContent>
 
             <TabsContent value="discussion" className="mt-4">
-              <div className="rounded-lg border bg-card p-4">
+              <div className="border border-border bg-card p-4">
                 {hasEntityFeatures ? (
                   <EntityComments entityId={culturalEntityId!} />
                 ) : (
@@ -362,7 +364,7 @@ export default function OntologyViewPage() {
             </TabsContent>
 
             <TabsContent value="forks" className="mt-4">
-              <div className="rounded-lg border bg-card p-4">
+              <div className="border border-border bg-card p-4">
                 {hasEntityFeatures ? (
                   <ForkTreeView entityId={culturalEntityId!} />
                 ) : (
@@ -378,7 +380,7 @@ export default function OntologyViewPage() {
             </TabsContent>
 
             <TabsContent value="history" className="mt-4">
-              <div className="rounded-lg border bg-card p-4 space-y-3">
+              <div className="border border-border bg-card p-4 space-y-3">
                 {hasEntityFeatures ? (
                   <>
                     <p className="text-sm text-muted-foreground">
@@ -389,7 +391,7 @@ export default function OntologyViewPage() {
                       {revisions.map((rev) => (
                         <li
                           key={rev.revision_id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/30 px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 border border-border bg-muted px-3 py-2"
                         >
                           <div>
                             <span className="font-medium">Revision {rev.revision_number}</span>
@@ -433,7 +435,7 @@ export default function OntologyViewPage() {
                   culturalEntityId={culturalEntityId}
                 />
               ) : (
-                <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+                <div className="border border-border bg-card p-4 text-sm text-muted-foreground">
                   Assertions panel is available for CIDOC-backed entity types.
                 </div>
               )}
@@ -447,7 +449,7 @@ export default function OntologyViewPage() {
               initial="hidden"
               animate="show"
               variants={fadeInUp}
-              className="flex max-h-[min(70vh,32rem)] flex-col overflow-hidden rounded-lg border bg-card"
+              className="flex max-h-[min(70vh,32rem)] flex-col overflow-hidden border border-border bg-card"
             >
               <div className="shrink-0 border-b bg-muted/30 px-4 py-3">
                 <div className="flex items-start justify-between gap-2">

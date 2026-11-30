@@ -16,7 +16,7 @@ export function DegradedSchemaBanner() {
   return (
     <div
       role="status"
-      className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
+      className="mb-2 flex items-center justify-between gap-3 border border-border bg-muted px-3 py-2 text-sm text-muted-foreground"
     >
       <span>
         {degradedReason === "snapshot"

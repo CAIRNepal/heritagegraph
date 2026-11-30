@@ -133,7 +133,7 @@ export function OntologyFormPreviewCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="rounded-2xl border border-primary/30 bg-white/80 shadow-sm backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/80"
+      className="border border-border bg-card"
       aria-label="Live preview of your contribution"
     >
       {/* Top strip: class chip + PREVIEW tag */}

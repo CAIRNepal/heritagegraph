@@ -147,7 +147,7 @@ export function EntityMetadataGrid({
 
   if (rows.length === 0 && !hasExternal && !hasHighlights) {
     return (
-      <p className="rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
+      <p className="border border-dashed border-border bg-muted px-4 py-8 text-center text-sm text-muted-foreground">
         No fields to display.
       </p>
     );
@@ -156,22 +156,22 @@ export function EntityMetadataGrid({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/60 bg-card/40 px-4 py-5 sm:px-6",
+        "border border-border bg-card px-4 py-5 sm:px-6",
         className,
       )}
     >
       {hasHighlights ? (
-        <div className="mb-6 border-b border-border/50 pb-5">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="mb-6 border-b border-border pb-5">
+          <h3 className="label-caps mb-3 text-muted-foreground">
             Highlights
           </h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {highlightFields.map((field) => (
               <div
                 key={field.key}
-                className="rounded-lg border border-border/60 bg-muted/20 px-3 py-2"
+                className="border border-border bg-muted px-3 py-2"
               >
-                <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                <dt className="label-caps text-muted-foreground">
                   {field.label}
                 </dt>
                 <dd className="mt-0.5 text-sm font-medium text-foreground">
@@ -183,26 +183,26 @@ export function EntityMetadataGrid({
         </div>
       ) : null}
       {hasExternal ? (
-        <div className="mb-6 border-b border-border/50 pb-5">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="mb-6 border-b border-border pb-5">
+          <h3 className="label-caps mb-2 text-muted-foreground">
             Linked data identifiers
           </h3>
           <ExternalIdentifiers ids={externalIds} externalUri={externalUri} />
         </div>
       ) : null}
-      <div className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
         {rows.map((row, i) => {
           if (row.kind === "section") {
             return (
               <div
                 key={`s-${row.label}-${i}`}
-                className="col-span-full border-t border-border/50 pt-5 first:border-t-0 first:pt-0"
+                className="col-span-full pt-6 first:pt-0"
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h3 className="label-caps border-b border-border pb-2 text-muted-foreground">
                   {row.label}
                 </h3>
                 {row.description ? (
-                  <p className="mt-1 text-sm text-muted-foreground">{row.description}</p>
+                  <p className="reading-column mx-0 mt-2 text-sm text-muted-foreground">{row.description}</p>
                 ) : null}
               </div>
             );
@@ -210,9 +210,9 @@ export function EntityMetadataGrid({
           const formatted = formatFieldValue(row.value, row.field);
           const fromOntology = ontologyClass.fields.some((f) => f.key === row.field.key);
           return (
-            <div key={row.field.key + String(i)} className="min-w-0 space-y-1">
-              <dt className="text-xs font-medium text-muted-foreground">{row.field.label}</dt>
-              <dd className="text-sm text-foreground">
+            <div key={row.field.key + String(i)} className="min-w-0 space-y-1 border-b border-border py-3">
+              <dt className="label-caps text-muted-foreground">{row.field.label}</dt>
+              <dd className="text-sm text-foreground tabular-figures">
                 {fromOntology ? (
                   renderValue(row.field, row.value, formatted)
                 ) : (

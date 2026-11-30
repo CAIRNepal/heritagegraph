@@ -10,6 +10,8 @@ import {
 } from '@/lib/auth-errors';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { archivalPrimaryButton, archivalSecondaryButton } from '@/lib/shell-styles';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -134,7 +136,7 @@ export default function LoginRedirectPageClient({
         <div className="space-y-3">
           {googleOAuthConfigured ? (
             <>
-              <Button className="w-full" type="button" onClick={continueWithGoogle}>
+              <Button className={cn('w-full', archivalPrimaryButton)} type="button" onClick={continueWithGoogle}>
                 {displayError ? 'Try again with Google' : 'Continue with Google'}
               </Button>
               <p className="text-xs text-muted-foreground text-center">
@@ -144,7 +146,7 @@ export default function LoginRedirectPageClient({
           ) : null}
 
           {devAuthEnabled ? (
-            <div className="space-y-3 rounded-lg border border-dashed p-4 text-left">
+            <div className="space-y-3 border border-dashed border-border p-4 text-left">
               <p className="text-sm font-medium">Dev sign-in</p>
               <p className="text-xs text-muted-foreground">
                 Development only — no password. Run{' '}
@@ -162,7 +164,7 @@ export default function LoginRedirectPageClient({
                 />
               </div>
               <Button
-                className="w-full"
+                className={cn('w-full', archivalSecondaryButton)}
                 type="button"
                 variant="secondary"
                 disabled={devSubmitting}
@@ -174,7 +176,7 @@ export default function LoginRedirectPageClient({
           ) : null}
 
           {!canSignIn ? (
-            <Button className="w-full" type="button" variant="outline" asChild>
+            <Button className={cn('w-full', archivalSecondaryButton)} type="button" variant="outline" asChild>
               <Link href="/">Back to home</Link>
             </Button>
           ) : null}

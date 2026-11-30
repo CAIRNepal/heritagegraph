@@ -46,9 +46,9 @@ export function CompetingIdentitiesPanel({ summary }: { summary: IdentitySummary
   }
 
   return (
-    <div className="rounded-md border border-amber-200/80 bg-amber-50/40 p-3 dark:border-amber-900/50 dark:bg-amber-950/20">
+    <div className="border border-border bg-muted p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-900 dark:text-amber-100">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
           Competing identities
         </h4>
         <Badge variant="outline" className="text-[10px]">
@@ -61,7 +61,7 @@ export function CompetingIdentitiesPanel({ summary }: { summary: IdentitySummary
       </p>
       <ul className="mt-3 space-y-3">
         {summary.clusters.map((c) => (
-          <li key={c.cluster_id} className="rounded border bg-background/80 p-2 text-sm">
+          <li key={c.cluster_id} className="border border-border bg-background p-2 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
@@ -71,8 +71,8 @@ export function CompetingIdentitiesPanel({ summary }: { summary: IdentitySummary
                       variant="secondary" 
                       className={cn(
                         "text-[9px] uppercase font-bold px-1.5 h-4",
-                        c.best_source_rank === 1 ? "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-400" :
-                        c.best_source_rank <= 2 ? "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300" :
+                        c.best_source_rank === 1 ? "bg-accent text-accent-foreground border-border" :
+                        c.best_source_rank <= 2 ? "bg-muted text-foreground border-border" :
                         "bg-muted text-muted-foreground"
                       )}
                     >
@@ -96,13 +96,13 @@ export function CompetingIdentitiesPanel({ summary }: { summary: IdentitySummary
             </div>
 
             {c.subject_membership_chain?.length ? (
-              <div className="mt-2 rounded border border-muted/70 bg-muted/20 p-2">
+              <div className="mt-2 border border-border bg-muted p-2">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Membership evidence chain
                 </p>
                 <ul className="mt-1.5 space-y-1.5 text-xs">
                   {c.subject_membership_chain.map((row) => (
-                    <li key={row.assertion_id} className="rounded border bg-background/70 p-1.5">
+                    <li key={row.assertion_id} className="border border-border bg-background p-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium">
                           {row.source_type || "unknown source"}

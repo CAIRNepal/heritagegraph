@@ -55,7 +55,7 @@ export function Leaderboard({ type }: LeaderboardProps) {
   }, [type]);
 
   return (
-    <Card className="w-full shadow-md border border-border">
+    <Card className="w-full border border-border">
       <CardHeader>
         <CardTitle className="text-lg sm:text-xl">🏆 {type} Leaderboard</CardTitle>
       </CardHeader>

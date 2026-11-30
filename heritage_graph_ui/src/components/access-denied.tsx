@@ -54,7 +54,7 @@ const roleConfig = {
 const colorClasses = {
   purple: {
     border: 'border-primary/30 dark:border-primary/30',
-    bg: 'bg-gradient-to-b from-hero-from to-white dark:from-hero-from dark:to-gray-950',
+    bg: 'bg-gradient-to-b from-hero-from to-hero-to',
     iconBg: 'bg-primary/10 dark:bg-primary/10',
     iconText: 'text-primary dark:text-primary',
     infoBorder: 'border-primary/30 dark:border-primary/30',
@@ -64,7 +64,7 @@ const colorClasses = {
   },
   blue: {
     border: 'border-primary/30 dark:border-primary/30',
-    bg: 'bg-gradient-to-b from-hero-from to-white dark:from-hero-from dark:to-gray-950',
+    bg: 'bg-gradient-to-b from-hero-from to-hero-to',
     iconBg: 'bg-primary/10 dark:bg-primary/10',
     iconText: 'text-primary dark:text-primary',
     infoBorder: 'border-primary/30 dark:border-primary/30',
