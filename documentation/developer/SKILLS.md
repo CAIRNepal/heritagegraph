@@ -36,13 +36,13 @@ Each feature is listed with:
 |-------|-------|
 | Backend view | `heritage_data/views.py` → `RegisterView`, `SimpleRegisterView` |
 | Backend serializer | `heritage_data/serializers.py` → `RegisterSerializer` |
-| Backend URL | `POST /api/register/` and `POST /data/register/` |
+| Backend URL | Removed: public registration is closed (Google is the only public login) |
 
 ### JWT Token Management — Working
 
 | Layer | Files |
 |-------|-------|
-| Obtain token | `POST /api/token/` → SimpleJWT `TokenObtainPairView` |
+| Obtain token (dev only, 404 in production) | `POST /api/token/` → SimpleJWT `TokenObtainPairView` |
 | Refresh token | `POST /api/token/refresh/` → SimpleJWT `TokenRefreshView` |
 | Blacklist token | `POST /data/blacklist/` → `BlacklistTokenView` |
 

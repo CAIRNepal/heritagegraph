@@ -37,6 +37,8 @@ if not SECRET_KEY or SECRET_KEY.strip() in _INSECURE_SECRET_KEYS:
     )
 
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
+# Google is the only public login: password routes are not mounted.
+PASSWORD_AUTH_PATHS_ENABLED = False
 _allowed_raw = os.environ.get("ALLOWED_HOSTS", "")
 ALLOWED_HOSTS = [h.strip() for h in _allowed_raw.split(",") if h.strip()]
 

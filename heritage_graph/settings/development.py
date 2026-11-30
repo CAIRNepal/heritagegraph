@@ -10,6 +10,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "django-insecure-03eebp+*3833bj!9v)r41dvnv8eg%#avt!eyq7s=kk8@&plg^$"
 DEBUG = True
+# Dev-only password/token paths (SimpleJWT, dev login). Closed elsewhere.
+PASSWORD_AUTH_PATHS_ENABLED = True
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "0.0.0.0", "app.localhost","backend.localhost", "backend"]
 
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")  # noqa: F405

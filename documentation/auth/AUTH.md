@@ -66,7 +66,7 @@ The **Django API** still accepts multiple token types depending on `settings` (G
 3. `session.accessToken` is the Google token used for API calls. NextAuth refreshes it while a refresh token is available.
 4. Django verifies the token (see `apps/heritage_data/authentication.py`) and attaches `request.user`.
 
-**API-only / automation:** You can still obtain a SimpleJWT access token with `POST /api/token/` against Django; that path does not use the Next.js login page.
+**API-only / automation:** In development only (`PASSWORD_AUTH_PATHS_ENABLED`; not routed in production) you can obtain a SimpleJWT access token with `POST /api/token/` against Django; that path does not use the Next.js login page.
 
 ---
 
