@@ -71,6 +71,12 @@ DATABASES = {
         "PORT": os.environ.get("DB_PORT", "5432"),
         "ATOMIC_REQUESTS": True,  # safer transactions
         "CONN_MAX_AGE": 300,  # persistent connections
+        # Validate a persistent connection before reuse so Django recovers
+        # after Postgres restarts/recreates without a backend restart.
+        "CONN_HEALTH_CHECKS": True,
+        # Fail fast when Postgres is down so /health/ answers within the
+        # container healthcheck timeout instead of hanging on connect.
+        "OPTIONS": {"connect_timeout": int(os.environ.get("DB_CONNECT_TIMEOUT", "3"))},
     }
 }
 

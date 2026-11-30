@@ -3,9 +3,13 @@
 # ================================================================
 # Provides health check endpoints for load balancers and monitoring
 
+import logging
+
 from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
+
+logger = logging.getLogger(__name__)
 
 
 def _api_base_url(request) -> str:
@@ -36,7 +40,9 @@ def deployment_index(request):
         return JsonResponse(links)
 
     if request.method == "HEAD":
-        return HttpResponse(status=200, headers={"Content-Type": "text/html; charset=utf-8"})
+        return HttpResponse(
+            status=200, headers={"Content-Type": "text/html; charset=utf-8"}
+        )
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -75,17 +81,27 @@ def deployment_index(request):
 @require_http_methods(["GET", "HEAD"])
 def health_check(request):
     """
-    Basic health check endpoint.
-    Returns 200 if service is running.
+    Liveness + database probe used by the Docker/Traefik healthchecks.
+
+    Plain Django view on purpose: it never touches DRF authentication or
+    throttling, so it cannot be rate-limited or rejected by bad credentials.
+    Returns 200 {"status": "ok"} when ``SELECT 1`` succeeds, otherwise
+    503 {"status": "unavailable"}. Failures are logged server-side only; the
+    response never carries exception text, hosts or credentials.
     """
-    return JsonResponse(
-        {
-            "status": "healthy",
-            "service": "heritage-backend",
-            "version": "1.0.0",
-        },
-        status=200,
-    )
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception:
+        logger.exception("Health check: database unavailable")
+        # Drop the broken connection so the next probe reconnects cleanly.
+        try:
+            connection.close()
+        except Exception:  # pragma: no cover - best effort
+            pass
+        return JsonResponse({"status": "unavailable"}, status=503)
+    return JsonResponse({"status": "ok"}, status=200)
 
 
 @require_http_methods(["GET"])
@@ -131,7 +147,10 @@ def check_oxigraph():
         from apps.graph.client import graph_client
 
         ok = graph_client.health()
-        return {"healthy": ok, "message": "Oxigraph reachable" if ok else "Oxigraph unreachable"}
+        return {
+            "healthy": ok,
+            "message": "Oxigraph reachable" if ok else "Oxigraph unreachable",
+        }
     except Exception as e:
         return {"healthy": False, "message": f"Oxigraph health check failed: {str(e)}"}
 
