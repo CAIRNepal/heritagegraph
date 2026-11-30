@@ -169,7 +169,7 @@ export default function OrganizationsPage() {
                     <Plus className="h-4 w-4" /> New Organization
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[520px]">
+                <DialogContent className="field-scope sm:max-w-[520px]">
                   <DialogHeader>
                     <DialogTitle>Create Organization</DialogTitle>
                     <DialogDescription>Start a new organization to coordinate heritage research.</DialogDescription>

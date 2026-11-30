@@ -119,7 +119,7 @@ export function CidocEntityPicker({
           <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+      <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
         <Input
           placeholder="Filter…"
           value={search}
@@ -265,7 +265,7 @@ export function DataSourcePicker({
             <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" aria-hidden />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+        <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
           <Input
             placeholder="Filter by name, author, citation…"
             value={search}
@@ -440,7 +440,7 @@ export function DataSourceAddPicker({
             Add source
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+        <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
         <Input
           placeholder="Filter…"
           value={search}
@@ -633,7 +633,7 @@ export function EntityClusterPicker({
           <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+      <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
         <Input
           placeholder="Filter by label…"
           value={search}

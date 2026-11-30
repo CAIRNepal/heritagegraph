@@ -411,7 +411,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           {item.title}
         </Button>
       </DrawerTrigger>
-      <DrawerContent>
+      <DrawerContent className="field-scope">
         <DrawerHeader className="gap-1">
           <DrawerTitle>{item.title}</DrawerTitle>
           <DrawerDescription>Submission ID: {item.submission_id}</DrawerDescription>

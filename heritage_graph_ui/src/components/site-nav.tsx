@@ -148,7 +148,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         >
           <Menu className="size-4.5" aria-hidden="true" />
         </SheetTrigger>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent side="left" className="field-scope w-72 p-0">
           <SheetTitle className="border-b border-border px-5 py-4 font-serif text-base">
             {t('navigation')}
           </SheetTitle>

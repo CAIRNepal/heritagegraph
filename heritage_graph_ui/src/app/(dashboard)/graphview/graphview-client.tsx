@@ -759,7 +759,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
               Layout: {layoutLabel}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-56 p-2">
+          <PopoverContent align="start" className="field-scope w-56 p-2">
             <p className="mb-1.5 px-2 label-caps text-muted-foreground">
               Arrangement
             </p>

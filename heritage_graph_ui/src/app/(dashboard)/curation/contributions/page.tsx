@@ -320,7 +320,7 @@ export default function ContributionQueuePage() {
         </motion.div>
 
         <Dialog open={applyOpen} onOpenChange={setApplyOpen}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="field-scope sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Apply to be a reviewer</DialogTitle>
               <DialogDescription>

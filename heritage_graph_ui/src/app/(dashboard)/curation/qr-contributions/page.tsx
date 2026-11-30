@@ -480,7 +480,7 @@ export default function QRContributionsPage() {
 
       {/* Review Dialog */}
       <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="field-scope max-w-2xl">
           <DialogHeader>
             <DialogTitle>Review Contribution</DialogTitle>
             <DialogDescription>

@@ -76,7 +76,7 @@ export function RailControls({
               {t('methods.buttonLabel')}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" sideOffset={8} className="w-[min(34rem,92vw)] p-0">
+          <PopoverContent align="start" sideOffset={8} className="field-scope w-[min(34rem,92vw)] p-0">
             <MuseumMethodsPanel
               dataSource={dataSource}
               liveApiBase={liveApiBase}

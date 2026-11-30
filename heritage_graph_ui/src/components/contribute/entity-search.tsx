@@ -356,7 +356,7 @@ export function EntitySearch({
       {/* Inline create dialog (only when no external onCreate handler) */}
       {!onCreate && (
         <Dialog open={creating} onOpenChange={setCreating}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="field-scope sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Create New Entry</DialogTitle>
             </DialogHeader>

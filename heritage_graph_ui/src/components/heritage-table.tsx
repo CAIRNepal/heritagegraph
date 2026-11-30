@@ -720,7 +720,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
         onOpenChange={setOpen}
         direction={isMobile ? 'bottom' : 'right'}
       >
-        <DrawerContent>
+        <DrawerContent className="field-scope">
           <DrawerHeader className="gap-1">
             <DrawerTitle>{item.title}</DrawerTitle>
             <DrawerDescription>ID: {item.id}</DrawerDescription>

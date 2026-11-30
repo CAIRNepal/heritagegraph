@@ -664,7 +664,7 @@ export default function UserProfilePage() {
                       <DialogTrigger asChild>
                         <Button className="w-full gap-2"><Edit3 className="h-4 w-4" /> Edit Profile</Button>
                       </DialogTrigger>
-                      <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
+                      <DialogContent className="field-scope sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
                           <DialogTitle>Edit Profile</DialogTitle>
                           <DialogDescription>Update your public profile information.</DialogDescription>

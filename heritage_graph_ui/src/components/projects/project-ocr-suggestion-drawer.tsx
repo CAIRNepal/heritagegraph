@@ -106,7 +106,7 @@ export function ProjectOcrSuggestionDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg overflow-y-auto">
+      <SheetContent className="field-scope sm:max-w-lg overflow-y-auto">
         <SheetHeader>
           <SheetTitle>OCR suggestions</SheetTitle>
           <SheetDescription>

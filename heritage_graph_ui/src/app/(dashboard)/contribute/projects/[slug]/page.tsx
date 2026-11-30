@@ -306,7 +306,7 @@ export default function ProjectDetailPage() {
         </div>
 
         <Dialog open={revisionDialogOpen} onOpenChange={setRevisionDialogOpen}>
-          <DialogContent>
+          <DialogContent className="field-scope">
             <DialogHeader>
               <DialogTitle>Request revision</DialogTitle>
             </DialogHeader>
