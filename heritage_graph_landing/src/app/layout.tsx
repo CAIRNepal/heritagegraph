@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { Inter, Newsreader } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader" });
+
+export const metadata: Metadata = {
+  title: "HeritageGraph",
+  description: "Explore Nepal's cultural heritage as open linked data.",
+  icons: { icon: "/logo.svg" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
+      <body className="flex min-h-screen flex-col antialiased">
+        <ThemeProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
