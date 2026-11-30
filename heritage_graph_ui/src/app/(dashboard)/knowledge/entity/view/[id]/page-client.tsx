@@ -14,6 +14,7 @@ import { OntologyUnavailablePanel } from "@/components/ontology/OntologyUnavaila
 import { useOntology } from "@/lib/ontology/OntologyProvider";
 import type { OntologyClass, OntologyField } from "@/lib/ontology";
 import { motion } from "framer-motion";
+import { nepaliNameFromRecord } from "@/lib/knowledge/entity-view-utils";
 import { IconSparkles } from "@tabler/icons-react";
 import { ReactionButtons } from "@/components/reaction-buttons";
 import { ShareButton } from "@/components/share-button";
@@ -112,13 +113,16 @@ export default function EntityViewPage() {
   return (
     <motion.div initial="initial" animate="animate" variants={staggerContainer} className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
-      <motion.div variants={fadeInUp} className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border border-primary/30 dark:border-gray-700 rounded-2xl shadow-lg p-6">
+      <motion.div variants={fadeInUp} className="border border-border bg-card p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
             <Button variant="ghost" size="sm" onClick={() => router.push(`/knowledge/${ontologyClass.key}`)}>
               <ArrowLeft className="h-4 w-4 mr-2" /> Back to {ontologyClass.labelPlural}
             </Button>
-            <h1 className="text-2xl md:text-3xl font-bold text-primary dark:text-primary">{displayName}</h1>
+            <h1 className="font-serif text-2xl md:text-3xl font-semibold text-foreground">{displayName}</h1>
+            {nepaliNameFromRecord(record) ? (
+              <p lang="ne" className="text-xl text-foreground">{nepaliNameFromRecord(record)}</p>
+            ) : null}
             <div className="flex items-center gap-2 flex-wrap">
               {status && <Badge variant="secondary" className="capitalize">{status.replace(/_/g, " ")}</Badge>}
               <Badge variant="outline" className="gap-1"><Tag className="h-3 w-3" /> {ontologyClass.label}</Badge>
@@ -143,13 +147,13 @@ export default function EntityViewPage() {
 
           <TabsContent value="details" className="space-y-4">
             {sections.map((section) => (
-              <div key={section.key} className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border border-primary/30 dark:border-gray-700 rounded-xl p-4">
-                <h3 className="font-semibold text-lg mb-3 text-primary dark:text-primary">{section.label}</h3>
+              <div key={section.key} className="border border-border bg-card p-4">
+                <h3 className="label-caps mb-3 border-b border-border pb-2 text-muted-foreground">{section.label}</h3>
                 <Table>
                   <TableBody>
                     {(fieldsBySection[section.key] || []).map((field) => (
                       <TableRow key={field.key}>
-                        <TableCell className="font-medium w-1/3">{field.label}</TableCell>
+                        <TableCell className="label-caps w-1/3 text-muted-foreground">{field.label}</TableCell>
                         <TableCell>{formatFieldValue(record[field.key], field)}</TableCell>
                       </TableRow>
                     ))}

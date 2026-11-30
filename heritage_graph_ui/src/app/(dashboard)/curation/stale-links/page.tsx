@@ -65,8 +65,8 @@ const ISSUE_LABELS: Record<string, string> = {
 };
 
 const ISSUE_COLORS: Record<string, string> = {
-  stale_link: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-  label_drift: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  stale_link: "bg-destructive/10 text-destructive",
+  label_drift: "bg-warning-soft text-warning",
   supersession: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
 };
 
@@ -148,7 +148,7 @@ function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProp
       </div>
 
       {alert.suggested_replacement_uri && (
-        <div className="text-xs text-muted-foreground bg-primary/10 dark:bg-primary/10 rounded-md px-3 py-1.5 border border-primary/30 dark:border-primary/30">
+        <div className="text-xs text-muted-foreground bg-primary/10 dark:bg-primary/10 px-3 py-1.5 border border-primary/30 dark:border-primary/30">
           Suggested replacement:{" "}
           <a
             href={alert.suggested_replacement_uri}
@@ -183,7 +183,7 @@ function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProp
           variant="outline"
           disabled={busy}
           onClick={() => handle(() => onResolve(alert.id))}
-          className="text-xs h-7 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+          className="text-xs h-7 text-success border-success/30"
         >
           <IconCheck className="w-3 h-3 mr-1" />
           Resolve

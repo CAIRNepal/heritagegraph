@@ -308,10 +308,10 @@ export function TabularIngestionWizard() {
               </Button>
             </div>
 
-            <div className="overflow-auto rounded-md border">
-              <table className="w-full text-left text-xs">
+            <div className="overflow-auto border">
+              <table className="hairline-table w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b bg-muted/40">
+                  <tr className="border-b">
                     <th className="p-2">#</th>
                     {columns.slice(0, 6).map((c) => (
                       <th key={c} className="p-2 whitespace-nowrap">
@@ -364,7 +364,7 @@ export function TabularIngestionWizard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="h-[280px] rounded-md border bg-muted/10">
+            <div className="h-[280px] border bg-muted/10">
               <ReactFlowProvider>
                 <ReactFlow nodes={flowGraph.nodes} edges={flowGraph.edges} fitView>
                   <Background gap={16} />
@@ -373,7 +373,7 @@ export function TabularIngestionWizard() {
               </ReactFlowProvider>
             </div>
             {compilePreview.validation_errors?.length ? (
-              <ul className="list-disc space-y-1 pl-5 text-xs text-amber-900 dark:text-amber-200">
+              <ul className="list-disc space-y-1 pl-5 text-xs text-warning">
                 {compilePreview.validation_errors.map((m) => (
                   <li key={m}>{m}</li>
                 ))}

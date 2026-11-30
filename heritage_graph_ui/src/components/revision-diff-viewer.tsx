@@ -183,7 +183,7 @@ export function RevisionDiffViewer({
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : error ? (
-            <div className="text-sm text-red-500 py-4 text-center">
+            <div className="text-sm text-destructive py-4 text-center">
               {error}
             </div>
           ) : diffEntries.length === 0 && diff ? (
@@ -194,19 +194,19 @@ export function RevisionDiffViewer({
             <div className="space-y-1">
               {/* Stats */}
               <div className="flex items-center gap-3 mb-4 text-xs">
-                <span className="flex items-center gap-1 text-green-600">
+                <span className="flex items-center gap-1 text-success">
                   <Plus className="h-3 w-3" /> {addedCount} added
                 </span>
-                <span className="flex items-center gap-1 text-red-600">
+                <span className="flex items-center gap-1 text-destructive">
                   <Minus className="h-3 w-3" /> {removedCount} removed
                 </span>
-                <span className="flex items-center gap-1 text-amber-600">
+                <span className="flex items-center gap-1 text-warning">
                   <Equal className="h-3 w-3" /> {changedCount} changed
                 </span>
               </div>
 
               {/* Diff Table */}
-              <div className="rounded-md border overflow-hidden">
+              <div className="border overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted/50">
@@ -239,7 +239,7 @@ export function RevisionDiffViewer({
                               isAdded && "text-muted-foreground",
                               !isAdded &&
                                 !isRemoved &&
-                                "bg-red-50 dark:bg-red-950/20"
+                                "bg-destructive/10"
                             )}
                           >
                             {isAdded ? (
@@ -258,8 +258,8 @@ export function RevisionDiffViewer({
                               isRemoved && "text-muted-foreground",
                               !isAdded &&
                                 !isRemoved &&
-                                "bg-green-50 dark:bg-green-950/20",
-                              isAdded && "bg-green-50 dark:bg-green-950/20"
+                                "bg-success/10",
+                              isAdded && "bg-success/10"
                             )}
                           >
                             {isRemoved ? (

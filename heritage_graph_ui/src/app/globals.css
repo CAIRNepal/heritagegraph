@@ -3,172 +3,160 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design tokens: DESIGN.md "Editorial Cultural Archive" (light theme).
+ * Parchment canvas, aged-plaster subdued surfaces, carbon text, cinnabar
+ * primary used sparingly, stone hairline borders. Colours live only here.
+ * Mapping to shadcn names:
+ *   background/foreground  surface / on-surface
+ *   card, popover          surface-container-lowest (white panel on parchment)
+ *   muted                  surface-container; muted-foreground on-surface-variant
+ *   secondary              secondary-container
+ *   accent                 surface-container-high. shadcn uses `accent` for
+ *                          hover/selected fills, so it is a quiet surface, NOT
+ *                          the cinnabar brand colour (that is --primary).
+ *   primary                primary (cinnabar #791c14)
+ *   destructive            error; border = outline-variant; input = outline
+ *   sidebar                surface-container-low
+ * Run `npm run check:contrast` after changing any value here.
+ */
 :root {
-  --background: #e5e9e5;
-  --foreground: #121815;
-  --card: #f1f4f0;
-  --card-foreground: #121815;
-  --popover: #f1f4f0;
-  --popover-foreground: #121815;
-  --primary: #26584a;
-  --primary-foreground: #f1f7f4;
-  /* Hero surfaces carry white text, so they need their own scale rather than
-     reusing --primary. In dark mode --primary is a light verdigris (#74b79c)
-     and white on it measures 2.1:1. These stops are deep schist green, dark in
-     both themes, so --hero-foreground stays legible.
-     Contrast vs #ffffff: from 15.4:1, to 8.5:1 (both pass WCAG AA). */
-  --hero-from: #0f1f1a;
-  --hero-to: #26584a;
+  --background: #fbf8fc;
+  --foreground: #1b1b1e;
+  --card: #ffffff;
+  --card-foreground: #1b1b1e;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1e;
+  --primary: #791c14;
+  --primary-foreground: #ffffff;
+  /* Hero surfaces carry white text. Deep cinnabar to near-black oxblood. */
+  --hero-from: #2a0a07;
+  --hero-to: #791c14;
   --hero-foreground: #ffffff;
-  --secondary: #d8ded8;
-  --secondary-foreground: #1c2621;
-  --muted: #d4dbd4;
-  --muted-foreground: #4f5a54;
-  --accent: #26584a;
-  --accent-foreground: #f1f7f4;
-  --destructive: #5e1509;
-  --destructive-foreground: #fdf7f6;
-  --border: #c6cfc7;
-  --input: #c6cfc7;
-  --ring: #26584a;
-  --chart-1: #7a5b16;
-  --chart-2: #26584a;
-  --chart-3: #626e67;
-  --chart-4: #6d3a4e;
+  --secondary: #e0dee9;
+  --secondary-foreground: #1b1b1e;
+  --muted: #f0edf1;
+  --muted-foreground: #57423f;
+  --accent: #e6e3e8;
+  --accent-foreground: #1b1b1e;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #dec0bb;
+  --input: #8a716e;
+  --ring: #791c14;
+  --chart-1: #791c14;
+  --chart-2: #4a3c30;
+  --chart-3: #5e5e67;
+  --chart-4: #7a5b16;
   --chart-5: #3f5f7a;
-  --sidebar: #eaeeea;
-  --sidebar-foreground: #121815;
-  --sidebar-primary: #26584a;
-  --sidebar-primary-foreground: #f1f7f4;
-  --sidebar-accent: #d4dbd4;
-  --sidebar-accent-foreground: #1c2621;
-  --sidebar-border: #c6cfc7;
-  --sidebar-ring: #26584a;
-  /* ── Status + ordinal tokens ──
-     `--success` is a positive-outcome colour. It has to stay distinguishable
-     from `--primary`, which is itself a green in this palette — the two are
-     held at least 1.4:1 apart in luminance and sit on different hue angles
-     (olive vs verdigris), so a "+12 points" never reads as a link. The medal scale is ordinal (gold >
-     silver > bronze) and always ships alongside a rank number, so the colour
-     is never the only channel. All pairs verified: foreground/background ≥ 4.5:1,
-     solid marks ≥ 3:1 against --card. */
-  /* Glyph drawn on top of a graph node's own fill. The node fill comes from the
-     ontology palette and is the same colour in both themes, so this does NOT
-     flip with the theme — it is a token so the value has one home, not because
-     it varies. Node fills sit at ~0.15–0.27 relative luminance, which keeps
-     this comfortably legible on every one of them. */
+  --sidebar: #f6f2f7;
+  --sidebar-foreground: #1b1b1e;
+  --sidebar-primary: #791c14;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dcd8df;
+  --sidebar-accent-foreground: #1b1b1e;
+  --sidebar-border: #dec0bb;
+  --sidebar-ring: #791c14;
+  /* Glyph drawn on top of a graph node's own fill. Node fills come from the
+     ontology palette and are the same in both themes, so this does not flip
+     with the theme. */
   --node-glyph: #f4f7f2;
-  /* Warning: an advisory state, distinct from --destructive (an error) and
-     from --primary (the accent). Used for the museum's "this narrative is
-     unverified" caution, which must read as a caveat, not as a brand flourish. */
+  /* ── Status + ordinal tokens ──
+     Warning (ochre, from the tertiary family) is an advisory state, distinct
+     from --destructive (error) and --primary (cinnabar): "this narrative is
+     unverified" must read as a caveat. Success stays green and is far from the
+     cinnabar primary in hue. Medals are ordinal and always ship with a rank
+     number, so colour is never the only channel. Text pairs >= 4.5:1, solid
+     marks >= 3:1 against --card (enforced by check:contrast). */
   --warning: #63480c;
-  --warning-soft: #f0e6cb;
-  --warning-on-soft: #5e4409;
+  --warning-soft: #f5decd;
+  --warning-on-soft: #4a3408;
   --warning-strong: #63480c;
-  --success: #4a7a24;
-  --success-foreground: #f4f9f0;
+  --success: #2f6b1f;
+  --success-foreground: #ffffff;
   --medal-gold: #8a6a1a;
-  --medal-gold-soft: #eee3c6;
+  --medal-gold-soft: #f1e6c8;
   --medal-gold-on-soft: #5c440f;
-  --medal-silver: #7c8280;
-  --medal-silver-soft: #e2e6e3;
-  --medal-silver-on-soft: #484d4b;
+  --medal-silver: #6a6c74;
+  --medal-silver-soft: #e4e1e6;
+  --medal-silver-on-soft: #46464f;
   --medal-bronze: #8f6440;
-  --medal-bronze-soft: #eddfd2;
+  --medal-bronze-soft: #f5decd;
   --medal-bronze-on-soft: #5f4020;
-  --font-sans: Poppins, ui-sans-serif, sans-serif, system-ui;
-  --font-serif: Fraunces, ui-serif, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --radius: 0.625rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-  --tracking-normal: 0em;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* Sharp geometry and flat elevation (DESIGN.md). Depth comes from 1px
+     hairlines, not shadows. `0 0 #0000` rather than `none` so Tailwind can
+     still compose it with ring utilities. rounded-full is unaffected. */
+  --radius: 0;
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
   --spacing: 0.25rem;
 }
 
+/* Dark theme: derived from the same hues as the light palette (DESIGN.md).
+   Warm near-black canvas, cinnabar lifted to a pale tint (#ffb4a9) so it stays
+   legible on it, stone borders. `accent` is a quiet surface, as in light.
+   Run `npm run check:contrast`: every pair is checked against AA here too. */
 .dark {
-  --background: #0e1512;
-  --foreground: #e4eae6;
-  --card: #161f1b;
-  --card-foreground: #e4eae6;
-  --popover: #1b2521;
-  --popover-foreground: #e4eae6;
-  --primary: #8ec8ae;
-  --primary-foreground: #0e1512;
-  /* Contrast vs #ffffff: from 18.0:1, to 10.2:1 (both pass WCAG AA). */
-  --hero-from: #0a100d;
-  --hero-to: #1e4034;
+  --background: #161312;
+  --foreground: #ece6e3;
+  --card: #1f1b1a;
+  --card-foreground: #ece6e3;
+  --popover: #272221;
+  --popover-foreground: #ece6e3;
+  --primary: #ffb4a9;
+  --primary-foreground: #410001;
+  --hero-from: #200806;
+  --hero-to: #791c14;
   --hero-foreground: #ffffff;
-  --secondary: #1d2723;
-  --secondary-foreground: #e4eae6;
-  --muted: #1d2723;
-  --muted-foreground: #9aa8a1;
-  --accent: #8ec8ae;
-  --accent-foreground: #0e1512;
-  --destructive: #e2705f;
-  --destructive-foreground: #160c0a;
-  --border: #2a3831;
-  --input: #35443c;
-  --ring: #8ec8ae;
-  --chart-1: #74b79c;
-  --chart-2: #b7c0ba;
-  --chart-3: #6f98bd;
-  --chart-4: #d3b46a;
-  --chart-5: #c88fa4;
-  --sidebar: #111a16;
-  --sidebar-foreground: #e4eae6;
-  --sidebar-primary: #8ec8ae;
-  --sidebar-primary-foreground: #0e1512;
-  --sidebar-accent: #1d2723;
-  --sidebar-accent-foreground: #e4eae6;
-  --sidebar-border: #2a3831;
-  --sidebar-ring: #8ec8ae;
+  --secondary: #2e2928;
+  --secondary-foreground: #ece6e3;
+  --muted: #262120;
+  --muted-foreground: #c9b9b5;
+  --accent: #3a3231;
+  --accent-foreground: #ece6e3;
+  --destructive: #ffb4ab;
+  --destructive-foreground: #561e19;
+  --border: #4a3a37;
+  --input: #8f7a76;
+  --ring: #ffb4a9;
+  --chart-1: #ffb4a9;
+  --chart-2: #d8c3b2;
+  --chart-3: #b8b6c4;
+  --chart-4: #e0b84e;
+  --chart-5: #8fb4d0;
+  --sidebar: #1b1716;
+  --sidebar-foreground: #ece6e3;
+  --sidebar-primary: #ffb4a9;
+  --sidebar-primary-foreground: #410001;
+  --sidebar-accent: #3a3231;
+  --sidebar-accent-foreground: #ece6e3;
+  --sidebar-border: #4a3a37;
+  --sidebar-ring: #ffb4a9;
   --node-glyph: #f4f7f2;
-  --warning: #d9b463;
-  --warning-soft: #332a12;
-  --warning-on-soft: #efdcaa;
-  --warning-strong: #d9b463;
-  --success: #c2dc96;
-  --success-foreground: #101a08;
-  --medal-gold: #d4ac5c;
-  --medal-gold-soft: #332a12;
+  --warning: #e6c27a;
+  --warning-soft: #3a2c14;
+  --warning-on-soft: #f2dcae;
+  --warning-strong: #e6c27a;
+  --success: #a8d68c;
+  --success-foreground: #14260a;
+  --medal-gold: #d9b45a;
+  --medal-gold-soft: #35290f;
   --medal-gold-on-soft: #f0dcae;
-  --medal-silver: #adb5b1;
-  --medal-silver-soft: #282e2b;
-  --medal-silver-on-soft: #d9dedb;
-  --medal-bronze: #c08a5c;
-  --medal-bronze-soft: #33251a;
-  --medal-bronze-on-soft: #eccdb0;
-  --font-sans: Poppins, ui-sans-serif, sans-serif, system-ui;
-  --font-serif: Fraunces, ui-serif, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --radius: 0.625rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --medal-silver: #b4b3bb;
+  --medal-silver-soft: #2c2b2f;
+  --medal-silver-on-soft: #dcdbe0;
+  --medal-bronze: #cf9a6c;
+  --medal-bronze-soft: #3a2617;
+  --medal-bronze-on-soft: #efd0b4;
 }
 
 @theme inline {
@@ -230,10 +218,13 @@
   --font-devanagari: var(--font-devanagari);
   --font-devanagari-serif: var(--font-devanagari-serif);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -252,24 +243,50 @@
   body {
     @apply bg-background text-foreground;
   }
+}
 
-  /*
-   * Nepali typography. Poppins and Fraunces have no Devanagari coverage, so
-   * ne.json strings fell back to an arbitrary system face. Rebinding the two
-   * font tokens for Nepali means every existing `font-sans` / `font-serif`
-   * utility resolves to a real Devanagari face with no per-component change.
-   *
-   * `body:lang(ne)` (0,1,1) — not `:lang(ne)` (0,1,0) — because next/font puts
-   * the --font-sans / --font-serif definitions on a class on <body>, which
-   * would otherwise win the cascade against a selector on <html>.
-   */
-  body:lang(ne) {
-    --font-sans: var(--font-devanagari);
-    --font-serif: var(--font-devanagari-serif);
-    /* Devanagari sits on a taller em box; a little more leading keeps matras
-       and the shirorekha from clipping in tight UI rows. */
-    line-height: 1.7;
-  }
+/*
+ * Nepali typography. Inter and Newsreader have no Devanagari coverage, so
+ * ne.json strings fell back to an arbitrary system face. Rebinding the two
+ * font tokens for Nepali means every existing `font-sans` / `font-serif`
+ * utility resolves to a real Devanagari face with no per-component change.
+ *
+ * next/font variable classes live on <html> next to the :root token
+ * declarations, so `:root:lang(ne)` (0,2,0) is what out-ranks `:root` (0,1,0).
+ *
+ * This rule must stay OUTSIDE `@layer base`: unlayered rules beat layered ones
+ * regardless of specificity, and the :root token declarations are unlayered.
+ * scripts/check-fonts.mjs verifies this against the built CSS.
+ */
+:root:lang(ne) {
+  --font-sans: var(--font-devanagari), var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
+  /* Devanagari sits on a taller em box; a little more leading keeps matras
+     and the shirorekha from clipping in tight UI rows. */
+  line-height: 1.7;
+}
+
+
+/*
+ * Editorial utilities (DESIGN.md typography):
+ *   label-caps       small uppercase label, 0.08em tracking, semibold. For
+ *                    metadata, section eyebrows and table headers.
+ *   reading-column   ~65ch measure for long-form prose; centres itself.
+ *   tabular-figures  fixed-width digits so numbers align in columns/counters.
+ */
+@utility label-caps {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility reading-column {
+  max-width: 65ch;
+  margin-inline: auto;
+}
+@utility tabular-figures {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer utilities {
@@ -281,27 +298,11 @@
     display: none;
   }
 
-  /*
-   * Atlas spotlight disc + dock gutters: tuned in JS from
-   * src/app/(site)/atlas/lib/atlas-spotlight-config.ts (single source of truth).
-   * Fallbacks below apply before hydration / outside Globe view.
-   * --atlas-gutter-l / --atlas-gutter-r are overwritten with real measured values
-   * by the SpotlightDisc ResizeObserver once the page has painted.
-   */
+  /* Atlas card tokens (only the ones the atlas-card rules below read). */
   .atlas-shell-grid {
-    --atlas-bar-h: 40px;
-    --atlas-dock-h: 80px;
-    --atlas-radius: 10px;
-    --atlas-gap: 8px;
-    --atlas-pad: 8px;
-    --atlas-card-bg: color-mix(in srgb, var(--background) 72%, transparent);
-    --atlas-card-border: color-mix(in srgb, var(--border) 55%, transparent);
-    --atlas-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.18),
-      0 0 0 1px color-mix(in srgb, var(--border) 25%, transparent) inset;
-    --atlas-spot-d: 560px;
-    --atlas-gutter-l: 0px;
-    --atlas-gutter-r: 0px;
-    --atlas-gutter-b: 0px;
+    --atlas-radius: 0;
+    --atlas-card-bg: var(--card);
+    --atlas-card-border: var(--border);
   }
 
   /* GPU compositing layer — promotes disc to its own layer without pixelated rendering.
@@ -334,12 +335,9 @@
 
   /* Shared card shell used by every atlas panel. */
   .atlas-card {
-    border-radius: var(--atlas-radius, 10px);
+    border-radius: var(--atlas-radius, 0);
     border: 1px solid var(--atlas-card-border);
     background: var(--atlas-card-bg);
-    box-shadow: var(--atlas-card-shadow);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 
   /* Standard card header row (title + action button). */
@@ -351,7 +349,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
 
@@ -412,40 +410,57 @@
    the map follows the theme without colours in the component. Marker fills
    are the ontology's node colours, passed as data. */
 .atlas-map { background: var(--muted); font-family: var(--font-sans); }
-.atlas-map .leaflet-control-attribution { background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--muted-foreground); font-size: 10.5px; }
+.atlas-map .leaflet-control-attribution { background: var(--card); color: var(--muted-foreground); font-size: 10.5px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 .atlas-map .leaflet-control-attribution a { color: var(--primary); }
-.atlas-map .leaflet-bar a { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.atlas-map .leaflet-bar { border: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.atlas-map .leaflet-bar a { background: var(--card); color: var(--foreground); border-color: var(--border); border-radius: 0; }
+.atlas-map .leaflet-bar a:hover, .atlas-map .leaflet-bar a:focus-visible { background: var(--muted); color: var(--foreground); }
+.atlas-map .leaflet-bar a.leaflet-disabled { background: var(--muted); color: var(--muted-foreground); }
 .atlas-shroud { fill: var(--background); fill-opacity: 0.62; }
 .atlas-border { fill: none; stroke: var(--foreground); stroke-opacity: 0.55; stroke-width: 1.4; }
 .atlas-dot { stroke: var(--card); stroke-width: 2; cursor: pointer; }
 .atlas-dot.is-selected { stroke: var(--foreground); stroke-width: 2.5; }
 .atlas-ring { fill: none; stroke: var(--primary); stroke-width: 2.5; }
 .atlas-link { fill: none; stroke: var(--primary); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.85; }
-.atlas-cluster { display: grid; place-items: center; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); border: 2.5px solid var(--card); font: 600 13px/1 var(--font-sans); cursor: pointer; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.atlas-cluster { display: grid; place-items: center; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); border: 2.5px solid var(--card); font: 600 13px/1 var(--font-sans); cursor: pointer; }
 .atlas-cluster.is-selected { border-color: var(--foreground); }
 .leaflet-tooltip.atlas-label,
-.leaflet-tooltip.atlas-link-label { background: transparent; border: 0; box-shadow: none; padding: 0; color: var(--foreground); font: 500 12px/1.2 var(--font-sans); text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); }
+.leaflet-tooltip.atlas-link-label { background: transparent; border: 0; box-shadow: none; padding: 0; color: var(--foreground); font: 500 12px/1.2 var(--font-sans); text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); } /* halo for legibility over tiles, not elevation */
 .leaflet-tooltip.atlas-label::before,
 .leaflet-tooltip.atlas-link-label::before { display: none; }
 .leaflet-tooltip.atlas-label.is-selected { font-weight: 600; font-size: 13.5px; }
 .leaflet-tooltip.atlas-link-label { color: var(--primary); font-size: 11px; }
 .dark .atlas-relief { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95); }
 .dark .atlas-streets { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
-/* Atlas "colour by period": ordered dark-to-light by hue family so periods read as time. */
+/* Atlas "colour by period": ordered dark-to-light by hue family so periods read as time.
+   Licchavi is shifted from the old brand green (#26584a) to a deep teal so it no
+   longer reads as the retired brand colour. Light values hold >= 3:1 on card,
+   background and muted; the .dark set is lifted to hold the same on the dark
+   surfaces. Pairwise CIEDE2000 >= 10 and distance from --primary: see
+   `npm run check:contrast`. */
 :root {
   --atlas-era-early: #8a6a1a;
-  --atlas-era-licchavi: #26584a;
+  --atlas-era-licchavi: #1c5c5e;
   --atlas-era-transitional: #6b8f7a;
   --atlas-era-malla: #945072;
   --atlas-era-shah: #476a83;
-  --atlas-era-undated: #9aa29c;
+  --atlas-era-undated: #7d857f;
+}
+.dark {
+  --atlas-era-early: #c19a3a;
+  --atlas-era-licchavi: #3a8f8c;
+  --atlas-era-transitional: #7fa28d;
+  --atlas-era-malla: #c0799c;
+  --atlas-era-shah: #6f9bbd;
+  --atlas-era-undated: #8d958f;
 }
 /* Atlas: a cluster of records on one spot opens this list. */
-.atlas-pick-popup .leaflet-popup-content-wrapper { background: var(--card); color: var(--foreground); border-radius: 10px; }
-.atlas-pick-popup .leaflet-popup-tip { background: var(--card); }
+.atlas-pick-popup .leaflet-popup-content-wrapper { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.atlas-pick-popup .leaflet-popup-tip { background: var(--card); border: 1px solid var(--border); box-shadow: none; }
+.atlas-pick-popup .leaflet-popup-close-button { color: var(--muted-foreground); }
 .atlas-pick-popup .leaflet-popup-content { margin: 8px; }
 .atlas-pick { display: grid; gap: 2px; min-width: 12rem; }
-.atlas-pick button { text-align: left; font: 500 13px/1.3 var(--font-sans); color: var(--foreground); background: none; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+.atlas-pick button { text-align: left; font: 500 13px/1.3 var(--font-sans); color: var(--foreground); background: none; border: 0; border-radius: 0; padding: 6px 8px; cursor: pointer; }
 .atlas-pick button:hover, .atlas-pick button:focus-visible { background: var(--muted); }
 
 /* Stories share the site's palette: the story names map onto the theme
@@ -469,4 +484,69 @@
   --color-story-rule-soft: var(--story-rule-soft);
   --color-story-accent: var(--story-accent);
   --color-story-accent-ink: var(--story-accent-ink);
+}
+
+/*
+ * Form field + hairline table treatment (DESIGN.md "Form Inputs & Catalogue
+ * Search", "Typographic Knowledge Tables"). Added for the contribute restyle
+ * (#44); generic so other areas can opt in.
+ *   field-scope      put on an ancestor: every input, textarea and select
+ *                    trigger inside becomes border-only (1px border, page
+ *                    surface fill, no inner shadow). Focus swaps to a 1px
+ *                    foreground border (plus an inset 1px outline for keyboard
+ *                    visibility), never a glow or ring halo. Invalid keeps the
+ *                    destructive border and is not overridden by focus.
+ *   hairline-table   put on a <table>: label-caps headers, 1px rules between
+ *                    rows, no row banding, tabular figures, airy cell padding.
+ * The shadcn primitives in components/ui stay untouched; these selectors
+ * out-specify their utility classes.
+ */
+@layer utilities {
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"]) {
+    background-color: var(--background);
+    border-color: var(--input);
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"])::placeholder,
+  .field-scope [data-slot="select-trigger"][data-placeholder] {
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"]):focus-visible {
+    border-color: var(--foreground);
+    box-shadow: none;
+    outline: 1px solid var(--foreground);
+    outline-offset: -2px;
+  }
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"],
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"]:focus-visible {
+    border-color: var(--destructive);
+    outline-color: var(--destructive);
+  }
+
+  .hairline-table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .hairline-table thead th {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    text-align: left;
+    padding: 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hairline-table tbody tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .hairline-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .hairline-table tbody td {
+    padding: 0.75rem;
+  }
 }

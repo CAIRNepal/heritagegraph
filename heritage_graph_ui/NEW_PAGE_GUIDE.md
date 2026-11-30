@@ -66,6 +66,18 @@ Shared design tokens/animation variants live in:
 
 Import from `@/lib/design` rather than re-declaring animation objects in every page.
 
+### Design language rules for new pages
+
+The app uses the "Editorial Cultural Archive" language (DESIGN.md, an external spec; not in this repo). Tokens live in `src/app/globals.css` (`:root` light, `.dark` dark). When building a page:
+
+- Use token utilities only (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-primary`). No hex, `rgb()`, palette classes (`bg-blue-500`) or `bg-white`/`text-black` in components.
+- Everything is flat and square: no shadows, `backdrop-blur`, hover lift (`hover:scale-*`, `hover:-translate-*`), or large radii. `--radius` is `0`. Use `rounded-full` only for avatars, status dots, pills and round icon buttons.
+- Fonts: `font-sans` (Inter) and `font-serif` (Newsreader). Under the Nepali locale these resolve to Noto Sans/Serif Devanagari automatically; do not set a font family by hand.
+- Utilities: `label-caps` (small uppercase labels, table headers), `reading-column` (~65ch prose), `tabular-figures` (aligned numbers), `field-scope` (wrap a form area so inputs and selects are flat with a foreground focus border), `hairline-table` (on a `<table>`).
+- Buttons and links: compose `archivalPrimaryButton`, `archivalSecondaryButton`, `archivalTextLink` from `@/lib/shell-styles` with `cn()` on top of the shadcn `Button`.
+- Do not edit files in `src/components/ui/`.
+- Before opening a PR run `npm run check:design` and, if you touched tokens, `npm run check:contrast`.
+
 ---
 
 ## Auth & role gating

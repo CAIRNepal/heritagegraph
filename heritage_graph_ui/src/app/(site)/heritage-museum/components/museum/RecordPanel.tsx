@@ -63,7 +63,7 @@ interface RecordPanelProps {
 
 function Section({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3">
+    <section aria-labelledby={id} className="grid gap-2.5 border border-border bg-card px-3.5 py-3">
       <div className="flex items-baseline justify-between gap-2">
         <h3 id={id} className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
           {title}
@@ -92,7 +92,7 @@ function Photo({ node }: { node: GraphNode }) {
   const cfg = NODE_TYPE_CONFIG[node.nodeType];
   if (!original || stage >= 2) {
     return (
-      <figure className="m-0 grid aspect-[3/2] place-items-center gap-1.5 rounded-xl border border-border bg-muted text-[12.5px] text-muted-foreground">
+      <figure className="m-0 grid aspect-[3/2] place-items-center gap-1.5 border border-border bg-muted text-[12.5px] text-muted-foreground">
         <span className="grid size-8 place-items-center rounded-full" style={{ background: cfg?.color }}>
           <NodeGlyph nodeType={node.nodeType} size={16} color="var(--node-glyph)" />
         </span>
@@ -101,7 +101,7 @@ function Photo({ node }: { node: GraphNode }) {
     );
   }
   return (
-    <figure className="m-0 overflow-hidden rounded-xl border border-border bg-card">
+    <figure className="m-0 overflow-hidden border border-border bg-card">
       <div className="flex justify-center bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote, credited per file */}
         <img
@@ -178,7 +178,7 @@ export function RecordPanel({
         <button
           type="button"
           onClick={() => onSelect(x.other)}
-          className="grid w-full cursor-pointer grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 rounded-lg px-1 py-1.5 text-left hover:bg-background"
+          className="grid w-full cursor-pointer grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 px-1 py-1.5 text-left hover:bg-background"
         >
           <RecordThumb node={x.other} size="sm" />
           <span className="min-w-0">
@@ -201,7 +201,7 @@ export function RecordPanel({
   return (
     <div className="grid content-start gap-3.5 text-foreground">
       {tour ? (
-        <div role="group" aria-label={ta('tourTitle')} className="grid gap-2 rounded-xl border border-primary bg-card px-3 py-2.5">
+        <div role="group" aria-label={ta('tourTitle')} className="grid gap-2 border border-primary bg-card px-3 py-2.5">
           <div className="flex items-center justify-between gap-2 text-[12.5px]">
             <span>
               <b className="font-semibold text-primary">{ta('tourTitle')}</b> · {ta('tourStop', { k: tour.k + 1, n: tour.n })}
@@ -347,7 +347,7 @@ export function RecordPanel({
                   <button
                     type="button"
                     onClick={() => onSelect(p.node)}
-                    className="grid w-full cursor-pointer grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 rounded-lg px-1 py-1.5 text-left hover:bg-background"
+                    className="grid w-full cursor-pointer grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 px-1 py-1.5 text-left hover:bg-background"
                   >
                     <RecordThumb node={p.node} size="sm" />
                     <span className="min-w-0">
@@ -372,7 +372,7 @@ export function RecordPanel({
             <p className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{node.recordSource.name ?? (tier ? tp(`tier.${tier}`) : '')}</span>
               {tier ? (
-                <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium', tier === 'reviewed' ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}>
+                <span className={cn('px-2 py-0.5 text-[11px] font-medium', tier ==='reviewed' ?'bg-primary text-primary-foreground' :'bg-primary/10 text-primary')}>
                   {tp(`tier.${tier}`)}
                 </span>
               ) : null}

@@ -77,7 +77,7 @@ export function PropertyPhotograph({
     return (
       <div
         className={cn(
-          'relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-border bg-muted/50 p-6 text-center',
+          'relative flex flex-col items-center justify-center gap-2 overflow-hidden border border-dashed border-border bg-muted/50 p-6 text-center',
           className,
         )}
         style={{ aspectRatio: ratio }}
@@ -90,7 +90,7 @@ export function PropertyPhotograph({
   }
 
   return (
-    <figure className={cn('relative overflow-hidden rounded-xl bg-muted', className)}>
+    <figure className={cn('relative overflow-hidden bg-muted', className)}>
       <div className="relative w-full" style={{ aspectRatio: ratio }}>
         {parallax ? (
           <Parallax distance={parallax} className="absolute inset-0">

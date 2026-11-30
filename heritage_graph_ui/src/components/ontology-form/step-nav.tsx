@@ -45,13 +45,13 @@ export function StepNav({
                   : section.label
             }
             className={cn(
-              "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all",
+              "flex items-center gap-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-all",
               isCurrent
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground"
                 : isComplete
-                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
+                  ? "bg-success/10 text-success"
                   : warnRequired
-                    ? "bg-amber-50 text-amber-800 ring-1 ring-amber-300 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-800/60"
+                    ? "bg-warning-soft text-warning ring-1 ring-warning"
                     : "bg-muted/50 text-muted-foreground hover:bg-muted"
             )}
           >
@@ -59,11 +59,11 @@ export function StepNav({
               className={cn(
                 "flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold shrink-0",
                 isCurrent
-                  ? "bg-white/20 text-white"
+                  ? "bg-hero-foreground/20 text-hero-foreground"
                   : isComplete
-                    ? "bg-emerald-500 text-white"
+                    ? "bg-success text-success-foreground"
                     : warnRequired
-                      ? "bg-amber-500 text-white"
+                      ? "bg-warning text-background"
                       : "bg-muted-foreground/20 text-muted-foreground"
               )}
             >

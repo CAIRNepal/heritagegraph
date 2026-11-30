@@ -129,17 +129,14 @@ export default function OurTeam() {
         are purely cosmetic — they add depth without affecting layout.
       */}
       <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8 md:p-10`}>
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-        <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-32 h-32 bg-primary/10 rounded-full blur-2xl animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-3 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white mx-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground mx-auto">
             <IconSparkles className="w-4 h-4" /> Our Team
           </div>
-          <h1 className="text-3xl md:text-4xl font-black leading-tight text-white">
+          <h1 className="text-3xl md:text-4xl font-black leading-tight text-hero-foreground">
             The Minds Behind{' '}
-            <span className="text-white/90">HeritageGraph</span>
+            <span className="text-hero-foreground/90">HeritageGraph</span>
           </h1>
           <p className="text-hero-foreground/90 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
             A multidisciplinary team working at the intersection of artificial intelligence,
@@ -169,22 +166,21 @@ export default function OurTeam() {
                 aria-label={`View ${member.name}'s profile on CAIR-Nepal`}
                 className="block"
               >
-                <div className={`relative p-6 ${glassCard} hover:bg-white dark:hover:bg-gray-900 transition-all duration-500 transform hover:scale-[1.02] overflow-hidden hover:shadow-xl`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500 rounded-2xl" />
+                <div className={`relative p-6 ${glassCard} hover:bg-muted transition-all duration-500 overflow-hidden`}>
+                  <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   <div className="flex gap-4 items-center">
                     <div className="relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-full blur-sm opacity-50" />
                       <Image
                         src={member.image}
                         alt={member.name}
                         width={72}
                         height={72}
-                        className="relative rounded-full object-cover border-2 border-white dark:border-gray-600 shadow-lg"
+                        className="relative rounded-full object-cover border-2 border-card"
                         sizes="72px"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-bold text-primary dark:text-primary group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-hero-from group-hover:to-hero-to group-hover:bg-clip-text transition-all duration-300">
+                      <h3 className="text-lg font-bold text-primary dark:text-primary group-hover:text-primary transition-all duration-300">
                         {member.name}
                       </h3>
                       <p className="text-sm text-primary dark:text-primary leading-relaxed">{member.role}</p>
@@ -248,29 +244,28 @@ export default function OurTeam() {
                 rel="noopener noreferrer"
                 className="group"
               >
-                <div className={`relative p-5 ${glassCard} hover:bg-white dark:hover:bg-gray-900 transition-all duration-500 transform hover:scale-[1.03] overflow-hidden hover:shadow-xl`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500 rounded-2xl" />
+                <div className={`relative p-5 ${glassCard} hover:bg-muted transition-all duration-500 overflow-hidden`}>
+                  <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
                   {'isCoreTeam' in contributor && contributor.isCoreTeam && (
                     <div className="absolute top-3 right-3">
-                      <span className="inline-flex items-center rounded-full border border-primary/30 bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-primary backdrop-blur-sm dark:border-primary/30 dark:bg-gray-950/50 dark:text-primary">
+                      <span className="inline-flex items-center border border-primary/30 bg-card px-2 py-0.5 text-[10px] font-semibold text-primary dark:border-primary/30 dark:text-primary">
                         Core team
                       </span>
                     </div>
                   )}
                   <div className="flex items-center gap-4">
                     <div className="relative flex-shrink-0">
-                      <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-full blur-sm opacity-40" />
                       <Image
                         src={contributor.avatar_url}
                         alt={contributor.login}
                         width={56}
                         height={56}
-                        className="relative rounded-full object-cover border-2 border-white dark:border-gray-600 shadow-md"
+                        className="relative rounded-full object-cover border-2 border-card"
                         sizes="56px"
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-base font-bold text-primary dark:text-primary truncate group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-hero-from group-hover:to-hero-to group-hover:bg-clip-text transition-all duration-300">
+                      <p className="text-base font-bold text-primary dark:text-primary truncate group-hover:text-primary transition-all duration-300">
                         {contributor.login}
                       </p>
                       <div className="flex items-center gap-1 text-sm text-primary dark:text-primary mt-0.5">
@@ -293,12 +288,12 @@ export default function OurTeam() {
           the team content above.
       */}
       <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeInUp} className="flex gap-4 flex-col sm:flex-row">
-        <Button size="lg" className="bg-gradient-to-r from-hero-from to-hero-to hover:from-hero-from hover:to-hero-to text-white rounded-full font-semibold shadow-lg transition-all duration-300 transform hover:scale-105 gap-2" asChild>
+        <Button size="lg" className="bg-primary text-primary-foreground font-semibold transition-all duration-300 gap-2" asChild>
           <a href="https://github.com/CAIRNepal/heritagegraph" target="_blank" rel="noopener noreferrer">
             <IconBrandGithub className="w-5 h-5" /> View GitHub
           </a>
         </Button>
-        <Button variant="outline" size="lg" className="border-primary/30 dark:border-gray-600 text-primary dark:text-primary hover:bg-primary/10 dark:hover:bg-gray-800 rounded-full font-semibold transition-all duration-300 gap-2" asChild>
+        <Button variant="outline"size="lg"className="border-primary/30 text-primary dark:text-primary hover:bg-primary/10 font-semibold transition-all duration-300 gap-2"asChild>
           <a href="https://www.cair-nepal.org/" target="_blank" rel="noopener noreferrer">
             <ExternalLink className="w-4 h-4" /> Read Docs
           </a>

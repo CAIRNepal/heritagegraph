@@ -230,9 +230,9 @@ export default function ReviewWorkspacePage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
           <p className="text-primary dark:text-primary mb-4">{error || 'Entity not found'}</p>
-          <Button onClick={() => router.back()} className="bg-gradient-to-r from-hero-from to-hero-to text-white">Go Back</Button>
+          <Button onClick={() => router.back()} className="bg-primary text-primary-foreground hover:bg-primary/90">Go Back</Button>
         </div>
       </div>
     );
@@ -271,25 +271,24 @@ export default function ReviewWorkspacePage() {
       <div className="space-y-4">
         {/* Header */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-6`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <motion.div variants={fadeInUp} className="relative z-10 flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => router.back()} className="text-white hover:bg-white/20">
+            <Button variant="ghost" size="sm" onClick={() => router.back()} className="text-hero-foreground hover:bg-hero-foreground/20">
               <ArrowLeft className="h-4 w-4 mr-1" /> Back
             </Button>
             <div className="flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-xs font-medium text-white mb-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-hero-foreground/20 border border-hero-foreground/30 text-xs font-medium text-hero-foreground mb-1">
                 <IconSparkles className="w-3 h-3" /> Review Workspace
               </div>
-              <h1 className="text-2xl font-black text-white">{workspace.name}</h1>
+              <h1 className="text-2xl font-black text-hero-foreground">{workspace.name}</h1>
               <div className="flex items-center gap-2 mt-1">
-                <Badge className="bg-white/20 text-white border-white/30">{workspace.record_type ?? workspace.category}</Badge>
-                <Badge className={`border-white/30 text-white ${workspace.status === 'pending_review' ? 'bg-amber-500/50' : 'bg-white/20'}`}>
+                <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30">{workspace.record_type ?? workspace.category}</Badge>
+                <Badge className={`border-hero-foreground/30 ${workspace.status === 'pending_review' ? 'bg-warning-soft text-warning-on-soft' : 'bg-hero-foreground/20 text-hero-foreground'}`}>
                   {workspace.status.replace(/_/g, ' ')}
                 </Badge>
-                {hasConflicts && <Badge className="bg-red-500/50 text-white border-red-300/30"><AlertTriangle className="h-3 w-3 mr-1" /> Conflicts</Badge>}
+                {hasConflicts && <Badge className="bg-destructive text-destructive-foreground border-destructive"><AlertTriangle className="h-3 w-3 mr-1" /> Conflicts</Badge>}
                 {workspace.is_fork && workspace.fork_context && (
-                  <Badge className="bg-primary/50 text-white border-primary/30">
+                  <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30">
                     <GitFork className="h-3 w-3 mr-1" /> Fork — {workspace.fork_context.fork_reason_tag_display}
                   </Badge>
                 )}
@@ -300,7 +299,7 @@ export default function ReviewWorkspacePage() {
 
         {workspace.triage_breakdown != null && (
           <motion.div variants={fadeInUp} initial="hidden" animate="show" className={glassCard}>
-            <div className="p-4 border-b border-primary/30 dark:border-gray-700 flex flex-wrap items-center gap-2">
+            <div className="p-4 border-b border-primary/30 flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-bold flex items-center gap-2 text-primary dark:text-primary">
                 <Scale className="h-4 w-4 text-primary" /> Queue triage
               </h3>
@@ -322,7 +321,7 @@ export default function ReviewWorkspacePage() {
                   <span className="group-open:rotate-90 transition-transform inline-block">▸</span>
                   Score breakdown (same logic as review queue)
                 </summary>
-                <dl className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-primary/30 dark:border-gray-700 pt-3">
+                <dl className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-primary/30 pt-3">
                   <div><dt className="text-muted-foreground">Age (norm)</dt><dd className="font-mono">{workspace.triage_breakdown.age_norm?.toFixed?.(3)}</dd></div>
                   <div><dt className="text-muted-foreground">Flags (norm)</dt><dd className="font-mono">{workspace.triage_breakdown.flags_norm?.toFixed?.(3)}</dd></div>
                   <div><dt className="text-muted-foreground">Conflict</dt><dd className="font-mono">{workspace.triage_breakdown.conflict_boost?.toFixed?.(3)}</dd></div>
@@ -363,7 +362,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
     <ScrollArea className="h-[calc(100vh-280px)]">
       <div className="space-y-4 pr-2">
         <div className={glassCard}>
-          <div className="p-4 border-b border-primary/30 dark:border-gray-700">
+          <div className="p-4 border-b border-primary/30">
             <h3 className="text-sm font-bold flex items-center gap-2 text-primary dark:text-primary"><FileText className="h-4 w-4 text-primary" /> Current State</h3>
           </div>
           <div className="p-4 space-y-2 text-sm text-primary dark:text-primary">
@@ -461,13 +460,13 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
         )}
 
         <div className={glassCard}>
-          <div className="p-4 border-b border-primary/30 dark:border-gray-700">
+          <div className="p-4 border-b border-primary/30">
             <h3 className="text-sm font-bold flex items-center gap-2 text-primary dark:text-primary"><User className="h-4 w-4 text-primary" /> Contributor</h3>
           </div>
           <div className="p-4 space-y-2 text-sm">
             <div className="font-medium text-primary dark:text-primary">{workspace.contributor.first_name} {workspace.contributor.last_name}</div>
             <div className="text-primary dark:text-primary">@{workspace.contributor.username}</div>
-            <Separator className="bg-primary/10 dark:bg-gray-700" />
+            <Separator className="bg-primary/10" />
             <div className="grid grid-cols-2 gap-2">
               <div><div className="text-xs text-primary dark:text-primary">Contributions</div><div className="font-semibold text-primary dark:text-primary">{workspace.contributor_stats.total_contributions}</div></div>
               <div><div className="text-xs text-primary dark:text-primary">Accepted</div><div className="font-semibold text-primary dark:text-primary">{workspace.contributor_stats.accepted_contributions}</div></div>
@@ -477,14 +476,14 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
         </div>
 
         {workspace.flags.length > 0 && (
-          <div className={`${glassCard} border-amber-300 dark:border-amber-700`}>
-            <div className="p-4 border-b border-amber-200 dark:border-amber-700">
-              <h3 className="text-sm font-bold flex items-center gap-2 text-amber-600"><Flag className="h-4 w-4" /> Flags ({workspace.flags.length})</h3>
+          <div className={`${glassCard} border-warning/30`}>
+            <div className="p-4 border-b border-warning/30">
+              <h3 className="text-sm font-bold flex items-center gap-2 text-warning"><Flag className="h-4 w-4" /> Flags ({workspace.flags.length})</h3>
             </div>
             <div className="p-4 space-y-2">
               {workspace.flags.map(flag => (
                 <div key={flag.id} className="text-xs border-l-2 border-l-amber-400 pl-2 py-1">
-                  <Badge variant="outline" className="text-[10px] mb-1 border-amber-300">{flag.flag_type.replace(/_/g, ' ')}</Badge>
+                  <Badge variant="outline" className="text-[10px] mb-1 border-warning/30">{flag.flag_type.replace(/_/g, ' ')}</Badge>
                   {flag.reason && <p className="text-primary dark:text-primary">{flag.reason}</p>}
                   <p className="text-primary dark:text-primary mt-1">by @{flag.flagged_by.username} · {new Date(flag.created_at).toLocaleDateString()}</p>
                 </div>
@@ -494,7 +493,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
         )}
 
         <div className={glassCard}>
-          <div className="p-4 border-b border-primary/30 dark:border-gray-700">
+          <div className="p-4 border-b border-primary/30">
             <h3 className="text-sm font-bold flex items-center gap-2 text-primary dark:text-primary"><History className="h-4 w-4 text-primary" /> Activity</h3>
           </div>
           <div className="p-4 space-y-2">
@@ -514,7 +513,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
 
         {workspace.review_decisions.length > 0 && (
           <div className={glassCard}>
-            <div className="p-4 border-b border-primary/30 dark:border-gray-700">
+            <div className="p-4 border-b border-primary/30">
               <h3 className="text-sm font-bold flex items-center gap-2 text-primary dark:text-primary"><Shield className="h-4 w-4 text-primary" /> Previous Reviews</h3>
             </div>
             <div className="p-4 space-y-2">
@@ -543,7 +542,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
     <ScrollArea className="h-[calc(100vh-280px)]">
       <div className="space-y-4 pr-2">
         <div className={glassCard}>
-          <div className="p-5 border-b border-primary/30 dark:border-gray-700">
+          <div className="p-5 border-b border-primary/30">
             <h3 className="font-bold flex items-center gap-2 text-primary dark:text-primary"><FileText className="h-5 w-5 text-primary" /> Submission Under Review</h3>
             <p className="text-sm text-primary dark:text-primary mt-1">
               {latestRevision ? `Revision ${latestRevision.revision_number} — by @${latestRevision.created_by.username} on ${new Date(latestRevision.created_at).toLocaleDateString()}` : 'No revision data'}
@@ -555,9 +554,9 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
               <div><Label className="text-xs text-primary dark:text-primary">Description</Label><p className="text-sm text-primary dark:text-primary">{workspace.description || '—'}</p></div>
               <div><Label className="text-xs text-primary dark:text-primary">Type</Label><p className="text-sm capitalize text-primary dark:text-primary">{workspace.record_type ?? workspace.category}</p></div>
             </div>
-            <Separator className="bg-primary/10 dark:bg-gray-700" />
+            <Separator className="bg-primary/10" />
             {workspace.dual_review?.required ? (
-              <div className="rounded-xl border border-warning/50 bg-warning-soft p-3 text-sm text-warning-on-soft">
+              <div className="border border-warning/50 bg-warning-soft p-3 text-sm text-warning-on-soft">
                 <p className="font-medium">Needs two independent reviewers</p>
                 <p className="text-xs">
                   Because of {workspace.dual_review.reasons.join(', ')}. Approvals so far:{' '}
@@ -569,13 +568,13 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
               </div>
             ) : null}
             {workspace.proposal ? <ProposalSummary proposal={workspace.proposal} /> : null}
-            <Separator className="bg-primary/10 dark:bg-gray-700" />
+            <Separator className="bg-primary/10" />
             <div>
               <Label className="text-xs text-primary dark:text-primary mb-2 block">Form Data (Revision #{latestRevision?.revision_number || '—'})</Label>
               {Object.keys(revisionData).length > 0 ? (
                 <div className="space-y-2">
                   {Object.entries(revisionData).filter(([key]) => !key.startsWith('_')).map(([key, value]) => (
-                    <div key={key} className="grid grid-cols-3 gap-2 py-1 border-b border-primary/30 dark:border-gray-700/50 last:border-0">
+                    <div key={key} className="grid grid-cols-3 gap-2 py-1 border-b border-primary/30 last:border-0">
                       <span className="text-xs font-medium text-primary dark:text-primary col-span-1 break-words">{key.replace(/_/g, ' ')}</span>
                       <span className="text-sm col-span-2 break-words text-primary dark:text-primary">{typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value || '—')}</span>
                     </div>
@@ -583,8 +582,8 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
                 </div>
               ) : <p className="text-sm text-primary dark:text-primary">No form data available</p>}
             </div>
-            <Separator className="bg-primary/10 dark:bg-gray-700" />
-            <div className="bg-primary/10 dark:bg-primary/10 rounded-xl p-3 space-y-2 border border-primary/30 dark:border-gray-700">
+            <Separator className="bg-primary/10" />
+            <div className="bg-primary/10 dark:bg-primary/10 p-3 space-y-2 border border-primary/30">
               <Label className="text-xs text-primary dark:text-primary">Submitted by</Label>
               <div className="flex items-center gap-2"><User className="h-4 w-4 text-primary" /><span className="font-medium text-primary dark:text-primary">{workspace.contributor.first_name} {workspace.contributor.last_name}</span><span className="text-sm text-primary dark:text-primary">@{workspace.contributor.username}</span></div>
               <div className="flex items-center gap-4 text-xs text-primary dark:text-primary">
@@ -600,13 +599,13 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
         </div>
         {workspace.revisions.length > 1 && (
           <div className={glassCard}>
-            <div className="p-4 border-b border-primary/30 dark:border-gray-700"><h3 className="text-sm font-bold text-primary dark:text-primary">Revision History</h3></div>
+            <div className="p-4 border-b border-primary/30"><h3 className="text-sm font-bold text-primary dark:text-primary">Revision History</h3></div>
             <div className="p-4 space-y-2">
               {workspace.revisions.map(rev => (
                 <div key={rev.revision_id} className={`text-xs border-l-2 pl-2 py-1 ${rev.revision_id === latestRevision?.revision_id ? 'border-l-blue-500' : 'border-l-blue-200 dark:border-l-gray-600'}`}>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-primary dark:text-primary">Rev. {rev.revision_number}</span>
-                    {rev.revision_id === latestRevision?.revision_id && <Badge className="text-[10px] h-4 bg-gradient-to-r from-hero-from to-hero-to text-white">Latest</Badge>}
+                    {rev.revision_id === latestRevision?.revision_id && <Badge className="text-[10px] h-4 bg-primary text-primary-foreground hover:bg-primary/90">Latest</Badge>}
                   </div>
                   <p className="text-primary dark:text-primary">by @{rev.created_by.username} · {new Date(rev.created_at).toLocaleDateString()}</p>
                 </div>
@@ -636,9 +635,9 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
     <ScrollArea className="h-[calc(100vh-280px)]">
       <div className="space-y-4 pr-2">
         <div className={glassCard}>
-          <div className="p-5 border-b border-primary/30 dark:border-gray-700">
+          <div className="p-5 border-b border-primary/30">
             <h3 className="font-bold flex items-center gap-2 text-primary dark:text-primary"><Shield className="h-5 w-5 text-primary" /> Your Decision</h3>
-            {isAlreadyReviewed && <p className="text-sm text-amber-600 mt-1">This entity has already been {workspace.status}. You can still submit a new review.</p>}
+            {isAlreadyReviewed && <p className="text-sm text-warning mt-1">This entity has already been {workspace.status}. You can still submit a new review.</p>}
           </div>
           <div className="p-5 space-y-5">
             {/* Verdict */}
@@ -646,14 +645,14 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
               <Label className="font-medium text-primary dark:text-primary">Verdict</Label>
               <div className="space-y-2">
                 {([
-                  { value: 'accept', label: 'Accept — publish this assertion', icon: CheckCircle, color: 'text-green-600' },
+                  { value: 'accept', label: 'Accept — publish this assertion', icon: CheckCircle, color: 'text-success' },
                   { value: 'accept_with_edits', label: 'Accept with edits — modify before publishing', icon: Edit, color: 'text-primary' },
-                  { value: 'request_changes', label: 'Request changes — send back to contributor', icon: ArrowUpRight, color: 'text-amber-600' },
-                  { value: 'reject', label: 'Reject — do not publish', icon: XCircle, color: 'text-red-600' },
+                  { value: 'request_changes', label: 'Request changes — send back to contributor', icon: ArrowUpRight, color: 'text-warning' },
+                  { value: 'reject', label: 'Reject — do not publish', icon: XCircle, color: 'text-destructive' },
                   { value: 'escalate', label: 'Escalate to expert — beyond my domain', icon: ShieldAlert, color: 'text-primary' },
                 ] as const).map(({ value, label, icon: Icon, color }) => (
-                  <label key={value} className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-all duration-300 ${
-                    verdict === value ? 'border-primary/30 bg-primary/10 dark:bg-primary/10 shadow-md' : 'border-primary/30 dark:border-gray-700 hover:bg-primary/10 dark:hover:bg-gray-800/30'
+                  <label key={value} className={`flex items-center gap-3 p-3 border cursor-pointer transition-all duration-300 ${
+                    verdict === value ? 'border-primary/30 bg-primary/10' : 'border-primary/30 hover:bg-accent'
                   }`}>
                     <input type="radio" name="verdict" value={value} checked={verdict === value} onChange={() => setVerdict(value)} className="sr-only" />
                     <Icon className={`h-4 w-4 ${color}`} /><span className="text-sm text-primary dark:text-primary">{label}</span>
@@ -662,13 +661,13 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
               </div>
             </div>
 
-            <Separator className="bg-primary/10 dark:bg-gray-700" />
+            <Separator className="bg-primary/10" />
 
             {hasConflicts && (
               <div className="space-y-2">
-                <Label className="font-medium flex items-center gap-2 text-primary dark:text-primary"><Scale className="h-4 w-4 text-amber-600" /> Conflict Handling <span className="text-red-500">*</span></Label>
+                <Label className="font-medium flex items-center gap-2 text-primary dark:text-primary"><Scale className="h-4 w-4 text-warning" /> Conflict Handling <span className="text-destructive">*</span></Label>
                 <Select value={conflictHandling} onValueChange={(v) => setConflictHandling(v as ConflictHandling)}>
-                  <SelectTrigger className="border-primary/30 dark:border-gray-600"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="border-primary/30"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="refines">New claim refines existing</SelectItem>
                     <SelectItem value="coexist">Both claims coexist</SelectItem>
@@ -681,7 +680,7 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
                 {conflictHandling !== 'not_applicable' && (
                   <div className="space-y-2">
                     <Label className="text-xs text-primary dark:text-primary">Reconciliation Note</Label>
-                    <Textarea placeholder="Explain the conflict resolution rationale..." value={reconciliationNote} onChange={(e) => setReconciliationNote(e.target.value)} rows={2} className="border-primary/30 dark:border-gray-600" />
+                    <Textarea placeholder="Explain the conflict resolution rationale..." value={reconciliationNote} onChange={(e) => setReconciliationNote(e.target.value)} rows={2} className="border-primary/30" />
                   </div>
                 )}
               </div>
@@ -690,7 +689,7 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
             <div className="space-y-2">
               <Label className="text-sm text-primary dark:text-primary">Adjust Confidence Score</Label>
               <Select value={confidenceOverride || 'none'} onValueChange={(v) => setConfidenceOverride(v === 'none' ? '' : v as Confidence)}>
-                <SelectTrigger className="border-primary/30 dark:border-gray-600"><SelectValue placeholder="Keep contributor's assessment" /></SelectTrigger>
+                <SelectTrigger className="border-primary/30"><SelectValue placeholder="Keep contributor's assessment" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Keep contributor&apos;s assessment</SelectItem>
                   <SelectItem value="certain">Certain</SelectItem>
@@ -705,7 +704,7 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
               <div className="space-y-2">
                 <Label className="text-sm text-primary dark:text-primary">Verification Method</Label>
                 <Select value={verificationMethod || 'none'} onValueChange={(v) => setVerificationMethod(v === 'none' ? '' : v as VerificationMethod)}>
-                  <SelectTrigger className="border-primary/30 dark:border-gray-600"><SelectValue placeholder="Select method" /></SelectTrigger>
+                  <SelectTrigger className="border-primary/30"><SelectValue placeholder="Select method" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Not specified</SelectItem>
                     <SelectItem value="source_crosscheck">Source cross-checked</SelectItem>
@@ -717,19 +716,19 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
               </div>
             )}
 
-            <Separator className="bg-primary/10 dark:bg-gray-700" />
+            <Separator className="bg-primary/10" />
 
             <div className="space-y-2">
-              <Label className="text-sm text-primary dark:text-primary">Feedback to Contributor{verdict === 'reject' && <span className="text-red-500 ml-1">*</span>}</Label>
-              <Textarea placeholder="Shown to contributor; logged permanently..." value={feedback} onChange={(e) => setFeedback(e.target.value)} rows={3} className="border-primary/30 dark:border-gray-600" />
+              <Label className="text-sm text-primary dark:text-primary">Feedback to Contributor{verdict === 'reject' && <span className="text-destructive ml-1">*</span>}</Label>
+              <Textarea placeholder="Shown to contributor; logged permanently..." value={feedback} onChange={(e) => setFeedback(e.target.value)} rows={3} className="border-primary/30" />
             </div>
 
             <div className="space-y-2">
               <Label className="text-xs text-primary dark:text-primary">Internal Note (visible only to reviewers)</Label>
-              <Textarea placeholder="Private notes for the review team..." value={internalNote} onChange={(e) => setInternalNote(e.target.value)} rows={2} className="border-primary/30 dark:border-gray-600" />
+              <Textarea placeholder="Private notes for the review team..." value={internalNote} onChange={(e) => setInternalNote(e.target.value)} rows={2} className="border-primary/30" />
             </div>
 
-            <Button onClick={onSubmit} disabled={!verdict || isSubmitting} className="w-full bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to" size="lg">
+            <Button onClick={onSubmit} disabled={!verdict || isSubmitting} className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="lg">
               {isSubmitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Submitting...</> : 'Submit Decision'}
             </Button>
           </div>
@@ -801,7 +800,7 @@ function ForkActionsCard({ workspace }: { workspace: ReviewWorkspaceData }) {
         <Button
           onClick={() => handleForkAction('merge')}
           disabled={loading !== null}
-          className="w-full bg-gradient-to-r from-green-600 to-emerald-500 text-white hover:from-green-700 hover:to-emerald-600"
+          className="w-full bg-success text-success-foreground hover:bg-success/90"
         >
           {loading === 'merge' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <GitMerge className="h-4 w-4 mr-2" />}
           Merge into Parent
@@ -845,10 +844,10 @@ function ForkActionsCard({ workspace }: { workspace: ReviewWorkspaceData }) {
 
 function VerdictBadge({ verdict }: { verdict: string }) {
   const config: Record<string, { label: string; className: string }> = {
-    accept: { label: '✓ Accepted', className: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
+    accept: { label: '✓ Accepted', className: 'bg-success/10 text-success' },
     accept_with_edits: { label: '✓ Accepted (edited)', className: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
-    request_changes: { label: '↻ Changes Requested', className: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200' },
-    reject: { label: '✗ Rejected', className: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' },
+    request_changes: { label: '↻ Changes Requested', className: 'bg-warning-soft text-warning' },
+    reject: { label: '✗ Rejected', className: 'bg-destructive/10 text-destructive' },
     escalate: { label: '⬆ Escalated', className: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
   };
   const c = config[verdict] || { label: verdict, className: '' };

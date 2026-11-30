@@ -113,7 +113,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         </span>
       </div>
 
-      <figure className="m-0 overflow-hidden rounded-[14px] border border-border bg-card">
+      <figure className="m-0 overflow-hidden border border-border bg-card">
         {image && !imgFailed ? (
           // Holds its height while the photograph loads, so the label below
           // does not jump up and then down again.
@@ -248,7 +248,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           {tp('story')}
         </h3>
         {dataSource === 'demo' && node.storyText?.trim() ? (
-          <p className="justify-self-start rounded-full bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
+          <p className="justify-self-start bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
         ) : null}
         {node.storyText?.trim() ? (
           <p className="text-base leading-[1.75] whitespace-pre-line text-foreground">{node.storyText}</p>

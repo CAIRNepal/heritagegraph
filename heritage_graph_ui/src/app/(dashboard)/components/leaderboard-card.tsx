@@ -55,7 +55,7 @@ export function Leaderboard({ type }: LeaderboardProps) {
   }, [type]);
 
   return (
-    <Card className="w-full shadow-md border border-border">
+    <Card className="w-full border border-border">
       <CardHeader>
         <CardTitle className="text-lg sm:text-xl">🏆 {type} Leaderboard</CardTitle>
       </CardHeader>
@@ -86,9 +86,9 @@ export function Leaderboard({ type }: LeaderboardProps) {
                     key={entry.rank}
                     className={cn(
                       'hover:bg-muted/60',
-                      entry.rank === 1 && 'bg-yellow-100/60 dark:bg-yellow-900/20',
-                      entry.rank === 2 && 'bg-gray-100 dark:bg-gray-800/20',
-                      entry.rank === 3 && 'bg-amber-50 dark:bg-amber-900/20',
+                      entry.rank === 1 && 'bg-medal-gold-soft',
+                      entry.rank === 2 && 'bg-muted',
+                      entry.rank === 3 && 'bg-medal-bronze-soft',
                     )}
                   >
                     <TableCell className="font-semibold text-muted-foreground">

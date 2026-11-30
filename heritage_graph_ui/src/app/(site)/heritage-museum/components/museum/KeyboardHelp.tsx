@@ -21,13 +21,13 @@ export function KeyboardHelp() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex size-9 cursor-pointer items-center justify-center border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label={t('title')}
         >
           <IconKeyboard className="size-4" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72">
+      <PopoverContent align="end" className="field-scope w-72">
         <p className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{t('title')}</p>
         <dl className="mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
           {KEYS.map(([key, what]) => (

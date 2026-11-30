@@ -132,7 +132,19 @@ fetch('http://backend.localhost/data/endpoint/', {
 ```
 
 ### 6. UI components are shadcn/ui
-Installed via `npx shadcn@latest add <component>`. Style: "new-york". Colors managed in `globals.css` via tweakcn. **Do not add custom colors to individual components.**
+Installed via `npx shadcn@latest add <component>`. Style: "new-york". Colors managed in `globals.css`. **Do not add custom colors to individual components.** Do not edit the primitives in `heritage_graph_ui/src/components/ui/`; restyle through tokens, the utilities below, or wrapper classes.
+
+#### Design language (curator app, `heritage_graph_ui`)
+
+The curator app follows the "Editorial Cultural Archive" language from DESIGN.md (an external spec; it is not checked into this repo, code comments cite it): parchment surfaces, carbon text, cinnabar `--primary`, flat 1px hairlines, sharp corners.
+
+- **Tokens** live only in `heritage_graph_ui/src/app/globals.css`: `:root` (light) and `.dark` (dark), mapped to Tailwind via `@theme inline`. `--radius` is `0`, so every `rounded-*` utility resolves to square. Never add colours in components. After editing a token run `npm run check:contrast`.
+- **Fonts** (`src/app/layout.tsx`, `next/font`): Inter (`--font-sans`) and Newsreader (`--font-serif`) for Latin text. Noto Sans Devanagari and Noto Serif Devanagari are loaded for Nepali and bound to `--font-sans` / `--font-serif` under `body:lang(ne)`. This is a deliberate deviation from DESIGN.md: Inter and Newsreader have no Devanagari glyphs, so without it Nepali text falls back to an arbitrary OS font.
+- **Editorial utilities** (`globals.css`): `label-caps`, `reading-column`, `tabular-figures`, `field-scope` (on an ancestor: flat inputs, textareas and select triggers with `--input` border and foreground focus), `hairline-table` (on a `<table>`).
+- **Button and link styles**: `archivalPrimaryButton`, `archivalSecondaryButton`, `archivalTextLink` in `src/lib/shell-styles.ts`, composed with `cn()` over the shadcn `Button`.
+- **Flat rules**: every `--shadow-*` token is zero, so no shadows; no backdrop blur, no hover lift, no large radii. `rounded-full` only for avatars, status dots, pills and round icon buttons. The one sanctioned gradient is `from-hero-from to-hero-to`.
+- **Checks** (in `heritage_graph_ui`): `npm run check:contrast` (WCAG on token pairs, light and dark) and `npm run check:design` (greps `src/` for old-language leftovers; `scripts/audit-design.allowlist.json` lists intentional exceptions with a reason). See `heritage_graph_ui/README.md`.
+- The public landing (`heritage_graph_landing`) is a separate app with its own tokens and its own README; this section describes only the curator app (`heritage_graph_ui`).
 
 ### 7. Root URL conf is `urls` not `heritage_graph.urls`
 The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heritage_graph/urls.py` but is imported as a top-level module because `WORKDIR` is `/app` in Docker.

@@ -73,7 +73,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
 
   const linkCls = (active: boolean) =>
     cn(
-      'relative rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      'relative px-2 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       // The current page is marked with a rule beneath it, not a heavier
       // weight: a weight change makes the whole row jitter as you move between
       // pages, because the labels reflow.
@@ -95,9 +95,9 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
       {/* Wordmark. Never truncates — it is the way back to the front door. */}
       <Link
         href="/"
-        className="flex shrink-0 items-center gap-2 rounded-md transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <span className="flex size-7 items-center justify-center rounded-lg bg-primary shadow-sm">
+        <span className="flex size-7 items-center justify-center bg-primary">
           <BookOpen className="size-3.5 text-primary-foreground" aria-hidden="true" />
         </span>
         {/* The same two-tone compound the hero wordmark and the page titles
@@ -144,11 +144,11 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           aria-label={t('navigation')}
-          className="ml-1 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
+          className="ml-1 inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
         >
           <Menu className="size-4.5" aria-hidden="true" />
         </SheetTrigger>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent side="left" className="field-scope w-72 p-0">
           <SheetTitle className="border-b border-border px-5 py-4 font-serif text-base">
             {t('navigation')}
           </SheetTitle>
@@ -159,7 +159,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                 href={href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  'rounded-md px-3 py-2 text-sm transition-colors',
+                  'px-3 py-2 text-sm transition-colors',
                   isActive(pathname, href)
                     ? 'bg-muted font-medium text-foreground'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
@@ -168,7 +168,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                 {t(key)}
               </Link>
             ))}
-            <p className="mt-4 px-3 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="mt-4 px-3 label-caps text-muted-foreground">
               {t('about')}
             </p>
             {REFERENCE.map(({ key, href }) => (
@@ -177,7 +177,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                 href={href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  'rounded-md px-3 py-2 text-sm transition-colors',
+                  'px-3 py-2 text-sm transition-colors',
                   isActive(pathname, href)
                     ? 'bg-muted font-medium text-foreground'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',

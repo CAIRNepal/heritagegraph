@@ -212,7 +212,7 @@ export function EntitySearch({
     return (
       <div className={cn("space-y-2", className)}>
         {label && <Label>{label}</Label>}
-        <div className="flex items-center gap-2 p-2 rounded-md border bg-muted/50">
+        <div className="flex items-center gap-2 p-2 border bg-muted/50">
           <span className="text-sm font-medium">{value.name}</span>
           {value.type && (
             <Badge variant="secondary" className="text-xs">
@@ -252,14 +252,14 @@ export function EntitySearch({
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-haspopup="listbox"
-          className={hasError ? "ring-2 ring-red-400/50 border-red-300 dark:border-red-700" : ""}
+          className={hasError ? "ring-2 ring-destructive border-destructive/30" : ""}
         />
 
         {showDropdown && query.length >= 2 && (
           <div
             id={listboxId}
             role="listbox"
-            className="absolute z-50 w-full mt-1 bg-popover border rounded-md shadow-lg max-h-60 overflow-y-auto"
+            className="absolute z-50 w-full mt-1 bg-popover border max-h-60 overflow-y-auto"
           >
             {loading && (
               <div className="p-3 text-sm text-muted-foreground text-center">
@@ -356,7 +356,7 @@ export function EntitySearch({
       {/* Inline create dialog (only when no external onCreate handler) */}
       {!onCreate && (
         <Dialog open={creating} onOpenChange={setCreating}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="field-scope sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Create New Entry</DialogTitle>
             </DialogHeader>

@@ -1,0 +1,170 @@
+[
+  {
+    "rule": "hex-colour",
+    "files": [
+      "src/lib/ontology/__generated__/",
+      "src/lib/instance-graph.ts"
+    ],
+    "reason": "Data colours: ontology node and class palette, generated from the LinkML registry. Meaning-bearing, must not follow the theme."
+  },
+  {
+    "rule": "hex-colour",
+    "files": [
+      "src/app/(dashboard)/graphview/graphview-client.tsx",
+      "src/app/(dashboard)/knowledge/[domain]/view/[id]/graph/graph-client.tsx",
+      "src/components/projects/project-graph-client.tsx",
+      "src/app/(dashboard)/versionviewer/version-viewer-client.tsx"
+    ],
+    "reason": "Graph canvas colours (Cytoscape / React Flow styles, ontology category and edge-type palette). Canvas renderers take literal colours, not CSS variables, and edge/category colours carry meaning."
+  },
+  {
+    "rule": "hex-colour",
+    "file": "src/app/(dashboard)/contribute/pipeline/page-client.tsx",
+    "reason": "Review-route colours (auto-accept, community, expert, conflict, reject) and the Cytoscape pipeline graph: meaning-bearing data colours on a canvas."
+  },
+  {
+    "rule": "hex-colour",
+    "files": [
+      "src/app/(site)/atlas/components/atlas-words.ts",
+      "src/app/(site)/heritage-museum/components/lenses/MapLens.tsx"
+    ],
+    "reason": "Neutral fallback for map marker / era data colours when the value is missing. The colours themselves come from node config and the atlas era variables."
+  },
+  {
+    "rule": "hex-colour",
+    "file": "src/app/(site)/heritage-museum/node-icons.tsx",
+    "reason": "Default stroke for node glyph SVGs rasterised for the map; they are drawn onto marker colours, not themed surfaces."
+  },
+  {
+    "rule": "hex-colour",
+    "files": [
+      "src/components/unesco/CardWeb.tsx",
+      "src/components/unesco/Constellation.tsx",
+      "src/components/unesco/depth.tsx"
+    ],
+    "reason": "Canvas defaults used only when the CSS variable cannot be read; values mirror the light-theme tokens."
+  },
+  {
+    "rule": "func-colour",
+    "files": [
+      "src/components/unesco/CardWeb.tsx",
+      "src/components/unesco/Constellation.tsx",
+      "src/components/unesco/HeroPhotographs.tsx",
+      "src/components/unesco/UnescoEntry.tsx",
+      "src/components/unesco/Wordmark.tsx",
+      "src/app/(site)/heritage-museum/components/xr/PanoramaViewer.tsx"
+    ],
+    "reason": "Black alpha ramps: photograph scrims, alpha masks and canvas shadows over photography. They darken the photo, not a themed surface, so they must behave the same in both themes."
+  },
+  {
+    "rule": "gradient",
+    "files": [
+      "src/components/unesco/EntryDirectionA.tsx",
+      "src/components/unesco/PropertyPhotograph.tsx",
+      "src/lib/design.ts",
+      "src/lib/heritage-museum/xr-theme.ts",
+      "src/app/(site)/heritage-museum/components/xr/PanoramaViewer.tsx"
+    ],
+    "reason": "Legibility scrims for text laid over photographs or the panorama canvas. Not decorative fills."
+  },
+  {
+    "rule": "glass-overlay",
+    "file": "src/app/(dashboard)/graphview/graphview-client.tsx",
+    "reason": "Loading overlay that dims the canvas while the graph is fetched; functional, not decoration."
+  },
+  {
+    "rule": "glass-overlay",
+    "file": "src/app/(dashboard)/users/[slug]/page.tsx",
+    "reason": "Hover scrim over the avatar photo so the camera icon stays legible."
+  },
+  {
+    "rule": "rounded-full",
+    "files": [
+      "src/app/(dashboard)/account/page.tsx",
+      "src/app/(site)/team/page.tsx",
+      "src/app/dashboard/team/page.tsx",
+      "src/components/rank-avatar.tsx",
+      "src/app/(dashboard)/curation/contributions/page.tsx"
+    ],
+    "reason": "Avatars (photo or initials) and the tier ring drawn around them."
+  },
+  {
+    "rule": "rounded-full",
+    "files": [
+      "src/app/(dashboard)/contribute/entity/edit/page.tsx",
+      "src/app/(dashboard)/contribute/entity/revise/page.tsx",
+      "src/app/(dashboard)/curation/activity/page.tsx",
+      "src/app/(dashboard)/curation/qr-contributions/page.tsx",
+      "src/app/(dashboard)/curation/review/page.tsx",
+      "src/app/(dashboard)/knowledge/[domain]/view/[id]/page-client.tsx",
+      "src/app/(dashboard)/knowledge/entity/view/[id]/page-client.tsx",
+      "src/app/(dashboard)/knowledge/structure/view/[id]/page-client.tsx",
+      "src/app/(dashboard)/leaderboard/page.tsx",
+      "src/app/(dashboard)/users/[slug]/page.tsx",
+      "src/app/(site)/community/organizations/page.tsx",
+      "src/app/auth/login/page-client.tsx",
+      "src/app/auth/login/page.tsx",
+      "src/components/knowledge/related-entities.tsx",
+      "src/components/ontology-data-table.tsx",
+      "src/components/ontology-form.tsx",
+      "src/app/(site)/heritage-museum/components/MandalaLoader.tsx",
+      "src/app/(site)/heritage-museum/components/xr/PanoramaViewer.tsx"
+    ],
+    "reason": "Spinners and the concentric loader rings (a circle is the shape of a rotating spinner)."
+  },
+  {
+    "rule": "rounded-full",
+    "files": [
+      "src/app/(dashboard)/contribute/pipeline/page-client.tsx",
+      "src/app/(dashboard)/contribute/projects/[slug]/page.tsx",
+      "src/app/(dashboard)/graphview/graphview-client.tsx",
+      "src/app/(dashboard)/versionviewer/version-viewer-client.tsx",
+      "src/app/(site)/atlas/components/MapChrome.tsx",
+      "src/app/(site)/heritage-museum/components/exhibit/CollectionRail.tsx",
+      "src/app/(site)/heritage-museum/components/exhibit/ExhibitView.tsx",
+      "src/app/(site)/heritage-museum/components/museum/RecordPanel.tsx",
+      "src/app/(site)/heritage-museum/components/xr/PanoramaViewer.tsx",
+      "src/components/access-denied.tsx",
+      "src/components/ontology-form/preview-card.tsx",
+      "src/components/progression-widgets.tsx",
+      "src/components/projects/project-step-strip.tsx",
+      "src/components/story/story-chrome.tsx",
+      "src/components/unesco/HeroPhotographs.tsx",
+      "src/app/(dashboard)/curation/activity/page.tsx",
+      "src/components/ontology-form.tsx",
+      "src/components/chat/ChatPanel.tsx",
+      "src/components/chat/ChatWidget.tsx"
+    ],
+    "reason": "Status dots and legend swatches (data-colour or token filled), including the timeline marker and map marker glyphs."
+  },
+  {
+    "rule": "rounded-full",
+    "files": [
+      "src/app/(dashboard)/graphview/graphview-client.tsx",
+      "src/components/notification-bell.tsx",
+      "src/components/generic-data-table/generic-data-table.tsx",
+      "src/components/heritage-table.tsx",
+      "src/components/progression-widgets.tsx",
+      "src/components/contribute/step-indicator.tsx",
+      "src/components/ontology-form/step-nav.tsx"
+    ],
+    "reason": "Count pills (unread count, tab badge counts) and numbered step / rank markers."
+  },
+  {
+    "rule": "rounded-full",
+    "files": [
+      "src/app/(dashboard)/contribute/data-source/page.tsx",
+      "src/app/(site)/heritage-museum/components/exhibit/CollectionRail.tsx",
+      "src/components/chat/ChatWidget.tsx",
+      "src/components/chat/ChatPanel.tsx",
+      "src/components/theme-toggle.tsx"
+    ],
+    "reason": "Round icon buttons (clear / remove / chat launcher and send) and the theme toggle track and knob."
+  },
+  {
+    "rule": "noop-hover",
+    "file": "src/lib/shell-styles.ts",
+    "match": "hover:bg-transparent hover:text-foreground",
+    "reason": "Cancels the Button base hover fill (bg-accent) for the outline-style button; the hover is deliberately inert apart from the border."
+  }
+]

@@ -50,7 +50,7 @@ export function TypePicker({
               aria-pressed={isSelected}
               aria-label={option.label}
               className={cn(
-                "cursor-pointer transition-all hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                "cursor-pointer transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                 isSelected
                   ? "border-primary ring-2 ring-primary/20 bg-primary/5"
                   : "hover:border-primary/50"

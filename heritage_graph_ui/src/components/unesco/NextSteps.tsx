@@ -47,7 +47,7 @@ export function NextSteps() {
           <TiltCard key={key} max={1.4}>
             <Link
               href={href}
-              className="group flex h-full flex-col justify-between gap-6 rounded-xl border border-border bg-card p-6 shadow-sm transition-shadow duration-500 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:p-8"
+              className="group flex h-full flex-col justify-between gap-6 border border-border bg-card p-6 transition-shadow duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:p-8"
             >
               <div>
                 <Icon className="size-6 text-primary" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function NextSteps() {
               <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                 {t(`${key}.cta`)}
                 <IconArrowUpRight
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                  className="size-4"
                   aria-hidden="true"
                 />
               </span>

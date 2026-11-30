@@ -74,7 +74,7 @@ export function MiniTimeline({ nodes, selectedId }: { nodes: GraphNode[]; select
         return (
           <span
             key={n.id}
-            className={cn('absolute -ml-px rounded-[1px]', on ? 'top-[22px] h-[17px] w-[3px] bg-primary' : 'top-[25px] h-[11px] w-0.5 bg-muted-foreground opacity-45')}
+            className={cn('absolute -ml-px', on ? 'top-[22px] h-[17px] w-[3px] bg-primary' : 'top-[25px] h-[11px] w-0.5 bg-muted-foreground opacity-45')}
             style={{ left: `${tx(y)}%` }}
           />
         );

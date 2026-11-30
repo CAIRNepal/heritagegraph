@@ -119,7 +119,7 @@ export function CidocEntityPicker({
           <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+      <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
         <Input
           placeholder="Filter…"
           value={search}
@@ -149,7 +149,7 @@ export function CidocEntityPicker({
                   <li key={key}>
                     <button
                       type="button"
-                      className="hover:bg-accent flex w-full rounded-md px-2 py-1.5 text-left text-sm"
+                      className="hover:bg-accent flex w-full px-2 py-1.5 text-left text-sm"
                       onClick={() => handlePick(r)}
                     >
                       <span className="truncate">{label}</span>
@@ -265,7 +265,7 @@ export function DataSourcePicker({
             <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" aria-hidden />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+        <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
           <Input
             placeholder="Filter by name, author, citation…"
             value={search}
@@ -300,7 +300,7 @@ export function DataSourcePicker({
                   <li key={r.id}>
                     <button
                       type="button"
-                      className="hover:bg-accent flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm"
+                      className="hover:bg-accent flex w-full flex-col px-2 py-1.5 text-left text-sm"
                       onClick={() => {
                         const label = summarize(r);
                         onSelect(r.id, label);
@@ -440,7 +440,7 @@ export function DataSourceAddPicker({
             Add source
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+        <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
         <Input
           placeholder="Filter…"
           value={search}
@@ -479,7 +479,7 @@ export function DataSourceAddPicker({
                       type="button"
                       disabled={taken}
                       className={cn(
-                        "flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm",
+                        "flex w-full flex-col px-2 py-1.5 text-left text-sm",
                         taken
                           ? "cursor-not-allowed opacity-50"
                           : "hover:bg-accent"
@@ -633,7 +633,7 @@ export function EntityClusterPicker({
           <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[min(100vw-2rem,24rem)] p-2" align="start">
+      <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">
         <Input
           placeholder="Filter by label…"
           value={search}
@@ -656,7 +656,7 @@ export function EntityClusterPicker({
                 <li key={r.id}>
                   <button
                     type="button"
-                    className="hover:bg-accent flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm"
+                    className="hover:bg-accent flex w-full flex-col px-2 py-1.5 text-left text-sm"
                     onClick={() => {
                       const label = `${r.canonical_label} · ${r.id.slice(0, 8)}…`;
                       onSelect(r.id, label);

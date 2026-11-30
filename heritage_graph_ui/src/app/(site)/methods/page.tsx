@@ -83,7 +83,7 @@ export default async function MethodsPage() {
           <dt className="text-muted-foreground">{t('release.dataLicense')}</dt>
           <dd>{t('release.dataLicenseValue')}</dd>
         </dl>
-        <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-border bg-muted/40 p-3 text-xs">
+        <pre className="overflow-x-auto whitespace-pre-wrap border border-border bg-muted/40 p-3 text-xs">
           {HERITAGEGRAPH_CITATION}
         </pre>
       </section>
@@ -95,7 +95,7 @@ export default async function MethodsPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t.rich('review.intro', { code })}
         </p>
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto border border-border">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-left">
@@ -145,7 +145,7 @@ export default async function MethodsPage() {
 
       <section className="space-y-3">
         <SectionHeading>{t('licenses.heading')}</SectionHeading>
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto border border-border">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-left">

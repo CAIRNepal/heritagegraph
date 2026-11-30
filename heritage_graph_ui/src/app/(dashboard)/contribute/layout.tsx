@@ -17,7 +17,7 @@ export default function ContributeLayout({ children }: { children: ReactNode }) 
       title="Sign in to contribute"
       description="Contributions are tied to your account. Sign in with Google to continue."
     >
-      {children}
+      <div className="field-scope">{children}</div>
     </RequireAuth>
   );
 }

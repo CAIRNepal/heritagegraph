@@ -107,12 +107,12 @@ export function ProjectAssetCard({
             <img
               src={asset.media_url}
               alt={asset.caption || "Asset"}
-              className="rounded-md max-h-32 w-full object-cover"
+              className="max-h-32 w-full object-cover"
             />
           </a>
         )}
         {asset.entity_suggestions && asset.entity_suggestions.length > 0 && (
-          <details className="text-xs rounded-md border border-primary/30 dark:border-primary/30 bg-primary/10 dark:bg-primary/10 px-2 py-1.5">
+          <details className="text-xs border border-primary/30 dark:border-primary/30 bg-primary/10 dark:bg-primary/10 px-2 py-1.5">
             <summary className="cursor-pointer font-medium select-none">
               Suggested entities ({asset.entity_suggestions.length})
             </summary>

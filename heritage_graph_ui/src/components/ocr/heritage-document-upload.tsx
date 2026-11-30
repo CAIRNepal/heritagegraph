@@ -157,7 +157,7 @@ export function HeritageDocumentUpload({
         ) : null}
 
         {suggestions && Object.keys(suggestions).length > 0 ? (
-          <div className="rounded-md border p-3 space-y-2">
+          <div className="border p-3 space-y-2">
             <p className="text-sm font-medium">Detected suggestions</p>
             <ul className="space-y-2">
               {Object.entries(suggestions).map(([k, v]) => (

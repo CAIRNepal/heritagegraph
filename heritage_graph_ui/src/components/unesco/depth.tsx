@@ -223,7 +223,7 @@ export function LiveBackdrop() {
     ro.observe(canvas);
 
     const colour = () =>
-      getComputedStyle(canvas).getPropertyValue('--primary').trim() || '#26584a';
+      getComputedStyle(canvas).getPropertyValue('--primary').trim() || '#791c14';
 
     let last = performance.now();
     const tick = (now: number) => {

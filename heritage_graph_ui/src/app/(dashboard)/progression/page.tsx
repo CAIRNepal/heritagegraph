@@ -132,13 +132,13 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   return (
     <div
-      className="h-2 w-full overflow-hidden rounded-full bg-muted"
+      className="h-2 w-full overflow-hidden bg-muted"
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-full bg-primary transition-all"style={{ width:`${pct}%` }} />
     </div>
   );
 }
@@ -320,12 +320,12 @@ export default function ProgressionPage() {
             <CardDescription>{t('scoring.formulaLead')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            <p className="rounded-lg border border-border bg-muted/40 p-3 text-center font-mono text-sm text-foreground">
+            <p className="border border-border bg-muted/40 p-3 text-center font-mono text-sm text-foreground">
               P(t) = BaseScore × e<sup>−λ(t − 180)</sup>
             </p>
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {['t', 'lambda', 'grace'].map((k) => (
-                <div key={k} className="rounded-lg border border-border/60 bg-muted/30 p-3">
+                <div key={k} className="border border-border/60 bg-muted/30 p-3">
                   <dt className="font-mono text-sm text-foreground">{t(`scoring.terms.${k}.symbol`)}</dt>
                   <dd className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {t(`scoring.terms.${k}.meaning`)}
@@ -338,7 +338,7 @@ export default function ProgressionPage() {
               <h3 className="mb-2 text-sm font-semibold text-foreground">
                 {t('scoring.tiersTitle')}
               </h3>
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="overflow-x-auto border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -376,7 +376,7 @@ export default function ProgressionPage() {
               </ul>
             </div>
 
-            <p className="rounded-lg border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
               {t('scoring.caveat')}
             </p>
 
@@ -409,7 +409,7 @@ export default function ProgressionPage() {
                 {t('register.empty')}
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="overflow-x-auto border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>

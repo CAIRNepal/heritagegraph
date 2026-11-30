@@ -170,7 +170,7 @@ function FieldRenderer({
 }) {
   const id = `field-${field.key}`;
   const errorRing = hasError
-    ? "ring-2 ring-red-400/50 border-red-300 dark:border-red-700"
+    ? "ring-2 ring-destructive border-destructive/30"
     : "";
 
   const labelEl = (
@@ -178,10 +178,10 @@ function FieldRenderer({
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         <Label
           htmlFor={id}
-          className={cn(hasError && "text-red-600 dark:text-red-400")}
+          className={cn(hasError && "text-destructive")}
         >
           {field.label}
-          {field.required && <span className="text-red-500 ml-0.5">*</span>}
+          {field.required && <span className="text-destructive ml-0.5">*</span>}
         </Label>
         {assistConfidence != null && assistConfidence >= 0 ? (
           <OcrSuggestionBadge confidence={assistConfidence} className="shrink-0" />
@@ -238,7 +238,7 @@ function FieldRenderer({
     ) : null;
 
   const errorFooter = errorMessage ? (
-    <p className="text-xs text-red-600 dark:text-red-400" role="alert">
+    <p className="text-xs text-destructive" role="alert">
       {errorMessage}
     </p>
   ) : null;
@@ -270,7 +270,7 @@ function FieldRenderer({
           {labelEl}
           {descEl}
           {noChoices ? (
-            <p className="text-xs text-amber-700 dark:text-amber-400/90 rounded-md border border-amber-200/80 bg-amber-50/60 px-2 py-1.5 dark:border-amber-900/40 dark:bg-amber-950/25">
+            <p className="text-xs text-warning-on-soft border border-warning/30 bg-warning-soft px-2 py-1.5">
               No choices were loaded for this dropdown (
               {field.enum_range ? (
                 <>
@@ -391,7 +391,7 @@ function FieldRenderer({
         <div className="space-y-2">
           {labelEl}
           {descEl}
-          <div className="space-y-2 rounded-md border border-border p-3">
+          <div className="space-y-2 border border-border p-3">
             {opts.map((opt) => (
               <label
                 key={opt.value}
@@ -614,7 +614,7 @@ function FieldRenderer({
                 {items.map((ent) => (
                   <span
                     key={String(ent.id)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted text-sm"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted text-sm"
                   >
                     {ent.name}
                     {!disabled && (
@@ -1923,12 +1923,12 @@ export default function OntologyForm({
   if (sortedFields.length === 0) {
     return (
       <div className="container mx-auto max-w-2xl space-y-6 px-4 py-12">
-        <Alert className="border-amber-200 bg-amber-50/80 dark:border-amber-900/50 dark:bg-amber-950/30">
-          <AlertCircle className="text-amber-700 dark:text-amber-400" />
-          <AlertTitle className="text-amber-950 dark:text-amber-100">
+        <Alert className="border-warning/30 bg-warning-soft">
+          <AlertCircle className="text-warning-on-soft" />
+          <AlertTitle className="text-warning-on-soft">
             This form has no fields in the loaded schema
           </AlertTitle>
-          <AlertDescription className="space-y-2 text-amber-950/90 dark:text-amber-100/90">
+          <AlertDescription className="space-y-2 text-warning-on-soft">
             <p>
               The registry entry for{" "}
               <strong className="text-foreground">{ontologyClass.label}</strong> (
@@ -2108,7 +2108,7 @@ export default function OntologyForm({
 
         {duplicateAlert}
 
-        <details className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden dark:border-gray-700 dark:bg-gray-900/40">
+        <details className="border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
           <summary className="cursor-pointer text-xs font-semibold text-primary dark:text-primary">
             See live preview
           </summary>
@@ -2129,7 +2129,7 @@ export default function OntologyForm({
           />
         ) : null}
         {ocrCulturalEntityId && lastOcrDocumentId && showExpertFields ? (
-          <details className="max-w-2xl rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          <details className="max-w-2xl border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
             <summary className="cursor-pointer font-medium text-foreground">
               Document used for suggestions (expert)
             </summary>
@@ -2248,11 +2248,11 @@ export default function OntologyForm({
           </h1>
           {!isEditMode && draftSavedLabel ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+              className="inline-flex items-center gap-1.5 bg-success/10 px-2.5 py-1 text-xs font-medium text-success"
               title="Drafts are saved in this browser. Nothing is shared until you submit."
             >
               <span
-                className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                className="h-1.5 w-1.5 rounded-full bg-success"
                 aria-hidden
               />
               {draftSavedLabel}
@@ -2267,7 +2267,7 @@ export default function OntologyForm({
       {duplicateAlert}
 
       {/* Mobile preview — sits at the top of the form, collapsible. */}
-      <details className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden dark:border-gray-700 dark:bg-gray-900/40">
+      <details className="border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
         <summary className="cursor-pointer text-xs font-semibold text-primary dark:text-primary">
           See live preview
         </summary>
@@ -2288,7 +2288,7 @@ export default function OntologyForm({
         />
       ) : null}
       {ocrCulturalEntityId && lastOcrDocumentId && showExpertFields ? (
-        <details className="max-w-2xl rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+        <details className="max-w-2xl border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-medium text-foreground">
             Document used for suggestions (expert)
           </summary>
@@ -2337,14 +2337,14 @@ export default function OntologyForm({
                   }
                   if (sp?.requiredOk === false) {
                     return (
-                      <span className="text-amber-700 dark:text-amber-300">
+                      <span className="text-warning">
                         {stepLabel} — {filled}/{total} filled. Required fields are still missing in this step.
                       </span>
                     );
                   }
                   if (filled === total) {
                     return (
-                      <span className="text-emerald-700 dark:text-emerald-300">
+                      <span className="text-success">
                         {stepLabel} — all {total} fields filled. ✨ Great progress!
                       </span>
                     );

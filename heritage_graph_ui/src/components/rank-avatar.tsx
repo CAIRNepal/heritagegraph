@@ -5,54 +5,45 @@ import { cn } from '@/lib/utils';
 
 export type TierType = 'apprentice' | 'scholar' | 'curator' | 'archivist' | 'grandkeeper';
 
-/* ── Tier configuration with ring colors ── */
+/* ── Tier configuration with ring colors ──
+ * Every tier has its own fill/ring token pair (bronze, success, silver, hero,
+ * gold). Colour is not the only cue: the tier glyph is drawn as a corner badge
+ * and the tier name is exposed as the title. */
 export const tierConfig: Record<TierType, {
   name: string;
   icon: string;
   ringClass: string;
-  gradientFrom: string;
-  gradientTo: string;
-  glowClass: string;
+  fillClass: string;
 }> = {
   apprentice: {
     name: 'Apprentice',
     icon: '🕯️',
-    ringClass: 'ring-primary/40 dark:ring-primary/40',
-    gradientFrom: 'from-hero-from',
-    gradientTo: 'to-hero-to',
-    glowClass: '',
+    ringClass: 'ring-medal-bronze',
+    fillClass: 'bg-medal-bronze-soft text-medal-bronze-on-soft',
   },
   scholar: {
     name: 'Scholar',
     icon: '📚',
-    ringClass: 'ring-emerald-500 dark:ring-emerald-400',
-    gradientFrom: 'from-emerald-500',
-    gradientTo: 'to-green-600',
-    glowClass: 'shadow-emerald-500/30',
+    ringClass: 'ring-success',
+    fillClass: 'bg-success text-success-foreground',
   },
   curator: {
     name: 'Curator',
     icon: '🏛️',
-    ringClass: 'ring-amber-500 dark:ring-amber-400',
-    gradientFrom: 'from-amber-500',
-    gradientTo: 'to-yellow-600',
-    glowClass: 'shadow-amber-500/30',
+    ringClass: 'ring-medal-silver',
+    fillClass: 'bg-medal-silver-soft text-medal-silver-on-soft',
   },
   archivist: {
     name: 'Archivist',
     icon: '📦',
-    ringClass: 'ring-primary/40 dark:ring-primary/40',
-    gradientFrom: 'from-hero-from',
-    gradientTo: 'to-hero-to',
-    glowClass: 'shadow-violet-500/30',
+    ringClass: 'ring-hero-to',
+    fillClass: 'bg-hero-to text-hero-foreground',
   },
   grandkeeper: {
     name: 'Grand Keeper',
     icon: '👑',
-    ringClass: 'ring-yellow-500 dark:ring-yellow-400',
-    gradientFrom: 'from-yellow-400',
-    gradientTo: 'to-amber-500',
-    glowClass: 'shadow-yellow-500/40 shadow-lg',
+    ringClass: 'ring-medal-gold',
+    fillClass: 'bg-medal-gold-soft text-medal-gold-on-soft',
   },
 };
 
@@ -82,7 +73,6 @@ interface RankAvatarProps {
   name?: string;
   tier: TierType;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  showGlow?: boolean;
   className?: string;
 }
 
@@ -112,7 +102,6 @@ export function RankAvatar({
   name = '', 
   tier, 
   size = 'md',
-  showGlow = true,
   className 
 }: RankAvatarProps) {
   const config = tierConfig[tier];
@@ -124,21 +113,22 @@ export function RankAvatar({
     .slice(0, 2) || '?';
 
   return (
-    <div className={cn(
-      'relative rounded-full',
-      showGlow && tier !== 'apprentice' && config.glowClass,
-      className
-    )}>
-      {/* Gradient ring for higher tiers */}
+    <div
+      title={config.name}
+      className={cn(
+        'relative rounded-full',
+        className
+      )}
+    >
+      {/* Tier-coloured ring for higher tiers */}
       {tier !== 'apprentice' && (
         <div className={cn(
-          'absolute inset-0 rounded-full bg-gradient-to-br opacity-90',
-          config.gradientFrom,
-          config.gradientTo,
-          size === 'sm' && '-m-0.5 blur-[1px]',
-          size === 'md' && '-m-0.5 blur-[1px]',
-          size === 'lg' && '-m-1 blur-[2px]',
-          size === 'xl' && '-m-1 blur-[2px]',
+          'absolute inset-0 rounded-full opacity-90',
+          config.fillClass,
+          size === 'sm' && '-m-0.5',
+          size === 'md' && '-m-0.5',
+          size === 'lg' && '-m-1',
+          size === 'xl' && '-m-1',
         )} />
       )}
       <Avatar className={cn(
@@ -150,14 +140,21 @@ export function RankAvatar({
       )}>
         {src && <AvatarImage src={src} alt={name} />}
         <AvatarFallback className={cn(
-          'bg-gradient-to-br text-white font-bold',
-          config.gradientFrom,
-          config.gradientTo,
+          'font-bold',
+          config.fillClass,
           textSizeClasses[size],
         )}>
           {initials}
         </AvatarFallback>
       </Avatar>
+      {size !== 'sm' && (
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-1 -right-1 z-20 flex size-4 items-center justify-center rounded-full border border-border bg-card text-[10px] leading-none"
+        >
+          {config.icon}
+        </span>
+      )}
     </div>
   );
 }
@@ -191,9 +188,9 @@ export function SimpleRankAvatar({
 
   return (
     <div className={cn('relative', className)}>
-      {/* Animated gradient ring for Grand Keeper */}
+      {/* Animated ring for Grand Keeper */}
       {isGrandKeeper && (
-        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-400 animate-pulse opacity-50 blur-sm" 
+        <div className="absolute inset-0 rounded-full bg-medal-gold animate-pulse opacity-50" 
           style={{ 
             margin: size === 'xl' ? '-4px' : size === 'lg' ? '-3px' : '-2px',
           }} 
@@ -204,13 +201,11 @@ export function SimpleRankAvatar({
         ringWidthClasses[size],
         'ring-offset-1 ring-offset-background',
         config.ringClass,
-        isGrandKeeper && 'ring-yellow-500 dark:ring-yellow-400',
       )}>
         {src && <AvatarImage src={src} alt={name} className="object-cover" />}
         <AvatarFallback className={cn(
-          'bg-gradient-to-br text-white font-bold',
-          config.gradientFrom,
-          config.gradientTo,
+          'font-bold',
+          config.fillClass,
           textSizeClasses[size],
         )}>
           {initials}

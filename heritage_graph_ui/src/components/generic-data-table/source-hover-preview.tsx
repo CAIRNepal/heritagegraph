@@ -66,14 +66,14 @@ function statusBadgeClass(status: string): string {
     case 'published':
     case 'accepted':
     case 'merged':
-      return 'text-green-700 dark:text-green-300 border-green-500/50 bg-green-500/10';
+      return 'text-success border-success/30 bg-success/10';
     case 'pending':
     case 'draft':
     case 'pending_review':
     case 'pending_revision':
-      return 'text-amber-800 dark:text-amber-200 border-amber-500/50 bg-amber-500/10';
+      return 'text-warning border-warning/30 bg-warning/10';
     case 'rejected':
-      return 'text-red-700 dark:text-red-300 border-red-500/50 bg-red-500/10';
+      return 'text-destructive border-destructive/30 bg-destructive/10';
     default:
       return 'text-muted-foreground border-border bg-muted/40';
   }
@@ -112,12 +112,12 @@ function PreviewBlock({
   return (
     <div
       className={cn(
-        'rounded-lg border border-border/70 bg-card/80 p-3 shadow-sm',
+        'border border-border bg-card p-3',
         className
       )}
     >
       <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-primary/10 text-primary">
           <Icon className="h-3.5 w-3.5" aria-hidden />
         </span>
         {label}
@@ -168,16 +168,16 @@ export function SourceRecordHoverCard({
       <HoverCardContent
         className={cn(
           'flex max-h-[min(32rem,78svh)] w-[min(22rem,calc(100vw-1.25rem))] flex-col overflow-hidden p-0 sm:min-w-[26rem] sm:max-w-[28rem]',
-          'rounded-xl border-border/80 shadow-xl'
+          'border-border'
         )}
         side="right"
         align="start"
         sideOffset={10}
         collisionPadding={20}
       >
-        <div className="relative shrink-0 border-b border-border/60 bg-gradient-to-br from-primary/[0.12] via-primary/[0.06] to-transparent px-4 pb-3 pt-4 dark:from-primary/20 dark:via-primary/10">
+        <div className="relative shrink-0 border-b border-border/60 bg-muted px-4 pb-3 pt-4">
           <div className="flex gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-background/80 shadow-sm ring-1 ring-border/60 dark:bg-background/60">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-border bg-background">
               <BookOpen className="h-5 w-5 text-primary" aria-hidden />
             </div>
             <div className="min-w-0 flex-1 space-y-2">
@@ -241,7 +241,7 @@ export function SourceRecordHoverCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   title={digitalSafe}
-                  className="inline-flex max-w-full items-start gap-2 rounded-md text-primary underline-offset-4 hover:underline"
+                  className="inline-flex max-w-full items-start gap-2 text-primary underline-offset-4 hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 opacity-80" aria-hidden />
@@ -288,7 +288,7 @@ export function SourceRecordHoverCard({
           ) : null}
 
           {!hasDetails ? (
-            <div className="rounded-lg border border-dashed border-border/80 bg-muted/20 px-3 py-4 text-center">
+            <div className="border border-dashed border-border bg-muted px-3 py-4 text-center">
               <p className="text-sm text-muted-foreground">
                 No extra bibliographic fields on this row yet.
               </p>

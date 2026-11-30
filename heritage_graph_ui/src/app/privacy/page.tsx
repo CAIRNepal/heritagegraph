@@ -19,7 +19,7 @@ export default async function PrivacyPage() {
       <h1 className="font-serif text-4xl">{t('title')}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t('updated')}</p>
       {/* The wording describes what the code does; the institution has not signed it off yet. */}
-      <p className="mt-4 rounded-lg border border-warning/50 bg-warning-soft px-3 py-2 text-sm text-warning-on-soft">
+      <p className="mt-4 border border-warning/50 bg-warning-soft px-3 py-2 text-sm text-warning-on-soft">
         {t('draft')}
       </p>
 

@@ -33,7 +33,7 @@ export function PeriodFilter({ era, onEra, counts }: PeriodFilterProps) {
               onClick={() => onEra(on ? null : e.id)}
               title={eraSpan(e.id)}
               className={cn(
-                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors disabled:cursor-default disabled:opacity-40',
+                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors disabled:cursor-default disabled:opacity-40',
                 on ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-muted-foreground',
               )}
             >

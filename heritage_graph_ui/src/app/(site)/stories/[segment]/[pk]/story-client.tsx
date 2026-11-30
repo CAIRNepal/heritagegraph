@@ -137,7 +137,7 @@ export function StoryClient({ segment, pk }: StoryClientProps) {
               </p>
               <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {next.map((r) => (
-                  <Link key={r.id} href={storyHref(r)} className="group rounded-xl border border-story-rule bg-story-panel p-4 hover:shadow-md">
+                  <Link key={r.id} href={storyHref(r)} className="group border border-story-rule bg-story-panel hover:border-primary p-4">
                     <Eyebrow>{r.typeLabel}</Eyebrow>
                     <p className="mt-1 font-serif text-lg">{r.label}</p>
                     {r.labelNe && <Nepali className="text-sm font-normal">{r.labelNe}</Nepali>}
@@ -208,7 +208,7 @@ function StopSection({ index, stop, focusLabel, onRecordPage, ref }: StopSection
             src={lead.record.imageUrl}
             alt={lead.record.label}
             credit={lead.record.imageCredit}
-            className="aspect-[4/5] overflow-hidden rounded-xl border border-story-rule"
+            className="aspect-[4/5] overflow-hidden border border-story-rule"
           />
         )}
       </div>
@@ -221,7 +221,7 @@ function StopSection({ index, stop, focusLabel, onRecordPage, ref }: StopSection
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((l) => (
               <li key={l.record.id}>
-                <Link href={recordHref(l.record)} className="block h-full rounded-xl border border-story-rule bg-story-panel p-3 hover:shadow-md">
+                <Link href={recordHref(l.record)} className="block h-full border border-story-rule bg-story-panel hover:border-primary p-3">
                   <span className="block font-semibold">{l.record.label}</span>
                   {l.record.labelNe && (
                     <span lang="ne" className="block font-devanagari text-sm">
@@ -278,7 +278,7 @@ function SourcesSection({ sources }: { sources: StoryRecord[] }) {
       <ul className="mt-6 grid gap-2 sm:grid-cols-2">
         {sources.map((r) => (
           <li key={r.id}>
-            <Link href={recordHref(r)} className="block h-full rounded-xl border border-story-rule bg-story-panel p-3 hover:shadow-md">
+            <Link href={recordHref(r)} className="block h-full border border-story-rule bg-story-panel hover:border-primary p-3">
               <span className="block font-semibold">{r.label}</span>
               <span className="block text-xs text-story-ink-soft">{r.typeLabel}</span>
             </Link>

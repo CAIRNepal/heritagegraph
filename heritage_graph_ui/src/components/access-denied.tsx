@@ -54,7 +54,7 @@ const roleConfig = {
 const colorClasses = {
   purple: {
     border: 'border-primary/30 dark:border-primary/30',
-    bg: 'bg-gradient-to-b from-hero-from to-white dark:from-hero-from dark:to-gray-950',
+    bg: 'bg-gradient-to-b from-hero-from to-hero-to',
     iconBg: 'bg-primary/10 dark:bg-primary/10',
     iconText: 'text-primary dark:text-primary',
     infoBorder: 'border-primary/30 dark:border-primary/30',
@@ -64,7 +64,7 @@ const colorClasses = {
   },
   blue: {
     border: 'border-primary/30 dark:border-primary/30',
-    bg: 'bg-gradient-to-b from-hero-from to-white dark:from-hero-from dark:to-gray-950',
+    bg: 'bg-gradient-to-b from-hero-from to-hero-to',
     iconBg: 'bg-primary/10 dark:bg-primary/10',
     iconText: 'text-primary dark:text-primary',
     infoBorder: 'border-primary/30 dark:border-primary/30',
@@ -85,11 +85,11 @@ export function AccessDenied({ requiredRole, userEmail }: AccessDeniedProps) {
         <Card className={`max-w-lg w-full ${colors.border} ${colors.bg}`}>
           <CardContent className="flex flex-col items-center gap-6 py-12 px-8 text-center">
             <div className="relative">
-              <div className={`rounded-full ${colors.iconBg} p-5`}>
+              <div className={`${colors.iconBg} p-5`}>
                 <Icon className={`h-10 w-10 ${colors.iconText}`} />
               </div>
-              <div className="absolute -bottom-1 -right-1 rounded-full bg-amber-100 dark:bg-amber-900/50 p-1.5">
-                <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <div className="absolute -bottom-1 -right-1 bg-warning-soft p-1.5">
+                <ShieldAlert className="h-4 w-4 text-warning" />
               </div>
             </div>
 
@@ -102,7 +102,7 @@ export function AccessDenied({ requiredRole, userEmail }: AccessDeniedProps) {
               </p>
             </div>
 
-            <div className={`w-full rounded-lg border ${colors.infoBorder} ${colors.infoBg} p-4 text-left`}>
+            <div className={`w-full border ${colors.infoBorder} ${colors.infoBg} p-4 text-left`}>
               <p className={`text-xs font-medium ${colors.infoTitle} mb-2`}>
                 How to get access:
               </p>

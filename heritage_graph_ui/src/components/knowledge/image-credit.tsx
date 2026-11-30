@@ -14,8 +14,8 @@ export interface ImageCreditData {
 }
 
 /**
- * Compact image attribution caption (artist + license, linked when possible).
- * Required for lawful reuse of heritage imagery; render directly under an image.
+ * Flush attribution strip for a media plate footer (artist + license, linked when possible).
+ * Required for lawful reuse of heritage imagery; render directly under an image with no gap.
  */
 export function ImageCredit({
   credit,
@@ -60,7 +60,10 @@ export function ImageCredit({
   ) : null;
 
   return (
-    <p className={cn("text-[10px] leading-snug text-muted-foreground", className)}>
+    <p className={cn(
+        "border border-t-0 border-border bg-muted px-3 py-1.5 text-[10px] leading-snug text-muted-foreground",
+        className,
+      )}>
       {artistEl ? <>Credit: {artistEl}</> : null}
       {artistEl && licenseEl ? " · " : null}
       {licenseEl ? <>License: {licenseEl}</> : null}

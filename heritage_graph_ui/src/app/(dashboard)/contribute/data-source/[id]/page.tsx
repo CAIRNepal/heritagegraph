@@ -51,7 +51,7 @@ function CopyButton({ value }: { value: string }) {
       title="Copy"
     >
       {copied ? (
-        <IconCheck className="size-4 text-green-600" />
+        <IconCheck className="size-4 text-success" />
       ) : (
         <IconCopy className="size-4 text-muted-foreground" />
       )}
@@ -69,7 +69,7 @@ function IngestStatusBadge({ status, display }: { status: string; display: strin
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium",
         ingestStatusColor(status as never)
       )}
     >
@@ -82,7 +82,7 @@ function IngestStatusBadge({ status, display }: { status: string; display: strin
 function IIIFViewerPlaceholder({ manifest }: { manifest: Record<string, unknown> | null }) {
   if (!manifest) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-12 text-center">
+      <div className="flex flex-col items-center justify-center border-2 border-dashed border-border p-12 text-center">
         <IconFile className="size-10 text-muted-foreground mb-3" />
         <p className="text-sm font-medium">IIIF viewer</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -93,7 +93,7 @@ function IIIFViewerPlaceholder({ manifest }: { manifest: Record<string, unknown>
     );
   }
   return (
-    <div className="rounded-xl border border-border overflow-hidden">
+    <div className="border border-border overflow-hidden">
       <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
         <span className="text-xs font-medium">IIIF Presentation v3 — Viewer placeholder</span>
         <Badge variant="secondary" className="ml-auto text-xs">
@@ -176,7 +176,7 @@ export default function DataSourceDetailPage() {
             Back
           </button>
           <div className="flex items-start gap-4">
-            <div className="p-2.5 rounded-xl bg-brand-blue/10 shrink-0">
+            <div className="p-2.5 bg-brand-blue/10 shrink-0">
               <IconDatabase className="size-6 text-brand-blue" />
             </div>
             <div className="min-w-0">
@@ -194,7 +194,7 @@ export default function DataSourceDetailPage() {
                   className={cn(
                     "text-xs",
                     source.access_tier === "sensitive_indigenous" &&
-                      "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+                      "bg-warning-soft text-warning"
                   )}
                 >
                   {source.access_tier_display}
@@ -286,7 +286,7 @@ export default function DataSourceDetailPage() {
                     href={uri}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:underline dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+                    className="inline-flex items-center gap-1 border border-warning/30 bg-warning-soft px-3 py-1 text-xs font-medium text-warning hover:underline"
                   >
                     {uri.split("/").at(-2)?.replace(/-/g, " ")}
                     <IconExternalLink className="size-3" />

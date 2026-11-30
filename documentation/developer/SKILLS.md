@@ -302,6 +302,19 @@ A three-persona review workflow for expert-reviewed heritage claims with conflic
 | Alt component | `heritage_graph_ui/src/components/data-table-alt.tsx` |
 | Features | Sorting, filtering, pagination, column visibility, drag-and-drop rows, drawer detail |
 
+### Curator design language — Working
+
+| Layer | Files |
+|-------|-------|
+| Tokens (light `:root`, dark `.dark`) | `heritage_graph_ui/src/app/globals.css` |
+| Fonts (Inter, Newsreader, Noto Devanagari for Nepali) | `heritage_graph_ui/src/app/layout.tsx` |
+| Button / link style helpers | `heritage_graph_ui/src/lib/shell-styles.ts` |
+| Editorial utilities | `label-caps`, `reading-column`, `tabular-figures`, `field-scope`, `hairline-table` in `globals.css` |
+| Checks | `npm run check:contrast` (`scripts/check-contrast.mjs`), `npm run check:design` (`scripts/audit-design.mjs` + `scripts/audit-design.allowlist.json`) |
+| Docs | `AGENTS.md` (Design language), `heritage_graph_ui/README.md`, `heritage_graph_ui/NEW_PAGE_GUIDE.md` |
+
+Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utilities.
+
 ### Public exploration site (landing) — Working
 
 | Layer | Files |

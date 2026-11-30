@@ -186,10 +186,10 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
         variant="outline"
         className={
           row.original.status === 'approved'
-            ? 'text-green-500'
+            ? 'text-success'
             : row.original.status === 'pending'
-            ? 'text-yellow-500'
-            : 'text-red-500'
+            ? 'text-warning'
+            : 'text-destructive'
         }
       >
         {row.original.status.charAt(0).toUpperCase() + row.original.status.slice(1)}
@@ -356,7 +356,7 @@ export function DataTable() {
         value="outline"
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
       >
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-hidden border">
           <DndContext
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis]}
@@ -411,7 +411,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           {item.title}
         </Button>
       </DrawerTrigger>
-      <DrawerContent>
+      <DrawerContent className="field-scope">
         <DrawerHeader className="gap-1">
           <DrawerTitle>{item.title}</DrawerTitle>
           <DrawerDescription>Submission ID: {item.submission_id}</DrawerDescription>
@@ -419,7 +419,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
           {!isMobile && (
             <>
-              <div className="rounded-lg border p-4">
+              <div className="border p-4">
                 <h3 className="text-lg font-medium mb-4">Submission Details</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>

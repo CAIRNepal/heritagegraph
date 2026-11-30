@@ -13,6 +13,42 @@ import {
 } from '@/components/ui/dialog';
 import { QrCode, Download, Printer, Copy, Check } from 'lucide-react';
 
+interface PaperPalette {
+  paper: string;
+  brand: string;
+  text: string;
+  muted: string;
+  faint: string;
+}
+
+/**
+ * Colours for the exported PNG and the print window, read from the design
+ * tokens (never hard-coded). Both outputs leave the app: the PNG is a file and
+ * the print window is paper, so they must be the LIGHT theme values even when
+ * the viewer is in dark mode (dark text colours on a white sheet, or a pale
+ * brand colour on white paper, would be unreadable). When the page is dark we
+ * drop the `.dark` class for the synchronous read and restore it before the
+ * browser paints, so nothing flickers.
+ */
+function readPaperPalette(): PaperPalette {
+  const root = document.documentElement;
+  const wasDark = root.classList.contains('dark');
+  if (wasDark) root.classList.remove('dark');
+  try {
+    const cs = getComputedStyle(root);
+    const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+    return {
+      paper: v('--card', 'white'),
+      brand: v('--primary', 'black'),
+      text: v('--foreground', 'black'),
+      muted: v('--muted-foreground', 'dimgray'),
+      faint: v('--input', 'gray'),
+    };
+  } finally {
+    if (wasDark) root.classList.add('dark');
+  }
+}
+
 export interface EntityQRCodeProps {
   /** Entity ID (UUID or numeric ID) */
   entityId: string | number;
@@ -91,8 +127,10 @@ export function EntityQRCode({
     canvas.width = totalWidth;
     canvas.height = totalHeight;
     
-    // White background
-    ctx.fillStyle = '#ffffff';
+    const pal = readPaperPalette();
+
+    // Paper background
+    ctx.fillStyle = pal.paper;
     ctx.fillRect(0, 0, totalWidth, totalHeight);
     
     // Draw QR code
@@ -102,12 +140,12 @@ export function EntityQRCode({
     }
     
     // Draw text below QR code
-    ctx.fillStyle = '#1e40af';
+    ctx.fillStyle = pal.brand;
     ctx.font = 'bold 16px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(entityName.length > 30 ? entityName.substring(0, 30) + '...' : entityName, totalWidth / 2, qrCodeSize + padding + 25);
     
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = pal.muted;
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillText('Scan to contribute what you know!', totalWidth / 2, qrCodeSize + padding + 45);
     ctx.fillText('HeritageGraph.org', totalWidth / 2, qrCodeSize + padding + 65);
@@ -123,6 +161,7 @@ export function EntityQRCode({
   const handlePrint = useCallback(() => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
+    const pal = readPaperPalette();
     
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -144,19 +183,19 @@ export function EntityQRCode({
             .qr-container {
               text-align: center;
               padding: 40px;
-              border: 3px solid #1e40af;
+              border: 3px solid ${pal.brand};
               border-radius: 16px;
-              background: white;
+              background: ${pal.paper};
             }
             .qr-title {
               font-size: 24px;
               font-weight: bold;
-              color: #1e40af;
+              color: ${pal.brand};
               margin-bottom: 8px;
             }
             .qr-type {
               font-size: 14px;
-              color: #64748b;
+              color: ${pal.muted};
               margin-bottom: 20px;
             }
             .qr-code {
@@ -165,22 +204,22 @@ export function EntityQRCode({
             .qr-cta {
               font-size: 18px;
               font-weight: 600;
-              color: #0f172a;
+              color: ${pal.text};
               margin-top: 20px;
             }
             .qr-subtitle {
               font-size: 14px;
-              color: #64748b;
+              color: ${pal.muted};
               margin-top: 8px;
             }
             .qr-logo {
               font-size: 12px;
-              color: #94a3b8;
+              color: ${pal.faint};
               margin-top: 16px;
             }
             @media print {
               body { padding: 0; }
-              .qr-container { border: 2px solid #1e40af; }
+              .qr-container { border: 2px solid ${pal.brand}; }
             }
           </style>
         </head>
@@ -210,8 +249,8 @@ export function EntityQRCode({
   const qrContent = (
     <div className="flex flex-col items-center gap-6">
       {/* QR Code with gradient border */}
-      <div className="relative p-4 bg-white rounded-2xl shadow-lg border-2 border-primary/30">
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-2xl opacity-10" />
+      <div className="relative p-4 bg-card border-2 border-primary/30">
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-10" />
         <QRCodeCanvas
           id="qr-code-canvas"
           value={contributeUrl}
@@ -241,7 +280,7 @@ export function EntityQRCode({
       </div>
       
       {/* URL display */}
-      <div className="flex items-center gap-2 p-2 bg-muted rounded-lg w-full max-w-sm">
+      <div className="flex items-center gap-2 p-2 bg-muted w-full max-w-sm">
         <code className="text-xs flex-1 truncate">{contributeUrl}</code>
         <Button
           variant="ghost"
@@ -250,7 +289,7 @@ export function EntityQRCode({
           onClick={handleCopyUrl}
         >
           {copied ? (
-            <Check className="h-4 w-4 text-green-500" />
+            <Check className="h-4 w-4 text-success" />
           ) : (
             <Copy className="h-4 w-4" />
           )}
@@ -295,7 +334,7 @@ export function EntityQRCode({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="field-scope sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="h-5 w-5 text-primary" />

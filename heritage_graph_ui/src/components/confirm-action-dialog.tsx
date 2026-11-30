@@ -68,7 +68,7 @@ export function ConfirmActionDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="field-scope">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {descriptionNode}

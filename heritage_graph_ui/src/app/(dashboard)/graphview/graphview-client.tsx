@@ -681,7 +681,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
         initial="hidden"
         animate="show"
         variants={staggerContainer}
-        className={cn(glassCard, 'relative overflow-hidden p-4', embedded && 'border-0 bg-transparent p-0 shadow-none')}
+        className={cn(glassCard, 'relative overflow-hidden rounded-none p-4 shadow-none', embedded && 'border-0 bg-transparent p-0 shadow-none')}
       >
         <motion.div variants={fadeInUp} className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className={cn('min-w-0 space-y-1', embedded && 'hidden')}>
@@ -748,7 +748,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label={viewMode === 'ontology' ? t('toolbar.searchClassesLabel') : t('toolbar.searchEntitiesLabel')}
-            className="w-full rounded-lg border border-border bg-background py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40"
+            className="w-full border border-border bg-background py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
 
@@ -759,8 +759,8 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
               Layout: {layoutLabel}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-56 p-2">
-            <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <PopoverContent align="start" className="field-scope w-56 p-2">
+            <p className="mb-1.5 px-2 label-caps text-muted-foreground">
               Arrangement
             </p>
             <div className="space-y-0.5">
@@ -770,7 +770,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                   type="button"
                   onClick={() => runLayout(opt.id)}
                   className={cn(
-                    'flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition-colors',
+                    'flex w-full flex-col px-2.5 py-1.5 text-left transition-colors',
                     activeLayout === opt.id
                       ? 'bg-primary/12 text-primary'
                       : 'hover:bg-muted/60 text-foreground',
@@ -863,9 +863,9 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         onClick={() => toggleOntologyCategory(key)}
                         aria-pressed={on}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+                          'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all',
                           on
-                            ? 'border-transparent text-white shadow-sm'
+                            ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
                         )}
                         style={on ? { backgroundColor: val.bg, borderColor: val.border } : undefined}
@@ -887,9 +887,9 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         onClick={() => toggleInstanceCategory(key)}
                         aria-pressed={on}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+                          'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all',
                           on
-                            ? 'border-transparent text-white shadow-sm'
+                            ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
                         )}
                         style={on ? { backgroundColor: val.bg, borderColor: val.border } : undefined}
@@ -917,7 +917,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
         {/* Graph canvas */}
         <div className={cn('relative min-w-0 flex-1 overflow-hidden', glassCard)}>
           {(!ready || instanceLoading) && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80">
               <div className="flex flex-col items-center gap-3">
                 <IconLoader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
                 <p className="text-sm font-medium text-foreground">
@@ -930,7 +930,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
           {viewMode === 'instance' && ready && !instanceLoading && instanceData?.nodes.length === 0 && (
             <div className="absolute inset-0 z-10 flex items-center justify-center p-6">
               <div className="max-w-sm space-y-3 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center bg-muted">
                   <IconDatabase className="h-7 w-7 text-muted-foreground" aria-hidden />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">{t('empty.title')}</h3>
@@ -951,7 +951,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
           )}
 
           {viewMode === 'instance' && instanceError ? (
-            <div className="absolute left-3 right-3 top-3 z-20 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+            <div className="absolute left-3 right-3 top-3 z-20 flex items-center gap-2 border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
               <span className="flex-1">{instanceError}</span>
               <Button variant="ghost" size="sm" onClick={refreshInstanceData} className="text-xs">
                 {t('common.retry')}
@@ -1002,12 +1002,12 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
 
               <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{selectedNode.description}</p>
 
-              <details className="mb-4 rounded-lg border border-border bg-muted/30">
-                <summary className="cursor-pointer list-none px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <details className="mb-4 border border-border bg-muted/30">
+                <summary className="cursor-pointer list-none px-3 py-2 label-caps text-muted-foreground">
                   Schema mapping
                 </summary>
                 <div className="space-y-2 border-t border-border px-3 pb-3 pt-2">
-                  <div className="break-all rounded-md bg-muted px-2.5 py-2 font-mono text-xs text-foreground">
+                  <div className="break-all bg-muted px-2.5 py-2 font-mono text-xs text-foreground">
                     {selectedNode.cidocMapping}
                   </div>
                   {selectedNode.parent ? (
@@ -1032,7 +1032,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
               </details>
 
               <div className="space-y-2">
-                <h4 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="flex items-center gap-1 label-caps text-muted-foreground">
                   <IconLayoutGrid className="h-3.5 w-3.5" aria-hidden />
                   Relationships ({selectedEdges.length})
                 </h4>
@@ -1045,7 +1045,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                       <button
                         key={e.id}
                         type="button"
-                        className="group flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/60"
+                        className="group flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/60"
                         onClick={() => {
                           if (otherNode) {
                             setSelectedNode(otherNode);
@@ -1111,8 +1111,8 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                 <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{selectedInstance.description}</p>
               ) : null}
 
-              <details className="mb-4 rounded-lg border border-border bg-muted/30">
-                <summary className="cursor-pointer list-none px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <details className="mb-4 border border-border bg-muted/30">
+                <summary className="cursor-pointer list-none px-3 py-2 label-caps text-muted-foreground">
                   Record fields
                 </summary>
                 <div className="space-y-1.5 border-t border-border px-3 pb-3 pt-2">
@@ -1137,7 +1137,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
 
               {selectedInstanceEdges.length > 0 ? (
                 <div className="space-y-2">
-                  <h4 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <h4 className="flex items-center gap-1 label-caps text-muted-foreground">
                     <IconLayoutGrid className="h-3.5 w-3.5" aria-hidden />
                     Connections ({selectedInstanceEdges.length})
                   </h4>
@@ -1150,7 +1150,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         <button
                           key={e.id}
                           type="button"
-                          className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/60"
+                          className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/60"
                           onClick={() => {
                             if (otherNode) {
                               setSelectedInstance(otherNode);

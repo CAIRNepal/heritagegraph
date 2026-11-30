@@ -30,7 +30,7 @@ export function KnowledgeListPage({ children, domain }: KnowledgeListPageProps) 
   const t = useTranslations('knowledgeList');
 
   if (!domain) {
-    return <div className={cn(surfaceCard, 'overflow-hidden')}>{children}</div>;
+    return <div className={cn(surfaceCard, 'overflow-hidden rounded-none shadow-none')}>{children}</div>;
   }
 
   return (
@@ -39,7 +39,7 @@ export function KnowledgeListPage({ children, domain }: KnowledgeListPageProps) 
         <h1 className="font-serif text-2xl font-semibold text-foreground">
           {t(`domains.${domain}.title`)}
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+        <p className="reading-column mx-0 text-sm leading-relaxed text-muted-foreground">
           {t(`domains.${domain}.definition`)}
         </p>
       </header>
@@ -47,7 +47,7 @@ export function KnowledgeListPage({ children, domain }: KnowledgeListPageProps) 
       <div
         className={cn(
           surfaceCard,
-          'flex flex-col gap-2 p-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
+          'rounded-none shadow-none flex flex-col gap-2 p-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
         )}
       >
         <p className="flex items-start gap-2 leading-relaxed">
@@ -62,7 +62,7 @@ export function KnowledgeListPage({ children, domain }: KnowledgeListPageProps) 
         </Button>
       </div>
 
-      <div className={cn(surfaceCard, 'overflow-hidden')}>{children}</div>
+      <div className={cn(surfaceCard, 'overflow-hidden rounded-none shadow-none')}>{children}</div>
     </div>
   );
 }

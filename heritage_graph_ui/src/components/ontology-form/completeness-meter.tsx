@@ -61,7 +61,7 @@ export function CompletenessMeter({
 }) {
   const c = computeOntologyFormCompleteness(ontologyClass, values);
   return (
-    <div className="rounded-lg border border-border/80 bg-muted/30 px-3 py-2 space-y-1.5">
+    <div className="border border-border/80 bg-muted/30 px-3 py-2 space-y-1.5">
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>Completeness</span>
         <span className="font-medium text-foreground tabular-nums">{c.percent}%</span>

@@ -177,7 +177,7 @@ export default function DataSourceUploadPage() {
           className="mb-8"
         >
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-lg bg-brand-blue/10">
+            <div className="p-2 bg-brand-blue/10">
               <IconDatabase className="size-6 text-brand-blue" />
             </div>
             <div>
@@ -211,7 +211,7 @@ export default function DataSourceUploadPage() {
                         type="button"
                         onClick={() => setSourceType(opt.value)}
                         className={cn(
-                          "rounded-lg border px-3 py-2 text-sm font-medium transition-colors text-left",
+                          "border px-3 py-2 text-sm font-medium transition-colors text-left",
                           sourceType === opt.value
                             ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
                             : "border-border bg-background text-muted-foreground hover:border-border/80 hover:text-foreground"
@@ -302,7 +302,7 @@ export default function DataSourceUploadPage() {
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(
-                  "relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 cursor-pointer transition-colors",
+                  "relative flex flex-col items-center justify-center border-2 border-dashed p-8 cursor-pointer transition-colors",
                   isDragging
                     ? "border-brand-blue bg-brand-blue/5"
                     : "border-border hover:border-border/60 hover:bg-muted/40"
@@ -448,7 +448,7 @@ export default function DataSourceUploadPage() {
                   </SelectContent>
                 </Select>
                 {accessTier === "sensitive_indigenous" && (
-                  <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                  <div className="mt-2 flex items-start gap-2 border border-warning/30 bg-warning-soft p-3 text-sm text-warning">
                     <IconAlertCircle className="size-4 mt-0.5 shrink-0" />
                     <span>
                       Sensitive indigenous sources are restricted to staff and
@@ -470,7 +470,7 @@ export default function DataSourceUploadPage() {
                         type="button"
                         onClick={() => toggleCareLabel(lbl.uri)}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                          "inline-flex items-center gap-1.5 border px-3 py-1 text-xs font-medium transition-colors",
                           active
                             ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
                             : "border-border bg-background text-muted-foreground hover:border-border/70 hover:text-foreground"
@@ -515,7 +515,7 @@ export default function DataSourceUploadPage() {
             {error && (
               <motion.div
                 variants={fadeInUp}
-                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+                className="flex items-start gap-2 border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
               >
                 <IconAlertCircle className="size-4 mt-0.5 shrink-0" />
                 <span>{error}</span>

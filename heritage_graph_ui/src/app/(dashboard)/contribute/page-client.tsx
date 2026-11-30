@@ -140,8 +140,8 @@ function TypePill({
       type="button"
       onClick={onClick}
       className={cn(
-        "group flex w-[11.5rem] shrink-0 flex-col gap-1 rounded-2xl border border-border/80 bg-card p-3.5 text-left",
-        "transition-all hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        "group flex w-[11.5rem] shrink-0 flex-col gap-1 border border-border/80 bg-card p-3.5 text-left",
+        "transition-all hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
       <span className="text-xl" role="img" aria-hidden>
@@ -155,7 +155,7 @@ function TypePill({
       </span>
       <span className="mt-auto inline-flex items-center gap-0.5 pt-1 text-[11px] font-medium text-primary opacity-80 group-hover:opacity-100">
         Start
-        <IconArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+        <IconArrowRight className="size-3 transition-transform" />
       </span>
     </button>
   );
@@ -280,8 +280,8 @@ export default function ContributeDashboard() {
   if (contributionIntents.length === 0) {
     return (
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
-        <Alert className="border-amber-200 bg-amber-50/80 dark:border-amber-900/50 dark:bg-amber-950/30">
-          <AlertCircle className="text-amber-700 dark:text-amber-400" />
+        <Alert className="border-warning/30 bg-warning-soft">
+          <AlertCircle className="text-warning-on-soft" />
           <AlertTitle>We couldn&apos;t load contribution options</AlertTitle>
           <AlertDescription className="space-y-3">
             <p>
@@ -334,10 +334,10 @@ export default function ContributeDashboard() {
           className={cn(
             "group text-left p-5",
             glassCard,
-            "ring-1 ring-primary/25 hover:border-primary/40 hover:shadow-sm transition-all"
+            "ring-1 ring-primary/25 hover:border-primary/40 transition-all"
           )}
         >
-          <span className="mb-3 flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="mb-3 flex size-10 items-center justify-center bg-primary/10 text-primary">
             <Plus className="size-5" aria-hidden />
           </span>
           <h2 className="text-base font-semibold">{t('addNew')}</h2>
@@ -346,7 +346,7 @@ export default function ContributeDashboard() {
           </p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
             Choose a type below
-            <IconArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            <IconArrowRight className="size-3.5 transition-transform" />
           </span>
         </motion.button>
 
@@ -357,10 +357,10 @@ export default function ContributeDashboard() {
           className={cn(
             "group text-left p-5",
             glassCard,
-            "hover:border-primary/40 hover:shadow-sm transition-all"
+            "hover:border-primary/40 transition-all"
           )}
         >
-          <span className="mb-3 flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="mb-3 flex size-10 items-center justify-center bg-primary/10 text-primary">
             <Search className="size-5" aria-hidden />
           </span>
           <h2 className="text-base font-semibold">{t('updateExisting')}</h2>
@@ -369,7 +369,7 @@ export default function ContributeDashboard() {
           </p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
             Search records
-            <IconArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            <IconArrowRight className="size-3.5 transition-transform" />
           </span>
         </motion.button>
       </motion.div>
@@ -405,7 +405,7 @@ export default function ContributeDashboard() {
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40"
+              className="inline-flex shrink-0 items-center gap-2 border border-border bg-card px-3.5 py-2 text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-muted/40"
             >
               <item.icon className="size-3.5 text-muted-foreground" aria-hidden />
               {item.label}
@@ -436,7 +436,7 @@ export default function ContributeDashboard() {
             placeholder={t('searchTypesPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-11 rounded-xl border-border bg-card pl-9 pr-9"
+            className="h-11 border-border bg-card pl-9 pr-9"
           />
           {search ? (
             <button
@@ -464,7 +464,7 @@ export default function ContributeDashboard() {
                     type="button"
                     onClick={() => router.push(intent.route)}
                     className={cn(
-                      "flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 text-left",
+                      "flex items-start gap-3 border border-border bg-card p-3.5 text-left",
                       "hover:border-primary/40 transition-colors"
                     )}
                   >
@@ -527,7 +527,7 @@ export default function ContributeDashboard() {
                       type="button"
                       onClick={() => setActiveJourney(j.key)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                        "shrink-0 border px-3.5 py-1.5 text-sm transition-colors",
                         active
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-foreground hover:border-primary/40"

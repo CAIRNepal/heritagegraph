@@ -411,7 +411,7 @@ export default function OntologyDataTable({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="border rounded-lg">
+                <div className="border">
                   <Table>
                     <TableHeader>
                       <TableRow>
