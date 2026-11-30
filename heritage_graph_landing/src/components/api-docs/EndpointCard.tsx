@@ -17,7 +17,12 @@ export interface Endpoint {
   notes?: string;
 }
 
-function Code({ label, children }: { label: string; children: string }) {
+interface CodeProps {
+  label: string;
+  children: string;
+}
+
+function Code({ label, children }: CodeProps) {
   return (
     <div className="min-w-0">
       <span className="label-caps text-secondary">{label}</span>
@@ -28,7 +33,11 @@ function Code({ label, children }: { label: string; children: string }) {
   );
 }
 
-export function EndpointCard({ endpoint }: { endpoint: Endpoint }) {
+interface EndpointCardProps {
+  endpoint: Endpoint;
+}
+
+export function EndpointCard({ endpoint }: EndpointCardProps) {
   return (
     <article id={endpoint.id} className="scroll-mt-24 border bg-background p-5 md:p-6">
       <h2 className="text-2xl">{endpoint.title}</h2>

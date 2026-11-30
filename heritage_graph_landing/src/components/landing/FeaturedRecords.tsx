@@ -14,7 +14,11 @@ export function FeaturedSkeleton() {
   );
 }
 
-function FeaturedCard({ row }: { row: RecordRow }) {
+interface FeaturedCardProps {
+  row: RecordRow;
+}
+
+function FeaturedCard({ row }: FeaturedCardProps) {
   return (
     <li className="bg-background">
       <Link
