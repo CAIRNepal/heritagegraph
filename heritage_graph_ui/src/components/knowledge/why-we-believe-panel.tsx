@@ -153,7 +153,7 @@ export function WhyWeBelievePanel({
 
   if (loading) {
     return (
-      <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+      <div className="border border-border bg-card p-4 text-sm text-muted-foreground">
         Loading provenance…
       </div>
     );
@@ -167,7 +167,7 @@ export function WhyWeBelievePanel({
 
   if (!rows.length && !hasIdentityBlock) {
     return (
-      <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+      <div className="border border-border bg-card p-4 text-sm text-muted-foreground">
         No structured assertions are recorded for this record yet. Contributions and OCR runs will
         appear here as the pipeline attaches them.
       </div>
@@ -175,7 +175,7 @@ export function WhyWeBelievePanel({
   }
 
   return (
-    <div className="rounded-lg border bg-card p-4 space-y-4">
+    <div className="border border-border bg-card p-4 space-y-4">
       <div>
         <h3 className="text-sm font-semibold">Why we believe this</h3>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -184,7 +184,7 @@ export function WhyWeBelievePanel({
         </p>
       </div>
       {summary && hasIdentityBlock ? (
-        <div className="relative overflow-hidden rounded-xl border border-primary/30 bg-gradient-to-br from-hero-from to-white p-4 shadow-sm dark:border-primary/30 dark:from-hero-from dark:to-background">
+        <div className="relative overflow-hidden border border-border bg-muted p-4">
           <div className="absolute -right-4 -top-4 text-primary">
             <IconGitFork size={80} />
           </div>
@@ -226,7 +226,7 @@ export function WhyWeBelievePanel({
           <p className="text-xs text-muted-foreground">No additional assertion rows for this view.</p>
         ) : null}
         {Object.entries(grouped).map(([prop, list]) => (
-          <div key={prop} className="rounded-md border bg-muted/20 p-3">
+          <div key={prop} className="border border-border bg-muted p-3">
             <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {prop}
             </div>
@@ -234,7 +234,7 @@ export function WhyWeBelievePanel({
               {list.map((r) => (
                 <li
                   key={r.id}
-                  className="rounded border bg-background/80 p-2 text-sm"
+                  className="border border-border bg-background p-2 text-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1 space-y-1">

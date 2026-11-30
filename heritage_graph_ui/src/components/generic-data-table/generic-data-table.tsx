@@ -570,7 +570,7 @@ export function GenericDataTable<TData>({
   }
 
   const renderTable = () => (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden border border-border">
       <DndContext
         collisionDetection={closestCenter}
         modifiers={[restrictToVerticalAxis]}
@@ -579,7 +579,7 @@ export function GenericDataTable<TData>({
         id={sortableId}
       >
         <UITable>
-          <TableHeader className="bg-muted">
+          <TableHeader className="bg-muted [&_th]:label-caps [&_th]:text-muted-foreground">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (

@@ -346,13 +346,13 @@ export default function StructureRecordPage() {
           <CardContent className="pt-6">
             <div className="flex flex-col md:flex-row md:items-start gap-6">
               {/* Icon placeholder / future hero image */}
-              <div className="flex-shrink-0 h-24 w-24 rounded-xl bg-muted flex items-center justify-center">
+              <div className="flex-shrink-0 h-24 w-24 border border-border bg-muted flex items-center justify-center">
                 <Building2 className="h-10 w-10 text-muted-foreground" />
               </div>
 
               <div className="flex-1 space-y-3">
                 {/* Title */}
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+                <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">
                   {record.name}
                 </h1>
 
@@ -757,7 +757,7 @@ function NetworkTab({
                   source ? (
                     <div
                       key={source.id}
-                      className="flex items-start justify-between gap-3 p-3 rounded-lg border"
+                      className="flex items-start justify-between gap-3 p-3 border border-border"
                     >
                       <div className="space-y-1">
                         <p className="text-sm font-medium">{source.name}</p>
