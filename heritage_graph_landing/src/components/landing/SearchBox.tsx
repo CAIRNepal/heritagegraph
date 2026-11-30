@@ -1,0 +1,41 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Search } from "lucide-react";
+
+export function SearchBox() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/explore?q=${encodeURIComponent(q)}` : "/explore");
+  }
+
+  return (
+    <form
+      role="search"
+      onSubmit={onSubmit}
+      className="flex items-center border bg-background focus-within:border-foreground"
+    >
+      <Search className="ml-4 size-5 shrink-0 text-outline" aria-hidden />
+      <input
+        type="search"
+        name="q"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search monuments, festivals, deities, people, guthis, rituals"
+        aria-label="Search the archive"
+        className="min-w-0 flex-1 bg-transparent px-3 py-3.5 outline-none placeholder:text-muted-foreground"
+      />
+      <button
+        type="submit"
+        className="label-caps m-1.5 bg-foreground px-5 py-2.5 text-background hover:bg-primary-container hover:text-primary-foreground"
+      >
+        Search
+      </button>
+    </form>
+  );
+}
