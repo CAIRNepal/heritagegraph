@@ -13,6 +13,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { archivalTextLink } from '@/lib/shell-styles';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, KeyRound, MonitorSmartphone } from 'lucide-react';
@@ -29,7 +30,7 @@ export default function MyAccount() {
     return (
       <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full" />
       </div>
     );
   }
@@ -38,7 +39,7 @@ export default function MyAccount() {
     return (
       <div className="mx-auto max-w-lg space-y-4 p-4 md:p-6">
         <div className={`${glassCard} p-6`}>
-          <h1 className="text-xl font-semibold text-primary dark:text-primary">
+          <h1 className="font-serif text-xl font-semibold text-foreground">
             Account
           </h1>
           <p className="mt-2 text-sm text-primary dark:text-primary">
@@ -71,10 +72,10 @@ export default function MyAccount() {
         }}
       />
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-primary dark:text-primary">
+        <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
           Account
         </h1>
-        <p className="mt-1 text-sm text-primary dark:text-primary">
+        <p className="mt-1 text-sm text-muted-foreground">
           Profile information comes from your sign-in provider. HeritageGraph does not store a separate shadow password for Google accounts.
         </p>
       </div>
@@ -96,16 +97,16 @@ export default function MyAccount() {
                 width={64}
                 height={64}
                 unoptimized
-                className="size-16 rounded-full border border-primary/30 object-cover dark:border-gray-600"
+                className="size-16 rounded-full border border-border object-cover"
               />
             ) : null}
             <dl className="space-y-1 text-sm">
               <div>
-                <dt className="text-muted-foreground">Name</dt>
+                <dt className="label-caps text-muted-foreground">Name</dt>
                 <dd className="font-medium text-foreground">{name}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Email</dt>
+                <dt className="label-caps text-muted-foreground">Email</dt>
                 <dd className="font-medium text-foreground">{email || '—'}</dd>
               </div>
             </dl>
@@ -129,7 +130,7 @@ export default function MyAccount() {
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           <p>
             Production typically uses Google OAuth via NextAuth. Development may use username/password against Django when configured—see{' '}
-            <Link href="/auth/login" className="text-primary underline underline-offset-2">
+            <Link href="/auth/login" className={archivalTextLink}>
               Sign in
             </Link>
             .

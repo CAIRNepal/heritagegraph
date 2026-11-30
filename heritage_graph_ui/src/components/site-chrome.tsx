@@ -52,7 +52,7 @@ export function HeaderControls() {
 export function SiteFooter() {
   const t = useTranslations('common');
   return (
-    <footer className="border-t border-border bg-card/40 px-4 py-2 backdrop-blur-sm md:px-6">
+    <footer className="border-t border-border bg-background px-4 py-2 md:px-6">
       <div className="flex items-center justify-between gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
           <Image
@@ -76,14 +76,14 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="rounded p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
+            className="p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
           >
             <Github className="h-3.5 w-3.5" />
           </a>
           <a
             href="mailto:info@cair-nepal.org"
             aria-label="Email"
-            className="rounded p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
+            className="p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
           >
             <Mail className="h-3.5 w-3.5" />
           </a>
@@ -92,7 +92,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="CAIR-Nepal"
-            className="rounded p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
+            className="p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
           >
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
@@ -103,35 +103,15 @@ export function SiteFooter() {
 }
 
 /**
- * The bar itself, so both shells share one set of paddings and borders.
- *
- * It read as a generic app chrome sitting on top of an editorial page — a
- * flat strip with a hairline under it, in no particular relationship to
- * anything below. Three changes tie it to the rest:
- *
- *  - the same faint accent wash the page sections use, so the bar is made of
- *    the same material as the page rather than laid over it;
- *  - a hairline that fades out at both ends instead of running wall to wall,
- *    which is the entry page's whole approach to edges;
- *  - a slightly taller bar, because the wordmark is set in the display serif
- *    and needs the room.
+ * The bar itself, so both shells share one set of paddings and borders: a flat
+ * surface with a 1px hairline beneath it (DESIGN.md: no shadow, no blur).
  */
 export function SiteBar({ children }: { children: React.ReactNode }) {
   return (
     <header
-      className="@container/header sticky top-0 z-40 h-14 bg-background/80 backdrop-blur-xl"
+      className="@container/header sticky top-0 z-40 h-14 border-b border-border bg-background"
       role="banner"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--primary)_6%,transparent),transparent)]"
-      />
-      {/* A rule that dissolves at both ends. A full-width hairline is the
-          single strongest "this is a different surface" signal a bar can send. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(to_right,transparent,var(--border)_12%,var(--border)_88%,transparent)]"
-      />
       <div className="relative flex h-full items-center gap-2 px-4 md:px-6">{children}</div>
     </header>
   );

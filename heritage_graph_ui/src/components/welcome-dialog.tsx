@@ -115,9 +115,9 @@ export function WelcomeDialog() {
             return (
               <li
                 key={s.href}
-                className="flex items-start gap-3 rounded-lg border border-border/60 p-3"
+                className="flex items-start gap-3 border border-border p-3"
               >
-                <span className="mt-0.5 rounded-md bg-primary/10 p-2 text-primary">
+                <span className="mt-0.5 bg-muted p-2 text-primary">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="flex-1">

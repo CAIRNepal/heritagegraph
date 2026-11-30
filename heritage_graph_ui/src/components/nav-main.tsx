@@ -32,7 +32,7 @@ export function NavMain({
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-1">
         <SidebarMenu>
-          <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60">
+          <SidebarGroupLabel className="label-caps text-sidebar-foreground/70">
             {navtitle}
           </SidebarGroupLabel>
 
@@ -46,7 +46,7 @@ export function NavMain({
                 <SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>
                   <Link
                     href={item.url}
-                    className="flex items-center gap-2.5 w-full text-sm rounded-lg transition-all duration-200 hover:translate-x-0.5"
+                    className="flex items-center gap-2.5 w-full text-sm transition-colors duration-200"
                   >
                     {item.icon && (
                       <item.icon

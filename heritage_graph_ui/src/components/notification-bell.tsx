@@ -90,7 +90,7 @@ function NotificationItem({
       type="button"
       onClick={handleClick}
       className={cn(
-        "w-full rounded-lg border-b p-3 text-left transition-colors last:border-0",
+        "w-full border-b p-3 text-left transition-colors last:border-0",
         notification.is_read
           ? "opacity-70 hover:opacity-90"
           : "bg-primary/5 hover:bg-primary/10",

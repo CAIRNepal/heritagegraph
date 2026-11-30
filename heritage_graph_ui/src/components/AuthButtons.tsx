@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { IconDotsVertical, IconLogout, IconUserCircle, IconMedal } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { archivalSecondaryButton } from '@/lib/shell-styles';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -102,7 +104,7 @@ export default function AuthSection() {
     // the entry page, which are meant to work fully signed out. Signing in is
     // available, not the point.
     return (
-      <Button variant="outline" size="sm" className="shrink-0" onClick={() => signIn('google')}>
+      <Button variant="outline" size="sm" className={cn('shrink-0', archivalSecondaryButton)} onClick={() => signIn('google')}>
         <span className="hidden @[52rem]/header:inline">{tAuth('signInWithGoogle')}</span>
         <span className="@[52rem]/header:hidden">{tAuth('signIn')}</span>
       </Button>
@@ -157,7 +159,7 @@ export default function AuthSection() {
           <IconDotsVertical className="h-4 w-4 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56 rounded-lg" align="end" sideOffset={4}>
+      <DropdownMenuContent className="w-56" align="end" sideOffset={4}>
         <DropdownMenuLabel className="p-0 font-normal">
           <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
             <SimpleRankAvatar
