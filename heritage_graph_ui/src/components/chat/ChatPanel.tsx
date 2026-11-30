@@ -92,11 +92,11 @@ export function ChatPanel() {
   const showChips = messages.length === 0;
 
   return (
-    <div className="w-[320px] max-h-[480px] flex flex-col bg-card border border-[#E2DED6] overflow-hidden">
+    <div className="w-[320px] max-h-[480px] flex flex-col bg-card border border-border overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 h-12 border-b border-[#E2DED6] shrink-0">
+      <div className="flex items-center justify-between px-4 h-12 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-full bg-[#2C2C2A] flex items-center justify-center text-[10px]">
+          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-[10px]">
             🕯️
           </div>
           <div>
@@ -145,7 +145,7 @@ export function ChatPanel() {
       </div>
 
       {/* Input */}
-      <div className="flex items-end gap-2 px-3 py-2.5 border-t border-[#E2DED6] shrink-0">
+      <div className="flex items-end gap-2 px-3 py-2.5 border-t border-border shrink-0">
         <textarea
           ref={inputRef}
           value={input}
@@ -162,7 +162,7 @@ export function ChatPanel() {
             isLoading ||
             input.trim().length > CHAT_MAX_USER_CHARS
           }
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#2C2C2A] text-hero-foreground disabled:opacity-30 hover:bg-[#3C3C3A] transition-colors shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-30 hover:bg-primary/90 transition-colors shrink-0"
         >
           <Send size={14} />
         </button>

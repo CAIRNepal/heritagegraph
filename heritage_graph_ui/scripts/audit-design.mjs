@@ -60,7 +60,7 @@ const isAllowed = (file, rule, line) =>
   allow.some(
     (a) =>
       a.rule === rule &&
-      (a.file.endsWith('/') ? file.startsWith(a.file) : a.file === file) &&
+      [].concat(a.files ?? a.file).some((f) => (f.endsWith('/') ? file.startsWith(f) : f === file)) &&
       (!a.match || line.includes(a.match)),
   );
 

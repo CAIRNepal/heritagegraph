@@ -235,7 +235,7 @@ export function CardWeb({
       const mix = hotMixRef.current;
       const hot = hotRef.current;
 
-      const primary = cssVar(wrap, '--primary', '#26584a');
+      const primary = cssVar(wrap, '--primary', '#791c14');
       const glyph = cssVar(wrap, '--node-glyph', primary);
 
       ctx.lineCap = 'round';

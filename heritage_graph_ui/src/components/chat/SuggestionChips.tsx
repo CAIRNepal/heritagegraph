@@ -42,7 +42,7 @@ export function SuggestionChips({
         <button
           key={chip}
           onClick={() => onSelect(chip)}
-          className="text-[11px] px-2.5 py-1 border border-[#E2DED6] text-muted-foreground hover:bg-[#8B4E1E]/10 hover:border-[#8B4E1E]/30 dark:hover:bg-[#D4915C]/10 dark:hover:border-[#D4915C]/30 hover:text-[#8B4E1E] dark:hover:text-[#D4915C] transition-colors"
+          className="text-[11px] px-2.5 py-1 border border-border text-muted-foreground hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors"
         >
           {chip}
         </button>

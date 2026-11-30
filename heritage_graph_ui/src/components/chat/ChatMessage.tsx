@@ -28,7 +28,7 @@ function ParsedContent({ content }: { content: string }) {
               onClick={() =>
                 router.push(`/graphview?q=${encodeURIComponent(part)}`)
               }
-              className="text-[#8B4E1E] dark:text-[#D4915C] underline underline-offset-2 decoration-[#8B4E1E]/40 dark:decoration-[#D4915C]/40 hover:decoration-[#8B4E1E] dark:hover:decoration-[#D4915C] transition-colors"
+              className="text-primary underline underline-offset-2 decoration-primary/40 hover:decoration-primary transition-colors"
             >
               {part}
             </button>
@@ -49,7 +49,7 @@ export function ChatMessage({ message }: { message: Message }) {
         className={cn(
           'max-w-[85%] px-3.5 py-2.5 text-[13px] leading-relaxed',
           isUser
-            ? 'bg-[#2C2C2A] text-hero-foreground'
+            ? 'bg-primary text-primary-foreground'
             : 'bg-muted text-foreground'
         )}
       >
@@ -78,7 +78,7 @@ export function TypingIndicator() {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #9ca3af;
+            background: var(--muted-foreground);
             animation: typing-bounce 1.2s ease-in-out infinite;
           }
           .animation-delay-150 {

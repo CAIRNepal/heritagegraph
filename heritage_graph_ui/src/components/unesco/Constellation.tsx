@@ -254,9 +254,9 @@ export function Constellation({ className }: { className?: string }) {
         camY += (ty - camY) * Math.min(1, dt * 3);
       }
 
-      const fg = cssVar(styleHost, '--foreground', '#121815');
-      const primary = cssVar(styleHost, '--primary', '#26584a');
-      const border = cssVar(styleHost, '--border', '#c6cfc7');
+      const fg = cssVar(styleHost, '--foreground', '#1b1b1e');
+      const primary = cssVar(styleHost, '--primary', '#791c14');
+      const border = cssVar(styleHost, '--border', '#dec0bb');
 
       ctx.clearRect(0, 0, w, h);
 
@@ -379,7 +379,7 @@ export function Constellation({ className }: { className?: string }) {
         const tw = ctx.measureText(label).width;
         const ly = n.py + n.pr * 1.14 + 20;
         ctx.globalAlpha = 0.92;
-        ctx.fillStyle = cssVar(styleHost, '--card', '#f1f4f0');
+        ctx.fillStyle = cssVar(styleHost, '--card', '#ffffff');
         ctx.beginPath();
         ctx.roundRect(n.px - tw / 2 - 8, ly - 14, tw + 16, 22, 6);
         ctx.fill();

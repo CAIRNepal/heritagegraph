@@ -49,7 +49,7 @@ export const glassCard = surfaceCard;
 
 /* ── hero header treatment ──
    Uses the dedicated --hero-* tokens rather than --primary/--accent. In dark
-   mode --primary is a light blue (#5a9bff) and white text on it measures
+   mode --primary is a light tint and white text on it measures
    2.8:1, below the WCAG AA 3:1 large-text floor. The hero tokens are dark in
    both themes, so `heroForeground` stays legible either way. ── */
 export const heroGradient =
