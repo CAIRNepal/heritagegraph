@@ -173,6 +173,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - **Schema registry:** `GET /api/v1/cidoc/schema/registry/` — classes, enums, `contribute_hub`, `semantic_patterns`, `registry_jsonschema`
 - `/cidoc/search/?q=<query>` — cross-model search
 - `/cidoc/discovery/?type=<persons|monuments|...>&q=<optional>` — public faceted browse + counts (landing)
+- `GET /schema/` — OpenAPI schema scoped to the public read endpoints only (discovery, search, featured, related, read-only record retrieve; see `apps/cidoc_data/openapi_public.py`). Documented for humans on the landing app's `/api` page.
 - **Ontology edit (UI):** From `/knowledge/<domain>/view/<id>`, **Edit** opens `/contribute/<domain>?id=<id>`. The form **GET**s the same detail resource as the view, then **PATCH**es with `Authorization: Bearer` (NextAuth). **Mutations** require an authenticated user who is **staff/superuser** or the row’s `contributor` (see `CidocObjectEditPermission` in `heritage_graph/apps/cidoc_data/permissions.py` and `ContributionFlowMixin.get_permissions` in `heritage_graph/apps/cidoc_data/views.py`).
 
 **Cultural Entities (prefix: `/data/`):**
