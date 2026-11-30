@@ -3,101 +3,112 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design tokens: DESIGN.md "Editorial Cultural Archive" (light theme).
+ * Parchment canvas, aged-plaster subdued surfaces, carbon text, cinnabar
+ * primary used sparingly, stone hairline borders. Colours live only here.
+ * Mapping to shadcn names:
+ *   background/foreground  surface / on-surface
+ *   card, popover          surface-container-lowest (white panel on parchment)
+ *   muted                  surface-container; muted-foreground on-surface-variant
+ *   secondary              secondary-container
+ *   accent                 surface-container-high. shadcn uses `accent` for
+ *                          hover/selected fills, so it is a quiet surface, NOT
+ *                          the cinnabar brand colour (that is --primary).
+ *   primary                primary (cinnabar #791c14)
+ *   destructive            error; border = outline-variant; input = outline
+ *   sidebar                surface-container-low
+ * Run `npm run check:contrast` after changing any value here.
+ */
 :root {
-  --background: #e5e9e5;
-  --foreground: #121815;
-  --card: #f1f4f0;
-  --card-foreground: #121815;
-  --popover: #f1f4f0;
-  --popover-foreground: #121815;
-  --primary: #26584a;
-  --primary-foreground: #f1f7f4;
-  /* Hero surfaces carry white text, so they need their own scale rather than
-     reusing --primary. In dark mode --primary is a light verdigris (#74b79c)
-     and white on it measures 2.1:1. These stops are deep schist green, dark in
-     both themes, so --hero-foreground stays legible.
-     Contrast vs #ffffff: from 15.4:1, to 8.5:1 (both pass WCAG AA). */
-  --hero-from: #0f1f1a;
-  --hero-to: #26584a;
+  --background: #fbf8fc;
+  --foreground: #1b1b1e;
+  --card: #ffffff;
+  --card-foreground: #1b1b1e;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1e;
+  --primary: #791c14;
+  --primary-foreground: #ffffff;
+  /* Hero surfaces carry white text. Deep cinnabar to near-black oxblood. */
+  --hero-from: #2a0a07;
+  --hero-to: #791c14;
   --hero-foreground: #ffffff;
-  --secondary: #d8ded8;
-  --secondary-foreground: #1c2621;
-  --muted: #d4dbd4;
-  --muted-foreground: #4f5a54;
-  --accent: #26584a;
-  --accent-foreground: #f1f7f4;
-  --destructive: #5e1509;
-  --destructive-foreground: #fdf7f6;
-  --border: #c6cfc7;
-  --input: #c6cfc7;
-  --ring: #26584a;
-  --chart-1: #7a5b16;
-  --chart-2: #26584a;
-  --chart-3: #626e67;
-  --chart-4: #6d3a4e;
+  --secondary: #e0dee9;
+  --secondary-foreground: #1b1b1e;
+  --muted: #f0edf1;
+  --muted-foreground: #57423f;
+  --accent: #eae7eb;
+  --accent-foreground: #1b1b1e;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #dec0bb;
+  --input: #8a716e;
+  --ring: #791c14;
+  --chart-1: #791c14;
+  --chart-2: #4a3c30;
+  --chart-3: #5e5e67;
+  --chart-4: #7a5b16;
   --chart-5: #3f5f7a;
-  --sidebar: #eaeeea;
-  --sidebar-foreground: #121815;
-  --sidebar-primary: #26584a;
-  --sidebar-primary-foreground: #f1f7f4;
-  --sidebar-accent: #d4dbd4;
-  --sidebar-accent-foreground: #1c2621;
-  --sidebar-border: #c6cfc7;
-  --sidebar-ring: #26584a;
-  /* ── Status + ordinal tokens ──
-     `--success` is a positive-outcome colour. It has to stay distinguishable
-     from `--primary`, which is itself a green in this palette — the two are
-     held at least 1.4:1 apart in luminance and sit on different hue angles
-     (olive vs verdigris), so a "+12 points" never reads as a link. The medal scale is ordinal (gold >
-     silver > bronze) and always ships alongside a rank number, so the colour
-     is never the only channel. All pairs verified: foreground/background ≥ 4.5:1,
-     solid marks ≥ 3:1 against --card. */
-  /* Glyph drawn on top of a graph node's own fill. The node fill comes from the
-     ontology palette and is the same colour in both themes, so this does NOT
-     flip with the theme — it is a token so the value has one home, not because
-     it varies. Node fills sit at ~0.15–0.27 relative luminance, which keeps
-     this comfortably legible on every one of them. */
+  --sidebar: #f6f2f7;
+  --sidebar-foreground: #1b1b1e;
+  --sidebar-primary: #791c14;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eae7eb;
+  --sidebar-accent-foreground: #1b1b1e;
+  --sidebar-border: #dec0bb;
+  --sidebar-ring: #791c14;
+  /* Glyph drawn on top of a graph node's own fill. Node fills come from the
+     ontology palette and are the same in both themes, so this does not flip
+     with the theme. */
   --node-glyph: #f4f7f2;
-  /* Warning: an advisory state, distinct from --destructive (an error) and
-     from --primary (the accent). Used for the museum's "this narrative is
-     unverified" caution, which must read as a caveat, not as a brand flourish. */
+  /* ── Status + ordinal tokens ──
+     Warning (ochre, from the tertiary family) is an advisory state, distinct
+     from --destructive (error) and --primary (cinnabar): "this narrative is
+     unverified" must read as a caveat. Success stays green and is far from the
+     cinnabar primary in hue. Medals are ordinal and always ship with a rank
+     number, so colour is never the only channel. Text pairs >= 4.5:1, solid
+     marks >= 3:1 against --card (enforced by check:contrast). */
   --warning: #63480c;
-  --warning-soft: #f0e6cb;
-  --warning-on-soft: #5e4409;
+  --warning-soft: #f5decd;
+  --warning-on-soft: #4a3408;
   --warning-strong: #63480c;
-  --success: #4a7a24;
-  --success-foreground: #f4f9f0;
+  --success: #2f6b1f;
+  --success-foreground: #ffffff;
   --medal-gold: #8a6a1a;
-  --medal-gold-soft: #eee3c6;
+  --medal-gold-soft: #f1e6c8;
   --medal-gold-on-soft: #5c440f;
-  --medal-silver: #7c8280;
-  --medal-silver-soft: #e2e6e3;
-  --medal-silver-on-soft: #484d4b;
+  --medal-silver: #6a6c74;
+  --medal-silver-soft: #e4e1e6;
+  --medal-silver-on-soft: #46464f;
   --medal-bronze: #8f6440;
-  --medal-bronze-soft: #eddfd2;
+  --medal-bronze-soft: #f5decd;
   --medal-bronze-on-soft: #5f4020;
-  --font-sans: Poppins, ui-sans-serif, sans-serif, system-ui;
-  --font-serif: Fraunces, ui-serif, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --radius: 0.625rem;
+  /* Sharp geometry and flat elevation (DESIGN.md). Depth comes from 1px
+     hairlines, not shadows. `0 0 #0000` rather than `none` so Tailwind can
+     still compose it with ring utilities. rounded-full is unaffected. */
+  --radius: 0;
   --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --shadow-y: 0;
+  --shadow-blur: 0;
+  --shadow-spread: 0;
+  --shadow-opacity: 0;
+  --shadow-color: #0000;
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 
+/* Dark theme: still the previous green palette. Ticket #42 replaces it. */
 .dark {
   --background: #0e1512;
   --foreground: #e4eae6;
@@ -151,24 +162,6 @@
   --medal-bronze: #c08a5c;
   --medal-bronze-soft: #33251a;
   --medal-bronze-on-soft: #eccdb0;
-  --font-sans: Poppins, ui-sans-serif, sans-serif, system-ui;
-  --font-serif: Fraunces, ui-serif, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --radius: 0.625rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
 }
 
 @theme inline {
@@ -230,10 +223,13 @@
   --font-devanagari: var(--font-devanagari);
   --font-devanagari-serif: var(--font-devanagari-serif);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -254,7 +250,7 @@
   }
 
   /*
-   * Nepali typography. Poppins and Fraunces have no Devanagari coverage, so
+   * Nepali typography. Inter and Newsreader have no Devanagari coverage, so
    * ne.json strings fell back to an arbitrary system face. Rebinding the two
    * font tokens for Nepali means every existing `font-sans` / `font-serif`
    * utility resolves to a real Devanagari face with no per-component change.
@@ -264,12 +260,34 @@
    * would otherwise win the cascade against a selector on <html>.
    */
   body:lang(ne) {
-    --font-sans: var(--font-devanagari);
-    --font-serif: var(--font-devanagari-serif);
+    --font-sans: var(--font-devanagari), var(--font-inter), system-ui, sans-serif;
+    --font-serif: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
     /* Devanagari sits on a taller em box; a little more leading keeps matras
        and the shirorekha from clipping in tight UI rows. */
     line-height: 1.7;
   }
+}
+
+/*
+ * Editorial utilities (DESIGN.md typography):
+ *   label-caps       small uppercase label, 0.08em tracking, semibold. For
+ *                    metadata, section eyebrows and table headers.
+ *   reading-column   ~65ch measure for long-form prose; centres itself.
+ *   tabular-figures  fixed-width digits so numbers align in columns/counters.
+ */
+@utility label-caps {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility reading-column {
+  max-width: 65ch;
+  margin-inline: auto;
+}
+@utility tabular-figures {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer utilities {

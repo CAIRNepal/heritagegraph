@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import {
-  Poppins,
-  Fraunces,
+  Inter,
+  Newsreader,
   Geist_Mono,
   Noto_Sans_Devanagari,
   Noto_Serif_Devanagari,
@@ -12,24 +12,21 @@ import React from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 
-// Align the loaded fonts with the design tokens in globals.css
-// (--font-sans: Poppins, --font-serif: Fraunces). Previously the app loaded Geist,
-// so the intended typography never rendered.
-const poppins = Poppins({
-  variable: '--font-sans',
+// Latin faces per DESIGN.md. They define --font-inter / --font-newsreader, which
+// globals.css maps onto --font-sans / --font-serif.
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 });
 
-const fraunces = Fraunces({
-  variable: '--font-serif',
+const newsreader = Newsreader({
+  variable: '--font-newsreader',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
-// Devanagari. Neither Poppins nor Fraunces ships a Devanagari subset, so every
+// Devanagari. Neither Inter nor Newsreader ships a Devanagari subset, so every
 // ne.json string previously rendered in whatever the OS happened to fall back
 // to — different on macOS, Windows and Android, and never the intended face.
 // These two are bound to --font-sans / --font-serif for `body:lang(ne)` in
@@ -79,7 +76,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body
-        className={`${poppins.variable} ${fraunces.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable} font-sans antialiased`}
+        className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
