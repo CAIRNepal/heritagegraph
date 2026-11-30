@@ -1,5 +1,7 @@
 "use client";
 
+import { dataApiPath } from "@/lib/api-paths";
+
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -22,7 +24,6 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
-import { getPublicApiUrl } from "@/lib/api-base";
 import { glassCard, fadeInUp } from "@/lib/design";
 import { motion } from "framer-motion";
 import { useUserRoles } from "@/hooks/use-user-roles";
@@ -216,11 +217,10 @@ export default function StaleLinksPage() {
   const load = useCallback(async () => {
     if (!token) return;
     setLoading(true);
-    const base = getPublicApiUrl();
     const params = new URLSearchParams({ status: statusFilter });
     try {
       const data = await apiFetchJson<AlertsResponse>(
-        `${base}/api/curator-alerts/?${params}`,
+        `${dataApiPath("curator-alerts")}/?${params}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const list = Array.isArray(data)
@@ -241,9 +241,8 @@ export default function StaleLinksPage() {
   }, [load]);
 
   const handleResolve = async (id: string) => {
-    const base = getPublicApiUrl();
     try {
-      await apiFetchJson(`${base}/api/curator-alerts/${id}/resolve/`, {
+      await apiFetchJson(`${dataApiPath("curator-alerts", id, "resolve")}/`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       });
@@ -255,9 +254,8 @@ export default function StaleLinksPage() {
   };
 
   const handleIgnore = async (id: string) => {
-    const base = getPublicApiUrl();
     try {
-      await apiFetchJson(`${base}/api/curator-alerts/${id}/ignore/`, {
+      await apiFetchJson(`${dataApiPath("curator-alerts", id, "ignore")}/`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       });
@@ -269,9 +267,8 @@ export default function StaleLinksPage() {
   };
 
   const handleUpdateTarget = async (linkId: string, newUri: string) => {
-    const base = getPublicApiUrl();
     try {
-      await apiFetchJson(`${base}/api/reconciled-links/${linkId}/update-target/`, {
+      await apiFetchJson(`${dataApiPath("reconciled-links", linkId, "update-target")}/`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ target_uri: newUri }),

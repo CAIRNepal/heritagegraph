@@ -51,7 +51,7 @@ EXPECTED = {
 }
 
 
-@override_settings(RDF_RESOURCE_BASE_URI=BASE)
+@override_settings(RDF_RESOURCE_BASE_URI=BASE, RDF_SYNC_ENABLED=True)
 class LodSerializationTests(SimpleTestCase):
     def _fetch(self, accept):
         with patch("apps.graph.lod_views.get_kg_engine") as engine:

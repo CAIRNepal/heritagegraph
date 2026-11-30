@@ -1,5 +1,7 @@
 "use client";
 
+import { dataApiPath } from "@/lib/api-paths";
+
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -26,7 +28,6 @@ import {
   IconCircleDashed,
 } from "@tabler/icons-react";
 import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
-import { getPublicApiUrl } from "@/lib/api-base";
 import { glassCard, fadeInUp } from "@/lib/design";
 import { motion } from "framer-motion";
 
@@ -162,12 +163,11 @@ export default function ProjectHistoryPage() {
   const load = useCallback(async () => {
     if (!token || !slug) return;
     setLoading(true);
-    const base = getPublicApiUrl();
     const params = new URLSearchParams({ project_slug: slug, page: String(page) });
     if (entityTypeFilter !== "all") params.set("entity_type", entityTypeFilter);
     try {
       const data = await apiFetchJson<HistoryResponse>(
-        `${base}/api/project-assertion-history/?${params}`,
+        `${dataApiPath("project-assertion-history")}/?${params}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setRows(data.results ?? []);
