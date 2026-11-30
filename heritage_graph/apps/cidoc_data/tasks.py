@@ -14,6 +14,7 @@ Dispatch order (fired from DataSourceViewSet.perform_create):
 
 from __future__ import annotations
 
+from task_dispatch import safe_delay
 import logging
 
 from celery import shared_task
@@ -89,7 +90,7 @@ def generate_iiif_manifest(self, data_source_id: str):
         logger.exception("generate_iiif_manifest failed for %s", data_source_id)
         raise self.retry(exc=exc)
 
-    emit_datasource_rdf.delay(data_source_id)
+    safe_delay(emit_datasource_rdf, data_source_id)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -115,7 +116,7 @@ def run_ocr_pipeline_for_source(self, data_source_id: str):
         if doc is not None:
             from apps.document_processing.tasks import classify_and_route_document
 
-            classify_and_route_document.delay(str(doc.pk))
+            safe_delay(classify_and_route_document, str(doc.pk))
         else:
             # No UploadedDocument: flag as ready so the curator can link manually.
             _mark_status(source, "ready")
@@ -124,7 +125,7 @@ def run_ocr_pipeline_for_source(self, data_source_id: str):
         logger.exception("run_ocr_pipeline_for_source failed for %s", data_source_id)
         raise self.retry(exc=exc)
 
-    emit_datasource_rdf.delay(data_source_id)
+    safe_delay(emit_datasource_rdf, data_source_id)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -153,7 +154,7 @@ def create_transcription_stub(self, data_source_id: str):
         logger.exception("create_transcription_stub failed for %s", data_source_id)
         raise self.retry(exc=exc)
 
-    emit_datasource_rdf.delay(data_source_id)
+    safe_delay(emit_datasource_rdf, data_source_id)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -177,7 +178,7 @@ def map_columns_to_properties(self, data_source_id: str):
         logger.exception("map_columns_to_properties failed for %s", data_source_id)
         raise self.retry(exc=exc)
 
-    emit_datasource_rdf.delay(data_source_id)
+    safe_delay(emit_datasource_rdf, data_source_id)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -201,7 +202,7 @@ def extract_archival_metadata(self, data_source_id: str):
         logger.exception("extract_archival_metadata failed for %s", data_source_id)
         raise self.retry(exc=exc)
 
-    emit_datasource_rdf.delay(data_source_id)
+    safe_delay(emit_datasource_rdf, data_source_id)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -289,7 +290,7 @@ def dispatch_ingest_task(source) -> None:
     }
     task = dispatch_map.get(source.source_type)
     if task is not None:
-        task.delay(sid)
+        safe_delay(task, sid)
     else:
         # For published/inscription/web sources just emit RDF immediately
-        emit_datasource_rdf.delay(sid)
+        safe_delay(emit_datasource_rdf, sid)

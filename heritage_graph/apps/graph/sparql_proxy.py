@@ -159,7 +159,7 @@ class CARESparqlProxyView(View):
         if not endpoint:
             return JsonResponse(
                 {
-                    "error": "SPARQL endpoint not configured (RDF_QUERY_URL / RDF_ENDPOINT_URL)"
+                    "error": "Optional service not configured: SPARQL endpoint (RDF_QUERY_URL / RDF_ENDPOINT_URL)"
                 },
                 status=503,
             )

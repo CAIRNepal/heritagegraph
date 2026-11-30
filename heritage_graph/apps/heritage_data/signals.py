@@ -1,3 +1,4 @@
+from task_dispatch import safe_delay
 import logging
 from datetime import timedelta
 
@@ -462,4 +463,4 @@ def queue_entity_suggestions_for_project_assets(sender, instance, **kwargs):
     for pk in ProjectAsset.objects.filter(media_id=instance.media_id).values_list(
         "pk", flat=True
     ):
-        suggest_entities_from_project_asset.delay(str(pk))
+        safe_delay(suggest_entities_from_project_asset, str(pk))

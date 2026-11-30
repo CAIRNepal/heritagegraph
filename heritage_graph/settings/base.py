@@ -242,6 +242,28 @@ CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/
 CELERY_RESULT_BACKEND = os.environ.get(
     "CELERY_RESULT_BACKEND", "redis://localhost:6379/1"
 )
+# ASYNC_TASKS_ENABLED -- optional background worker (RDF export, reconciliation,
+# DOI minting, OCR routing). Default: OFF unless CELERY_BROKER_URL is explicitly
+# set in the environment (no compose file ships a worker). When off, task
+# dispatch is skipped with a log line and never opens a connection; when on, a
+# broker error is logged and swallowed instead of failing the request. See
+# task_dispatch.safe_delay. CELERY_TASK_ALWAYS_EAGER (dev/tests) bypasses this.
+_async_env = os.environ.get("ASYNC_TASKS_ENABLED", "").strip().lower()
+if _async_env:
+    ASYNC_TASKS_ENABLED = _async_env in {"1", "true", "yes", "y", "on"}
+else:
+    ASYNC_TASKS_ENABLED = bool(os.environ.get("CELERY_BROKER_URL", "").strip())
+# Fail fast when the broker is unreachable instead of blocking the request.
+CELERY_TASK_PUBLISH_RETRY_POLICY = {
+    "max_retries": 1,
+    "interval_start": 0,
+    "interval_step": 0.2,
+    "interval_max": 0.5,
+}
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "socket_connect_timeout": 2,
+    "socket_timeout": 2,
+}
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
@@ -338,17 +360,18 @@ RDF_RESOURCE_BASE_URI = os.environ.get(
 # plain xsd:string). The corpus is romanised Nepali/Newari heritage names, hence
 # ne-Latn (Nepali, Latin script). Override per-deployment with RDF_DEFAULT_LANGUAGE.
 RDF_DEFAULT_LANGUAGE = os.environ.get("RDF_DEFAULT_LANGUAGE", "ne-Latn").strip()
-# RDF_SYNC_ENABLED is now ON by default so contribution saves project triples
-# without needing manual env setup. When no SPARQL endpoint is configured, the
-# signal falls back to writing into the local pyoxigraph store at
-# OXIGRAPH_STORE_PATH. Set RDF_SYNC_ENABLED=false to opt out (e.g. tests).
-RDF_SYNC_ENABLED = os.environ.get("RDF_SYNC_ENABLED", "true").lower() in {
-    "1",
-    "true",
-    "yes",
-    "y",
-    "on",
-}
+# RDF_SYNC_ENABLED -- optional graph projection (core flows never need it).
+# Default: OFF unless an RDF endpoint (RDF_ENDPOINT_URL) is explicitly
+# configured. Set RDF_SYNC_ENABLED=true to also project into the local
+# pyoxigraph file store at OXIGRAPH_STORE_PATH (laptop dev), or =false to force
+# it off even when an endpoint is configured. When off, post_save projection,
+# SHACL-on-write, and the SPARQL / LOD / kg endpoints (503 "optional service
+# not configured") are all inert.
+_rdf_sync_env = os.environ.get("RDF_SYNC_ENABLED", "").strip().lower()
+if _rdf_sync_env:
+    RDF_SYNC_ENABLED = _rdf_sync_env in {"1", "true", "yes", "y", "on"}
+else:
+    RDF_SYNC_ENABLED = bool(RDF_ENDPOINT_URL.strip())
 # Where the local file Oxigraph store lives when no HTTP endpoint is set.
 # Defaults to <BASE_DIR>/oxigraph_db so the path is stable regardless of cwd.
 OXIGRAPH_STORE_PATH = os.environ.get(

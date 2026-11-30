@@ -4,6 +4,7 @@ Signal handlers for document processing.
 Automatically triggers OCR when documents are uploaded.
 """
 
+from task_dispatch import safe_delay
 import logging
 
 from apps.heritage_data.models import Media
@@ -108,7 +109,7 @@ def on_media_upload(sender, instance, created, **kwargs):
         # Queue the classification and routing task
         # In development (with CELERY_TASK_ALWAYS_EAGER=True), this runs synchronously
         # In production, this queues an async task to a Celery worker
-        classify_and_route_document.delay(str(doc.id))
+        safe_delay(classify_and_route_document, str(doc.id))
         
         logger.debug(f"Queued OCR processing task for document {doc.id}")
         

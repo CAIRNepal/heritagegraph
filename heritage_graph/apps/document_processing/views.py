@@ -1,6 +1,7 @@
 # apps/document_processing/views.py
 from __future__ import annotations
 
+from task_dispatch import safe_delay
 import json
 import mimetypes
 import os
@@ -210,7 +211,7 @@ class UploadedDocumentViewSet(
         pipeline_status = (doc.metadata or {}).get("pipeline_status")
         if pipeline_status == "running":
             return Response({"detail": "Pipeline is already running."}, status=409)
-        run_kg_pipeline.delay(str(doc.id))
+        safe_delay(run_kg_pipeline, str(doc.id))
         return Response({"status": "queued"}, status=202)
 
     @action(detail=True, methods=["get"], url_path="suggestions")
@@ -315,7 +316,7 @@ class UploadedDocumentViewSet(
         doc = self.get_object()
         doc.status = "pending"
         doc.save(update_fields=["status", "updated_at"])
-        classify_and_route_document.delay(str(doc.id))
+        safe_delay(classify_and_route_document, str(doc.id))
         doc.refresh_from_db()
         return Response(
             OcrDocumentStatusSerializer(doc, context={"request": request}).data,
