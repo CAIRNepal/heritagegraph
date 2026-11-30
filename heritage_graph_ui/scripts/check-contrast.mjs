@@ -84,8 +84,7 @@ const SEMANTIC_PAIRS = [
 
 const THEMES = [
   { name: 'light', selectors: [':root'], pairs: SEMANTIC_PAIRS },
-  // Ticket #42 fills this in with the dark pairs.
-  { name: 'dark', selectors: ['.dark'], pairs: [] },
+  { name: 'dark', selectors: ['.dark'], pairs: SEMANTIC_PAIRS },
 ];
 
 /** selector -> { token: raw value }, merging repeated blocks. */

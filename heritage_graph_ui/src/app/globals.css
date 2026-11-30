@@ -108,60 +108,62 @@
   --spacing: 0.25rem;
 }
 
-/* Dark theme: still the previous green palette. Ticket #42 replaces it. */
+/* Dark theme: derived from the same hues as the light palette (DESIGN.md).
+   Warm near-black canvas, cinnabar lifted to a pale tint (#ffb4a9) so it stays
+   legible on it, stone borders. `accent` is a quiet surface, as in light.
+   Run `npm run check:contrast`: every pair is checked against AA here too. */
 .dark {
-  --background: #0e1512;
-  --foreground: #e4eae6;
-  --card: #161f1b;
-  --card-foreground: #e4eae6;
-  --popover: #1b2521;
-  --popover-foreground: #e4eae6;
-  --primary: #8ec8ae;
-  --primary-foreground: #0e1512;
-  /* Contrast vs #ffffff: from 18.0:1, to 10.2:1 (both pass WCAG AA). */
-  --hero-from: #0a100d;
-  --hero-to: #1e4034;
+  --background: #161312;
+  --foreground: #ece6e3;
+  --card: #1f1b1a;
+  --card-foreground: #ece6e3;
+  --popover: #272221;
+  --popover-foreground: #ece6e3;
+  --primary: #ffb4a9;
+  --primary-foreground: #410001;
+  --hero-from: #200806;
+  --hero-to: #791c14;
   --hero-foreground: #ffffff;
-  --secondary: #1d2723;
-  --secondary-foreground: #e4eae6;
-  --muted: #1d2723;
-  --muted-foreground: #9aa8a1;
-  --accent: #8ec8ae;
-  --accent-foreground: #0e1512;
-  --destructive: #e2705f;
-  --destructive-foreground: #160c0a;
-  --border: #2a3831;
-  --input: #35443c;
-  --ring: #8ec8ae;
-  --chart-1: #74b79c;
-  --chart-2: #b7c0ba;
-  --chart-3: #6f98bd;
-  --chart-4: #d3b46a;
-  --chart-5: #c88fa4;
-  --sidebar: #111a16;
-  --sidebar-foreground: #e4eae6;
-  --sidebar-primary: #8ec8ae;
-  --sidebar-primary-foreground: #0e1512;
-  --sidebar-accent: #1d2723;
-  --sidebar-accent-foreground: #e4eae6;
-  --sidebar-border: #2a3831;
-  --sidebar-ring: #8ec8ae;
+  --secondary: #2e2928;
+  --secondary-foreground: #ece6e3;
+  --muted: #262120;
+  --muted-foreground: #c9b9b5;
+  --accent: #302a29;
+  --accent-foreground: #ece6e3;
+  --destructive: #ffb4ab;
+  --destructive-foreground: #561e19;
+  --border: #4a3a37;
+  --input: #8f7a76;
+  --ring: #ffb4a9;
+  --chart-1: #ffb4a9;
+  --chart-2: #d8c3b2;
+  --chart-3: #b8b6c4;
+  --chart-4: #e0b84e;
+  --chart-5: #8fb4d0;
+  --sidebar: #1b1716;
+  --sidebar-foreground: #ece6e3;
+  --sidebar-primary: #ffb4a9;
+  --sidebar-primary-foreground: #410001;
+  --sidebar-accent: #302a29;
+  --sidebar-accent-foreground: #ece6e3;
+  --sidebar-border: #4a3a37;
+  --sidebar-ring: #ffb4a9;
   --node-glyph: #f4f7f2;
-  --warning: #d9b463;
-  --warning-soft: #332a12;
-  --warning-on-soft: #efdcaa;
-  --warning-strong: #d9b463;
-  --success: #c2dc96;
-  --success-foreground: #101a08;
-  --medal-gold: #d4ac5c;
-  --medal-gold-soft: #332a12;
+  --warning: #e6c27a;
+  --warning-soft: #3a2c14;
+  --warning-on-soft: #f2dcae;
+  --warning-strong: #e6c27a;
+  --success: #a8d68c;
+  --success-foreground: #14260a;
+  --medal-gold: #d9b45a;
+  --medal-gold-soft: #35290f;
   --medal-gold-on-soft: #f0dcae;
-  --medal-silver: #adb5b1;
-  --medal-silver-soft: #282e2b;
-  --medal-silver-on-soft: #d9dedb;
-  --medal-bronze: #c08a5c;
-  --medal-bronze-soft: #33251a;
-  --medal-bronze-on-soft: #eccdb0;
+  --medal-silver: #b4b3bb;
+  --medal-silver-soft: #2c2b2f;
+  --medal-silver-on-soft: #dcdbe0;
+  --medal-bronze: #cf9a6c;
+  --medal-bronze-soft: #3a2617;
+  --medal-bronze-on-soft: #efd0b4;
 }
 
 @theme inline {
