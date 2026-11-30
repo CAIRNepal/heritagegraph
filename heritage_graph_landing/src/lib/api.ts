@@ -88,3 +88,39 @@ export function fetchRecord<T = Record<string, unknown>>(
 ): Promise<T> {
   return getJson(`${resource}/${encodeURIComponent(id)}/`, undefined, signal);
 }
+
+export interface RelatedRow {
+  id: string;
+  domain_key: string;
+  name: string;
+  summary: string;
+  display_type: string;
+}
+
+export interface RelatedGroup {
+  domain_key: string;
+  display_type: string;
+  count: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+  results: RelatedRow[];
+}
+
+export interface RelatedResponse {
+  domain: string;
+  entity_id: string;
+  page: number;
+  page_size: number;
+  group: string | null;
+  total_related: number;
+  groups: RelatedGroup[];
+}
+
+/** `domain` is the ontology key of the record being viewed (e.g. "deity"), not the category slug. */
+export function fetchRelated(
+  p: { domain: string; id: string; page?: number; page_size?: number; group?: string },
+  signal?: AbortSignal,
+): Promise<RelatedResponse> {
+  return getJson("related/", p, signal);
+}
