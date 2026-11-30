@@ -85,7 +85,7 @@
   --medal-bronze-on-soft: #5f4020;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   /* Sharp geometry and flat elevation (DESIGN.md). Depth comes from 1px
      hairlines, not shadows. `0 0 #0000` rather than `none` so Tailwind can
      still compose it with ring utilities. rounded-full is unaffected. */
@@ -250,11 +250,10 @@
    * font tokens for Nepali means every existing `font-sans` / `font-serif`
    * utility resolves to a real Devanagari face with no per-component change.
    *
-   * `body:lang(ne)` (0,1,1) — not `:lang(ne)` (0,1,0) — because next/font puts
-   * the --font-sans / --font-serif definitions on a class on <body>, which
-   * would otherwise win the cascade against a selector on <html>.
+   * next/font variable classes live on <html> next to the :root token
+   * declarations, so `:root:lang(ne)` (0,2,0) is what out-ranks `:root` (0,1,0).
    */
-  body:lang(ne) {
+  :root:lang(ne) {
     --font-sans: var(--font-devanagari), var(--font-inter), system-ui, sans-serif;
     --font-serif: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
     /* Devanagari sits on a taller em box; a little more leading keeps matras
