@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.utils import timezone
@@ -52,6 +53,11 @@ from .models import (
     Share,
 )
 from .permissions import (
+    can_manage_project_members,
+    forbid_own_proposal,
+    forbid_self_review,
+    is_reviewer_or_staff,
+    scope_entities_for_user,
     IsAuthorOrStaff,
     IsCommunityReviewer,
     IsContributorOrReadOnly,
@@ -62,6 +68,7 @@ from .permissions import (
     IsStaffOrExpertCurator,
 )
 from .contributor_terms import require_accepted as require_contributor_terms
+from .serializers import UserSerializer as _PublicUserSerializer
 from .serializers import *
 from .throttles import (
     ProjectAssetUploadThrottle,
@@ -232,7 +239,12 @@ class ActivityLogViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = ActivityLog.objects.all().order_by("-timestamp")
     serializer_class = ActivityLogSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        user = self.request.user
+        return qs if user.is_staff else qs.filter(user=user)
 
 
 class CommentViewSet(viewsets.ModelViewSet):
@@ -305,11 +317,14 @@ class CustomUserMeView(APIView):
 
 
 class ActivityLogView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         # Fetch the latest activity logs, !!! NEEDS Pagination here !!!
-        logs = ActivityLog.objects.order_by("-timestamp")[:50]
+        logs = ActivityLog.objects.order_by("-timestamp")
+        if not request.user.is_staff:
+            logs = logs.filter(user=request.user)
+        logs = logs[:50]
         serializer = ActivityLogSerializer(logs, many=True)
         return Response(serializer.data)
 
@@ -1115,7 +1130,7 @@ class UserProfileDetail(APIView):
                 {"error": "User not found"}, status=status.HTTP_404_NOT_FOUND
             )
 
-        serializer = UserProfileSerializer(profile)
+        serializer = UserProfileSerializer(profile, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request, *args, **kwargs):
@@ -1142,7 +1157,9 @@ class UserProfileDetail(APIView):
             )
 
         # Update fields with serializer
-        serializer = UserProfileSerializer(profile, data=data, partial=True)
+        serializer = UserProfileSerializer(
+            profile, data=data, partial=True, context={"request": request}
+        )
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
@@ -1161,7 +1178,7 @@ class UserProfileMeView(APIView):
 
     def get(self, request):
         profile, _ = UserProfile.objects.get_or_create(user=request.user)
-        serializer = UserProfileSerializer(profile)
+        serializer = UserProfileSerializer(profile, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
@@ -1182,8 +1199,33 @@ class UserProfileByUsernameView(APIView):
             )
 
         profile, _ = UserProfile.objects.get_or_create(user=user)
-        serializer = UserProfileSerializer(profile)
+        serializer = UserProfileSerializer(profile, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+def _exclude_private_project_entities(queryset, user):
+    """Drop records of non-public projects the user does not belong to.
+
+    Unlike ``scope_entities_for_user`` this leaves the status rules to the
+    caller (the entity list has its own tab semantics).
+    """
+    from .models import Project, ProjectEntity
+
+    if user.is_authenticated and user.is_staff:
+        return queryset
+    member = Project.objects.none().values("pk")
+    if user.is_authenticated:
+        member = Project.objects.filter(
+            Q(owner=user) | Q(memberships__user=user)
+        ).values("pk")
+    hidden = Project.objects.exclude(visibility=Project.VISIBILITY_PUBLIC).exclude(
+        pk__in=member
+    )
+    hidden_entities = ProjectEntity.objects.filter(
+        project__in=hidden.values("pk")
+    ).values("entity_id")
+    own = Q(contributor=user) if user.is_authenticated else Q(pk__in=[])
+    return queryset.filter(~Q(pk__in=hidden_entities) | own)
 
 
 class CulturalEntityViewSet(viewsets.ModelViewSet):
@@ -1263,6 +1305,12 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(Q(status="accepted") | Q(contributor=user))
             else:
                 queryset = queryset.filter(status="accepted")
+            # Records linked to a private project stay with that project's members.
+            queryset = _exclude_private_project_entities(queryset, user)
+        else:
+            # Detail and custom actions: same scope as every other read path
+            # (published, own, project member, or reviewer/staff review material).
+            queryset = scope_entities_for_user(queryset, self.request.user)
 
         # Prefetch related data for performance
         if self.action == "list":
@@ -1421,12 +1469,12 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
     def child_forks(self, request, pk=None):
         """Return direct child forks of this entity."""
         entity = self.get_object()
-        children = CulturalEntity.objects.filter(parent_entity=entity).select_related(
-            "contributor"
-        )
-        forks = Fork.objects.filter(original_entity=entity).select_related(
-            "forked_by", "original_entity", "forked_entity"
-        )
+        forks = Fork.objects.filter(
+            original_entity=entity,
+            forked_entity__in=scope_entities_for_user(
+                CulturalEntity.objects.all(), request.user
+            ).values("pk"),
+        ).select_related("forked_by", "original_entity", "forked_entity")
         return Response(
             {
                 "entity_id": str(entity.entity_id),
@@ -1442,8 +1490,10 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
         """Cross-entity diff: compare current revision of this entity vs a fork."""
         entity = self.get_object()
         try:
-            fork_entity = CulturalEntity.objects.get(entity_id=fork_entity_id)
-        except CulturalEntity.DoesNotExist:
+            fork_entity = scope_entities_for_user(
+                CulturalEntity.objects.all(), request.user
+            ).get(entity_id=fork_entity_id)
+        except (CulturalEntity.DoesNotExist, ValueError, DjangoValidationError):
             return Response(
                 {"error": "Fork entity not found"}, status=status.HTTP_404_NOT_FOUND
             )
@@ -1484,8 +1534,10 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
 class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
     """
     ViewSet for viewing and moderating contributions.
-    - GET requests (list/retrieve) are public.
-    - POST /moderate requires authentication + editor permissions.
+    - GET requests need a signed-in user: reviewers and staff see the whole
+      queue, everyone else only their own pending work.
+    - POST /moderate requires authentication + editor permissions, and nobody
+      may moderate a contribution they authored.
     """
 
     serializer_class = ContributionQueueSerializer
@@ -1495,11 +1547,22 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_permissions(self):
         """
-        Make GET public, but restrict other actions to authenticated editors.
+        Reading needs a signed-in user (rows are scoped in ``_queue_base``);
+        moderating is restricted to editors.
         """
         if self.request.method in permissions.SAFE_METHODS:
-            return [permissions.AllowAny()]
+            return [permissions.IsAuthenticated()]
         return [permissions.IsAuthenticated(), IsEditor()]
+
+    def _queue_base(self):
+        """Pending records this user may see in the queue."""
+        qs = CulturalEntity.objects.filter(
+            status__in=["pending_review", "pending_revision"]
+        )
+        user = self.request.user
+        if is_reviewer_or_staff(user):
+            return scope_entities_for_user(qs, user)
+        return qs.filter(contributor=user)
 
     def get_queryset(self):
         """
@@ -1512,9 +1575,7 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
         from django.utils import timezone
 
         qs = (
-            CulturalEntity.objects.filter(
-                status__in=["pending_review", "pending_revision"]
-            )
+            self._queue_base()
             .select_related("contributor")
             .prefetch_related("activities", "review_flags")
         )
@@ -1551,9 +1612,7 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
         from django.db.models import Count
         from django.utils import timezone
 
-        base = CulturalEntity.objects.filter(
-            status__in=["pending_review", "pending_revision"]
-        )
+        base = self._queue_base()
         cutoff = timezone.now() - timedelta(days=14)
 
         new_claims = (
@@ -1599,6 +1658,7 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
         Only for authenticated editors.
         """
         entity = self.get_object()
+        forbid_self_review(request.user, entity, "moderate")
         serializer = ModerationActionSerializer(data=request.data)
 
         if not serializer.is_valid():
@@ -1649,7 +1709,11 @@ class RevisionViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        qs = Revision.objects.select_related("created_by", "entity")
+        qs = scope_entities_for_user(
+            Revision.objects.select_related("created_by", "entity"),
+            self.request.user,
+            entity_path="entity",
+        )
         entity_id = (self.request.query_params.get("entity") or "").strip()
         if entity_id:
             qs = qs.filter(entity_id=entity_id)
@@ -1670,9 +1734,11 @@ class RevisionViewSet(viewsets.ReadOnlyModelViewSet):
 class ActivityViewSet(viewsets.ReadOnlyModelViewSet):
     """
     ViewSet for viewing activities.
-    Returns:
-      - All activities if no authenticated user or user is staff.
-      - User-specific activities (their own + ones on entities they contributed) otherwise.
+
+    Activities only ever show for records the caller may read (published
+    records for the public, plus their own, their projects' and, for
+    reviewers, review material). Without ``?username=`` a signed-in
+    non-staff user sees their own activities and those on their own records.
     """
 
     serializer_class = ActivitySerializer
@@ -1685,35 +1751,20 @@ class ActivityViewSet(viewsets.ReadOnlyModelViewSet):
         user = self.request.user
         username = (self.request.query_params.get("username") or "").strip()
 
-        # If anonymous user → return all (or optionally none)
-        if not user or user.is_anonymous:
-            qs = Activity.objects.all()
-            if username:
-                qs = qs.filter(user__username=username)
-            return qs.select_related("user", "entity")
-
-        # Staff/admin → return all
-        if user.is_staff:
-            qs = Activity.objects.all()
-            if username:
-                qs = qs.filter(user__username=username)
-            return qs.select_related("user", "entity")
-
-        # Authenticated non-staff: profile and similar clients pass ?username= to
-        # show a specific user’s public activity; do not intersect with “my
-        # entities” in that case (otherwise viewing another user while logged
-        # in would hide most of their rows).
+        qs = scope_entities_for_user(
+            Activity.objects.all(), user, entity_path="entity"
+        )
         if username:
-            return Activity.objects.filter(user__username=username).select_related(
-                "user", "entity"
-            )
-        qs = Activity.objects.filter(Q(user=user) | Q(entity__contributor=user))
+            qs = qs.filter(user__username=username)
+        elif user.is_authenticated and not user.is_staff:
+            qs = qs.filter(Q(user=user) | Q(entity__contributor=user))
         return qs.select_related("user", "entity")
 
 
 class UserReviewDecisionsListView(generics.ListAPIView):
     """
-    Public list of a reviewer's decisions (for user profile).
+    List of a reviewer's decisions (for user profile), limited to records the
+    caller may read.
     GET /data/api/review-decisions-profile/?reviewer=<user_uuid>
     """
 
@@ -1725,7 +1776,11 @@ class UserReviewDecisionsListView(generics.ListAPIView):
         if not reviewer:
             return ReviewDecision.objects.none()
         return (
-            ReviewDecision.objects.filter(reviewer_id=reviewer)
+            scope_entities_for_user(
+                ReviewDecision.objects.filter(reviewer_id=reviewer),
+                self.request.user,
+                entity_path="entity",
+            )
             .select_related("entity")
             .order_by("-created_at")
         )
@@ -2105,6 +2160,7 @@ class SchemaExtensionProposalViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
         proposal = self.get_object()
+        forbid_own_proposal(request.user, proposal)
         if proposal.status != SchemaExtensionProposal.STATUS_SUBMITTED:
             return Response(
                 {"detail": "Not submitted"}, status=status.HTTP_400_BAD_REQUEST
@@ -2128,6 +2184,7 @@ class SchemaExtensionProposalViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="reject")
     def reject(self, request, pk=None):
         proposal = self.get_object()
+        forbid_own_proposal(request.user, proposal)
         if proposal.status != SchemaExtensionProposal.STATUS_SUBMITTED:
             return Response(
                 {"detail": "Not submitted"}, status=status.HTTP_400_BAD_REQUEST
@@ -2280,6 +2337,7 @@ class EntityProposalViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
         proposal = self.get_object()
+        forbid_own_proposal(request.user, proposal)
         if proposal.status != EntityProposal.STATUS_SUBMITTED:
             return Response(
                 {"detail": "Not submitted"}, status=status.HTTP_400_BAD_REQUEST
@@ -2307,6 +2365,7 @@ class EntityProposalViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="reject")
     def reject(self, request, pk=None):
         proposal = self.get_object()
+        forbid_own_proposal(request.user, proposal)
         if proposal.status != EntityProposal.STATUS_SUBMITTED:
             return Response(
                 {"detail": "Not submitted"}, status=status.HTTP_400_BAD_REQUEST
@@ -2445,6 +2504,7 @@ class RelationshipProposalViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
         proposal = self.get_object()
+        forbid_own_proposal(request.user, proposal)
         if proposal.status != RelationshipProposal.STATUS_SUBMITTED:
             return Response(
                 {"detail": "Not submitted"}, status=status.HTTP_400_BAD_REQUEST
@@ -2472,6 +2532,7 @@ class RelationshipProposalViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="reject")
     def reject(self, request, pk=None):
         proposal = self.get_object()
+        forbid_own_proposal(request.user, proposal)
         if proposal.status != RelationshipProposal.STATUS_SUBMITTED:
             return Response(
                 {"detail": "Not submitted"}, status=status.HTTP_400_BAD_REQUEST
@@ -2546,6 +2607,10 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
 
         verdict = serializer.validated_data["verdict"]
         feedback = serializer.validated_data.get("feedback", "")
+
+        # Nobody publishes or rejects their own work (or a revision they wrote).
+        if verdict in ("accept", "accept_with_edits", "reject"):
+            forbid_self_review(request.user, entity, "decide on")
 
         # Create the review decision record
         decision = ReviewDecision.objects.create(
@@ -3253,6 +3318,10 @@ class ReactionViewSet(viewsets.ViewSet):
 # =====================================================================
 
 
+class _ForkConflict(Exception):
+    """A fork is no longer in a state that allows the requested decision."""
+
+
 class ForkViewSet(viewsets.ViewSet):
     """
     Fork a contribution to create a new entity based on an existing one.
@@ -3269,8 +3338,10 @@ class ForkViewSet(viewsets.ViewSet):
             )
 
         try:
-            original = CulturalEntity.objects.get(entity_id=entity_id)
-        except CulturalEntity.DoesNotExist:
+            original = scope_entities_for_user(
+                CulturalEntity.objects.all(), request.user
+            ).get(entity_id=entity_id)
+        except (CulturalEntity.DoesNotExist, DjangoValidationError):
             return Response(
                 {"error": "Entity not found"}, status=status.HTTP_404_NOT_FOUND
             )
@@ -3359,69 +3430,112 @@ class ForkViewSet(viewsets.ViewSet):
                 {"error": "entity_id query param required"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        forks = Fork.objects.filter(original_entity_id=entity_id).select_related(
-            "forked_by", "original_entity", "forked_entity"
-        )
+        visible = scope_entities_for_user(CulturalEntity.objects.all(), request.user)
+        try:
+            original = visible.get(entity_id=entity_id)
+        except (CulturalEntity.DoesNotExist, DjangoValidationError):
+            return Response(
+                {"error": "Entity not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+        forks = Fork.objects.filter(
+            original_entity=original, forked_entity__in=visible.values("pk")
+        ).select_related("forked_by", "original_entity", "forked_entity")
         return Response(ForkSerializer(forks, many=True).data)
+
+    # -- fork decisions -------------------------------------------------
+    # merge / promote / reject all follow the same rules:
+    #   * the caller must be a reviewer or staff (permission class);
+    #   * the fork row is locked for the whole decision, so two reviewers
+    #     cannot both act on the same active fork (select_for_update; a no-op
+    #     on SQLite, which serialises writers anyway);
+    #   * nobody decides their own fork;
+    #   * every status change goes through the same guards as a normal review
+    #     (``_require_transition``; ``accept_contribution`` for acceptance, which
+    #     also enforces evidence and the two-reviewer rule for sensitive records);
+    #   * changes to the parent are staged with ``create_revision`` and wait
+    #     for the normal review - they are never applied directly.
+
+    def _locked_active_fork(self, request, pk):
+        """Lock an active fork the caller may see; raises on any refusal."""
+        visible = scope_entities_for_user(
+            CulturalEntity.objects.all(), request.user
+        ).values("pk")
+        try:
+            fork = (
+                Fork.objects.select_for_update()
+                .filter(original_entity__in=visible, forked_entity__in=visible)
+                .get(pk=pk)
+            )
+        except (Fork.DoesNotExist, DjangoValidationError, ValueError) as exc:
+            raise NotFound("Fork not found") from exc
+        if fork.fork_status != "active":
+            raise _ForkConflict(f"Fork is already {fork.fork_status}")
+        if request.user.id == fork.forked_by_id:
+            raise PermissionDenied("You cannot decide on your own fork.")
+        return fork
+
+    def _lock_entities(self, fork):
+        entities = CulturalEntity.objects.select_for_update()
+        return (
+            entities.get(pk=fork.original_entity_id),
+            entities.get(pk=fork.forked_entity_id),
+        )
+
+    @staticmethod
+    def _conflict(exc):
+        return Response({"error": str(exc)}, status=status.HTTP_409_CONFLICT)
 
     @action(detail=True, methods=["post"], permission_classes=[IsReviewerOrAdmin])
     def merge(self, request, pk=None):
-        """Merge fork changes into parent entity, creating a new revision on parent."""
+        """Stage the fork's changes as a new revision on the parent."""
+        from .models import IllegalStatusTransition, _require_transition
+
         try:
-            fork = Fork.objects.select_related("original_entity", "forked_entity").get(
-                pk=pk
-            )
-        except Fork.DoesNotExist:
-            return Response(
-                {"error": "Fork not found"}, status=status.HTTP_404_NOT_FOUND
-            )
+            with transaction.atomic():
+                fork = self._locked_active_fork(request, pk)
+                parent, forked = self._lock_entities(fork)
+                forked_rev = forked.revisions.order_by("-revision_number").first()
+                if not forked_rev:
+                    return Response(
+                        {"error": "Fork has no revisions"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                # The parent goes back into review; a superseded record cannot.
+                _require_transition(parent, "pending_review")
 
-        if fork.fork_status != "active":
-            return Response(
-                {"error": f"Fork is already {fork.fork_status}"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+                parent_rev = parent.revisions.order_by("-revision_number").first()
+                parent_data = (
+                    parent_rev.data
+                    if parent_rev and isinstance(parent_rev.data, dict)
+                    else {}
+                )
+                forked_data = (
+                    forked_rev.data if isinstance(forked_rev.data, dict) else {}
+                )
+                parent.create_revision(request.user, {**parent_data, **forked_data})
 
-        parent = fork.original_entity
-        forked = fork.forked_entity
+                # The fork's own wrapper is left as it is: "merged" is a
+                # published status, and nothing here has been reviewed.
+                fork.fork_status = "merged"
+                fork.merged_at = timezone.now()
+                fork.merged_by = request.user
+                fork.save(update_fields=["fork_status", "merged_at", "merged_by"])
 
-        forked_rev = forked.revisions.order_by("-revision_number").first()
-        parent_rev = parent.revisions.order_by("-revision_number").first()
-
-        if not forked_rev:
-            return Response(
-                {"error": "Fork has no revisions"}, status=status.HTTP_400_BAD_REQUEST
-            )
-
-        parent_data = (
-            parent_rev.data if parent_rev and isinstance(parent_rev.data, dict) else {}
-        )
-        forked_data = forked_rev.data if isinstance(forked_rev.data, dict) else {}
-
-        merged_data = {**parent_data, **forked_data}
-        parent.create_revision(request.user, merged_data)
-
-        fork.fork_status = "merged"
-        fork.merged_at = timezone.now()
-        fork.merged_by = request.user
-        fork.save(update_fields=["fork_status", "merged_at", "merged_by"])
-
-        forked.status = "merged"
-        forked.save(update_fields=["status"])
-
-        Activity.objects.create(
-            entity=parent,
-            user=request.user,
-            activity_type="revised",
-            comment=f"Merged fork by {forked.contributor.username}: {fork.reason}",
-        )
+                Activity.objects.create(
+                    entity=parent,
+                    user=request.user,
+                    activity_type="revised",
+                    comment=f"Merged fork by {forked.contributor.username}: {fork.reason}",
+                )
+        except (_ForkConflict, IllegalStatusTransition) as exc:
+            return self._conflict(exc)
 
         if forked.contributor != request.user:
             create_notification(
                 user=forked.contributor,
                 actor=request.user,
                 notification_type="submission_update",
-                message=f'Your fork of "{parent.name}" has been merged!',
+                message=f'Your fork of "{parent.name}" has been merged into a pending revision.',
                 entity=parent,
                 link=f"/knowledge/entity/view/{parent.entity_id}",
             )
@@ -3431,41 +3545,40 @@ class ForkViewSet(viewsets.ViewSet):
     @action(detail=True, methods=["post"], permission_classes=[IsReviewerOrAdmin])
     def promote(self, request, pk=None):
         """Fork becomes the canonical entity; original is superseded."""
+        from apps.cidoc_data.registry_slots import MissingEvidence
+
+        from .dual_review import AwaitingSecondReview
+        from .models import IllegalStatusTransition, _require_transition
+
         try:
-            fork = Fork.objects.select_related("original_entity", "forked_entity").get(
-                pk=pk
-            )
-        except Fork.DoesNotExist:
+            with transaction.atomic():
+                fork = self._locked_active_fork(request, pk)
+                parent, forked = self._lock_entities(fork)
+                forbid_self_review(request.user, forked, "promote")
+                _require_transition(parent, "superseded")
+                # Acceptance runs the real accept path: legal transition,
+                # evidence, and two independent reviewers for sensitive records.
+                forked.accept_contribution(
+                    request.user,
+                    f'Promoted to canonical entity, superseding "{parent.name}"',
+                )
+                parent.status = "superseded"
+                parent.save(update_fields=["status"])
+
+                fork.fork_status = "promoted"
+                fork.merged_at = timezone.now()
+                fork.merged_by = request.user
+                fork.save(update_fields=["fork_status", "merged_at", "merged_by"])
+        except (_ForkConflict, IllegalStatusTransition, MissingEvidence) as exc:
+            return self._conflict(exc)
+        except AwaitingSecondReview:
             return Response(
-                {"error": "Fork not found"}, status=status.HTTP_404_NOT_FOUND
+                {
+                    "error": "This record needs two independent reviewers. "
+                    "Accept it from the review workspace, where each approval is recorded."
+                },
+                status=status.HTTP_409_CONFLICT,
             )
-
-        if fork.fork_status != "active":
-            return Response(
-                {"error": f"Fork is already {fork.fork_status}"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        parent = fork.original_entity
-        forked = fork.forked_entity
-
-        parent.status = "superseded"
-        parent.save(update_fields=["status"])
-
-        forked.status = "accepted"
-        forked.save(update_fields=["status"])
-
-        fork.fork_status = "promoted"
-        fork.merged_at = timezone.now()
-        fork.merged_by = request.user
-        fork.save(update_fields=["fork_status", "merged_at", "merged_by"])
-
-        Activity.objects.create(
-            entity=forked,
-            user=request.user,
-            activity_type="accepted",
-            comment=f'Promoted to canonical entity, superseding "{parent.name}"',
-        )
 
         if forked.contributor != request.user:
             create_notification(
@@ -3482,20 +3595,7 @@ class ForkViewSet(viewsets.ViewSet):
     @action(detail=True, methods=["post"], permission_classes=[IsReviewerOrAdmin])
     def reject(self, request, pk=None):
         """Reject a fork with required reason."""
-        try:
-            fork = Fork.objects.select_related("original_entity", "forked_entity").get(
-                pk=pk
-            )
-        except Fork.DoesNotExist:
-            return Response(
-                {"error": "Fork not found"}, status=status.HTTP_404_NOT_FOUND
-            )
-
-        if fork.fork_status != "active":
-            return Response(
-                {"error": f"Fork is already {fork.fork_status}"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        from .models import IllegalStatusTransition, _require_transition
 
         rejection_reason = request.data.get("reason", "")
         if not rejection_reason:
@@ -3504,20 +3604,29 @@ class ForkViewSet(viewsets.ViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        forked = fork.forked_entity
+        try:
+            with transaction.atomic():
+                fork = self._locked_active_fork(request, pk)
+                _, forked = self._lock_entities(fork)
+                _require_transition(forked, "rejected")
 
-        fork.fork_status = "rejected"
-        fork.save(update_fields=["fork_status"])
+                fork.fork_status = "rejected"
+                fork.save(update_fields=["fork_status"])
 
-        forked.status = "rejected"
-        forked.save(update_fields=["status"])
+                # Written directly rather than via reject_contribution: that
+                # path follows the fork's copied CIDOC back-link and would
+                # treat the fork as an edit of the (published) original.
+                forked.status = "rejected"
+                forked.save(update_fields=["status"])
 
-        Activity.objects.create(
-            entity=forked,
-            user=request.user,
-            activity_type="rejected",
-            comment=f"Fork rejected: {rejection_reason}",
-        )
+                Activity.objects.create(
+                    entity=forked,
+                    user=request.user,
+                    activity_type="rejected",
+                    comment=f"Fork rejected: {rejection_reason}",
+                )
+        except (_ForkConflict, IllegalStatusTransition) as exc:
+            return self._conflict(exc)
 
         if forked.contributor != request.user:
             create_notification(
@@ -3556,7 +3665,9 @@ class RevisionDiffView(APIView):
             )
 
         try:
-            entity = CulturalEntity.objects.get(entity_id=entity_id)
+            entity = scope_entities_for_user(
+                CulturalEntity.objects.all(), request.user
+            ).get(entity_id=entity_id)
         except CulturalEntity.DoesNotExist:
             return Response(
                 {"error": "Entity not found"}, status=status.HTTP_404_NOT_FOUND
@@ -3586,7 +3697,9 @@ class RevisionDiffView(APIView):
                     "new": new_val,
                     "changed_at": rev_to.created_at.isoformat(),
                     "changed_by": (
-                        UserSerializer(rev_to.created_by).data
+                        _PublicUserSerializer(
+                            rev_to.created_by, context={"request": request}
+                        ).data
                         if rev_to.created_by
                         else None
                     ),
@@ -3680,6 +3793,9 @@ class EntityCommentViewSet(viewsets.ModelViewSet):
         # Only top-level comments (no parent) — replies are nested
         return (
             Comments.objects.filter(
+                submission__in=scope_entities_for_user(
+                    CulturalEntity.objects.all(), self.request.user
+                ).values("pk"),
                 submission_id=entity_id,
                 parent__isnull=True,
             )
@@ -3689,7 +3805,12 @@ class EntityCommentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         entity_id = self.kwargs.get("entity_id")
-        entity = CulturalEntity.objects.get(entity_id=entity_id)
+        try:
+            entity = scope_entities_for_user(
+                CulturalEntity.objects.all(), self.request.user
+            ).get(entity_id=entity_id)
+        except CulturalEntity.DoesNotExist as exc:
+            raise NotFound("Entity not found.") from exc
         comment = serializer.save(
             user=self.request.user,
             submission=entity,
@@ -3736,7 +3857,7 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
     ViewSet for public contributions submitted via QR code scans.
 
     - POST /data/public-contributions/ — Anyone can create (no auth required)
-    - GET /data/public-contributions/ — Authenticated reviewers can list
+    - GET /data/public-contributions/ — Reviewers and staff can list
     - GET /data/public-contributions/<id>/ — Reviewers can view details
     - POST /data/public-contributions/<id>/review/ — Reviewers can approve/reject
     """
@@ -3750,13 +3871,13 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
     throttle_scope = "public_contribution"
 
     def get_throttles(self):
-        # Per-IP guard on the anonymous submission endpoint only; reviewer
-        # list/review actions stay unthrottled.
+        # Per-IP scoped guard on the anonymous submission endpoint; every other
+        # action keeps the project-wide default (anon/user) throttles.
         if self.action == "create":
             from rest_framework.throttling import ScopedRateThrottle
 
             return [ScopedRateThrottle()]
-        return []
+        return super().get_throttles()
 
     def get_serializer_class(self):
         if self.action == "create":
@@ -3769,12 +3890,9 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
         if self.action == "create":
             # Anyone can submit a public contribution (QR scan)
             return [AllowAny()]
-        elif self.action in ["list", "retrieve"]:
-            # Authenticated users can view
-            return [IsAuthenticated()]
-        else:
-            # Review actions require staff or reviewer
-            return [IsAuthenticated(), IsReviewerOrAdmin()]
+        # list/retrieve expose contributor name/email, and review/stats are
+        # curation tools: staff or an active reviewer only.
+        return [IsAuthenticated(), IsReviewerOrAdmin()]
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -4567,6 +4685,13 @@ class _ProjectScopedViewSet(viewsets.ModelViewSet):
 
 
 class ProjectMembershipViewSet(_ProjectScopedViewSet):
+    """Project members. Reading needs view access; every change is owner/staff only.
+
+    Membership roles drive project authority (``editor`` can edit and submit,
+    ``domain_expert`` can review), so nobody but the owner may grant, change or
+    remove them, and nobody may change their own role.
+    """
+
     serializer_class = ProjectMembershipSerializer
 
     def get_queryset(self):
@@ -4574,9 +4699,22 @@ class ProjectMembershipViewSet(_ProjectScopedViewSet):
         self._require_view(project)
         return project.memberships.select_related("user", "invited_by")
 
+    def _require_manage(self, project):
+        from .project_services import project_workspace_is_readonly
+
+        if not can_manage_project_members(self.request.user, project):
+            raise PermissionDenied("Only the project owner can manage members.")
+        if project_workspace_is_readonly(project):
+            raise PermissionDenied(
+                "This project workspace is read-only while it is in review or merged."
+            )
+
     def perform_create(self, serializer):
         project = self._get_project()
-        self._require_edit(project)
+        self._require_manage(project)
+        user = serializer.validated_data["user"]
+        if project.memberships.filter(user=user).exists():
+            raise ValidationError({"user_id": "This user is already a member."})
         membership = serializer.save(
             project=project,
             invited_by=self.request.user,
@@ -4590,11 +4728,23 @@ class ProjectMembershipViewSet(_ProjectScopedViewSet):
             payload={"user_id": str(membership.user_id), "role": membership.role},
         )
 
+    def perform_update(self, serializer):
+        project = self._get_project()
+        self._require_manage(project)
+        membership = serializer.instance
+        if membership.user_id == project.owner_id:
+            raise PermissionDenied("The project owner's membership cannot be changed.")
+        if membership.user_id == self.request.user.id:
+            raise PermissionDenied("You cannot change your own role.")
+        serializer.save()
+
     def perform_destroy(self, instance):
         project = self._get_project()
-        self._require_edit(project)
         if instance.user_id == project.owner_id:
             raise ValidationError("The project owner's membership cannot be removed.")
+        # A member may leave; removing anyone else is the owner's call.
+        if instance.user_id != self.request.user.id:
+            self._require_manage(project)
         _log_project_activity(
             project,
             self.request.user,
@@ -4899,6 +5049,37 @@ class MergeRequestViewSet(viewsets.ModelViewSet):
         from rest_framework.permissions import IsAuthenticated
         return [IsAuthenticated()]
 
+    def _can_see(self, user, mr):
+        from .project_services import user_can_merge_project
+
+        return bool(
+            mr.opened_by_id == user.id
+            or user_can_merge_project(user, mr.project)
+            or _user_can_view_project(user, mr.project)
+        )
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        user = self.request.user
+        if self.action != "list" or user.is_staff:
+            return qs
+        if user.groups.filter(name="Moderators").exists():
+            return qs
+        # Opener, or anyone who can see the project (public, owner, member).
+        return qs.filter(
+            Q(opened_by=user)
+            | Q(project__visibility=Project.VISIBILITY_PUBLIC)
+            | Q(project__owner=user)
+            | Q(project__memberships__user=user)
+        ).distinct()
+
+    def get_object(self):
+        # Detail routes keep a 403 (not a 404) for outsiders, as before.
+        mr = super().get_object()
+        if not self._can_see(self.request.user, mr):
+            raise PermissionDenied("You cannot view this merge request.")
+        return mr
+
     def _require_merge_moderator(self, mr):
         from rest_framework.exceptions import PermissionDenied as DRFPermDenied
 
@@ -4919,6 +5100,16 @@ class MergeRequestViewSet(viewsets.ModelViewSet):
             self.request.user, mr.project
         ):
             raise DRFPermDenied("Only the opener or a moderator can edit this merge request.")
+        # What was reviewed is what gets merged: once a decision is made the
+        # request is frozen, and it can never be moved to another project.
+        if mr.status not in (
+            self._MRModel.STATUS_PENDING,
+            self._MRModel.STATUS_CHANGES_REQUESTED,
+        ):
+            raise DRFPermDenied("This merge request can no longer be edited.")
+        new_project = serializer.validated_data.get("project")
+        if new_project is not None and new_project.pk != mr.project_id:
+            raise ValidationError({"project": "A merge request cannot change project."})
         serializer.save()
 
     def perform_destroy(self, instance):
@@ -4930,6 +5121,11 @@ class MergeRequestViewSet(viewsets.ModelViewSet):
             self.request.user, instance.project
         ):
             raise DRFPermDenied("Only the opener or a moderator can delete this merge request.")
+        if instance.status in (
+            self._MRModel.STATUS_APPROVED,
+            self._MRModel.STATUS_MERGED,
+        ):
+            raise DRFPermDenied("An approved or merged request cannot be deleted.")
         instance.delete()
 
     def perform_create(self, serializer):
@@ -4938,6 +5134,14 @@ class MergeRequestViewSet(viewsets.ModelViewSet):
         from rest_framework.exceptions import ValidationError as DRFValidationError
 
         project = serializer.validated_data["project"]
+
+        # Opening a merge request is an editor's act on that project.
+        if not _user_can_edit_project(self.request.user, project):
+            raise PermissionDenied("You cannot open a merge request for this project.")
+        if project.state in (Project.STATE_MERGED, Project.STATE_WITHDRAWN):
+            raise ValidationError(
+                {"project": f"A {project.state} project cannot be merged."}
+            )
 
         # Pre-flight: SHACL + PID uniqueness
         project_id = str(project.pk)
@@ -4972,14 +5176,29 @@ class MergeRequestViewSet(viewsets.ModelViewSet):
         self._require_merge_moderator(mr)
         if request.user == mr.opened_by:
             raise DRFPermDenied("You cannot approve your own merge request.")
-        if mr.status not in (_MR.STATUS_PENDING, _MR.STATUS_CHANGES_REQUESTED):
-            return Response({"detail": f"Cannot approve from status '{mr.status}'."}, status=400)
 
-        reviewer_note = request.data.get("reviewer_note", "")
-        mr.status = _MR.STATUS_APPROVED
-        mr.reviewed_by = request.user
-        mr.reviewer_note = reviewer_note
-        mr.save(update_fields=["status", "reviewed_by", "reviewer_note", "updated_at"])
+        # Re-read under a lock so two moderators cannot both approve/merge.
+        with transaction.atomic():
+            mr = _MR.objects.select_for_update().select_related("project").get(pk=mr.pk)
+            if mr.status not in (_MR.STATUS_PENDING, _MR.STATUS_CHANGES_REQUESTED):
+                return Response(
+                    {"detail": f"Cannot approve from status '{mr.status}'."}, status=400
+                )
+            # Approving executes the merge, which moves the project to
+            # "merged". The project state machine only allows that from
+            # "approved" (reviewed and accepted), so require exactly that.
+            if mr.project.state != Project.STATE_APPROVED:
+                return Response(
+                    {
+                        "detail": "The project must be approved before its merge "
+                        f"request can be approved (it is '{mr.project.state}')."
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            mr.status = _MR.STATUS_APPROVED
+            mr.reviewed_by = request.user
+            mr.reviewer_note = request.data.get("reviewer_note", "")
+            mr.save(update_fields=["status", "reviewed_by", "reviewer_note", "updated_at"])
 
         result = execute_merge(str(mr.pk))
         from .serializers import MergeRequestSerializer
@@ -5150,7 +5369,7 @@ class ProjectAssertionHistoryViewSet(viewsets.ViewSet):
 
         if project.owner != request.user and not request.user.is_staff:
             from apps.heritage_data.models import ProjectMembership
-            if not ProjectMembership.objects.filter(project=project, member=request.user).exists():
+            if not ProjectMembership.objects.filter(project=project, user=request.user).exists():
                 raise PermissionDenied("You are not a member of this project.")
 
         qs = HeritageAssertion.objects.filter(
