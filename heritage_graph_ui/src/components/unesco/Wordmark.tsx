@@ -122,7 +122,7 @@ export function Wordmark({
 
         <h1
           id={id}
-          className={cn(type, 'relative block whitespace-nowrap text-white')}
+          className={cn(type, 'relative block whitespace-nowrap text-hero-foreground')}
           style={{
             // A lit top edge and the faintest dark lip below it: the two
             // together are what make the face read as a cut surface.
@@ -131,7 +131,7 @@ export function Wordmark({
           }}
         >
           <span className="font-bold">{first}</span>
-          <span className="font-light text-white/90">{second}</span>
+          <span className="font-light text-hero-foreground/90">{second}</span>
         </h1>
       </motion.div>
     </div>

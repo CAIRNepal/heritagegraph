@@ -486,7 +486,7 @@ export default function UserProfilePage() {
                 {/* Avatar + name */}
                 <div className="flex items-start gap-4">
                   <div className="relative group">
-                    <div className="h-20 w-20 rounded-xl bg-muted flex items-center justify-center overflow-hidden">
+                    <div className="h-20 w-20 bg-muted flex items-center justify-center overflow-hidden">
                       {resolvedAvatar ? (
                         <Image
                           src={resolveMediaSrc(resolvedAvatar) ?? resolvedAvatar}
@@ -503,9 +503,9 @@ export default function UserProfilePage() {
                     {isOwn && (
                       <button
                         onClick={() => imgRef.current?.click()}
-                        className="absolute inset-0 rounded-xl bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                        className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                       >
-                        <Camera className="h-5 w-5 text-white" />
+                        <Camera className="h-5 w-5 text-hero-foreground" />
                       </button>
                     )}
                   </div>
@@ -530,7 +530,7 @@ export default function UserProfilePage() {
                             className="h-6 w-full max-w-[180px] rounded border border-input bg-transparent px-1.5 text-sm outline-none focus:ring-1 focus:ring-ring"
                             disabled={handleSaving}
                           />
-                          <button onClick={saveHandle} disabled={handleSaving} className="p-0.5 rounded hover:bg-muted text-green-600 disabled:opacity-50">
+                          <button onClick={saveHandle} disabled={handleSaving} className="p-0.5 rounded hover:bg-muted text-success disabled:opacity-50">
                             {handleSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                           </button>
                           <button onClick={cancelEditingHandle} disabled={handleSaving} className="p-0.5 rounded hover:bg-muted text-muted-foreground disabled:opacity-50">
@@ -552,7 +552,7 @@ export default function UserProfilePage() {
                     )}
 
                     <div className="flex items-center gap-2 mt-1">
-                      <Award className="h-4 w-4 text-amber-500" />
+                      <Award className="h-4 w-4 text-warning" />
                       <span className="text-sm font-medium">Score: {user.score || 0}</span>
                     </div>
                   </div>
@@ -560,13 +560,13 @@ export default function UserProfilePage() {
 
                 {/* Email — full address only for the signed-in owner (not shown publicly) */}
                 {isOwn && user.email ? (
-                  <div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50">
+                  <div className="flex items-center justify-between p-2.5 bg-muted/50">
                     <a href={`mailto:${user.email}`} className="flex items-center gap-2 min-w-0 flex-1">
                       <Mail className="h-4 w-4 shrink-0" />
                       <span className="text-sm truncate">{user.email}</span>
                     </a>
                     <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={copyEmail}>
-                      {emailCopied ? <CheckCheck className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                      {emailCopied ? <CheckCheck className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
                     </Button>
                   </div>
                 ) : null}
@@ -664,7 +664,7 @@ export default function UserProfilePage() {
                       <DialogTrigger asChild>
                         <Button className="w-full gap-2"><Edit3 className="h-4 w-4" /> Edit Profile</Button>
                       </DialogTrigger>
-                      <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
+                      <DialogContent className="field-scope sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
                           <DialogTitle>Edit Profile</DialogTitle>
                           <DialogDescription>Update your public profile information.</DialogDescription>
@@ -758,7 +758,7 @@ export default function UserProfilePage() {
                 {user.organizations && user.organizations.length > 0 ? (
                   <div className="space-y-2">
                     {user.organizations.map(org => (
-                      <div key={org.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50">
+                      <div key={org.id} className="flex items-center gap-3 p-2 hover:bg-muted/50">
                         <div className="h-9 w-9 rounded bg-muted flex items-center justify-center text-xs font-bold">
                           {org.short_name?.[0] || org.name[0]}
                         </div>
@@ -813,7 +813,7 @@ export default function UserProfilePage() {
                     ) : contributions.length > 0 ? (
                       <div className="space-y-2">
                         {contributions.map(c => (
-                          <div key={c.entity_id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+                          <div key={c.entity_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <div className="flex-1 min-w-0">
                               <Link
                                 href={`/knowledge/entity/view/${c.entity_id}`}
@@ -847,7 +847,7 @@ export default function UserProfilePage() {
                     ) : reviewDecisions.length > 0 ? (
                       <div className="space-y-2">
                         {reviewDecisions.map(r => (
-                          <div key={r.id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+                          <div key={r.id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <div className="flex-1 min-w-0">
                               <Link
                                 href={`/knowledge/entity/view/${r.entity_id}`}
@@ -878,7 +878,7 @@ export default function UserProfilePage() {
                     ) : profileComments.length > 0 ? (
                       <div className="space-y-3">
                         {profileComments.map(c => (
-                          <div key={c.comment_id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+                          <div key={c.comment_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <div className="flex-1 min-w-0">
                               <Link
                                 href={`/knowledge/entity/view/${c.entity_id}`}
@@ -903,7 +903,7 @@ export default function UserProfilePage() {
                     {activities.length > 0 ? (
                       <div className="space-y-3">
                         {activities.map(a => (
-                          <div key={a.activity_id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+                          <div key={a.activity_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <Badge variant="secondary" className="text-xs mt-0.5 shrink-0 max-w-[8rem] truncate" title={a.activity_type}>
                               {ACTIVITY_TYPE_LABEL[a.activity_type] || a.activity_type}
                             </Badge>

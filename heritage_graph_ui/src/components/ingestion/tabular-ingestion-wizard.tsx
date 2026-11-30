@@ -364,7 +364,7 @@ export function TabularIngestionWizard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="h-[280px] rounded-md border bg-muted/10">
+            <div className="h-[280px] border bg-muted/10">
               <ReactFlowProvider>
                 <ReactFlow nodes={flowGraph.nodes} edges={flowGraph.edges} fitView>
                   <Background gap={16} />
@@ -373,7 +373,7 @@ export function TabularIngestionWizard() {
               </ReactFlowProvider>
             </div>
             {compilePreview.validation_errors?.length ? (
-              <ul className="list-disc space-y-1 pl-5 text-xs text-amber-900 dark:text-amber-200">
+              <ul className="list-disc space-y-1 pl-5 text-xs text-warning">
                 {compilePreview.validation_errors.map((m) => (
                   <li key={m}>{m}</li>
                 ))}

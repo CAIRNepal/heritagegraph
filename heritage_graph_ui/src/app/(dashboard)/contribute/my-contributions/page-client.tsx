@@ -55,31 +55,31 @@ const STATUS_META: Record<
 > = {
   draft: {
     key: "draft",
-    color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    color: "bg-muted text-muted-foreground",
   },
   pending_review: {
     key: "pendingReview",
-    color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+    color: "bg-warning-soft text-warning",
   },
   pending_revision: {
     key: "pendingRevision",
-    color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+    color: "bg-warning-soft text-warning",
   },
   accepted: {
     key: "accepted",
-    color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    color: "bg-success/10 text-success",
   },
   merged: {
     key: "merged",
-    color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    color: "bg-success/10 text-success",
   },
   rejected: {
     key: "rejected",
-    color: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400",
+    color: "bg-destructive/10 text-destructive",
   },
   superseded: {
     key: "superseded",
-    color: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    color: "bg-muted text-muted-foreground",
   },
 };
 
@@ -163,9 +163,9 @@ function ContributionCard({ item }: { item: MyContribution }) {
       {item.latest_feedback?.comment ? (
         <div
           className={cn(
-            "mt-3 rounded-lg border px-3 py-2 text-sm",
+            "mt-3 border px-3 py-2 text-sm",
             canRevise
-              ? "border-orange-200 bg-orange-50/60 dark:border-orange-900/40 dark:bg-orange-950/20"
+              ? "border-warning/30 bg-warning/60"
               : "border-border bg-muted/40",
           )}
         >
@@ -287,13 +287,13 @@ export default function MyContributionsClient() {
         </p>
         {items && items.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <Badge variant="secondary" className="bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+            <Badge variant="secondary" className="bg-warning-soft text-warning">
               {counts.pending} pending
             </Badge>
-            <Badge variant="secondary" className="bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
+            <Badge variant="secondary" className="bg-warning-soft text-warning">
               {counts.action} need your attention
             </Badge>
-            <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+            <Badge variant="secondary" className="bg-success/10 text-success">
               {counts.published} published
             </Badge>
           </div>

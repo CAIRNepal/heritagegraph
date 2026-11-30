@@ -570,7 +570,7 @@ export default function EntityProposalContributePage() {
                 {anchors.map((a, i) => (
                   <li
                     key={`${a.entity_type}-${a.entity_id}-${i}`}
-                    className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+                    className="flex items-center justify-between gap-2 border px-3 py-2"
                   >
                     <span className="text-muted-foreground">
                       <span className="text-foreground">{a.label ?? `#${a.entity_id}`}</span>
@@ -614,7 +614,7 @@ export default function EntityProposalContributePage() {
                     <span className="max-w-[200px] truncate">{s.label}</span>
                     <button
                       type="button"
-                      className="hover:bg-muted rounded-sm p-0.5"
+                      className="hover:bg-muted p-0.5"
                       aria-label={`Remove ${s.id}`}
                       onClick={() => removeSupporting(s.id)}
                     >

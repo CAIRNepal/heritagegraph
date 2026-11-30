@@ -30,13 +30,13 @@ function TreeNode({
   const hasChildren = node.children && node.children.length > 0;
   const statusColor = node.fork_info
     ? FORK_STATUS_COLORS[node.fork_info.fork_status] || FORK_STATUS_COLORS.active
-    : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300";
+    : "bg-success/10 text-success";
 
   return (
     <div>
       <a
         href={`/knowledge/entity/view/${node.entity_id}`}
-        className="flex items-start gap-2 p-2 rounded-md text-sm hover:bg-muted/50 transition-colors group"
+        className="flex items-start gap-2 p-2 text-sm hover:bg-muted/50 transition-colors group"
       >
         {hasChildren ? (
           <Button

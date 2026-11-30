@@ -22,8 +22,8 @@ type AttributionVariant = 'onImage' | 'onSurface';
 
 const VARIANT_CLASSES: Record<AttributionVariant, { text: string; link: string }> = {
   onImage: {
-    text: 'text-white/85',
-    link: 'underline decoration-white/40 underline-offset-2 hover:text-white focus-visible:text-white',
+    text: 'text-hero-foreground/85',
+    link: 'underline decoration-hero-foreground/40 underline-offset-2 hover:text-hero-foreground focus-visible:text-hero-foreground',
   },
   onSurface: {
     text: 'text-muted-foreground',

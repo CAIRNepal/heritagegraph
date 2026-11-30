@@ -68,14 +68,14 @@ export function EntryDirectionA() {
             />
             <div className="absolute inset-0 flex items-end">
               <div className={`${wideColumn} pb-10 md:pb-16`}>
-                <Eyebrow className="text-white/75">{t('eyebrow')}</Eyebrow>
+                <Eyebrow className="text-hero-foreground/75">{t('eyebrow')}</Eyebrow>
                 <h1
                   id="entry-a-title"
-                  className="mt-3 max-w-[18ch] font-serif text-4xl leading-[1.05] text-balance text-white sm:text-5xl lg:text-6xl"
+                  className="mt-3 max-w-[18ch] font-serif text-4xl leading-[1.05] text-balance text-hero-foreground sm:text-5xl lg:text-6xl"
                 >
                   {t('directionA.title')}
                 </h1>
-                <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-white/85 sm:text-lg">
+                <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-hero-foreground/85 sm:text-lg">
                   {t('directionA.lede')}
                 </p>
               </div>

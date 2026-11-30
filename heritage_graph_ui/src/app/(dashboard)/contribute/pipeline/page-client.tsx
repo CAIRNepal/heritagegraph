@@ -179,21 +179,21 @@ const AGENTS: {
     label: 'SHACL Validation',
     description: 'Validates triples against shapes, auto-corrects inverse predicates, enforces hard rules',
     icon: IconShield,
-    color: 'from-amber-500 to-orange-600',
+    color: 'bg-warning',
   },
   {
     key: 'entity_resolution',
     label: 'Entity Resolution',
     description: 'Co-reference resolution, transliteration normalisation, Oxigraph SPARQL lookup or URI minting',
     icon: IconDatabase,
-    color: 'from-emerald-500 to-teal-600',
+    color: 'bg-success',
   },
   {
     key: 'epistemic_routing',
     label: 'Epistemic Router',
     description: 'Routes assertions by confidence to auto-accept, review queues, or reject. Auto-accepted triples are written to Oxigraph.',
     icon: IconRoute,
-    color: 'from-rose-500 to-red-600',
+    color: 'bg-destructive',
   },
 ];
 
@@ -205,8 +205,8 @@ function agentStatusIcon(status: AgentStatus | undefined) {
   if (status === 'running')
     return <IconLoader2 className="h-4 w-4 animate-spin text-primary" />;
   if (status === 'complete')
-    return <IconCheck className="h-4 w-4 text-emerald-500" />;
-  return <IconX className="h-4 w-4 text-red-500" />;
+    return <IconCheck className="h-4 w-4 text-success" />;
+  return <IconX className="h-4 w-4 text-destructive" />;
 }
 
 function agentStatusBadge(status: AgentStatus | undefined) {
@@ -215,17 +215,17 @@ function agentStatusBadge(status: AgentStatus | undefined) {
   if (status === 'running')
     return <Badge className="text-[10px] bg-primary text-primary-foreground animate-pulse">Running</Badge>;
   if (status === 'complete')
-    return <Badge className="text-[10px] bg-emerald-500 text-white">Done</Badge>;
+    return <Badge className="text-[10px] bg-success text-success-foreground">Done</Badge>;
   return <Badge variant="destructive" className="text-[10px]">Failed</Badge>;
 }
 
 const ROUTE_STYLE: Record<string, string> = {
-  auto_accept:      'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  auto_accept:      'bg-success/10 text-success',
   community_review: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
   expert_review:    'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
-  expert_curator:   'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
-  conflict:         'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  reject:           'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  expert_curator:   'bg-warning-soft text-warning',
+  conflict:         'bg-warning-soft text-warning',
+  reject:           'bg-destructive/10 text-destructive',
 };
 
 function pct(n: number) {
@@ -352,18 +352,16 @@ export default function PipelinePage() {
         initial="hidden" animate="show" variants={staggerContainer}
         className={`relative overflow-hidden ${glassCard} p-8`}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-xl" />
-        <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to" />
         <motion.div variants={fadeInUp} className="relative z-10 space-y-2">
-          <p className="text-sm text-white/70">Contribute / AI Pipeline</p>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+          <p className="text-sm text-hero-foreground/70">Contribute / AI Pipeline</p>
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground">
             <IconSparkles className="w-4 h-4" /> KG Ingestion Pipeline
           </div>
-          <h1 className="text-3xl font-black text-white">
-            5-Agent <span className="text-white/90">AI Pipeline</span>
+          <h1 className="text-3xl font-black text-hero-foreground">
+            5-Agent <span className="text-hero-foreground/90">AI Pipeline</span>
           </h1>
-          <p className="text-white/90 max-w-2xl">
+          <p className="text-hero-foreground/90 max-w-2xl">
             Runs an OCR-extracted document through Doc Intelligence → Extraction → SHACL Validation →
             Entity Resolution → Epistemic Router. Auto-accepted triples are written to the Django database
             and Oxigraph knowledge graph.
@@ -400,7 +398,7 @@ export default function PipelinePage() {
                       <button
                         key={doc.id}
                         onClick={() => selectDoc(doc)}
-                        className={`w-full text-left rounded-lg px-3 py-2 text-sm transition-all border ${
+                        className={`w-full text-left px-3 py-2 text-sm transition-all border ${
                           isSelected
                             ? 'border-primary/50 bg-primary/5'
                             : 'border-transparent hover:bg-muted'
@@ -416,11 +414,11 @@ export default function PipelinePage() {
                               variant="secondary"
                               className={`text-[9px] shrink-0 ${
                                 docPipelineStatus === 'complete'
-                                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                  ? 'bg-success/10 text-success'
                                   : docPipelineStatus === 'running'
                                   ? 'bg-primary/10 text-primary animate-pulse'
                                   : docPipelineStatus === 'failed'
-                                  ? 'bg-red-100 text-red-800'
+                                  ? 'bg-destructive/10 text-destructive'
                                   : ''
                               }`}
                             >
@@ -485,7 +483,7 @@ export default function PipelinePage() {
                 </div>
               </div>
               {pipelineStatus === 'failed' && meta?.pipeline_error && (
-                <div className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 px-3 py-2 text-sm text-red-700 dark:text-red-300">
+                <div className="mt-3 flex items-start gap-2 bg-destructive/10 border border-destructive/30 px-3 py-2 text-sm text-destructive">
                   <IconAlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   {meta.pipeline_error}
                 </div>
@@ -503,13 +501,13 @@ export default function PipelinePage() {
                 <motion.div
                   key={agent.key}
                   initial="hidden" animate="show" variants={fadeInUp}
-                  className={`rounded-xl border transition-all ${
+                  className={`border transition-all ${
                     status === 'running'
-                      ? 'border-primary/40 shadow-sm'
+                      ? 'border-primary/40'
                       : status === 'complete'
-                      ? 'border-emerald-200 dark:border-emerald-900'
+                      ? 'border-success/30'
                       : status === 'failed'
-                      ? 'border-red-200 dark:border-red-900'
+                      ? 'border-destructive/30'
                       : 'border-border'
                   } bg-card`}
                 >
@@ -552,17 +550,17 @@ export default function PipelinePage() {
       {pipelineStatus === 'complete' && (
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <Tabs defaultValue="assertions">
-            <TabsList className="h-auto p-1 gap-1 bg-muted border border-border rounded-xl">
-              <TabsTrigger value="assertions" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg">
+            <TabsList className="h-auto p-1 gap-1 bg-muted border border-border">
+              <TabsTrigger value="assertions" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <IconDatabase className="h-4 w-4" />
                 Assertions
                 <Badge variant="secondary" className="ml-1 text-xs">{assertions.length}</Badge>
               </TabsTrigger>
-              <TabsTrigger value="graph" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg">
+              <TabsTrigger value="graph" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <IconNetwork className="h-4 w-4" />
                 Graph Preview
               </TabsTrigger>
-              <TabsTrigger value="summary" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg">
+              <TabsTrigger value="summary" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <IconBrain className="h-4 w-4" />
                 Routing Summary
               </TabsTrigger>
@@ -617,10 +615,10 @@ export default function PipelinePage() {
                           <TableCell className="text-center">
                             <div className="flex items-center justify-center gap-1">
                               {a.kumari_flagged && (
-                                <Badge variant="outline" className="text-[9px] px-1 border-orange-400 text-orange-600">K</Badge>
+                                <Badge variant="outline" className="text-[9px] px-1 border-warning/30 text-warning">K</Badge>
                               )}
                               {a.conflict_detected && (
-                                <Badge variant="outline" className="text-[9px] px-1 border-amber-400 text-amber-600">C</Badge>
+                                <Badge variant="outline" className="text-[9px] px-1 border-warning/30 text-warning">C</Badge>
                               )}
                               {!a.kumari_flagged && !a.conflict_detected && (
                                 <span className="text-muted-foreground text-xs">—</span>
@@ -650,12 +648,12 @@ export default function PipelinePage() {
             <TabsContent value="summary" className="mt-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 {[
-                  { key: 'auto_accept',      label: 'Auto-accepted',   colorClass: 'text-emerald-600 dark:text-emerald-400' },
+                  { key: 'auto_accept',      label: 'Auto-accepted',   colorClass: 'text-success' },
                   { key: 'community_review', label: 'Community review', colorClass: 'text-primary dark:text-primary' },
                   { key: 'expert_review',    label: 'Expert review',   colorClass: 'text-primary dark:text-primary' },
-                  { key: 'expert_curator',   label: 'Expert curator',  colorClass: 'text-orange-600 dark:text-orange-400' },
-                  { key: 'conflict',         label: 'Conflict',        colorClass: 'text-amber-600 dark:text-amber-400' },
-                  { key: 'reject',           label: 'Rejected',        colorClass: 'text-red-600 dark:text-red-400' },
+                  { key: 'expert_curator',   label: 'Expert curator',  colorClass: 'text-warning' },
+                  { key: 'conflict',         label: 'Conflict',        colorClass: 'text-warning' },
+                  { key: 'reject',           label: 'Rejected',        colorClass: 'text-destructive' },
                 ].map(({ key, label, colorClass }) => (
                   <Card key={key} className="border-muted">
                     <CardContent className="pt-4 pb-3 text-center">
@@ -668,7 +666,7 @@ export default function PipelinePage() {
                 ))}
               </div>
               {routingCounts['auto_accept'] > 0 && (
-                <div className="mt-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+                <div className="mt-4 border border-success/30 bg-success/50 px-4 py-3 text-sm text-success flex items-center gap-2">
                   <IconCheck className="h-4 w-4 shrink-0" />
                   <span>
                     <strong>{routingCounts['auto_accept']}</strong> triple{routingCounts['auto_accept'] !== 1 ? 's' : ''} were
@@ -818,13 +816,13 @@ function GraphPreview({
       )}
       <div className="relative" style={{ height: 480 }}>
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/60 z-10">
+          <div className="absolute inset-0 flex items-center justify-center bg-background z-10">
             <IconLoader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
         {error && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-sm text-red-600">{error}</p>
+            <p className="text-sm text-destructive">{error}</p>
           </div>
         )}
         {!loading && !error && stats?.nodes === 0 && (
@@ -843,12 +841,12 @@ function GraphPreview({
 function ConfidenceBar({ score }: { score: number }) {
   const p = Math.round(score * 100);
   const color =
-    p >= 90 ? 'bg-emerald-500' : p >= 70 ? 'bg-sky-500' : p >= 50 ? 'bg-amber-500' : 'bg-red-500';
+    p >= 90 ? 'bg-success' : p >= 70 ? 'bg-primary' : p >= 50 ? 'bg-warning' : 'bg-destructive';
   return (
     <div className="flex flex-col items-center gap-0.5">
       <span className="text-xs font-medium">{p}%</span>
-      <div className="w-12 h-1.5 rounded-full bg-muted overflow-hidden">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${p}%` }} />
+      <div className="w-12 h-1.5 bg-muted overflow-hidden">
+        <div className={`h-full ${color}`} style={{ width:`${p}%` }} />
       </div>
     </div>
   );
@@ -904,7 +902,7 @@ function AgentResultPanel({
             <p className="text-xs font-medium text-muted-foreground mb-1">Top rejections</p>
             <div className="space-y-1 max-h-40 overflow-y-auto">
               {r.rejection_reasons.map((rr, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs rounded-md bg-muted/60 px-2 py-1">
+                <div key={i} className="flex items-start gap-2 text-xs bg-muted/60 px-2 py-1">
                   <Badge variant="outline" className="text-[9px] shrink-0">{rr.violation_type}</Badge>
                   <span className="truncate text-muted-foreground">{rr.subject} · {rr.predicate}</span>
                 </div>
@@ -933,7 +931,7 @@ function AgentResultPanel({
         {Object.entries(r.counts).map(([route, count]) => (
           <div
             key={route}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${ROUTE_STYLE[route] ?? 'bg-muted'}`}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium ${ROUTE_STYLE[route] ?? 'bg-muted'}`}
           >
             <span>{count}</span>
             <span className="opacity-70">{route.replace(/_/g, ' ')}</span>

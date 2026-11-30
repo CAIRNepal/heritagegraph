@@ -147,7 +147,7 @@ export default function ReviewWorkspacePage() {
       ) : !rows.length ? (
         <p className="text-sm text-muted-foreground">No items in this queue filter.</p>
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y border bg-card">
           {rows.map((r) => (
             <li key={r.entity_id} className="flex flex-wrap items-center gap-3 px-3 py-3">
               <Checkbox

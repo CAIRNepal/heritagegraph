@@ -152,26 +152,24 @@ export default function OrganizationsPage() {
         {/* Hero Header */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
           <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
           <motion.div variants={fadeInUp} className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground">
                 <IconSparkles className="w-4 h-4" /> Community
               </div>
-              <h1 className="text-3xl font-black text-white">
-                <span className="text-white/90">Organizations</span>
+              <h1 className="text-3xl font-black text-hero-foreground">
+                <span className="text-hero-foreground/90">Organizations</span>
               </h1>
               <p className="text-hero-foreground/90 max-w-lg">Browse and join organizations contributing to cultural heritage preservation.</p>
             </div>
             {session?.accessToken && (
               <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-white/20 border border-white/30 text-white hover:bg-white/30 backdrop-blur-sm gap-2">
+                  <Button className="bg-hero-foreground/20 border border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/30 gap-2">
                     <Plus className="h-4 w-4" /> New Organization
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[520px]">
+                <DialogContent className="field-scope sm:max-w-[520px]">
                   <DialogHeader>
                     <DialogTitle>Create Organization</DialogTitle>
                     <DialogDescription>Start a new organization to coordinate heritage research.</DialogDescription>
@@ -214,7 +212,7 @@ export default function OrganizationsPage() {
             <div className="relative max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
               <Input placeholder="Search organizations…" value={search} onChange={e => setSearch(e.target.value)}
-                className="pl-9 border-primary/30 dark:border-gray-600" />
+                className="pl-9 border-primary/30" />
             </div>
           </div>
         </motion.div>
@@ -247,7 +245,7 @@ export default function OrganizationsPage() {
                               sizes="48px"
                             />
                           ) : (
-                            <span className="text-lg font-bold text-white">{org.short_name?.[0] || org.name[0]}</span>
+                            <span className="text-lg font-bold text-hero-foreground">{org.short_name?.[0] || org.name[0]}</span>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -270,11 +268,11 @@ export default function OrganizationsPage() {
                           {org.focus_areas.slice(0, 4).map((a, i) => (
                             <Badge key={i} variant="secondary" className="text-xs bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary">{a}</Badge>
                           ))}
-                          {org.focus_areas.length > 4 && <Badge variant="outline" className="text-xs border-primary/30 dark:border-gray-600">+{org.focus_areas.length - 4}</Badge>}
+                          {org.focus_areas.length > 4 && <Badge variant="outline" className="text-xs border-primary/30">+{org.focus_areas.length - 4}</Badge>}
                         </div>
                       )}
                       <div className="mt-auto pt-3">
-                        <Separator className="mb-3 bg-primary/10 dark:bg-gray-700" />
+                        <Separator className="mb-3 bg-primary/10" />
                         <div className="flex items-center justify-between pb-5">
                           <div className="flex items-center gap-4 text-xs text-primary dark:text-primary">
                             <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {org.member_count} member{org.member_count !== 1 ? 's' : ''}</span>

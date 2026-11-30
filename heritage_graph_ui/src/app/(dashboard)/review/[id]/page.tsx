@@ -63,11 +63,11 @@ interface RdfDiff {
 // ── status badge ───────────────────────────────────────────────────────────────
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-700",
-  changes_requested: "bg-orange-100 text-orange-700",
+  pending: "bg-warning-soft text-warning",
+  changes_requested: "bg-warning-soft text-warning",
   approved: "bg-primary/10 text-primary",
-  merged: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
+  merged: "bg-success/10 text-success",
+  rejected: "bg-destructive/10 text-destructive",
 };
 
 // ── component ─────────────────────────────────────────────────────────────────
@@ -197,7 +197,7 @@ export default function ReviewMergeRequestPage() {
 
         {/* Summary tab */}
         <TabsContent value="summary" className="space-y-3 pt-3">
-          <div className="rounded-lg border bg-card p-4 space-y-2">
+          <div className="border bg-card p-4 space-y-2">
             <p className="text-sm font-medium">Summary</p>
             <p className="text-sm text-muted-foreground">{mr.summary || "—"}</p>
             {mr.justification && (
@@ -209,9 +209,9 @@ export default function ReviewMergeRequestPage() {
           </div>
           {rdfDiff && (
             <div className="flex flex-wrap gap-2 text-xs">
-              <Badge variant="secondary" className="text-green-600">+ {rdfDiff.added_count} triples added</Badge>
+              <Badge variant="secondary" className="text-success">+ {rdfDiff.added_count} triples added</Badge>
               {rdfDiff.conflict_count > 0 && (
-                <Badge variant="secondary" className="text-amber-600">~ {rdfDiff.conflict_count} conflicts</Badge>
+                <Badge variant="secondary" className="text-warning">~ {rdfDiff.conflict_count} conflicts</Badge>
               )}
               <Badge variant="secondary">- {rdfDiff.removed_count} removed</Badge>
             </div>
@@ -237,14 +237,14 @@ export default function ReviewMergeRequestPage() {
             ))}
           </div>
 
-          <div className="rounded-lg border bg-muted/30 divide-y font-mono text-xs max-h-80 overflow-y-auto">
+          <div className="border bg-muted/30 divide-y font-mono text-xs max-h-80 overflow-y-auto">
             {filteredSubjects.length === 0 && filteredConflicts.length === 0 && (
               <div className="p-3 text-muted-foreground">No triples to display.</div>
             )}
 
             {filteredSubjects.map((subj, i) => (
               <div key={i} className="p-2 space-y-0.5">
-                <div className="text-green-700 dark:text-green-400 font-semibold">
+                <div className="text-success font-semibold">
                   + {shortIri(subj)}
                 </div>
                 {(mr.conflict_diff?.conflicting_triples ?? [])
@@ -260,11 +260,11 @@ export default function ReviewMergeRequestPage() {
             ))}
 
             {filteredConflicts.map((t, i) => (
-              <div key={i} className="p-2 space-y-0.5 bg-amber-50/50 dark:bg-amber-900/10">
-                <div className="text-amber-700 font-semibold">~ Conflict: {shortIri(t.subject)}</div>
+              <div key={i} className="p-2 space-y-0.5 bg-warning/50">
+                <div className="text-warning font-semibold">~ Conflict: {shortIri(t.subject)}</div>
                 <div className="ml-4 text-muted-foreground">
                   {shortIri(t.predicate)}:{" "}
-                  <span className="text-green-600">&ldquo;{shortIri(t.project_value)}&rdquo;</span>
+                  <span className="text-success">&ldquo;{shortIri(t.project_value)}&rdquo;</span>
                   {" vs "}
                   <span className="text-muted-foreground">&ldquo;{shortIri(t.main_value)}&rdquo;</span>
                 </div>
@@ -291,7 +291,7 @@ export default function ReviewMergeRequestPage() {
           initial="hidden"
           animate="show"
           transition={{ delay: 0.08 }}
-          className="rounded-lg border bg-card p-4 space-y-4"
+          className="border bg-card p-4 space-y-4"
         >
           <h3 className="text-sm font-semibold">Reviewer checklist</h3>
           <div className="space-y-2">
@@ -367,7 +367,7 @@ export default function ReviewMergeRequestPage() {
 function PostMergeView({ mr }: { mr: MergeRequest }) {
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-6">
-      <div className="flex items-center gap-2 text-green-600">
+      <div className="flex items-center gap-2 text-success">
         <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
         </svg>
@@ -379,7 +379,7 @@ function PostMergeView({ mr }: { mr: MergeRequest }) {
       </p>
 
       {mr.new_pids.length > 0 && (
-        <div className="rounded-lg border bg-card p-4 space-y-2">
+        <div className="border bg-card p-4 space-y-2">
           <p className="text-sm font-semibold">New global PIDs</p>
           <ul className="space-y-1 font-mono text-xs text-muted-foreground">
             {mr.new_pids.map((pid, i) => (
@@ -390,7 +390,7 @@ function PostMergeView({ mr }: { mr: MergeRequest }) {
       )}
 
       {mr.merge_activity_uri && (
-        <div className="rounded-lg border bg-card p-4 space-y-1">
+        <div className="border bg-card p-4 space-y-1">
           <p className="text-sm font-semibold">Merge activity</p>
           <p className="font-mono text-xs text-muted-foreground break-all">
             {mr.merge_activity_uri}

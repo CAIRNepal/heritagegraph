@@ -93,7 +93,7 @@ export function ReactionButtons({
           "gap-1 px-2",
           isSmall && "h-7 text-xs",
           summary.user_reaction === "upvote" &&
-            "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+            "bg-success/10 text-success"
         )}
       >
         <ThumbsUp className={cn("w-3.5 h-3.5", isSmall && "w-3 h-3")} />
@@ -110,7 +110,7 @@ export function ReactionButtons({
           "gap-1 px-2",
           isSmall && "h-7 text-xs",
           summary.user_reaction === "downvote" &&
-            "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+            "bg-destructive/10 text-destructive"
         )}
       >
         <ThumbsDown className={cn("w-3.5 h-3.5", isSmall && "w-3 h-3")} />

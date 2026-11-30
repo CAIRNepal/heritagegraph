@@ -226,7 +226,7 @@ export default function RelatedGraphPageClient() {
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <div
         ref={containerRef}
-        className="h-[min(70vh,520px)] w-full rounded-lg border bg-muted/20"
+        className="h-[min(70vh,520px)] w-full border bg-muted/20"
         role="img"
         aria-label="Relation graph visualization"
       />

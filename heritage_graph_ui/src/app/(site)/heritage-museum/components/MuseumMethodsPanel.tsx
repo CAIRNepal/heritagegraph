@@ -54,7 +54,7 @@ export function MuseumMethodsPanel({
         <p className="text-xs text-muted-foreground leading-relaxed">{t('intro')}</p>
       </div>
 
-      <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+      <div className="border border-border bg-muted/30 p-3 space-y-2">
         <p className="text-xs font-semibold text-foreground">{t('datasetIdentity')}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
           <dt className="text-muted-foreground">{t('release')}</dt>
@@ -106,7 +106,7 @@ export function MuseumMethodsPanel({
         </Button>
       </div>
 
-      <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1.5">
+      <div className="border border-border bg-muted/30 p-3 space-y-1.5">
         <p className="text-xs font-semibold text-foreground">{t('livePipeline')}</p>
         <p className="text-xs text-muted-foreground leading-relaxed">{t('livePipelineBody')}</p>
         <ul className="text-[11px] text-muted-foreground list-disc pl-4 space-y-0.5">
@@ -118,7 +118,7 @@ export function MuseumMethodsPanel({
       </div>
 
       {dataSource === 'demo' ? (
-        <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1.5">
+        <div className="border border-border bg-muted/30 p-3 space-y-1.5">
           <p className="text-xs font-semibold text-foreground">{t('demoWarningTitle')}</p>
           <p className="text-xs text-muted-foreground">{t('demoWarningBody')}</p>
           {provenance?.retrieved ? (
@@ -147,7 +147,7 @@ export function MuseumMethodsPanel({
         </div>
       ) : null}
 
-      <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+      <div className="border border-border bg-muted/30 p-3 space-y-2">
         <p className="text-xs font-semibold text-foreground">{t('standards')}</p>
         <div className="flex flex-wrap gap-1">
           {(['cidoc', 'hg', 'prov', 'jsonld'] as const).map((key) => (
@@ -159,7 +159,7 @@ export function MuseumMethodsPanel({
       </div>
 
       {dataSource === 'live' && sparqlUrl ? (
-        <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
+        <div className="border border-border bg-muted/30 p-3 space-y-2">
           <p className="text-xs font-semibold text-foreground">{t('reproducibility')}</p>
           <p className="text-xs text-muted-foreground">{t('sparqlNote')}</p>
           <div className="flex flex-wrap gap-2">

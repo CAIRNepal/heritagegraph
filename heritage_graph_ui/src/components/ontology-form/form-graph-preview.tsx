@@ -34,7 +34,7 @@ export function OntologyFormGraphPreview({
   }
 
   return (
-    <Accordion type="single" collapsible className="rounded-lg border bg-card">
+    <Accordion type="single" collapsible className="border bg-card">
       <AccordionItem value="form-graph" className="border-0 px-3">
         <AccordionTrigger className="py-3 text-sm hover:no-underline">
           Semantic graph preview (derived from this form)
@@ -49,7 +49,7 @@ export function OntologyFormGraphPreview({
             </code>
             .
           </p>
-          <div className="rounded-md border overflow-x-auto max-h-[14rem] overflow-y-auto">
+          <div className="border overflow-x-auto max-h-[14rem] overflow-y-auto">
             <table className="w-full text-xs font-mono">
               <thead>
                 <tr className="border-b bg-muted/50 text-left [&_th]:px-2 [&_th]:py-1.5">
@@ -98,7 +98,7 @@ export function OntologyFormGraphPreview({
               Copy JSON-LD
             </Button>
           </div>
-          <pre className="max-h-[12rem] overflow-auto rounded-md border bg-muted/30 p-3 text-[11px] leading-snug whitespace-pre-wrap break-all">
+          <pre className="max-h-[12rem] overflow-auto border bg-muted/30 p-3 text-[11px] leading-snug whitespace-pre-wrap break-all">
             {jsonText}
           </pre>
         </AccordionContent>

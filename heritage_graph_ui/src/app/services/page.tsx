@@ -20,21 +20,21 @@ export default function Services() {
       name: 'Backend API',
       description: 'Django REST API',
       url: 'http://backend.localhost',
-      color: 'from-green-600 to-emerald-500',
+      color: 'bg-success',
       icon: '🔌',
     },
     {
       name: 'Keycloak Admin',
       description: 'Authentication & Identity Management',
       url: 'http://keycloak.localhost/admin',
-      color: 'from-red-600 to-rose-500',
+      color: 'bg-destructive',
       icon: '🔐',
     },
     {
       name: 'Keycloak Realm',
       description: 'User realm console',
       url: 'http://keycloak.localhost',
-      color: 'from-hero-from to-pink-500',
+      color: 'bg-primary',
       icon: '🌐',
     },
   ];
@@ -60,11 +60,11 @@ export default function Services() {
               href={service.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative overflow-hidden rounded-2xl bg-white shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+              className="group relative overflow-hidden bg-card transition-all duration-300 transform"
             >
               {/* Gradient Background */}
               <div
-                className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
+                className={`absolute inset-0 ${service.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
               />
 
               {/* Content */}
@@ -74,7 +74,7 @@ export default function Services() {
                   {service.name}
                 </h2>
                 <p className="text-primary mb-6">{service.description}</p>
-                <div className={`inline-flex items-center gap-2 text-sm font-semibold text-transparent bg-gradient-to-r ${service.color} bg-clip-text`}>
+                <div className={`inline-flex items-center gap-2 text-sm font-semibold text-primary`}>
                   Open Service
                   <span className="text-lg">→</span>
                 </div>
@@ -84,7 +84,7 @@ export default function Services() {
         </div>
 
         {/* Quick Info */}
-        <div className="bg-white/80 backdrop-blur-sm border border-primary/30 rounded-2xl p-8">
+        <div className="bg-card border border-primary/30 p-8">
           <h3 className="text-xl font-bold text-primary mb-4">📋 Service Details</h3>
           <div className="grid md:grid-cols-2 gap-6 text-sm">
             <div>

@@ -119,7 +119,7 @@ export function OcrDocumentViewer({
     return (
       <div
         className={cn(
-          "flex min-h-[240px] items-center justify-center rounded-lg border bg-muted/30 text-sm text-muted-foreground",
+          "flex min-h-[240px] items-center justify-center border bg-muted/30 text-sm text-muted-foreground",
           className
         )}
       >
@@ -132,7 +132,7 @@ export function OcrDocumentViewer({
     <div className={cn("space-y-2", className)}>
       <div
         ref={wrapRef}
-        className="relative inline-block max-w-full overflow-auto rounded-lg border bg-muted/20"
+        className="relative inline-block max-w-full overflow-auto border bg-muted/20"
       >
         {isPdf ? (
           pdfError ? (

@@ -63,12 +63,12 @@ export function ChatWidget() {
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             onClick={toggle}
-            className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-[#2C2C2A] dark:bg-zinc-700 text-white flex items-center justify-center shadow-lg"
+            className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center"
             aria-label="Open chat"
           >
             <MessageCircle size={20} />
             {/* Green dot */}
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#4CAF82] rounded-full border-2 border-[#2C2C2A] dark:border-zinc-700" />
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-success rounded-full border-2 border-card" />
           </motion.button>
         )}
       </AnimatePresence>

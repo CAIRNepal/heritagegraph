@@ -33,7 +33,7 @@ export default function OurTeam() {
               />
               <div>
                 <h2 className="text-lg font-semibold">Dr. Tek Raj Chhetri</h2>
-                <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                <p className="text-sm text-muted-foreground">
                   Project Lead | Researcher in AI and Digital Heritage
                 </p>
               </div>
@@ -50,7 +50,7 @@ export default function OurTeam() {
               />
               <div>
                 <h2 className="text-lg font-semibold">Dr. Semih Yumusak</h2>
-                <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                <p className="text-sm text-muted-foreground">
                   Advisor | Semantic Web and Knowledge Graph Expert
                 </p>
               </div>
@@ -67,7 +67,7 @@ export default function OurTeam() {
               />
               <div>
                 <h2 className="text-lg font-semibold">Nabin Oli</h2>
-                <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                <p className="text-sm text-muted-foreground">
                   Machine Learning Researcher | Data & Graph Modeling
                 </p>
               </div>
@@ -84,7 +84,7 @@ export default function OurTeam() {
               />
               <div>
                 <h2 className="text-lg font-semibold">Niraj Karki</h2>
-                <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                <p className="text-sm text-muted-foreground">
                   Software Engineer | Backend & Infrastructure
                 </p>
               </div>
@@ -94,7 +94,7 @@ export default function OurTeam() {
 
         <div className="flex gap-4 flex-col sm:flex-row mt-10">
           <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
+            className="border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-foreground/90 font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
             href="https://github.com/"
             target="_blank"
             rel="noopener noreferrer"
@@ -109,7 +109,7 @@ export default function OurTeam() {
             View GitHub
           </a>
           <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
+            className="border border-solid border-border transition-colors flex items-center justify-center hover:bg-muted hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
             href="https://your-docs-link"
             target="_blank"
             rel="noopener noreferrer"

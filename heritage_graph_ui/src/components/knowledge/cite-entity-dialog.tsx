@@ -140,7 +140,7 @@ export function CiteEntityDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="field-scope max-w-lg">
         <DialogHeader>
           <DialogTitle>Cite this entity</DialogTitle>
           <DialogDescription>

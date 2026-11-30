@@ -125,9 +125,9 @@ export function DuplicateContributionAlert({
   const memberCount = top.member_count ?? top.members?.length ?? 0;
 
   return (
-    <Alert className="border-amber-500/40 bg-amber-500/5">
-      <AlertCircle className="h-4 w-4 text-amber-600" />
-      <AlertTitle className="text-amber-900 dark:text-amber-100">
+    <Alert className="border-warning/30 bg-warning/5">
+      <AlertCircle className="h-4 w-4 text-warning" />
+      <AlertTitle className="text-warning">
         {recommendation === "edit_existing"
           ? "This may already exist on HeritageGraph"
           : "Similar record found"}

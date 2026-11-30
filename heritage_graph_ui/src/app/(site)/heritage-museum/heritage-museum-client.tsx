@@ -509,7 +509,7 @@ export function HeritageMindMapClient() {
 
       {!railColumn ? (
         <Sheet open={railOpen} onOpenChange={setRailOpen}>
-          <SheetContent side="left" className="w-[min(22rem,92vw)] gap-0 bg-background p-0">
+          <SheetContent side="left" className="field-scope w-[min(22rem,92vw)] gap-0 bg-background p-0">
             <SheetTitle className="sr-only">{tx('browseCollection')}</SheetTitle>
             {rail}
           </SheetContent>

@@ -36,10 +36,10 @@ export function motionInitialWhenEnabled(reduceMotion: boolean | null): false | 
   return 'hidden';
 }
 
-/* ── card base ── one card language, token-based. Subtle elevation; raise on
-   hover at the call site. ── */
+/* ── card base ── one flat hairline card: card surface, 1px border, no radius,
+   no shadow. Hover feedback is a surface change at the call site. ── */
 export const surfaceCard =
-  'bg-card text-card-foreground border border-border rounded-xl shadow-xs';
+  'bg-card text-card-foreground border border-border';
 
 /**
  * @deprecated Kept only so older imports keep compiling. The cards are not
@@ -49,11 +49,11 @@ export const glassCard = surfaceCard;
 
 /* ── hero header treatment ──
    Uses the dedicated --hero-* tokens rather than --primary/--accent. In dark
-   mode --primary is a light blue (#5a9bff) and white text on it measures
+   mode --primary is a light tint and white text on it measures
    2.8:1, below the WCAG AA 3:1 large-text floor. The hero tokens are dark in
    both themes, so `heroForeground` stays legible either way. ── */
 export const heroGradient =
-  'bg-gradient-to-br from-hero-from to-hero-to rounded-xl';
+  'bg-gradient-to-br from-hero-from to-hero-to';
 
 /** Primary text on a hero surface. */
 export const heroForeground = 'text-hero-foreground';
@@ -154,7 +154,7 @@ export const wideColumn = 'mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8';
  * nothing shifts, and clips the image to the surface radius.
  */
 export const photoFrame =
-  'relative overflow-hidden rounded-xl bg-muted';
+  'relative overflow-hidden bg-muted';
 
 /**
  * Scrim laid under text that sits on a photograph. Uses a neutral black ramp

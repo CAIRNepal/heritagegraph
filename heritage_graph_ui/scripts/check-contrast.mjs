@@ -27,6 +27,7 @@ const CSS_PATH = resolve(here, '../src/app/globals.css');
 
 const TEXT = 4.5;
 const UI = 3;
+const STATE_FILL = 1.25;
 
 /** [foreground token, background token, minimum ratio, note] */
 const SEMANTIC_PAIRS = [
@@ -57,6 +58,12 @@ const SEMANTIC_PAIRS = [
   ['muted-foreground', 'sidebar', TEXT],
   ['sidebar-primary-foreground', 'sidebar-primary', TEXT],
   ['sidebar-accent-foreground', 'sidebar-accent', TEXT],
+  // State fills: the active / hover surface of a nav row or menu item has to
+  // be distinguishable from the surface it sits on (the row's text colour does
+  // not change, so the fill is the only cue). 1.25 is a floor for a quiet
+  // fill, not a WCAG number; DESIGN.md wants hover to stay subtle.
+  ['sidebar-accent', 'sidebar', STATE_FILL],
+  ['accent', 'popover', STATE_FILL],
   // Status
   ['success', 'background', TEXT],
   ['success', 'card', TEXT],

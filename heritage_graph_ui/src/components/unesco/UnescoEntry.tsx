@@ -103,7 +103,7 @@ export function UnescoEntry() {
                 to sit at the bottom, which is now the part that fades away. */}
             <div className="absolute inset-0 flex items-center">
               <div className={`${wideColumn} -mt-6 sm:-mt-10`}>
-                <Eyebrow className="text-white/70">{t('eyebrow')}</Eyebrow>
+                <Eyebrow className="text-hero-foreground/70">{t('eyebrow')}</Eyebrow>
                 {/* The wordmark sits forward of the photograph, which drifts
                     behind it on scroll — the two read as separate planes
                     rather than as text on a picture. */}
@@ -113,7 +113,7 @@ export function UnescoEntry() {
                   second={t('wordmarkSecond')}
                   className="mt-3"
                 />
-                <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white/85 sm:text-lg">
+                <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-hero-foreground/85 sm:text-lg">
                   {t('heroLede')}
                 </p>
               </div>
@@ -193,25 +193,13 @@ export function UnescoEntry() {
         <motion.div {...reveal} variants={revealOnScroll} className={wideColumn}>
           <div className="grid items-center gap-10 @3xl/main:grid-cols-[1fr_1fr] @3xl/main:gap-16">
             <div className="relative">
-              {/* A soft bloom under the picture. Without it the feathered edges
-                  fade into flat paper and read as a mistake rather than a
-                  treatment. */}
-              {/* Bleeds outward vertically at every size, horizontally only
-                  once there is room for it. `-inset-6` on a phone puts the
-                  glow's box 24px past the column and scrolls the page sideways;
-                  the blur spreads horizontally on its own, and blur is ink, not
-                  layout, so it costs no overflow. */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-y-6 inset-x-0 -z-10 rounded-[2rem] bg-primary/[0.07] blur-2xl @2xl/main:-inset-x-6"
-              />
               <PropertyPhotograph
                 subjectKey="lumbini"
                 alt={t('photographOf', { name: t('properties.lumbini') })}
                 aspect="4 / 3"
                 sizes="(max-width: 900px) 92vw, 40rem"
                 creditPlacement="none"
-                className="rounded-2xl bg-transparent shadow-[0_24px_60px_-28px_rgba(0,0,0,0.45)]"
+                className="bg-transparent"
                 imageClassName="[mask-image:radial-gradient(120%_120%_at_50%_42%,#000_58%,rgba(0,0,0,0.72)_82%,transparent_100%)]"
                 parallax={34}
               />

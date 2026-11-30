@@ -38,10 +38,10 @@ export function RailControls({
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="grid gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+    <div className="grid gap-2 bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
       {/* Which collection is showing is the first thing a reader must know:
           a two-way switch, never a sentence with a link hidden in it. */}
-      <div role="radiogroup" aria-label={t('dataSource.label')} className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-border bg-card text-[12.5px] font-medium">
+      <div role="radiogroup" aria-label={t('dataSource.label')} className="grid grid-cols-2 overflow-hidden border border-border bg-card text-[12.5px] font-medium">
         {(['live', 'demo'] as const).map((s) => (
           <button
             key={s}
@@ -76,7 +76,7 @@ export function RailControls({
               {t('methods.buttonLabel')}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" sideOffset={8} className="w-[min(34rem,92vw)] p-0">
+          <PopoverContent align="start" sideOffset={8} className="field-scope w-[min(34rem,92vw)] p-0">
             <MuseumMethodsPanel
               dataSource={dataSource}
               liveApiBase={liveApiBase}

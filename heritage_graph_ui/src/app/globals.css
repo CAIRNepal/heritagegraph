@@ -37,7 +37,7 @@
   --secondary-foreground: #1b1b1e;
   --muted: #f0edf1;
   --muted-foreground: #57423f;
-  --accent: #eae7eb;
+  --accent: #e6e3e8;
   --accent-foreground: #1b1b1e;
   --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
@@ -53,7 +53,7 @@
   --sidebar-foreground: #1b1b1e;
   --sidebar-primary: #791c14;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eae7eb;
+  --sidebar-accent: #dcd8df;
   --sidebar-accent-foreground: #1b1b1e;
   --sidebar-border: #dec0bb;
   --sidebar-ring: #791c14;
@@ -90,12 +90,6 @@
      hairlines, not shadows. `0 0 #0000` rather than `none` so Tailwind can
      still compose it with ring utilities. rounded-full is unaffected. */
   --radius: 0;
-  --shadow-x: 0;
-  --shadow-y: 0;
-  --shadow-blur: 0;
-  --shadow-spread: 0;
-  --shadow-opacity: 0;
-  --shadow-color: #0000;
   --shadow-2xs: 0 0 #0000;
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
@@ -104,7 +98,6 @@
   --shadow-lg: 0 0 #0000;
   --shadow-xl: 0 0 #0000;
   --shadow-2xl: 0 0 #0000;
-  --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 
@@ -128,7 +121,7 @@
   --secondary-foreground: #ece6e3;
   --muted: #262120;
   --muted-foreground: #c9b9b5;
-  --accent: #302a29;
+  --accent: #3a3231;
   --accent-foreground: #ece6e3;
   --destructive: #ffb4ab;
   --destructive-foreground: #561e19;
@@ -144,7 +137,7 @@
   --sidebar-foreground: #ece6e3;
   --sidebar-primary: #ffb4a9;
   --sidebar-primary-foreground: #410001;
-  --sidebar-accent: #302a29;
+  --sidebar-accent: #3a3231;
   --sidebar-accent-foreground: #ece6e3;
   --sidebar-border: #4a3a37;
   --sidebar-ring: #ffb4a9;
@@ -301,25 +294,11 @@
     display: none;
   }
 
-  /*
-   * Atlas spotlight disc + dock gutters: tuned in JS from
-   * src/app/(site)/atlas/lib/atlas-spotlight-config.ts (single source of truth).
-   * Fallbacks below apply before hydration / outside Globe view.
-   * --atlas-gutter-l / --atlas-gutter-r are overwritten with real measured values
-   * by the SpotlightDisc ResizeObserver once the page has painted.
-   */
+  /* Atlas card tokens (only the ones the atlas-card rules below read). */
   .atlas-shell-grid {
-    --atlas-bar-h: 40px;
-    --atlas-dock-h: 80px;
     --atlas-radius: 0;
-    --atlas-gap: 8px;
-    --atlas-pad: 8px;
     --atlas-card-bg: var(--card);
     --atlas-card-border: var(--border);
-    --atlas-spot-d: 560px;
-    --atlas-gutter-l: 0px;
-    --atlas-gutter-r: 0px;
-    --atlas-gutter-b: 0px;
   }
 
   /* GPU compositing layer — promotes disc to its own layer without pixelated rendering.

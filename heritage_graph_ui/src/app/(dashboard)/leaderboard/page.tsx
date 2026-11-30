@@ -66,16 +66,16 @@ interface LeaderboardStats {
 }
 
 function rankIcon(rank: number) {
-  if (rank === 1) return <IconTrophy className="w-5 h-5 text-yellow-500" />;
-  if (rank === 2) return <IconMedal className="w-5 h-5 text-gray-400" />;
-  if (rank === 3) return <IconMedal className="w-5 h-5 text-amber-600" />;
+  if (rank === 1) return <IconTrophy className="w-5 h-5 text-warning" />;
+  if (rank === 2) return <IconMedal className="w-5 h-5 text-muted-foreground" />;
+  if (rank === 3) return <IconMedal className="w-5 h-5 text-warning" />;
   return null;
 }
 
 function rankBadge(rank: number) {
-  if (rank === 1) return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-yellow-300';
-  if (rank === 2) return 'bg-gray-100 text-gray-700 dark:bg-gray-800/40 dark:text-gray-300 border-gray-300';
-  if (rank === 3) return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-300';
+  if (rank === 1) return 'bg-warning-soft text-warning border-warning/30';
+  if (rank === 2) return 'bg-muted text-muted-foreground border-border';
+  if (rank === 3) return 'bg-warning-soft text-warning border-warning/30';
   return 'bg-muted text-muted-foreground border-border';
 }
 
@@ -177,22 +177,20 @@ export default function LeaderboardPage() {
           initial="hidden"
           animate="show"
           variants={staggerContainer}
-          className="relative overflow-hidden rounded-2xl border bg-card shadow-sm"
+          className="relative overflow-hidden border bg-card"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
           <motion.div
             variants={fadeInUp}
             className="relative z-10 flex items-center justify-between p-8 md:p-10"
           >
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full text-sm font-medium text-white">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-hero-foreground/20 border border-hero-foreground/30 text-sm font-medium text-hero-foreground">
                 <IconTrophy className="w-4 h-4" /> Top Contributors
               </div>
-              <h1 className="text-3xl md:text-4xl font-black text-white">
+              <h1 className="text-3xl md:text-4xl font-black text-hero-foreground">
                 Leader
-                <span className="text-white/90">
+                <span className="text-hero-foreground/90">
                   board
                 </span>
               </h1>
@@ -201,8 +199,8 @@ export default function LeaderboardPage() {
               </p>
             </div>
             <div className="hidden md:block">
-              <div className="p-4 bg-white/20 backdrop-blur-sm rounded-2xl border border-white/30">
-                <IconTrophy className="w-12 h-12 text-yellow-300" />
+              <div className="p-4 bg-hero-foreground/20 border border-hero-foreground/30">
+                <IconTrophy className="w-12 h-12 text-warning" />
               </div>
             </div>
           </motion.div>
@@ -217,17 +215,17 @@ export default function LeaderboardPage() {
         >
           {[
             { label: 'Contributors', value: stats.total_contributors, icon: IconUsers, color: 'text-primary' },
-            { label: 'Total Points', value: stats.total_score, icon: IconStar, color: 'text-yellow-500' },
-            { label: 'Entities', value: stats.total_entities, icon: IconFileText, color: 'text-green-600' },
+            { label: 'Total Points', value: stats.total_score, icon: IconStar, color: 'text-warning' },
+            { label: 'Entities', value: stats.total_entities, icon: IconFileText, color: 'text-success' },
             { label: 'Reviews', value: stats.total_reviews, icon: IconEye, color: 'text-primary' },
           ].map((stat) => (
             <motion.div
               key={stat.label}
               variants={fadeInUp}
-              className="rounded-xl border bg-card p-4 shadow-sm"
+              className="border bg-card p-4"
             >
               <div className="flex items-center gap-3">
-                <div className={cn('p-2 rounded-lg bg-muted', stat.color)}>
+                <div className={cn('p-2 bg-muted', stat.color)}>
                   <stat.icon className="w-5 h-5" />
                 </div>
                 <div>
@@ -244,7 +242,7 @@ export default function LeaderboardPage() {
           initial="hidden"
           animate="show"
           variants={fadeInUp}
-          className="rounded-xl border bg-card p-4 shadow-sm"
+          className="border bg-card p-4"
         >
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative w-full sm:max-w-xs">
@@ -287,7 +285,7 @@ export default function LeaderboardPage() {
           whileInView="show"
           viewport={{ once: true }}
           variants={fadeInUp}
-          className="rounded-xl border bg-card shadow-sm"
+          className="border bg-card"
         >
           <div className="p-6">
             {loading ? (
@@ -330,9 +328,9 @@ export default function LeaderboardPage() {
                           key={entry.user_id}
                           className={cn(
                             'transition-colors',
-                            entry.rank === 1 && 'bg-yellow-50/60 dark:bg-yellow-950/10',
-                            entry.rank === 2 && 'bg-gray-50/60 dark:bg-gray-900/10',
-                            entry.rank === 3 && 'bg-amber-50/40 dark:bg-amber-950/10',
+                            entry.rank === 1 && 'bg-warning/60',
+                            entry.rank === 2 && 'bg-muted/60',
+                            entry.rank === 3 && 'bg-warning/40',
                           )}
                         >
                           <TableCell>
@@ -477,7 +475,7 @@ export default function LeaderboardPage() {
           whileInView="show"
           viewport={{ once: true }}
           variants={fadeInUp}
-          className="rounded-xl border bg-card p-5 shadow-sm"
+          className="border bg-card p-5"
         >
           <h3 className="text-sm font-semibold mb-1">{t('scoring.title')}</h3>
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">

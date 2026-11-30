@@ -48,16 +48,16 @@ export function ProjectStepStrip({
             <li key={step.key} className="flex items-center gap-2">
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 border",
+                  "inline-flex items-center gap-1.5 px-2.5 py-1 border",
                   done
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200"
+                    ? "bg-success/10 border-success/30 text-success"
                     : "bg-muted/50 border-border text-muted-foreground"
                 )}
               >
                 <span
                   className={cn(
                     "w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-semibold",
-                    done ? "bg-emerald-600 text-white" : "bg-muted-foreground/30"
+                    done ? "bg-success text-success-foreground" : "bg-muted-foreground/30"
                   )}
                 >
                   {i + 1}
@@ -74,14 +74,14 @@ export function ProjectStepStrip({
 
       {submissionBlockers.length > 0 && (
         <div
-          className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 px-3 py-2"
+          className="border border-warning/30 bg-warning-soft px-3 py-2"
           role="alert"
           aria-live="polite"
         >
-          <p className="text-[11px] font-medium text-amber-900 dark:text-amber-200 mb-1.5">
+          <p className="text-[11px] font-medium text-warning mb-1.5">
             Before you can submit for review:
           </p>
-          <ul className="list-disc list-inside text-[11px] text-amber-900/90 dark:text-amber-100/90 space-y-0.5">
+          <ul className="list-disc list-inside text-[11px] text-warning space-y-0.5">
             {submissionBlockers.map((b) => (
               <li key={b}>{b}</li>
             ))}

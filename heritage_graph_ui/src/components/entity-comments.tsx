@@ -251,7 +251,7 @@ function CommentItem({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-red-600"
+                className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
                 onClick={handleDelete}
                 disabled={deleting}
               >

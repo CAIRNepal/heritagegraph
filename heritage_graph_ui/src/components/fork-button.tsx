@@ -38,19 +38,19 @@ const FORK_REASON_OPTIONS = [
 ] as const;
 
 export const FORK_STATUS_COLORS: Record<string, string> = {
-  active: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  merged: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  active: "bg-warning-soft text-warning",
+  merged: "bg-success/10 text-success",
   promoted: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
-  rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  rejected: "bg-destructive/10 text-destructive",
 };
 
 export const FORK_REASON_COLORS: Record<string, string> = {
-  correction: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+  correction: "bg-warning-soft text-warning",
   translation: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
   expansion: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
-  source_addition: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
-  dispute: "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300",
-  other: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300",
+  source_addition: "bg-success/10 text-success",
+  dispute: "bg-destructive/10 text-destructive",
+  other: "bg-muted text-foreground",
 };
 
 // ─── Fork Button ────────────────────────────────────────────────────
@@ -109,7 +109,7 @@ export function ForkButton({
           Fork
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="field-scope sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GitFork className="h-5 w-5" />
@@ -232,7 +232,7 @@ export function ForkList({ entityId, className }: ForkListProps) {
           <a
             key={fork.id}
             href={`/knowledge/entity/view/${fork.forked_entity_id}`}
-            className="flex items-start gap-3 rounded-md border p-3 text-sm hover:bg-muted/50 transition-colors"
+            className="flex items-start gap-3 border p-3 text-sm hover:bg-muted/50 transition-colors"
           >
             <GitFork className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <div className="flex-1 min-w-0 space-y-1.5">

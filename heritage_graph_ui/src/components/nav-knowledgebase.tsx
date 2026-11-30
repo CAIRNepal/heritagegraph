@@ -122,7 +122,7 @@ export function NavKnowledgebase({
                     <SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>
                       <Link
                         href={item.url}
-                        className="ml-1 flex w-full items-center gap-2.5 border-l border-border/60 pl-3 text-sm transition-all duration-200 hover:translate-x-0.5"
+                        className="ml-1 flex w-full items-center gap-2.5 border-l border-border/60 pl-3 text-sm transition-all duration-200"
                       >
                         {ItemIcon ? (
                           <ItemIcon

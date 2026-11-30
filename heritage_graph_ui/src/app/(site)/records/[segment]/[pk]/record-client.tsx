@@ -103,7 +103,7 @@ export function RecordClient({ segment, pk }: RecordClientProps) {
               {t('pickOne')}
             </h2>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-              <div className="rounded-xl border border-story-rule bg-story-panel p-4">
+              <div className="border border-story-rule bg-story-panel p-4">
                 <StoryMap
                   focusLabel={focus.label}
                   revealed={threads.length}

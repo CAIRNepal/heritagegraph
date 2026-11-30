@@ -102,12 +102,12 @@ export function EntityQRCode({
     }
     
     // Draw text below QR code
-    ctx.fillStyle = '#1e40af';
+    ctx.fillStyle = '#791c14';
     ctx.font = 'bold 16px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(entityName.length > 30 ? entityName.substring(0, 30) + '...' : entityName, totalWidth / 2, qrCodeSize + padding + 25);
     
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = '#57423f';
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillText('Scan to contribute what you know!', totalWidth / 2, qrCodeSize + padding + 45);
     ctx.fillText('HeritageGraph.org', totalWidth / 2, qrCodeSize + padding + 65);
@@ -144,19 +144,19 @@ export function EntityQRCode({
             .qr-container {
               text-align: center;
               padding: 40px;
-              border: 3px solid #1e40af;
+              border: 3px solid #791c14;
               border-radius: 16px;
               background: white;
             }
             .qr-title {
               font-size: 24px;
               font-weight: bold;
-              color: #1e40af;
+              color: #791c14;
               margin-bottom: 8px;
             }
             .qr-type {
               font-size: 14px;
-              color: #64748b;
+              color: #57423f;
               margin-bottom: 20px;
             }
             .qr-code {
@@ -165,22 +165,22 @@ export function EntityQRCode({
             .qr-cta {
               font-size: 18px;
               font-weight: 600;
-              color: #0f172a;
+              color: #1b1b1e;
               margin-top: 20px;
             }
             .qr-subtitle {
               font-size: 14px;
-              color: #64748b;
+              color: #57423f;
               margin-top: 8px;
             }
             .qr-logo {
               font-size: 12px;
-              color: #94a3b8;
+              color: #8a716e;
               margin-top: 16px;
             }
             @media print {
               body { padding: 0; }
-              .qr-container { border: 2px solid #1e40af; }
+              .qr-container { border: 2px solid #791c14; }
             }
           </style>
         </head>
@@ -210,8 +210,8 @@ export function EntityQRCode({
   const qrContent = (
     <div className="flex flex-col items-center gap-6">
       {/* QR Code with gradient border */}
-      <div className="relative p-4 bg-white rounded-2xl shadow-lg border-2 border-primary/30">
-        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to rounded-2xl opacity-10" />
+      <div className="relative p-4 bg-card border-2 border-primary/30">
+        <div className="absolute inset-0 bg-gradient-to-br from-hero-from to-hero-to opacity-10" />
         <QRCodeCanvas
           id="qr-code-canvas"
           value={contributeUrl}
@@ -241,7 +241,7 @@ export function EntityQRCode({
       </div>
       
       {/* URL display */}
-      <div className="flex items-center gap-2 p-2 bg-muted rounded-lg w-full max-w-sm">
+      <div className="flex items-center gap-2 p-2 bg-muted w-full max-w-sm">
         <code className="text-xs flex-1 truncate">{contributeUrl}</code>
         <Button
           variant="ghost"
@@ -250,7 +250,7 @@ export function EntityQRCode({
           onClick={handleCopyUrl}
         >
           {copied ? (
-            <Check className="h-4 w-4 text-green-500" />
+            <Check className="h-4 w-4 text-success" />
           ) : (
             <Copy className="h-4 w-4" />
           )}
@@ -295,7 +295,7 @@ export function EntityQRCode({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="field-scope sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="h-5 w-5 text-primary" />

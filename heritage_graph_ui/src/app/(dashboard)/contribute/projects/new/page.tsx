@@ -252,7 +252,7 @@ export default function NewProjectPage() {
             Lowercase letters, digits, and hyphens only (max 80).
           </p>
           {slugInvalid && slug.trim() && (
-            <ul id="slug-errors" className="text-xs text-red-600 dark:text-red-400 list-disc list-inside">
+            <ul id="slug-errors" className="text-xs text-destructive list-disc list-inside">
               {slugIssues.map((issue) => (
                 <li key={issue}>{issue}</li>
               ))}
@@ -413,7 +413,7 @@ export default function NewProjectPage() {
         </div>
 
         {error && (
-          <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">
+          <p className="text-sm text-destructive bg-destructive/10 border border-destructive/30 px-3 py-2">
             {error}
           </p>
         )}

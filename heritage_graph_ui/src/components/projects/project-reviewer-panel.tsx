@@ -73,7 +73,7 @@ export function ProjectReviewerPanel({
           {notes.map((note, i) => (
             <p
               key={`${i}-${note.slice(0, 24)}`}
-              className="text-xs rounded-md border bg-muted/30 p-2 whitespace-pre-wrap"
+              className="text-xs border bg-muted/30 p-2 whitespace-pre-wrap"
             >
               {note}
             </p>

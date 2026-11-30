@@ -173,7 +173,7 @@ export default function SchemaExtensionDetailPage() {
           <CardTitle className="text-base">Change summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <pre className="text-xs overflow-auto bg-muted p-3 rounded-md">
+          <pre className="text-xs overflow-auto bg-muted p-3">
             {JSON.stringify(row.change_summary ?? {}, null, 2)}
           </pre>
         </CardContent>

@@ -92,20 +92,20 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  approved: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-  rejected: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  pending: 'bg-warning-soft text-warning',
+  approved: 'bg-success/10 text-success',
+  rejected: 'bg-destructive/10 text-destructive',
   incorporated: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
 };
 
 const TYPE_STYLES: Record<string, string> = {
   history: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
   story: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
-  tradition: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  memory: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-  photo: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
+  tradition: 'bg-success/10 text-success',
+  memory: 'bg-destructive/10 text-destructive',
+  photo: 'bg-warning-soft text-warning',
   correction: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary',
-  other: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
+  other: 'bg-muted text-foreground',
 };
 
 function relDate(d: string) {
@@ -269,8 +269,8 @@ export default function QRContributionsPage() {
       <motion.div variants={fadeInUp} className={glassCard}>
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-hero-from to-hero-to shadow-lg">
-              <QrCode className="h-6 w-6 text-white" />
+            <div className="p-3 bg-gradient-to-br from-hero-from to-hero-to">
+              <QrCode className="h-6 w-6 text-hero-foreground" />
             </div>
             <div>
               <CardTitle className="text-2xl font-bold">QR Code Contributions</CardTitle>
@@ -285,17 +285,17 @@ export default function QRContributionsPage() {
       {/* Stats Cards */}
       <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
-          { label: 'Total', value: stats.total, color: 'from-gray-400 to-gray-500' },
-          { label: 'Pending', value: stats.pending, color: 'from-amber-400 to-amber-500' },
-          { label: 'Approved', value: stats.approved, color: 'from-green-400 to-green-500' },
-          { label: 'Rejected', value: stats.rejected, color: 'from-red-400 to-red-500' },
+          { label: 'Total', value: stats.total, color: 'from-muted to-muted' },
+          { label: 'Pending', value: stats.pending, color: 'bg-warning' },
+          { label: 'Approved', value: stats.approved, color: 'bg-success' },
+          { label: 'Rejected', value: stats.rejected, color: 'bg-destructive' },
           { label: 'Incorporated', value: stats.incorporated, color: 'from-hero-from to-hero-to' },
         ].map((stat) => (
           <Card key={stat.label} className={glassCard}>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg bg-gradient-to-br ${stat.color}`}>
-                  <span className="text-white font-bold text-lg">{stat.value}</span>
+                <div className={`p-2 ${stat.color}`}>
+                  <span className="text-background font-bold text-lg">{stat.value}</span>
                 </div>
                 <span className="text-sm text-muted-foreground">{stat.label}</span>
               </div>
@@ -360,7 +360,7 @@ export default function QRContributionsPage() {
             <p className="text-muted-foreground mt-2">Loading contributions...</p>
           </div>
         ) : error ? (
-          <div className="p-8 text-center text-red-500">{error}</div>
+          <div className="p-8 text-center text-destructive">{error}</div>
         ) : contributions.length === 0 ? (
           <div className="p-8 text-center">
             <QrCode className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
@@ -452,7 +452,7 @@ export default function QRContributionsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                            className="text-success hover:text-success hover:bg-success/10"
                             onClick={() => handleReview(c, 'approved')}
                             title="Approve"
                           >
@@ -461,7 +461,7 @@ export default function QRContributionsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
                             onClick={() => handleReview(c, 'rejected')}
                             title="Reject"
                           >
@@ -480,7 +480,7 @@ export default function QRContributionsPage() {
 
       {/* Review Dialog */}
       <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="field-scope max-w-2xl">
           <DialogHeader>
             <DialogTitle>Review Contribution</DialogTitle>
             <DialogDescription>
@@ -491,7 +491,7 @@ export default function QRContributionsPage() {
           {selectedContribution && (
             <div className="space-y-4">
               {/* Entity Info */}
-              <div className="p-4 bg-muted/50 rounded-lg">
+              <div className="p-4 bg-muted/50">
                 <h4 className="font-semibold mb-2">Entity: {selectedContribution.entity_name_display || selectedContribution.entity_name}</h4>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <Badge className={TYPE_STYLES[selectedContribution.contribution_type] || TYPE_STYLES.other}>
@@ -505,7 +505,7 @@ export default function QRContributionsPage() {
               {/* Content */}
               <div>
                 <Label>Contribution Content</Label>
-                <div className="mt-1 p-3 bg-muted/30 rounded-lg text-sm whitespace-pre-wrap">
+                <div className="mt-1 p-3 bg-muted/30 text-sm whitespace-pre-wrap">
                   {selectedContribution.content}
                 </div>
               </div>
@@ -514,7 +514,7 @@ export default function QRContributionsPage() {
               {selectedContribution.source_description && (
                 <div>
                   <Label>Source / How they know this</Label>
-                  <div className="mt-1 p-3 bg-muted/30 rounded-lg text-sm">
+                  <div className="mt-1 p-3 bg-muted/30 text-sm">
                     {selectedContribution.source_description}
                   </div>
                 </div>
@@ -601,8 +601,8 @@ export default function QRContributionsPage() {
               onClick={() => handleReview()} 
               disabled={submittingReview}
               className={
-                reviewAction === 'approved' ? 'bg-green-600 hover:bg-green-700' :
-                reviewAction === 'rejected' ? 'bg-red-600 hover:bg-red-700' :
+                reviewAction === 'approved' ? 'bg-success hover:bg-success' :
+                reviewAction === 'rejected' ? 'bg-destructive hover:bg-destructive' :
                 'bg-primary hover:bg-primary/90'
               }
             >

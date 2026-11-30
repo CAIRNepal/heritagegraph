@@ -63,7 +63,7 @@ export function HowItWorks() {
               <motion.li key={step} data-web-node variants={revealOnScroll} className="group">
                 <TiltCard
                   max={1.4}
-                  className="h-full rounded-xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur-[2px] transition-shadow duration-500 group-hover:shadow-xl"
+                  className="h-full border border-border bg-card p-6 transition-shadow duration-500"
                 >
                   <span
                     className="font-mono text-xs tabular-nums text-muted-foreground"
@@ -90,7 +90,7 @@ export function HowItWorks() {
           >
             {t('cta')}
             <IconArrowRight
-              className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+              className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
               aria-hidden="true"
             />
           </Link>

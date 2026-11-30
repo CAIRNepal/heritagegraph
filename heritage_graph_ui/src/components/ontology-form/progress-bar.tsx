@@ -8,12 +8,12 @@ export function ProgressBar({ filled, total }: { filled: number; total: number }
 
   return (
     <div className="flex items-center gap-3">
-      <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+      <div className="flex-1 h-1.5 bg-muted overflow-hidden">
         <motion.div
           className={cn(
-            "h-full rounded-full",
+            "h-full",
             pct === 100
-              ? "bg-emerald-500"
+              ? "bg-success"
               : pct > 50
                 ? "bg-primary"
                 : "bg-primary/10"

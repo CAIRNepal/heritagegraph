@@ -162,13 +162,13 @@ export function GeoPointField({
           <div
             ref={mapHostRef}
             className={cn(
-              "h-48 w-full overflow-hidden rounded-md border bg-muted/40",
+              "h-48 w-full overflow-hidden border bg-muted/40",
               mapError && "hidden"
             )}
             aria-label="Map: click to set coordinates"
           />
           {mapError ? (
-            <p className="text-xs text-amber-700 dark:text-amber-400">{mapError}</p>
+            <p className="text-xs text-warning">{mapError}</p>
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={useGps} disabled={disabled}>

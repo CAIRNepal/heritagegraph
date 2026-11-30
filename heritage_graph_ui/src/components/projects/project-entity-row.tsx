@@ -97,7 +97,7 @@ export function ProjectEntityRow({
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
+        <DialogContent className="field-scope">
           <DialogHeader>
             <DialogTitle>Remove from project?</DialogTitle>
             <DialogDescription>

@@ -53,7 +53,7 @@ export function ContributorTermsDialog({ open, consent, token, onOpenChange, onA
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent className="field-scope">
         <AlertDialogHeader>
           <AlertDialogTitle>{t('title')}</AlertDialogTitle>
           <AlertDialogDescription>{t('intro')}</AlertDialogDescription>

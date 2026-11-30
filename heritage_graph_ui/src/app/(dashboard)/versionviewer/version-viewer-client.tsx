@@ -159,22 +159,22 @@ const groupForms = (data: FormVersion[]) => {
 // Custom node component
 const CustomNode = ({ data }: { data: any }) => {
   const statusColors = {
-    draft: 'bg-gray-200 text-gray-800',
+    draft: 'bg-muted text-foreground',
     submitted: 'bg-primary/10 text-primary',
-    under_review: 'bg-yellow-200 text-yellow-800',
-    approved: 'bg-green-200 text-green-800',
-    needs_revision: 'bg-orange-200 text-orange-800',
+    under_review: 'bg-warning-soft text-warning',
+    approved: 'bg-success/10 text-success',
+    needs_revision: 'bg-warning-soft text-warning',
   };
 
   return (
-    <div className="px-4 py-3 shadow-md rounded-md bg-white border border-gray-200 min-w-[240px] hover:shadow-lg transition-shadow">
+    <div className="px-4 py-3 bg-card border border-border min-w-[240px] transition-shadow">
       <div className="flex items-center justify-between">
         <div className="font-bold text-sm">{data.label}</div>
           <Badge className={`text-xs ${statusColors[data.status as keyof typeof statusColors]}`}>
             {data.status.replace('_', ' ')}
           </Badge>
       </div>
-      <div className="mt-2 text-xs text-gray-600">
+      <div className="mt-2 text-xs text-muted-foreground">
         {data.contributor && (
           <div className="flex items-center mt-1">
             <User className="w-3 h-3 mr-1" />
@@ -197,7 +197,7 @@ const CustomNode = ({ data }: { data: any }) => {
           </div>
         )}
         {data.comment && (
-          <div className="mt-2 p-2 bg-gray-100 rounded text-xs">
+          <div className="mt-2 p-2 bg-muted rounded text-xs">
             <div className="flex items-center font-medium">
               <MessageSquare className="w-3 h-3 mr-1" />
               Comment:
@@ -376,7 +376,7 @@ export default function FormVersionViewer() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 md:p-6">
+    <div className="min-h-screen bg-muted p-4 md:p-6">
       <div className="max-w-7xl mx-auto">
         {/* <header className="mb-6 flex justify-between items-center">
           <div className="flex gap-2">
@@ -392,7 +392,7 @@ export default function FormVersionViewer() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
           {/* Sidebar */}
           <div className="lg:col-span-1 space-y-4 md:space-y-6">
-            <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-lg rounded-xl">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">Filters</CardTitle>
@@ -408,7 +408,7 @@ export default function FormVersionViewer() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="search" className="text-gray-700 dark:text-gray-300">
+                  <Label htmlFor="search" className="text-muted-foreground">
                     Search
                   </Label>
                   <div className="flex space-x-2">
@@ -417,7 +417,7 @@ export default function FormVersionViewer() {
                       placeholder="Search forms..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                      className="bg-card border-border text-foreground"
                     />
                     <Button size="icon" variant="outline">
                       <Search className="h-4 w-4" />
@@ -426,13 +426,13 @@ export default function FormVersionViewer() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="status" className="text-gray-700 dark:text-gray-300">
+                  <Label htmlFor="status" className="text-muted-foreground">
                     Status
                   </Label>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger
                       id="status"
-                      className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                      className="bg-card border-border"
                     >
                       <SelectValue placeholder="Filter by status" />
                     </SelectTrigger>
@@ -448,7 +448,7 @@ export default function FormVersionViewer() {
                 </div>
 
                 {showStatistics && (
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                  <div className="pt-4 border-t border-border">
                     <h4 className="text-sm font-medium mb-2">Statistics</h4>
                     <div className="space-y-2 text-xs">
                       <div className="flex justify-between">
@@ -473,7 +473,7 @@ export default function FormVersionViewer() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-lg rounded-xl">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">Forms</CardTitle>
                 <CardDescription>{filteredData.length} versions found</CardDescription>
@@ -488,12 +488,12 @@ export default function FormVersionViewer() {
                   );
 
                   return (
-                    <div key={formId} className="rounded-md overflow-hidden">
+                    <div key={formId} className="overflow-hidden">
                       <div
                         className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
                           isSelected
                             ? 'bg-primary/10 dark:bg-primary/10'
-                            : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                            : 'hover:bg-muted'
                         }`}
                         onClick={() => {
                           handleFormSelect(formId);
@@ -516,7 +516,7 @@ export default function FormVersionViewer() {
                               <ChevronRight className="h-4 w-4" />
                             )}
                           </Button>
-                          <span className="font-medium text-gray-900 dark:text-gray-100">
+                          <span className="font-medium text-foreground">
                             {formId}
                           </span>
                         </div>
@@ -530,7 +530,7 @@ export default function FormVersionViewer() {
                             className={`flex items-center justify-between p-3 pl-10 cursor-pointer transition-colors ${
                               selectedNode?.id === item.id
                                 ? 'bg-primary/10 dark:bg-primary/10'
-                                : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                                : 'hover:bg-muted'
                             }`}
                             onClick={() => {
                               if (!reactFlowInstance) return;
@@ -545,10 +545,10 @@ export default function FormVersionViewer() {
                             }}
                           >
                             <div className="flex-1 min-w-0">
-                              <div className="font-medium truncate text-gray-900 dark:text-gray-100">
+                              <div className="font-medium truncate text-foreground">
                                 v{item.version}
                               </div>
-                              <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center mt-1">
+                              <div className="text-xs text-muted-foreground flex items-center mt-1">
                                 <User className="w-3 h-3 mr-1" />
                                 {item.contributor}
                               </div>
@@ -557,14 +557,14 @@ export default function FormVersionViewer() {
                               variant="outline"
                               className={
                                 item.status === 'approved'
-                                  ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                  ? 'bg-success/10 text-success'
                                   : item.status === 'submitted'
                                     ? 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary'
                                     : item.status === 'under_review'
-                                      ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                                      ? 'bg-warning-soft text-warning'
                                       : item.status === 'needs_revision'
-                                        ? 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
-                                        : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                                        ? 'bg-warning-soft text-warning'
+                                        : 'bg-muted text-foreground'
                               }
                             >
                               {item.status.charAt(0).toUpperCase()}
@@ -580,7 +580,7 @@ export default function FormVersionViewer() {
 
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-4 md:space-y-6">
-            <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-lg rounded-xl">
+            <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-xl">
@@ -637,12 +637,12 @@ export default function FormVersionViewer() {
 
                   <Panel
                     position="top-right"
-                    className="bg-white dark:bg-gray-800 p-2 rounded shadow-md"
+                    className="bg-card p-2 rounded"
                   >
                     <div className="text-xs font-medium mb-1">Legend</div>
                     <div className="space-y-1 text-xs">
                       <div className="flex items-center">
-                        <div className="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
+                        <div className="w-3 h-3 rounded-full bg-success mr-2"></div>
                         <span>Approved</span>
                       </div>
                       <div className="flex items-center">
@@ -650,11 +650,11 @@ export default function FormVersionViewer() {
                         <span>Submitted</span>
                       </div>
                       <div className="flex items-center">
-                        <div className="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                        <div className="w-3 h-3 rounded-full bg-warning mr-2"></div>
                         <span>Under Review</span>
                       </div>
                       <div className="flex items-center">
-                        <div className="w-3 h-3 rounded-full bg-orange-500 mr-2"></div>
+                        <div className="w-3 h-3 rounded-full bg-warning mr-2"></div>
                         <span>Needs Revision</span>
                       </div>
                     </div>
@@ -665,7 +665,7 @@ export default function FormVersionViewer() {
 
             {/* Node Details Panel */}
             {selectedNode && (
-              <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-lg rounded-xl">
+              <Card className="bg-card border-border">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">Version Details</CardTitle>
@@ -673,14 +673,14 @@ export default function FormVersionViewer() {
                       <Badge
                         className={
                           selectedNode.data.status === 'approved'
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                            ? 'bg-success/10 text-success'
                             : selectedNode.data.status === 'submitted'
                               ? 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary'
                               : selectedNode.data.status === 'under_review'
-                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                                ? 'bg-warning-soft text-warning'
                                 : selectedNode.data.status === 'needs_revision'
-                                  ? 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
-                                  : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                                  ? 'bg-warning-soft text-warning'
+                                  : 'bg-muted text-foreground'
                         }
                       >
                         {selectedNode.data.status.replace('_', ' ')}
@@ -694,32 +694,32 @@ export default function FormVersionViewer() {
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-gray-700 dark:text-gray-300">
+                      <Label className="text-muted-foreground">
                         Form Name
                       </Label>
-                      <p className="text-gray-900 dark:text-gray-100 font-medium">
+                      <p className="text-foreground font-medium">
                         {selectedNode.data.label}
                       </p>
                     </div>
                     <div>
-                      <Label className="text-gray-700 dark:text-gray-300">
+                      <Label className="text-muted-foreground">
                         Contributor
                       </Label>
-                      <p className="text-gray-900 dark:text-gray-100">
+                      <p className="text-foreground">
                         {selectedNode.data.contributor || 'Unknown'}
                       </p>
                     </div>
                     <div>
-                      <Label className="text-gray-700 dark:text-gray-300">
+                      <Label className="text-muted-foreground">
                         Version
                       </Label>
-                      <p className="text-gray-900 dark:text-gray-100">
+                      <p className="text-foreground">
                         v{selectedNode.data.version}
                       </p>
                     </div>
                     <div>
-                      <Label className="text-gray-700 dark:text-gray-300">Date</Label>
-                      <p className="text-gray-900 dark:text-gray-100">
+                      <Label className="text-muted-foreground">Date</Label>
+                      <p className="text-foreground">
                         {selectedNode.data.timestamp.toLocaleDateString()}
                       </p>
                     </div>
@@ -727,11 +727,11 @@ export default function FormVersionViewer() {
 
                   {selectedNode.data.changes && (
                     <div>
-                      <Label className="text-gray-700 dark:text-gray-300">
+                      <Label className="text-muted-foreground">
                         Changes
                       </Label>
-                      <div className="mt-1 p-3 bg-primary/10 dark:bg-primary/10 rounded-md">
-                        <p className="text-gray-900 dark:text-gray-100">
+                      <div className="mt-1 p-3 bg-primary/10 dark:bg-primary/10">
+                        <p className="text-foreground">
                           {selectedNode.data.changes}
                         </p>
                       </div>
@@ -740,15 +740,15 @@ export default function FormVersionViewer() {
 
                   {selectedNode.data.comment && (
                     <div>
-                      <Label className="text-gray-700 dark:text-gray-300">
+                      <Label className="text-muted-foreground">
                         Moderator Comment
                       </Label>
-                      <div className="mt-1 p-3 bg-gray-100 dark:bg-gray-700 rounded-md">
-                        <p className="text-gray-900 dark:text-gray-100">
+                      <div className="mt-1 p-3 bg-muted">
+                        <p className="text-foreground">
                           {selectedNode.data.comment}
                         </p>
                         {selectedNode.data.moderator && (
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                          <p className="text-xs text-muted-foreground mt-2">
                             - By {selectedNode.data.moderator}
                           </p>
                         )}
@@ -757,11 +757,11 @@ export default function FormVersionViewer() {
                   )}
 
                   {activeTab === 'edit' && (
-                    <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="space-y-4 pt-4 border-t border-border">
                       <div className="space-y-2">
                         <Label
                           htmlFor="comment"
-                          className="text-gray-700 dark:text-gray-300"
+                          className="text-muted-foreground"
                         >
                           Add Comment
                         </Label>
@@ -770,7 +770,7 @@ export default function FormVersionViewer() {
                           placeholder="Add your comment here..."
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
-                          className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                          className="bg-card border-border text-foreground"
                         />
                       </div>
 
@@ -794,7 +794,7 @@ export default function FormVersionViewer() {
                           value={selectedNode.data.status}
                           onValueChange={handleStatusChange}
                         >
-                          <SelectTrigger className="w-auto bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                          <SelectTrigger className="w-auto bg-card border-border">
                             <SelectValue placeholder="Change Status" />
                           </SelectTrigger>
                           <SelectContent>

@@ -121,7 +121,7 @@ export default function CommentSection({ comments, setComments }: CommentSection
       <div className="flex items-center space-x-2">
         {focusedComment && (
           <button
-            className="flex items-center space-x-1 text-gray-500"
+            className="flex items-center space-x-1 text-muted-foreground"
             onClick={() => setFocusedComment(null)}
           >
             <ChevronLeft size={16} />
@@ -132,7 +132,7 @@ export default function CommentSection({ comments, setComments }: CommentSection
           {focusedComment ? 'Replies' : 'Comments'}
         </h2>
         {!focusedComment && (
-          <span className="text-sm text-gray-500">• Sorted by: Top</span>
+          <span className="text-sm text-muted-foreground">• Sorted by: Top</span>
         )}
       </div>
 
@@ -193,20 +193,20 @@ function CommentThread({
   const [showReplies] = useState(false);
 
   return (
-    <div className={`${level > 0 ? 'ml-6 border-l-2 border-gray-200 pl-4' : ''}`}>
+    <div className={`${level > 0 ? 'ml-6 border-l-2 border-border pl-4' : ''}`}>
       {/* Vote + Content */}
       <div className="flex space-x-2">
         <div className="flex flex-col items-center w-10 shrink-0">
           <button
             onClick={() => vote(comment.id, 'up')}
-            className={`p-1 rounded ${comment.userVote === 'up' ? 'text-green-600 bg-green-100' : 'text-gray-400 hover:text-green-600'}`}
+            className={`p-1 rounded ${comment.userVote === 'up' ? 'text-success bg-success/10' : 'text-muted-foreground hover:text-success'}`}
           >
             <ArrowUp size={18} />
           </button>
           <span className="text-sm font-semibold my-1">{comment.upvotes}</span>
           <button
             onClick={() => vote(comment.id, 'down')}
-            className={`p-1 rounded ${comment.userVote === 'down' ? 'text-red-600 bg-red-100' : 'text-gray-400 hover:text-red-600'}`}
+            className={`p-1 rounded ${comment.userVote === 'down' ? 'text-destructive bg-destructive/10' : 'text-muted-foreground hover:text-destructive'}`}
           >
             <ArrowDown size={18} />
           </button>
@@ -214,19 +214,19 @@ function CommentThread({
         </div>
 
         <div className="flex-1">
-          <div className="flex items-center space-x-1 text-xs text-gray-500">
+          <div className="flex items-center space-x-1 text-xs text-muted-foreground">
             <span
-              className={`font-medium ${comment.isModerator ? 'text-green-600' : ''}`}
+              className={`font-medium ${comment.isModerator ? 'text-success' : ''}`}
             >
               {comment.author}
             </span>
             {comment.isModerator && (
-              <span className="px-1 py-0.5 bg-green-100 text-green-600 rounded text-xs">
+              <span className="px-1 py-0.5 bg-success/10 text-success rounded text-xs">
                 MOD
               </span>
             )}
             {comment.isTopPoster && (
-              <span className="px-1 py-0.5 bg-orange-100 text-orange-600 rounded text-xs">
+              <span className="px-1 py-0.5 bg-warning-soft text-warning rounded text-xs">
                 Top 1% Poster
               </span>
             )}
@@ -237,9 +237,9 @@ function CommentThread({
           <p className="mt-1 text-sm">{comment.content}</p>
 
           {/* Actions */}
-          <div className="flex space-x-4 mt-1 text-xs text-gray-500">
+          <div className="flex space-x-4 mt-1 text-xs text-muted-foreground">
             <button
-              className="flex items-center space-x-1 hover:bg-gray-100 px-1 py-0.5 rounded"
+              className="flex items-center space-x-1 hover:bg-muted px-1 py-0.5 rounded"
               onClick={() => setShowReplyBox(!showReplyBox)}
             >
               <MessageSquare size={14} />
@@ -247,7 +247,7 @@ function CommentThread({
             </button>
             {comment.replies && comment.replies.length > 0 && (
               <button
-                className="flex items-center space-x-1 hover:bg-gray-100 px-1 py-0.5 rounded"
+                className="flex items-center space-x-1 hover:bg-muted px-1 py-0.5 rounded"
                 onClick={() => onFocus(comment)}
               >
                 <span>Show Replies ({comment.replies.length})</span>

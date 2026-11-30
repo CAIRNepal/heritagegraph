@@ -759,7 +759,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
               Layout: {layoutLabel}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-56 p-2">
+          <PopoverContent align="start" className="field-scope w-56 p-2">
             <p className="mb-1.5 px-2 label-caps text-muted-foreground">
               Arrangement
             </p>
@@ -863,9 +863,9 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         onClick={() => toggleOntologyCategory(key)}
                         aria-pressed={on}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+                          'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all',
                           on
-                            ? 'border-transparent text-white'
+                            ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
                         )}
                         style={on ? { backgroundColor: val.bg, borderColor: val.border } : undefined}
@@ -887,9 +887,9 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                         onClick={() => toggleInstanceCategory(key)}
                         aria-pressed={on}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+                          'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all',
                           on
-                            ? 'border-transparent text-white'
+                            ? 'border-transparent text-hero-foreground'
                             : 'border-border bg-muted/40 text-muted-foreground opacity-70',
                         )}
                         style={on ? { backgroundColor: val.bg, borderColor: val.border } : undefined}
@@ -930,7 +930,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
           {viewMode === 'instance' && ready && !instanceLoading && instanceData?.nodes.length === 0 && (
             <div className="absolute inset-0 z-10 flex items-center justify-center p-6">
               <div className="max-w-sm space-y-3 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center bg-muted">
                   <IconDatabase className="h-7 w-7 text-muted-foreground" aria-hidden />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">{t('empty.title')}</h3>
@@ -1007,7 +1007,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
                   Schema mapping
                 </summary>
                 <div className="space-y-2 border-t border-border px-3 pb-3 pt-2">
-                  <div className="break-all rounded-md bg-muted px-2.5 py-2 font-mono text-xs text-foreground">
+                  <div className="break-all bg-muted px-2.5 py-2 font-mono text-xs text-foreground">
                     {selectedNode.cidocMapping}
                   </div>
                   {selectedNode.parent ? (

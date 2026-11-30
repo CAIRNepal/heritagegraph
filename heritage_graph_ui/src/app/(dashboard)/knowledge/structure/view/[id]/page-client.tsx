@@ -134,13 +134,13 @@ function formatDate(dateString: string): string {
 function confidenceColor(c: string): string {
   switch (c) {
     case "certain":
-      return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
+      return "bg-success/10 text-success";
     case "likely":
       return "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary";
     case "uncertain":
-      return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
+      return "bg-warning-soft text-warning";
     case "speculative":
-      return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
+      return "bg-destructive/10 text-destructive";
     default:
       return "";
   }
@@ -149,9 +149,9 @@ function confidenceColor(c: string): string {
 function statusIcon(s: string) {
   switch (s) {
     case "accepted":
-      return <CheckCircle2 className="h-4 w-4 text-green-600" />;
+      return <CheckCircle2 className="h-4 w-4 text-success" />;
     case "disputed":
-      return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
+      return <AlertTriangle className="h-4 w-4 text-warning" />;
     case "superseded":
       return <Clock className="h-4 w-4 text-muted-foreground" />;
     default:
@@ -178,11 +178,11 @@ function existenceStatusBadge(status: string) {
 function conditionBadge(condition: string) {
   if (!condition) return null;
   const colorMap: Record<string, string> = {
-    excellent: "bg-green-100 text-green-800",
+    excellent: "bg-success/10 text-success",
     good: "bg-primary/10 text-primary",
-    fair: "bg-yellow-100 text-yellow-800",
-    poor: "bg-orange-100 text-orange-800",
-    ruin: "bg-red-100 text-red-800",
+    fair: "bg-warning-soft text-warning",
+    poor: "bg-warning-soft text-warning",
+    ruin: "bg-destructive/10 text-destructive",
   };
   return (
     <Badge variant="outline" className={`capitalize ${colorMap[condition] || ""}`}>
@@ -829,7 +829,7 @@ function ClaimsTab({
       <div className="grid grid-cols-3 gap-4">
         <Card>
           <CardContent className="pt-4 pb-4 text-center">
-            <CheckCircle2 className="h-5 w-5 mx-auto text-green-600 mb-1" />
+            <CheckCircle2 className="h-5 w-5 mx-auto text-success mb-1" />
             <p className="text-xl font-bold">{accepted.length}</p>
             <p className="text-xs text-muted-foreground">Accepted</p>
           </CardContent>
@@ -843,7 +843,7 @@ function ClaimsTab({
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 text-center">
-            <AlertTriangle className="h-5 w-5 mx-auto text-yellow-600 mb-1" />
+            <AlertTriangle className="h-5 w-5 mx-auto text-warning mb-1" />
             <p className="text-xl font-bold">{disputed.length}</p>
             <p className="text-xs text-muted-foreground">Disputed</p>
           </CardContent>

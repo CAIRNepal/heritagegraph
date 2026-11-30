@@ -107,7 +107,7 @@ function TextLink({
     <Link href={href} className={cls}>
       {children}
       <IconArrowRight
-        className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+        className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
         aria-hidden="true"
       />
     </Link>
@@ -255,7 +255,7 @@ export default function AboutPage() {
                 <motion.li key={key} data-web-node variants={revealOnScroll} className="group">
                   <TiltCard
                     max={1.4}
-                    className="h-full border border-border bg-card/70"
+                    className="h-full border border-border bg-card"
                   >
                     <Link
                       href={href}
@@ -307,11 +307,7 @@ export default function AboutPage() {
             website. Taller, quieter framing, and `embedded` so there is one
             title on this page instead of two. */}
         <div className="relative mt-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-y-6 inset-x-0 -z-10 rounded-[2rem] bg-primary/[0.06] blur-2xl @2xl/main:-inset-x-6"
-          />
-          <div className="overflow-hidden border border-border bg-card/60">
+          <div className="overflow-hidden border border-border bg-card">
             <div className="h-[42rem] min-h-0">
               <GraphViewEmbed embedded />
             </div>
@@ -442,7 +438,7 @@ export default function AboutPage() {
             <motion.div key={href} variants={revealOnScroll} className="group">
               <TiltCard
                 max={1.4}
-                className="h-full border border-border bg-card/70"
+                className="h-full border border-border bg-card"
               >
                 <Link
                   href={href}
@@ -450,7 +446,7 @@ export default function AboutPage() {
                 >
                   <span className="font-serif text-xl leading-tight">{label}</span>
                   <IconArrowRight
-                    className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                    className="size-5 shrink-0 text-primary transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
                     aria-hidden="true"
                   />
                 </Link>

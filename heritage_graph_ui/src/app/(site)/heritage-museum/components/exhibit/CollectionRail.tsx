@@ -27,7 +27,7 @@ export function RecordThumb({ node, size }: RecordThumbProps) {
     <span
       className={cn(
         'grid shrink-0 place-items-center overflow-hidden bg-muted',
-        size === 'md' ? 'size-12 rounded-lg' : 'size-[34px] rounded-md',
+        size === 'md' ? 'size-12' : 'size-[34px]',
       )}
       aria-hidden="true"
     >
@@ -129,7 +129,7 @@ export function CollectionRail({
             }}
             placeholder={tx('searchPlaceholder')}
             autoComplete="off"
-            className="h-10 w-full rounded-full border border-border bg-card pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-2 focus:outline-ring [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-10 w-full border border-border bg-card pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-2 focus:outline-ring [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchQuery ? (
             <button
@@ -150,7 +150,7 @@ export function CollectionRail({
               aria-pressed={kind === k}
               onClick={() => onKindChange(kind === k ? null : k)}
               className={cn(
-                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors',
                 kind === k ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-muted-foreground',
               )}
             >
@@ -181,7 +181,7 @@ export function CollectionRail({
                 onKindChange(null);
                 onResetFilters?.();
               }}
-              className="cursor-pointer rounded-lg border border-border bg-card px-3 py-1.5 text-foreground"
+              className="cursor-pointer border border-border bg-card px-3 py-1.5 text-foreground"
             >
               {tx('resetFilters')}
             </button>
@@ -204,8 +204,8 @@ export function CollectionRail({
                     }
                   }}
                   className={cn(
-                    'grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)] items-center gap-2.5 rounded-[10px] p-1.5 text-left hover:bg-card',
-                    current && 'bg-card shadow-[inset_3px_0_0_var(--primary)]',
+                    'grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)] items-center gap-2.5 p-1.5 text-left hover:bg-muted',
+                    current && 'bg-card',
                   )}
                 >
                   <RecordThumb node={n} size="md" />

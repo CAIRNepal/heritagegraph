@@ -86,7 +86,7 @@ export function AssertionWrapper({
   return (
     <div
       className={cn(
-        "space-y-4 rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30 p-4",
+        "space-y-4 border border-dashed border-muted-foreground/30 bg-muted/30 p-4",
         className
       )}
     >

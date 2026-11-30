@@ -195,7 +195,7 @@ export default function IdentityCandidateWorkspacePage() {
               </p>
             ) : null}
             {leftSum?.competing ? (
-              <p className="text-xs text-amber-800 dark:text-amber-200">
+              <p className="text-xs text-warning">
                 Competing identities on this side — pick a target cluster explicitly.
               </p>
             ) : null}
@@ -231,7 +231,7 @@ export default function IdentityCandidateWorkspacePage() {
               </p>
             ) : null}
             {rightSum?.competing ? (
-              <p className="text-xs text-amber-800 dark:text-amber-200">
+              <p className="text-xs text-warning">
                 Competing identities on this side — pick a target cluster explicitly.
               </p>
             ) : null}

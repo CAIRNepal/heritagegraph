@@ -81,7 +81,7 @@ export function StoriesClient() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search')}
             aria-label={t('search')}
-            className="ml-auto w-full rounded-full border border-story-rule bg-story-panel hover:border-primary px-4 py-1.5 text-sm placeholder:text-story-ink-soft sm:w-64"
+            className="ml-auto w-full border border-story-rule bg-story-panel hover:border-primary px-4 py-1.5 text-sm placeholder:text-story-ink-soft sm:w-64"
           />
         </StoryContainer>
       </div>
@@ -145,7 +145,7 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn('rounded-full border px-3 py-1.5', active ? 'border-story-accent bg-story-accent text-story-accent-ink' : 'border-story-rule bg-story-panel hover:border-primary hover:bg-muted')}
+      className={cn('border px-3 py-1.5', active ?'border-story-accent bg-story-accent text-story-accent-ink' :'border-story-rule bg-story-panel hover:border-primary hover:bg-muted')}
     >
       {children}
     </button>

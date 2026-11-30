@@ -669,7 +669,7 @@ export default function RelationshipProposalContributePage() {
                     <span className="max-w-[200px] truncate">{s.label}</span>
                     <button
                       type="button"
-                      className="hover:bg-muted rounded-sm p-0.5"
+                      className="hover:bg-muted p-0.5"
                       aria-label={`Remove ${s.id}`}
                       onClick={() =>
                         setSupportingSources((prev) => prev.filter((x) => x.id !== s.id))
