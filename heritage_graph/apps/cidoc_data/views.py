@@ -1420,14 +1420,29 @@ def universal_search(request):
     return Response(results)
 
 
+DISCOVERY_DEFAULT_PAGE_SIZE = 100
+DISCOVERY_MAX_PAGE_SIZE = 100
+FEATURED_DEFAULT_LIMIT = 6
+FEATURED_MAX_LIMIT = 24
+
+
+def _page_url(request, page: int):
+    params = request.GET.copy()
+    params["page"] = str(page)
+    return request.build_absolute_uri(f"{request.path}?{params.urlencode()}")
+
+
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_discovery(request):
     """
-    Public faceted discovery for the marketing site.
+    Public faceted discovery for the marketing site (published records only).
     Query params:
       - type: monuments | festivals | deities | persons | guthis | rituals (default persons)
       - q: optional search string (empty = recent records)
+      - page: 1-based page number (default 1; values below 1 are clamped to 1;
+        a page past the end returns empty results, not an error)
+      - page_size: rows per page (default 100, max 100)
     """
     type_key = (request.GET.get("type") or "persons").strip()
     q = request.GET.get("q", "")
@@ -1438,12 +1453,26 @@ def public_discovery(request):
             status=400,
         )
 
+    try:
+        page = int(request.GET.get("page") or 1)
+        page_size = int(request.GET.get("page_size") or DISCOVERY_DEFAULT_PAGE_SIZE)
+    except ValueError:
+        return Response(
+            {"error": "page and page_size must be integers."},
+            status=400,
+        )
+    page = max(1, page)
+    page_size = min(max(1, page_size), DISCOVERY_MAX_PAGE_SIZE)
+
     counts = {}
     for key, (model, fields) in DISCOVERY_TYPE_MAP.items():
         counts[key] = filtered_discovery_queryset(model, fields, q).count()
 
+    total = counts[type_key]
+    total_pages = max(1, -(-total // page_size))
     model, fields = DISCOVERY_TYPE_MAP[type_key]
-    qs = filtered_discovery_queryset(model, fields, q)[:100]
+    offset = (page - 1) * page_size
+    qs = filtered_discovery_queryset(model, fields, q)[offset : offset + page_size]
     results = [discovery_row(obj, type_key) for obj in qs]
 
     return Response(
@@ -1452,6 +1481,54 @@ def public_discovery(request):
             "type": type_key,
             "counts": counts,
             "results": results,
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": total_pages,
+            "next": _page_url(request, page + 1) if page < total_pages else None,
+            "previous": (
+                _page_url(request, min(page - 1, total_pages))
+                if page > 1 and total > 0
+                else None
+            ),
+        }
+    )
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def public_featured(request):
+    """
+    Most recently added published records across categories, newest first.
+    Uses the same publication gate as discovery (filtered_discovery_queryset).
+    Query params:
+      - type: optional single category (same keys as discovery); default all
+      - limit: max rows (default 6, max 24)
+    """
+    type_key = (request.GET.get("type") or "").strip()
+    if type_key and type_key not in DISCOVERY_TYPE_MAP:
+        return Response({"error": f"Unknown type '{type_key}'."}, status=400)
+    try:
+        limit = int(request.GET.get("limit") or FEATURED_DEFAULT_LIMIT)
+    except ValueError:
+        return Response({"error": "limit must be an integer."}, status=400)
+    limit = min(max(1, limit), FEATURED_MAX_LIMIT)
+
+    keys = [type_key] if type_key else list(DISCOVERY_TYPE_MAP)
+    candidates = []
+    for key in keys:
+        model, fields = DISCOVERY_TYPE_MAP[key]
+        qs = filtered_discovery_queryset(model, fields, "").order_by(
+            "-created_at", "-id"
+        )[:limit]
+        candidates.extend((obj.created_at, key, obj) for obj in qs)
+    candidates.sort(key=lambda c: c[0], reverse=True)
+
+    return Response(
+        {
+            "type": type_key,
+            "limit": limit,
+            "results": [discovery_row(obj, key) for _, key, obj in candidates[:limit]],
         }
     )
 
