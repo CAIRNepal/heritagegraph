@@ -488,3 +488,68 @@
   --color-story-accent: var(--story-accent);
   --color-story-accent-ink: var(--story-accent-ink);
 }
+
+/*
+ * Form field + hairline table treatment (DESIGN.md "Form Inputs & Catalogue
+ * Search", "Typographic Knowledge Tables"). Added for the contribute restyle
+ * (#44); generic so other areas can opt in.
+ *   field-scope      put on an ancestor: every input, textarea and select
+ *                    trigger inside becomes border-only (1px border, page
+ *                    surface fill, no inner shadow). Focus swaps to a 1px
+ *                    foreground border (plus an inset 1px outline for keyboard
+ *                    visibility), never a glow or ring halo. Invalid keeps the
+ *                    destructive border and is not overridden by focus.
+ *   hairline-table   put on a <table>: label-caps headers, 1px rules between
+ *                    rows, no row banding, tabular figures, airy cell padding.
+ * The shadcn primitives in components/ui stay untouched; these selectors
+ * out-specify their utility classes.
+ */
+@layer utilities {
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"]) {
+    background-color: var(--background);
+    border-color: var(--input);
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"])::placeholder,
+  .field-scope [data-slot="select-trigger"][data-placeholder] {
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"]):focus-visible {
+    border-color: var(--foreground);
+    box-shadow: none;
+    outline: 1px solid var(--foreground);
+    outline-offset: -2px;
+  }
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"],
+  .field-scope :is(input[data-slot="input"], textarea[data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"]:focus-visible {
+    border-color: var(--destructive);
+    outline-color: var(--destructive);
+  }
+
+  .hairline-table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .hairline-table thead th {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    text-align: left;
+    padding: 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hairline-table tbody tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .hairline-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .hairline-table tbody td {
+    padding: 0.75rem;
+  }
+}
