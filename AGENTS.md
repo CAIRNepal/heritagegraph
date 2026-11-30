@@ -10,7 +10,7 @@
 
 - A **Django REST Framework** backend (API, auth, data models)
 - A **Next.js 15** main app (`heritage_graph_ui`) — dashboard, contribution forms, graph visualization
-- A **Next.js 15** marketing landing (`heritage_graph_landing`) — public site; keeps its own palette and fonts (not yet on the curator design language)
+- A **Next.js 15** marketing landing (`heritage_graph_landing`) — public site; separate app with its own design tokens (see its README)
 - **NextAuth v4 + Google OAuth** for authentication
 - **Traefik** as reverse proxy (routes traffic, handles TLS)
 - **PostgreSQL** as database (Django backend)
@@ -142,7 +142,7 @@ The curator app follows the "Editorial Cultural Archive" language from DESIGN.md
 - **Button and link styles**: `archivalPrimaryButton`, `archivalSecondaryButton`, `archivalTextLink` in `src/lib/shell-styles.ts`, composed with `cn()` over the shadcn `Button`.
 - **Flat rules**: every `--shadow-*` token is zero, so no shadows; no backdrop blur, no hover lift, no large radii. `rounded-full` only for avatars, status dots, pills and round icon buttons. The one sanctioned gradient is `from-hero-from to-hero-to`.
 - **Checks** (in `heritage_graph_ui`): `npm run check:contrast` (WCAG on token pairs, light and dark) and `npm run check:design` (greps `src/` for old-language leftovers; `scripts/audit-design.allowlist.json` lists intentional exceptions with a reason). See `heritage_graph_ui/README.md`.
-- The marketing landing (`heritage_graph_landing`) is a separate app and still has its own tokens (Poppins/Fraunces, blue primary); it is not part of this language.
+- The public landing (`heritage_graph_landing`) is a separate app with its own tokens and its own README; this section describes only the curator app (`heritage_graph_ui`).
 
 ### 7. Root URL conf is `urls` not `heritage_graph.urls`
 The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heritage_graph/urls.py` but is imported as a top-level module because `WORKDIR` is `/app` in Docker.

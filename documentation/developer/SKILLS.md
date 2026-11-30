@@ -321,7 +321,7 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 |-------|-------|
 | App | `heritage_graph_landing/` (Next.js 15, port **3001** locally via `make landing`) |
 | Page | `heritage_graph_landing/src/app/page.tsx` |
-| Design tokens | Its own — `heritage_graph_landing/src/app/globals.css` (Poppins/Fraunces, blue primary); not the curator app's Editorial Cultural Archive tokens |
+| Design tokens | Its own — `heritage_graph_landing/src/app/globals.css`; see that app's README. Separate from the curator app's tokens documented above |
 | Chat (API) | `heritage_graph_landing/src/components/chat/*`, `src/lib/chat/*` (assistant → `POST /api/v1/assistant/chat/`) |
 | Env | `NEXT_PUBLIC_APP_URL` → main app origin (`http://localhost:3000` local, `http://frontend.localhost` Docker) |
 
