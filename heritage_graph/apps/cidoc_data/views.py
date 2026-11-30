@@ -74,6 +74,26 @@ def _extras_for_revision(serializer) -> dict:
     return revision_extras(getattr(serializer, "registry_extras", None) or {})
 
 
+# Workflow/ownership columns on MetaData. Clients never set these: create
+# stamps them server-side, and review (accept/reject in heritage_data) is the
+# only path that moves ``status``.
+_WORKFLOW_ONLY_FIELDS = ("status", "contributor")
+
+# Higher rank = more protective. Unknown tiers rank as most protective so an
+# unrecognised stored value is never treated as lowerable.
+_ACCESS_TIER_RANK = {
+    "public": 0,
+    "restricted": 1,
+    "org_only": 1,
+    "community_only": 2,
+    "sensitive_indigenous": 3,
+}
+
+
+def _tier_rank(tier) -> int:
+    return _ACCESS_TIER_RANK.get(tier or "public", max(_ACCESS_TIER_RANK.values()))
+
+
 class ContributionFlowMixin:
     """
     Mixin for CIDOC ViewSets that hooks every create into the
@@ -126,6 +146,38 @@ class ContributionFlowMixin:
                     continue
                 out[name] = coerce_for_jsonschema(val)
         return out
+
+    def _enforce_workflow_fields(self, serializer, *, instance=None):
+        """Drop client-supplied workflow fields; forbid lowering protection.
+
+        Runs after ``is_valid`` and before anything is validated against the
+        registry, staged as a revision, or saved. ``status`` and ``contributor``
+        are removed for every caller (silently, because edit forms may echo the
+        record back). A non-reviewer may not lower ``access_tier`` or remove
+        ``care_labels`` on an existing record; that is rejected with a 400.
+        Creating a record may set protection, since a new record has nothing to
+        lower.
+        """
+        data = serializer.validated_data
+        for name in _WORKFLOW_ONLY_FIELDS:
+            data.pop(name, None)
+        if instance is None or IsReviewerOrAdmin().has_permission(self.request, self):
+            return
+        errors = {}
+        if "access_tier" in data and _tier_rank(data["access_tier"]) < _tier_rank(
+            instance.access_tier
+        ):
+            errors["access_tier"] = (
+                "Access tier can only be lowered by a reviewer."
+            )
+        if "care_labels" in data:
+            dropped = set(instance.care_labels or []) - set(data["care_labels"] or [])
+            if dropped:
+                errors["care_labels"] = (
+                    "CARE labels can only be removed by a reviewer."
+                )
+        if errors:
+            raise DRFValidationError(errors)
 
     def _validate_registry_payload(self, serializer, *, instance=None):
         from apps.cidoc_data.linkml_loader import get_effective_registry_payload
@@ -327,6 +379,7 @@ class ContributionFlowMixin:
         require_accepted(request.user)
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
+        self._enforce_workflow_fields(serializer, instance=instance)
         self._validate_registry_payload(serializer, instance=instance)
 
         if is_published_for_rdf(instance):
@@ -374,6 +427,7 @@ class ContributionFlowMixin:
         from apps.heritage_data.contributor_terms import require_accepted
 
         require_accepted(self.request.user)
+        self._enforce_workflow_fields(serializer, instance=None)
         self._validate_registry_payload(serializer, instance=None)
 
         # The CIDOC row, its review-queue wrapper, and the first revision are
@@ -708,10 +762,18 @@ class DataSourceViewSet(viewsets.ModelViewSet):
         return qs
 
     def get_permissions(self):
-        from .permissions import CAREAccessPermission, DataSourceUploadPermission
+        from .permissions import (
+            CAREAccessPermission,
+            DataSourceOwnerOrPrivileged,
+            DataSourceUploadPermission,
+        )
 
         if self.action in ("update", "partial_update", "destroy"):
-            return [permissions.IsAuthenticated()]
+            return [
+                permissions.IsAuthenticated(),
+                CAREAccessPermission(),
+                DataSourceOwnerOrPrivileged(),
+            ]
         if self.action == "create":
             return [DataSourceUploadPermission()]
         return [CAREAccessPermission()]
