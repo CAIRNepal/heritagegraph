@@ -260,8 +260,8 @@ export default function ReviewMergeRequestPage() {
             ))}
 
             {filteredConflicts.map((t, i) => (
-              <div key={i} className="p-2 space-y-0.5 bg-warning/50">
-                <div className="text-warning font-semibold">~ Conflict: {shortIri(t.subject)}</div>
+              <div key={i} className="p-2 space-y-0.5 bg-warning-soft">
+                <div className="text-warning-on-soft font-semibold">~ Conflict: {shortIri(t.subject)}</div>
                 <div className="ml-4 text-muted-foreground">
                   {shortIri(t.predicate)}:{" "}
                   <span className="text-success">&ldquo;{shortIri(t.project_value)}&rdquo;</span>

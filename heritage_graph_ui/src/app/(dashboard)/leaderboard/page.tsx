@@ -328,9 +328,9 @@ export default function LeaderboardPage() {
                           key={entry.user_id}
                           className={cn(
                             'transition-colors',
-                            entry.rank === 1 && 'bg-warning/60',
+                            entry.rank === 1 && 'bg-medal-gold-soft',
                             entry.rank === 2 && 'bg-muted/60',
-                            entry.rank === 3 && 'bg-warning/40',
+                            entry.rank === 3 && 'bg-medal-bronze-soft',
                           )}
                         >
                           <TableCell>

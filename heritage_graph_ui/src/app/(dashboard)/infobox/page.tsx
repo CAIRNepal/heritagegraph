@@ -85,7 +85,7 @@ export default function WikiPage() {
               className={`px-3 py-1.5 transition-all ${
                 view === v
                   ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary font-medium'
-                  : 'bg-muted text-muted-foreground hover:bg-muted'
+                  : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }`}
             >
               {v === 'read' ? 'Read' : v === 'source' ? 'View source' : 'View history'}

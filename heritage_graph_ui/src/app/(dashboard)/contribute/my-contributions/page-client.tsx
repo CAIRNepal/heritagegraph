@@ -165,7 +165,7 @@ function ContributionCard({ item }: { item: MyContribution }) {
           className={cn(
             "mt-3 border px-3 py-2 text-sm",
             canRevise
-              ? "border-warning/30 bg-warning/60"
+              ? "border-warning/30 bg-warning-soft"
               : "border-border bg-muted/40",
           )}
         >

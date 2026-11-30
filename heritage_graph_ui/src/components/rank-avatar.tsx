@@ -5,7 +5,10 @@ import { cn } from '@/lib/utils';
 
 export type TierType = 'apprentice' | 'scholar' | 'curator' | 'archivist' | 'grandkeeper';
 
-/* ── Tier configuration with ring colors ── */
+/* ── Tier configuration with ring colors ──
+ * Every tier has its own fill/ring token pair (bronze, success, silver, hero,
+ * gold). Colour is not the only cue: the tier glyph is drawn as a corner badge
+ * and the tier name is exposed as the title. */
 export const tierConfig: Record<TierType, {
   name: string;
   icon: string;
@@ -15,8 +18,8 @@ export const tierConfig: Record<TierType, {
   apprentice: {
     name: 'Apprentice',
     icon: '🕯️',
-    ringClass: 'ring-primary/40 dark:ring-primary/40',
-    fillClass: 'bg-hero-to text-hero-foreground',
+    ringClass: 'ring-medal-bronze',
+    fillClass: 'bg-medal-bronze-soft text-medal-bronze-on-soft',
   },
   scholar: {
     name: 'Scholar',
@@ -27,20 +30,20 @@ export const tierConfig: Record<TierType, {
   curator: {
     name: 'Curator',
     icon: '🏛️',
-    ringClass: 'ring-warning',
-    fillClass: 'bg-warning text-background',
+    ringClass: 'ring-medal-silver',
+    fillClass: 'bg-medal-silver-soft text-medal-silver-on-soft',
   },
   archivist: {
     name: 'Archivist',
     icon: '📦',
-    ringClass: 'ring-primary/40 dark:ring-primary/40',
+    ringClass: 'ring-hero-to',
     fillClass: 'bg-hero-to text-hero-foreground',
   },
   grandkeeper: {
     name: 'Grand Keeper',
     icon: '👑',
-    ringClass: 'ring-warning',
-    fillClass: 'bg-warning text-background',
+    ringClass: 'ring-medal-gold',
+    fillClass: 'bg-medal-gold-soft text-medal-gold-on-soft',
   },
 };
 
@@ -70,7 +73,6 @@ interface RankAvatarProps {
   name?: string;
   tier: TierType;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  showGlow?: boolean;
   className?: string;
 }
 
@@ -111,10 +113,13 @@ export function RankAvatar({
     .slice(0, 2) || '?';
 
   return (
-    <div className={cn(
-      'relative rounded-full',
-      className
-    )}>
+    <div
+      title={config.name}
+      className={cn(
+        'relative rounded-full',
+        className
+      )}
+    >
       {/* Tier-coloured ring for higher tiers */}
       {tier !== 'apprentice' && (
         <div className={cn(
@@ -142,6 +147,14 @@ export function RankAvatar({
           {initials}
         </AvatarFallback>
       </Avatar>
+      {size !== 'sm' && (
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-1 -right-1 z-20 flex size-4 items-center justify-center rounded-full border border-border bg-card text-[10px] leading-none"
+        >
+          {config.icon}
+        </span>
+      )}
     </div>
   );
 }
@@ -177,7 +190,7 @@ export function SimpleRankAvatar({
     <div className={cn('relative', className)}>
       {/* Animated ring for Grand Keeper */}
       {isGrandKeeper && (
-        <div className="absolute inset-0 rounded-full bg-warning animate-pulse opacity-50" 
+        <div className="absolute inset-0 rounded-full bg-medal-gold animate-pulse opacity-50" 
           style={{ 
             margin: size === 'xl' ? '-4px' : size === 'lg' ? '-3px' : '-2px',
           }} 
@@ -188,7 +201,6 @@ export function SimpleRankAvatar({
         ringWidthClasses[size],
         'ring-offset-1 ring-offset-background',
         config.ringClass,
-        isGrandKeeper && 'ring-warning',
       )}>
         {src && <AvatarImage src={src} alt={name} className="object-cover" />}
         <AvatarFallback className={cn(

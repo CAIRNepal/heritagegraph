@@ -285,17 +285,17 @@ export default function QRContributionsPage() {
       {/* Stats Cards */}
       <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
-          { label: 'Total', value: stats.total, color: 'from-muted to-muted' },
-          { label: 'Pending', value: stats.pending, color: 'bg-warning' },
-          { label: 'Approved', value: stats.approved, color: 'bg-success' },
-          { label: 'Rejected', value: stats.rejected, color: 'bg-destructive' },
-          { label: 'Incorporated', value: stats.incorporated, color: 'from-hero-from to-hero-to' },
+          { label: 'Total', value: stats.total, color: 'bg-muted text-foreground' },
+          { label: 'Pending', value: stats.pending, color: 'bg-warning text-background' },
+          { label: 'Approved', value: stats.approved, color: 'bg-success text-success-foreground' },
+          { label: 'Rejected', value: stats.rejected, color: 'bg-destructive text-destructive-foreground' },
+          { label: 'Incorporated', value: stats.incorporated, color: 'bg-hero-to text-hero-foreground' },
         ].map((stat) => (
           <Card key={stat.label} className={glassCard}>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className={`p-2 ${stat.color}`}>
-                  <span className="text-background font-bold text-lg">{stat.value}</span>
+                  <span className="font-bold text-lg">{stat.value}</span>
                 </div>
                 <span className="text-sm text-muted-foreground">{stat.label}</span>
               </div>
@@ -601,8 +601,8 @@ export default function QRContributionsPage() {
               onClick={() => handleReview()} 
               disabled={submittingReview}
               className={
-                reviewAction === 'approved' ? 'bg-success hover:bg-success' :
-                reviewAction === 'rejected' ? 'bg-destructive hover:bg-destructive' :
+                reviewAction === 'approved' ? 'bg-success text-success-foreground hover:bg-success/90' :
+                reviewAction === 'rejected' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' :
                 'bg-primary hover:bg-primary/90'
               }
             >

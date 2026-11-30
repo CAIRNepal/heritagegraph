@@ -12,7 +12,8 @@ import React from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 
-// Latin faces per DESIGN.md. They define --font-inter / --font-newsreader, which
+// Latin faces per DESIGN.md. The next/font variable classes sit on <html> (not
+// <body>) so :root in globals.css can resolve them. They define --font-inter / --font-newsreader, which
 // globals.css maps onto --font-sans / --font-serif.
 const inter = Inter({
   variable: '--font-inter',
@@ -29,7 +30,7 @@ const newsreader = Newsreader({
 // Devanagari. Neither Inter nor Newsreader ships a Devanagari subset, so every
 // ne.json string previously rendered in whatever the OS happened to fall back
 // to — different on macOS, Windows and Android, and never the intended face.
-// These two are bound to --font-sans / --font-serif for `body:lang(ne)` in
+// These two are bound to --font-sans / --font-serif for `:root:lang(ne)` in
 // globals.css, so existing font-sans / font-serif utilities pick them up with
 // no per-component changes. Weights are kept tight to protect the LCP budget.
 const notoSansDevanagari = Noto_Sans_Devanagari({
@@ -49,7 +50,7 @@ const notoSerifDevanagari = Noto_Serif_Devanagari({
 const geistMono = Geist_Mono({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
-  variable: '--font-mono',
+  variable: '--font-geist-mono',
   display: 'swap',
 });
 
@@ -74,9 +75,13 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}
+      suppressHydrationWarning
+    >
       <body
-        className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable} font-sans antialiased`}
+        className="font-sans antialiased"
         suppressHydrationWarning
       >
         <NextIntlClientProvider locale={locale} messages={messages}>

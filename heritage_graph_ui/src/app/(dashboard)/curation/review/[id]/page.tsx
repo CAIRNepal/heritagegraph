@@ -283,12 +283,12 @@ export default function ReviewWorkspacePage() {
               <h1 className="text-2xl font-black text-hero-foreground">{workspace.name}</h1>
               <div className="flex items-center gap-2 mt-1">
                 <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30">{workspace.record_type ?? workspace.category}</Badge>
-                <Badge className={`border-hero-foreground/30 text-background ${workspace.status === 'pending_review' ? 'bg-warning/50' : 'bg-hero-foreground/20'}`}>
+                <Badge className={`border-hero-foreground/30 ${workspace.status === 'pending_review' ? 'bg-warning-soft text-warning-on-soft' : 'bg-hero-foreground/20 text-hero-foreground'}`}>
                   {workspace.status.replace(/_/g, ' ')}
                 </Badge>
-                {hasConflicts && <Badge className="bg-destructive/50 text-destructive-foreground border-destructive/30"><AlertTriangle className="h-3 w-3 mr-1" /> Conflicts</Badge>}
+                {hasConflicts && <Badge className="bg-destructive text-destructive-foreground border-destructive"><AlertTriangle className="h-3 w-3 mr-1" /> Conflicts</Badge>}
                 {workspace.is_fork && workspace.fork_context && (
-                  <Badge className="bg-primary/50 text-primary-foreground border-primary/30">
+                  <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30">
                     <GitFork className="h-3 w-3 mr-1" /> Fork — {workspace.fork_context.fork_reason_tag_display}
                   </Badge>
                 )}
@@ -652,7 +652,7 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
                   { value: 'escalate', label: 'Escalate to expert — beyond my domain', icon: ShieldAlert, color: 'text-primary' },
                 ] as const).map(({ value, label, icon: Icon, color }) => (
                   <label key={value} className={`flex items-center gap-3 p-3 border cursor-pointer transition-all duration-300 ${
-                    verdict === value ? 'border-primary/30 bg-primary/10 dark:bg-primary/10' : 'border-primary/30 hover:bg-primary/10'
+                    verdict === value ? 'border-primary/30 bg-primary/10' : 'border-primary/30 hover:bg-accent'
                   }`}>
                     <input type="radio" name="verdict" value={value} checked={verdict === value} onChange={() => setVerdict(value)} className="sr-only" />
                     <Icon className={`h-4 w-4 ${color}`} /><span className="text-sm text-primary dark:text-primary">{label}</span>

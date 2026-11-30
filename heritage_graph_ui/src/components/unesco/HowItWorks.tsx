@@ -90,7 +90,7 @@ export function HowItWorks() {
           >
             {t('cta')}
             <IconArrowRight
-              className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce:"
+              className="size-4"
               aria-hidden="true"
             />
           </Link>

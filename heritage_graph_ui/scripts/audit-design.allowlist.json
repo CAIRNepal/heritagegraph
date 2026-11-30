@@ -1,7 +1,10 @@
 [
   {
     "rule": "hex-colour",
-    "files": ["src/lib/ontology/__generated__/", "src/lib/instance-graph.ts"],
+    "files": [
+      "src/lib/ontology/__generated__/",
+      "src/lib/instance-graph.ts"
+    ],
     "reason": "Data colours: ontology node and class palette, generated from the LinkML registry. Meaning-bearing, must not follow the theme."
   },
   {
@@ -21,7 +24,10 @@
   },
   {
     "rule": "hex-colour",
-    "files": ["src/app/(site)/atlas/components/atlas-words.ts", "src/app/(site)/heritage-museum/components/lenses/MapLens.tsx"],
+    "files": [
+      "src/app/(site)/atlas/components/atlas-words.ts",
+      "src/app/(site)/heritage-museum/components/lenses/MapLens.tsx"
+    ],
     "reason": "Neutral fallback for map marker / era data colours when the value is missing. The colours themselves come from node config and the atlas era variables."
   },
   {
@@ -31,12 +37,11 @@
   },
   {
     "rule": "hex-colour",
-    "file": "src/components/entity-qr-code.tsx",
-    "reason": "QR export: canvas image and print window render outside the app stylesheet, so token values are written as literals (values mirror light-theme --primary, --muted-foreground, --foreground, --input). Printed output must not change with the viewer's theme."
-  },
-  {
-    "rule": "hex-colour",
-    "files": ["src/components/unesco/CardWeb.tsx", "src/components/unesco/Constellation.tsx", "src/components/unesco/depth.tsx"],
+    "files": [
+      "src/components/unesco/CardWeb.tsx",
+      "src/components/unesco/Constellation.tsx",
+      "src/components/unesco/depth.tsx"
+    ],
     "reason": "Canvas defaults used only when the CSS variable cannot be read; values mirror the light-theme tokens."
   },
   {
@@ -155,5 +160,11 @@
       "src/components/theme-toggle.tsx"
     ],
     "reason": "Round icon buttons (clear / remove / chat launcher and send) and the theme toggle track and knob."
+  },
+  {
+    "rule": "noop-hover",
+    "file": "src/lib/shell-styles.ts",
+    "match": "hover:bg-transparent hover:text-foreground",
+    "reason": "Cancels the Button base hover fill (bg-accent) for the outline-style button; the hover is deliberately inert apart from the border."
   }
 ]

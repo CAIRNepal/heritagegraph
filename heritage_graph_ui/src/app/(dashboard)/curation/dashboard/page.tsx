@@ -118,7 +118,7 @@ export default function ReviewerDashboardPage() {
             <div className="flex items-center gap-2 flex-wrap">
               <Badge className="bg-hero-foreground/20 text-hero-foreground border-hero-foreground/30 gap-1"><Shield className="h-3 w-3" /> {roleName}</Badge>
               {expertiseAreas.map((area) => (
-                <Badge key={area} variant="outline" className="capitalize text-xs text-primary-foreground/80 border-hero-foreground/30">{area.replace(/_/g, ' ')}</Badge>
+                <Badge key={area} variant="outline" className="capitalize text-xs text-hero-foreground/80 border-hero-foreground/30">{area.replace(/_/g, ' ')}</Badge>
               ))}
             </div>
             <div className="pt-2">

@@ -49,13 +49,13 @@ export function OntologyUnavailablePanel({ variant, missingKey }: Props) {
     <div className="mx-auto max-w-2xl space-y-6 p-6 md:p-8">
       <Alert
         variant="default"
-        className="border-warning/30 bg-warning/80"
+        className="border-warning/30 bg-warning-soft"
       >
-        <AlertCircle className="text-warning" />
-        <AlertTitle className="text-warning">
+        <AlertCircle className="text-warning-on-soft" />
+        <AlertTitle className="text-warning-on-soft">
           This form can&apos;t be loaded from the ontology schema
         </AlertTitle>
-        <AlertDescription className="text-warning">
+        <AlertDescription className="text-warning-on-soft">
           <p className="font-medium text-foreground">
             The app is working, but it does not have a schema-driven definition for{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">

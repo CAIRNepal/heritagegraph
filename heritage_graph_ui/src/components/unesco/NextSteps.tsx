@@ -61,7 +61,7 @@ export function NextSteps() {
               <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                 {t(`${key}.cta`)}
                 <IconArrowUpRight
-                  className="size-4 transition-transform duration-300 motion-reduce:transition-none motion-reduce: motion-reduce:"
+                  className="size-4"
                   aria-hidden="true"
                 />
               </span>

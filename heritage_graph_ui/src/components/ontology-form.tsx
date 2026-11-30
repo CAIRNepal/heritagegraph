@@ -270,7 +270,7 @@ function FieldRenderer({
           {labelEl}
           {descEl}
           {noChoices ? (
-            <p className="text-xs text-warning border border-warning/30 bg-warning/60 px-2 py-1.5">
+            <p className="text-xs text-warning-on-soft border border-warning/30 bg-warning-soft px-2 py-1.5">
               No choices were loaded for this dropdown (
               {field.enum_range ? (
                 <>
@@ -1923,12 +1923,12 @@ export default function OntologyForm({
   if (sortedFields.length === 0) {
     return (
       <div className="container mx-auto max-w-2xl space-y-6 px-4 py-12">
-        <Alert className="border-warning/30 bg-warning/80">
-          <AlertCircle className="text-warning" />
-          <AlertTitle className="text-warning">
+        <Alert className="border-warning/30 bg-warning-soft">
+          <AlertCircle className="text-warning-on-soft" />
+          <AlertTitle className="text-warning-on-soft">
             This form has no fields in the loaded schema
           </AlertTitle>
-          <AlertDescription className="space-y-2 text-warning">
+          <AlertDescription className="space-y-2 text-warning-on-soft">
             <p>
               The registry entry for{" "}
               <strong className="text-foreground">{ontologyClass.label}</strong> (
