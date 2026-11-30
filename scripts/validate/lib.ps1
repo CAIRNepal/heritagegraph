@@ -13,3 +13,11 @@ function Get-ForeignNames {
     param([string[]]$Names)
     @($Names | Where-Object { $_ -and -not ($_ -cmatch '^hg_validate[-_]') })
 }
+
+# Databases the restore rehearsal may create/drop. Anything else is refused.
+function Assert-RehearsalDb {
+    param([string]$Name)
+    if ($Name -cne 'hg_validate_restore') {
+        throw "Refusing database name '$Name'. Only 'hg_validate_restore' may be dropped/created."
+    }
+}

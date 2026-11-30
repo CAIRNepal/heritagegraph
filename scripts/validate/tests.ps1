@@ -19,4 +19,7 @@ Check 'rejects prefix variant'   { MustThrow { Assert-ValidateProject 'hg_valida
 Check 'foreign: none'            { if ((Get-ForeignNames @('hg_validate_pgdata', 'hg_validate-backend-1')).Count -ne 0) { throw 'x' } }
 Check 'foreign: detects dev vol' { if ((Get-ForeignNames @('hg_validate_pgdata', 'heritagegraph_postgres-data')).Count -ne 1) { throw 'x' } }
 Check 'foreign: detects lookalike' { if ((Get-ForeignNames @('hg_validate2_x')).Count -ne 1) { throw 'x' } }
+Check 'rehearsal db: accepts restore' { Assert-RehearsalDb 'hg_validate_restore' }
+Check 'rehearsal db: rejects source db' { MustThrow { Assert-RehearsalDb 'hg_validate_db' } }
+Check 'rehearsal db: rejects dev db'    { MustThrow { Assert-RehearsalDb 'heritagegraph' } }
 if ($script:fail) { exit 1 }
