@@ -18,7 +18,7 @@ export const CATEGORIES: Category[] = [
   { slug: "monuments", label: "Monuments" },
   { slug: "festivals", label: "Festivals" },
   { slug: "deities", label: "Deities" },
-  { slug: "people", label: "People" },
+  { slug: "persons", label: "People" },
   { slug: "guthis", label: "Guthis" },
   { slug: "rituals", label: "Rituals" },
 ];
