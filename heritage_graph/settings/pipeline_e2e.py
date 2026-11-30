@@ -16,6 +16,7 @@ DATABASES = {
         "PASSWORD": os.environ.get("DB_PASSWORD", "changeme"),
         "HOST": os.environ.get("DB_HOST", "postgres"),
         "PORT": os.environ.get("DB_PORT", "5432"),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 

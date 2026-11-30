@@ -249,9 +249,8 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - **Ops:** each user turn calls OpenRouter; log at **INFO** only `tier` + `model` (see `chat_completion.py`), not full prompts. Rate-limit or cap at the edge if exposed publicly
 
 **Auth:**
-- `POST /api/token/` — obtain JWT
-- `POST /api/token/refresh/` — refresh JWT
-- `POST /api/register/` — user registration
+- `POST /api/token/`, `POST /api/token/refresh/`, `POST /api/dev/login/`: development only (`PASSWORD_AUTH_PATHS_ENABLED`; dev login also needs `HERITAGEGRAPH_DEV_AUTH`). Not routed (404) in production.
+- Public registration, Djoser `auth/*` and password reset are removed; Google is the only public login. Django admin password login is unchanged.
 
 ### Frontend Routes — Main app (`heritage_graph_ui`, port 3000)
 

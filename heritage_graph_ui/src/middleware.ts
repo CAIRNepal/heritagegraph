@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
+import { decideProtectedRoute, isForcedLogoutError } from '@/lib/auth-error-classifier';
 import { locales, defaultLocale, LOCALE_COOKIE, type Locale } from '@/i18n/routing';
 
 /**
@@ -71,10 +72,9 @@ export async function middleware(request: NextRequest) {
       secret: process.env.NEXTAUTH_SECRET,
     });
 
-    if (
-      token?.error === 'RefreshAccessTokenError' ||
-      token?.error === 'AccessTokenExpiredError'
-    ) {
+    // Transient `AuthTemporarilyUnavailable` is deliberately not a logout: the
+    // session monitor shows a retry banner instead.
+    if (token && isForcedLogoutError(token.error)) {
       const loginUrl = new URL('/auth/login', request.url);
       loginUrl.searchParams.set('error', String(token.error));
       loginUrl.searchParams.set(
@@ -84,7 +84,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    if (!token) {
+    if (decideProtectedRoute(token) === 'login') {
       const loginUrl = new URL('/auth/login', request.url);
       loginUrl.searchParams.set(
         'callbackUrl',

@@ -74,6 +74,10 @@ export function describeSessionAuthError(code: string): string {
       return 'Your session could not be renewed. Please sign in again.';
     case 'AccessTokenExpiredError':
       return 'Your session expired. Please sign in again.';
+    case 'IdentityInvalidError':
+      return 'Your account could not be verified. Please sign in again.';
+    case 'AuthTemporarilyUnavailable':
+      return 'Sign-in services are temporarily unavailable. Retrying automatically.';
     default:
       return 'Your session is no longer valid. Please sign in again.';
   }
