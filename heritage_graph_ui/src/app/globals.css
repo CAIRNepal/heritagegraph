@@ -243,24 +243,29 @@
   body {
     @apply bg-background text-foreground;
   }
-
-  /*
-   * Nepali typography. Inter and Newsreader have no Devanagari coverage, so
-   * ne.json strings fell back to an arbitrary system face. Rebinding the two
-   * font tokens for Nepali means every existing `font-sans` / `font-serif`
-   * utility resolves to a real Devanagari face with no per-component change.
-   *
-   * next/font variable classes live on <html> next to the :root token
-   * declarations, so `:root:lang(ne)` (0,2,0) is what out-ranks `:root` (0,1,0).
-   */
-  :root:lang(ne) {
-    --font-sans: var(--font-devanagari), var(--font-inter), system-ui, sans-serif;
-    --font-serif: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
-    /* Devanagari sits on a taller em box; a little more leading keeps matras
-       and the shirorekha from clipping in tight UI rows. */
-    line-height: 1.7;
-  }
 }
+
+/*
+ * Nepali typography. Inter and Newsreader have no Devanagari coverage, so
+ * ne.json strings fell back to an arbitrary system face. Rebinding the two
+ * font tokens for Nepali means every existing `font-sans` / `font-serif`
+ * utility resolves to a real Devanagari face with no per-component change.
+ *
+ * next/font variable classes live on <html> next to the :root token
+ * declarations, so `:root:lang(ne)` (0,2,0) is what out-ranks `:root` (0,1,0).
+ *
+ * This rule must stay OUTSIDE `@layer base`: unlayered rules beat layered ones
+ * regardless of specificity, and the :root token declarations are unlayered.
+ * scripts/check-fonts.mjs verifies this against the built CSS.
+ */
+:root:lang(ne) {
+  --font-sans: var(--font-devanagari), var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
+  /* Devanagari sits on a taller em box; a little more leading keeps matras
+     and the shirorekha from clipping in tight UI rows. */
+  line-height: 1.7;
+}
+
 
 /*
  * Editorial utilities (DESIGN.md typography):
