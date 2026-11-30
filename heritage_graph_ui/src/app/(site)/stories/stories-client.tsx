@@ -81,7 +81,7 @@ export function StoriesClient() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search')}
             aria-label={t('search')}
-            className="ml-auto w-full rounded-full border border-story-rule bg-story-panel px-4 py-1.5 text-sm placeholder:text-story-ink-soft sm:w-64"
+            className="ml-auto w-full rounded-full border border-story-rule bg-story-panel hover:border-primary px-4 py-1.5 text-sm placeholder:text-story-ink-soft sm:w-64"
           />
         </StoryContainer>
       </div>
@@ -110,11 +110,11 @@ export function StoriesClient() {
               <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {shown.map(({ record, stops }) => (
                   <li key={record.id}>
-                    <Link href={storyHref(record)} className="group flex h-full flex-col overflow-hidden rounded-xl border border-story-rule bg-story-panel shadow-xs transition-shadow hover:shadow-md">
+                    <Link href={storyHref(record)} className="group flex h-full flex-col overflow-hidden border border-story-rule bg-story-panel hover:border-primary transition-shadow">
                       {record.imageUrl ? (
                         <StoryFigure src={record.imageUrl} alt={record.label} credit={record.imageCredit} linked={false} className="aspect-[16/10] border-b border-story-rule" />
                       ) : (
-                        <div className="flex aspect-[16/10] items-end border-b border-story-rule bg-story-panel p-3">
+                        <div className="flex aspect-[16/10] items-end border-b border-story-rule bg-story-panel hover:border-primary p-3">
                           <span className="font-serif text-3xl leading-none text-story-ink-soft/40">{record.typeLabel}</span>
                         </div>
                       )}
@@ -145,7 +145,7 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn('rounded-full border px-3 py-1.5', active ? 'border-story-accent bg-story-accent text-story-accent-ink' : 'border-story-rule bg-story-panel hover:bg-muted')}
+      className={cn('rounded-full border px-3 py-1.5', active ? 'border-story-accent bg-story-accent text-story-accent-ink' : 'border-story-rule bg-story-panel hover:border-primary hover:bg-muted')}
     >
       {children}
     </button>

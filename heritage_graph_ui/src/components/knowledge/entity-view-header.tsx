@@ -9,6 +9,8 @@ import { formatStatusLabel } from "@/lib/knowledge/entity-view-utils";
 
 interface EntityViewHeaderProps {
   displayName: string;
+  /** Nepali name already present on the record; shown under the title in Devanagari. */
+  nepaliName?: string | null;
   entityTypeLabel: string;
   status?: string;
   subtitleParts: string[];
@@ -20,6 +22,7 @@ interface EntityViewHeaderProps {
 
 export function EntityViewHeader({
   displayName,
+  nepaliName,
   entityTypeLabel,
   status,
   subtitleParts,
@@ -33,7 +36,7 @@ export function EntityViewHeader({
   return (
     <div
       className={cn(
-        "sticky top-0 z-30 -mx-4 mb-6 border-b bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/60",
+        "sticky top-0 z-30 -mx-4 mb-6 border-b border-border bg-background",
         className,
       )}
     >
@@ -51,11 +54,11 @@ export function EntityViewHeader({
             </Button>
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-2">
-                <h1 className="min-w-0 text-xl font-bold leading-snug tracking-tight text-foreground break-words sm:text-2xl">
+                <h1 className="min-w-0 font-serif text-xl font-semibold leading-snug tracking-tight text-foreground break-words sm:text-2xl">
                   {displayName}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary" className="shrink-0 text-xs font-medium">
+                  <Badge variant="outline" className="label-caps shrink-0">
                     {entityTypeLabel}
                   </Badge>
                   {status ? (
@@ -67,13 +70,18 @@ export function EntityViewHeader({
                             ? "destructive"
                             : "outline"
                       }
-                      className="shrink-0 border-border/80 text-xs font-medium"
+                      className="label-caps shrink-0"
                     >
                       {formatStatusLabel(status)}
                     </Badge>
                   ) : null}
                 </div>
               </div>
+              {nepaliName ? (
+                <p lang="ne" className="text-lg leading-relaxed text-foreground">
+                  {nepaliName}
+                </p>
+              ) : null}
               {subtitle ? (
                 <p className="text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
               ) : null}

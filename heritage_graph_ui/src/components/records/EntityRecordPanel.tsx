@@ -36,7 +36,7 @@ export function EntityRecordPanel({
     <div className={cn('flex flex-col gap-5', className)}>
       {d ? (
         <section aria-label={t('descriptionHeading')} className="flex flex-col gap-2">
-          <h3 className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted-foreground">
+          <h3 className="label-caps text-muted-foreground">
             {t('descriptionHeading')}
           </h3>
           <p className="text-sm leading-relaxed text-foreground">{d.text}</p>
@@ -67,9 +67,9 @@ export function EntityRecordPanel({
       {facts.length > 0 ? (
         <section
           aria-label={t('factsHeading')}
-          className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-4"
+          className="flex flex-col gap-2 border border-border bg-muted p-4"
         >
-          <h3 className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted-foreground">
+          <h3 className="label-caps text-muted-foreground">
             {t('factsHeading')}
           </h3>
           <dl className="flex flex-col">
@@ -78,7 +78,7 @@ export function EntityRecordPanel({
                 key={key}
                 className="grid grid-cols-[minmax(5rem,8rem)_minmax(0,1fr)] gap-x-3 border-t border-border py-1.5"
               >
-                <dt className="text-xs text-muted-foreground">{t(`labels.${key}`)}</dt>
+                <dt className="label-caps text-muted-foreground">{t(`labels.${key}`)}</dt>
                 <dd
                   className={cn(
                     'text-sm text-foreground',

@@ -151,7 +151,7 @@ export default function OrganizationsPage() {
       <div className="space-y-6">
         {/* Hero Header */}
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className={`relative overflow-hidden ${glassCard} p-8`}>
-          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95 rounded-2xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-hero-from via-hero-to to-hero-to opacity-95" />
           <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
           <motion.div variants={fadeInUp} className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -199,7 +199,7 @@ export default function OrganizationsPage() {
                     </div>
                     <div className="flex justify-end gap-3 mt-2">
                       <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)} disabled={creating}>Cancel</Button>
-                      <Button type="submit" disabled={creating} className="bg-gradient-to-r from-hero-from to-hero-to text-white">{creating ? 'Creating…' : 'Create'}</Button>
+                      <Button type="submit" disabled={creating} className="bg-primary text-primary-foreground">{creating ? 'Creating…' : 'Create'}</Button>
                     </div>
                   </form>
                 </DialogContent>
@@ -233,17 +233,17 @@ export default function OrganizationsPage() {
               const isOwner = org.owner_username === session?.user?.username;
               return (
                 <motion.div key={org.id} variants={fadeInUp}>
-                  <div className={`${glassCard} flex flex-col h-full hover:scale-[1.02] hover:shadow-xl transition-all duration-300 group`}>
+                  <div className={`${glassCard} flex flex-col h-full transition-all duration-300 group`}>
                     <div className="p-5 pb-3">
                       <div className="flex items-start gap-3">
-                        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-hero-from to-hero-to flex items-center justify-center shrink-0 shadow-lg">
+                        <div className="h-12 w-12 bg-gradient-to-br from-hero-from to-hero-to flex items-center justify-center shrink-0">
                           {org.logo ? (
                             <Image
                               src={resolveMediaSrc(org.logo) ?? org.logo}
                               alt=""
                               width={48}
                               height={48}
-                              className="h-full w-full object-cover rounded-2xl"
+                              className="h-full w-full object-cover"
                               sizes="48px"
                             />
                           ) : (
@@ -252,7 +252,7 @@ export default function OrganizationsPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <h3 className="text-base font-bold truncate text-primary dark:text-primary group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-hero-from group-hover:to-hero-to group-hover:bg-clip-text transition-all duration-300">{org.name}</h3>
+                            <h3 className="text-base font-bold truncate text-primary dark:text-primary group-hover:text-primary transition-all duration-300">{org.name}</h3>
                             {org.is_verified && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
                           </div>
                           <p className="text-xs text-primary dark:text-primary">
@@ -294,7 +294,7 @@ export default function OrganizationsPage() {
                                   <LogOut className="h-3 w-3" /> Leave
                                 </Button>
                               ) : (
-                                <Button size="sm" className="h-7 text-xs gap-1 bg-gradient-to-r from-hero-from to-hero-to text-white hover:from-hero-from hover:to-hero-to"
+                                <Button size="sm" className="h-7 text-xs gap-1 bg-primary text-primary-foreground"
                                   disabled={joiningId === org.id} onClick={() => handleJoin(org.id)}>
                                   <LogIn className="h-3 w-3" /> Join
                                 </Button>

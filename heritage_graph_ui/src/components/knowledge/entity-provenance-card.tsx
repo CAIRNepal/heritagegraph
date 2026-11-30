@@ -34,8 +34,8 @@ export function EntityProvenanceCard({
           : null;
 
   return (
-    <div className={cn("rounded-lg border bg-card p-4", className)}>
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+    <div className={cn("border border-border bg-card p-4", className)}>
+      <h3 className="label-caps mb-2 flex items-center gap-2 text-muted-foreground">
         <History className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         Provenance
       </h3>

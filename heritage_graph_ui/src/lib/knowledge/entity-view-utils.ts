@@ -124,3 +124,19 @@ export function buildEntitySubtitleParts(
 
   return parts;
 }
+
+const DEVANAGARI = /[ऀ-ॿ]/;
+const NEPALI_NAME_KEYS = ["name_ne", "name_np", "nepali_name", "name_nepali", "title_ne"];
+
+/**
+ * Nepali (Devanagari) name already present on a record under a conventional
+ * key. Returns null when absent or when the value contains no Devanagari, so
+ * nothing is invented or mislabelled.
+ */
+export function nepaliNameFromRecord(record: Record<string, unknown>): string | null {
+  for (const key of NEPALI_NAME_KEYS) {
+    const v = record[key];
+    if (typeof v === "string" && DEVANAGARI.test(v)) return v.trim();
+  }
+  return null;
+}
