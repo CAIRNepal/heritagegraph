@@ -2389,7 +2389,12 @@ printf '%s' &quot;$WEBHOOK_URL&quot; | gh secret set DOKPLOY_WEBHOOK_URL --repo 
 <tr>
 <td><code>RDF_SYNC_ENABLED</code></td>
 <td><code>backend</code></td>
-<td>Default <code>true</code> — projects accepted records to Oxigraph</td>
+<td>Optional. Default off unless <code>RDF_ENDPOINT_URL</code> is set; <code>true</code> projects accepted records to Oxigraph. Core flows do not need it</td>
+</tr>
+<tr>
+<td><code>ASYNC_TASKS_ENABLED</code></td>
+<td><code>backend</code></td>
+<td>Optional. Default off unless <code>CELERY_BROKER_URL</code> is set (no worker is shipped); when off, background tasks are skipped with a log line</td>
 </tr>
 <tr>
 <td><code>RDF_ENDPOINT_URL</code> / <code>RDF_QUERY_URL</code></td>
