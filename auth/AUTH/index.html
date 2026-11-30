@@ -3082,7 +3082,7 @@
 <li><code>session.accessToken</code> is the Google token used for API calls. NextAuth refreshes it while a refresh token is available.</li>
 <li>Django verifies the token (see <code>apps/heritage_data/authentication.py</code>) and attaches <code>request.user</code>.</li>
 </ol>
-<p><strong>API-only / automation:</strong> You can still obtain a SimpleJWT access token with <code>POST /api/token/</code> against Django; that path does not use the Next.js login page.</p>
+<p><strong>API-only / automation:</strong> In development only (<code>PASSWORD_AUTH_PATHS_ENABLED</code>; not routed in production) you can obtain a SimpleJWT access token with <code>POST /api/token/</code> against Django; that path does not use the Next.js login page.</p>
 <hr />
 <h2 id="environment-variables">Environment Variables</h2>
 <h3 id="nextjs-heritage_graph_ui">Next.js (<code>heritage_graph_ui</code>)</h3>
