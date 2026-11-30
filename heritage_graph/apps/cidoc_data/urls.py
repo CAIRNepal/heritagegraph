@@ -132,5 +132,6 @@ urlpatterns = [
     path('', include(router.urls)),
     path("search/", universal_search, name="universal-search"),
     path("discovery/", public_discovery, name="public-discovery"),
+    path("featured/", public_featured, name="public-featured"),
     path("related/", related_entities, name="related-entities"),
 ]
