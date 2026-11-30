@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from apps.heritage_data.models import CulturalEntity, ReviewerApplication
+from apps.heritage_data.models import CulturalEntity, ReviewerApplication, ReviewerRole
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -25,6 +25,15 @@ class ContributionQueueApiTests(TestCase):
             status="pending_review",
             contributor=self.contributor,
         )
+        # The queue is review material: signed-in reviewers only (see
+        # test_security_phase0a for the anonymous / non-reviewer cases).
+        reviewer = User.objects.create_user(
+            username="queue-reviewer",
+            email="queue-reviewer@example.com",
+            password="test-pass-123",
+        )
+        ReviewerRole.objects.create(user=reviewer, role="community_reviewer")
+        self.client.force_authenticate(user=reviewer)
 
     def test_queue_counts_returns_tab_keys(self):
         response = self.client.get("/api/v1/data/contribution-queue/queue-counts/")
