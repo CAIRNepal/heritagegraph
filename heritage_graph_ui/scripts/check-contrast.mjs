@@ -15,7 +15,8 @@
  *
  * Deliberately not checked: --border / --sidebar-border (decorative hairlines,
  * not required to reach 3:1; interactive input edges use --input, which is).
- * Data colours (graph node palette, atlas era vars) are out of scope.
+ * Data colours (graph node palette) are out of scope. The atlas era colours
+ * are data too, but get their own distinguishability check (see ERA_*).
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -138,6 +139,117 @@ export function contrast(fgHex, bgHex) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+/* ---- Atlas era colours (--atlas-era-*) ----
+ * Each era colour must (a) hold >= 3:1 against the surfaces it is drawn on
+ * (marks on the map and legend swatches: WCAG non-text 3:1), and (b) be
+ * distinguishable from every other era colour and from the theme's primary
+ * accent. Distinguishable = CIEDE2000 >= ERA_MIN_DE. 10 is well above the
+ * "just noticeable" range (~2.3) and the "perceptible at a glance" range (~5),
+ * so small filled dots on a busy basemap still separate. */
+const ERA_MIN_DE = 10;
+const ERA_SURFACES = ['card', 'background', 'muted'];
+const ERA_ORDER = ['early', 'licchavi', 'transitional', 'malla', 'shah', 'undated'];
+
+function toLab([r, g, b]) {
+  const lin = (v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const [R, G, B] = [lin(r), lin(g), lin(b)];
+  const X = (0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / 0.95047;
+  const Y = 0.2126729 * R + 0.7151522 * G + 0.072175 * B;
+  const Z = (0.0193339 * R + 0.119192 * G + 0.9503041 * B) / 1.08883;
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  const [fx, fy, fz] = [f(X), f(Y), f(Z)];
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+/** CIEDE2000 (Sharma, Wu, Dalal 2005), kL = kC = kH = 1. */
+export function deltaE2000(hexA, hexB) {
+  const [L1, a1, b1] = toLab(parseHex(hexA, 'a'));
+  const [L2, a2, b2] = toLab(parseHex(hexB, 'b'));
+  const rad = (d) => (d * Math.PI) / 180;
+  const deg = (r) => (r * 180) / Math.PI;
+  const C1 = Math.hypot(a1, b1);
+  const C2 = Math.hypot(a2, b2);
+  const Cm = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+  const a1p = (1 + G) * a1;
+  const a2p = (1 + G) * a2;
+  const C1p = Math.hypot(a1p, b1);
+  const C2p = Math.hypot(a2p, b2);
+  const hp = (b, a) => (b === 0 && a === 0 ? 0 : (deg(Math.atan2(b, a)) + 360) % 360);
+  const h1p = hp(b1, a1p);
+  const h2p = hp(b2, a2p);
+  const dLp = L2 - L1;
+  const dCp = C2p - C1p;
+  let dhp = 0;
+  if (C1p * C2p !== 0) {
+    dhp = h2p - h1p;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(rad(dhp / 2));
+  const Lpm = (L1 + L2) / 2;
+  const Cpm = (C1p + C2p) / 2;
+  let hpm = h1p + h2p;
+  if (C1p * C2p !== 0) {
+    if (Math.abs(h1p - h2p) <= 180) hpm /= 2;
+    else hpm = (h1p + h2p < 360 ? hpm + 360 : hpm - 360) / 2;
+  }
+  const T =
+    1 -
+    0.17 * Math.cos(rad(hpm - 30)) +
+    0.24 * Math.cos(rad(2 * hpm)) +
+    0.32 * Math.cos(rad(3 * hpm + 6)) -
+    0.2 * Math.cos(rad(4 * hpm - 63));
+  const dTheta = 30 * Math.exp(-(((hpm - 275) / 25) ** 2));
+  const Rc = 2 * Math.sqrt(Cpm ** 7 / (Cpm ** 7 + 25 ** 7));
+  const Sl = 1 + (0.015 * (Lpm - 50) ** 2) / Math.sqrt(20 + (Lpm - 50) ** 2);
+  const Sc = 1 + 0.045 * Cpm;
+  const Sh = 1 + 0.015 * Cpm * T;
+  const Rt = -Math.sin(rad(2 * dTheta)) * Rc;
+  return Math.sqrt(
+    (dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2 + Rt * (dCp / Sc) * (dHp / Sh),
+  );
+}
+
+/** Returns failure count; logs each check. */
+function checkEras(themeName, tokens) {
+  let failures = 0;
+  console.log(`${themeName} atlas eras:`);
+  const eras = [];
+  for (const e of ERA_ORDER) {
+    try {
+      eras.push([`atlas-era-${e}`, resolveToken(tokens, `atlas-era-${e}`)]);
+    } catch (err) {
+      failures++;
+      console.log(`  FAIL ${err.message}`);
+    }
+  }
+  const report = (ok, text) => {
+    if (!ok) failures++;
+    console.log(`  ${ok ? 'PASS' : 'FAIL'} ${text}`);
+  };
+  for (const [name, hex] of eras) {
+    for (const s of ERA_SURFACES) {
+      const sv = resolveToken(tokens, s);
+      const r = contrast(hex, sv);
+      report(r >= UI, `${r.toFixed(2)}:1 (>= ${UI}) --${name} ${hex} on --${s} ${sv}`);
+    }
+  }
+  const primary = resolveToken(tokens, 'primary');
+  const all = [...eras, ['primary', primary]];
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      if (!all[i][0].startsWith('atlas-era') && !all[j][0].startsWith('atlas-era')) continue;
+      const d = deltaE2000(all[i][1], all[j][1]);
+      report(d >= ERA_MIN_DE, `dE00 ${d.toFixed(1)} (>= ${ERA_MIN_DE}) --${all[i][0]} ${all[i][1]} vs --${all[j][0]} ${all[j][1]}`);
+    }
+  }
+  return failures;
+}
+
 function main() {
   const blocks = parseBlocks(readFileSync(CSS_PATH, 'utf8'));
   const base = {};
@@ -168,6 +280,7 @@ function main() {
       }
       console.log(line);
     }
+    failures += checkEras(theme.name, tokens);
   }
   if (failures) {
     console.error(`\n${failures} contrast check(s) failed`);
