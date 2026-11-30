@@ -1,181 +1,174 @@
-'use client';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ApiError, fetchRecord, fetchRelated, type RelatedResponse } from "@/lib/api";
+import { CATEGORIES, exploreHref } from "@/lib/config";
+import {
+  graphViewUrl,
+  isCategoryKey,
+  ontologyKey,
+  recordFacts,
+  recordLabels,
+  recordMedia,
+  recordName,
+  recordNarrative,
+} from "@/lib/record";
 
-import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { BookOpen, ExternalLink, Loader2 } from 'lucide-react';
-import { getApiBaseUrl, appPath } from '@/lib/config';
-import { apiFetch, getApiErrorMessage } from '@/lib/api-fetch';
-import { PublicSiteHeader } from '@/components/public-site-header';
-import { cn } from '@/lib/utils';
-
-const VALID_RESOURCES = new Set([
-  'persons',
-  'monuments',
-  'structures',
-  'festivals',
-  'deities',
-  'guthis',
-  'rituals',
-]);
-
-/** Dashboard knowledge path segment (matches `heritage_graph_ui` routes). */
-const RESOURCE_TO_DASHBOARD_DOMAIN: Record<string, string> = {
-  persons: 'person',
-  monuments: 'monument',
-  structures: 'structure',
-  festivals: 'festival',
-  deities: 'deity',
-  guthis: 'guthi',
-  rituals: 'ritual',
-};
-
-function formatLabel(key: string): string {
-  return key
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+interface PageProps {
+  params: Promise<{ resource: string; id: string }>;
 }
 
-function formatValue(val: unknown): string {
-  if (val === null || val === undefined) return '—';
-  if (typeof val === 'boolean') return val ? 'Yes' : 'No';
-  if (typeof val === 'number' || typeof val === 'string') return String(val);
+export default async function RecordPage({ params }: PageProps) {
+  const { resource, id } = await params;
+  if (!isCategoryKey(resource)) notFound();
+  const category = CATEGORIES.find((c) => c.slug === resource)!;
+
+  let record: Record<string, unknown>;
   try {
-    return JSON.stringify(val, null, 2);
-  } catch {
-    return String(val);
+    record = await fetchRecord(resource, id);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) notFound();
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-24 md:px-8">
+        <span className="label-caps text-error">Error</span>
+        <h1 className="mt-3 text-display">Could not load this record</h1>
+        <p className="mt-6 font-serif text-xl text-muted-foreground">
+          The archive is not responding right now. Please try again shortly.
+        </p>
+        <Link
+          href={exploreHref(resource)}
+          className="mt-8 inline-block border px-4 py-2 text-sm hover:bg-surface-low"
+        >
+          Back to {category.label}
+        </Link>
+      </section>
+    );
   }
-}
 
-export default function PublicRecordViewPage() {
-  const params = useParams();
-  const resource = typeof params.resource === 'string' ? params.resource : '';
-  const id = typeof params.id === 'string' ? params.id : '';
+  let related: RelatedResponse | null = null;
+  try {
+    related = await fetchRelated({ domain: ontologyKey(resource), id });
+  } catch {
+    related = null; // the panel is optional; the record still renders
+  }
 
-  const [record, setRecord] = useState<Record<string, unknown> | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const valid = VALID_RESOURCES.has(resource);
-
-  useEffect(() => {
-    if (!valid || !id) {
-      setLoading(false);
-      if (!valid) setError('Unknown record type.');
-      else if (!id) setError('Missing record id.');
-      return;
-    }
-    const ac = new AbortController();
-    setLoading(true);
-    setError(null);
-    const url = `${getApiBaseUrl()}/cidoc/${resource}/${encodeURIComponent(id)}/`;
-    apiFetch(url, { signal: ac.signal, headers: { Accept: 'application/json' } })
-      .then((res) => res.json() as Promise<Record<string, unknown>>)
-      .then(setRecord)
-      .catch((e: unknown) => {
-        if (e instanceof Error && e.name === 'AbortError') return;
-        setError(getApiErrorMessage(e, 'Could not load this record.'));
-        setRecord(null);
-      })
-      .finally(() => setLoading(false));
-
-    return () => ac.abort();
-  }, [resource, id, valid]);
-
-  const title = useMemo(() => {
-    if (!record) return 'Record';
-    const n = record.name ?? record.title;
-    if (typeof n === 'string' && n.trim()) return n.trim();
-    return `${resource} #${id}`;
-  }, [record, resource, id]);
-
-  const culturalEntityId = record?.cultural_entity_id;
-  const dashboardEntityUrl =
-    typeof culturalEntityId === 'string' && culturalEntityId
-      ? appPath(`/knowledge/entity/view/${culturalEntityId}`)
-      : null;
-
-  const dashSeg = RESOURCE_TO_DASHBOARD_DOMAIN[resource] ?? resource;
-  const dashboardDirectUrl = appPath(`/knowledge/${dashSeg}/view/${id}`);
-
-  const entries = useMemo(() => {
-    if (!record) return [];
-    return Object.entries(record).filter(([k]) => k !== 'cultural_entity_id' || record[k] != null);
-  }, [record]);
+  const name = recordName(record);
+  const narrative = recordNarrative(record);
+  const facts = [...recordFacts(resource, record), ...recordLabels(record)];
+  const media = recordMedia(record);
+  const groups = related?.groups.filter((g) => g.results.length > 0) ?? [];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <PublicSiteHeader variant="record" />
+    <article className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
+      <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">
+        <Link href={exploreHref()} className="hover:text-accent">
+          Explore
+        </Link>
+        <span className="mx-2">/</span>
+        <Link href={exploreHref(resource)} className="hover:text-accent">
+          {category.label}
+        </Link>
+      </nav>
 
-      <main className="mx-auto max-w-[1000px] px-4 py-8">
-        {!valid ? (
-          <p className="text-destructive">{error}</p>
-        ) : loading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-            <Loader2 className="mb-3 h-10 w-10 animate-spin text-primary" />
-            Loading record…
-          </div>
-        ) : error ? (
-          <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-destructive">
-            {error}
-          </p>
-        ) : record ? (
-          <article className="rounded-xl border border-border bg-card shadow-sm">
-            <div className="border-b border-border bg-muted/30 px-5 py-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {resource.replace(/-/g, ' ')}
+      <header className="mt-6">
+        <span className="label-caps text-accent">{category.label}</span>
+        <h1 className="mt-2 max-w-4xl text-display">{name}</h1>
+      </header>
+
+      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="space-y-10">
+          {narrative.map((n, i) => (
+            <section key={n.label}>
+              <h2 className="label-caps text-muted-foreground">{n.label}</h2>
+              <p
+                className={
+                  i === 0
+                    ? "mt-2 max-w-[65ch] whitespace-pre-line font-serif text-xl"
+                    : "mt-2 max-w-[65ch] whitespace-pre-line font-serif text-lg text-muted-foreground"
+                }
+              >
+                {n.value}
               </p>
-              <h1 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-semibold text-foreground sm:text-3xl">
-                {title}
-              </h1>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {dashboardEntityUrl ? (
-                  <a
-                    href={dashboardEntityUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground',
-                      'hover:opacity-90'
-                    )}
-                  >
-                    Open in app (entity)
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                ) : null}
-                <a
-                  href={dashboardDirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  Open in app (CIDOC)
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+            </section>
+          ))}
+
+          {media.length > 0 && (
+            <section>
+              <h2 className="label-caps text-muted-foreground">Media</h2>
+              <div className="mt-3 grid gap-6 sm:grid-cols-2">
+                {media.map((m) => {
+                  const credit = [m.artist, m.license].filter(Boolean).join(" · ");
+                  return (
+                    <figure key={m.url}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.url} alt={name} loading="lazy" className="w-full border" />
+                      {credit && (
+                        <figcaption className="mt-1 text-xs text-muted-foreground">
+                          {m.descriptionUrl ? (
+                            <a href={m.descriptionUrl} className="hover:text-accent">
+                              {credit}
+                            </a>
+                          ) : (
+                            credit
+                          )}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                })}
               </div>
-            </div>
-            <div className="p-5">
-              <dl className="grid gap-4 sm:grid-cols-1">
-                {entries.map(([key, val]) => (
-                  <div key={key} className="border-b border-border/80 pb-3 last:border-0 last:pb-0">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {formatLabel(key)}
-                    </dt>
-                    <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
-                      {formatValue(val)}
-                    </dd>
+            </section>
+          )}
+
+          {groups.length > 0 && (
+            <section aria-label="Related records">
+              <h2 className="font-serif text-2xl">Related records</h2>
+              <div className="mt-4 space-y-8">
+                {groups.map((g) => (
+                  <div key={g.domain_key}>
+                    <h3 className="label-caps text-muted-foreground">
+                      {g.display_type} ({g.count})
+                    </h3>
+                    <ul className="mt-2 divide-y border">
+                      {g.results.map((r) => (
+                        <li key={`${r.domain_key}-${r.id}`} className="bg-surface-low p-4">
+                          <p className="font-serif text-lg">{r.name}</p>
+                          {r.summary && (
+                            <p className="mt-1 text-sm text-muted-foreground">{r.summary}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    {g.has_more && (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Showing {g.results.length} of {g.count}.
+                      </p>
+                    )}
                   </div>
                 ))}
-              </dl>
-            </div>
-          </article>
-        ) : null}
+              </div>
+            </section>
+          )}
+        </div>
 
-        <footer className="mt-12 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>Data from HeritageGraph CIDOC API · </span>
-          <code className="rounded bg-muted px-1">GET /cidoc/{resource}/{id}/</code>
-        </footer>
-      </main>
-    </div>
+        <aside className="space-y-8">
+          {facts.length > 0 && (
+            <dl className="border bg-surface-low p-5">
+              {facts.map((f) => (
+                <div key={`${f.label}-${f.value}`} className="border-b py-3 last:border-b-0">
+                  <dt className="label-caps text-muted-foreground">{f.label}</dt>
+                  <dd className="mt-1 text-sm">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <a
+            href={graphViewUrl(resource, id)}
+            className="inline-block border bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-container"
+          >
+            View in graph
+          </a>
+        </aside>
+      </div>
+    </article>
   );
 }

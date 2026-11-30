@@ -10,7 +10,7 @@
 
 - A **Django REST Framework** backend (API, auth, data models)
 - A **Next.js 15** main app (`heritage_graph_ui`) — dashboard, contribution forms, graph visualization
-- A **Next.js 15** marketing landing (`heritage_graph_landing`) — public site; separate app with its own design tokens (see its README)
+- A **Next.js 15** public exploration site (`heritage_graph_landing`) — separate deployment, talks only to the public API, no curator code
 - **NextAuth v4 + Google OAuth** for authentication
 - **Traefik** as reverse proxy (routes traffic, handles TLS)
 - **PostgreSQL** as database (Django backend)
@@ -67,9 +67,11 @@ heritagegraph/
 │   ├── types/                   # TypeScript type augmentations
 │   └── public/                  # Static assets
 │
-├── heritage_graph_landing/      # Next.js 15 marketing site (port 3001 locally)
-│   ├── src/app/                 # Public landing + chat widget (calls same assistant API)
-│   └── README.md                # Env: NEXT_PUBLIC_APP_URL → main app origin
+├── heritage_graph_landing/      # Next.js 15 public exploration site (port 3001 locally)
+│   ├── src/app/                 # Pages: / , /explore, /api, /view/[resource]/[id]
+│   ├── src/components/          # landing/, explore/, api-docs/, chat/ (ChatWidget), Navbar, Footer
+│   ├── src/lib/                 # api.ts (public API client), config.ts, record.ts, assistant-client.ts
+│   └── README.md                # Env: NEXT_PUBLIC_API_URL, NEXT_PUBLIC_APP_URL (build-time)
 │
 ├── infra/                       # Infrastructure configs
 │   ├── traefik/                 # Traefik reverse proxy config
@@ -162,7 +164,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 **Documentation:**
 - `GET /docs` — Swagger UI
 - `GET /redoc/` — ReDoc
-- `GET /schema/` — OpenAPI schema
+- `GET /schema/` — full OpenAPI schema (all APIs); the public subset is at `/schema/public/`
 
 **Heritage Data (prefix: `/data/`):**
 - **Routing note**: Most endpoints are available under both `/data/api/...` (legacy/canonical for existing clients) and `/data/...` (clean prefix). New clients should prefer `/data/...` when possible.
@@ -184,7 +186,12 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - **Provenance & identity:** `/cidoc/sources/` (LinkML `InformationObject`), `/cidoc/data_sources/` (lookup), `/cidoc/assertions/`, `/cidoc/entity-clusters/`, `/cidoc/identity-candidates/`
 - **Schema registry:** `GET /api/v1/cidoc/schema/registry/` — classes, enums, `contribute_hub`, `semantic_patterns`, `registry_jsonschema`
 - `/cidoc/search/?q=<query>` — cross-model search
-- `/cidoc/discovery/?type=<persons|monuments|...>&q=<optional>` — public faceted browse + counts (landing)
+- **Public read API (anonymous, published/accepted records only; used by the landing app):**
+  - `GET /cidoc/discovery/?type=<monuments|festivals|deities|persons|guthis|rituals>&q=&page=&page_size=` — faceted browse. Response: `q, type, counts{per category}, results[], page, page_size, total, total_pages, next, previous`. `page_size` default and max 100 (the landing app asks for 24); `page` below 1 is clamped to 1, past the end returns empty `results`; unknown `type` or non-integer paging returns 400. Result rows: `id, resource, type, name, summary, location_hint, cultural_entity_id`.
+  - `GET /cidoc/featured/?type=&limit=` — newest published records across categories (default limit 6, max 24). Response: `type, limit, results[]` (same row shape).
+  - `GET /cidoc/related/?domain=<ontology key, e.g. deity>&id=<pk>&page=&page_size=&group=` — records referencing a record, grouped by referrer type. Applies the same publication gate as discovery (pending/rejected referrers are excluded from `results`, group `count` and `total_related`; see `test_public_related_visibility.py`).
+  - `GET /cidoc/<category>/<id>/` — read-only record retrieve (published only); `GET /cidoc/search/?q=` — cross-model search.
+- `GET /schema/public/` — OpenAPI schema scoped to the public read endpoints only (discovery, search, featured, related, read-only record retrieve; see `apps/cidoc_data/openapi_public.py`). Served at the API root (not under `/api/v1/`); `?format=json` for JSON. Documented for humans on the landing app's `/api` page. Contract tests: `test_public_api_contract.py`, `test_public_openapi_schema.py`.
 - **Ontology edit (UI):** From `/knowledge/<domain>/view/<id>`, **Edit** opens `/contribute/<domain>?id=<id>`. The form **GET**s the same detail resource as the view, then **PATCH**es with `Authorization: Bearer` (NextAuth). **Mutations** require an authenticated user who is **staff/superuser** or the row’s `contributor` (see `CidocObjectEditPermission` in `heritage_graph/apps/cidoc_data/permissions.py` and `ContributionFlowMixin.get_permissions` in `heritage_graph/apps/cidoc_data/views.py`).
 
 **Cultural Entities (prefix: `/data/`):**
@@ -254,9 +261,8 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - **Ops:** each user turn calls OpenRouter; log at **INFO** only `tier` + `model` (see `chat_completion.py`), not full prompts. Rate-limit or cap at the edge if exposed publicly
 
 **Auth:**
-- `POST /api/token/` — obtain JWT
-- `POST /api/token/refresh/` — refresh JWT
-- `POST /api/register/` — user registration
+- `POST /api/token/`, `POST /api/token/refresh/`, `POST /api/dev/login/`: development only (`PASSWORD_AUTH_PATHS_ENABLED`; dev login also needs `HERITAGEGRAPH_DEV_AUTH`). Not routed (404) in production.
+- Public registration, Djoser `auth/*` and password reset are removed; Google is the only public login. Django admin password login is unchanged.
 
 ### Frontend Routes — Main app (`heritage_graph_ui`, port 3000)
 
@@ -283,6 +289,19 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - `/heritage-museum` — the **Heritage Museum and Atlas as one page**: one collection, two lenses — **Exhibit** (whole photograph, label, sourced record panel, story) and **Map** (Leaflet map of Nepal in baked relief, `public/atlas/`; terrain/streets, Nepal/valley, colour by kind or period, lines with distances to located connections). The record, search, kind and period filters stay across lenses; one record panel (`components/museum/RecordPanel.tsx`) shows where (coordinates, region, altitude from the baked grids, or *no location of its own — within X* for borrowed points), when, what is at it, connections with distance and provenance, places within 15 km, and sources with a provenance tier (`lib/heritage-museum/provenance-tier.ts`: imported / reviewed / curated / in review — Wikidata imports are never badged reviewed). State lives in `lib/heritage-museum/museum-state.ts` and the URL: `?source=demo|live&node=<id>&lens=exhibit|map&kind=&era=&q=`; old `?view=` (including timeline/graph, which open the exhibit) and `?selected=` links still resolve. Opens on the illustrated **demo corpus** by default (`?source=live` or the source switch loads the live graph) at the best-connected photographed record. The demo corpus is the 46 curated sites (`src/data/heritage-demo.json`) plus about 385 records frozen from the reviewed knowledge graph (`src/data/heritage-demo-kg.json`, `npm run freeze:kg` / `check:kg` with the backend up): labels incl. Nepali, cited descriptions, licensed photos, own coordinates only, dates, typed links and each record's source; records naming a curated site of the same kind are folded into it. `/api/heritage-demo` serves both. Keyboard: 1–2 lenses, `/` search, ←/→ previous/next, Esc ends a walk through time. Collection shared with stories via `lib/heritage-museum/use-heritage-collection.ts`.
 - `/platform-admin` — In-app user and reviewer role management (staff / expert curator)
 
+### Frontend Routes — Public landing app (`heritage_graph_landing`, port 3001 locally, 3000 in Docker)
+
+Separate deployment; reads the public API only (anonymous, no auth, no curator code) and links out to the curator app by URL. Every count, card and record comes from the API; nothing is hardcoded.
+
+- `/` — hero + search box (submits to `/explore`), category grid with live counts (`discovery` counts), featured records (`featured/`), provenance section, curator callout. Server-rendered on demand (`force-dynamic`).
+- `/explore` — client-side search, category filter and pagination over `discovery/`; state lives in the URL.
+- `/api` — human docs for the public API (endpoint cards with example requests, link to `/schema/public/`).
+- `/view/[resource]/[id]` — public record page (`resource` is a category key, e.g. `monuments`); shows the record plus a related-records panel from `related/` when it returns groups, and a link to the record's graph view in the curator app. Unknown or unpublished records render a 404.
+- Navbar: the six categories link to filtered `/explore`; the primary **Curator access** button (and the contribute callout) links to `NEXT_PUBLIC_APP_URL`.
+- **Chat widget** (`src/components/chat/ChatWidget.tsx`, mounted in the root layout): anonymous `POST {API}/api/v1/assistant/chat/` from the browser via `src/lib/assistant-client.ts`. Needs `OPENROUTER_API_KEY` on the backend and the landing origin in the backend's `CORS_ALLOWED_ORIGINS`.
+- **Env vars are build-time** (`NEXT_PUBLIC_*` is inlined by `next build`): `NEXT_PUBLIC_API_URL` (public API base, no trailing slash) and `NEXT_PUBLIC_APP_URL` (curator app). Compose passes them as Dockerfile build args; changing them requires a rebuild. Server-rendered pages also fetch from `NEXT_PUBLIC_API_URL`, so it must be reachable from the landing container as well as the browser.
+- Deployment: `heritage_graph_landing/Dockerfile` (multi-stage, non-root `nextjs`, standalone output, healthcheck on `/`); compose service `landing`.
+
 ---
 
 ## 🐳 Docker Services
@@ -294,7 +313,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 | `traefik` | traefik:latest | 80, 443, 8080 | `traefik.localhost` |
 | `backend` | custom (Dockerfile.backend, runtime-lean target) | 8000 | `backend.localhost` |
 | `frontend` | custom (heritage_graph_ui/Dockerfile) | 3000 | `frontend.localhost` |
-| `landing` | custom (heritage_graph_landing/Dockerfile) | 3000 | `landing.localhost` |
+| `landing` | custom (heritage_graph_landing/Dockerfile, standalone Next.js build) | 3000 | `landing.localhost` |
 | `oxigraph` | ghcr.io/oxigraph/oxigraph | 7878 | — (internal RDF/SPARQL) |
 
 ---
@@ -399,6 +418,7 @@ HeritageGraph uses **Celery + Redis** when async tasks are enabled:
 - Platform E2E: `make test-e2e` (see [`tests/README.md`](tests/README.md))
 - Backend unit: `cd heritage_graph && python manage.py test apps.cidoc_data`
 - Frontend: No test framework configured yet
+- Landing + public API smoke (plain HTTP, against a running API and landing app): `python tests/run_landing_smoke.py`, see [`tests/README.md`](tests/README.md)
 - Docker validation: `docker compose config --quiet`
 
 ---

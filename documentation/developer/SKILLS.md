@@ -36,13 +36,13 @@ Each feature is listed with:
 |-------|-------|
 | Backend view | `heritage_data/views.py` → `RegisterView`, `SimpleRegisterView` |
 | Backend serializer | `heritage_data/serializers.py` → `RegisterSerializer` |
-| Backend URL | `POST /api/register/` and `POST /data/register/` |
+| Backend URL | Removed: public registration is closed (Google is the only public login) |
 
 ### JWT Token Management — Working
 
 | Layer | Files |
 |-------|-------|
-| Obtain token | `POST /api/token/` → SimpleJWT `TokenObtainPairView` |
+| Obtain token (dev only, 404 in production) | `POST /api/token/` → SimpleJWT `TokenObtainPairView` |
 | Refresh token | `POST /api/token/refresh/` → SimpleJWT `TokenRefreshView` |
 | Blacklist token | `POST /data/blacklist/` → `BlacklistTokenView` |
 
@@ -315,15 +315,18 @@ A three-persona review workflow for expert-reviewed heritage claims with conflic
 
 Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utilities.
 
-### Marketing landing — Working
+### Public exploration site (landing) — Working
 
 | Layer | Files |
 |-------|-------|
-| App | `heritage_graph_landing/` (Next.js 15, port **3001** locally via `make landing`) |
-| Page | `heritage_graph_landing/src/app/page.tsx` |
-| Design tokens | Its own — `heritage_graph_landing/src/app/globals.css`; see that app's README. Separate from the curator app's tokens documented above |
-| Chat (API) | `heritage_graph_landing/src/components/chat/*`, `src/lib/chat/*` (assistant → `POST /api/v1/assistant/chat/`) |
-| Env | `NEXT_PUBLIC_APP_URL` → main app origin (`http://localhost:3000` local, `http://frontend.localhost` Docker) |
+| App | `heritage_graph_landing/` (Next.js 15, port **3001** locally via `make landing`; standalone Docker build) |
+| Pages | `src/app/page.tsx` (`/`), `src/app/explore/page.tsx`, `src/app/api/page.tsx`, `src/app/view/[resource]/[id]/page.tsx` |
+| Design tokens | `heritage_graph_landing/src/app/globals.css` (DESIGN.md tokens; components use token utilities only) |
+| API client | `src/lib/api.ts` (discovery, featured, record, related), `src/lib/config.ts` (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, build-time) |
+| Chat (API) | `src/components/chat/ChatWidget.tsx`, `src/lib/assistant-client.ts` (assistant to `POST /api/v1/assistant/chat/`) |
+| Public API | `apps/cidoc_data/views.py` (`public_discovery`, `public_featured`, `related_entities`), `openapi_public.py` (`/schema/`) |
+| Smoke check | `tests/run_landing_smoke.py` (see `tests/README.md`) |
+
 
 ---
 

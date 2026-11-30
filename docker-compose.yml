@@ -24,15 +24,16 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-heritage_db}
       POSTGRES_USER: ${POSTGRES_USER:-heritage_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-      HERITAGE_DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (set it in .env; the backend DB_PASSWORD is derived from it)}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infra/postgres/init-scripts:/docker-entrypoint-initdb.d
     networks:
       - backend
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-keycloak}"]
+      # Probe over TCP (127.0.0.1): the temporary init-time server only listens
+      # on the unix socket, so this cannot pass during first-run initialisation.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -112,9 +113,10 @@ services:
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend.localhost}
       # Database
       DB_ENGINE: ${DB_ENGINE:-django.db.backends.postgresql}
-      DB_NAME: ${DB_NAME:-heritage_db}
-      DB_USER: ${DB_USER:-heritage_user}
-      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      # Single source of truth: derived from the POSTGRES_* variables
+      DB_NAME: ${POSTGRES_DB:-heritage_db}
+      DB_USER: ${POSTGRES_USER:-heritage_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       DB_HOST: postgres
       DB_PORT: 5432
       # Google Auth (backend verifies Google ID tokens)
@@ -122,7 +124,7 @@ services:
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/2}
       HERITAGEGRAPH_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-true}
       # CORS
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://frontend.localhost}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://frontend.localhost,http://landing.localhost}
       # OCR: configuration only (actual OCR runs in `ocr-worker`, not this container)
       OCR_ENABLED: ${OCR_ENABLED:-false}
       TESSERACT_PATH: ${TESSERACT_PATH:-/usr/bin/tesseract}

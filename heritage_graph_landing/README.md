@@ -1,26 +1,28 @@
-# HeritageGraph — marketing landing
+# heritage_graph_landing
 
-Public **collections discovery** UI for [HeritageGraph](https://github.com/CAIRNepal/heritagegraph) (LUX-style layout: search, category tabs, facet sidebar, result list). Uses the **same CSS design tokens** as `heritage_graph_ui` (primary `#1e4e8c`, surfaces, borders, dark mode). The **in-page chat** calls the Django **assistant** API at `POST /api/v1/assistant/chat/` (see `src/lib/chat/assistantClient.ts`); the backend must have **`OPENROUTER_API_KEY`** and model env vars. Dummy discovery data may still live in `src/data/dummyDiscovery.ts` where the discovery API is not yet wired.
+Public exploration site for HeritageGraph (Next.js 15, React 19, Tailwind v4, npm).
+Standalone deployment: it talks only to the public API and links out to the curator app by URL. It must not import curator code.
 
-## Local development
+## Develop
 
-```bash
-# From repo root (starts on http://localhost:3001)
-make landing
+    cp .env.example .env.local
+    npm install
+    npm run dev      # http://localhost:3001
 
-# Or from this directory
-npm install
-NEXT_PUBLIC_APP_URL=http://localhost:3000 npm run dev
-```
+## Environment
 
-`NEXT_PUBLIC_APP_URL` must point at the **main app** (`heritage_graph_ui`) so “Sign in”, “Contribute”, category links, and the chat assistant open the correct origin.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Public HeritageGraph API base URL |
+| `NEXT_PUBLIC_APP_URL` | Curator app URL (target of "Curator access") |
 
-Copy `.env.example` → `.env.local` to override.
+Both are inlined at build time (compose passes them as build args).
 
-## Docker / Traefik
+## Build / Docker
 
-Service `landing` in root `docker-compose.yml` — [http://landing.localhost](http://landing.localhost) with the default stack.
+    npm run build
+    docker compose build landing   # from the repo root; served at landing.localhost
 
-## Stack
+## Design
 
-Next.js 15 (App Router), Tailwind CSS v4, Framer Motion, Zustand, `next-themes`.
+Tokens from `DESIGN.md` live as CSS variables in `src/app/globals.css`; components use token utilities only.

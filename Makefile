@@ -18,6 +18,8 @@
         docker-up docker-up-build docker-down docker-build \
         docker-logs docker-ps docker-shell docker-migrate \
         prod-up prod-down prod-build prod-logs \
+        dev-up dev-down dev-restart dev-rebuild dev-logs dev-migrate dev-superuser dev-health \
+        db-backup db-restore db-reset test-db-guard \
         backup restore clean prune \
         auth-dev auth-google auth-github auth-all auth-status auth-setup auth-add-github
 
@@ -192,7 +194,7 @@ help:
 	@echo "    make entityrefs-check Fail if any relation CharField values lack EntityRef rows (CI)"
 	@echo "    make backend        Django API        →  http://localhost:8000"
 	@echo "    make frontend       Main app (UI)     →  http://localhost:3000"
-	@echo "    make landing        Marketing site    →  http://localhost:3001"
+	@echo "    make landing        Public site       →  http://localhost:3001"
 	@echo "    make dev-local      Print URLs + env reminder for all three"
 	@echo "    make kill-ports     Free ports 8000, 3000, 3001"
 	@echo ""
@@ -217,6 +219,16 @@ help:
 	@echo "    make docker-ps      List running containers"
 	@echo "    make docker-shell   Django shell inside container"
 	@echo "    make docker-migrate Run migrations inside container"
+	@echo ""
+	@echo "  \033[1mDOCKER DEV LIFECYCLE\033[0m  (see documentation/developer/DEV_WORKFLOW.md)"
+	@echo "    make dev-up | dev-down          Start / stop stack (never removes volumes)"
+	@echo "    make dev-restart SERVICE=x      Restart a service"
+	@echo "    make dev-rebuild SERVICE=x      Rebuild + recreate backend|frontend only"
+	@echo "    make dev-logs SERVICE=x         Tail logs"
+	@echo "    make dev-migrate | dev-superuser | dev-health"
+	@echo "    make db-backup                  pg_dump -Fc into backups/"
+	@echo "    make db-restore FILE=...        Restore dump (confirms, backs up first)"
+	@echo "    make db-reset                   DESTRUCTIVE guarded drop/create of dev DB"
 	@echo ""
 	@echo "  \033[1mPRODUCTION\033[0m"
 	@echo "    make prod-up        Start production services"
@@ -266,7 +278,7 @@ setup: $(VENV_PY) ## Install all deps, create venv, run migrations
 	@echo "    make dev-local   — see URLs for backend + app + landing"
 	@echo "    make backend     — Django (terminal 1)"
 	@echo "    make frontend    — main UI (terminal 2)"
-	@echo "    make landing     — marketing site (terminal 3, optional)"
+	@echo "    make landing     — public exploration site (terminal 3, optional)"
 	@echo ""
 
 superuser: $(VENV_PY) ## Create a Django admin login
@@ -305,7 +317,7 @@ museum-dev: ## Show Heritage Museum dev URLs (run museum-backend + museum-fronte
 	@echo "  Demo mode works without sign-in; Live uses your local curated KG + linked Yale LUX."
 	@echo ""
 
-landing: ## Start marketing landing on http://localhost:3001 (links to app on :3000)
+landing: ## Start public exploration site on http://localhost:3001 (links to app on :3000)
 	cd $(LANDING) && $(NODE_PATH) NEXT_PUBLIC_APP_URL=http://localhost:3000 npm run dev
 
 landing-install: ## npm install inside heritage_graph_landing only
@@ -317,7 +329,7 @@ dev-local: ## Show local dev URLs and env hints
 	@echo "  =================================="
 	@echo "    Backend (Django):     http://localhost:8000     make backend"
 	@echo "    Main app (dashboard): http://localhost:3000     make frontend"
-	@echo "    Landing (marketing): http://localhost:3001    make landing"
+	@echo "    Landing (public site): http://localhost:3001    make landing"
 	@echo ""
 	@echo "  Landing needs NEXT_PUBLIC_APP_URL (default in \`make landing\` is http://localhost:3000)."
 	@echo "  Copy $(LANDING)/.env.example → $(LANDING)/.env.local if you override ports or hosts."
@@ -402,8 +414,56 @@ docker-migrate: ## Run migrations inside backend container
 	docker-compose exec backend python manage.py migrate
 
 # ================================================================
-# PRODUCTION
+# DOCKER DEV LIFECYCLE (plain `docker compose`, main docker-compose.yml)
+# None of these use `down -v`. Only db-reset / db-restore destroy data,
+# and both take a backup first. Guards live in scripts/dev/.
 # ================================================================
+DC := docker compose
+SERVICE ?=
+
+dev-up: ## Start the dev stack (build if needed)
+	$(DC) up -d --build
+
+dev-down: ## Stop the dev stack; volumes (database) are kept
+	$(DC) down
+
+dev-restart: ## Restart one service: make dev-restart SERVICE=backend
+	@test -n "$(SERVICE)" || (echo "Usage: make dev-restart SERVICE=backend" >&2; exit 1)
+	$(DC) restart $(SERVICE)
+
+dev-rebuild: ## Rebuild + recreate backend or frontend: make dev-rebuild SERVICE=backend
+	@case "$(SERVICE)" in backend|frontend) ;; *) echo "Usage: make dev-rebuild SERVICE=backend|frontend (postgres is never rebuilt)" >&2; exit 1;; esac
+	$(DC) up -d --build --no-deps $(SERVICE)
+
+dev-logs: ## Tail logs: make dev-logs [SERVICE=backend]
+	$(DC) logs -f --tail=200 $(SERVICE)
+
+dev-migrate: ## Run Django migrations in the backend container
+	$(DC) exec backend python manage.py migrate
+
+dev-superuser: ## Create a Django superuser in the backend container
+	$(DC) exec backend python manage.py createsuperuser
+
+dev-health: ## Compose status + backend /health/ (checked inside the container)
+	$(DC) ps
+	$(DC) exec -T backend curl -fsS http://localhost:8000/health/
+	@echo ""
+
+db-backup: ## Timestamped pg_dump -Fc into backups/ (gitignored)
+	@bash scripts/dev/db-backup.sh
+
+db-restore: ## Restore a dump over dev data: make db-restore FILE=backups/x.dump
+	@test -n "$(FILE)" || (echo "Usage: make db-restore FILE=backups/hg-xxx.dump" >&2; exit 1)
+	@bash scripts/dev/db-restore.sh "$(FILE)"
+
+db-reset: ## DESTRUCTIVE: guarded drop+recreate of the dev database (see DEV_WORKFLOW.md)
+	@bash scripts/dev/db-reset.sh
+
+test-db-guard: ## Docker-free tests of the db-reset guards
+	@bash scripts/dev/tests/test-db-guard.sh
+
+# ================================================================
+# PRODUCTION
 prod-up: ## Start production services
 	docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 

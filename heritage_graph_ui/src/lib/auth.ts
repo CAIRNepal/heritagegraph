@@ -6,6 +6,13 @@ import GoogleProvider from 'next-auth/providers/google';
 import { describeSessionAuthError } from '@/lib/auth-errors';
 import { getInternalBackendUrl } from '@/lib/api-base';
 import { internalApiUserInfoPath, internalDataApiPath } from '@/lib/api-paths';
+import {
+  TRANSIENT_AUTH_ERROR,
+  classifyGoogleRefreshFailure,
+  isForcedLogoutError,
+  classifyHttpFailure,
+} from '@/lib/auth-error-classifier';
+import { decideIdentityRefresh, type FreshIdentity } from '@/lib/identity-refresh';
 
 /** True when NextAuth can register the Google provider (both env vars set). */
 export function isGoogleOAuthConfigured(): boolean {
@@ -169,9 +176,78 @@ async function fetchRoleSnapshot(accessToken: string): Promise<{
   }
 }
 
-async function refreshGoogleAccessToken(token: JWT): Promise<JWT> {
+const IDENTITY_RECHECK_TIMEOUT_MS = 3000;
+
+/** Best-effort read of the Django profile; never throws. */
+async function fetchFreshIdentity(accessToken: string): Promise<FreshIdentity> {
+  const headers = { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' };
+  const get = (url: string) =>
+    fetch(url, { headers, signal: AbortSignal.timeout(IDENTITY_RECHECK_TIMEOUT_MS) });
   try {
-    const response = await fetch('https://oauth2.googleapis.com/token', {
+    const [info, me] = await Promise.all([
+      get(internalApiUserInfoPath()),
+      get(internalDataApiPath('user', 'me')),
+    ]);
+    for (const res of [info, me]) {
+      if (!res.ok) {
+        return classifyHttpFailure({ status: res.status }) === 'unauthenticated'
+          ? { kind: 'unauthenticated' }
+          : { kind: 'unavailable' };
+      }
+    }
+    const infoBody = (await info.json()) as { groups?: string[]; is_staff?: boolean };
+    const meBody = (await me.json()) as { user_id?: string };
+    return {
+      kind: 'ok',
+      id: meBody.user_id,
+      groups: infoBody.groups ?? [],
+      isStaff: Boolean(infoBody.is_staff),
+    };
+  } catch {
+    return { kind: 'unavailable' };
+  }
+}
+
+/** Re-validate the cached Django identity; a stale id/role never outlives a DB reset. */
+async function recheckIdentity(token: JWT): Promise<JWT> {
+  if (!token.accessToken) return token;
+  const decision = decideIdentityRefresh(
+    { id: token.id, groups: token.groups, isStaff: token.isStaff },
+    await fetchFreshIdentity(token.accessToken),
+  );
+  if (decision.action === 'update') {
+    return {
+      ...token,
+      id: decision.identity.id,
+      groups: decision.identity.groups,
+      isStaff: decision.identity.isStaff,
+    };
+  }
+  if (decision.action === 'relogin') {
+    return {
+      ...token,
+      error: 'IdentityInvalidError',
+      errorDescription: describeSessionAuthError('IdentityInvalidError'),
+    };
+  }
+  return token;
+}
+
+async function refreshGoogleAccessToken(token: JWT): Promise<JWT> {
+  const transient = (): JWT => ({
+    ...token,
+    error: TRANSIENT_AUTH_ERROR,
+    errorDescription: describeSessionAuthError(TRANSIENT_AUTH_ERROR),
+  });
+  const permanent = (): JWT => ({
+    ...token,
+    error: 'RefreshAccessTokenError',
+    errorDescription: describeSessionAuthError('RefreshAccessTokenError'),
+  });
+
+  let response: Response;
+  try {
+    response = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -180,32 +256,29 @@ async function refreshGoogleAccessToken(token: JWT): Promise<JWT> {
         grant_type: 'refresh_token',
         refresh_token: token.refreshToken as string,
       }),
+      signal: AbortSignal.timeout(8000),
     });
-
-    const refreshed = await response.json();
-
-    if (!response.ok) {
-      return {
-        ...token,
-        error: 'RefreshAccessTokenError',
-        errorDescription: describeSessionAuthError('RefreshAccessTokenError'),
-      };
-    }
-
-    const { error: _e, errorDescription: _d, ...rest } = token;
-    return {
-      ...rest,
-      accessToken: refreshed.access_token,
-      accessTokenExpires: Date.now() + refreshed.expires_in * 1000,
-      refreshToken: refreshed.refresh_token ?? token.refreshToken,
-    };
   } catch {
-    return {
-      ...token,
-      error: 'RefreshAccessTokenError',
-      errorDescription: describeSessionAuthError('RefreshAccessTokenError'),
-    };
+    // Network error/timeout: keep the session and retry on the next call.
+    return transient();
   }
+
+  const refreshed = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    return classifyGoogleRefreshFailure({ status: response.status, error: refreshed?.error }) ===
+      'permanent'
+      ? permanent()
+      : transient();
+  }
+
+  const { error: _e, errorDescription: _d, ...rest } = token;
+  return recheckIdentity({
+    ...rest,
+    accessToken: refreshed.access_token,
+    accessTokenExpires: Date.now() + refreshed.expires_in * 1000,
+    refreshToken: refreshed.refresh_token ?? token.refreshToken,
+  });
 }
 
 export const authOptions: NextAuthOptions = {
@@ -296,7 +369,7 @@ export const authOptions: NextAuthOptions = {
       return true;
     },
 
-    async jwt({ token, account, user }) {
+    async jwt({ token, account, user, trigger }) {
       if (account && user) {
         token.email = user.email;
         token.name = user.name;
@@ -331,6 +404,16 @@ export const authOptions: NextAuthOptions = {
         }
 
         return token;
+      }
+
+      // Client-triggered `update()` (backend 401 seen, or banner retry): re-check identity.
+      if (trigger === 'update' && !isForcedLogoutError(token.error)) {
+        // Clears a transient marker so the next check starts fresh.
+        const { error: _te, errorDescription: _td, ...base } = token;
+        if (Date.now() < (base.accessTokenExpires ?? 0)) {
+          return recheckIdentity(base);
+        }
+        token = base;
       }
 
       if (Date.now() < (token.accessTokenExpires ?? 0)) {
