@@ -18,8 +18,14 @@ Three backends are provided:
   Included in the dev auth chain for convenience.
 """
 
+import base64
+import hashlib
+import json
 import logging
 import os
+import threading
+import time
+from collections import OrderedDict
 
 import requests as http_requests
 from apps.users.auth_audit import record_auth_event
@@ -99,6 +105,110 @@ class DevSessionAuthentication(authentication.SessionAuthentication):
 # ====================================================================
 
 GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo"
+GOOGLE_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
+GOOGLE_HTTP_TIMEOUT = 5
+RETRY_AFTER_SECONDS = 5
+
+# In-memory cache of verified claims so a brief Google blip does not log out
+# users who were just verified. Keyed by sha256(token); failures are never stored.
+TOKEN_CACHE_TTL = 60
+TOKEN_CACHE_MAX_SIZE = 1024
+_token_cache: "OrderedDict[str, tuple[float, dict]]" = OrderedDict()
+_token_cache_lock = threading.Lock()
+
+
+class TokenInvalid(exceptions.APIException):
+    """Bearer token is invalid, expired or malformed (401)."""
+
+    status_code = 401
+    default_code = "token_invalid"
+    auth_header = "Bearer"
+
+    def __init__(self):
+        super().__init__(
+            {"detail": "Invalid or expired token.", "code": self.default_code}
+        )
+
+
+class AuthProviderUnavailable(exceptions.APIException):
+    """Google could not be reached or answered 5xx (503, retry later)."""
+
+    status_code = 503
+    default_code = "auth_provider_unavailable"
+
+    def __init__(self):
+        super().__init__(
+            {
+                "detail": "Authentication provider is temporarily unavailable.",
+                "code": self.default_code,
+            }
+        )
+        self.wait = RETRY_AFTER_SECONDS
+
+
+def _cache_key(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def clear_google_token_cache() -> None:
+    with _token_cache_lock:
+        _token_cache.clear()
+
+
+def google_token_cache_size() -> int:
+    with _token_cache_lock:
+        return len(_token_cache)
+
+
+def google_token_cache_keys() -> list[str]:
+    with _token_cache_lock:
+        return list(_token_cache)
+
+
+def _cache_get(token: str) -> dict | None:
+    key = _cache_key(token)
+    with _token_cache_lock:
+        entry = _token_cache.get(key)
+        if entry is None:
+            return None
+        if entry[0] <= time.monotonic():
+            del _token_cache[key]
+            return None
+        return entry[1]
+
+
+def _cache_put(token: str, claims: dict) -> None:
+    now = time.monotonic()
+    ttl = TOKEN_CACHE_TTL
+    exp = claims.get("exp")
+    if exp is not None:
+        try:
+            ttl = min(ttl, float(exp) - time.time())
+        except (TypeError, ValueError):
+            pass
+    if ttl <= 0:
+        return
+    with _token_cache_lock:
+        _token_cache[_cache_key(token)] = (now + ttl, claims)
+        for k in [k for k, (at, _) in _token_cache.items() if at <= now]:
+            del _token_cache[k]
+        while len(_token_cache) > TOKEN_CACHE_MAX_SIZE:
+            _token_cache.popitem(last=False)
+
+
+def _is_foreign_token(token: str) -> bool:
+    """True for bearer tokens clearly not Google's (let other backends try)."""
+    if token.startswith(("gho_", "ghp_", "ghu_", "ghs_", "github_pat_")):
+        return True
+    parts = token.split(".")
+    if len(parts) != 3:
+        return False
+    try:
+        body = parts[1] + "=" * (-len(parts[1]) % 4)
+        iss = json.loads(base64.urlsafe_b64decode(body)).get("iss")
+    except (ValueError, TypeError, AttributeError):
+        return False  # undecodable: treat as a malformed Google candidate
+    return iss is not None and iss not in GOOGLE_ISSUERS
 
 
 def _email_verified_from_google_payload(payload: dict) -> bool:
@@ -119,38 +229,58 @@ class GoogleTokenAuthentication(authentication.BaseAuthentication):
     - **OAuth access token** — verified via Google's userinfo endpoint, or
     - **OIDC ID token (JWT)** — verified with `google-auth` against `GOOGLE_CLIENT_ID`.
 
-    NextAuth may send either during sign-in; userinfo rejects ID tokens, so both paths
-    are required for reliable Django verification.
+    Outcomes: no/unrelated credentials -> anonymous (None); invalid or expired
+    token -> 401 ``token_invalid``; Google unreachable or 5xx -> 503
+    ``auth_provider_unavailable`` with ``Retry-After``. Verified claims are
+    cached for ~60s.
     """
 
+    def authenticate_header(self, request):
+        return "Bearer"
+
     @staticmethod
-    def _claims_from_bearer_token(token: str, google_client_id: str) -> dict | None:
+    def _claims_from_bearer_token(token: str, google_client_id: str) -> dict:
         try:
             resp = http_requests.get(
                 GOOGLE_USERINFO_URL,
                 headers={"Authorization": f"Bearer {token}"},
-                timeout=10,
+                timeout=GOOGLE_HTTP_TIMEOUT,
             )
         except http_requests.RequestException:
-            return None
+            logger.warning("Google userinfo unreachable")
+            raise AuthProviderUnavailable() from None
 
         if resp.status_code == 200:
-            return resp.json()
+            try:
+                claims = resp.json()
+            except ValueError:
+                raise AuthProviderUnavailable() from None
+            if isinstance(claims, dict):
+                return claims
+            raise TokenInvalid()
+
+        if resp.status_code >= 500 or resp.status_code == 429:
+            logger.warning("Google userinfo returned %s", resp.status_code)
+            raise AuthProviderUnavailable()
 
         # ID token (JWT): userinfo returns 401; verify audience with google-auth
-        if token.count(".") == 2 and google_client_id:
-            try:
-                from google.auth.transport import requests as google_requests
-                from google.oauth2 import id_token as google_id_token
+        if token.count(".") == 2:
+            from google.auth.exceptions import TransportError
+            from google.auth.transport import requests as google_requests
+            from google.oauth2 import id_token as google_id_token
 
+            try:
                 return google_id_token.verify_oauth2_token(
                     token, google_requests.Request(), google_client_id
                 )
+            except TransportError:
+                logger.warning("Google certificate fetch failed")
+                raise AuthProviderUnavailable() from None
             except ValueError:
                 logger.debug("Google Bearer token is not a valid access or ID token")
-                return None
+                raise TokenInvalid() from None
 
-        return None
+        raise TokenInvalid()
 
     @staticmethod
     def _user_from_google_claims(payload: dict, request=None):
@@ -222,9 +352,13 @@ class GoogleTokenAuthentication(authentication.BaseAuthentication):
         if not token:
             return None
 
-        payload = self._claims_from_bearer_token(token, google_client_id)
-        if payload is None:
+        if _is_foreign_token(token):
             return None
+
+        payload = _cache_get(token)
+        if payload is None:
+            payload = self._claims_from_bearer_token(token, google_client_id)
+            _cache_put(token, payload)
 
         return self._user_from_google_claims(payload, request=request)
 
