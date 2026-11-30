@@ -13,6 +13,42 @@ import {
 } from '@/components/ui/dialog';
 import { QrCode, Download, Printer, Copy, Check } from 'lucide-react';
 
+interface PaperPalette {
+  paper: string;
+  brand: string;
+  text: string;
+  muted: string;
+  faint: string;
+}
+
+/**
+ * Colours for the exported PNG and the print window, read from the design
+ * tokens (never hard-coded). Both outputs leave the app: the PNG is a file and
+ * the print window is paper, so they must be the LIGHT theme values even when
+ * the viewer is in dark mode (dark text colours on a white sheet, or a pale
+ * brand colour on white paper, would be unreadable). When the page is dark we
+ * drop the `.dark` class for the synchronous read and restore it before the
+ * browser paints, so nothing flickers.
+ */
+function readPaperPalette(): PaperPalette {
+  const root = document.documentElement;
+  const wasDark = root.classList.contains('dark');
+  if (wasDark) root.classList.remove('dark');
+  try {
+    const cs = getComputedStyle(root);
+    const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+    return {
+      paper: v('--card', 'white'),
+      brand: v('--primary', 'black'),
+      text: v('--foreground', 'black'),
+      muted: v('--muted-foreground', 'dimgray'),
+      faint: v('--input', 'gray'),
+    };
+  } finally {
+    if (wasDark) root.classList.add('dark');
+  }
+}
+
 export interface EntityQRCodeProps {
   /** Entity ID (UUID or numeric ID) */
   entityId: string | number;
@@ -91,8 +127,10 @@ export function EntityQRCode({
     canvas.width = totalWidth;
     canvas.height = totalHeight;
     
-    // White background
-    ctx.fillStyle = '#ffffff';
+    const pal = readPaperPalette();
+
+    // Paper background
+    ctx.fillStyle = pal.paper;
     ctx.fillRect(0, 0, totalWidth, totalHeight);
     
     // Draw QR code
@@ -102,12 +140,12 @@ export function EntityQRCode({
     }
     
     // Draw text below QR code
-    ctx.fillStyle = '#791c14';
+    ctx.fillStyle = pal.brand;
     ctx.font = 'bold 16px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(entityName.length > 30 ? entityName.substring(0, 30) + '...' : entityName, totalWidth / 2, qrCodeSize + padding + 25);
     
-    ctx.fillStyle = '#57423f';
+    ctx.fillStyle = pal.muted;
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillText('Scan to contribute what you know!', totalWidth / 2, qrCodeSize + padding + 45);
     ctx.fillText('HeritageGraph.org', totalWidth / 2, qrCodeSize + padding + 65);
@@ -123,6 +161,7 @@ export function EntityQRCode({
   const handlePrint = useCallback(() => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
+    const pal = readPaperPalette();
     
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -144,19 +183,19 @@ export function EntityQRCode({
             .qr-container {
               text-align: center;
               padding: 40px;
-              border: 3px solid #791c14;
+              border: 3px solid ${pal.brand};
               border-radius: 16px;
-              background: white;
+              background: ${pal.paper};
             }
             .qr-title {
               font-size: 24px;
               font-weight: bold;
-              color: #791c14;
+              color: ${pal.brand};
               margin-bottom: 8px;
             }
             .qr-type {
               font-size: 14px;
-              color: #57423f;
+              color: ${pal.muted};
               margin-bottom: 20px;
             }
             .qr-code {
@@ -165,22 +204,22 @@ export function EntityQRCode({
             .qr-cta {
               font-size: 18px;
               font-weight: 600;
-              color: #1b1b1e;
+              color: ${pal.text};
               margin-top: 20px;
             }
             .qr-subtitle {
               font-size: 14px;
-              color: #57423f;
+              color: ${pal.muted};
               margin-top: 8px;
             }
             .qr-logo {
               font-size: 12px;
-              color: #8a716e;
+              color: ${pal.faint};
               margin-top: 16px;
             }
             @media print {
               body { padding: 0; }
-              .qr-container { border: 2px solid #791c14; }
+              .qr-container { border: 2px solid ${pal.brand}; }
             }
           </style>
         </head>
