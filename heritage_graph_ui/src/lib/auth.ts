@@ -212,6 +212,7 @@ export const authOptions: NextAuthOptions = {
   providers,
   session: { strategy: 'jwt' },
   pages: {
+    signIn: '/auth/login',
     error: '/auth/error',
   },
 

@@ -156,3 +156,27 @@ export function frozenRecordLabel(segment: string, pk: string): string | null {
   const suffix = `/resource/${segment}/${pk}`;
   return graph.find((n) => n['@id'].endsWith(suffix))?.label ?? null;
 }
+
+/**
+ * One photographed record of each kind, for the front page's "What's in it".
+ * Real corpus records in corpus order; a kind with no photographed record is
+ * left out rather than filled with an unillustrated one.
+ */
+export function sampleRecords(nodeTypes: string[], exclude: string[] = []): CorpusHit[] {
+  const graph = (kg as unknown as { '@graph': Node[] })['@graph'];
+  const out: CorpusHit[] = [];
+  for (const type of nodeTypes) {
+    const n = graph.find((r) => r.nodeType === type && r.imageUrl && !exclude.includes(r['@id']));
+    if (!n) continue;
+    out.push({
+      id: n['@id'],
+      label: n.label,
+      labelNe: n.labelNe ?? null,
+      nodeType: n.nodeType,
+      description: n.description ?? '',
+      imageUrl: n.imageUrl ? servableImage(n.imageUrl) : null,
+      tier: tierOf(n.recordSource),
+    });
+  }
+  return out;
+}

@@ -181,7 +181,7 @@ export function ResearchersClient() {
       <Section id="model" title={t('model.title')} lede={t('model.lede')}>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="outline">
-            <Link href="/about#graph-heading">{t('model.explore')}</Link>
+            <Link href="/graphview">{t('model.explore')}</Link>
           </Button>
           <Button asChild variant="ghost">
             <a href={`${HERITAGEGRAPH_REPOSITORY}/tree/main/documentation`} target="_blank" rel="noopener noreferrer">
