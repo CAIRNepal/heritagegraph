@@ -1327,11 +1327,36 @@ from apps.cidoc_data.discovery import (
     discovery_summary,
     filtered_discovery_queryset,
 )
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from . import openapi_public as oapi
 
+
+@extend_schema(
+    summary="Search all categories",
+    parameters=oapi.SEARCH_PARAMS,
+    responses={
+        200: inline_serializer(
+            "PublicSearchResponse",
+            {
+                "persons": PersonSerializer(many=True),
+                "locations": LocationSerializer(many=True),
+                "events": EventSerializer(many=True),
+                "traditions": TraditionSerializer(many=True),
+                "deities": DeitySerializer(many=True),
+                "guthis": GuthiSerializer(many=True),
+                "structures": ArchitecturalStructureSerializer(many=True),
+                "rituals": RitualEventSerializer(many=True),
+                "festivals": FestivalSerializer(many=True),
+                "monuments": MonumentSerializer(many=True),
+            },
+        ),
+        400: oapi.PublicError,
+    },
+)
 @api_view(["GET"])
 def universal_search(request):
     """Cross-model search.
@@ -1432,6 +1457,11 @@ def _page_url(request, page: int):
     return request.build_absolute_uri(f"{request.path}?{params.urlencode()}")
 
 
+@extend_schema(
+    summary="Paginated discovery of published records",
+    parameters=oapi.DISCOVERY_PARAMS,
+    responses={200: oapi.PublicDiscoveryResponse, 400: oapi.PublicError},
+)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_discovery(request):
@@ -1495,6 +1525,11 @@ def public_discovery(request):
     )
 
 
+@extend_schema(
+    summary="Most recent published records",
+    parameters=oapi.FEATURED_PARAMS,
+    responses={200: oapi.PublicFeaturedResponse, 400: oapi.PublicError},
+)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_featured(request):
@@ -1566,6 +1601,11 @@ def _related_entity_row(instance):
     }
 
 
+@extend_schema(
+    summary="Records referencing a given record",
+    parameters=oapi.RELATED_PARAMS,
+    responses={200: oapi.PublicRelatedResponse, 400: oapi.PublicError},
+)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def related_entities(request):

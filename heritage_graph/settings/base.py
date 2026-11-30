@@ -181,6 +181,8 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Detailed documentation for all available APIs.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Only the public, anonymous read endpoints are advertised.
+    "PREPROCESSING_HOOKS": ["apps.cidoc_data.openapi_public.public_endpoints_only"],
     # Register custom auth extensions so Spectacular resolves our custom authenticators
     "EXTENSIONS": [
         "apps.heritage_data.openapi_extensions",
