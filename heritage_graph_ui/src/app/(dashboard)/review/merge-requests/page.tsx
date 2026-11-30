@@ -1,5 +1,7 @@
 "use client";
 
+import { dataApiPath } from "@/lib/api-paths";
+
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -33,7 +35,7 @@ export default function MergeRequestsPage() {
 
   useEffect(() => {
     if (!session?.accessToken) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/merge-requests/`, {
+    fetch(`${dataApiPath("merge-requests")}/`, {
       headers: { Authorization: `Bearer ${session.accessToken}` },
     })
       .then((r) => r.json())

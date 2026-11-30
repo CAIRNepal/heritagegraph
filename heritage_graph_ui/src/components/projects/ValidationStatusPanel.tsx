@@ -1,5 +1,7 @@
 "use client";
 
+import { dataApiPath } from "@/lib/api-paths";
+
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Badge } from "@/components/ui/badge";
@@ -95,7 +97,7 @@ export function ValidationStatusPanel({
     setError(null);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/merge-requests/validate/?project_id=${projectId}`,
+        `${dataApiPath("merge-requests", "validate")}/?project_id=${projectId}`,
         {
           headers: {
             Authorization: `Bearer ${session.accessToken}`,
@@ -103,6 +105,15 @@ export function ValidationStatusPanel({
           },
         }
       );
+      if (res.status === 404) {
+        // The backend has no pre-flight validate action; SHACL validation runs
+        // server-side when the merge request is created, so do not block it.
+        setError(
+          "Pre-flight validation is not available on this server. Validation runs when you open the merge request."
+        );
+        onValidationPass?.();
+        return;
+      }
       if (!res.ok) {
         setError(`Validation endpoint returned ${res.status}`);
         return;
