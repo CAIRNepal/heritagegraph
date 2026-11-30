@@ -7,7 +7,7 @@
  * pair against WCAG 2.x AA: 4.5:1 for text, 3:1 for large text and UI marks
  * (focus rings, input borders, chart/medal marks).
  *
- * Exits 1 if any pair fails or a token is missing/unparseable.
+ * Exits 1 if any pair fails or a token is missing/unparsable.
  *
  * Adding a theme (e.g. dark mode): add an entry to THEMES with the selectors
  * that define it (later selectors override earlier ones, on top of the light
