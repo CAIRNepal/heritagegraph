@@ -1622,6 +1622,7 @@ def related_entities(request):
     """
     from collections import defaultdict
 
+    from apps.cidoc_data.list_visibility import apply_cidoc_retrieve_visibility
     from apps.cidoc_data.relation_backrefs import (
         CIDOC_RELATION_BACKREFS,
         MODEL_ONTOLOGY_DOMAIN_KEY,
@@ -1689,8 +1690,12 @@ def related_entities(request):
         for q in q_parts[1:]:
             q_total |= q
 
-        qs = model_cls.objects.filter(q_total).order_by("-id")
+        qs = apply_cidoc_retrieve_visibility(
+            model_cls.objects.filter(q_total), request
+        ).order_by("-id")
         total = qs.count()
+        if total == 0:
+            continue
         total_related += total
         start = (page - 1) * page_size
         slice_qs = qs[start : start + page_size]
