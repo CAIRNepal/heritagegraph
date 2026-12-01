@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -77,6 +77,40 @@ describe('/ (landing home)', () => {
       if (/^(https?:|mailto:|#)/.test(href)) continue;
       expect(routeExists(href.split(/[?#]/)[0]), href).toBe(true);
     }
+  });
+
+  it('shows the provenance section with its text from the messages file', () => {
+    const p = en.landingHome.provenance;
+    expect(html).toContain(p.title);
+    for (const step of Object.values(p.steps)) {
+      expect(html).toContain(step.title);
+      expect(html).toContain(step.body);
+    }
+  });
+
+  it('shows the contribute callout with a CTA to the existing contribute flow', () => {
+    const c = en.landingHome.contribute;
+    expect(html).toContain(c.title);
+    const cta = html.match(new RegExp(`<a[^>]*href="([^"]+)"[^>]*>${c.cta}</a>`));
+    expect(cta, 'contribute CTA link').not.toBeNull();
+    expect(cta![1]).toBe('/contribute');
+    // /contribute is gated client-side by RequireAuth, which sends signed-out users to Google sign-in.
+    expect(routeExists('/contribute')).toBe(true);
+  });
+
+  it('places provenance and contribute after the hero', () => {
+    const order = [en.landingHome.hero.title.replace(/'/g, '&#x27;'), en.landingHome.provenance.title, en.landingHome.contribute.title]
+      .map((t) => html.indexOf(t));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('adds no chat widget of its own; the shared layout provides the single assistant', () => {
+    expect(html.toLowerCase()).not.toContain('chat');
+    const layout = readFileSync(path.join(APP_DIR, '(site)', 'layout.tsx'), 'utf8');
+    expect(layout.match(/<ChatContextWrapper[\s>]/g)).toHaveLength(1);
+    const page = readFileSync(path.join(APP_DIR, '(site)', 'page.tsx'), 'utf8');
+    expect(page).not.toMatch(/chat/i);
   });
 
   it('submits the search form to an existing route', () => {

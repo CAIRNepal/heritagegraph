@@ -1,4 +1,6 @@
+import { ContributeCallout } from '@/components/landing/ContributeCallout';
 import { LandingHero } from '@/components/landing/LandingHero';
+import { Provenance } from '@/components/landing/Provenance';
 
 export const metadata = {
   title: 'HeritageGraph — Explore Nepal’s Cultural Heritage',
@@ -17,6 +19,8 @@ export default function HomePage() {
   return (
     <div className="-mx-4 -my-4 md:-mx-6">
       <LandingHero />
+      <Provenance />
+      <ContributeCallout />
     </div>
   );
 }
