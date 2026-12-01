@@ -149,6 +149,9 @@ The curator app follows the "Editorial Cultural Archive" language from DESIGN.md
 ### 7. Root URL conf is `urls` not `heritage_graph.urls`
 The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heritage_graph/urls.py` but is imported as a top-level module because `WORKDIR` is `/app` in Docker.
 
+### 8. CIDOC reads go through one visibility resolver
+`apps/cidoc_data/list_visibility.py` is the only place that decides who may read a CIDOC row. It is an allowlist on `access_tier == "public"` (null/unknown tiers are withheld); contributors also see their own rows, staff see all, and a relation (assertion, cluster membership) needs both ends visible. Never filter inline: `ContributionFlowMixin.get_queryset` applies it to every non-mutating action, including custom `@action`s. `apps/cidoc_data/test_access_layer.py` holds the leak fixture and a route-coverage meta-test that fails when a route or action under the data plane is neither covered nor explicitly exempted in `ROUTE_COVERAGE`.
+
 ---
 
 ## 🔌 API Endpoints Summary

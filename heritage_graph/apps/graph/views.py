@@ -82,6 +82,7 @@ def _assertion_provenance_map() -> dict[tuple[str, str, str], dict]:
     return out
 
 
+from apps.cidoc_data.list_visibility import is_staff_viewer
 from apps.cidoc_data.publication_policy import unpublished_resource_iris
 from apps.graph.kg_engine.uris import is_safe_iri
 
@@ -196,10 +197,10 @@ class KnowledgeGraphGraphView(APIView):
         edge_limit = min(int(request.query_params.get("edge_limit") or 3000), 10000)
         # Default to the curated graph: a public/unauthenticated request only ever
         # sees reviewed data. scope=all (every typed entity, incl. draft/pending/
-        # rejected) is a curator affordance and requires authentication, so
+        # rejected) is a staff affordance and requires staff, so
         # unreviewed or rejected contributions are never world-readable.
         scope = (request.query_params.get("scope") or "reviewed").strip().lower()
-        if scope == "all" and not request.user.is_authenticated:
+        if scope == "all" and not is_staff_viewer(request):
             scope = "reviewed"
         include_lux = _parse_include_lux(request.query_params.get("include_lux"))
         excluded = unpublished_resource_iris() if scope == "reviewed" else set()

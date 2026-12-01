@@ -17,7 +17,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import identity_services
-from .list_visibility import apply_cidoc_list_visibility, apply_cidoc_retrieve_visibility
+from .list_visibility import (
+    WRITE_ACTIONS,
+    apply_assertion_visibility,
+    apply_cidoc_action_visibility,
+    apply_cidoc_retrieve_visibility,
+    apply_cluster_visibility,
+    apply_datasource_visibility,
+    entity_is_visible,
+)
 from .pagination import HeritageLimitOffsetPagination
 from .publication_policy import is_published_for_rdf
 
@@ -120,12 +128,11 @@ class ContributionFlowMixin:
     ordering = ["-created_at"]
 
     def get_queryset(self):
-        qs = super().get_queryset()
-        if self.action == "list":
-            return apply_cidoc_list_visibility(qs, self.request)
-        if self.action == "retrieve":
-            return apply_cidoc_retrieve_visibility(qs, self.request)
-        return qs
+        # Every read action, including custom @actions, goes through the
+        # resolver; only mutating actions are left to permission classes.
+        return apply_cidoc_action_visibility(
+            super().get_queryset(), self.request, self.action
+        )
 
     def _payload_for_registry_validation(self, serializer, *, instance=None):
         """Build a dict of model field values suitable for JSON Schema validation."""
@@ -752,14 +759,8 @@ class DataSourceViewSet(viewsets.ModelViewSet):
         ingest_status = self.request.query_params.get("ingest_status")
         if ingest_status:
             qs = qs.filter(ingest_status=ingest_status)
-        # Hide sensitive sources from unauthenticated / non-privileged users
-        user = self.request.user
-        if not (user and user.is_authenticated and (
-            user.is_staff or user.is_superuser
-            or user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
-        )):
-            qs = qs.exclude(access_tier="sensitive_indigenous")
-        return qs
+        # Allowlist on public; owners and curators see more (list_visibility).
+        return apply_datasource_visibility(qs, self.request)
 
     def get_permissions(self):
         from .permissions import (
@@ -895,6 +896,9 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
             else:
                 qs = qs.filter(id__in=ids)
 
+        # Both ends must be visible; mutations stay with IsReviewerOrAdmin.
+        if self.action not in WRITE_ACTIONS:
+            qs = apply_assertion_visibility(qs, self.request)
         return qs
 
 
@@ -925,6 +929,8 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         locked = self.request.query_params.get("locked")
         if locked is not None and locked != "":
             qs = qs.filter(locked=str(locked).lower() in ("1", "true", "yes"))
+        if self.action not in WRITE_ACTIONS:
+            qs = apply_cluster_visibility(qs, self.request)
         return qs
 
     def get_permissions(self):
@@ -1227,7 +1233,9 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         return Response(
             {
                 "cluster_id": str(cluster.id),
-                "members": identity_services.cluster_members_payload(cluster),
+                "members": identity_services.cluster_members_payload(
+                    cluster, viewer=request.user
+                ),
             }
         )
 
@@ -1274,7 +1282,14 @@ class EntityIdentitySummaryView(APIView):
                 {"detail": f"Unknown entity_type {entity_type!r}."},
                 status=drf_status.HTTP_404_NOT_FOUND,
             )
-        payload = identity_services.build_identity_summary(ct, oid)
+        model = ct.model_class()
+        if model is None or not entity_is_visible(model, oid, request):
+            return Response(
+                {"detail": "Not found."}, status=drf_status.HTTP_404_NOT_FOUND
+            )
+        payload = identity_services.build_identity_summary(
+            ct, oid, viewer=request.user
+        )
         return Response(payload)
 
 
@@ -2016,6 +2031,20 @@ class SparqlProxyView(APIView):
                 },
                 status=drf_status.HTTP_400_BAD_REQUEST,
             )
+        # Same CARE tier filter as the public /sparql proxy: this route used to
+        # forward the raw query, bypassing it.
+        from apps.graph.sparql_proxy import (
+            _TIER_FILTERS,
+            _inject_care_filters,
+            _resolve_user_tier,
+        )
+
+        q = _inject_care_filters(
+            q,
+            _TIER_FILTERS.get(
+                _resolve_user_tier(request), ("sensitive_indigenous", "community_only")
+            ),
+        )
         endpoint = (
             getattr(settings, "RDF_QUERY_URL", "").strip()
             or getattr(settings, "RDF_ENDPOINT_URL", "").strip()
