@@ -3027,7 +3027,7 @@ class OrganizationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Organization.objects.annotate(
-            member_count=Count("members")
+            members_total=Count("members")
         ).select_related("owner")
 
     def perform_create(self, serializer):
@@ -3061,7 +3061,9 @@ class OrganizationViewSet(viewsets.ModelViewSet):
                 {"detail": "Already a member"}, status=status.HTTP_400_BAD_REQUEST
             )
         return Response(
-            OrganizationMemberSerializer(membership).data,
+            OrganizationMemberSerializer(
+                membership, context={"request": request}
+            ).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -3092,7 +3094,11 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         """List all members of an organization."""
         org = self.get_object()
         memberships = org.members.select_related("user").order_by("-role", "joined_at")
-        return Response(OrganizationMemberSerializer(memberships, many=True).data)
+        return Response(
+            OrganizationMemberSerializer(
+                memberships, many=True, context={"request": request}
+            ).data
+        )
 
     @action(
         detail=False, methods=["get"], permission_classes=[permissions.IsAuthenticated]
@@ -3106,9 +3112,11 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         # Re-query with annotation
         org_ids = [o.id for o in orgs]
         queryset = Organization.objects.filter(id__in=org_ids).annotate(
-            member_count=Count("members")
+            members_total=Count("members")
         )
-        return Response(OrganizationListSerializer(queryset, many=True).data)
+        return Response(OrganizationListSerializer(
+                queryset, many=True, context={"request": request}
+            ).data)
 
 
 class UserProfileImageView(APIView):
