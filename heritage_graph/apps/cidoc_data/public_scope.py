@@ -70,6 +70,19 @@ def visible_record_q(ct_field: str = "content_type", id_field: str = "object_id"
     return q
 
 
+def wrapper_record_public_q(prefix: str = "") -> Q:
+    """For a ``CulturalEntity`` (or a row related to one via ``prefix``): the entity
+    is unlinked, or the typed record it wraps is publicly visible.
+
+    A wrapper, its revisions and its history carry the whole record JSON, so they
+    are never more public than the record. ``prefix`` is the lookup path to the
+    entity, with a trailing ``__`` (e.g. ``"entity__"``), or empty.
+    """
+    return Q(**{f"{prefix}cidoc_content_type__isnull": True}) | visible_record_q(
+        f"{prefix}cidoc_content_type", f"{prefix}cidoc_object_id"
+    )
+
+
 def _object_side_q() -> Q:
     """An assertion's object (if any) must be visible too, or it leaks the link."""
     return Q(object_content_type__isnull=True) | visible_record_q(

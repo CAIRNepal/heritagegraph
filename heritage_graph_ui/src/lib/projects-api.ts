@@ -4,7 +4,8 @@ import { getPublicApiUrl } from "@/lib/api-base";
 export interface ProjectUserBrief {
   id: string;
   username: string;
-  email: string;
+  /** Only present for the user themself and platform staff. */
+  email?: string;
 }
 
 export interface ProjectSummary {

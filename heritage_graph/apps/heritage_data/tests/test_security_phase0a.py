@@ -394,6 +394,12 @@ class ForkWorkflowTests(Phase0ABase):
         self.assertEqual(resp.status_code, 201, resp.content)
         caste = CulturalEntity.objects.get(entity_id=resp.json()["cultural_entity_id"])
         CulturalEntity.objects.filter(pk=caste.pk).update(status="accepted")
+        # A published entity wraps a published, public record; an outsider cannot
+        # fork (or even see) one that is still private.
+        record = caste.cidoc_record
+        type(record).objects.filter(pk=record.pk).update(
+            status="accepted", visibility="public"
+        )
         self.as_(self.outsider)
         fresp = self.client.post(
             f"{DATA}/forks/",

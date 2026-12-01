@@ -16,9 +16,11 @@ export async function generateMetadata({
     "A cultural-heritage entity in the HeritageGraph knowledge graph.";
 
   try {
+    // Not cached: an unpublished entity must stop appearing in page metadata (search
+    // snippets, share previews) immediately, not after a revalidation window.
     const res = await fetch(
       `${getInternalBackendUrl()}/data/api/cultural-entities/${id}/`,
-      { headers: { Accept: "application/json" }, next: { revalidate: 300 } },
+      { headers: { Accept: "application/json" }, cache: "no-store" },
     );
     if (res.ok) {
       const d = (await res.json()) as Record<string, unknown>;

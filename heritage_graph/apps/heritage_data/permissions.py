@@ -193,7 +193,10 @@ def scope_entities_for_user(qs, user, entity_path=""):
     * anyone: their own contributions and entities of projects they own or
       belong to;
     * reviewers: additionally every non-draft record;
-    * everyone else: published (``accepted``) records only;
+    * everyone else: published (``accepted``) records only, **and only if the typed
+      record the entity wraps is itself publicly visible** (a wrapper, its revisions
+      and its history carry the whole record JSON, so they cannot be more public
+      than the record; see ``cidoc_data.public_scope``);
     * records linked to a non-public project stay hidden from people who are
       not members of that project (own contributions excepted).
     """
@@ -225,7 +228,9 @@ def scope_entities_for_user(qs, user, entity_path=""):
     if is_reviewer_or_staff(user):
         status_ok = ~Q(**{f"{p}status": "draft"})
     else:
-        status_ok = Q(**{f"{p}status": "accepted"})
+        from apps.cidoc_data.public_scope import wrapper_record_public_q
+
+        status_ok = Q(**{f"{p}status": "accepted"}) & wrapper_record_public_q(p)
 
     allowed = status_ok & ~Q(**{f"{p}pk__in": in_hidden_project})
     if authed:
