@@ -3,6 +3,7 @@ from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.serializers import ModelSerializer, ValidationError
 
+from .permissions import redact_user_email
 from .models import (
     ActivityLog,
     Comments,
@@ -435,18 +436,12 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["score"]
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
         # The address is private: only the profile owner and staff see it.
-        request = self.context.get("request")
-        user = getattr(request, "user", None)
-        allowed = (
-            user is not None
-            and user.is_authenticated
-            and (user.is_staff or user.pk == instance.user_id)
+        return redact_user_email(
+            super().to_representation(instance),
+            self.context.get("request"),
+            instance.user,
         )
-        if not allowed:
-            data.pop("email", None)
-        return data
 
     def get_organizations(self, obj):
         memberships = OrganizationMembership.objects.filter(
@@ -484,14 +479,10 @@ class UserSerializer(serializers.ModelSerializer):
         ]
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-        # Nested everywhere (revisions, queue rows, activities...), so the
-        # address is for platform staff only.
-        request = self.context.get("request")
-        user = getattr(request, "user", None)
-        if not (user is not None and user.is_authenticated and user.is_staff):
-            data.pop("email", None)
-        return data
+        # Nested everywhere (revisions, queue rows, activities...).
+        return redact_user_email(
+            super().to_representation(instance), self.context.get("request"), instance
+        )
 
     def get_contributor_score(self, obj):
         try:
@@ -1344,18 +1335,6 @@ class ReviewerDashboardSerializer(serializers.Serializer):
 # =====================================================================
 
 
-def _may_see_email(request, target_user) -> bool:
-    """An email address is private: only platform staff and the person it belongs
-    to may see it. Anonymous callers never do, and a missing request (no context)
-    is treated as anonymous."""
-    viewer = getattr(request, "user", None)
-    return bool(
-        viewer is not None
-        and viewer.is_authenticated
-        and (viewer.is_staff or viewer.pk == getattr(target_user, "pk", None))
-    )
-
-
 class OrganizationMemberSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.username", read_only=True)
     first_name = serializers.CharField(source="user.first_name", read_only=True)
@@ -1377,10 +1356,11 @@ class OrganizationMemberSerializer(serializers.ModelSerializer):
         ]
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-        if not _may_see_email(self.context.get("request"), instance.user):
-            data.pop("email", None)
-        return data
+        return redact_user_email(
+            super().to_representation(instance),
+            self.context.get("request"),
+            instance.user,
+        )
 
     def get_profile_image(self, obj):
         if hasattr(obj.user, "profile") and obj.user.profile.profile_image:
@@ -2300,9 +2280,7 @@ class ProjectUserBriefSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         # Embedded in every project payload (owner, members, uploaders...), and a
         # public project is readable by anyone: the address is not part of that.
-        if not _may_see_email(self.context.get("request"), instance):
-            data.pop("email", None)
-        return data
+        return redact_user_email(data, self.context.get("request"), instance)
 
 
 class ProjectMembershipSerializer(serializers.ModelSerializer):

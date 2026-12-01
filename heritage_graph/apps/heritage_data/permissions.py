@@ -183,6 +183,32 @@ def _owner_or_member_q(user):
     return Q(owner=user) | Q(memberships__user=user)
 
 
+def may_see_user_email(viewer, target_user) -> bool:
+    """The one rule for showing a user's email address.
+
+    Only platform staff and the person the address belongs to. Anonymous callers,
+    ordinary users, project owners and organization owners never see someone
+    else's address (they see usernames). ``viewer`` may be a user or a request;
+    a missing viewer is treated as anonymous.
+    """
+    user = getattr(viewer, "user", viewer)
+    return bool(
+        user is not None
+        and getattr(user, "is_authenticated", False)
+        and (
+            getattr(user, "is_staff", False)
+            or user.pk == getattr(target_user, "pk", None)
+        )
+    )
+
+
+def redact_user_email(data, viewer, target_user, key="email"):
+    """Drop ``key`` from serialized ``data`` unless ``viewer`` may see the address."""
+    if not may_see_user_email(viewer, target_user):
+        data.pop(key, None)
+    return data
+
+
 def scope_entities_for_user(qs, user, entity_path=""):
     """Limit a queryset of (or related to) CulturalEntity to what ``user`` may read.
 

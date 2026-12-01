@@ -3037,7 +3037,7 @@ class OrganizationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Organization.objects.annotate(
-            member_count=Count("members")
+            members_total=Count("members")
         ).select_related("owner")
 
     def perform_create(self, serializer):
@@ -3122,9 +3122,11 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         # Re-query with annotation
         org_ids = [o.id for o in orgs]
         queryset = Organization.objects.filter(id__in=org_ids).annotate(
-            member_count=Count("members")
+            members_total=Count("members")
         )
-        return Response(OrganizationListSerializer(queryset, many=True).data)
+        return Response(OrganizationListSerializer(
+                queryset, many=True, context={"request": request}
+            ).data)
 
 
 class UserProfileImageView(APIView):
