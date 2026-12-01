@@ -169,3 +169,32 @@ Field/claim-level media visibility; watermarking; per-user sharing links beyond 
 4. RDF/SPARQL/export media filters + `lru_cache` removal (aligned with #95 slices 5 and 6).
 5. Revocation: token rotation, audit, cache notes.
 6. Upload hardening and rights capture UI.
+
+## 11a. Review decisions received, and the 13 questions for explicit resolution
+
+**Principles already approved by the owner (not open any more):**
+- Production `/media/` must not be directly public; prefer private object storage or a non-public filesystem volume.
+- Access passes through an authorisation-aware endpoint; streaming or short-lived signed URLs are acceptable after authorisation.
+- New uploads default to private.
+- Publishing media needs an eligible public record **and** compatible rights.
+- Unpublishing or restricting a record blocks subsequent media access.
+- Internal provenance is preserved. AI-generated metadata stays unverified until human review.
+- No implementation starts until each question below is explicitly resolved.
+
+| # | Question | Proposed answer (awaiting explicit approval) | Status |
+|---|---|---|---|
+| Q1 | How is `/media/` served in staging and production today? | Factual; an operator must confirm. Whatever the answer, close any direct public exposure first (deployment change, needs authorisation). | **Open: needs operator input** |
+| Q2 | Media states | Two values (`private`/`public`) plus a rights status; effective public access also requires the record to be published. | Proposed |
+| Q3 | Delivery | Django streaming first (no infra change); revisit `X-Accel-Redirect` if load requires. | Proposed |
+| Q4 | Signed URLs | Later slice; slice 3 ships authorised streaming only. | Proposed |
+| Q5 | DataSource files | Share one rights/visibility abstraction with `Media`; DataSource tiers (#108) already gate listing. | Proposed |
+| Q6 | EXIF/GPS | Strip from public renditions by default. | Proposed |
+| Q7 | Revocation delay | No shared caching: `Cache-Control: private, no-store` for non-public, short `max-age` only for public media that is still eligible. | Proposed |
+| Q8 | `next/image` | Bypass the optimiser for media, or proxy through a re-checking route. | Proposed |
+| Q9 | External authority images | Never shown on anonymous surfaces unless the licence is recognised. | Proposed |
+| Q10 | Reviewer-verifiable rights | Contributor-owned plus reviewer verification; third-party works need a documented licence. | Proposed |
+| Q11 | Legacy media | All private until a human reviews them; no bulk publish without an audited reviewer action. | Proposed |
+| Q12 | Token rotation | Rotate on every revoke. | Proposed |
+| Q13 | Sensitive tier | Never served publicly, never given to non-curators. | Proposed |
+
+Only Q1 is a factual unknown; the rest await an explicit yes/no or an alternative.
