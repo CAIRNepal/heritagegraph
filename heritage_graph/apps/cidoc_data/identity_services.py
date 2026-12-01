@@ -47,6 +47,10 @@ def _active_membership_qs():
     ).exclude(id__in=_superseded_assertion_ids())
 
 
+#: Public name for callers outside this module (see ``public_scope``).
+active_membership_qs = _active_membership_qs
+
+
 def active_memberships_for_cluster(cluster: EntityCluster):
     """Accepted, non-superseded membership rows for this cluster."""
     return _active_membership_qs().filter(entity_cluster=cluster)
@@ -90,7 +94,13 @@ def entity_display_title(instance) -> str:
     return str(instance.pk)
 
 
-def cluster_members_payload(cluster: EntityCluster) -> list[dict[str, Any]]:
+def cluster_members_payload(
+    cluster: EntityCluster, *, public_only: bool = False
+) -> list[dict[str, Any]]:
+    """Members of a cluster. ``public_only`` drops any member the publication policy
+    withholds (and members whose record is gone), so titles never leak."""
+    from apps.cidoc_data.publication_policy import is_published_for_rdf
+
     out: list[dict[str, Any]] = []
     for row in active_memberships_for_cluster(cluster).select_related("content_type"):
         ct = row.content_type
@@ -102,8 +112,12 @@ def cluster_members_payload(cluster: EntityCluster) -> list[dict[str, Any]]:
         try:
             obj = model.objects.get(pk=row.object_id)
         except model.DoesNotExist:
+            if public_only:
+                continue
             title = f"missing#{row.object_id}"
         else:
+            if public_only and not is_published_for_rdf(obj):
+                continue
             title = entity_display_title(obj)
         out.append(
             {
@@ -116,15 +130,30 @@ def cluster_members_payload(cluster: EntityCluster) -> list[dict[str, Any]]:
     return out
 
 
-def build_identity_summary(content_type: ContentType, object_id: int) -> dict[str, Any]:
-    """Knowledge UI: canonical label, aliases, competing flag, ordered clusters."""
+def build_identity_summary(
+    content_type: ContentType, object_id: int, *, public_only: bool = False
+) -> dict[str, Any]:
+    """Knowledge UI: canonical label, aliases, competing flag, ordered clusters.
+
+    ``public_only`` is for callers who are not reviewers: only clusters whose
+    members are all publicly visible are described, and contributor identity is
+    left out.
+    """
     cluster_ids = cluster_distinct_ids_for_subject(content_type, object_id)
+    if public_only:
+        from apps.cidoc_data.public_scope import visible_clusters
+
+        shown = set(
+            visible_clusters(EntityCluster.objects.filter(pk__in=cluster_ids), None)
+            .values_list("pk", flat=True)
+        )
+        cluster_ids = [c for c in cluster_ids if c in shown]
     competing = len(cluster_ids) > 1
 
     memberships = list(
-        active_memberships_for_subject(content_type, object_id).select_related(
-            "entity_cluster", "source"
-        )
+        active_memberships_for_subject(content_type, object_id)
+        .filter(entity_cluster_id__in=cluster_ids)
+        .select_related("entity_cluster", "source")
     )
 
     def sort_key(m: HeritageAssertion) -> tuple[int, str]:
@@ -143,7 +172,7 @@ def build_identity_summary(content_type: ContentType, object_id: int) -> dict[st
             "source_rank": source_type_rank(st),
             "confidence": m.confidence,
             "reconciliation_status": m.reconciliation_status,
-            "contributed_by": m.contributed_by,
+            "contributed_by": "" if public_only else m.contributed_by,
             "source_citation": m.source_citation,
             "assertion_content": m.assertion_content,
             "created_at": m.created_at.isoformat(),
@@ -169,7 +198,7 @@ def build_identity_summary(content_type: ContentType, object_id: int) -> dict[st
                 "best_source_type": best["source_type"] if best else None,
                 "best_source_rank": best["source_rank"] if best else None,
                 "subject_membership_chain": evidence,
-                "members": cluster_members_payload(c),
+                "members": cluster_members_payload(c, public_only=public_only),
             }
         )
 

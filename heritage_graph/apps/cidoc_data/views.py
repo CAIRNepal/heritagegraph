@@ -21,8 +21,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import identity_services
-from .list_visibility import apply_cidoc_list_visibility, apply_cidoc_retrieve_visibility
+from .list_visibility import (
+    apply_cidoc_list_visibility,
+    apply_cidoc_retrieve_visibility,
+    published_metadata_q,
+)
 from .pagination import HeritageLimitOffsetPagination
+from .public_scope import is_privileged, visible_assertions, visible_clusters
 from .publication_policy import is_published_for_rdf, publication_blockers
 
 User = get_user_model()
@@ -32,6 +37,8 @@ from .models import (
     VISIBILITY_CHOICES,
     VISIBILITY_PRIVATE,
     VISIBILITY_PUBLIC,
+    MetaData,
+    Person,
     VisibilityAuditEvent,
 )
 from .registry_validation import coerce_for_jsonschema, validate_payload_for_class_drf
@@ -822,6 +829,18 @@ class PersonRevisionViewSet(viewsets.ModelViewSet):
     queryset = PersonRevision.objects.all()
     serializer_class = PersonRevisionSerializer
 
+    def get_queryset(self):
+        """Revision history follows the person: anonymous callers only see revisions
+        of a publicly visible person; owners also see their own; reviewers see all."""
+        qs = super().get_queryset()
+        if is_privileged(self.request):
+            return qs
+        user = self.request.user
+        visible = Q(person__in=Person.objects.filter(published_metadata_q()))
+        if user.is_authenticated:
+            visible |= Q(person__contributor=user.username)
+        return qs.filter(visible)
+
     def get_permissions(self):
         # Inherited the project default (AllowAny), so anyone could rewrite or
         # delete a person's revision history.
@@ -1003,7 +1022,9 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
             else:
                 qs = qs.filter(id__in=ids)
 
-        return qs
+        # Whatever the filters above ask for, the caller only gets assertions about
+        # records they may see (and never someone else's contributor identity).
+        return visible_assertions(qs, self.request)
 
 
 def _version_conflict_response(exc: DRFValidationError) -> Response | None:
@@ -1033,16 +1054,20 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         locked = self.request.query_params.get("locked")
         if locked is not None and locked != "":
             qs = qs.filter(locked=str(locked).lower() in ("1", "true", "yes"))
-        return qs
+        # A cluster's label, aliases and members come from its member records, so an
+        # anonymous caller only sees clusters whose members are all public.
+        return visible_clusters(qs, self.request)
 
     def get_permissions(self):
         if self.action in (
             "list",
             "retrieve",
             "members",
-            "audit",
         ):
             return [permissions.AllowAny()]
+        if self.action == "audit":
+            # Curation history (who merged/split what, and why) is for reviewers.
+            return [permissions.IsAuthenticated(), IsReviewerOrAdmin()]
         if self.action == "create":
             return [permissions.IsAuthenticated(), IsReviewerOrAdmin()]
         if self.action in (
@@ -1335,7 +1360,9 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         return Response(
             {
                 "cluster_id": str(cluster.id),
-                "members": identity_services.cluster_members_payload(cluster),
+                "members": identity_services.cluster_members_payload(
+                    cluster, public_only=not is_privileged(request)
+                ),
             }
         )
 
@@ -1343,7 +1370,7 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         detail=True,
         methods=["get"],
         url_path="audit",
-        permission_classes=[permissions.AllowAny],
+        permission_classes=[permissions.IsAuthenticated, IsReviewerOrAdmin],
     )
     def audit(self, request, pk=None):
         cluster = self.get_object()
@@ -1382,7 +1409,23 @@ class EntityIdentitySummaryView(APIView):
                 {"detail": f"Unknown entity_type {entity_type!r}."},
                 status=drf_status.HTTP_404_NOT_FOUND,
             )
-        payload = identity_services.build_identity_summary(ct, oid)
+        public_only = not is_privileged(request)
+        if public_only:
+            # Same rule as the record itself: a record the caller cannot see has no
+            # identity summary either (404, not an empty 200, so it is not revealed).
+            model = ct.model_class()
+            visible = (
+                model is not None
+                and issubclass(model, MetaData)
+                and model.objects.filter(published_metadata_q(), pk=oid).exists()
+            )
+            if not visible:
+                return Response(
+                    {"detail": "Not found."}, status=drf_status.HTTP_404_NOT_FOUND
+                )
+        payload = identity_services.build_identity_summary(
+            ct, oid, public_only=public_only
+        )
         return Response(payload)
 
 
