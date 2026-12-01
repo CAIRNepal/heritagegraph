@@ -109,7 +109,10 @@ def _provenance_triples(
             _Triple(belief_uri, DCT_BIBLIO_CITATION, None, (assertion.source_citation[:2000], XSD_STRING))
         )
 
-    agent = (assertion.attributed_to_agent or assertion.contributed_by or "").strip()
+    from apps.cidoc_data.publication_policy import public_attribution
+
+    # Public RDF names no person by default (see public_attribution).
+    agent = public_attribution(assertion)
     if agent:
         a_uri = agent_uri(agent)
         prov.append(_Triple(belief_uri, PROV_WAS_ATTRIBUTED_TO, a_uri, None))
