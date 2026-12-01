@@ -196,3 +196,7 @@ for _origin in (o.strip() for o in _csrf_extra.split(",")):
 
 # OCR / document processing configuration is read from environment in `settings.base`
 # (OCR_ENABLED, OCR_MAX_FILE_BYTES, OCR_MAX_PAGES_PER_DOCUMENT, etc.)
+
+# Private storage for uploaded contribution bundles. Must stay OUTSIDE MEDIA_ROOT
+# and is never served by a public URL.
+BUNDLE_STORAGE_ROOT = os.environ.get("BUNDLE_STORAGE_ROOT", str(BASE_DIR / "private_bundles"))

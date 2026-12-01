@@ -29,6 +29,7 @@ import {
   Plus,
   Search,
   ListChecks,
+  Bot,
 } from "lucide-react";
 import { fadeInUp, staggerContainer, scaleIn, glassCard } from "@/lib/design";
 import { useOntology } from "@/lib/ontology/OntologyProvider";
@@ -214,6 +215,7 @@ function HorizontalScroller({
 
 export default function ContributeDashboard() {
   const t = useTranslations("contributeHub");
+  const tAgent = useTranslations("agentContribute.hubCard");
   const router = useRouter();
   const { registry, reload, degradedReason } = useOntology();
   const hub = registry.contribute_hub ?? {
@@ -372,6 +374,31 @@ export default function ContributeDashboard() {
             <IconArrowRight className="size-3.5 transition-transform" />
           </span>
         </motion.button>
+
+        <motion.div variants={scaleIn} className="sm:col-span-2">
+          <Link
+            href="/contribute/agent"
+            className={cn(
+              "group flex h-full items-start gap-4 p-5",
+              glassCard,
+              "hover:border-primary/40 transition-all"
+            )}
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center bg-primary/10 text-primary">
+              <Bot className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-base font-semibold">{tAgent("title")}</span>
+              <span className="mt-1 block text-sm text-muted-foreground leading-relaxed">
+                {tAgent("description")}
+              </span>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                {tAgent("cta")}
+                <IconArrowRight className="size-3.5 transition-transform" />
+              </span>
+            </span>
+          </Link>
+        </motion.div>
       </motion.div>
 
       {/* Secondary actions — horizontal chips, not a card wall */}

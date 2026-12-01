@@ -25,3 +25,7 @@ class RegisterThrottle(AnonRateThrottle):
 
 class DevLoginThrottle(AnonRateThrottle):
     scope = "dev_login"
+
+
+class BundleUploadThrottle(UserRateThrottle):
+    scope = "bundle_upload"
