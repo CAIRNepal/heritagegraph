@@ -18,6 +18,31 @@ const CATEGORY_KIND: Record<string, string> = {
   rituals: 'conceptual',
 };
 
+/** Landing categories in display order; slugs are the API's discovery resource keys. */
+export const LANDING_CATEGORIES = [
+  'monuments',
+  'festivals',
+  'deities',
+  'persons',
+  'guthis',
+  'rituals',
+] as const;
+
+export type LandingCategory = (typeof LANDING_CATEGORIES)[number];
+
+/**
+ * The API's plural resource key to the singular registry segment used by the
+ * record route `/records/[segment]/[pk]` (the `/resource/<segment>/<pk>` IRI).
+ */
+const RECORD_SEGMENT: Record<LandingCategory, string> = {
+  monuments: 'monument',
+  festivals: 'festival',
+  deities: 'deity',
+  persons: 'person',
+  guthis: 'guthi',
+  rituals: 'ritual',
+};
+
 export function landingCategoryHref(slug: string): string {
   const kind = CATEGORY_KIND[slug];
   return kind ? `${MUSEUM}?kind=${kind}` : MUSEUM;
@@ -27,4 +52,15 @@ export function landingSearchHref(query: string): string {
   const q = query.trim();
   if (!q) return MUSEUM;
   return `${MUSEUM}?${new URLSearchParams({ q }).toString()}`;
+}
+
+/** A featured record's page: the record route, or the museum if the resource is unknown. */
+export function landingRecordHref(resource: string, id: string): string {
+  const segment = RECORD_SEGMENT[resource as LandingCategory];
+  return segment ? `/records/${segment}/${encodeURIComponent(id)}` : MUSEUM;
+}
+
+/** The "View all" destination. */
+export function landingViewAllHref(): string {
+  return MUSEUM;
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { landingCategoryHref, landingSearchHref } from '../landing-routes';
+import {
+  LANDING_CATEGORIES,
+  landingCategoryHref,
+  landingRecordHref,
+  landingSearchHref,
+  landingViewAllHref,
+} from '../landing-routes';
 
 describe('landingCategoryHref', () => {
   it.each([
@@ -30,5 +36,45 @@ describe('landingSearchHref', () => {
 
   it('goes to the museum root for an empty query', () => {
     expect(landingSearchHref('   ')).toBe('/heritage-museum');
+  });
+});
+
+describe('LANDING_CATEGORIES', () => {
+  it('lists the six landing categories in display order', () => {
+    expect([...LANDING_CATEGORIES]).toEqual([
+      'monuments',
+      'festivals',
+      'deities',
+      'persons',
+      'guthis',
+      'rituals',
+    ]);
+  });
+});
+
+describe('landingRecordHref', () => {
+  it.each([
+    ['monuments', '/records/monument/42'],
+    ['festivals', '/records/festival/42'],
+    ['deities', '/records/deity/42'],
+    ['persons', '/records/person/42'],
+    ['guthis', '/records/guthi/42'],
+    ['rituals', '/records/ritual/42'],
+  ])('sends a %s record to %s', (resource, href) => {
+    expect(landingRecordHref(resource, '42')).toBe(href);
+  });
+
+  it('encodes the record id', () => {
+    expect(landingRecordHref('monuments', 'a/b')).toBe('/records/monument/a%2Fb');
+  });
+
+  it('falls back to the museum root for an unknown resource', () => {
+    expect(landingRecordHref('nonsense', '1')).toBe('/heritage-museum');
+  });
+});
+
+describe('landingViewAllHref', () => {
+  it('goes to the museum root', () => {
+    expect(landingViewAllHref()).toBe('/heritage-museum');
   });
 });

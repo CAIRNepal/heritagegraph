@@ -1,4 +1,6 @@
+import { CategoryGrid } from '@/components/landing/CategoryGrid';
 import { ContributeCallout } from '@/components/landing/ContributeCallout';
+import { FeaturedRecords } from '@/components/landing/FeaturedRecords';
 import { LandingHero } from '@/components/landing/LandingHero';
 import { Provenance } from '@/components/landing/Provenance';
 
@@ -19,6 +21,8 @@ export default function HomePage() {
   return (
     <div className="-mx-4 -my-4 md:-mx-6">
       <LandingHero />
+      <CategoryGrid />
+      <FeaturedRecords />
       <Provenance />
       <ContributeCallout />
     </div>
