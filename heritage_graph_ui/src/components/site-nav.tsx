@@ -64,16 +64,28 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: boolean }) {
+export function SiteNav({
+  withSidebarTrigger = false,
+  landing = false,
+}: {
+  withSidebarTrigger?: boolean;
+  /** Landing-style typography for the public pages; the workspace bar omits it. */
+  landing?: boolean;
+}) {
   const t = useTranslations('nav');
   const pathname = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
 
   const referenceActive = REFERENCE.some((r) => isActive(pathname, r.href));
 
+  // The public bar's CTA takes the place of the Dashboard link.
+  const primary = landing ? PRIMARY.filter((p) => p.key !== 'dashboard') : PRIMARY;
+
   const linkCls = (active: boolean) =>
     cn(
-      'relative px-2 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      'relative px-2 py-1.5 transition-colors',
+      landing ? 'label-caps' : 'text-sm',
+      'transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       // The current page is marked with a rule beneath it, not a heavier
       // weight: a weight change makes the whole row jitter as you move between
       // pages, because the labels reflow.
@@ -95,18 +107,30 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
       {/* Wordmark. Never truncates — it is the way back to the front door. */}
       <Link
         href="/"
+        aria-label={t('home')}
         className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <span className="flex size-7 items-center justify-center bg-primary">
-          <BookOpen className="size-3.5 text-primary-foreground" aria-hidden="true" />
-        </span>
-        {/* The same two-tone compound the hero wordmark and the page titles
-            use — bold first half, light second. A single-weight label was the
-            main reason the bar felt unrelated to the page under it. */}
-        <span className="font-serif text-[0.95rem] leading-none tracking-[-0.01em] text-foreground">
-          <span className="font-bold">Heritage</span>
-          <span className="font-light text-muted-foreground">Graph</span>
-        </span>
+        {landing ? (
+          <>
+            <span className="hidden size-8 items-center justify-center bg-primary @[30rem]/header:flex">
+              <BookOpen className="size-4 text-primary-foreground" aria-hidden="true" />
+            </span>
+            <span className="font-serif text-xl tracking-tight text-foreground">HeritageGraph</span>
+          </>
+        ) : (
+          <>
+            <span className="flex size-7 items-center justify-center bg-primary">
+              <BookOpen className="size-3.5 text-primary-foreground" aria-hidden="true" />
+            </span>
+            {/* The same two-tone compound the hero wordmark and the page titles
+                use — bold first half, light second. A single-weight label was the
+                main reason the bar felt unrelated to the page under it. */}
+            <span className="font-serif text-[0.95rem] leading-none tracking-[-0.01em] text-foreground">
+              <span className="font-bold">Heritage</span>
+              <span className="font-light text-muted-foreground">Graph</span>
+            </span>
+          </>
+        )}
       </Link>
 
       {/* Desktop nav. Keyed to the header's own container, not the viewport:
@@ -116,7 +140,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         aria-label={t('navigation')}
         className="ml-3 hidden items-center gap-0.5 @[52rem]/header:flex"
       >
-        {PRIMARY.map(({ key, href }) => (
+        {primary.map(({ key, href }) => (
           <Link key={href} href={href} className={linkCls(isActive(pathname, href))}>
             {t(key)}
           </Link>
@@ -144,7 +168,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           aria-label={t('navigation')}
-          className="ml-1 inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
+          className="ml-1 inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
         >
           <Menu className="size-4.5" aria-hidden="true" />
         </SheetTrigger>

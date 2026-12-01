@@ -11,7 +11,8 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useSession } from 'next-auth/react';
+import Link from 'next/link';
+import { signIn, useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { Github, Mail, ExternalLink } from 'lucide-react';
 
@@ -20,6 +21,10 @@ import { CommandMenuTrigger } from '@/components/command-menu';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserProgressBadge } from '@/components/progression-widgets';
+import { Button } from '@/components/ui/button';
+import { navCta } from '@/lib/nav-cta';
+import { archivalPrimaryButton } from '@/lib/shell-styles';
+import { cn } from '@/lib/utils';
 
 const NotificationBell = dynamic(
   () => import('@/components/notification-bell').then((mod) => mod.NotificationBell),
@@ -34,18 +39,53 @@ const NotificationBell = dynamic(
  * viewport it is only 597px wide, and viewport-keyed breakpoints let controls
  * through that the bar has no room for. None of them can shrink.
  */
-export function HeaderControls() {
+export function HeaderControls({ cta = false }: { cta?: boolean }) {
   const { status } = useSession();
   const authed = status === 'authenticated';
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-2 @[30rem]/header:gap-3">
+    <div className="ml-auto flex shrink-0 items-center gap-1 @[30rem]/header:gap-3">
       <CommandMenuTrigger />
       {authed ? <UserProgressBadge /> : null}
       {authed ? <NotificationBell /> : null}
       <LanguageSwitcher />
-      <AuthButtons />
+      {cta ? <SiteCta /> : null}
+      {cta && !authed ? null : <AuthButtons />}
       <ThemeToggle />
     </div>
+  );
+}
+
+/**
+ * The public bar's solid call-to-action, in the landing's style: a filled
+ * foreground-colour block with an uppercase label. Signed out it starts Google
+ * sign-in; signed in it goes to the workspace (the avatar menu stays beside it).
+ */
+export function SiteCta() {
+  const { status } = useSession();
+  const t = useTranslations('nav');
+  const cta = navCta(status);
+  const cls = cn('shrink-0 rounded-none px-4', archivalPrimaryButton);
+
+  if (cta.action === 'pending') {
+    // Fixed width so the bar does not shift when the session resolves.
+    return (
+      <div
+        aria-hidden="true"
+        className="hidden h-8 w-28 shrink-0 bg-muted @[40rem]/header:block"
+      />
+    );
+  }
+  if (cta.action === 'dashboard') {
+    return (
+      <Button asChild size="sm" className={cn(cls, 'hidden @[40rem]/header:inline-flex')}>
+        <Link href={cta.href}>{t(cta.labelKey)}</Link>
+      </Button>
+    );
+  }
+  return (
+    <Button size="sm" className={cls} onClick={() => signIn('google')}>
+      {t(cta.labelKey)}
+    </Button>
   );
 }
 
@@ -106,13 +146,32 @@ export function SiteFooter() {
  * The bar itself, so both shells share one set of paddings and borders: a flat
  * surface with a 1px hairline beneath it (DESIGN.md: no shadow, no blur).
  */
-export function SiteBar({ children }: { children: React.ReactNode }) {
+export function SiteBar({
+  children,
+  landing = false,
+}: {
+  children: React.ReactNode;
+  /** The public pages' landing-style bar: taller, with a centred max-width row. */
+  landing?: boolean;
+}) {
   return (
     <header
-      className="@container/header sticky top-0 z-40 h-14 border-b border-border bg-background"
+      className={cn(
+        '@container/header sticky top-0 z-40 border-b border-border bg-background',
+        // Both heights come from `--site-header-h` so dependent offsets
+        // (sticky sidebars, viewport-height pages) can track the bar.
+        landing ? 'h-(--site-header-h)' : 'h-14',
+      )}
       role="banner"
     >
-      <div className="relative flex h-full items-center gap-2 px-4 md:px-6">{children}</div>
+      <div
+        className={cn(
+          'relative flex h-full items-center gap-2',
+          landing ? 'mx-auto max-w-7xl gap-3 px-5 md:px-8' : 'px-4 md:px-6',
+        )}
+      >
+        {children}
+      </div>
     </header>
   );
 }

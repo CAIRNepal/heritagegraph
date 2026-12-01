@@ -1,29 +1,38 @@
-import { UnescoEntry } from '@/components/unesco/UnescoEntry';
+import { CategoryGrid } from '@/components/landing/CategoryGrid';
+import { ContributeCallout } from '@/components/landing/ContributeCallout';
+import { FeaturedRecords } from '@/components/landing/FeaturedRecords';
+import { LandingHero } from '@/components/landing/LandingHero';
+import { Provenance } from '@/components/landing/Provenance';
+
+const TITLE = 'HeritageGraph — Explore Nepal’s Cultural Heritage';
+const DESCRIPTION =
+  'Discover the people, places, events and traditions that make up Nepal’s heritage, connected through an open linked-data graph.';
 
 export const metadata = {
-  title: 'HeritageGraph — Nepal on the UNESCO World Heritage List',
-  description:
-    "Nepal's two cultural World Heritage properties: the Kathmandu Valley, inscribed in 1979 as a serial property of seven monument zones, and Lumbini, inscribed in 1997. Every fact traceable, every photograph credited.",
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: 'HeritageGraph — Nepal on the UNESCO World Heritage List',
-    description:
-      'The Kathmandu Valley as a single serial property of seven monument zones, and Lumbini as the second cultural property. A provenance-backed record from CAIR-Nepal.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
   },
 };
 
 /**
- * The public entry experience.
+ * The public landing page at `/`, for signed-in and signed-out visitors alike;
+ * it never redirects.
  *
- * `-mx-4 -my-4 md:-mx-6` cancels the dashboard main's padding so full-bleed
- * photography reaches the edge — the same technique the museum route uses.
- *
- * The dashboard that previously lived here now sits at /dashboard, unchanged.
+ * `-mx-4 -my-4 md:-mx-6` cancels the site layout's main padding, the same
+ * technique the UNESCO entry page and the museum route use.
  */
 export default function HomePage() {
   return (
     <div className="-mx-4 -my-4 md:-mx-6">
-      <UnescoEntry />
+      <LandingHero />
+      <CategoryGrid />
+      <FeaturedRecords />
+      <Provenance />
+      <ContributeCallout />
     </div>
   );
 }
