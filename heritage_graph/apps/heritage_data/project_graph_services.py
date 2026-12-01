@@ -52,12 +52,18 @@ def _revision_edges(entity_ids: set[str]) -> list[dict]:
     return edges
 
 
-def build_project_graph_payload(project: Project) -> dict:
+def build_project_graph_payload(project: Project, user=None) -> dict:
     """
     Return ``{ nodes, edges, isDemo }`` for Cytoscape (project-scoped only).
+
+    Entities are limited to those ``user`` may open under the central policy.
     """
+    from .permissions import scope_entities_for_user
+
     links = list(
-        project.entities.select_related("entity").order_by("added_at")
+        scope_entities_for_user(
+            project.entities.select_related("entity"), user, entity_path="entity"
+        ).order_by("added_at")
     )
     entity_ids = {str(link.entity_id) for link in links}
 

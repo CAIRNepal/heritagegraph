@@ -4668,7 +4668,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         from .project_graph_services import build_project_graph_payload
 
         project = self.get_object()
-        return Response(build_project_graph_payload(project))
+        return Response(build_project_graph_payload(project, request.user))
 
 
 class _ProjectScopedViewSet(viewsets.ModelViewSet):
@@ -4972,7 +4972,13 @@ class ProjectEntityViewSet(_ProjectScopedViewSet):
     def get_queryset(self):
         project = self._get_project()
         self._require_view(project)
-        return project.entities.select_related("entity", "added_by")
+        # Membership grants nothing by itself: link rows are shown only for
+        # entities the caller may open under the central policy.
+        return scope_entities_for_user(
+            project.entities.select_related("entity", "added_by"),
+            self.request.user,
+            entity_path="entity",
+        )
 
     def perform_create(self, serializer):
         project = self._get_project()
@@ -5388,8 +5394,11 @@ class ProjectAssertionHistoryViewSet(viewsets.ViewSet):
             if not ProjectMembership.objects.filter(project=project, user=request.user).exists():
                 raise PermissionDenied("You are not a member of this project.")
 
-        qs = HeritageAssertion.objects.filter(
-            project_id=project.pk,
+        from apps.cidoc_data.public_scope import visible_assertions
+
+        # Project membership alone does not reveal assertions on private records.
+        qs = visible_assertions(
+            HeritageAssertion.objects.filter(project_id=project.pk), request
         ).select_related(
             "supersedes",
         ).order_by("-created_at")

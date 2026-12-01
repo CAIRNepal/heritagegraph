@@ -190,8 +190,9 @@ def scope_entities_for_user(qs, user, entity_path=""):
     ``qs`` is already CulturalEntity, "entity" for Revision/Activity, ...).
 
     * staff: everything;
-    * anyone: their own contributions and entities of projects they own or
-      belong to;
+    * anyone: their own contributions. Project membership grants nothing by
+      itself: a private or restricted record stays hidden from project members
+      and owners who are not its contributor (decision A, #95);
     * reviewers: additionally every non-draft record;
     * everyone else: published (``accepted``) records only, **and only if the typed
       record the entity wraps is itself publicly visible** (a wrapper, its revisions
@@ -221,9 +222,6 @@ def scope_entities_for_user(qs, user, entity_path=""):
     in_hidden_project = ProjectEntity.objects.filter(
         project__in=hidden_projects.values("pk")
     ).values("entity_id")
-    in_member_project = ProjectEntity.objects.filter(
-        project__in=member_projects
-    ).values("entity_id")
 
     if is_reviewer_or_staff(user):
         status_ok = ~Q(**{f"{p}status": "draft"})
@@ -235,7 +233,6 @@ def scope_entities_for_user(qs, user, entity_path=""):
     allowed = status_ok & ~Q(**{f"{p}pk__in": in_hidden_project})
     if authed:
         allowed |= Q(**{f"{p}contributor": user})
-        allowed |= Q(**{f"{p}pk__in": in_member_project})
     return qs.filter(allowed)
 
 
