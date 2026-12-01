@@ -67,11 +67,11 @@ class OrganizationEndpointTests(TestCase):
 
     def _emails(self, client):
         body = client.get(f"{ORGS}{self.org.pk}/").json()
-        detail = {m["username"]: m["email"] for m in body["members"]}
+        detail = {m["username"]: m.get("email") for m in body["members"]}
         resp = client.get(f"{ORGS}{self.org.pk}/members/")
         if resp.status_code != 200:  # the members action requires login
             return (detail,)
-        return (detail, {m["username"]: m["email"] for m in resp.json()})
+        return (detail, {m["username"]: m.get("email") for m in resp.json()})
 
     def test_members_endpoint_requires_login(self):
         resp = self.client_for().get(f"{ORGS}{self.org.pk}/members/")
@@ -79,18 +79,18 @@ class OrganizationEndpointTests(TestCase):
 
     def test_anonymous_sees_no_emails(self):
         for emails in self._emails(self.client_for()):
-            self.assertEqual(set(emails.values()), {""})
+            self.assertEqual(set(emails.values()), {None})
 
     def test_owner_sees_usernames_but_not_members_emails(self):
         for emails in self._emails(self.client_for(self.owner)):
             self.assertEqual(set(emails), {"owner", "member"})
-            self.assertEqual(emails["member"], "")
+            self.assertEqual(emails["member"], None)
             self.assertEqual(emails["owner"], "owner@example.com")  # own email
 
     def test_member_sees_only_their_own_email(self):
         for emails in self._emails(self.client_for(self.member)):
             self.assertEqual(emails["member"], "member@example.com")
-            self.assertEqual(emails["owner"], "")
+            self.assertEqual(emails["owner"], None)
 
     def test_staff_sees_emails(self):
         for emails in self._emails(self.client_for(self.staff)):
