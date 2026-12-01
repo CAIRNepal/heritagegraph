@@ -121,9 +121,21 @@ Generate a new NextAuth secret: `openssl rand -base64 32`.
 
 When `DEBUG=True`, `HERITAGEGRAPH_DEV_AUTH=true`, and `NEXT_PUBLIC_DEV_AUTH=true`:
 
-1. Seed test users: `python manage.py seed_dev_users`
-2. Open `/auth/login` and use **Continue with dev email** (or `POST /api/dev/login/` with `{ "email": "dev@heritagegraph.local" }`)
+1. Seed test users: `python manage.py seed_dev_users` (idempotent; refuses to run unless the dev gate passes)
+2. Open `/auth/login`, find the **Development sign-in** section (marked "Development only") and pick a fixed identity, or type any email (or `POST /api/dev/login/` with `{ "email": "dev@heritagegraph.local" }`)
 3. For API scripts: send header `X-Dev-User: dev@heritagegraph.local` (dev auth chain only)
+
+**Fixed mock identities** (defined in `heritage_graph/apps/heritage_data/dev_identities.py`, mirrored in `heritage_graph_ui/src/lib/dev-identities.ts`):
+
+| Email | Role | Backend representation |
+|-------|------|------------------------|
+| `developer@localhost` | Admin | `is_staff` + `is_superuser`, groups Contributors/Reviewers/Moderators, active `expert_curator` ReviewerRole |
+| `curator@localhost` | Curator | groups Contributors/Reviewers, active `expert_curator` ReviewerRole, not staff |
+| `researcher@localhost` | Researcher | group Contributors only (plain authenticated contributor) |
+
+Roles come only from `seed_dev_users`; `POST /api/dev/login/` never grants privileges, so any other email is a plain user. Sign-in goes through the real backend and returns a real JWT, so every request is still authorized by the backend permission classes (no frontend-only fake session). To switch role, sign out and pick another identity.
+
+**Never enable dev auth in production.** `dev_auth_enabled()` requires `DEBUG=True`, `HERITAGEGRAPH_DEV_AUTH=true` and `DJANGO_ENV != production`; the production compose files also set both flags to `false`. The login page only receives the identity list from its server component when `NODE_ENV=development` and `NEXT_PUBLIC_DEV_AUTH=true`.
 
 **Never enable dev auth in production** (`DEBUG=False` blocks the endpoint even if the env var is set).
 

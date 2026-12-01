@@ -261,7 +261,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - **Ops:** each user turn calls OpenRouter; log at **INFO** only `tier` + `model` (see `chat_completion.py`), not full prompts. Rate-limit or cap at the edge if exposed publicly
 
 **Auth:**
-- `POST /api/token/`, `POST /api/token/refresh/`, `POST /api/dev/login/`: development only (`PASSWORD_AUTH_PATHS_ENABLED`; dev login also needs `HERITAGEGRAPH_DEV_AUTH`). Not routed (404) in production.
+- `POST /api/token/`, `POST /api/token/refresh/`, `POST /api/dev/login/`: development only (`PASSWORD_AUTH_PATHS_ENABLED`; dev login also needs `HERITAGEGRAPH_DEV_AUTH`). Not routed (404) in production. Dev gate `dev_auth_enabled()` also forces off when `DJANGO_ENV=production`. `python manage.py seed_dev_users` seeds fixed mock identities (`developer@localhost` admin, `curator@localhost`, `researcher@localhost`; table in `apps/heritage_data/dev_identities.py`, UI list in `src/lib/dev-identities.ts`); roles only come from the seed, never from the login endpoint.
 - Public registration, Djoser `auth/*` and password reset are removed; Google is the only public login. Django admin password login is unchanged.
 
 ### Frontend Routes — Main app (`heritage_graph_ui`, port 3000)
