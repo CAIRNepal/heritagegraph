@@ -3194,10 +3194,39 @@ git log -p --all -S 'DJANGO_SECRET_KEY' -- .
 <h3 id="development-only-sign-in-no-google">Development-only sign-in (no Google)</h3>
 <p>When <code>DEBUG=True</code>, <code>HERITAGEGRAPH_DEV_AUTH=true</code>, and <code>NEXT_PUBLIC_DEV_AUTH=true</code>:</p>
 <ol>
-<li>Seed test users: <code>python manage.py seed_dev_users</code></li>
-<li>Open <code>/auth/login</code> and use <strong>Continue with dev email</strong> (or <code>POST /api/dev/login/</code> with <code>{ "email": "dev@heritagegraph.local" }</code>)</li>
+<li>Seed test users: <code>python manage.py seed_dev_users</code> (idempotent; refuses to run unless the dev gate passes)</li>
+<li>Open <code>/auth/login</code>, find the <strong>Development sign-in</strong> section (marked "Development only") and pick a fixed identity, or type any email (or <code>POST /api/dev/login/</code> with <code>{ "email": "dev@heritagegraph.local" }</code>)</li>
 <li>For API scripts: send header <code>X-Dev-User: dev@heritagegraph.local</code> (dev auth chain only)</li>
 </ol>
+<p><strong>Fixed mock identities</strong> (defined in <code>heritage_graph/apps/heritage_data/dev_identities.py</code>, mirrored in <code>heritage_graph_ui/src/lib/dev-identities.ts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Email</th>
+<th>Role</th>
+<th>Backend representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>developer@localhost</code></td>
+<td>Admin</td>
+<td><code>is_staff</code> + <code>is_superuser</code>, groups Contributors/Reviewers/Moderators, active <code>expert_curator</code> ReviewerRole</td>
+</tr>
+<tr>
+<td><code>curator@localhost</code></td>
+<td>Curator</td>
+<td>groups Contributors/Reviewers, active <code>expert_curator</code> ReviewerRole, not staff</td>
+</tr>
+<tr>
+<td><code>researcher@localhost</code></td>
+<td>Researcher</td>
+<td>group Contributors only (plain authenticated contributor)</td>
+</tr>
+</tbody>
+</table>
+<p>Roles come only from <code>seed_dev_users</code>; <code>POST /api/dev/login/</code> never grants privileges, so any other email is a plain user. Sign-in goes through the real backend and returns a real JWT, so every request is still authorized by the backend permission classes (no frontend-only fake session). To switch role, sign out and pick another identity.</p>
+<p><strong>Never enable dev auth in production.</strong> <code>dev_auth_enabled()</code> requires <code>DEBUG=True</code>, <code>HERITAGEGRAPH_DEV_AUTH=true</code> and <code>DJANGO_ENV != production</code>; the production compose files also set both flags to <code>false</code>. The login page only receives the identity list from its server component when <code>NODE_ENV=development</code> and <code>NEXT_PUBLIC_DEV_AUTH=true</code>.</p>
 <p><strong>Never enable dev auth in production</strong> (<code>DEBUG=False</code> blocks the endpoint even if the env var is set).</p>
 <p>Use a <strong>separate Google Cloud project</strong> for local development with redirect URI <code>http://localhost:3000/api/auth/callback/google</code> (or your <code>NEXTAUTH_URL</code> + <code>/api/auth/callback/google</code>).</p>
 <hr />
