@@ -134,7 +134,7 @@ export interface CorpusProvenance {
    */
   textAuthorship?: 'unrecorded' | 'sourced';
   textAuthorshipNote?: string;
-  /** Records frozen from the reviewed knowledge graph (scripts/freeze-kg-extension.ts). */
+  /** Records fetched live from the reviewed public knowledge graph (`/api/heritage-demo`). */
   extension?: {
     generatedBy?: string;
     source?: string;
