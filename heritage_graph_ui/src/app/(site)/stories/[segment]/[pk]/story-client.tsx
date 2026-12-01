@@ -150,7 +150,7 @@ export function StoryClient({ segment, pk }: StoryClientProps) {
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-14 pt-6 pl-6">
+          <div className="sticky top-(--site-header-h) pt-6 pl-6">
             <div className="flex items-baseline justify-between border-b border-story-rule pb-3">
               <p className="text-[11px] font-bold tracking-[0.14em] uppercase">
                 {t('mapSoFar')}{' '}

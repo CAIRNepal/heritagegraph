@@ -431,6 +431,22 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "avatar_url",
             "organizations",
         ]
+        # score is derived by the platform; a profile owner cannot set it.
+        read_only_fields = ["score"]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # The address is private: only the profile owner and staff see it.
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        allowed = (
+            user is not None
+            and user.is_authenticated
+            and (user.is_staff or user.pk == instance.user_id)
+        )
+        if not allowed:
+            data.pop("email", None)
+        return data
 
     def get_organizations(self, obj):
         memberships = OrganizationMembership.objects.filter(
@@ -466,6 +482,16 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name",
             "contributor_score",
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Nested everywhere (revisions, queue rows, activities...), so the
+        # address is for platform staff only.
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if not (user is not None and user.is_authenticated and user.is_staff):
+            data.pop("email", None)
+        return data
 
     def get_contributor_score(self, obj):
         try:
@@ -2240,8 +2266,19 @@ class ProjectMembershipSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "project", "invited_by", "created_at", "updated_at"]
 
+    def validate_role(self, value):
+        # Ownership is held by Project.owner and set only when a project is
+        # created; it cannot be handed out through the membership API.
+        if value == ProjectMembership.ROLE_OWNER:
+            raise ValidationError("The owner role cannot be assigned here.")
+        return value
+
     def validate(self, attrs):
         username = (attrs.pop("username", None) or "").strip()
+        if self.instance is not None:
+            # A membership is only ever re-roled: who it belongs to never moves.
+            attrs.pop("user", None)
+            return attrs
         if attrs.get("user") is None and username:
             try:
                 attrs["user"] = User.objects.get(username=username)

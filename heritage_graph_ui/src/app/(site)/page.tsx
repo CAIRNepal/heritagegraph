@@ -4,10 +4,18 @@ import { FeaturedRecords } from '@/components/landing/FeaturedRecords';
 import { LandingHero } from '@/components/landing/LandingHero';
 import { Provenance } from '@/components/landing/Provenance';
 
+const TITLE = 'HeritageGraph — Explore Nepal’s Cultural Heritage';
+const DESCRIPTION =
+  'Discover the people, places, events and traditions that make up Nepal’s heritage, connected through an open linked-data graph.';
+
 export const metadata = {
-  title: 'HeritageGraph — Explore Nepal’s Cultural Heritage',
-  description:
-    'Discover the people, places, events and traditions that make up Nepal’s heritage, connected through an open linked-data graph.',
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    type: 'website',
+  },
 };
 
 /**

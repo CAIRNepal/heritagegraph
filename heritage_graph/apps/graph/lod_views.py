@@ -9,6 +9,7 @@ from apps.graph.kg_engine.engine import get_kg_engine
 from apps.graph.kg_engine.partitions import GraphPartition
 from apps.graph.kg_engine.uris import is_safe_iri
 from apps.graph.ontology_config import RDF_PREFIXES
+from apps.graph.optional_services import rdf_not_configured_response
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseNotFound, HttpResponseRedirect
 from django.views import View
@@ -31,6 +32,9 @@ class LodResourceView(View):
     """
 
     def get(self, request, path: str, *args, **kwargs):
+        unavailable = rdf_not_configured_response()
+        if unavailable is not None:
+            return unavailable
         uri = _resource_path_from_request(path)
         # `<path:path>` accepts `>`, `{`, `}` and whitespace once URL-decoded,
         # and this view queries the store directly -- bypassing the CARE filters
@@ -170,6 +174,9 @@ class VoidDatasetView(View):
         if path.is_file():
             body = path.read_text(encoding="utf-8")
         else:
+            unavailable = rdf_not_configured_response()
+            if unavailable is not None:
+                return unavailable
             from apps.graph.kg_engine.void_generator import generate_void_dcat
 
             body = generate_void_dcat()

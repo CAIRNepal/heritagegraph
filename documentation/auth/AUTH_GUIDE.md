@@ -27,7 +27,7 @@
 
 ## Architecture Overview
 
-HeritageGraph auth has **two layers** — a **frontend** (NextAuth v4) and a **backend** (Django REST Framework). Every authenticaton flow follows the same pattern:
+HeritageGraph auth has **two layers** — a **frontend** (NextAuth v4) and a **backend** (Django REST Framework). Every authentication flow follows the same pattern:
 
 ```
                   ┌──────────────────┐

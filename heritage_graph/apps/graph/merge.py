@@ -8,6 +8,7 @@ Called by MergeRequestViewSet after approval:
 
 from __future__ import annotations
 
+from task_dispatch import safe_delay
 import logging
 import uuid as _uuid_mod
 from typing import Any
@@ -114,8 +115,8 @@ def _enqueue_lod_tasks(*, merge_request_id: str) -> None:
     try:
         from apps.graph.tasks import export_nanopubs_for_merge, regen_void_dcat
 
-        export_nanopubs_for_merge.delay(merge_request_id)
-        regen_void_dcat.delay()
+        safe_delay(export_nanopubs_for_merge, merge_request_id)
+        safe_delay(regen_void_dcat)
     except Exception as exc:
         logger.warning("_enqueue_lod_tasks: could not enqueue tasks: %s", exc)
 
@@ -131,7 +132,7 @@ def _enqueue_lod_tasks(*, merge_request_id: str) -> None:
             .first()
         )
         if snapshot is not None:
-            mint_doi.delay(str(snapshot.pk))
+            safe_delay(mint_doi, str(snapshot.pk))
     except Exception as exc:
         logger.warning("_enqueue_lod_tasks: could not enqueue mint_doi: %s", exc)
 

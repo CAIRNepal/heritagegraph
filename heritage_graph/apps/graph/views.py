@@ -13,6 +13,7 @@ from apps.graph.kg_engine.lux_museum import (
 )
 from apps.graph.kg_engine.museum_graph_enrichment import enrich_museum_graph_nodes
 from apps.graph.kg_engine.partitions import GraphPartition
+from apps.graph.optional_services import rdf_not_configured_response
 from rest_framework import permissions, status
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
@@ -91,6 +92,9 @@ class KnowledgeGraphStatsView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
+        unavailable = rdf_not_configured_response()
+        if unavailable is not None:
+            return unavailable
         engine = get_kg_engine()
         stats = engine.stats()
         return Response(
@@ -112,6 +116,9 @@ class KnowledgeGraphNeighborhoodView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
+        unavailable = rdf_not_configured_response()
+        if unavailable is not None:
+            return unavailable
         uri = (request.query_params.get("uri") or "").strip()
         if not uri:
             return Response(
@@ -142,6 +149,9 @@ class KnowledgeGraphQueryView(APIView):
     throttle_classes = [ScopedRateThrottle]
 
     def post(self, request, *args, **kwargs):
+        unavailable = rdf_not_configured_response()
+        if unavailable is not None:
+            return unavailable
         sparql = (request.data.get("query") or request.data.get("sparql") or "").strip()
         if not sparql:
             return Response(
@@ -179,6 +189,9 @@ class KnowledgeGraphGraphView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
+        unavailable = rdf_not_configured_response()
+        if unavailable is not None:
+            return unavailable
         node_limit = min(int(request.query_params.get("node_limit") or 2000), 5000)
         edge_limit = min(int(request.query_params.get("edge_limit") or 3000), 10000)
         # Default to the curated graph: a public/unauthenticated request only ever

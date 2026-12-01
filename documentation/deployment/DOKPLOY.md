@@ -110,7 +110,8 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 
 | Variable | Service(s) | Notes |
 |----------|------------|--------|
-| `RDF_SYNC_ENABLED` | `backend` | Default `true` — projects accepted records to Oxigraph |
+| `RDF_SYNC_ENABLED` | `backend` | Optional. Default off unless `RDF_ENDPOINT_URL` is set; `true` projects accepted records to Oxigraph. Core flows do not need it |
+| `ASYNC_TASKS_ENABLED` | `backend` | Optional. Default off unless `CELERY_BROKER_URL` is set (no worker is shipped); when off, background tasks are skipped with a log line |
 | `RDF_ENDPOINT_URL` / `RDF_QUERY_URL` | `backend` | Point at internal `http://oxigraph:7878/...` in compose |
 | `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` | `backend` (when async enabled) | `redis://redis:6379/0` and `…/1` |
 | `OCR_ENABLED` | `backend` | Default `false` — set `true` only after restoring `ocr-worker` |

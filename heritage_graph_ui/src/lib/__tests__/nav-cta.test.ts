@@ -15,7 +15,7 @@ describe('navCta', () => {
     });
   });
 
-  it('does not flash the dashboard CTA while the session is loading', () => {
-    expect(navCta('loading').action).toBe('sign-in');
+  it('offers nothing clickable while the session is loading', () => {
+    expect(navCta('loading')).toEqual({ action: 'pending' });
   });
 });

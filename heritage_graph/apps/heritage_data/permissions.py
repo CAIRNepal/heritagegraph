@@ -133,3 +133,109 @@ class IsSchemaExtensionModerator(permissions.BasePermission):
         if request.user.is_staff:
             return True
         return request.user.groups.filter(name="Moderators").exists()
+
+# ---------------------------------------------------------------------------
+# Phase 0A helpers: reviewer check, authorship, and record visibility scoping.
+# Imports of models are local to avoid a circular import (models -> permissions
+# is not a dependency, but views/serializers import both).
+# ---------------------------------------------------------------------------
+
+
+def is_reviewer_or_staff(user) -> bool:
+    """Staff or an active reviewer role (any persona)."""
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_staff:
+        return True
+    role = getattr(user, "reviewer_role", None)
+    return bool(role is not None and role.is_active)
+
+
+def user_authored_entity(user, entity) -> bool:
+    """True when ``user`` contributed the record or wrote the revision under review.
+
+    A merged fork stages a revision on someone else's record, so the author of
+    the staged revision counts as an author too.
+    """
+    if not user or not user.is_authenticated:
+        return False
+    if entity.contributor_id == user.id:
+        return True
+    revision = entity.current_revision or entity.get_latest_revision()
+    return bool(revision is not None and revision.created_by_id == user.id)
+
+
+def forbid_self_review(user, entity, verb="review") -> None:
+    """Raise 403 when a reviewer acts on a contribution they authored."""
+    if user_authored_entity(user, entity):
+        raise PermissionDenied(f"You cannot {verb} a contribution you authored.")
+
+
+def forbid_own_proposal(user, proposal) -> None:
+    """Raise 403 when a moderator decides their own proposal."""
+    if proposal.author_id == user.id:
+        raise PermissionDenied("You cannot approve or reject your own proposal.")
+
+
+def _owner_or_member_q(user):
+    from django.db.models import Q
+
+    return Q(owner=user) | Q(memberships__user=user)
+
+
+def scope_entities_for_user(qs, user, entity_path=""):
+    """Limit a queryset of (or related to) CulturalEntity to what ``user`` may read.
+
+    ``entity_path`` is the lookup path from ``qs.model`` to the entity ("" when
+    ``qs`` is already CulturalEntity, "entity" for Revision/Activity, ...).
+
+    * staff: everything;
+    * anyone: their own contributions and entities of projects they own or
+      belong to;
+    * reviewers: additionally every non-draft record;
+    * everyone else: published (``accepted``) records only;
+    * records linked to a non-public project stay hidden from people who are
+      not members of that project (own contributions excepted).
+    """
+    from django.db.models import Q
+
+    from .models import Project, ProjectEntity
+
+    if user is not None and user.is_authenticated and user.is_staff:
+        return qs
+
+    p = f"{entity_path}__" if entity_path else ""
+    authed = user is not None and user.is_authenticated
+
+    member_projects = (
+        Project.objects.filter(_owner_or_member_q(user)).values("pk")
+        if authed
+        else Project.objects.none().values("pk")
+    )
+    hidden_projects = Project.objects.exclude(
+        visibility=Project.VISIBILITY_PUBLIC
+    ).exclude(pk__in=member_projects)
+    in_hidden_project = ProjectEntity.objects.filter(
+        project__in=hidden_projects.values("pk")
+    ).values("entity_id")
+    in_member_project = ProjectEntity.objects.filter(
+        project__in=member_projects
+    ).values("entity_id")
+
+    if is_reviewer_or_staff(user):
+        status_ok = ~Q(**{f"{p}status": "draft"})
+    else:
+        status_ok = Q(**{f"{p}status": "accepted"})
+
+    allowed = status_ok & ~Q(**{f"{p}pk__in": in_hidden_project})
+    if authed:
+        allowed |= Q(**{f"{p}contributor": user})
+        allowed |= Q(**{f"{p}pk__in": in_member_project})
+    return qs.filter(allowed)
+
+
+def can_manage_project_members(user, project) -> bool:
+    """Only the project owner (or platform staff) manages membership."""
+    if not user or not user.is_authenticated:
+        return False
+    return bool(user.is_staff or project.owner_id == user.id)
