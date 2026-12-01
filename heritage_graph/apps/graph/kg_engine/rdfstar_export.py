@@ -33,6 +33,10 @@ def export_rdfstar_trig(output_path: Path) -> int:
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
     ).iterator():
+        from apps.graph.kg_engine.engine import assertion_is_publishable
+
+        if not assertion_is_publishable(assertion):
+            continue
         subj = resource_uri_for_instance_from_assertion(assertion)
         obj = resource_uri_for_object_assertion(assertion)
         if not subj or not obj:

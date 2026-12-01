@@ -83,6 +83,7 @@ def _project_entity_now(instance: Any) -> None:
 
     if not is_published_for_rdf(instance):
         delete_subject_from_store(uri=_resource_uri(instance))
+        _withdraw_assertions_touching(instance)
         return
 
     from apps.cidoc_data.rdf_entity_projection import tripleset_for_metadata_instance
@@ -99,6 +100,32 @@ def _project_entity_now(instance: Any) -> None:
         managed_predicate_iris=managed_preds,
     )
     _publish_edges_touching(instance)
+
+
+def _withdraw_assertions_touching(instance: Any) -> None:
+    """Remove the assertion, provenance and snapshot graphs of every assertion that
+    names a record that is no longer published.
+
+    ``publish_assertion`` writes those graphs only while both ends are published,
+    but nothing removed them on withdrawal, so they kept flowing into deposits.
+    """
+    from django.contrib.contenttypes.models import ContentType
+    from django.db.models import Q
+
+    from apps.cidoc_data.models import HeritageAssertion
+    from apps.graph.kg_engine.engine import get_kg_engine
+
+    ct = ContentType.objects.get_for_model(instance, for_concrete_model=True)
+    touching = HeritageAssertion.objects.filter(
+        Q(content_type=ct, object_id=instance.pk)
+        | Q(object_content_type=ct, object_object_id=instance.pk)
+    )
+    engine = get_kg_engine()
+    for assertion in touching:
+        try:
+            engine.unpublish_assertion(assertion)
+        except Exception:
+            logger.exception("Could not withdraw assertion %s", assertion.pk)
 
 
 def _publish_edges_touching(instance: Any) -> None:

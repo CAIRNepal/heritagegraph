@@ -84,6 +84,30 @@ def django_instance_from_assertion(assertion: Any, *, as_object: bool = False) -
         return None
 
 
+def assertion_is_publishable(assertion: Any) -> bool:
+    """True when an assertion may leave the platform (public graph, dumps, deposits).
+
+    The same rule ``publish_assertion`` applies: the assertion is accepted and
+    curated, and **every record it names is itself published** under the central
+    policy. An accepted assertion about a private record is not publishable.
+    """
+    from apps.cidoc_data.publication_policy import (
+        is_curated_assertion,
+        is_published_for_rdf,
+    )
+
+    if not is_curated_assertion(assertion):
+        return False
+    subject = django_instance_from_assertion(assertion, as_object=False)
+    if subject is None or not is_published_for_rdf(subject):
+        return False
+    if assertion.object_content_type_id is not None:
+        obj = django_instance_from_assertion(assertion, as_object=True)
+        if obj is None or not is_published_for_rdf(obj):
+            return False
+    return True
+
+
 def _linked_cidoc_instance(entity: Any) -> Any | None:
     """The CIDOC MetaData row a CulturalEntity wrapper represents, or None.
 

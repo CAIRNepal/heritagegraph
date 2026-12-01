@@ -45,11 +45,16 @@ def build_linkset_ttl() -> str:
                 continue
             try:
                 obj = model.objects.get(pk=oid)
-                member_uris.append(resource_uri_for_instance(obj))
             except model.DoesNotExist:
                 continue
+            from apps.cidoc_data.publication_policy import is_published_for_rdf
+
+            if not is_published_for_rdf(obj):
+                continue
+            member_uris.append(resource_uri_for_instance(obj))
         if not member_uris:
-            member_uris = [f"{base}/cluster/{cluster.id}"]
+            # No published member: nothing about this cluster leaves the platform.
+            continue
         for _key, iri in ext.items():
             if not iri or not str(iri).startswith("http"):
                 continue
