@@ -15,7 +15,7 @@ export type PrecheckIssue =
   | { code: "zip_mixed" };
 
 export function baseName(file: File): string {
-  const n = file.name.split(/[\/]/).pop();
+  const n = file.name.split(/[\\/]/).pop();
   return n || file.name;
 }
 
