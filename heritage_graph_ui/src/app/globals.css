@@ -281,6 +281,18 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* Landing hero heading: serif display size, tighter tracking on desktop. */
+@utility text-display {
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+  letter-spacing: -0.015em;
+  @media (min-width: 48rem) {
+    font-size: 3.5rem;
+    line-height: 4rem;
+    letter-spacing: -0.02em;
+  }
+}
 @utility reading-column {
   max-width: 65ch;
   margin-inline: auto;
