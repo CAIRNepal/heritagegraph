@@ -21,7 +21,6 @@
  */
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -113,7 +112,9 @@ export function SiteNav({
       >
         {landing ? (
           <>
-            <Image src="/logo.svg" alt="" width={32} height={32} priority />
+            <span className="hidden size-8 items-center justify-center bg-primary @[30rem]/header:flex">
+              <BookOpen className="size-4 text-primary-foreground" aria-hidden="true" />
+            </span>
             <span className="font-serif text-xl tracking-tight text-foreground">HeritageGraph</span>
           </>
         ) : (
@@ -167,7 +168,7 @@ export function SiteNav({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           aria-label={t('navigation')}
-          className="ml-1 inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
+          className="ml-1 inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @[52rem]/header:hidden"
         >
           <Menu className="size-4.5" aria-hidden="true" />
         </SheetTrigger>

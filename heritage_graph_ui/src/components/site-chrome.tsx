@@ -43,7 +43,7 @@ export function HeaderControls({ cta = false }: { cta?: boolean }) {
   const { status } = useSession();
   const authed = status === 'authenticated';
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-2 @[30rem]/header:gap-3">
+    <div className="ml-auto flex shrink-0 items-center gap-1 @[30rem]/header:gap-3">
       <CommandMenuTrigger />
       {authed ? <UserProgressBadge /> : null}
       {authed ? <NotificationBell /> : null}

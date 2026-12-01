@@ -6,8 +6,8 @@ export function Provenance() {
   const t = useTranslations('landingHome.provenance');
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-20 md:px-8" aria-labelledby="provenance-h">
-      <h2 id="provenance-h" className="mb-6 border-b pb-3 text-3xl">
+    <section className="mx-auto max-w-6xl px-5 pb-20 pt-12 md:px-8" aria-labelledby="provenance-h">
+      <h2 id="provenance-h" className="mb-6 border-b pb-3 font-serif text-3xl">
         {t('title')}
       </h2>
       <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
@@ -21,7 +21,7 @@ export function Provenance() {
               <span className="label-caps text-primary">
                 {t('stepLabel')} {i + 1}
               </span>
-              <h3 className="mt-2 text-xl">{t(`steps.${key}.title`)}</h3>
+              <h3 className="mt-2 font-serif text-xl">{t(`steps.${key}.title`)}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{t(`steps.${key}.body`)}</p>
             </li>
           ))}

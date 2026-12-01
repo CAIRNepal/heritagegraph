@@ -9,10 +9,10 @@ export function ContributeCallout() {
   const t = useTranslations('landingHome.contribute');
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-20 md:px-8" aria-labelledby="contribute-h">
+    <section className="mx-auto max-w-6xl px-5 pb-20 md:px-8" aria-labelledby="contribute-h">
       <div className="flex flex-col gap-6 border bg-muted p-8 md:flex-row md:items-center md:justify-between md:p-12">
         <div className="max-w-[60ch]">
-          <h2 id="contribute-h" className="text-3xl">
+          <h2 id="contribute-h" className="font-serif text-3xl">
             {t('title')}
           </h2>
           <p className="mt-3 font-serif text-lg text-muted-foreground">{t('body')}</p>
