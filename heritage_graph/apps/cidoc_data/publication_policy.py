@@ -125,6 +125,28 @@ def is_published_for_rdf(instance: Any) -> bool:
     return has_publishable_label(instance)
 
 
+ANONYMOUS_ATTRIBUTION = "Anonymous contributor"
+# Agents that are software, not people: their label is provenance, not personal data.
+_MACHINE_AGENT_PREFIX = "pipeline/"
+
+
+def public_attribution(assertion: Any) -> str:
+    """Who a public export may name as the source of an assertion (#95).
+
+    Contributor identity (``contributed_by`` may be an email or a name, and
+    ``attributed_to_agent`` is often a username) is kept in the database but is
+    never written to public RDF by default. Machine pipeline agents keep their
+    label, so AI origin stays visible. Everyone else is the anonymous label.
+
+    Named attribution would need an explicit per-contributor opt-in; none is
+    modelled yet, so this is the single place to add it.
+    """
+    agent = (getattr(assertion, "attributed_to_agent", "") or "").strip()
+    if agent.startswith(_MACHINE_AGENT_PREFIX):
+        return agent
+    return ANONYMOUS_ATTRIBUTION
+
+
 def is_curated_assertion(assertion: Any) -> bool:
     """True when an accepted assertion may project an edge into graph/public."""
     if getattr(assertion, "reconciliation_status", None) != "accepted":

@@ -20,6 +20,7 @@ from apps.graph.kg_engine.uris import relationship_predicate_uri
 
 def export_rdfstar_trig(output_path: Path) -> int:
     from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import public_attribution
 
     prov_base = GraphPartition.PROVENANCE.uri(suffix="") or ""
     lines = [
@@ -47,7 +48,7 @@ def export_rdfstar_trig(output_path: Path) -> int:
         belief = assertion_uri(assertion.pk)
         # RDF 1.2 quoted-triple annotation (TriG)
         lines.append(f"  << <{subj}> <{pred}> <{obj}> >>")
-        lines.append(f"    prov:wasAttributedTo \"{assertion.contributed_by or 'unknown'}\" ;")
+        lines.append(f"    prov:wasAttributedTo \"{public_attribution(assertion)}\" ;")
         lines.append(f"    crminf:J2_concluded_that \"{assertion.crminf_conclusion or assertion.confidence}\" ;")
         lines.append(f"    prov:wasDerivedBy <{belief}> .")
         count += 1
