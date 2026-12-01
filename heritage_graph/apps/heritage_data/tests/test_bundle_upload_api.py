@@ -169,6 +169,14 @@ class BundleApiTests(APITestCase):
         self.assertEqual(r.status_code, 409)
         self.assertEqual(r.data["existing_project_id"], first.data["project_id"])
 
+    def test_duplicate_conflict_hides_other_users_project_id(self):
+        self.client.force_authenticate(self.user)
+        self.post()
+        self.client.force_authenticate(self.other)
+        r = self.post()
+        self.assertEqual(r.status_code, 409)
+        self.assertNotIn("existing_project_id", r.data)
+
     def test_duplicate_sha256_409(self):
         self.client.force_authenticate(self.user)
         self.post()

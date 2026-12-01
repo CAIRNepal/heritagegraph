@@ -4730,7 +4730,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
             Q(bundle_id=result.bundle_id) | Q(sha256=digest)
         ).first()
         if existing:
-            return self._bundle_conflict(existing, result.bundle_id)
+            return self._bundle_conflict(request, existing, result.bundle_id)
 
         title = (request.data.get("title") or "").strip()[:200]
         title = title or f"Contribution {result.bundle_id}"[:200]
@@ -4792,7 +4792,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
                 Q(bundle_id=result.bundle_id) | Q(sha256=digest)
             ).first()
             if existing:
-                return self._bundle_conflict(existing, result.bundle_id)
+                return self._bundle_conflict(request, existing, result.bundle_id)
             raise
         except Exception:
             bundle_storage.delete_archive(stored_path)
@@ -4810,15 +4810,16 @@ class ProjectViewSet(viewsets.ModelViewSet):
         )
 
     @staticmethod
-    def _bundle_conflict(existing, bundle_id):
-        return Response(
-            {
-                "detail": f"This bundle (id '{bundle_id}') or an identical archive was "
-                "already uploaded.",
-                "existing_project_id": str(existing.project_id),
-            },
-            status=status.HTTP_409_CONFLICT,
-        )
+    def _bundle_conflict(request, existing, bundle_id):
+        body = {
+            "detail": f"This bundle (id '{bundle_id}') or an identical archive was "
+            "already uploaded.",
+        }
+        # Only point at the existing item when it is the caller's own; otherwise
+        # the id would leak another contributor's submission.
+        if existing.uploader_id == request.user.id:
+            body["existing_project_id"] = str(existing.project_id)
+        return Response(body, status=status.HTTP_409_CONFLICT)
 
     @action(detail=True, methods=["get"], url_path="bundle", url_name="bundle-download")
     def bundle_download(self, request, slug=None):

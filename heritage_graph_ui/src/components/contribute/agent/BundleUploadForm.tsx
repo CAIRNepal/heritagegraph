@@ -151,7 +151,9 @@ export function BundleUploadForm() {
             <p>{t("successBody")}</p>
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm">
-                <Link href="/contribute/projects">{t("successLink")}</Link>
+                <Link href={`/contribute/projects/${result.data.project_slug}`}>
+                  {t("successLink")}
+                </Link>
               </Button>
               <Button type="button" size="sm" variant="outline" onClick={reset}>
                 {t("uploadAnother")}

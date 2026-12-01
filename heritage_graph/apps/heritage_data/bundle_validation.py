@@ -122,9 +122,9 @@ def files_from_zip(data: bytes) -> dict[str, bytes]:
                 problems.append(
                     err(
                         "unsafe_path",
-                        f"Archive entry '{info.filename}' is not allowed: files must sit at "
-                        "the top level of the archive, with no folders, '..', absolute "
-                        "paths or symlinks.",
+                        f"Archive entry '{info.filename}' is not allowed: files must "
+                        "sit at the top level of the archive, with no folders, '..', "
+                        "absolute paths or symlinks.",
                         info.filename,
                     )
                 )
@@ -148,7 +148,8 @@ def files_from_zip(data: bytes) -> dict[str, bytes]:
                                 [
                                     err(
                                         "too_large",
-                                        f"The archive expands to more than {_mb(limit)}.",
+                                        "The archive expands to more than "
+                                        f"{_mb(limit)}.",
                                     )
                                 ]
                             )

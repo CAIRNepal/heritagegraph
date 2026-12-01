@@ -72,7 +72,10 @@ class ValidateTests(SimpleTestCase):
         self.assertIn("uncovered_file", codes(r))
 
     def test_quad_outside_named_graph(self):
-        other = f'<https://example.org/e/2> <{LABEL}> "x" <https://example.org/graph/other> .\n'
+        other = (
+            f'<https://example.org/e/2> <{LABEL}> "x" '
+            "<https://example.org/graph/other> .\n"
+        )
         r = bv.validate(make_bundle(nq=(QUAD + other).encode()))
         self.assertIn("quad_outside_named_graph", codes(r))
 

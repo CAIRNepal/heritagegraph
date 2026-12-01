@@ -2,6 +2,7 @@
 
 export interface BundleUploadSuccess {
   project_id: string;
+  project_slug: string;
   bundle_id: string;
   status: "in_review";
   summary?: Record<string, unknown>;
