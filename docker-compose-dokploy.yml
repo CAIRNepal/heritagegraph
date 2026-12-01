@@ -206,6 +206,7 @@ services:
     volumes:
       - backend-static:/app/heritage_graph/staticfiles
       - backend-media:/app/heritage_graph/media
+      - backend-gallery-private:/app/private_media
       - backend-schema-overlay:/app/schema-overlay
     networks:
       - internal
@@ -428,6 +429,8 @@ volumes:
   redis-data:
     driver: local
   backend-static:
+    driver: local
+  backend-gallery-private:
     driver: local
   backend-media:
     driver: local

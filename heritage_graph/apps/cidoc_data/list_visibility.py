@@ -1,9 +1,35 @@
-"""Queryset visibility for public CIDOC list/retrieve (knowledge tables, discovery)."""
+"""The one visibility resolver for CIDOC reads (fails closed).
+
+Rules, for every read path (lists, retrieve, custom actions, search, related,
+assertions, identity summaries, clusters, sources, nested serializers):
+
+- An allowlist: a row is public only when ``access_tier == "public"`` (and its
+  workflow status is published). Null, unknown or future tier values are never
+  visible to non-staff.
+- Anonymous and ordinary users see public rows only.
+- A contributor additionally sees rows they own (``contributor`` for entity
+  rows, ``contributed_by`` for sources), never another contributor's.
+- Staff see everything.
+- A relation (assertion, cluster membership) is visible only when both ends
+  are visible. Hidden relations are omitted, not redacted.
+
+Add new read paths by calling into this module; do not filter inline.
+"""
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from apps.cidoc_data.publication_policy import PUBLISHED_STATUSES
+from django.apps import apps as django_apps
 from django.db.models import Q, QuerySet
+
+PUBLIC_TIER = "public"
+
+#: ViewSet actions that mutate. Object access for these is decided by
+#: permission classes (owner / reviewer), not read visibility, so reviewers can
+#: still moderate rows the public cannot see.
+WRITE_ACTIONS = frozenset({"create", "update", "partial_update", "destroy"})
 
 
 def _is_truthy(value: str | None) -> bool:
@@ -18,10 +44,151 @@ def published_metadata_q() -> Q:
     is withheld from every public surface.
     """
     return (
-        Q(status__in=PUBLISHED_STATUSES)
-        | Q(status__isnull=True)
-        | Q(status="")
-    ) & Q(access_tier="public")
+        Q(status__in=PUBLISHED_STATUSES) | Q(status__isnull=True) | Q(status="")
+    ) & Q(access_tier=PUBLIC_TIER)
+
+
+def _viewer(user_or_request):
+    """``(is_authenticated, is_staff, username)`` for a user or request.
+
+    ``None`` and anonymous users are the least-privileged viewer.
+    """
+    user = getattr(user_or_request, "user", user_or_request)
+    is_auth = bool(user and getattr(user, "is_authenticated", False))
+    is_staff = bool(is_auth and (user.is_staff or user.is_superuser))
+    username = getattr(user, "username", None) if is_auth else None
+    return is_auth, is_staff, username
+
+
+def is_staff_viewer(user_or_request) -> bool:
+    return _viewer(user_or_request)[1]
+
+
+def visible_rows_q(user_or_request) -> Q:
+    """Q for MetaData-backed rows this viewer may read (empty Q for staff)."""
+    _, is_staff, username = _viewer(user_or_request)
+    if is_staff:
+        return Q()
+    if username:
+        return published_metadata_q() | Q(contributor=username)
+    return published_metadata_q()
+
+
+def _can_see_every_source(user_or_request) -> bool:
+    """Staff, plus the curator groups that already moderated sources."""
+    is_auth, is_staff, _ = _viewer(user_or_request)
+    if is_staff:
+        return True
+    user = getattr(user_or_request, "user", user_or_request)
+    return bool(
+        is_auth and user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
+    )
+
+
+def _datasource_q(user_or_request) -> Q:
+    if _can_see_every_source(user_or_request):
+        return Q()
+    q = Q(access_tier=PUBLIC_TIER)
+    if _viewer(user_or_request)[0]:
+        user = getattr(user_or_request, "user", user_or_request)
+        # Sensitive/indigenous sources stay curator-only even for the uploader
+        # (CARE; pinned by test_security_phase0a).
+        q |= Q(contributed_by=user) & ~Q(access_tier="sensitive_indigenous")
+    return q
+
+
+def apply_datasource_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
+    """DataSource rows: public, or owned by the viewer, or all for curators."""
+    return queryset.filter(_datasource_q(user_or_request))
+
+
+def _tier_q_for_model(model, user_or_request) -> Q | None:
+    """Visibility Q for a tiered model, or ``None`` if the model has no tier."""
+    if "access_tier" not in {f.name for f in model._meta.concrete_fields}:
+        return None
+    from apps.cidoc_data.models import DataSource, MetaData
+
+    if issubclass(model, MetaData):
+        return visible_rows_q(user_or_request)
+    if model is DataSource:
+        return _datasource_q(user_or_request)
+    # A tiered model the resolver was never taught about: public rows only.
+    return Q(access_tier=PUBLIC_TIER)
+
+
+@lru_cache(maxsize=1)
+def _tiered_integer_pk_models() -> tuple:
+    """Models an assertion can point at (integer pk) that carry an access tier."""
+    out = []
+    for model in django_apps.get_models():
+        if model._meta.abstract or model._meta.proxy:
+            continue
+        if model._meta.pk.get_internal_type() not in {
+            "AutoField",
+            "BigAutoField",
+            "IntegerField",
+        }:
+            continue
+        if "access_tier" in {f.name for f in model._meta.concrete_fields}:
+            out.append(model)
+    return tuple(out)
+
+
+def entity_is_visible(model, pk, user_or_request) -> bool:
+    """True when the viewer may see ``model`` row ``pk``.
+
+    Untiered models carry no tier and stay visible; tiered rows follow the
+    resolver. A missing row is not visible.
+    """
+    q = _tier_q_for_model(model, user_or_request)
+    if q is None:
+        return True
+    try:
+        return model.objects.filter(q, pk=pk).exists()
+    except (ValueError, TypeError):
+        return False
+
+
+def _end_visible_q(ct_field: str, id_field: str, user_or_request) -> Q:
+    """Q: the entity at one end of an assertion is visible, absent or untiered."""
+    from django.contrib.contenttypes.models import ContentType
+
+    ok = Q(**{f"{ct_field}__isnull": True})
+    tiered_ct_ids = []
+    for model in _tiered_integer_pk_models():
+        ct = ContentType.objects.get_for_model(model)
+        tiered_ct_ids.append(ct.pk)
+        rows = model.objects.filter(_tier_q_for_model(model, user_or_request))
+        ok |= Q(**{ct_field: ct.pk, f"{id_field}__in": rows.values("pk")})
+    # Untiered entity types have no tier to enforce.
+    ok |= ~Q(**{f"{ct_field}__in": tiered_ct_ids})
+    return ok
+
+
+def apply_assertion_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
+    """Assertions are visible only when both subject and object are visible."""
+    if is_staff_viewer(user_or_request):
+        return queryset
+    return queryset.filter(
+        _end_visible_q("content_type", "object_id", user_or_request),
+        _end_visible_q("object_content_type", "object_object_id", user_or_request),
+    )
+
+
+def apply_cluster_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
+    """Hide any cluster that has a membership the viewer cannot see.
+
+    A cluster's label and member list derive from its members, so one hidden
+    member makes the whole cluster unshowable to that viewer.
+    """
+    if is_staff_viewer(user_or_request):
+        return queryset
+    from apps.cidoc_data.models import HeritageAssertion
+
+    members = HeritageAssertion.objects.filter(entity_cluster__isnull=False)
+    visible = apply_assertion_visibility(members, user_or_request)
+    hidden = members.exclude(pk__in=visible.values("pk"))
+    return queryset.exclude(pk__in=hidden.values("entity_cluster_id"))
 
 
 def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
@@ -32,10 +199,7 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     - ?mine=1: authenticated contributor's rows (any status).
     - Staff + ?all=1: full table (curation).
     """
-    user = getattr(request, "user", None)
-    is_staff = bool(user and user.is_authenticated and user.is_staff)
-    is_auth = bool(user and user.is_authenticated)
-    username = getattr(user, "username", None) if is_auth else None
+    is_auth, is_staff, username = _viewer(request)
 
     if is_staff and _is_truthy(request.query_params.get("all")):
         status = (request.query_params.get("status") or "").strip()
@@ -50,7 +214,7 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     if status:
         qs = queryset.filter(status=status)
         if status in PUBLISHED_STATUSES and not is_staff:
-            qs = qs.filter(access_tier="public")
+            qs = qs.filter(access_tier=PUBLIC_TIER)
         # Any explicitly requested non-published status is private: owner or
         # staff only. Anonymous callers get nothing — previously a missing
         # username skipped the owner filter and leaked every pending row.
@@ -64,16 +228,19 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
 
 
 def apply_cidoc_retrieve_visibility(queryset: QuerySet, request) -> QuerySet:
-    """Retrieve: published rows, or own withheld rows, or staff."""
-    user = getattr(request, "user", None)
-    is_staff = bool(user and user.is_authenticated and user.is_staff)
-    is_auth = bool(user and user.is_authenticated)
-    username = getattr(user, "username", None) if is_auth else None
+    """Retrieve and every non-list read: published rows, own rows, or staff."""
+    return queryset.filter(visible_rows_q(request))
 
-    if is_staff:
+
+def apply_cidoc_action_visibility(queryset: QuerySet, request, action) -> QuerySet:
+    """Visibility for any ViewSet action, failing closed for unknown actions.
+
+    ``list`` follows the list rules; mutating actions are left to permission
+    classes; everything else (``retrieve`` and every custom ``@action``) gets
+    the retrieve rules, so a new action cannot fall through unfiltered.
+    """
+    if action == "list":
+        return apply_cidoc_list_visibility(queryset, request)
+    if action in WRITE_ACTIONS:
         return queryset
-
-    if is_auth and username:
-        return queryset.filter(published_metadata_q() | Q(contributor=username))
-
-    return queryset.filter(published_metadata_q())
+    return apply_cidoc_retrieve_visibility(queryset, request)

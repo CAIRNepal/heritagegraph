@@ -50,7 +50,24 @@ const fadeInUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-export default function OntologyViewPage() {
+interface OntologyViewPageClientProps {
+  /** True when a public overview renders above: show this workspace to signed-in users only. */
+  requireSession?: boolean;
+}
+
+/**
+ * Discussion, forks, history and assertions beneath the public overview. Anonymous
+ * visitors get the overview alone; domains without a page action keep this view as is.
+ */
+export default function OntologyViewPageClient({
+  requireSession = false,
+}: OntologyViewPageClientProps) {
+  const { status } = useSession();
+  if (requireSession && status !== "authenticated") return null;
+  return <OntologyViewPage overviewAbove={requireSession} />;
+}
+
+function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
   const params = useParams();
   const router = useRouter();
   const { data: session } = useSession();
@@ -296,6 +313,7 @@ export default function OntologyViewPage() {
         onBack={() => router.push(`/knowledge/${ontologyClass.key}`)}
         backAriaLabel={`Back to ${ontologyClass.labelPlural}`}
         actions={headerActions}
+        headingLevel={overviewAbove ? "h2" : "h1"}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -864,14 +864,34 @@ class InlineAssertionSerializer(serializers.Serializer):
     data_quality_note = serializers.CharField(required=False, allow_blank=True)
 
 
-class AssertionAwareStructureSerializer(serializers.ModelSerializer):
+class VisibleAssertionsMixin:
+    """Nested ``assertions`` limited to what the requesting viewer may see.
+
+    Both ends of every embedded assertion must be visible (see
+    ``list_visibility.apply_assertion_visibility``); without a request the
+    viewer is anonymous.
+    """
+
+    def get_assertions(self, obj):
+        from .list_visibility import apply_assertion_visibility
+
+        request = self.context.get("request")
+        visible = apply_assertion_visibility(obj.assertions.all(), request)
+        return HeritageAssertionSerializer(
+            visible, many=True, context=self.context
+        ).data
+
+
+class AssertionAwareStructureSerializer(
+    VisibleAssertionsMixin, serializers.ModelSerializer
+):
     """
     Structure serializer that accepts inline assertion data on create
     and returns linked assertions on read.
     """
 
     assertion = InlineAssertionSerializer(write_only=True, required=False)
-    assertions = HeritageAssertionSerializer(many=True, read_only=True)
+    assertions = serializers.SerializerMethodField()
 
     class Meta:
         model = ArchitecturalStructure
@@ -918,11 +938,13 @@ class AssertionAwareStructureSerializer(serializers.ModelSerializer):
         return structure
 
 
-class AssertionAwareRitualSerializer(serializers.ModelSerializer):
+class AssertionAwareRitualSerializer(
+    VisibleAssertionsMixin, serializers.ModelSerializer
+):
     """Ritual serializer with inline assertion support."""
 
     assertion = InlineAssertionSerializer(write_only=True, required=False)
-    assertions = HeritageAssertionSerializer(many=True, read_only=True)
+    assertions = serializers.SerializerMethodField()
 
     class Meta:
         model = RitualEvent
@@ -967,11 +989,13 @@ class AssertionAwareRitualSerializer(serializers.ModelSerializer):
         return ritual
 
 
-class AssertionAwareDeitySerializer(serializers.ModelSerializer):
+class AssertionAwareDeitySerializer(
+    VisibleAssertionsMixin, serializers.ModelSerializer
+):
     """Deity serializer with inline assertion support."""
 
     assertion = InlineAssertionSerializer(write_only=True, required=False)
-    assertions = HeritageAssertionSerializer(many=True, read_only=True)
+    assertions = serializers.SerializerMethodField()
 
     class Meta:
         model = Deity
@@ -1016,11 +1040,13 @@ class AssertionAwareDeitySerializer(serializers.ModelSerializer):
         return deity
 
 
-class AssertionAwareGuthiSerializer(serializers.ModelSerializer):
+class AssertionAwareGuthiSerializer(
+    VisibleAssertionsMixin, serializers.ModelSerializer
+):
     """Guthi serializer with inline assertion support."""
 
     assertion = InlineAssertionSerializer(write_only=True, required=False)
-    assertions = HeritageAssertionSerializer(many=True, read_only=True)
+    assertions = serializers.SerializerMethodField()
 
     class Meta:
         model = Guthi

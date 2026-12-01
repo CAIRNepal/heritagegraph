@@ -114,6 +114,17 @@ STORAGES = {
     },
 }
 
+# Gallery media (heritage_data.Media) lives OUTSIDE the public MEDIA_ROOT and is
+# served only by the gated /gallery-media/ endpoint. Distinct from any bundle
+# private-storage setting.
+GALLERY_MEDIA_PRIVATE_ROOT = os.environ.get(
+    "GALLERY_MEDIA_PRIVATE_ROOT", str(BASE_DIR / "private_media" / "gallery")
+)
+# Internal web-server location Django hands authorized files to via
+# X-Accel-Redirect (e.g. "/_gallery_private/"). Empty = Django streams the file
+# itself (dev/test fallback).
+GALLERY_MEDIA_ACCEL_PREFIX = os.environ.get("GALLERY_MEDIA_ACCEL_PREFIX", "")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "users.User"

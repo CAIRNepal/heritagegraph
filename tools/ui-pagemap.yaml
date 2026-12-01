@@ -1,0 +1,64 @@
+# Entity-page pagemap (spec: GitHub issue #121, T4 #123).
+#
+# One block per domain (a class-map `key`). Path rules are written in CRM codes:
+# alternating PROPERTY/CLASS, e.g. "P108i/E12/P7/E53" = "was produced by a
+# Production (E12), which took place at a Place (E53)". The path starts at the
+# domain's own class.
+#
+# Every hop must exist in the step map (`steps:` in tools/ui-classmap.yaml). The
+# generator (tools/linkml_generate_registry.py, `make ontology`) compiles each path
+# to a join/prefetch chain and writes it into registry.generated.{json,ts} under
+# `pagemap`. The build FAILS on an unknown domain, class code, property code or slot,
+# and on any CRM hop with no step-map row.
+#
+# Sections:
+#   header:    title (slot), chips (slots)
+#   facts:     [{label, field}]  field = slot of the domain class
+#   carousels: [{key, title, role, path, [limit]}]  role = label for the relation
+#   media:     kinds shown in the gallery
+#   story:     field = slot holding the narrative
+#   sources:   field = slot listing citations
+version: 1
+
+domains:
+  structure:
+    header:
+      title: name
+      chips: [existence_status, has_architectural_style]
+    facts:
+      - {label: Existence status, field: existence_status}
+      - {label: Architectural style, field: has_architectural_style}
+      - {label: Last known existence, field: last_known_existence_date}
+    carousels:
+      - key: current_place
+        title: Current place
+        role: Located at
+        path: P55/E53
+      - key: production_places
+        title: Place of production
+        role: Made at
+        path: P108i/E12/P7/E53
+      - key: custodians
+        title: Custodians
+        role: Custodian
+        path: P30i/E10/P29/E40
+    media:
+      kinds: [image, audio, video, model3d, document]
+    story:
+      field: note
+    sources:
+      field: documented_in_source
+
+  # Second sample domain: its view route is the generic [domain]/view/[id] page
+  # (structure has a dedicated view route), so the public page renders it today.
+  ritual:
+    header:
+      title: name
+      chips: [ritual_type]
+    facts:
+      - {label: Ritual type, field: ritual_type}
+      - {label: Lunar date (tithi), field: lunar_date_tithi}
+      - {label: Recurrence, field: recurrence_pattern}
+      - {label: Route, field: route_description}
+    story:
+      field: note

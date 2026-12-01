@@ -149,6 +149,9 @@ The curator app follows the "Editorial Cultural Archive" language from DESIGN.md
 ### 7. Root URL conf is `urls` not `heritage_graph.urls`
 The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heritage_graph/urls.py` but is imported as a top-level module because `WORKDIR` is `/app` in Docker.
 
+### 8. CIDOC reads go through one visibility resolver
+`apps/cidoc_data/list_visibility.py` is the only place that decides who may read a CIDOC row. It is an allowlist on `access_tier == "public"` (null/unknown tiers are withheld); contributors also see their own rows, staff see all, and a relation (assertion, cluster membership) needs both ends visible. Never filter inline: `ContributionFlowMixin.get_queryset` applies it to every non-mutating action, including custom `@action`s. `apps/cidoc_data/test_access_layer.py` holds the leak fixture and a route-coverage meta-test that fails when a route or action under the data plane is neither covered nor explicitly exempted in `ROUTE_COVERAGE`.
+
 ---
 
 ## 🔌 API Endpoints Summary
@@ -190,6 +193,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
   - `GET /cidoc/discovery/?type=<monuments|festivals|deities|persons|guthis|rituals>&q=&page=&page_size=` — faceted browse. Response: `q, type, counts{per category}, results[], page, page_size, total, total_pages, next, previous`. `page_size` default and max 100 (the landing app asks for 24); `page` below 1 is clamped to 1, past the end returns empty `results`; unknown `type` or non-integer paging returns 400. Result rows: `id, resource, type, name, summary, location_hint, cultural_entity_id`.
   - `GET /cidoc/featured/?type=&limit=` — newest published records across categories (default limit 6, max 24). Response: `type, limit, results[]` (same row shape).
   - `GET /cidoc/related/?domain=<ontology key, e.g. deity>&id=<pk>&page=&page_size=&group=` — records referencing a record, grouped by referrer type. Applies the same publication gate as discovery (pending/rejected referrers are excluded from `results`, group `count` and `total_related`; see `test_public_related_visibility.py`).
+  - `GET /cidoc/<resource>/<id>/page/` — **public entity page** (spec #121, T5). `@action` on every CIDOC viewset (`ContributionFlowMixin.page`); returns `{id, domain, sections: [{key, type, data}]}` from `apps/cidoc_data/entity_page.py`. Sections live in a registry (`SectionSpec(key, build(entity, ctx), domains, min_tier)`; `min_tier` is viewer clearance `public|authenticated|staff`); register a new `SectionSpec` and it appears with no other code path (first sections: `header` with preferred name, en/ne alternate names from `labels` and type chips; `signals`; `facts`, driven by the compiled `pagemap` in `registry.generated.json`, domains `structure` and `ritual`). The entity is resolved through the one visibility resolver, so a restricted/unknown-tier entity is a 404 for anonymous viewers. Responses send `Cache-Control: private, max-age=0, must-revalidate` and `Vary: Authorization, Cookie` (also on 404). Constants (carousel preview 10, see-all page size 24) are in `entity_page_config.py`. Tests: `EntityPageTest` in `test_access_layer.py`.
   - `GET /cidoc/<category>/<id>/` — read-only record retrieve (published only); `GET /cidoc/search/?q=` — cross-model search.
 - `GET /schema/public/` — OpenAPI schema scoped to the public read endpoints only (discovery, search, featured, related, read-only record retrieve; see `apps/cidoc_data/openapi_public.py`). Served at the API root (not under `/api/v1/`); `?format=json` for JSON. Documented for humans on the landing app's `/api` page. Contract tests: `test_public_api_contract.py`, `test_public_openapi_schema.py`.
 - **Ontology edit (UI):** From `/knowledge/<domain>/view/<id>`, **Edit** opens `/contribute/<domain>?id=<id>`. The form **GET**s the same detail resource as the view, then **PATCH**es with `Authorization: Bearer` (NextAuth). **Mutations** require an authenticated user who is **staff/superuser** or the row’s `contributor` (see `CidocObjectEditPermission` in `heritage_graph/apps/cidoc_data/permissions.py` and `ContributionFlowMixin.get_permissions` in `heritage_graph/apps/cidoc_data/views.py`).
@@ -271,6 +275,7 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 - `/dashboard` — dashboard home (authenticated shell); moved off `/` in the 2026-08 entry redesign
 - `/preview/entry-a`, `/preview/entry-b` — the two compositional directions the entry was chosen from; `noindex`, retained for comparison and safe to delete
 - `/knowledge/<domain>` — knowledge base (entity, person, location, event, period, tradition, source)
+- `/knowledge/<domain>/view/<id>` — **public, server-rendered entity page** (spec #121, T5). Lives in the `(entity)` route group (shares the root layout; `(entity)/layout.tsx` picks the workspace shell when signed in and the public `(site)` shell when anonymous). `page.tsx` fetches the `page/` action server-side with `cache: 'no-store'` and the viewer's bearer token and cookies (`lib/knowledge/entity-page-server.ts`); backend 404 becomes `notFound()`. Sections render from the type-keyed map in `components/knowledge/entity-page/section-map.tsx` (header, signals, facts; unknown types are skipped). Signed-in users also get the existing discussion/forks/history/assertions tabs (`page-client.tsx`) beneath the overview; domains without a page action (`entity`, non-CIDOC) keep the old view. Strings: `entityPage` in `messages/{en,ne}.json`. Note: `knowledge/structure/view/[id]` and `knowledge/entity/view/[id]` are dedicated routes in `(dashboard)` that shadow this one and are not yet migrated.
 - `/contribute/<domain>` — contribution forms (add `?id=<recordId>` to edit an existing CIDOC record). Every form asks for the source (a registered DataSource, or a citation and its kind) and the contributor's confidence; a record with no source cannot be accepted. Registry slots with no column (links, some values) travel in the revision as `_links` / `_values`, are listed by name on the review page, and become `HeritageAssertion` rows on acceptance (`heritage_graph/apps/cidoc_data/registry_slots.py`); unknown keys get a 400. Link fields whose range has no record type (Actor, TimeSpan, …) are taken as text.
 - `/contribute/pattern/<slug>` — guided **semantic workflows** (`tools/semantic-patterns.yaml`; registry key as slug)
 - `/curation/contributions` — moderation queue
@@ -413,6 +418,15 @@ HeritageGraph uses **Celery + Redis** when async tasks are enabled:
 - [`documentation/pipelines/OCR.md`](documentation/pipelines/OCR.md) — OCR pipeline architecture, implementation guide, and troubleshooting
 
 ---
+
+## Gated gallery media
+
+- `heritage_data.Media.access_tier` defaults to `restricted` on the field; existing rows were restricted by migration 0034.
+- Files live in private storage (`GALLERY_MEDIA_PRIVATE_ROOT`, default `<repo>/private_media/gallery`), never under the public `MEDIA_ROOT`. The storage has no URL.
+- Single endpoint: `GET /api/v1/data/gallery-media/<id>/file/` and `.../derivatives/<name>/` (`apps/heritage_data/gallery_media.py`, `gallery_views.py`). Effective visibility = media tier public AND parent CIDOC entity visible (owner/staff bypass); otherwise 404. Responses are `Cache-Control: private, no-cache` and vary on Authorization/Cookie.
+- Hand-off: set `GALLERY_MEDIA_ACCEL_PREFIX=/_gallery_private/` to answer with `X-Accel-Redirect` (see `infra/nginx/gallery-media.conf`); unset = Django streams the file (dev/test).
+- Existing files: run `python manage.py move_gallery_media_private` (idempotent; migration 0034 also tries it best-effort). Block `/media/heritage_media/` at the web server until done.
+- `MetaData.media` JSON is a display-only legacy fallback (`legacy_media_fallback`), inherits the parent's visibility, not enforced.
 
 ## 🧪 Testing
 
