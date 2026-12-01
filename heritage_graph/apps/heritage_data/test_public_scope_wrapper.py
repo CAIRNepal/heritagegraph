@@ -285,11 +285,12 @@ class ProjectEntityListTests(WrapperBase):
             self._entity_names(self.client_for(self.other)), {"Public Person"}
         )
 
-    def test_project_members_and_owner_keep_seeing_their_projects_entities(self):
+    def test_project_membership_alone_does_not_reveal_a_private_records_entity(self):
+        # Decision A (#95) supersedes the earlier "members keep seeing" rule.
         for user in (self.member, self.project_owner):
             with self.subTest(user=user.username):
                 self.assertEqual(
-                    self._entity_names(self.client_for(user)), {"Public Person", SECRET}
+                    self._entity_names(self.client_for(user)), {"Public Person"}
                 )
 
 
