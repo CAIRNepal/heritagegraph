@@ -21,12 +21,21 @@ export function isGoogleOAuthConfigured(): boolean {
   );
 }
 
-/** DEBUG-gated dev email login (requires backend HERITAGEGRAPH_DEV_AUTH). */
+/**
+ * Dev email login, gated per deployment mode (requires backend HERITAGEGRAPH_DEV_AUTH):
+ * - development (`next dev`): on when NEXT_PUBLIC_DEV_AUTH=true
+ * - staging (NEXT_PUBLIC_APP_ENV=staging): on when NEXT_PUBLIC_DEV_AUTH=true; the
+ *   backend additionally restricts it to DEV_AUTH_ALLOWED_EMAILS
+ * - production: always off
+ */
 export function isDevAuthEnabled(): boolean {
-  return (
-    process.env.NODE_ENV === 'development' &&
-    process.env.NEXT_PUBLIC_DEV_AUTH?.trim().toLowerCase() === 'true'
-  );
+  if (process.env.NEXT_PUBLIC_DEV_AUTH?.trim().toLowerCase() !== 'true') {
+    return false;
+  }
+  const appEnv = process.env.NEXT_PUBLIC_APP_ENV?.trim().toLowerCase();
+  if (appEnv === 'production') return false;
+  if (appEnv === 'staging') return true;
+  return process.env.NODE_ENV === 'development';
 }
 
 const providers: NextAuthOptions['providers'] = [];

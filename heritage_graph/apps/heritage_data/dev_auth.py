@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .dev_auth_utils import dev_auth_enabled
+from .dev_auth_utils import dev_auth_email_permitted, dev_auth_enabled
 from .models import UserProfile
 from .throttles import DevLoginThrottle
 
@@ -43,6 +43,19 @@ class DevLoginView(APIView):
             return Response(
                 {"detail": "A valid email is required."},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not dev_auth_email_permitted(email):
+            record_auth_event(
+                request,
+                event_type="login_failure",
+                provider="dev",
+                email=email,
+                failure_reason="email_not_allowlisted",
+            )
+            return Response(
+                {"detail": "This email is not allowed for dev sign-in."},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         user, _created = User.objects.get_or_create(email=email)
