@@ -80,3 +80,6 @@ CONTRIBUTOR_TERMS_REQUIRED = "test" not in sys.argv[1:2] and os.environ.get(
     "CONTRIBUTOR_TERMS_REQUIRED", "true"
 ).lower() in {"1", "true", "yes", "y", "on"}
 
+# Private storage for uploaded contribution bundles. Must stay OUTSIDE MEDIA_ROOT
+# and is never served by a public URL.
+BUNDLE_STORAGE_ROOT = os.environ.get("BUNDLE_STORAGE_ROOT", str(BASE_DIR / "private_bundles"))  # noqa: F405
