@@ -255,3 +255,33 @@ classes:
     category: tangible
     icon: landmark
 
+
+# ---------------------------------------------------------------------------
+# Step map (entity page, see tools/ui-pagemap.yaml)
+#
+# Each row is ONE hop of a pagemap path: CRM property code -> CRM class code,
+# bound to the per-class table and Django relation that implements it.
+# tools/ui-pagemap.yaml is written in CRM codes (P55/E53); the generator
+# compiles every hop through this table and FAILS THE BUILD on an unmapped hop.
+#
+# Fields:
+# - from / to: class-map `key` values (start and end of the hop)
+# - crm / toCrm: CRM property code and CRM class code of the hop (readable vocabulary)
+# - property: LinkML slot in ontology/HeritageGraph.yaml that carries the hop
+#   (must be a slot of `from` or `to`)
+# - relation: Django ORM relation name on the `from` model
+# - direction: forward (FK on `from`, single-valued -> select_related) or
+#   reverse (related_name of an FK on `to`, multi-valued -> prefetch_related)
+# - table: db_table of the `to` model (checked against the model by tests)
+# ---------------------------------------------------------------------------
+steps:
+  - {from: structure, crm: P55, toCrm: E53, to: location, property: has_current_location,
+     relation: has_current_location, direction: forward, table: cidoc_data_location}
+  - {from: structure, crm: P108i, toCrm: E12, to: production, property: produced_object,
+     relation: production_events, direction: reverse, table: cidoc_data_production}
+  - {from: production, crm: P7, toCrm: E53, to: location, property: took_place_at,
+     relation: took_place_at, direction: forward, table: cidoc_data_location}
+  - {from: structure, crm: P30i, toCrm: E10, to: transfer_of_custody, property: transferred_object,
+     relation: custody_transfers, direction: reverse, table: cidoc_data_transferofcustody}
+  - {from: transfer_of_custody, crm: P29, toCrm: E40, to: guthi, property: transferred_to_guthi,
+     relation: transferred_to_guthi, direction: forward, table: cidoc_data_guthi}
