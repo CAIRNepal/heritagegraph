@@ -1297,14 +1297,18 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
             wants_nonpublic = wants_all or (
                 bool(requested_status) and requested_status != "accepted"
             )
+            from apps.cidoc_data.public_scope import wrapper_record_public_q
+            from django.db.models import Q
+
+            # "Public" is accepted AND the wrapped record is itself publicly
+            # visible: a wrapper carries the whole record JSON.
+            public = Q(status="accepted") & wrapper_record_public_q()
             if user.is_staff:
                 pass
             elif user.is_authenticated and wants_nonpublic:
-                from django.db.models import Q
-
-                queryset = queryset.filter(Q(status="accepted") | Q(contributor=user))
+                queryset = queryset.filter(public | Q(contributor=user))
             else:
-                queryset = queryset.filter(status="accepted")
+                queryset = queryset.filter(public)
             # Records linked to a private project stay with that project's members.
             queryset = _exclude_private_project_entities(queryset, user)
         else:
@@ -1462,7 +1466,13 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
         """Return the full fork tree rooted at this entity's root."""
         entity = self.get_object()
         root = entity.root_entity if entity.root_entity_id else entity
-        serializer = ForkLineageNodeSerializer(root)
+        if root.pk != entity.pk and not scope_entities_for_user(
+            CulturalEntity.objects.filter(pk=root.pk), request.user
+        ).exists():
+            # The root is not one the caller may open: start at the entity they
+            # asked for instead of revealing it.
+            root = entity
+        serializer = ForkLineageNodeSerializer(root, context={"request": request})
         return Response(serializer.data)
 
     @action(detail=True, methods=["get"], url_path="child-forks")
@@ -3061,7 +3071,9 @@ class OrganizationViewSet(viewsets.ModelViewSet):
                 {"detail": "Already a member"}, status=status.HTTP_400_BAD_REQUEST
             )
         return Response(
-            OrganizationMemberSerializer(membership).data,
+            OrganizationMemberSerializer(
+                membership, context={"request": request}
+            ).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -3092,7 +3104,11 @@ class OrganizationViewSet(viewsets.ModelViewSet):
         """List all members of an organization."""
         org = self.get_object()
         memberships = org.members.select_related("user").order_by("-role", "joined_at")
-        return Response(OrganizationMemberSerializer(memberships, many=True).data)
+        return Response(
+            OrganizationMemberSerializer(
+                memberships, many=True, context={"request": request}
+            ).data
+        )
 
     @action(
         detail=False, methods=["get"], permission_classes=[permissions.IsAuthenticated]

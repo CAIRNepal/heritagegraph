@@ -1344,6 +1344,18 @@ class ReviewerDashboardSerializer(serializers.Serializer):
 # =====================================================================
 
 
+def _may_see_email(request, target_user) -> bool:
+    """An email address is private: only platform staff and the person it belongs
+    to may see it. Anonymous callers never do, and a missing request (no context)
+    is treated as anonymous."""
+    viewer = getattr(request, "user", None)
+    return bool(
+        viewer is not None
+        and viewer.is_authenticated
+        and (viewer.is_staff or viewer.pk == getattr(target_user, "pk", None))
+    )
+
+
 class OrganizationMemberSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.username", read_only=True)
     first_name = serializers.CharField(source="user.first_name", read_only=True)
@@ -1363,6 +1375,12 @@ class OrganizationMemberSerializer(serializers.ModelSerializer):
             "joined_at",
             "profile_image",
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not _may_see_email(self.context.get("request"), instance.user):
+            data.pop("email", None)
+        return data
 
     def get_profile_image(self, obj):
         if hasattr(obj.user, "profile") and obj.user.profile.profile_image:
@@ -1422,7 +1440,9 @@ class OrganizationDetailSerializer(serializers.ModelSerializer):
 
     def get_members(self, obj):
         memberships = obj.members.select_related("user").order_by("-role", "joined_at")
-        return OrganizationMemberSerializer(memberships, many=True).data
+        return OrganizationMemberSerializer(
+            memberships, many=True, context=self.context
+        ).data
 
 
 class OrganizationCreateSerializer(serializers.ModelSerializer):
@@ -1675,12 +1695,20 @@ class ForkLineageNodeSerializer(serializers.ModelSerializer):
         }
 
     def get_children(self, obj):
+        from .permissions import scope_entities_for_user
+
+        # A fork tree must not reveal forks the caller could not open directly.
+        user = getattr(self.context.get("request"), "user", None)
         children = (
-            CulturalEntity.objects.filter(parent_entity=obj)
+            scope_entities_for_user(
+                CulturalEntity.objects.filter(parent_entity=obj), user
+            )
             .select_related("contributor")
             .order_by("-created_at")
         )
-        return ForkLineageNodeSerializer(children, many=True).data
+        return ForkLineageNodeSerializer(
+            children, many=True, context=self.context
+        ).data
 
 
 # =====================================================================
@@ -2268,6 +2296,14 @@ class ProjectUserBriefSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email"]
         read_only_fields = fields
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Embedded in every project payload (owner, members, uploaders...), and a
+        # public project is readable by anyone: the address is not part of that.
+        if not _may_see_email(self.context.get("request"), instance):
+            data.pop("email", None)
+        return data
+
 
 class ProjectMembershipSerializer(serializers.ModelSerializer):
     user = ProjectUserBriefSerializer(read_only=True)
@@ -2397,6 +2433,25 @@ class ProjectAssetUploadSerializer(serializers.Serializer):
         return value
 
 
+class ScopedProjectEntityListSerializer(serializers.ListSerializer):
+    """A public project lists only the entities the caller may open.
+
+    Each row carries the entity's name, category and status, so it follows the same
+    rule as the entity itself (``scope_entities_for_user``): a project cannot
+    reveal a record that the publication policy withholds. Members and the owner
+    keep seeing their project's entities.
+    """
+
+    def to_representation(self, data):
+        from .permissions import scope_entities_for_user
+
+        iterable = data.all() if hasattr(data, "all") else data
+        if hasattr(iterable, "filter"):
+            user = getattr(self.context.get("request"), "user", None)
+            iterable = scope_entities_for_user(iterable, user, entity_path="entity")
+        return super().to_representation(iterable)
+
+
 class ProjectEntitySerializer(serializers.ModelSerializer):
     added_by = ProjectUserBriefSerializer(read_only=True)
     entity_name = serializers.CharField(source="entity.name", read_only=True)
@@ -2405,6 +2460,7 @@ class ProjectEntitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProjectEntity
+        list_serializer_class = ScopedProjectEntityListSerializer
         fields = [
             "id",
             "project",
