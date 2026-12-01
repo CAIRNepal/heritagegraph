@@ -155,6 +155,7 @@ REST_FRAMEWORK = {
         "sparql": os.environ.get("THROTTLE_SPARQL", "20/min"),
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
+        "bundle_upload": "10/day",
         "token_obtain": "10/min",
         "register": "5/hour",
         "dev_login": "20/hour",
@@ -469,3 +470,12 @@ GRAPH_MODELS = {
     "all_applications": True,
     "graph_models": True,
 }
+
+# Contribution bundle uploads (agent-assisted contribution). Safe defaults only;
+# the private storage location is set per environment (development/production).
+BUNDLE_MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+BUNDLE_MAX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
+BUNDLE_MAX_QUADS = 500_000
+CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
+    os.environ.get("CONTRIBUTION_BUNDLE_RETENTION_DAYS", "90")
+)

@@ -2371,6 +2371,58 @@ class Project(models.Model):
         return f"{self.title} ({self.get_state_display()})"
 
 
+class ContributionBundle(models.Model):
+    """An uploaded ``06_contribution_bundle/`` from the hg-skill pipeline.
+
+    Held for review only: nothing in it is loaded into the knowledge graph on
+    upload. The archive lives in private storage (``BUNDLE_STORAGE_ROOT``),
+    never under ``MEDIA_ROOT``. The checksums inside the bundle are unsigned and
+    are not an authenticity guarantee.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.OneToOneField(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="contribution_bundle",
+    )
+    uploader = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name="contribution_bundles",
+    )
+    bundle_id = models.CharField(max_length=200, unique=True)
+    named_graph = models.CharField(max_length=500)
+    sha256 = models.CharField(
+        max_length=64,
+        unique=True,
+        help_text="SHA-256 of the stored archive.",
+    )
+    archive_path = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text="Path inside private bundle storage; empty once purged.",
+    )
+    archive_size = models.PositiveBigIntegerField(default=0)
+    summary = models.JSONField(default=dict, blank=True)
+    confirmations = models.JSONField(default=dict, blank=True)
+    license = models.CharField(
+        max_length=30,
+        choices=Project.LICENSE_CHOICES,
+        default=Project.LICENSE_CC_BY,
+    )
+    files_purged_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "contribution_bundle"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Bundle {self.bundle_id} ({self.project_id})"
+
+
 class ProjectMembership(models.Model):
     ROLE_OWNER = "owner"
     ROLE_EDITOR = "editor"
