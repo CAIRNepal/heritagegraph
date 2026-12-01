@@ -522,6 +522,15 @@ class PersonRevisionSerializer(serializers.ModelSerializer):
         model = PersonRevision
         fields = "__all__"
 
+    def to_representation(self, instance):
+        from apps.cidoc_data.public_scope import is_privileged
+
+        data = super().to_representation(instance)
+        # `user` can hold an email address; only reviewers see who made a change.
+        if not is_privileged(self.context.get("request")):
+            data["user"] = None
+        return data
+
 
 # =====================================================================
 # PROVENANCE SERIALIZERS
@@ -635,6 +644,19 @@ ASSERTION_SLOTS_NOT_STORED = (
 )
 
 
+class VisibleAssertionListSerializer(serializers.ListSerializer):
+    """Lists of assertions (including those nested in record responses) show only
+    what the caller may see; see ``public_scope.visible_assertions``."""
+
+    def to_representation(self, data):
+        from apps.cidoc_data.public_scope import visible_assertions
+
+        iterable = data.all() if hasattr(data, "all") else data
+        if hasattr(iterable, "filter"):
+            iterable = visible_assertions(iterable, self.context.get("request"))
+        return super().to_representation(iterable)
+
+
 class HeritageAssertionSerializer(serializers.ModelSerializer):
     content_type_name = serializers.SerializerMethodField()
     source_type = serializers.SerializerMethodField()
@@ -647,6 +669,17 @@ class HeritageAssertionSerializer(serializers.ModelSerializer):
         model = HeritageAssertion
         fields = "__all__"
         read_only_fields = ["id", "created_at", "updated_at"]
+        list_serializer_class = VisibleAssertionListSerializer
+
+    def to_representation(self, instance):
+        from apps.cidoc_data.public_scope import can_see_contributor
+
+        data = super().to_representation(instance)
+        # `contributed_by` can be an email address: never shown to anyone but the
+        # contributor and reviewers, whatever the record's publication status.
+        if not can_see_contributor(self.context.get("request"), instance):
+            data["contributed_by"] = ""
+        return data
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
