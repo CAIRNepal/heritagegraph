@@ -107,7 +107,7 @@ export function SiteNav({
       {/* Wordmark. Never truncates — it is the way back to the front door. */}
       <Link
         href="/"
-        aria-label="HeritageGraph home"
+        aria-label={t('home')}
         className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {landing ? (
@@ -119,16 +119,16 @@ export function SiteNav({
           </>
         ) : (
           <>
-          <span className="flex size-7 items-center justify-center bg-primary">
-            <BookOpen className="size-3.5 text-primary-foreground" aria-hidden="true" />
-          </span>
-          {/* The same two-tone compound the hero wordmark and the page titles
-              use — bold first half, light second. A single-weight label was the
-              main reason the bar felt unrelated to the page under it. */}
-          <span className="font-serif text-[0.95rem] leading-none tracking-[-0.01em] text-foreground">
-            <span className="font-bold">Heritage</span>
-            <span className="font-light text-muted-foreground">Graph</span>
-          </span>
+            <span className="flex size-7 items-center justify-center bg-primary">
+              <BookOpen className="size-3.5 text-primary-foreground" aria-hidden="true" />
+            </span>
+            {/* The same two-tone compound the hero wordmark and the page titles
+                use — bold first half, light second. A single-weight label was the
+                main reason the bar felt unrelated to the page under it. */}
+            <span className="font-serif text-[0.95rem] leading-none tracking-[-0.01em] text-foreground">
+              <span className="font-bold">Heritage</span>
+              <span className="font-light text-muted-foreground">Graph</span>
+            </span>
           </>
         )}
       </Link>

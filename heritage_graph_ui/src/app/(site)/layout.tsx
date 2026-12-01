@@ -18,7 +18,7 @@
  * fall back to their narrowest layout.
  */
 
-import { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { ApiBaseWarning } from '@/components/api-base-warning';
 import { CommandMenu } from '@/components/command-menu';
@@ -35,7 +35,10 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <OntologyProvider>
       <PwaRegister />
-      <div className="flex min-h-svh flex-col bg-background">
+      <div
+        className="flex min-h-svh flex-col bg-background"
+        style={{ '--site-header-h': '4rem' } as CSSProperties}
+      >
         <ApiBaseWarning />
         <DegradedSchemaBanner />
 

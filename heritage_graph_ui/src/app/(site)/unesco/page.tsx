@@ -17,10 +17,8 @@ export const metadata = {
  *
  * `-mx-4 -my-4 md:-mx-6` cancels the dashboard main's padding so full-bleed
  * photography reaches the edge — the same technique the museum route uses.
- *
- * The dashboard that previously lived here now sits at /dashboard, unchanged.
  */
-export default function HomePage() {
+export default function UnescoPage() {
   return (
     <div className="-mx-4 -my-4 md:-mx-6">
       <UnescoEntry />

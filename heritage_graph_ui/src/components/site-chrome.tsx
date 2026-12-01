@@ -66,6 +66,15 @@ export function SiteCta() {
   const cta = navCta(status);
   const cls = cn('shrink-0 rounded-none px-4', archivalPrimaryButton);
 
+  if (cta.action === 'pending') {
+    // Fixed width so the bar does not shift when the session resolves.
+    return (
+      <div
+        aria-hidden="true"
+        className="hidden h-8 w-28 shrink-0 bg-muted @[40rem]/header:block"
+      />
+    );
+  }
   if (cta.action === 'dashboard') {
     return (
       <Button asChild size="sm" className={cn(cls, 'hidden @[40rem]/header:inline-flex')}>
@@ -149,7 +158,9 @@ export function SiteBar({
     <header
       className={cn(
         '@container/header sticky top-0 z-40 border-b border-border bg-background',
-        landing ? 'h-16' : 'h-14',
+        // Both heights come from `--site-header-h` so dependent offsets
+        // (sticky sidebars, viewport-height pages) can track the bar.
+        landing ? 'h-(--site-header-h)' : 'h-14',
       )}
       role="banner"
     >
