@@ -1882,5 +1882,110 @@
     "thirdParties": "Sign-in is provided by Google. Links to external authorities (Wikidata, Getty) lead to sites with their own policies.",
     "termsLead": "See also the",
     "termsLink": "Terms of Contribution"
+  },
+  "agentContribute": {
+    "title": "Contribute with an AI agent",
+    "intro": "The HeritageGraph contribution skill turns a PDF, spreadsheet, JSON catalog or text file into a validated RDF bundle. An AI coding agent does the work on your own machine, and you upload the resulting bundle folder here.",
+    "hubCard": {
+      "title": "Contribute with an AI agent",
+      "description": "Turn a PDF, spreadsheet, JSON catalog or text file into a validated bundle on your own machine, then upload it for review.",
+      "cta": "See how it works"
+    },
+    "skillNote": "The skill is maintained in the CAIRNepal/hg-skill repository. Review it before you install it.",
+    "install": {
+      "heading": "1. Install the skill",
+      "agentLabel": "Your AI coding agent",
+      "scopeLabel": "Install scope",
+      "scopeProject": "This project",
+      "scopeGlobal": "Global",
+      "yesLabel": "Skip prompts",
+      "yesHint": "Adds -y to the command.",
+      "commandLabel": "Install command",
+      "copy": "Copy command",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Select the command and copy it by hand.",
+      "bootstrap": "The first use bootstraps the hg CLI into ~/.heritagegraph/.",
+      "unpinned": "No release tag is pinned yet, so this install tracks the default version (main).",
+      "pinned": "This install is pinned to {ref}."
+    },
+    "prereq": {
+      "heading": "Prerequisites",
+      "node": "Node.js 22.20 or later",
+      "git": "git",
+      "python": "Python 3.10 or later, with pip",
+      "doctorLead": "After installing, check your setup with:"
+    },
+    "workflow": {
+      "heading": "Workflow",
+      "step1Title": "Install the skill",
+      "step1Body": "Run the install command above for your agent.",
+      "step2Title": "Give the agent your document",
+      "step2Body": "Open your agent, give it your document (PDF, spreadsheet, JSON catalog or text) and invoke the {skill} skill.",
+      "step3Title": "Review the reports",
+      "step3Body": "Read the review-queue and the diff reports by hand. Extraction is done by the AI agent and is not verified, so you must check it yourself.",
+      "step4Title": "Build the bundle",
+      "step4Body": "Run the command below, using the run directory the agent worked in.",
+      "step5Title": "Upload the bundle",
+      "step5Body": "Upload the 06_contribution_bundle folder using the form on this page.",
+      "bundleCommandLabel": "Bundle command"
+    },
+    "gates": {
+      "heading": "Quality gates",
+      "stages": "The pipeline runs these stages in order: extract, entity resolution, RDF mapping, SHACL validation, diff against the KG mirror, bundle.",
+      "rule1": "A graph does not move on until it passes SHACL.",
+      "rule2": "A contribution does not get bundled until it has been diffed against the live knowledge graph.",
+      "duplicates": "Suspected duplicates are flagged as SUSPECTED and are resolved at the entity-resolution stage.",
+      "mirror": "The diff needs a synced mirror of the knowledge graph. Sync it with:",
+      "unverified": "Extraction is done by the AI agent and is not verified. Review it by hand before you upload."
+    },
+    "process": {
+      "heading": "What happens on this platform",
+      "body": "The skill itself documents submitting by pull request. Here you can submit to our review queue instead.",
+      "private": "Nothing is made public automatically. Your item goes to review as private, and reviewers decide what happens next.",
+      "sensitivity": "The skill marks material with sensitivity values (public, restricted-sacred, guthi-internal). These values belong to the skill. Reviewers decide how they map to platform access."
+    },
+    "upload": {
+      "heading": "Upload your bundle",
+      "limits": "Up to {files} files and {mb} MB in total. Allowed file names: {names}. bundle.json is required. You can also upload a single .zip.",
+      "dropLabel": "Drop the bundle files or one .zip here",
+      "dropHint": "Or choose the 06_contribution_bundle folder or files below.",
+      "pickFolder": "Choose folder",
+      "pickFiles": "Choose files",
+      "selected": "Selected files",
+      "remove": "Clear selection",
+      "titleLabel": "Title (optional)",
+      "licenseLabel": "License",
+      "confirmHeading": "Confirmations",
+      "confirmRights": "I have the right to contribute this material and I accept the contributor terms.",
+      "confirmReviewed": "I have reviewed the extraction, evidence and diff reports by hand.",
+      "confirmSensitivity": "I have flagged any sacred, restricted or community-controlled content.",
+      "termsLink": "Contributor terms",
+      "submit": "Submit for review",
+      "submitting": "Uploading...",
+      "needSession": "Sign in again to upload.",
+      "checkIssues": "Fix these problems before uploading",
+      "issue": {
+        "empty": "Choose the bundle files or a .zip first.",
+        "too_many": "Too many files. The limit is {max}.",
+        "too_large": "The selection is larger than {maxMb} MB.",
+        "name_not_allowed": "{name} is not an allowed file name.",
+        "duplicate_name": "{name} appears more than once.",
+        "missing_bundle": "{name} is missing.",
+        "zip_mixed": "Upload one .zip on its own, without other files."
+      },
+      "serverErrors": "The server rejected this bundle",
+      "successTitle": "Bundle uploaded",
+      "successBody": "Your bundle is now in review as private. Nothing is public.",
+      "successLink": "View your projects",
+      "uploadAnother": "Upload another bundle",
+      "err401": "Your session has expired. Sign in again and retry.",
+      "err403": "You must accept the contributor terms before you can upload.",
+      "err409": "This bundle has already been uploaded.",
+      "err409Existing": "The existing project is {id}.",
+      "err429": "Too many uploads. Wait a while and try again.",
+      "errGeneric": "The upload failed (status {status}). Try again later.",
+      "errNetwork": "Could not reach the server. Check your connection and try again.",
+      "errNoErrors": "The bundle was rejected, but the server gave no details."
+    }
   }
 }
