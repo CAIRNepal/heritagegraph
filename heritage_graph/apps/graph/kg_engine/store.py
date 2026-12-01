@@ -293,10 +293,20 @@ class KnowledgeGraphStore:
         return self.update(sparql)
 
     def delete_subject(self, *, subject_uri: str, graph_uri: str | None) -> bool:
+        """Remove a resource from ``graph_uri``: its own triples **and** every edge
+        pointing at it. Deleting only the outgoing triples left other records'
+        edges to a withdrawn record in the public graph, still anonymously
+        readable (#95)."""
         if graph_uri:
-            sparql = f"DELETE WHERE {{ GRAPH <{graph_uri}> {{ <{subject_uri}> ?p ?o . }} }}\n"
+            sparql = (
+                f"DELETE WHERE {{ GRAPH <{graph_uri}> {{ <{subject_uri}> ?p ?o . }} }} ;\n"
+                f"DELETE WHERE {{ GRAPH <{graph_uri}> {{ ?s ?p <{subject_uri}> . }} }}\n"
+            )
         else:
-            sparql = f"DELETE WHERE {{ <{subject_uri}> ?p ?o . }}\n"
+            sparql = (
+                f"DELETE WHERE {{ <{subject_uri}> ?p ?o . }} ;\n"
+                f"DELETE WHERE {{ ?s ?p <{subject_uri}> . }}\n"
+            )
         return self.update(sparql)
 
     def clear_named_graph(self, graph_uri: str) -> bool:
