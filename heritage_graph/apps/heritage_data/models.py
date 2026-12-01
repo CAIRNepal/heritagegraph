@@ -932,7 +932,10 @@ class Media(models.Model):
     file = models.FileField(
         upload_to="heritage_media/",
         storage=gallery_storage,
-        help_text="Private storage (GALLERY_MEDIA_PRIVATE_ROOT); served only by the gated gallery-media endpoint.",
+        help_text=(
+            "Private storage (GALLERY_MEDIA_PRIVATE_ROOT); served only by the "
+            "gated gallery-media endpoint."
+        ),
     )
     access_tier = models.CharField(
         max_length=32,

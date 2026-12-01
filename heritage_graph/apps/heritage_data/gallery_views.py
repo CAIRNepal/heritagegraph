@@ -4,7 +4,12 @@ from django.http import Http404
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from .gallery_media import _SAFE_NAME, _file_response, derivative_storage_name, media_is_visible
+from .gallery_media import (
+    _SAFE_NAME,
+    _file_response,
+    derivative_storage_name,
+    media_is_visible,
+)
 
 
 class GalleryMediaFileView(APIView):

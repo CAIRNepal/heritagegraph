@@ -1,9 +1,9 @@
 """Gated gallery media: every file is served through one authorized endpoint.
 
 Seam: the HTTP API (DRF test client). Fixtures are real ``Media`` rows linked
-to a ``CulturalEntity`` wrapper that points at a CIDOC entity, at every combination of media
-tier and parent visibility, requested by anonymous, ordinary, owner and staff
-viewers.
+to a ``CulturalEntity`` wrapper that points at a CIDOC entity, at every
+combination of media tier and parent visibility, requested by anonymous,
+ordinary, owner and staff viewers.
 """
 
 import shutil
@@ -108,9 +108,7 @@ class GalleryMediaTests(APITestCase):
     # -- tier default ------------------------------------------------------
     def test_new_media_defaults_to_restricted(self):
         self.assertEqual(self.default_tier_media.access_tier, "restricted")
-        self.assertEqual(
-            Media._meta.get_field("access_tier").default, "restricted"
-        )
+        self.assertEqual(Media._meta.get_field("access_tier").default, "restricted")
 
     # -- anonymous ---------------------------------------------------------
     def test_anonymous_gets_public_file_with_private_cache_headers(self):
@@ -149,7 +147,9 @@ class GalleryMediaTests(APITestCase):
             self.assertEqual(_client(self.dave).get(url).status_code, 404)
 
     def test_missing_media_and_bad_derivative_names_are_404(self):
-        self.assertEqual(_client().get("/api/v1/data/gallery-media/999999/file/").status_code, 404)
+        self.assertEqual(
+            _client().get("/api/v1/data/gallery-media/999999/file/").status_code, 404
+        )
         self.assertEqual(
             _client().get(_url(self.public_media, "nope.jpg")).status_code, 404
         )

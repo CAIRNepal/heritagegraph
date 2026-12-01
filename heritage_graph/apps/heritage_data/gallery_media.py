@@ -70,7 +70,9 @@ def derivative_storage_name(media, name: str) -> str:
 
 def _user(user_or_request):
     user = getattr(user_or_request, "user", user_or_request)
-    return user if user is not None and getattr(user, "is_authenticated", False) else None
+    return (
+        user if user is not None and getattr(user, "is_authenticated", False) else None
+    )
 
 
 def _is_owner(media, user) -> bool:
@@ -147,7 +149,9 @@ def _file_response(request, storage_name: str):
         response = HttpResponse(content_type=content_type)
         response["X-Accel-Redirect"] = f"{prefix.rstrip('/')}/{storage_name}"
     else:
-        response = FileResponse(storage.open(storage_name, "rb"), content_type=content_type)
+        response = FileResponse(
+            storage.open(storage_name, "rb"), content_type=content_type
+        )
     patch_cache_control(response, private=True, no_cache=True)
     patch_vary_headers(response, ("Authorization", "Cookie"))
     response["X-Content-Type-Options"] = "nosniff"

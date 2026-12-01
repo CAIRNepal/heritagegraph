@@ -12,4 +12,6 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         moved = move_legacy_gallery_files()
-        self.stdout.write(self.style.SUCCESS(f"Moved {moved} gallery file(s) to private storage."))
+        self.stdout.write(
+            self.style.SUCCESS(f"Moved {moved} gallery file(s) to private storage.")
+        )
