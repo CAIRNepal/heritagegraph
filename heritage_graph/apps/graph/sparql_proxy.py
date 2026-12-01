@@ -73,6 +73,9 @@ def _oxigraph_query_endpoint() -> str:
     if not raw:
         return ""
     base = raw.replace("/update", "").replace("/sparql", "").rstrip("/")
+    # The documented setting is ``http://oxigraph:7878/query``; without this the
+    # proxy asked for ``/query/query`` and always got 404.
+    base = base.removesuffix("/query")
     return f"{base}/query"
 
 
