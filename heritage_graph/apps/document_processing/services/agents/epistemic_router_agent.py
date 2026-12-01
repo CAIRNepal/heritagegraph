@@ -1,8 +1,13 @@
 """
 Agent 5 — Epistemic Routing Agent
 
-Kumari-flag routing, conflict detection, provenance-weighted confidence thresholds,
-HeritageAssertion DB writes, and PROV-O named-graph Oxigraph inserts.
+Kumari-flag routing, conflict detection, provenance-weighted confidence thresholds
+and HeritageAssertion DB writes.
+
+Machine output is only ever a *candidate*: every routed assertion is written as
+``pending`` (or ``disputed`` on conflict) with its machine origin recorded, and
+nothing is inserted into any graph here. Only a human reviewer can accept a claim,
+and publication to the public graph follows reviewer acceptance, never confidence.
 """
 
 from __future__ import annotations
@@ -12,9 +17,9 @@ import os
 from collections import Counter
 
 from .config import DEFAULT_CONFIG, PipelineConfig
-from .ontology import RDF, RDFS, class_uri, is_literal_type, predicate_uri
-from .provenance import build_prov_ntriples, document_graph_uri
-from .sparql import SparqlClient, nt_iri, nt_literal
+from .ontology import is_literal_type, predicate_uri
+from .provenance import document_graph_uri
+from .sparql import SparqlClient
 from .types import (
     EntityResolutionResult,
     EpistemicRoutingResult,
@@ -57,37 +62,6 @@ def _detect_conflict(
     )
 
 
-def _build_assertion_ntriples(resolved: ResolvedAssertion, pred_uri: str) -> str:
-    triple = resolved.validated.candidate.triple
-    if resolved.object_uri:
-        obj_nt = nt_iri(resolved.object_uri)
-    else:
-        obj_nt = nt_literal(triple.object)
-
-    lines = [
-        f"{nt_iri(resolved.subject_uri)} {nt_iri(pred_uri)} {obj_nt} .",
-    ]
-    if resolved.subject_is_new:
-        lines.append(
-            f"{nt_iri(resolved.subject_uri)} {nt_iri(RDFS + 'label')} "
-            f"{nt_literal(triple.subject)} ."
-        )
-        subj_type = class_uri(triple.subject_type)
-        lines.append(
-            f"{nt_iri(resolved.subject_uri)} {nt_iri(RDF + 'type')} {nt_iri(subj_type)} ."
-        )
-    if resolved.object_uri and resolved.object_is_new:
-        lines.append(
-            f"{nt_iri(resolved.object_uri)} {nt_iri(RDFS + 'label')} "
-            f"{nt_literal(triple.object)} ."
-        )
-        obj_type = class_uri(triple.object_type)
-        lines.append(
-            f"{nt_iri(resolved.object_uri)} {nt_iri(RDF + 'type')} {nt_iri(obj_type)} ."
-        )
-    return "\n".join(lines)
-
-
 def _determine_route(
     resolved: ResolvedAssertion,
     conflict: bool,
@@ -106,8 +80,14 @@ def _determine_route(
             RouteDecision.CONFLICT,
             f"Conflict with existing graph (score={score:.3f}).",
         )
+    # No confidence level is enough to bypass a human: even the highest-scoring
+    # machine claim is queued for review, never accepted.
     if score >= cfg.threshold_auto_accept:
-        return RouteDecision.AUTO_ACCEPT, f"confidence={score:.3f} ≥ {cfg.threshold_auto_accept}"
+        return (
+            RouteDecision.COMMUNITY_REVIEW,
+            f"confidence={score:.3f} ≥ {cfg.threshold_auto_accept} (high confidence; "
+            "human review required)",
+        )
     if score >= cfg.threshold_community_review:
         return (
             RouteDecision.COMMUNITY_REVIEW,
@@ -136,8 +116,8 @@ def _write_assertion(
     triple = resolved.validated.candidate.triple
     candidate = resolved.validated.candidate
 
+    # Machine output is never written as "accepted": that status is a human decision.
     reconciliation_status = {
-        RouteDecision.AUTO_ACCEPT: "accepted",
         RouteDecision.COMMUNITY_REVIEW: "pending",
         RouteDecision.EXPERT_REVIEW: "pending",
         RouteDecision.EXPERT_CURATOR: "pending",
@@ -257,38 +237,6 @@ def run_epistemic_routing(
                 agent_label,
                 cfg,
             )
-
-        if route == RouteDecision.AUTO_ACCEPT:
-            try:
-                nt = _build_assertion_ntriples(resolved, pred_uri)
-                if cfg.write_prov_triples and document_id and db_id:
-                    if resolved.object_uri:
-                        obj_nt = nt_iri(resolved.object_uri)
-                    else:
-                        obj_nt = nt_literal(triple.object)
-                    nt = build_prov_ntriples(
-                        document_id=document_id,
-                        assertion_id=db_id,
-                        subject_uri=resolved.subject_uri,
-                        pred_uri=pred_uri,
-                        object_nt=obj_nt,
-                        agent_label=agent_label,
-                        confidence_composite=resolved.validated.candidate.confidence_score,
-                    )
-                oxigraph_written = client.insert_data(nt, graph_uri=graph_uri)
-                if oxigraph_written and cfg.promote_to_public_graph:
-                    try:
-                        from apps.graph.kg_engine.promotion import (
-                            promote_ntriples_to_public,
-                        )
-
-                        promote_ntriples_to_public(nt)
-                    except Exception:
-                        logger.warning(
-                            "Public graph promotion failed", exc_info=True
-                        )
-            except Exception:
-                logger.warning("Oxigraph INSERT failed", exc_info=True)
 
         if route == RouteDecision.REJECT:
             logger.info(

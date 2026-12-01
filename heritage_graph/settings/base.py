@@ -439,9 +439,10 @@ RDF_INFERRED_GRAPH_URI = os.environ.get(
     "RDF_INFERRED_GRAPH_URI",
     "https://cair-nepal.org/heritagegraph/graph/inferred",
 )
-# Promote OCR/agent auto-accepted triples into the public graph.
+# Machine output is never auto-accepted, so this stays off by default; promotion to
+# the public graph follows human reviewer acceptance, not a confidence score.
 RDF_KG_PROMOTE_ON_AUTO_ACCEPT = os.environ.get(
-    "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", "true"
+    "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", "false"
 ).lower() in {"1", "true", "yes", "y", "on"}
 # Enqueue failed Oxigraph writes for ``manage.py rdf_drain_outbox``.
 RDF_KG_OUTBOX_ENABLED = os.environ.get("RDF_KG_OUTBOX_ENABLED", "true").lower() in {
