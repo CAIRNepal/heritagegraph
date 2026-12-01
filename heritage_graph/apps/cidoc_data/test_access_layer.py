@@ -426,6 +426,157 @@ class UnknownTierTest(AccessLayerFixture):
         )
 
 
+class EntityPageTest(AccessLayerFixture):
+    """The public entity page (``/<domain>/<id>/page/``): header, signals, facts."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.page_structure = ArchitecturalStructure.objects.create(
+            name="Zpub Page Structure",
+            structure_type="Temple",
+            architectural_style="Newar",
+            existence_status="Extant",
+            labels={"en": "Zpub Page Structure Alt", "ne": "Zpub नेपाली नाम", "fr": "Zpub Fr"},
+            status="accepted",
+        )
+        cls.hidden_structure = ArchitecturalStructure.objects.create(
+            name=f"{LEAK}-structure-hidden",
+            structure_type="Temple",
+            status="accepted",
+            access_tier="restricted",
+            contributor="carol",
+        )
+        cls.own_structure = ArchitecturalStructure.objects.create(
+            name=f"{LEAK}-structure-own-A",
+            structure_type="Temple",
+            status="accepted",
+            access_tier="restricted",
+            contributor="alice",
+        )
+        cls.mystery_structure = ArchitecturalStructure.objects.create(
+            name=f"{LEAK}-structure-mystery",
+            structure_type="Temple",
+            status="accepted",
+            access_tier="mystery",
+            contributor="carol",
+        )
+
+    def url(self, ent):
+        return f"{API}/structures/{ent.pk}/page/"
+
+    def sections(self, resp):
+        return {s["type"]: s["data"] for s in resp.json()["sections"]}
+
+    def test_anonymous_gets_header_signals_and_facts(self):
+        resp = _client().get(self.url(self.page_structure))
+        self.assertEqual(resp.status_code, 200, resp.content[:300])
+        body = resp.json()
+        self.assertEqual(body["domain"], "structure")
+        secs = self.sections(resp)
+        header = secs["header"]
+        self.assertEqual(header["name"], "Zpub Page Structure")
+        self.assertEqual(
+            header["alternate_names"],
+            [
+                {"lang": "en", "value": "Zpub Page Structure Alt"},
+                {"lang": "ne", "value": "Zpub नेपाली नाम"},
+            ],
+        )
+        chip_values = {c["value"] for c in header["chips"]}
+        self.assertIn("Extant", chip_values)
+        self.assertEqual(
+            [s["value"] for s in secs["signals"]["items"] if s["key"] == "vitality"],
+            ["Extant"],
+        )
+        facts = {f["field"]: f["value"] for f in secs["facts"]["items"]}
+        self.assertEqual(facts["existence_status"], "Extant")
+        self.assertNotIn("last_known_existence_date", facts)  # empty facts omitted
+
+    def test_anonymous_page_has_no_restricted_data(self):
+        self.assert_clean(_client().get(self.url(self.page_structure)), "anonymous")
+
+    def test_restricted_entity_is_404_for_strangers(self):
+        for ent in (self.hidden_structure, self.own_structure, self.mystery_structure):
+            for who, client in self.strangers().items():
+                resp = client.get(self.url(ent))
+                self.assertEqual(resp.status_code, 404, f"{who} {ent.name}")
+                self.assertNotIn(LEAK, _text(resp))
+
+    def test_contributor_sees_only_own_and_staff_sees_all(self):
+        self.assertEqual(_client(self.alice).get(self.url(self.own_structure)).status_code, 200)
+        self.assertEqual(_client(self.bob).get(self.url(self.own_structure)).status_code, 404)
+        for ent in (self.hidden_structure, self.mystery_structure):
+            self.assertEqual(_client(self.staff).get(self.url(ent)).status_code, 200)
+
+    def test_facts_are_driven_by_the_pagemap_for_a_second_domain(self):
+        from apps.cidoc_data.models import RitualEvent
+
+        ritual = RitualEvent.objects.create(
+            name="Zpub Ritual",
+            ritual_type="NityaPuja",
+            lunar_date_tithi="Purnima",
+            status="accepted",
+        )
+        resp = _client().get(f"{API}/rituals/{ritual.pk}/page/")
+        self.assertEqual(resp.status_code, 200)
+        facts = {f["field"]: f["display"] for f in self.sections(resp)["facts"]["items"]}
+        self.assertEqual(facts["lunar_date_tithi"], "Purnima")
+        self.assertIn("Nitya Puja", facts["ritual_type"])
+
+    def test_unknown_id_is_404(self):
+        self.assertEqual(_client().get(f"{API}/structures/99999999/page/").status_code, 404)
+
+    def test_cache_headers_are_private_and_vary_on_viewer(self):
+        for ent, expected in ((self.page_structure, 200), (self.hidden_structure, 404)):
+            resp = _client().get(self.url(ent))
+            self.assertEqual(resp.status_code, expected)
+            cache = resp["Cache-Control"]
+            self.assertIn("private", cache)
+            self.assertNotIn("public", cache)
+            vary = {v.strip().lower() for v in resp["Vary"].split(",")}
+            self.assertTrue({"authorization", "cookie"} <= vary, resp["Vary"])
+
+    def test_domain_without_pagemap_still_returns_header(self):
+        resp = _client().get(f"{API}/deities/{self.hub.pk}/page/")
+        self.assertEqual(resp.status_code, 200)
+        secs = self.sections(resp)
+        self.assertEqual(secs["header"]["name"], "Zpub Hub Deity")
+        self.assertNotIn("facts", secs)  # no facts configured: no hollow section
+
+    def test_registering_a_section_adds_it_without_new_code_paths(self):
+        from apps.cidoc_data import entity_page
+
+        def build(entity, ctx):
+            return {"hello": entity.name}
+
+        entity_page.register_section(
+            entity_page.SectionSpec(key="demo", domains={"structure"}, build=build)
+        )
+        entity_page.register_section(
+            entity_page.SectionSpec(
+                key="staff_demo", domains=None, build=build, min_tier="staff"
+            )
+        )
+        self.addCleanup(entity_page.unregister_section, "demo")
+        self.addCleanup(entity_page.unregister_section, "staff_demo")
+
+        anon = self.sections(_client().get(self.url(self.page_structure)))
+        self.assertEqual(anon["demo"], {"hello": "Zpub Page Structure"})
+        self.assertNotIn("staff_demo", anon)  # below the section's minimum tier
+        staff = self.sections(_client(self.staff).get(self.url(self.page_structure)))
+        self.assertIn("staff_demo", staff)
+        # applies-to-domain: not offered for a deity
+        deity = self.sections(_client().get(f"{API}/deities/{self.hub.pk}/page/"))
+        self.assertNotIn("demo", deity)
+
+    def test_constants_live_in_one_config_module(self):
+        from apps.cidoc_data import entity_page_config as cfg
+
+        self.assertEqual(cfg.CAROUSEL_PREVIEW_SIZE, 10)
+        self.assertEqual(cfg.SEE_ALL_PAGE_SIZE, 24)
+
+
 # --------------------------------------------------------------------------
 # Route coverage meta-test
 # --------------------------------------------------------------------------
@@ -473,6 +624,9 @@ for _vs in _ENTITY_VIEWSETS:
     ROUTE_COVERAGE[f"{_vs}.retrieve"] = "RetrieveAndListTest"
     for _a in _WRITE_ACTIONS:
         ROUTE_COVERAGE[f"{_vs}.{_a}"] = "exempt: write; owner/staff permission class"
+
+for _vs in _ENTITY_VIEWSETS:
+    ROUTE_COVERAGE[f"{_vs}.page"] = "EntityPageTest"
 
 ROUTE_COVERAGE.update(
     {

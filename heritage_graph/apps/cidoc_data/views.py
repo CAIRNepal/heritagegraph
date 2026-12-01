@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
-from django.utils.cache import patch_cache_control
+from django.utils.cache import patch_cache_control, patch_vary_headers
 from rest_framework import permissions, viewsets
 from rest_framework import status as drf_status
 from rest_framework.decorators import action
@@ -17,6 +17,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import identity_services
+from .entity_page import build_entity_page
+from .entity_page_config import PAGE_VARY_HEADERS
 from .list_visibility import (
     WRITE_ACTIONS,
     apply_assertion_visibility,
@@ -200,6 +202,26 @@ class ContributionFlowMixin:
             payload=payload,
             registry_jsonschema=registry.get("registry_jsonschema"),
         )
+
+    @action(detail=True, methods=["get"], url_path="page")
+    def page(self, request, pk=None):
+        """Public, section-based entity page (header, signals, facts, ...).
+
+        The entity is resolved through ``get_queryset``, so the one visibility
+        resolver decides existence: a restricted or unknown-tier entity is a 404
+        for anonymous viewers. ``finalize_response`` adds private cache headers.
+        """
+        entity = self.get_object()
+        return Response(build_entity_page(entity, request))
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if getattr(self, "action", None) == "page":
+            # One viewer's page must never be served to another (404s are
+            # viewer-dependent too): private, revalidated, keyed on credentials.
+            patch_cache_control(response, private=True, max_age=0, must_revalidate=True)
+            patch_vary_headers(response, PAGE_VARY_HEADERS)
+        return response
 
     def get_permissions(self):
         if self.action in ("update", "partial_update", "destroy"):
