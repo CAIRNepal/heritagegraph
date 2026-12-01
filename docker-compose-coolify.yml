@@ -149,6 +149,7 @@ services:
     volumes:
       - backend-static:/app/heritage_graph/staticfiles
       - backend-media:/app/heritage_graph/media
+      - backend-gallery-private:/app/private_media
     networks:
       - internal
     expose:
@@ -355,6 +356,8 @@ volumes:
   redis-data:
     driver: local
   backend-static:
+    driver: local
+  backend-gallery-private:
     driver: local
   backend-media:
     driver: local

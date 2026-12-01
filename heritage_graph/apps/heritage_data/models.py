@@ -9,6 +9,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 
+from apps.heritage_data.gallery_media import gallery_storage
+
 User = get_user_model()  # noqa: F811
 
 logger = logging.getLogger(__name__)
@@ -890,6 +892,14 @@ class CulturalHeritage(models.Model):
     def __str__(self):
         return self.title
 
+GALLERY_ACCESS_TIER_CHOICES = [
+    ("public", "Public"),
+    ("restricted", "Restricted"),
+    ("community_only", "Community only"),
+    ("sensitive_indigenous", "Sensitive / indigenous"),
+]
+
+
 class Media(models.Model):
     MEDIA_TYPE_CHOICES = [
         ("image", "Image"),
@@ -919,7 +929,17 @@ class Media(models.Model):
         help_text="When set, this media file belongs to a standalone OCR ingestion upload (no CE/submission).",
     )
     media_type = models.CharField(max_length=50, choices=MEDIA_TYPE_CHOICES)
-    file = models.FileField(upload_to="heritage_media/")
+    file = models.FileField(
+        upload_to="heritage_media/",
+        storage=gallery_storage,
+        help_text="Private storage (GALLERY_MEDIA_PRIVATE_ROOT); served only by the gated gallery-media endpoint.",
+    )
+    access_tier = models.CharField(
+        max_length=32,
+        choices=GALLERY_ACCESS_TIER_CHOICES,
+        default="restricted",
+        help_text="Media tier; effective visibility also requires the parent entity to be visible.",
+    )
     description = models.TextField(blank=True)
     ocr_deferred = models.BooleanField(
         default=False,

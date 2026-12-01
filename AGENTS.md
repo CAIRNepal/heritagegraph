@@ -417,6 +417,15 @@ HeritageGraph uses **Celery + Redis** when async tasks are enabled:
 
 ---
 
+## Gated gallery media
+
+- `heritage_data.Media.access_tier` defaults to `restricted` on the field; existing rows were restricted by migration 0034.
+- Files live in private storage (`GALLERY_MEDIA_PRIVATE_ROOT`, default `<repo>/private_media/gallery`), never under the public `MEDIA_ROOT`. The storage has no URL.
+- Single endpoint: `GET /api/v1/data/gallery-media/<id>/file/` and `.../derivatives/<name>/` (`apps/heritage_data/gallery_media.py`, `gallery_views.py`). Effective visibility = media tier public AND parent CIDOC entity visible (owner/staff bypass); otherwise 404. Responses are `Cache-Control: private, no-cache` and vary on Authorization/Cookie.
+- Hand-off: set `GALLERY_MEDIA_ACCEL_PREFIX=/_gallery_private/` to answer with `X-Accel-Redirect` (see `infra/nginx/gallery-media.conf`); unset = Django streams the file (dev/test).
+- Existing files: run `python manage.py move_gallery_media_private` (idempotent; migration 0034 also tries it best-effort). Block `/media/heritage_media/` at the web server until done.
+- `MetaData.media` JSON is a display-only legacy fallback (`legacy_media_fallback`), inherits the parent's visibility, not enforced.
+
 ## 🧪 Testing
 
 - Platform E2E: `make test-e2e` (see [`tests/README.md`](tests/README.md))
