@@ -163,7 +163,19 @@ class KnowledgeGraphQueryView(APIView):
                 {"error": "Only read-only SPARQL is allowed."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        rows = get_kg_engine().query(sparql)
+        from apps.graph.sparql_policy import (
+            is_privileged_sparql_caller,
+            public_query_violation,
+        )
+
+        public_only = not is_privileged_sparql_caller(request.user)
+        if public_only:
+            problem = public_query_violation(sparql)
+            if problem:
+                return Response(
+                    {"error": problem}, status=status.HTTP_400_BAD_REQUEST
+                )
+        rows = get_kg_engine().query(sparql, public_only=public_only)
         return Response({"results": rows, "count": len(rows)})
 
 

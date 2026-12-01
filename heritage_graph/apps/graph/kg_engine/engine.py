@@ -577,8 +577,8 @@ class KnowledgeGraphEngine:
             store=self.store, node_limit=node_limit, edge_limit=edge_limit
         )
 
-    def query(self, sparql: str) -> list[dict[str, str]]:
-        return self.store.select(sparql)
+    def query(self, sparql: str, *, public_only: bool = False) -> list[dict[str, str]]:
+        return self.store.select(sparql, public_only=public_only)
 
     def _store_replace(
         self,

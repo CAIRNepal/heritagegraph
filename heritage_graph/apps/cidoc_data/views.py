@@ -2178,6 +2178,27 @@ class SparqlProxyView(APIView):
                 },
                 status=drf_status.HTTP_400_BAD_REQUEST,
             )
+        from apps.graph.sparql_policy import (
+            is_privileged_sparql_caller,
+            public_dataset_params,
+            public_graph_iri,
+            public_query_violation,
+        )
+
+        # Anonymous and member callers query the published graph only (#95).
+        public_only = not is_privileged_sparql_caller(request.user)
+        public_graph = public_graph_iri() if public_only else None
+        if public_only:
+            problem = public_query_violation(q)
+            if problem:
+                return Response(
+                    {"error": problem}, status=drf_status.HTTP_400_BAD_REQUEST
+                )
+            if not public_graph:
+                return Response(
+                    {"error": "The public graph is not configured."},
+                    status=drf_status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
         endpoint = (
             getattr(settings, "RDF_QUERY_URL", "").strip()
             or getattr(settings, "RDF_ENDPOINT_URL", "").strip()
@@ -2196,7 +2217,16 @@ class SparqlProxyView(APIView):
             try:
                 store_path = getattr(settings, "OXIGRAPH_STORE_PATH", "oxigraph_db")
                 store = Store(store_path)
-                result = store.query(q)
+                if public_only:
+                    from pyoxigraph import NamedNode
+
+                    result = store.query(
+                        q,
+                        default_graph=[NamedNode(public_graph)],
+                        named_graphs=[NamedNode(public_graph)],
+                    )
+                else:
+                    result = store.query(q)
             except Exception as exc:
                 return Response(
                     {"error": f"Local Oxigraph query failed: {exc}"},
@@ -2232,9 +2262,12 @@ class SparqlProxyView(APIView):
             resp["X-HG-SPARQL-Source"] = "local-oxigraph"
             return resp
         try:
+            params = {"query": q}
+            if public_only:
+                params.update(public_dataset_params(public_graph))
             r = requests.get(
                 endpoint,
-                params={"query": q},
+                params=params,
                 headers={
                     "Accept": "application/sparql-results+json, application/json;q=0.9, */*;q=0.1",
                 },

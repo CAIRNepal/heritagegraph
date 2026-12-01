@@ -149,6 +149,24 @@ class CARESparqlProxyView(View):
         if not query or not query.strip():
             return JsonResponse({"error": "query parameter is required"}, status=400)
 
+        from apps.graph.sparql_policy import (
+            is_privileged_sparql_caller,
+            public_dataset_params,
+            public_graph_iri,
+            public_query_violation,
+        )
+
+        # Anonymous and member callers query the published graph only (#95).
+        public_only = not is_privileged_sparql_caller(request.user)
+        if public_only:
+            problem = public_query_violation(query)
+            if problem:
+                return JsonResponse({"error": problem}, status=400)
+            if not public_graph_iri():
+                return JsonResponse(
+                    {"error": "The public graph is not configured."}, status=503
+                )
+
         tier = _resolve_user_tier(request)
         hidden_tiers = _TIER_FILTERS.get(
             tier, ("sensitive_indigenous", "community_only")
@@ -165,9 +183,12 @@ class CARESparqlProxyView(View):
             )
 
         try:
+            params = {"query": filtered_query}
+            if public_only:
+                params.update(public_dataset_params(public_graph_iri()))
             resp = requests.get(
                 endpoint,
-                params={"query": filtered_query},
+                params=params,
                 headers={"Accept": accept},
                 timeout=30,
             )

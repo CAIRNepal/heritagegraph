@@ -83,11 +83,16 @@ class KnowledgeGraphStore:
     def __init__(self, *, query_url: str | None = None) -> None:
         self._query_url_override = (query_url or "").strip() or None
 
-    def select(self, sparql: str, *, timeout_s: int = 30) -> list[dict[str, str]]:
+    def select(
+        self, sparql: str, *, timeout_s: int = 30, public_only: bool = False
+    ) -> list[dict[str, str]]:
+        """Run a SELECT. ``public_only`` pins the dataset to the public graph."""
         endpoint = self._query_endpoint()
         if endpoint:
-            return self._remote_select(endpoint, sparql, timeout_s=timeout_s)
-        return self._local_select(sparql, read_only=True)
+            return self._remote_select(
+                endpoint, sparql, timeout_s=timeout_s, public_only=public_only
+            )
+        return self._local_select(sparql, read_only=True, public_only=public_only)
 
     def iter_named_graph_triples(
         self, graph_uri: str, *, limit: int | None = None
@@ -407,16 +412,32 @@ class KnowledgeGraphStore:
         return str(getattr(settings, "RDF_ENDPOINT_URL", "") or "").strip()
 
     def _remote_select(
-        self, endpoint: str, sparql: str, *, timeout_s: int
+        self,
+        endpoint: str,
+        sparql: str,
+        *,
+        timeout_s: int,
+        public_only: bool = False,
     ) -> list[dict[str, str]]:
         import requests
 
+        params = {"query": sparql}
+        if public_only:
+            from apps.graph.sparql_policy import (
+                public_dataset_params,
+                public_graph_iri,
+            )
+
+            graph = public_graph_iri()
+            if not graph:
+                return []
+            params.update(public_dataset_params(graph))
         base = endpoint.replace("/update", "").replace("/sparql", "").rstrip("/")
         for url in (f"{base}/query", endpoint, f"{base}/sparql"):
             try:
                 resp = requests.get(
                     url,
-                    params={"query": sparql},
+                    params=params,
                     headers={"Accept": "application/sparql-results+json"},
                     timeout=timeout_s,
                 )
@@ -455,7 +476,9 @@ class KnowledgeGraphStore:
     def _local_store_path(self) -> str:
         return str(getattr(settings, "OXIGRAPH_STORE_PATH", "oxigraph_db") or "oxigraph_db")
 
-    def _local_select(self, sparql: str, *, read_only: bool = True) -> list[dict[str, str]]:
+    def _local_select(
+        self, sparql: str, *, read_only: bool = True, public_only: bool = False
+    ) -> list[dict[str, str]]:
         if not self._local_available():
             return []
         path = self._local_store_path()
@@ -465,7 +488,20 @@ class KnowledgeGraphStore:
                 if read_only
                 else _open_local_store(path)
             )
-            result = store.query(sparql)
+            if public_only:
+                from apps.graph.sparql_policy import public_graph_iri
+                from pyoxigraph import NamedNode
+
+                graph = public_graph_iri()
+                if not graph:
+                    return []
+                result = store.query(
+                    sparql,
+                    default_graph=[NamedNode(graph)],
+                    named_graphs=[NamedNode(graph)],
+                )
+            else:
+                result = store.query(sparql)
             # pyoxigraph 0.5.x: a QuerySolution is not convertible via dict();
             # iterate the result's variables and index each solution by Variable.
             variables = list(getattr(result, "variables", []) or [])
