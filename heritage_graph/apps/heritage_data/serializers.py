@@ -1387,6 +1387,21 @@ class OrganizationMemberSerializer(serializers.ModelSerializer):
             return obj.user.profile.profile_image.url
         return None
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Emails are visible only to staff and to the member themself;
+        # org owners/admins and anonymous callers see usernames only.
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        allowed = bool(
+            user
+            and user.is_authenticated
+            and (user.is_staff or user.pk == instance.user_id)
+        )
+        if not allowed:
+            data["email"] = ""
+        return data
+
 
 class OrganizationListSerializer(serializers.ModelSerializer):
     member_count = serializers.IntegerField(read_only=True)
