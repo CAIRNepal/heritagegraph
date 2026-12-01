@@ -20,8 +20,12 @@ class PublicRelatedVisibilityTest(APITestCase):
             ("Relobj pending", "pending_review"),
             ("Relobj rejected", "rejected"),
         ]:
+            # Public in every case: status is what withholds the other two.
             IconographicObject.objects.create(
-                name=name, status=status, depicts_deity=str(cls.deity.pk)
+                name=name,
+                status=status,
+                visibility="public",
+                depicts_deity=str(cls.deity.pk),
             )
 
     def _body(self):

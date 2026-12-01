@@ -127,7 +127,7 @@ class PublishedEditResubmitTest(TestCase):
         self.entity = CulturalEntity.objects.create(
             name="Editable Shrine",
             category="other",
-            status="accepted", visibility="public",
+            status="accepted",
             contributor=self.user,
         )
         Revision.objects.create(

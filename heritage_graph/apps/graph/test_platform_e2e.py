@@ -322,6 +322,14 @@ class PlatformContributionReviewAcceptE2ETest(APITestCase):
         self.assertEqual(entity.status, "accepted")
         self.assertEqual(loc.status, "accepted")
 
+        # Accepting is not publishing: a reviewer makes the record public as a
+        # separate step, after which it is listed and projected.
+        from apps.cidoc_data.testing_helpers import publish_as_reviewer
+
+        self.assertEqual(loc.visibility, "private")
+        with self.captureOnCommitCallbacks(execute=True):
+            publish_as_reviewer(loc, self.reviewer)
+
         list_res = self.client.get(
             "/api/v1/cidoc/locations/",
             {"limit": 500, "search": label},
@@ -401,7 +409,8 @@ class PlatformRdfPublishE2ETest(APITestCase):
         loc = Location.objects.get(pk=resp.json()["id"])
         with self.captureOnCommitCallbacks(execute=True):
             loc.status = "accepted"
-            loc.save(update_fields=["status"])
+            loc.visibility = "public"
+            loc.save(update_fields=["status", "visibility"])
 
         stats = self.engine.stats()
         self.assertGreater(stats.public_triples, 0)

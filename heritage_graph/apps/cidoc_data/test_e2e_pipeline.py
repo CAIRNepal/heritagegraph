@@ -76,9 +76,11 @@ class FormToKnowledgeGraphToVisualizationTest(APITestCase):
         # Curation gate: only published-status rows enter graph/public.
         with self.captureOnCommitCallbacks(execute=True):
             person.status = "accepted"
-            person.save(update_fields=["status"])
+            person.visibility = "public"
+            person.save(update_fields=["status", "visibility"])
             location.status = "accepted"
-            location.save(update_fields=["status"])
+            location.visibility = "public"
+            location.save(update_fields=["status", "visibility"])
 
         # GET them back through the API (read path the knowledge pages use)
         self.assertEqual(
@@ -118,7 +120,7 @@ class FormToKnowledgeGraphToVisualizationTest(APITestCase):
                 asserted_property="relationship.P74_has_current_or_former_residence",
                 object_content_type=location_ct,
                 object_object_id=location.pk,
-                reconciliation_status="accepted", visibility="public",
+                reconciliation_status="accepted",
             )
         self.assertTrue(HeritageAssertion.objects.filter(pk=assertion.pk).exists())
 

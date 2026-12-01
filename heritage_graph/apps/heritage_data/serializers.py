@@ -1160,6 +1160,7 @@ class ReviewWorkspaceSerializer(serializers.ModelSerializer):
     record_type = serializers.SerializerMethodField()
     proposal = serializers.SerializerMethodField()
     dual_review = serializers.SerializerMethodField()
+    publication = serializers.SerializerMethodField()
 
     class Meta:
         model = CulturalEntity
@@ -1171,6 +1172,7 @@ class ReviewWorkspaceSerializer(serializers.ModelSerializer):
             "record_type",
             "proposal",
             "dual_review",
+            "publication",
             "status",
             "contributor",
             "current_revision",
@@ -1194,6 +1196,32 @@ class ReviewWorkspaceSerializer(serializers.ModelSerializer):
 
     def get_record_type(self, obj):
         return record_type_label(obj)
+
+    def get_publication(self, obj):
+        """Where the linked record stands for publication.
+
+        Lets the review screen offer Publish/Unpublish without restating policy:
+        the server says whether the record is public, why it cannot be published
+        yet, and which audited endpoint changes its visibility.
+        """
+        from apps.cidoc_data.publication_policy import (
+            is_published_for_rdf,
+            publication_blockers,
+        )
+        from django.urls import reverse
+
+        record = getattr(obj, "cidoc_record", None)
+        if record is None or not hasattr(record, "visibility"):
+            return None
+        return {
+            "visibility": record.visibility,
+            "visibility_review_needed": record.visibility_review_needed,
+            "is_public": is_published_for_rdf(record),
+            "blockers": publication_blockers(record),
+            "set_visibility_path": reverse(
+                f"{record._meta.model_name}-set-visibility", kwargs={"pk": record.pk}
+            ),
+        }
 
     def get_dual_review(self, obj):
         from .dual_review import status_for

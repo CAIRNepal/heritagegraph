@@ -81,6 +81,27 @@ def is_publicly_visible(instance: Any) -> bool:
     return getattr(instance, "visibility", None) == PUBLIC_VISIBILITY
 
 
+def publication_blockers(instance: Any) -> list[str]:
+    """Reasons a record would not be served publicly even if made ``public``.
+
+    Visibility itself is not a blocker: this answers "what else stands in the way".
+    Empty means making the record public will publish it. It mirrors the checks in
+    :func:`is_published_for_rdf`, so the review UI never restates policy.
+    """
+    reasons: list[str] = []
+    canonical = to_canonical_status(getattr(instance, "status", None))
+    if canonical in _WITHHELD_CANONICAL:
+        reasons.append("The record has not been accepted by a reviewer.")
+    tier = getattr(instance, "access_tier", None) or "public"
+    if tier != "public":
+        reasons.append(
+            f"Its access tier ({tier}) does not allow public release."
+        )
+    if not has_publishable_label(instance):
+        reasons.append("It has no identifying name or title.")
+    return reasons
+
+
 def is_published_for_rdf(instance: Any) -> bool:
     """True when a CIDOC MetaData row may appear in graph/public and discovery.
 

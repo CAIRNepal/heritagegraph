@@ -9,6 +9,7 @@ import json
 import tempfile
 
 from apps.cidoc_data.models import DataSource, Deity, HeritageAssertion, Tradition
+from apps.cidoc_data.testing_helpers import publish_as_reviewer
 from apps.graph.kg_engine import get_kg_engine
 from apps.graph.kg_engine.uris import resource_uri_for_instance
 from apps.heritage_data.models import CulturalEntity
@@ -86,6 +87,7 @@ class FormLinksTest(APITestCase):
 
         with self.captureOnCommitCallbacks(execute=True):
             wrapper.accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(deity, self.reviewer)
 
         edge = HeritageAssertion.objects.get(
             asserted_property="relationship.has_religious_tradition", object_id=deity.pk
@@ -202,12 +204,14 @@ class FormLinksTest(APITestCase):
         deity = Deity.objects.get(pk=resp.json()["id"])
         with self.captureOnCommitCallbacks(execute=True):
             self._wrapper_for(deity).accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(deity, self.reviewer)
         deity_uri = resource_uri_for_instance(deity)
         target_uri = resource_uri_for_instance(pending)
         self.assertNotIn(target_uri, json.dumps(self.engine.neighborhood(deity_uri)))
 
         with self.captureOnCommitCallbacks(execute=True):
             self._wrapper_for(pending).accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(pending, self.reviewer)
         self.assertIn(target_uri, json.dumps(self.engine.neighborhood(deity_uri)))
 
 
@@ -267,7 +271,7 @@ class StatedConfidenceTest(APITestCase):
                 object_id=self.tradition.pk,
                 asserted_property="note",
                 asserted_value="x",
-                reconciliation_status="accepted", visibility="public",
+                reconciliation_status="accepted",
             )
 
     def test_a_pending_assertion_may_leave_it_to_the_reviewer(self):

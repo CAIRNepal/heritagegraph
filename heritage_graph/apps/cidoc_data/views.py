@@ -23,11 +23,17 @@ from rest_framework.views import APIView
 from . import identity_services
 from .list_visibility import apply_cidoc_list_visibility, apply_cidoc_retrieve_visibility
 from .pagination import HeritageLimitOffsetPagination
-from .publication_policy import is_published_for_rdf
+from .publication_policy import is_published_for_rdf, publication_blockers
 
 User = get_user_model()
 from .cidoc_registry_keys import registry_class_key_for_model
 from .models import *
+from .models import (
+    VISIBILITY_CHOICES,
+    VISIBILITY_PRIVATE,
+    VISIBILITY_PUBLIC,
+    VisibilityAuditEvent,
+)
 from .registry_validation import coerce_for_jsonschema, validate_payload_for_class_drf
 from .serializers import *
 
@@ -243,8 +249,10 @@ class ContributionFlowMixin:
         """Change a record's visibility. The only post-create way to do so.
 
         Owners may set ``private`` or ``restricted``; only a reviewer/curator may
-        set ``public`` (which still needs a published status and public access
-        tier to take effect). A reviewer confirming visibility also clears the
+        set ``public``, and only when the central policy has no other blocker
+        (accepted status, public access tier, an identifying name). Setting a
+        published record back to ``private``/``restricted`` unpublishes it. A
+        reviewer confirming visibility also clears the
         legacy-backfill audit flag. Every change is recorded in the audit trail.
         """
         from django.db import transaction
@@ -264,6 +272,17 @@ class ContributionFlowMixin:
             raise DRFValidationError({"visibility": "Unknown visibility."})
         if new == VISIBILITY_PUBLIC and not reviewer:
             raise PermissionDenied("Only a reviewer can make a record public.")
+        if new == VISIBILITY_PUBLIC:
+            # Publishing never bypasses the central policy: refuse, with the
+            # reasons, instead of recording a "publish" that would not be served.
+            blockers = publication_blockers(instance)
+            if blockers:
+                raise DRFValidationError(
+                    {
+                        "visibility": "This record cannot be published yet.",
+                        "blockers": blockers,
+                    }
+                )
 
         old = instance.visibility
         with transaction.atomic():

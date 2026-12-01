@@ -25,6 +25,8 @@ import { useUserRoles } from '@/hooks/use-user-roles';
 import { AccessDenied } from '@/components/access-denied';
 import { apiFetch, apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
+import { PublicationControls } from '@/components/curation/PublicationControls';
+import type { PublicationInfo } from '@/lib/publication-actions';
 
 interface UserInfo { id: number; username: string; email: string; first_name: string; last_name: string; }
 interface Revision { revision_id: string; revision_number: number; data: Record<string, unknown>; created_by: UserInfo; created_at: string; }
@@ -65,6 +67,8 @@ interface TriageBreakdown {
 interface ReviewWorkspaceData {
   entity_id: string; name: string; description: string; category: string; record_type?: string | null; status: string;
   dual_review?: { required: boolean; reasons: string[]; needed: number; approvals: string[] };
+  /** Visibility of the linked record; null when the entity has no typed record. */
+  publication?: PublicationInfo | null;
   proposal?: {
     links: { slot: string; label: string; target_id: string; target_type: string; target_label: string | null; target_status: string | null }[];
     values: { slot: string; label: string; value: string }[];
@@ -90,10 +94,10 @@ type Confidence = '' | 'certain' | 'likely' | 'uncertain' | 'speculative';
 type VerificationMethod = '' | 'source_crosscheck' | 'expert_knowledge' | 'field_verification' | 'community_consensus';
 
 const VERDICT_SUBMIT_LABEL: Record<Verdict, string> = {
-  accept: 'Accept — publish this assertion',
-  accept_with_edits: 'Accept with edits — modify before publishing',
+  accept: 'Accept — approve this record (publishing is a separate step)',
+  accept_with_edits: 'Accept with edits — modify, then approve (publishing is a separate step)',
   request_changes: 'Request changes — send back to contributor',
-  reject: 'Reject — do not publish',
+  reject: 'Reject — do not accept',
   escalate: 'Escalate to expert — beyond my domain',
 };
 
@@ -338,7 +342,16 @@ export default function ReviewWorkspacePage() {
         <motion.div initial="hidden" animate="show" variants={staggerContainer} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <motion.div variants={fadeInUp} className="lg:col-span-3"><ContextPanel workspace={workspace} /></motion.div>
           <motion.div variants={fadeInUp} className="lg:col-span-5"><SubmissionPanel workspace={workspace} revisionData={revisionData} latestRevision={latestRevision} /></motion.div>
-          <motion.div variants={fadeInUp} className="lg:col-span-4">
+          <motion.div variants={fadeInUp} className="lg:col-span-4 space-y-4">
+            {workspace.publication && (
+              <PublicationControls
+                publication={workspace.publication}
+                recordName={workspace.name}
+                apiBase={API_BASE}
+                headers={getHeaders()}
+                onChanged={fetchWorkspace}
+              />
+            )}
             <DecisionPanel workspace={workspace} hasConflicts={hasConflicts}
               verdict={verdict} setVerdict={setVerdict} conflictHandling={conflictHandling} setConflictHandling={setConflictHandling}
               confidenceOverride={confidenceOverride} setConfidenceOverride={setConfidenceOverride}
@@ -645,10 +658,10 @@ function DecisionPanel({ workspace, hasConflicts, verdict, setVerdict, conflictH
               <Label className="font-medium text-primary dark:text-primary">Verdict</Label>
               <div className="space-y-2">
                 {([
-                  { value: 'accept', label: 'Accept — publish this assertion', icon: CheckCircle, color: 'text-success' },
-                  { value: 'accept_with_edits', label: 'Accept with edits — modify before publishing', icon: Edit, color: 'text-primary' },
+                  { value: 'accept', label: 'Accept — approve this record (publishing is a separate step)', icon: CheckCircle, color: 'text-success' },
+                  { value: 'accept_with_edits', label: 'Accept with edits — modify, then approve (publishing is a separate step)', icon: Edit, color: 'text-primary' },
                   { value: 'request_changes', label: 'Request changes — send back to contributor', icon: ArrowUpRight, color: 'text-warning' },
-                  { value: 'reject', label: 'Reject — do not publish', icon: XCircle, color: 'text-destructive' },
+                  { value: 'reject', label: 'Reject — do not accept', icon: XCircle, color: 'text-destructive' },
                   { value: 'escalate', label: 'Escalate to expert — beyond my domain', icon: ShieldAlert, color: 'text-primary' },
                 ] as const).map(({ value, label, icon: Icon, color }) => (
                   <label key={value} className={`flex items-center gap-3 p-3 border cursor-pointer transition-all duration-300 ${

@@ -130,6 +130,22 @@ class CoreLoopWithoutOptionalServicesTests(APITestCase):
             self.assertEqual(entity.status, "accepted")
             self.assertEqual(loc.status, "accepted")
 
+            # Accepting is not publishing: until a reviewer publishes it, an
+            # anonymous reader cannot see the record.
+            self.assertEqual(loc.visibility, "private")
+            self.client.force_authenticate(user=None)
+            hidden = self.client.get(f"/api/v1/cidoc/locations/{loc_id}/")
+            self.assertEqual(hidden.status_code, 404, hidden.content)
+
+            self.client.force_authenticate(user=self.reviewer)
+            with self.captureOnCommitCallbacks(execute=True):
+                publish = self.client.post(
+                    f"/api/v1/cidoc/locations/{loc_id}/set-visibility/",
+                    {"visibility": "public"},
+                    format="json",
+                )
+            self.assertEqual(publish.status_code, 200, publish.content)
+
             self.client.force_authenticate(user=None)
             listing = self.client.get("/api/v1/cidoc/locations/", {"search": label})
             self.assertEqual(listing.status_code, 200, listing.content)
