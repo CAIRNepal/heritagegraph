@@ -14,10 +14,14 @@ import { cn } from '@/lib/utils';
 import { archivalPrimaryButton, archivalSecondaryButton } from '@/lib/shell-styles';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import type { DevIdentity } from '@/lib/dev-identities';
 
 interface LoginRedirectPageClientProps {
   googleOAuthConfigured: boolean;
   devAuthEnabled: boolean;
+  /** Fixed mock identities; empty unless the server enabled dev auth. */
+  devIdentities?: DevIdentity[];
 }
 
 /** Same-origin path only; avoid open redirects and loops back to this page. */
@@ -35,6 +39,7 @@ function safeCallbackUrl(raw: string | null): string {
 export default function LoginRedirectPageClient({
   googleOAuthConfigured,
   devAuthEnabled,
+  devIdentities = [],
 }: LoginRedirectPageClientProps) {
   const { status } = useSession();
   const router = useRouter();
@@ -88,9 +93,9 @@ export default function LoginRedirectPageClient({
     });
   }
 
-  async function continueWithDevEmail() {
+  async function continueWithDevEmail(emailInput: string = devEmail) {
     setLocalError(null);
-    const email = devEmail.trim().toLowerCase();
+    const email = emailInput.trim().toLowerCase();
     if (!email) {
       setLocalError('Enter a dev email address.');
       return;
@@ -147,11 +152,31 @@ export default function LoginRedirectPageClient({
 
           {devAuthEnabled ? (
             <div className="space-y-3 border border-dashed border-border p-4 text-left">
-              <p className="text-sm font-medium">Dev sign-in</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium">Development sign-in</p>
+                <Badge variant="outline">Development only</Badge>
+              </div>
               <p className="text-xs text-muted-foreground">
                 Development only — no password. Run{' '}
                 <code className="text-xs">python manage.py seed_dev_users</code> first.
               </p>
+              {devIdentities.length > 0 ? (
+                <div className="grid gap-2" data-testid="dev-identities">
+                  {devIdentities.map((identity) => (
+                    <Button
+                      key={identity.email}
+                      type="button"
+                      variant="outline"
+                      className="w-full justify-between"
+                      disabled={devSubmitting}
+                      onClick={() => void continueWithDevEmail(identity.email)}
+                    >
+                      <span>Sign in as {identity.label}</span>
+                      <span className="text-xs text-muted-foreground">{identity.email}</span>
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
               <div className="space-y-2">
                 <Label htmlFor="dev-email">Email</Label>
                 <Input
@@ -168,7 +193,7 @@ export default function LoginRedirectPageClient({
                 type="button"
                 variant="secondary"
                 disabled={devSubmitting}
-                onClick={() => void continueWithDevEmail()}
+                onClick={() => void continueWithDevEmail(devEmail)}
               >
                 {devSubmitting ? 'Signing in…' : 'Continue with dev email'}
               </Button>

@@ -104,7 +104,7 @@ The app authenticates via Google. Without valid credentials the login page will 
    - `http://frontend.localhost/api/auth/callback/google` (Docker)
 6. Copy the **Client ID** and **Client Secret** into the `.env` files above.
 
-> **Skip for quick testing:** Set `HERITAGEGRAPH_DEV_AUTH=true` in `heritage_graph/.env` and `NEXT_PUBLIC_DEV_AUTH=true` in `heritage_graph_ui/.env.local`. This enables a dev-only email/password login that bypasses Google OAuth. Never enable this in production.
+> **Skip for quick testing:** Set `HERITAGEGRAPH_DEV_AUTH=true` in `heritage_graph/.env` and `NEXT_PUBLIC_DEV_AUTH=true` in `heritage_graph_ui/.env.local`. This enables a dev-only email login that bypasses Google OAuth. Run `python manage.py seed_dev_users` once, then pick **Admin**, **Curator** or **Researcher** under *Development sign-in* on `/auth/login` to simulate each role (see `documentation/auth/AUTH.md`). Never enable this in production.
 
 ---
 

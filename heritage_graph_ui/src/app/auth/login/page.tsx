@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { isDevAuthEnabled, isGoogleOAuthConfigured } from '@/lib/auth';
+import { DEV_IDENTITIES } from '@/lib/dev-identities';
 import LoginRedirectPageClient from './page-client';
 
 function LoginFallback() {
@@ -16,11 +17,14 @@ function LoginFallback() {
 export default function LoginRedirectPage() {
   const googleOAuthConfigured = isGoogleOAuthConfigured();
   const devAuthEnabled = isDevAuthEnabled();
+  // Identities are passed as props only when dev auth is on (server-side gate).
+  const devIdentities = devAuthEnabled ? [...DEV_IDENTITIES] : [];
   return (
     <Suspense fallback={<LoginFallback />}>
       <LoginRedirectPageClient
         googleOAuthConfigured={googleOAuthConfigured}
         devAuthEnabled={devAuthEnabled}
+        devIdentities={devIdentities}
       />
     </Suspense>
   );
