@@ -879,13 +879,24 @@ class DataSourceViewSet(viewsets.ModelViewSet):
         ingest_status = self.request.query_params.get("ingest_status")
         if ingest_status:
             qs = qs.filter(ingest_status=ingest_status)
-        # Hide sensitive sources from unauthenticated / non-privileged users
+        # Only curators see every tier. Everyone else sees public-tier sources, plus
+        # the ones they uploaded themselves. org_only and community_only used to be
+        # listed (with the file URL and citation) to anonymous callers; there is no
+        # organization or community membership to check them against yet, so until
+        # there is, only the uploader and curators may see them (same temporary
+        # policy as record visibility).
+        from .permissions import is_privileged_curator
+
         user = self.request.user
-        if not (user and user.is_authenticated and (
-            user.is_staff or user.is_superuser
-            or user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
-        )):
-            qs = qs.exclude(access_tier="sensitive_indigenous")
+        if not is_privileged_curator(user):
+            visible = Q(access_tier="public")
+            if user.is_authenticated:
+                # Uploaders keep their own uploads, except the sensitive tier,
+                # which stays curator-only even for the uploader.
+                visible |= Q(contributed_by=user) & ~Q(
+                    access_tier="sensitive_indigenous"
+                )
+            qs = qs.filter(visible)
         return qs
 
     def get_permissions(self):
