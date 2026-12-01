@@ -124,6 +124,10 @@ def export_nanopubs(output_dir: Path) -> int:
     for assertion in HeritageAssertion.objects.filter(
         reconciliation_status="accepted"
     ).iterator():
+        from apps.graph.kg_engine.engine import assertion_is_publishable
+
+        if not assertion_is_publishable(assertion):
+            continue
         body = nanopub_trig_for_assertion(assertion)
         path = output_dir / f"nanopub-{assertion.pk}.trig"
         path.write_text(body, encoding="utf-8")
