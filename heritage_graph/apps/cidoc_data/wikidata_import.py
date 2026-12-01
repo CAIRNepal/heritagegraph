@@ -23,6 +23,7 @@ from typing import Any
 
 from apps.cidoc_data.edtf_field import validate_edtf
 from apps.cidoc_data.identity_constants import IDENTITY_SAME_REFERENT_PROPERTY
+from apps.cidoc_data.import_visibility import PUBLIC_VISIBILITY, publish_imported_row
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
     DataSource,
@@ -360,7 +361,12 @@ def upsert_entities(
             elif candidates.count() > 1:
                 report.bump(report.skipped, "match:ambiguous_name_created_new")
         if instance is None:
-            instance = model.objects.create(name=name, **fields, **evidence)
+            # Explicitly public: this pipeline produces curated public data, and
+            # new records otherwise default to private. Status and access tier
+            # still gate publication.
+            instance = model.objects.create(
+                name=name, visibility=PUBLIC_VISIBILITY, **fields, **evidence
+            )
             report.bump(report.created, key)
         elif instance.contributor == CONTRIBUTOR:
             changed = []
@@ -371,6 +377,9 @@ def upsert_entities(
             if changed:
                 instance.save(update_fields=changed)
                 report.bump(report.updated, key)
+            # Not via the loop above: a curator's visibility decision must
+            # survive a re-import.
+            publish_imported_row(instance, CONTRIBUTOR)
         else:
             # A curated record keeps its own contributor, source, status and
             # text: those describe where *its* content came from. Only what

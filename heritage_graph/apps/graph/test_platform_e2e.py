@@ -138,7 +138,7 @@ class PlatformContributionE2ETest(APITestCase):
         existing = Location.objects.create(
             name="E2E Platform Temple Dup",
             contributor="first",
-            status="accepted",
+            status="accepted", visibility="public",
         )
         cluster = EntityCluster.objects.create(
             canonical_label="E2E Platform Temple Dup",

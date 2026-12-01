@@ -10,6 +10,9 @@ from apps.cidoc_data.canonical_status import (
     to_canonical_status,
 )
 
+# The only visibility anonymous readers may see (see MetaData.visibility).
+PUBLIC_VISIBILITY = "public"
+
 # Explicit publish states (after moderator/reviewer approval).
 # Kept as raw-value sets for query filters; semantics come from canonical_status.
 PUBLISHED_STATUSES = frozenset({"accepted", "merged", "published"})
@@ -65,6 +68,19 @@ def has_publishable_label(instance: Any) -> bool:
     )
 
 
+def is_publicly_visible(instance: Any) -> bool:
+    """True when the record's own visibility allows anonymous readers.
+
+    Objects that carry no ``visibility`` field (not MetaData-backed) abstain, so
+    status and access tier remain their only gates. For MetaData rows, anything
+    other than an explicit ``public`` (including an unknown stored value) is
+    withheld: default-deny, like the status gate.
+    """
+    if not hasattr(instance, "visibility"):
+        return True
+    return getattr(instance, "visibility", None) == PUBLIC_VISIBILITY
+
+
 def is_published_for_rdf(instance: Any) -> bool:
     """True when a CIDOC MetaData row may appear in graph/public and discovery.
 
@@ -75,6 +91,10 @@ def is_published_for_rdf(instance: Any) -> bool:
     """
     canonical = to_canonical_status(getattr(instance, "status", None))
     if canonical in _WITHHELD_CANONICAL:
+        return False
+    # Visibility, status and access tier must all allow it. A record is never
+    # public just because it was approved: it also has to be marked public.
+    if not is_publicly_visible(instance):
         return False
     # graph/public feeds the museum, record pages, LOD dumps and deposits, none
     # of which filter by CARE tier; only the SPARQL proxy did. So a record that
@@ -109,6 +129,9 @@ def unpublished_resource_iris() -> set[str]:
             continue
         rows = model.objects.filter(status__in=WITHHELD_STATUSES).only("id")
         out.update(resource_uri_for_instance(o) for o in rows)
+        if any(f.name == "visibility" for f in model._meta.concrete_fields):
+            hidden = model.objects.exclude(visibility=PUBLIC_VISIBILITY).only("id")
+            out.update(resource_uri_for_instance(o) for o in hidden)
         if any(f.name == "access_tier" for f in model._meta.concrete_fields):
             tiered = model.objects.exclude(access_tier="public").only("id")
             out.update(resource_uri_for_instance(o) for o in tiered)

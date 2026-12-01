@@ -43,7 +43,7 @@ class FormLinksTest(APITestCase):
         self.client.force_authenticate(user=self.contributor)
         self.engine = get_kg_engine()
         self.tradition = Tradition.objects.create(
-            name="Vaishnavism", status="accepted", source_citation="Fixture."
+            name="Vaishnavism", status="accepted", visibility="public", source_citation="Fixture."
         )
 
     def _wrapper_for(self, instance):
@@ -218,7 +218,7 @@ class AssertionReviewGateTest(APITestCase):
         self.contributor = User.objects.create_user(
             username="claimant", email="c2@example.com", password="pw"
         )
-        self.deity = Deity.objects.create(name="Bhairava", status="accepted")
+        self.deity = Deity.objects.create(name="Bhairava", status="accepted", visibility="public")
         self.source = DataSource.objects.create(name="Field notes", source_type="field_survey")
         self.client.force_authenticate(user=self.contributor)
 
@@ -258,7 +258,7 @@ class StatedConfidenceTest(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="sure", email="s@example.com", password="pw")
         self.client.force_authenticate(user=self.user)
-        self.tradition = Tradition.objects.create(name="Vaishnavism", status="accepted")
+        self.tradition = Tradition.objects.create(name="Vaishnavism", status="accepted", visibility="public")
 
     def test_an_accepted_assertion_cannot_be_saved_without_a_confidence(self):
         with self.assertRaises(ValueError):
@@ -267,7 +267,7 @@ class StatedConfidenceTest(APITestCase):
                 object_id=self.tradition.pk,
                 asserted_property="note",
                 asserted_value="x",
-                reconciliation_status="accepted",
+                reconciliation_status="accepted", visibility="public",
             )
 
     def test_a_pending_assertion_may_leave_it_to_the_reviewer(self):
@@ -331,12 +331,12 @@ class CareTierPublicationTest(APITestCase):
         for tier in ("restricted", "community_only", "sensitive_indigenous"):
             with self.captureOnCommitCallbacks(execute=True):
                 deity = Deity.objects.create(
-                    name=f"Tiered {tier}", status="accepted", access_tier=tier, source_citation="x"
+                    name=f"Tiered {tier}", status="accepted", visibility="public", access_tier=tier, source_citation="x"
                 )
             self.assertFalse(is_published_for_rdf(deity), tier)
             uri = resource_uri_for_instance(deity)
             self.assertIn(uri, unpublished_resource_iris(), tier)
             self.assertEqual(get_kg_engine().neighborhood(uri), [], tier)
 
-        public = Deity.objects.create(name="Open", status="accepted", source_citation="x")
+        public = Deity.objects.create(name="Open", status="accepted", visibility="public", source_citation="x")
         self.assertTrue(is_published_for_rdf(public))

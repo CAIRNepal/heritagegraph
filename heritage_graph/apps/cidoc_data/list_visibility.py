@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from apps.cidoc_data.publication_policy import PUBLISHED_STATUSES
+from apps.cidoc_data.publication_policy import PUBLIC_VISIBILITY, PUBLISHED_STATUSES
 from django.db.models import Q, QuerySet
 
 
@@ -14,14 +14,36 @@ def published_metadata_q() -> Q:
     """Rows visible in the public heritage catalog (legacy null/empty = published).
 
     Mirrors ``publication_policy.is_published_for_rdf``: an approved (or legacy
-    unset) status is necessary but not sufficient, a non-public ``access_tier``
-    is withheld from every public surface.
+    unset) status is necessary but not sufficient. A non-public ``access_tier``
+    or a record that is not marked ``public`` is withheld from every public surface.
     """
     return (
-        Q(status__in=PUBLISHED_STATUSES)
-        | Q(status__isnull=True)
-        | Q(status="")
-    ) & Q(access_tier="public")
+        (
+            Q(status__in=PUBLISHED_STATUSES)
+            | Q(status__isnull=True)
+            | Q(status="")
+        )
+        & Q(access_tier="public")
+        & Q(visibility=PUBLIC_VISIBILITY)
+    )
+
+
+def _owner_q(username: str | None) -> Q:
+    """Rows the caller owns. Never matches when there is no username.
+
+    ``Q(contributor=None)`` would match every row with a null contributor, so a
+    missing username must not be turned into a filter value.
+    """
+    if not username:
+        return Q(pk__isnull=True)
+    return Q(contributor=username)
+
+
+def _is_privileged(user) -> bool:
+    """Staff or an active reviewer/curator: may see non-public records."""
+    from apps.heritage_data.permissions import is_reviewer_or_staff
+
+    return is_reviewer_or_staff(user)
 
 
 def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
@@ -33,7 +55,7 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     - Staff + ?all=1: full table (curation).
     """
     user = getattr(request, "user", None)
-    is_staff = bool(user and user.is_authenticated and user.is_staff)
+    is_staff = _is_privileged(user)
     is_auth = bool(user and user.is_authenticated)
     username = getattr(user, "username", None) if is_auth else None
 
@@ -50,7 +72,10 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     if status:
         qs = queryset.filter(status=status)
         if status in PUBLISHED_STATUSES and not is_staff:
-            qs = qs.filter(access_tier="public")
+            # Others' private/restricted rows stay hidden even when approved.
+            qs = qs.filter(access_tier="public").filter(
+                Q(visibility=PUBLIC_VISIBILITY) | _owner_q(username)
+            )
         # Any explicitly requested non-published status is private: owner or
         # staff only. Anonymous callers get nothing — previously a missing
         # username skipped the owner filter and leaked every pending row.
@@ -66,7 +91,7 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
 def apply_cidoc_retrieve_visibility(queryset: QuerySet, request) -> QuerySet:
     """Retrieve: published rows, or own withheld rows, or staff."""
     user = getattr(request, "user", None)
-    is_staff = bool(user and user.is_authenticated and user.is_staff)
+    is_staff = _is_privileged(user)
     is_auth = bool(user and user.is_authenticated)
     username = getattr(user, "username", None) if is_auth else None
 
@@ -74,6 +99,6 @@ def apply_cidoc_retrieve_visibility(queryset: QuerySet, request) -> QuerySet:
         return queryset
 
     if is_auth and username:
-        return queryset.filter(published_metadata_q() | Q(contributor=username))
+        return queryset.filter(published_metadata_q() | _owner_q(username))
 
     return queryset.filter(published_metadata_q())

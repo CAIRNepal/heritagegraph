@@ -246,8 +246,27 @@ class RegistryContributionMatrixTest(APITestCase):
             wrapper.accept_contribution(self.reviewer, "matrix accept")
         instance.refresh_from_db()
         self.assertEqual(
-            instance.status, "accepted", f"{key}: accept did not publish the row"
+            instance.status, "accepted", f"{key}: accept did not accept the row"
         )
+
+        # ── STAGE 3b: accepting is not publishing ────────────────────────────
+        # A record stays private until a reviewer explicitly makes it public.
+        self.assertNotIn(
+            str(pk),
+            self._ids_in_public_list(endpoint),
+            f"{key}: accepted but still-private record leaked into the public list",
+        )
+        from rest_framework.test import APIClient
+
+        reviewer_client = APIClient()
+        reviewer_client.force_authenticate(user=self.reviewer)
+        with self.captureOnCommitCallbacks(execute=True):
+            publish = reviewer_client.post(
+                f"/api/v1{endpoint}{pk}/set-visibility/",
+                {"visibility": "public"},
+                format="json",
+            )
+        self.assertEqual(publish.status_code, 200, f"{key}: {publish.content}")
 
         # ── STAGE 4: visible in browse, present in the graph ─────────────────
         self.assertIn(

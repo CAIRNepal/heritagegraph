@@ -39,6 +39,7 @@ from apps.cidoc_data.danam_import.constants import (
 )
 from apps.cidoc_data.danam_import.nq import NqIndex, Term, build_full_index
 from apps.cidoc_data.identity_constants import IDENTITY_SAME_REFERENT_PROPERTY
+from apps.cidoc_data.import_visibility import PUBLIC_VISIBILITY, publish_imported_row
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
     DataSource,
@@ -353,6 +354,7 @@ def _upsert_location(
             report.bump(report.updated, "Location")
         else:
             report.bump(report.skipped, "Location_unchanged")
+        publish_imported_row(loc, IMPORT_CONTRIBUTOR)
         _bind_identity(place_iri, loc, report.sha256, "structures")
         _ensure_identity_cluster(loc, label, ext, dry_run=False)
         return loc
@@ -368,6 +370,7 @@ def _upsert_location(
         description="",
         point=point or "",
         status=IMPORT_STATUS,
+        visibility=PUBLIC_VISIBILITY,
         contributor=IMPORT_CONTRIBUTOR,
         title=label,
     )
@@ -469,6 +472,7 @@ def _upsert_structure(
             report.bump(report.updated, "ArchitecturalStructure")
         else:
             report.bump(report.skipped, "structure_unchanged")
+        publish_imported_row(obj, IMPORT_CONTRIBUTOR)
         _bind_identity(subject, obj, report.sha256, "structures")
         _ensure_identity_cluster(obj, label, ext, dry_run=False)
         return obj
@@ -497,6 +501,7 @@ def _upsert_structure(
         has_current_location=location,
         note=note,
         status=IMPORT_STATUS,
+        visibility=PUBLIC_VISIBILITY,
         contributor=IMPORT_CONTRIBUTOR,
         title=label,
         location_name=_truncate(label, 200),

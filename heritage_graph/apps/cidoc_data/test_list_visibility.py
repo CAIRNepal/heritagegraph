@@ -33,7 +33,7 @@ class CidocListVisibilityTest(TestCase):
             type="temple",
             current_status="preserved",
             contributor="contrib_a",
-            status="accepted",
+            status="accepted", visibility="public",
         )
         self.pending_own = Location.objects.create(
             name="Pending Own",
@@ -54,7 +54,7 @@ class CidocListVisibilityTest(TestCase):
             type="temple",
             current_status="preserved",
             contributor="contrib_b",
-            status=None,
+            status=None, visibility="public",
         )
 
     def _list_ids(self, **params) -> list[int]:
@@ -122,12 +122,12 @@ class PublishedEditResubmitTest(TestCase):
             type="temple",
             current_status="preserved",
             contributor="editor1",
-            status="accepted",
+            status="accepted", visibility="public",
         )
         self.entity = CulturalEntity.objects.create(
             name="Editable Shrine",
             category="other",
-            status="accepted",
+            status="accepted", visibility="public",
             contributor=self.user,
         )
         Revision.objects.create(

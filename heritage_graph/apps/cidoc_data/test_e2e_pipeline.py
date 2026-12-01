@@ -118,7 +118,7 @@ class FormToKnowledgeGraphToVisualizationTest(APITestCase):
                 asserted_property="relationship.P74_has_current_or_former_residence",
                 object_content_type=location_ct,
                 object_object_id=location.pk,
-                reconciliation_status="accepted",
+                reconciliation_status="accepted", visibility="public",
             )
         self.assertTrue(HeritageAssertion.objects.filter(pk=assertion.pk).exists())
 

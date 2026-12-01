@@ -501,7 +501,7 @@ class OutboxStaleReplayTest(APITestCase):
         from apps.graph.models import RDFSyncOutbox
 
         engine = get_kg_engine()
-        person = Person.objects.create(name="Outbox Person", status="accepted")
+        person = Person.objects.create(name="Outbox Person", status="accepted", visibility="public")
         uri = resource_uri_for_instance(person)
 
         # Simulate a write that failed while the entity was accepted: the
@@ -607,7 +607,7 @@ class ProjectionTriplesTest(APITestCase):
         )
         from apps.graph.kg_engine.uris import label_for_instance
 
-        person = Person.objects.create(name="Projection Person", status="accepted")
+        person = Person.objects.create(name="Projection Person", status="accepted", visibility="public")
         triples, managed = tripleset_for_metadata_instance(
             person,
             resource_uri_fn=resource_uri_for_instance,

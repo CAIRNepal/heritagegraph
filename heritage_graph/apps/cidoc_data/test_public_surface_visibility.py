@@ -37,7 +37,7 @@ class PublicSurfaceVisibilityTest(APITestCase):
         )
         cls.published = Person.objects.create(
             name=f"{PUBLISHED} Accepted Person",
-            status="accepted",
+            status="accepted", visibility="public",
             contributor="owner",
         )
 
