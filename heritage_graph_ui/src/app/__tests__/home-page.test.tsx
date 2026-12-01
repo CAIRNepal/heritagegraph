@@ -22,11 +22,19 @@ vi.mock('next-intl', () => ({
 
 // The page talks to the API through the shared client; stub it so a render
 // can never reach the network.
+const apiFetchJson = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api-client', () => ({
   apiFetch: vi.fn(async () => {
-    throw new Error('the landing hero must not call the API');
+    throw new Error('unexpected apiFetch');
   }),
+  apiFetchJson,
+  apiUrl: (p: string) => `http://api.test${p}`,
 }));
+
+import { CategoryGridView } from '@/components/landing/CategoryGrid';
+import { FeaturedRecordsView } from '@/components/landing/FeaturedRecords';
+import { fetchCategoryCounts, fetchFeaturedRecords } from '@/lib/landing-api';
+import type { FeaturedRow } from '@/lib/landing-api';
 
 import HomePage from '../(site)/page';
 
@@ -79,7 +87,109 @@ describe('/ (landing home)', () => {
     }
   });
 
+  it('shows both sections, loading until the API answers', () => {
+    expect(html).toContain(en.landingHome.categories.title);
+    expect(html).toContain(en.landingHome.featured.title);
+    expect(html.match(/aria-busy="true"/g)?.length).toBe(2);
+  });
+
+  it('keeps the sections in order: hero, categories, featured', () => {
+    const at = (s: string) => html.indexOf(s.replace(/'/g, '&#x27;'));
+    expect(at(en.landingHome.hero.title)).toBeLessThan(at(en.landingHome.categories.title));
+    expect(at(en.landingHome.categories.title)).toBeLessThan(at(en.landingHome.featured.title));
+  });
+
   it('submits the search form to an existing route', () => {
     expect(routeExists('/heritage-museum')).toBe(true);
+  });
+});
+
+const hrefsOf = (markup: string) => [...markup.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+
+function expectLinksResolve(markup: string) {
+  const hrefs = hrefsOf(markup);
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    expect(href).not.toMatch(/^\/(explore|view)(\/|$)/);
+    expect(routeExists(href.split(/[?#]/)[0]), href).toBe(true);
+  }
+}
+
+describe('category grid', () => {
+  const counts = { monuments: 1234, festivals: 5, deities: 0, persons: 7, guthis: 8, rituals: 9 };
+
+  it('shows each category with its count, linked through the mapping', () => {
+    const markup = renderToStaticMarkup(<CategoryGridView state={{ status: 'ready', data: counts }} />);
+    expect(markup).toContain(en.landingHome.categories.items.monuments);
+    expect(markup).toContain('1,234');
+    expect(hrefsOf(markup)).toContain('/heritage-museum?kind=tangible');
+    expectLinksResolve(markup);
+  });
+
+  it('shows a skeleton while loading', () => {
+    expect(renderToStaticMarkup(<CategoryGridView state={{ status: 'loading' }} />)).toContain('aria-busy="true"');
+  });
+
+  it('shows an alert with a way on when the API fails', () => {
+    const markup = renderToStaticMarkup(<CategoryGridView state={{ status: 'error' }} />);
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain(en.landingHome.categories.loadError);
+    expectLinksResolve(markup);
+  });
+
+  it('reads counts from the discovery endpoint through the API client', async () => {
+    apiFetchJson.mockResolvedValueOnce({ counts });
+    await expect(fetchCategoryCounts()).resolves.toEqual(counts);
+    expect(String(apiFetchJson.mock.calls.at(-1)?.[0])).toMatch(
+      /^http:\/\/api\.test\/api\/v1\/cidoc\/discovery\/\?/,
+    );
+  });
+});
+
+describe('featured records', () => {
+  const rows: FeaturedRow[] = [
+    {
+      id: '11111111-1111-1111-1111-111111111111',
+      resource: 'monuments',
+      type: 'Monument',
+      name: 'Patan Durbar Square',
+      summary: 'A royal palace complex.',
+      location_hint: 'Lalitpur',
+    },
+    { id: '22', resource: 'rituals', type: 'RitualEvent', name: 'Kumari Puja', summary: '', location_hint: '' },
+  ];
+
+  it('shows each record linked to its record page', () => {
+    const markup = renderToStaticMarkup(<FeaturedRecordsView state={{ status: 'ready', data: rows }} />);
+    expect(markup).toContain('Patan Durbar Square');
+    expect(markup).toContain('A royal palace complex.');
+    expect(hrefsOf(markup)).toContain('/records/monument/11111111-1111-1111-1111-111111111111');
+    expect(hrefsOf(markup)).toContain('/records/ritual/22');
+    expect(hrefsOf(markup)).toContain('/heritage-museum');
+    expectLinksResolve(markup);
+  });
+
+  it('shows a skeleton while loading', () => {
+    expect(renderToStaticMarkup(<FeaturedRecordsView state={{ status: 'loading' }} />)).toContain('aria-busy="true"');
+  });
+
+  it('shows an empty state with a way on', () => {
+    const markup = renderToStaticMarkup(<FeaturedRecordsView state={{ status: 'ready', data: [] }} />);
+    expect(markup).toContain(en.landingHome.featured.empty);
+    expectLinksResolve(markup);
+  });
+
+  it('shows an alert when the API fails', () => {
+    const markup = renderToStaticMarkup(<FeaturedRecordsView state={{ status: 'error' }} />);
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain(en.landingHome.featured.loadError);
+  });
+
+  it('reads featured rows through the API client', async () => {
+    apiFetchJson.mockResolvedValueOnce({ results: rows });
+    await expect(fetchFeaturedRecords()).resolves.toEqual(rows);
+    expect(String(apiFetchJson.mock.calls.at(-1)?.[0])).toMatch(
+      /^http:\/\/api\.test\/api\/v1\/cidoc\/featured\/\?limit=6$/,
+    );
   });
 });

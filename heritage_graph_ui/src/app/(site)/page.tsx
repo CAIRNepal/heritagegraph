@@ -1,3 +1,5 @@
+import { CategoryGrid } from '@/components/landing/CategoryGrid';
+import { FeaturedRecords } from '@/components/landing/FeaturedRecords';
 import { LandingHero } from '@/components/landing/LandingHero';
 
 export const metadata = {
@@ -17,6 +19,8 @@ export default function HomePage() {
   return (
     <div className="-mx-4 -my-4 md:-mx-6">
       <LandingHero />
+      <CategoryGrid />
+      <FeaturedRecords />
     </div>
   );
 }
