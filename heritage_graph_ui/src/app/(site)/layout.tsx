@@ -39,9 +39,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         <ApiBaseWarning />
         <DegradedSchemaBanner />
 
-        <SiteBar>
-          <SiteNav />
-          <HeaderControls />
+        <SiteBar landing>
+          <SiteNav landing />
+          <HeaderControls cta />
         </SiteBar>
 
         <main
