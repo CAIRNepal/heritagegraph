@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from django.utils import timezone
 from rdflib import BNode, Graph, URIRef
 from rdflib.namespace import RDF, SH
 
+from .exceptions import ValidationTimeout
 from .turtle import count_graph, parse_turtle
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,7 @@ class ValidationContext:
     report: dict = field(default_factory=dict)
     stop: bool = False
     own_graph: str | None = None  # the submission's own graph: never an existing hit
+    deadline: float | None = None  # time.monotonic() value; checked between steps
 
 
 def new_report() -> dict:
@@ -262,8 +265,23 @@ def _conforms(report: dict) -> bool:
 
 
 def validate_turtle(data: bytes, own_graph: str | None = None) -> dict:
-    ctx = ValidationContext(data=data, report=new_report(), own_graph=own_graph)
+    """Run every step; raise ``ValidationTimeout`` once the time budget is spent.
+
+    The budget (``DATASET_PARSE_TIMEOUT_SECONDS``) is enforced cooperatively: the
+    parser checks it per triple, and it is checked again before each later step
+    starts. pyshacl cannot be interrupted mid-run, so one very large file can
+    still overrun it inside the SHACL step; the triple cap bounds that.
+    """
+    budget = settings.DATASET_PARSE_TIMEOUT_SECONDS
+    ctx = ValidationContext(
+        data=data, report=new_report(), own_graph=own_graph, deadline=time.monotonic() + budget
+    )
     for step in STEPS:
+        if time.monotonic() > ctx.deadline:
+            raise ValidationTimeout(
+                f"Validation took longer than {budget:g} seconds.",
+                details={"limit_seconds": budget},
+            )
         step(ctx)
         if ctx.stop:
             break

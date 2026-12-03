@@ -8,15 +8,17 @@ Run:
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 from unittest import mock
 
+from apps.dataset_submissions.exceptions import ValidationTimeout
 from apps.dataset_submissions.models import DatasetSubmission
 from apps.heritage_data import contributor_terms
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APITestCase
 
 User = get_user_model()
@@ -172,3 +174,34 @@ class ValidationReportTests(APITestCase):
             row.validation_report["shacl"]["violations"],
             sub["validation_report"]["shacl"]["violations"],
         )
+
+
+class ValidationDeadlineTests(SimpleTestCase):
+    """The time budget also applies between validation steps (not inside pyshacl)."""
+
+    TTL = b"@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n<http://x/a> rdfs:label 'a' .\n"
+
+    @override_settings(DATASET_PARSE_TIMEOUT_SECONDS=0.05)
+    def test_step_that_starts_after_the_budget_fails_with_validation_timeout(self):
+        from apps.dataset_submissions import validation
+
+        ran = []
+
+        def slow(ctx):
+            time.sleep(0.1)
+
+        def later(ctx):
+            ran.append("later")
+
+        with mock.patch.object(validation, "STEPS", [validation.parse_step, slow, later]):
+            with self.assertRaises(ValidationTimeout):
+                validation.validate_turtle(self.TTL)
+        self.assertEqual(ran, [])
+
+    @override_settings(DATASET_PARSE_TIMEOUT_SECONDS=30)
+    def test_fast_validation_is_unaffected(self):
+        from apps.dataset_submissions import validation
+
+        with mock.patch.object(validation, "STEPS", [validation.parse_step, validation.count_step]):
+            report = validation.validate_turtle(self.TTL)
+        self.assertEqual(report["counts"]["triples"], 1)
