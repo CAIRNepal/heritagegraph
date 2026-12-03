@@ -167,7 +167,6 @@ REST_FRAMEWORK = {
         "sparql": os.environ.get("THROTTLE_SPARQL", "20/min"),
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
-        "bundle_upload": "10/day",
         "dataset_upload": os.environ.get("THROTTLE_DATASET_UPLOAD", "20/day"),
         "token_obtain": "10/min",
         "register": "5/hour",
