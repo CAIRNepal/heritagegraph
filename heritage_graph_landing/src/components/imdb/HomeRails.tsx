@@ -3,16 +3,12 @@ import { ChevronRight } from "lucide-react";
 import { Poster } from "@/components/imdb/Poster";
 import type { HeritageRecord } from "@/lib/heritage-record";
 import { CATEGORY_LABEL } from "@/lib/page-layout";
+import { selectHomeRails, type HomeRail } from "@/lib/home-rails";
 import { recordSource } from "@/lib/record-source-instance";
 
-interface RailProps {
-  title: string;
-  subtitle?: string;
-  items: HeritageRecord[];
-  href?: string;
-}
+type RailProps = Omit<HomeRail, "key">;
 
-function Rail({ title, subtitle, items, href = "/explore" }: RailProps) {
+function Rail({ title, subtitle, items, href }: RailProps) {
   if (items.length === 0) return null;
   return (
     <section className="mx-auto max-w-7xl px-5 pb-12 md:px-8">
@@ -81,20 +77,15 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
 
 /** Home: featured banner then rails, ordered editorially by the record source. */
 export async function HomeRails() {
-  const [all, festivals, monuments] = await Promise.all([
-    recordSource.list(),
-    recordSource.list({ category: "festivals" }),
-    recordSource.list({ category: "monuments" }),
-  ]);
-  const [featured, ...rest] = all;
+  const { featured, upNext, rails } = selectHomeRails(await recordSource.list());
   if (!featured) return null;
   return (
     <>
-      <FeaturedHero record={featured} upNext={rest.slice(0, 3)} />
+      <FeaturedHero record={featured} upNext={upNext} />
       <div className="pt-10">
-        <Rail title="Featured heritage" subtitle="Chosen by our editors" items={all.slice(0, 8)} />
-        <Rail title="Festivals" subtitle="Calendar highlights" items={festivals} href="/explore?category=festivals" />
-        <Rail title="Monuments" subtitle="Temples, stupas and squares" items={monuments} href="/explore?category=monuments" />
+        {rails.map(({ key, ...rail }) => (
+          <Rail key={key} {...rail} />
+        ))}
       </div>
     </>
   );
