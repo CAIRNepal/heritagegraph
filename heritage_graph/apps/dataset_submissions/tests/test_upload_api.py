@@ -31,11 +31,13 @@ CC_BY = "https://creativecommons.org/licenses/by/4.0/"
 R = "https://cair-nepal.org/heritagegraph/resource"
 
 VALID_TTL = f"""@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-<{R}/monument/1> a <https://example.org/Monument> ;
+@prefix hg: <https://cair-nepal.org/heritagegraph/> .
+<{R}/monument/1> a hg:ArchitecturalStructure ;
     rdfs:label "Nyatapola" ;
     rdfs:comment "Five-storey temple" .
-<{R}/monument/2> rdfs:label "Bhairabnath" .
-""".encode()  # 4 triples, 2 subjects
+<{R}/monument/2> a hg:BuddhistMonument ;
+    rdfs:label "Bhairabnath" .
+""".encode()  # 5 triples, 2 subjects
 
 BROKEN_TTL = b'<http://a/b> <http://a/c> "unterminated .\n'
 
@@ -76,7 +78,7 @@ class DatasetSubmissionApiTests(APITestCase):
         r = self.upload()
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(r.data["status"], "PENDING_REVIEW")
-        self.assertEqual(r.data["triple_count"], 4)
+        self.assertEqual(r.data["triple_count"], 5)
         self.assertEqual(r.data["subject_count"], 2)
         self.assertTrue(r.data["validation_report"]["parse"]["ok"])
         self.assertEqual(r.data["licence"], CC_BY)
