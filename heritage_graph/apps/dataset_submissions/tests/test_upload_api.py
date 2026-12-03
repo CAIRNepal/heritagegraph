@@ -124,6 +124,110 @@ class DatasetSubmissionApiTests(APITestCase):
         self.client.force_authenticate(self.user)
         self.assertEqual(self.upload().status_code, 413)
 
+    @override_settings(DATASET_MAX_UPLOAD_BYTES=2 * 1024 * 1024)
+    def test_oversized_413_states_limit(self):
+        self.client.force_authenticate(self.user)
+        r = self.upload(b"#" * (2 * 1024 * 1024 + 1))
+        self.assertEqual(r.status_code, 413)
+        self.assertEqual(r.data["error"], "file_too_large")
+        self.assertIn("2 MB", r.data["details"]["message"])
+        self.assertEqual(r.data["details"]["limit_bytes"], 2 * 1024 * 1024)
+        self.assertEqual(DatasetSubmission.objects.count(), 0)
+
+    @override_settings(DATASET_MAX_TRIPLES=3)
+    def test_triple_cap_refused_and_nothing_stored(self):
+        self.client.force_authenticate(self.user)
+        r = self.upload()  # 4 triples
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(r.data["error"], "too_many_triples")
+        self.assertEqual(r.data["details"]["limit"], 3)
+        self.assertEqual(DatasetSubmission.objects.count(), 0)
+        self.assertEqual(list(self.root.rglob("original.ttl")), [])
+
+    @override_settings(DATASET_MAX_TRIPLES=5)
+    def test_triples_at_cap_accepted(self):
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.upload().status_code, 201)
+
+    @override_settings(DATASET_PARSE_TIMEOUT_SECONDS=-1)
+    def test_time_limit_refused_and_nothing_stored(self):
+        self.client.force_authenticate(self.user)
+        r = self.upload()
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(r.data["error"], "validation_timeout")
+        self.assertEqual(DatasetSubmission.objects.count(), 0)
+        self.assertEqual(list(self.root.rglob("original.ttl")), [])
+
+    def _assert_not_turtle(self, data, name="data.ttl"):
+        self.client.force_authenticate(self.user)
+        r = self.upload(data, name=name)
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(r.data["error"], "not_turtle")
+        self.assertEqual(DatasetSubmission.objects.count(), 0)
+        return r
+
+    def test_jsonld_object_renamed_ttl_refused(self):
+        self._assert_not_turtle(b'{"@context": "https://example.org/ctx", "@id": "x"}')
+
+    def test_jsonld_array_renamed_ttl_refused(self):
+        self._assert_not_turtle(b'  \n[{"@id": "http://a/b"}]')
+
+    def test_rdfxml_refused(self):
+        self._assert_not_turtle(b'<?xml version="1.0"?><rdf:RDF xmlns:rdf="x"></rdf:RDF>')
+        self._assert_not_turtle(b'<rdf:RDF xmlns:rdf="x"></rdf:RDF>')
+
+    def test_nquads_refused(self):
+        self._assert_not_turtle(b"<http://a/s> <http://a/p> <http://a/o> <http://a/g> .\n")
+
+    def test_trig_refused(self):
+        self._assert_not_turtle(b"<http://a/g> { <http://a/s> <http://a/p> <http://a/o> . }\n")
+
+    def test_utf8_bom_turtle_still_accepted(self):
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.upload(b"\xef\xbb\xbf" + VALID_TTL).status_code, 201)
+
+    def test_turtle_blank_node_start_is_not_mistaken_for_json(self):
+        self.client.force_authenticate(self.user)
+        ttl = f"[ <https://example.org/p> <{R}/monument/9> ] <https://example.org/q> 1 .".encode()
+        self.assertEqual(self.upload(ttl).status_code, 201)
+
+    def test_parsing_never_fetches_remote_content(self):
+        from unittest import mock
+
+        self.client.force_authenticate(self.user)
+        ttl = (
+            b"@base <http://remote.invalid/> .\n"
+            b"<a> <http://www.w3.org/2002/07/owl#imports> <http://remote.invalid/onto> .\n"
+        )
+        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("network")) as m:
+            self.assertEqual(self.upload(ttl).status_code, 201)
+            r = self.upload(b'{"@context": "http://remote.invalid/ctx", "@id": "x"}')
+            self.assertEqual(r.data["error"], "not_turtle")
+        m.assert_not_called()
+
+    def test_duplicate_while_pending_or_imported_409_and_after_reject_allowed(self):
+        self.client.force_authenticate(self.user)
+        first = DatasetSubmission.objects.get(pk=self.upload().data["id"])
+        self.assertEqual(self.upload().status_code, 409)
+        DatasetSubmission.objects.filter(pk=first.pk).update(status="IMPORTED")
+        self.assertEqual(self.upload().status_code, 409)
+        DatasetSubmission.objects.filter(pk=first.pk).update(status="REJECTED")
+        self.assertEqual(self.upload().status_code, 201)
+
+    def test_upload_is_throttled_per_user(self):
+        from unittest import mock
+
+        from apps.dataset_submissions.throttles import DatasetUploadThrottle
+
+        rates = dict(DatasetUploadThrottle.THROTTLE_RATES, dataset_upload="2/day")
+        with mock.patch.object(DatasetUploadThrottle, "THROTTLE_RATES", rates):
+            self.client.force_authenticate(self.user)
+            for _ in range(2):
+                self.assertNotEqual(self.upload(BROKEN_TTL).status_code, 429)
+            self.assertEqual(self.upload(BROKEN_TTL).status_code, 429)
+            self.client.force_authenticate(self.other)
+            self.assertEqual(self.upload(BROKEN_TTL).status_code, 201)
+
     def test_duplicate_bytes_409(self):
         self.client.force_authenticate(self.user)
         self.assertEqual(self.upload().status_code, 201)
