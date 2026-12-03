@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { Navbar } from "@/components/Navbar";
+import { Header } from "@/components/header/Header";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>
-          <Navbar />
+          <Header />
           <main className="flex-1">{children}</main>
           <Footer />
           <ChatWidget />
