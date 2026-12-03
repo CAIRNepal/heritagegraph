@@ -125,7 +125,7 @@ See `.env.example` for `RDF_*` variables. Key flags:
 |----------|---------|---------|
 | `RDF_SYNC_ENABLED` | `true` | Master switch |
 | `RDF_PUBLIC_GRAPH_URI` | `…/graph/public` | Published data |
-| `RDF_KG_PROMOTE_ON_AUTO_ACCEPT` | `true` | Agent triples → public graph |
+| `RDF_KG_PROMOTE_ON_AUTO_ACCEPT` | `false` | Agent triples → public graph |
 | `RDF_SHACL_VALIDATE_ON_WRITE` | `false` | SHACL before publish |
 | `RDF_KG_OUTBOX_ENABLED` | `true` | Queue failed writes |
 
