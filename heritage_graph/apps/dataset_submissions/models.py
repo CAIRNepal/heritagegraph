@@ -23,6 +23,18 @@ class SubmissionStatus(models.TextChoices):
     IMPORT_FAILED = "IMPORT_FAILED", "Import failed"
 
 
+# A file's bytes may be in at most one submission in these statuses (duplicate check).
+# VALIDATION_FAILED and REJECTED are terminal, so resubmitting corrected bytes (or the
+# same bytes after a rejection) stays possible.
+LIVE_STATUSES = [
+    SubmissionStatus.SUBMITTED,
+    SubmissionStatus.PENDING_REVIEW,
+    SubmissionStatus.APPROVED,
+    SubmissionStatus.IMPORTED,
+    SubmissionStatus.IMPORT_FAILED,
+]
+
+
 class DatasetSubmission(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     contributor = models.ForeignKey(
@@ -67,6 +79,13 @@ class DatasetSubmission(models.Model):
     class Meta:
         ordering = ["-created_at"]
         db_table = "dataset_submission"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sha256"],
+                condition=models.Q(status__in=LIVE_STATUSES),
+                name="uniq_live_dataset_sha256",
+            )
+        ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

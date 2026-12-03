@@ -235,6 +235,48 @@ class DatasetSubmissionApiTests(APITestCase):
         self.assertEqual(r.status_code, 409)
         self.assertEqual(r.data["error"], "duplicate_file")
 
+    def test_database_refuses_a_second_live_row_for_the_same_bytes(self):
+        from django.db import IntegrityError, transaction
+
+        self.client.force_authenticate(self.user)
+        first = DatasetSubmission.objects.get(pk=self.upload().data["id"])
+
+        def clone(status):
+            return DatasetSubmission.objects.create(
+                contributor=self.user, title="t", institution="i", licence=CC_BY,
+                sha256=first.sha256, status=status,
+            )
+
+        for live in ("SUBMITTED", "PENDING_REVIEW", "APPROVED", "IMPORTED", "IMPORT_FAILED"):
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                clone(live)
+        # Terminal statuses never conflict, however many there are.
+        clone("REJECTED")
+        clone("VALIDATION_FAILED")
+        clone("REJECTED")
+        # Moving the live row into a terminal status frees the bytes.
+        transition(first, "REJECTED", actor=self.mod, note="no")
+        clone("PENDING_REVIEW")
+
+    def test_upload_race_past_the_duplicate_check_is_still_a_409(self):
+        from unittest import mock
+
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.upload().status_code, 201)
+        # Both requests passed the check-then-insert check; the constraint decides.
+        with mock.patch("apps.dataset_submissions.services._is_duplicate", return_value=False):
+            r = self.upload()
+        self.assertEqual(r.status_code, 409, r.data)
+        self.assertEqual(r.data["error"], "duplicate_file")
+        self.assertEqual(DatasetSubmission.objects.count(), 1)
+
+    def test_resubmission_after_rejection_is_allowed(self):
+        self.client.force_authenticate(self.user)
+        first = DatasetSubmission.objects.get(pk=self.upload().data["id"])
+        transition(first, "REJECTED", actor=self.mod, note="fix it")
+        r = self.upload(resubmission_of=str(first.pk))
+        self.assertEqual(r.status_code, 201, r.data)
+
     def test_duplicate_of_failed_submission_allowed(self):
         self.client.force_authenticate(self.user)
         self.upload(BROKEN_TTL)

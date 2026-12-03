@@ -2,23 +2,28 @@
 
 from __future__ import annotations
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from . import storage
 from .exceptions import DuplicateSubmission
-from .models import DatasetSubmission
+from .models import LIVE_STATUSES, DatasetSubmission
 from .models import SubmissionStatus as S
 from .transitions import transition
 from .validation import validate_turtle
 
-# A file is a duplicate while an earlier submission of the same bytes is live.
-DUPLICATE_BLOCKING = [S.SUBMITTED, S.PENDING_REVIEW, S.APPROVED, S.IMPORTED, S.IMPORT_FAILED]
+# A file is a duplicate while an earlier submission of the same bytes is live. The
+# partial unique constraint ``uniq_live_dataset_sha256`` enforces this in the database.
+DUPLICATE_BLOCKING = LIVE_STATUSES
+
+
+def _is_duplicate(digest: str) -> bool:
+    return DatasetSubmission.objects.filter(sha256=digest, status__in=DUPLICATE_BLOCKING).exists()
 
 
 def create_submission(*, user, data: bytes, filename: str, metadata: dict, resubmission_of=None):
     """Create a submission from validated metadata and the raw file bytes."""
     digest = storage.sha256_hex(data)
-    if DatasetSubmission.objects.filter(sha256=digest, status__in=DUPLICATE_BLOCKING).exists():
+    if _is_duplicate(digest):
         raise DuplicateSubmission("This exact file has already been submitted.")
     submission = DatasetSubmission(
         contributor=user,
@@ -35,6 +40,12 @@ def create_submission(*, user, data: bytes, filename: str, metadata: dict, resub
             submission.storage_key = saved_key
             transition(submission, S.SUBMITTED, None, "Uploaded")
             run_validation(submission, data)
+    except IntegrityError as exc:
+        # A concurrent upload of the same bytes won the race past the check above.
+        storage.delete_original(saved_key)
+        if DatasetSubmission.objects.filter(sha256=digest, status__in=DUPLICATE_BLOCKING).exists():
+            raise DuplicateSubmission("This exact file has already been submitted.") from exc
+        raise
     except Exception:
         storage.delete_original(saved_key)
         raise
