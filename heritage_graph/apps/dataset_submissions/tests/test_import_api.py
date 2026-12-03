@@ -231,6 +231,38 @@ class ImportApiTests(APITestCase):
         self.approve(sid)
         self.assertEqual(self.retry(sid).status_code, 409)  # imported
 
+    def test_stranded_approved_is_queued_and_retry_import_completes_it(self):
+        from apps.dataset_submissions.transitions import transition
+
+        sid = self.upload()
+        # Simulates a crash after the APPROVED commit and before the import ran.
+        transition(DatasetSubmission.objects.get(pk=sid), "APPROVED", actor=self.mod, note="Approved")
+        self.client.force_authenticate(self.mod)
+        queue = self.client.get(f"{URL}queue/").data["results"]
+        self.assertIn(sid, [x["id"] for x in queue])
+
+        self.assertEqual(self.retry(sid, by=self.user).status_code, 403)
+        r = self.retry(sid, by=self.mod2)
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data["status"], "IMPORTED")
+        self.assertEqual(count_graph(f"{GRAPH_NS}{sid}"), r.data["triple_count"])
+        # No second APPROVED transition was recorded.
+        approved = DatasetSubmission.objects.get(pk=sid).events.filter(to_status="APPROVED")
+        self.assertEqual(approved.count(), 1)
+
+    def test_stranded_approved_retry_import_keeps_guards(self):
+        from apps.dataset_submissions.transitions import transition
+
+        sid = self.upload()
+        transition(DatasetSubmission.objects.get(pk=sid), "APPROVED", actor=self.mod, note="Approved")
+        self.assertEqual(self.retry(sid, by=self.mod).status_code, 200)  # not the contributor
+        own = self.upload(by=self.mod)
+        transition(DatasetSubmission.objects.get(pk=own), "APPROVED", actor=self.mod2, note="Approved")
+        self.assertEqual(self.retry(own, by=self.mod).status_code, 403)  # own submission
+        flagged = self.upload(sensitive=True)
+        transition(DatasetSubmission.objects.get(pk=flagged), "APPROVED", actor=self.mod, note="x")
+        self.assertEqual(self.retry(flagged, by=self.mod2).status_code, 409)
+
     def test_retry_requires_moderator(self):
         sid = self.upload()
         self.assertEqual(self.retry(sid, by=self.user).status_code, 403)

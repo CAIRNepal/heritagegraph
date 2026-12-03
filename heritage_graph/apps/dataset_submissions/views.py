@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.db import transaction
 from django.http import HttpResponse
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import mixins, permissions, status, viewsets
@@ -141,9 +142,13 @@ class DatasetSubmissionViewSet(
 
     @action(detail=False, methods=["get"])
     def queue(self, request):
-        """Moderator queue: waiting and failed-import submissions, oldest first."""
+        """Moderator queue: waiting, stranded-approved and failed-import submissions, oldest first."""
         qs = self.get_queryset().filter(
-            status__in=[SubmissionStatus.PENDING_REVIEW, SubmissionStatus.IMPORT_FAILED]
+            status__in=[
+                SubmissionStatus.PENDING_REVIEW,
+                SubmissionStatus.APPROVED,
+                SubmissionStatus.IMPORT_FAILED,
+            ]
         ).order_by("created_at")
         page = self.paginate_queryset(qs)
         serializer = self.get_serializer(page if page is not None else qs, many=True)
@@ -163,6 +168,7 @@ class DatasetSubmissionViewSet(
                 details={"reason": ["This field is required."]},
             )
         transition(submission, SubmissionStatus.REJECTED, actor=request.user, note=reason.strip())
+        logger.info("Moderator %s rejected submission %s", request.user.pk, submission.pk)
         submission = self.get_queryset().get(pk=submission.pk)
         return Response(self.get_serializer(submission).data)
 
@@ -203,13 +209,19 @@ class DatasetSubmissionViewSet(
             parts.append("Acknowledged that the existing-subject check could not run")
         return ". " + ". ".join(parts)
 
-    def _approve_and_import(self, request, submission, *, retry):
-        required = SubmissionStatus.IMPORT_FAILED if retry else SubmissionStatus.PENDING_REVIEW
-        if submission.status != required:
+    @staticmethod
+    def _check_importable(request, submission, *, retry):
+        """Shared guards for approve and retry-import (409 / 403 otherwise)."""
+        allowed = (
+            (SubmissionStatus.IMPORT_FAILED, SubmissionStatus.APPROVED)
+            if retry
+            else (SubmissionStatus.PENDING_REVIEW,)
+        )
+        if submission.status not in allowed:
             raise TransitionConflict(
                 f"Cannot {'retry the import of' if retry else 'approve'} a submission "
                 f"that is {submission.status}.",
-                details={"from": submission.status, "required": str(required)},
+                details={"from": submission.status, "required": [str(a) for a in allowed]},
             )
         if submission.contributor_id == request.user.id:
             raise SelfApprovalForbidden(
@@ -220,13 +232,50 @@ class DatasetSubmissionViewSet(
                 "This submission is flagged as containing sensitive material and cannot be "
                 "approved in this version."
             )
+
+    def _approve_and_import(self, request, submission, *, retry):
+        pk = submission.pk
+        self._check_importable(request, submission, retry=retry)
+        if retry and submission.status == SubmissionStatus.APPROVED:
+            # Stranded APPROVED (the process died between approval and import): no
+            # new transition, just run the import. The row lock makes a concurrent
+            # retry wait, then see IMPORTED and get a 409.
+            with transaction.atomic():
+                locked = DatasetSubmission.objects.select_for_update().get(pk=submission.pk)
+                self._check_importable(request, locked, retry=True)
+                if locked.status != SubmissionStatus.APPROVED:
+                    # Became IMPORT_FAILED while we waited: take the normal path below.
+                    submission = locked
+                else:
+                    logger.info(
+                        "Moderator %s resumed the import of approved submission %s",
+                        request.user.pk, locked.pk,
+                    )
+                    importer.import_submission(locked)
+                    submission = None
+            if submission is None:
+                submission = self.get_queryset().get(pk=pk)
+                self._log_import_outcome(submission)
+                return Response(self.get_serializer(submission).data)
         note = "Retry import"
         if not retry:
             note = "Approved" + self._existing_acknowledgement_note(request, submission)
         transition(submission, SubmissionStatus.APPROVED, actor=request.user, note=note)
+        logger.info(
+            "Moderator %s %s submission %s",
+            request.user.pk, "retried the import of" if retry else "approved", submission.pk,
+        )
         importer.import_submission(submission)
         submission = self.get_queryset().get(pk=submission.pk)
+        self._log_import_outcome(submission)
         return Response(self.get_serializer(submission).data)
+
+    @staticmethod
+    def _log_import_outcome(submission):
+        if submission.status == SubmissionStatus.IMPORT_FAILED:
+            logger.warning("Import of submission %s failed", submission.pk)
+        else:
+            logger.info("Submission %s is now %s", submission.pk, submission.status)
 
     @action(
         detail=True, methods=["post"], parser_classes=[JSONParser, FormParser, MultiPartParser]
@@ -247,5 +296,6 @@ class DatasetSubmissionViewSet(
         parser_classes=[JSONParser, FormParser, MultiPartParser],
     )
     def retry_import(self, request, pk=None):
-        """IMPORT_FAILED -> APPROVED, then run the import again (409 otherwise)."""
+        """IMPORT_FAILED -> APPROVED, then run the import again; for a stranded APPROVED
+        submission just run the import (409 for any other status)."""
         return self._approve_and_import(request, self.get_object(), retry=True)
