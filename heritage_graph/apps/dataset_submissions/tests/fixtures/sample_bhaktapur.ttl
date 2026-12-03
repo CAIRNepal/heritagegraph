@@ -1,0 +1,45 @@
+# Sample dataset for the dataset-submission flow (spec #152, spike #160).
+#
+# ILLUSTRATIVE: derived from the frozen Wikidata snapshot
+# (data/wikidata/heritage-snapshot.json: Q1513892, Q854699, Q20704257, Q854730)
+# plus common knowledge of Taumadhi Tole, Bhaktapur. It is NOT the real pilot
+# file. Facts are minimal and unreviewed; do not publish this to production.
+#
+# Conventions shown here (see documentation/contribution/DATASET_SUBMISSION_MAPPING.md):
+#   * every subject is https://cair-nepal.org/heritagegraph/resource/<registry key>/<token>
+#   * <registry key> is one of structure, monument, festival, deity, person, guthi, ritual
+#   * <token> is an opaque dataset-chosen id (letters, digits, - _ .), not a database number
+#   * each subject has exactly one catalog class (rdf:type) and an rdfs:label (en and ne)
+
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix hg:   <https://cair-nepal.org/heritagegraph/> .
+@prefix structure: <https://cair-nepal.org/heritagegraph/resource/structure/> .
+@prefix festival:  <https://cair-nepal.org/heritagegraph/resource/festival/> .
+@prefix deity:     <https://cair-nepal.org/heritagegraph/resource/deity/> .
+
+structure:bhaktapur-nyatapola a hg:ArchitecturalStructure ;
+    rdfs:label "Nyatapola Temple"@en , "न्यातपोल मन्दिर"@ne ;
+    crm:P3_has_note "Five-storey pagoda-style temple in Taumadhi Tole, Bhaktapur."@en ;
+    hg:hasArchitecturalStyle "Pagoda" ;
+    hg:existenceStatus "Extant" ;
+    geo:asWKT "POINT(85.4293 27.6714)"^^geo:wktLiteral .
+
+structure:bhaktapur-bhairavnath a hg:ArchitecturalStructure ;
+    rdfs:label "Bhairavnath Temple"@en , "भैरवनाथ मन्दिर"@ne ;
+    crm:P3_has_note "Temple of Bhairava facing Nyatapola in Taumadhi Tole, Bhaktapur."@en ;
+    hg:hasArchitecturalStyle "Pagoda" ;
+    hg:existenceStatus "Extant" ;
+    geo:asWKT "POINT(85.42952778 27.67105556)"^^geo:wktLiteral ;
+    hg:participatesInRitual festival:bisket-jatra .
+
+festival:bisket-jatra a hg:Festival ;
+    rdfs:label "Bisket Jatra"@en , "विस्केट जात्रा"@ne ;
+    crm:P3_has_note "Annual New Year festival of Bhaktapur, with chariot processions from Taumadhi Tole."@en ;
+    hg:invokesDeity deity:bhairava .
+
+deity:bhairava a hg:Deity ;
+    rdfs:label "Bhairava"@en , "भैरव"@ne ;
+    crm:P3_has_note "Fierce form of Shiva, worshipped in Hindu and Newar Buddhist traditions."@en .
