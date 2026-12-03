@@ -67,6 +67,7 @@ urlpatterns = [
     path("graph/", include("apps.graph.urls")),
     # Versioned API (recommended for new clients)
     path("api/v1/data/", include("apps.heritage_data.urls")),
+    path("api/v1/data/", include("apps.dataset_submissions.urls")),
     path("api/v1/data/", include("apps.document_processing.urls")),
     path("api/v1/cidoc/", include("apps.cidoc_data.urls")),
     path("api/v1/graph/", include("apps.graph.urls")),

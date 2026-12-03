@@ -13,6 +13,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "apps.users",
     "apps.heritage_data",
+    "apps.dataset_submissions",
     "apps.cidoc_data",
     "apps.document_processing",
     "apps.assistant",
@@ -167,6 +168,7 @@ REST_FRAMEWORK = {
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
         "bundle_upload": "10/day",
+        "dataset_upload": "20/day",
         "token_obtain": "10/min",
         "register": "5/hour",
         "dev_login": "20/hour",
@@ -487,6 +489,13 @@ GRAPH_MODELS = {
 BUNDLE_MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 BUNDLE_MAX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 BUNDLE_MAX_QUADS = 500_000
+# Dataset submissions (Turtle upload -> review -> publish); apps/dataset_submissions.
+DATASET_MAX_UPLOAD_BYTES = int(os.environ.get("DATASET_MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
+DATASET_ALLOWED_LICENCES = [
+    "https://creativecommons.org/publicdomain/zero/1.0/",  # CC0 1.0
+    "https://creativecommons.org/licenses/by/4.0/",  # CC BY 4.0
+    "https://creativecommons.org/licenses/by-sa/4.0/",  # CC BY-SA 4.0
+]
 CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
     os.environ.get("CONTRIBUTION_BUNDLE_RETENTION_DAYS", "90")
 )
