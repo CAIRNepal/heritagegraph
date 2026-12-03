@@ -121,6 +121,13 @@ export interface Essay {
   keywords: string[];
 }
 
+/** Featured exhibition promo shown on a record page. */
+export interface ExhibitionPromo {
+  title: string;
+  blurb: string;
+  href: string;
+}
+
 export interface HeritageRecord {
   slug: string;
   category: HeritageCategory;
@@ -148,6 +155,7 @@ export interface HeritageRecord {
   /** Catalogue record fields: identifiers, dimensions, inscriptions, credit line, etc. */
   catalogue: LabelledValue[];
   news: NewsLink[];
+  exhibition?: ExhibitionPromo;
   /** Slugs of related records. */
   related: string[];
   sources: string[];
