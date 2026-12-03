@@ -17,7 +17,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* IMDb-style banner and rails on dummy data (src/data/heritage-dummy.ts).
+      {/* IMDb-style banner and rails on dummy data (src/data/heritage-dummy.ts via the RecordSource).
           The live-API CategoryGrid and FeaturedRecords components are kept for the swap-back. */}
       <HomeRails />
 
