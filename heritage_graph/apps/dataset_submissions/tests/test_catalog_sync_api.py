@@ -9,12 +9,14 @@ Run:
     PYTHONUTF8=1 python manage.py test apps.dataset_submissions.tests.test_catalog_sync_api
 """
 
+import json
 import shutil
 import tempfile
 from pathlib import Path
 from unittest import mock
 
 from apps.cidoc_data.models import (
+    DataSource,
     Deity,
     HeritageAssertion,
     LodExternalIdentity,
@@ -114,6 +116,17 @@ class CatalogSyncApiTests(APITestCase):
         self.fail(f"{name} is not in the public catalog")
 
     # -- tests -------------------------------------------------------------
+
+    def test_contributor_name_is_not_in_the_public_record(self):
+        self.user.first_name, self.user.last_name = "Zxqwv", "Plorbnik"
+        self.user.save()
+        self.publish(SAMPLE, title="Bhaktapur inventory")
+        rec = self.record_named("Nyatapola Temple")
+        payload = json.dumps(rec, ensure_ascii=False)
+        for part in ("Zxqwv", "Plorbnik", "up@example.com"):
+            self.assertNotIn(part, payload)
+        source = DataSource.objects.get(name="Bhaktapur inventory")
+        self.assertEqual(source.datacite_creator, "Bhaktapur Museum")
 
     def test_approved_fixture_appears_in_public_catalog_with_credit_and_licence(self):
         data = self.publish(SAMPLE, title="Bhaktapur inventory")

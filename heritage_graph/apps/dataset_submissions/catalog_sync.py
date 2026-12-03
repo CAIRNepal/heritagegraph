@@ -298,7 +298,8 @@ def ensure_data_source(submission: DatasetSubmission) -> DataSource:
         "citation": f"{citation_for(submission)} SHA-256 {submission.sha256}.",
         "license_iri": submission.licence,
         "datacite_publisher": submission.institution[:200],
-        "datacite_creator": (contributor.get_full_name() or "")[:300],
+        # Credit is the institution; a contributor's personal name is never published.
+        "datacite_creator": submission.institution[:300],
         "datacite_publication_year": timezone.now().year,
         "datacite_resource_type": "Dataset",
         "access_tier": "public",
