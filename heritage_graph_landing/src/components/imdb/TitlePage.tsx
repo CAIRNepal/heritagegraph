@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Poster } from "@/components/imdb/Poster";
 import { RecordHero } from "@/components/imdb/RecordHero";
 import { SubNav } from "@/components/imdb/SubNav";
+import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import type { HeritageRecord, SensitivitySeverity } from "@/lib/heritage-record";
 import { CATEGORY_LABEL, buildPageLayout, type LayoutSection } from "@/lib/page-layout";
 import { cn } from "@/lib/utils";
@@ -321,38 +322,7 @@ export function TitlePage({ record, related, picks }: TitlePageProps) {
           )}
         </div>
 
-        <aside className="space-y-8" aria-label="Sidebar">
-          <Link
-            href="/explore"
-            className="block bg-primary px-4 py-3 text-center text-sm text-primary-foreground hover:bg-primary-container"
-          >
-            Contribute to this record
-          </Link>
-          {picks.length > 0 && (
-            <section aria-labelledby="picks-h">
-              <h2 id="picks-h" className="mb-3 border-l-4 border-accent pl-3 text-xl">
-                More to explore
-              </h2>
-              <ul className="space-y-3">
-                {picks.map((r) => (
-                  <li key={r.slug}>
-                    <Link href={`/heritage/${r.slug}`} className="group flex gap-3">
-                      <Poster name={r.name} className="h-20 w-14 shrink-0" />
-                      <span>
-                        <span className="block font-serif leading-5 group-hover:text-accent">
-                          {r.name}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {CATEGORY_LABEL[r.category]}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </aside>
+        <RecordSidebar record={record} picks={picks} />
       </div>
     </article>
   );
