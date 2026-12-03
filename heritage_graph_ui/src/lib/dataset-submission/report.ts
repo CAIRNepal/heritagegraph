@@ -33,3 +33,21 @@ export function existingSubjectIri(entry: ExistingSubject): string {
   if (typeof entry === "string") return entry;
   return String(entry.subject ?? entry.iri ?? JSON.stringify(entry));
 }
+
+/** Distinct existing-record IRIs (a subject may be listed once per source). */
+export function distinctExistingIris(entries: ExistingSubject[]): string[] {
+  return [...new Set(entries.map(existingSubjectIri))];
+}
+
+/** The last event's note when an import failed; empty otherwise. */
+export function importFailureNote(events: { note: string }[]): string {
+  return events.length ? events[events.length - 1].note : "";
+}
+
+/** True when a moderator must acknowledge existing records (or an unchecked lookup) to approve. */
+export function needsExistingAcknowledgement(report: {
+  existing_subjects?: ExistingSubject[];
+  existing_check?: { ok: boolean };
+}): boolean {
+  return (report.existing_subjects?.length ?? 0) > 0 || report.existing_check?.ok === false;
+}

@@ -25,6 +25,18 @@ export interface NamespaceError {
 /** Entries may be bare IRIs or objects, depending on the backend version. */
 export type ExistingSubject = string | { subject?: string; iri?: string; [key: string]: unknown };
 
+export interface CatalogPreviewEntry {
+  iri: string;
+  key: string;
+  label: string;
+  action: "create" | "update";
+}
+
+export interface ExistingCheck {
+  ok: boolean;
+  error: string | null;
+}
+
 export interface ValidationReportData {
   conforms: boolean;
   parse: { ok: boolean; error: string | null; line: number | null };
@@ -32,7 +44,8 @@ export interface ValidationReportData {
   shacl: { violations: ShaclViolation[] };
   namespace_errors: NamespaceError[];
   existing_subjects: ExistingSubject[];
-  catalog_preview: unknown[];
+  existing_check?: ExistingCheck;
+  catalog_preview: CatalogPreviewEntry[];
   generated_at: string | null;
 }
 
@@ -63,6 +76,10 @@ export interface DatasetSubmissionListItem {
   title: string;
   status: SubmissionStatus;
   created_at: string;
+  institution?: string;
+  contributor?: string;
+  subject_count?: number;
+  triple_count?: number;
 }
 
 export interface DatasetSubmissionDetail extends DatasetSubmission {
@@ -82,3 +99,9 @@ export type UploadResult =
   | { kind: "success"; submission: DatasetSubmission }
   | { kind: "error"; status: number; message: string }
   | { kind: "network_error"; message: string };
+
+/** Outcome of a moderator action (approve / reject / retry-import). */
+export type ModerationActionResult =
+  | { kind: "ok"; submission: DatasetSubmissionDetail }
+  | { kind: "error"; status: number; code: string; message: string; details: unknown }
+  | { kind: "network_error" };
