@@ -130,3 +130,31 @@ class DatasetSubmissionEvent(models.Model):
 
     def delete(self, *args, **kwargs):
         raise RuntimeError("DatasetSubmissionEvent is append-only.")
+
+
+class DatasetCreatedRow(models.Model):
+    """A catalog row that a submission's sync created (not merely updated).
+
+    Written by ``catalog_sync`` at creation time. Submissions imported before
+    this table existed have no rows here; the unpublish command then treats
+    every row of such a submission as "updated, leave alone".
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="created_rows"
+    )
+    content_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.CASCADE)
+    object_id = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_created_row"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["submission", "content_type", "object_id"],
+                name="uniq_dataset_created_row",
+            )
+        ]

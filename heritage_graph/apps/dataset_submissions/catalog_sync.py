@@ -34,7 +34,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from . import storage
-from .models import DatasetSubmission
+from .models import DatasetCreatedRow, DatasetSubmission
 
 logger = logging.getLogger(__name__)
 
@@ -337,6 +337,9 @@ def _upsert_row(plan: PlannedSubject, submission, source):
     row.source_citation = citation_for(submission)
     row.save()
     if created:
+        DatasetCreatedRow.objects.get_or_create(
+            submission=submission, content_type=_ct(model), object_id=str(row.pk)
+        )
         # A stale identity (its row is gone) is re-pointed at the new row.
         LodExternalIdentity.objects.update_or_create(
             external_iri=plan.iri,

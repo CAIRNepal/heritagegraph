@@ -181,4 +181,14 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 - `KINDS["monument"].class_iri` is now `hg:BuddhistMonument`.
 - Row resolution, field table and relations follow sections 2, 4 and 5. Untagged labels count as English. `structure_type`, `ritual_type` and `guthi_type` fall back to `Other` on create when the file omits or garbles them. An existing row keeps its original `contributor`; `source` and `source_citation` move to the new dataset.
 - The validation report's `catalog_preview` is filled at upload by a validation step (`validation.catalog_preview_step`) using the same planner as the sync.
-- Not done in v1: removing edges that disappear from a later file, subclass typing, images, and unpublish of rows (spec #152 admin command).
+- Not done in v1: removing edges that disappear from a later file, subclass typing, images, and HTTP unpublish.
+
+## 11. Decisions (implemented in ticket #163, unpublish)
+
+- Created vs updated is recorded at sync time in `DatasetCreatedRow` (`submission`, `content_type`, `object_id`; migration `0002`). Deriving it from `LodExternalIdentity` was rejected: the identity only keeps the SHA-256 of the batch, which is not unique per submission (the same file can be submitted twice), and `row.source` alone cannot tell created from updated because the sync moves `source` on updates.
+- `unpublish_dataset` acts on a row only if it is in `DatasetCreatedRow` for the submission AND its `source.pid` is still this submission's graph IRI. A row a later dataset updated (its `source` moved) stays published. Submissions imported before the table existed have no tracked rows, so every row counts as "updated, leave alone"; only their graphs are dropped and their assertions withdrawn.
+- Withdrawn rows get `status="draft"` (withheld by `is_published_for_rdf` and `published_metadata_q`; the post_save projection removes them from graph/public; never deleted, a curator can re-publish). Assertions with `contributed_by="dataset:<uuid>"` and status `accepted` become `superseded`. An edge re-asserted by a later dataset carries that dataset's marker and is left alone; an edge that was already accepted before the dataset and was re-marked by it is also withdrawn (not distinguishable).
+- The graph and provenance graph are dropped with `DROP SILENT GRAPH`; a store failure raises `CommandError` (non-zero exit) before any database change.
+- No audit event: the transition table has no state for this and `transition()` cannot express a same-status event. The action is written to the ops log (`logger.warning`). The submission stays `IMPORTED`.
+- Idempotent: a second run finds nothing published and no accepted assertions, and reports 0.
+
