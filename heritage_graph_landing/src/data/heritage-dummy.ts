@@ -1,121 +1,187 @@
 /**
- * Dummy records for the IMDb-style landing and title pages. Test data only:
- * swap `getEntity`/`listEntities` for the live API when the layout is signed off.
+ * Dummy heritage records. Test data only: the live API replaces this behind
+ * the RecordSource interface (see ./dummy-record-source.ts).
  */
+import type { HeritageRecord, MediaItem } from "@/lib/heritage-record";
 
-export type DummyCategory = "monuments" | "festivals" | "deities" | "persons" | "guthis" | "rituals";
+const CREDIT = "HeritageGraph archive";
+const LICENCE = "CC BY-SA 4.0 (placeholder)";
 
-export const CATEGORY_LABEL: Record<DummyCategory, string> = {
-  monuments: "Monument",
-  festivals: "Festival",
-  deities: "Deity",
-  persons: "Person",
-  guthis: "Guthi",
-  rituals: "Ritual",
-};
-
-export interface Credit {
-  slug?: string; // links to another dummy entity when present
-  name: string;
-  role: string;
-  category: DummyCategory;
+function image(id: string, caption: string, alt = caption): MediaItem {
+  return { id, kind: "image", caption, alt, credit: CREDIT, licence: LICENCE };
 }
 
-export interface Review {
-  title: string;
-  author: string;
-  body: string;
-  score: number;
-  date: string;
+function video(id: string, caption: string, duration: string): MediaItem {
+  return {
+    id,
+    kind: "video",
+    caption,
+    alt: `Video thumbnail: ${caption}`,
+    credit: CREDIT,
+    licence: LICENCE,
+    duration,
+  };
 }
 
-export interface TimelineItem {
-  label: string;
-  title: string;
-  summary: string;
-  date: string;
-}
-
-export interface HeritageEntity {
-  slug: string;
-  category: DummyCategory;
-  name: string;
-  nameNe: string;
-  tagline: string;
-  period: string;
-  location: string;
-  tags: string[];
-  /** Community confidence on a 0-10 scale, like a title rating. */
-  rating: number;
-  ratingCount: number;
-  rank: number;
-  summary: string;
-  storyline: string[];
-  gallery: { caption: string; credit: string }[];
-  credits: Credit[];
-  timeline: TimelineItem[];
-  trivia: { label: string; text: string }[];
-  reviews: Review[];
-  details: { label: string; value: string }[];
-  related: string[];
-  sources: string[];
-}
-
-export const ENTITIES: HeritageEntity[] = [
+export const RECORDS: HeritageRecord[] = [
   {
     slug: "pashupatinath-temple",
     category: "monuments",
     name: "Pashupatinath Temple",
     nameNe: "पशुपतिनाथ मन्दिर",
+    transliteration: "Pashupatinath Mandir",
     tagline: "The sacred Shaiva complex on the banks of the Bagmati.",
     period: "5th c. CE (current form 1697)",
-    location: "Kathmandu, Bagmati Province",
-    tags: ["UNESCO World Heritage", "Shaivism", "Pagoda", "Pilgrimage"],
-    rating: 9.4,
-    ratingCount: 12840,
-    rank: 1,
+    origin: "Kathmandu, Bagmati Province",
+    material: "Brick, timber, gilded copper",
+    themes: [
+      { kind: "period", label: "Malla" },
+      { kind: "culture", label: "Shaivism" },
+      { kind: "material", label: "Gilded copper" },
+      { kind: "technique", label: "Pagoda construction" },
+    ],
+    significance: [
+      { label: "UNESCO World Heritage", authority: "UNESCO", year: 1979 },
+      { label: "Sacred riverside landscape" },
+    ],
+    conservation: {
+      status: "fair",
+      summary: "Active worship and flooding on the ghats require continuous maintenance.",
+      data: [
+        { label: "Condition", value: "Fair; periodic repairs to roofing and ghats" },
+        { label: "Last major works", value: "Post-2015 earthquake repairs" },
+        { label: "Threats", value: "Flooding, crowd pressure, termites" },
+      ],
+    },
     summary:
       "A vast temple precinct on the Bagmati river, the most important Shaiva pilgrimage site in Nepal and a centre of cremation, ritual and festival life.",
-    storyline: [
-      "The temple complex grew over many centuries around the central shrine of Pashupati, an aspect of Shiva. Its present gilded-roof pagoda dates to the late seventeenth century, though inscriptions point to a far older foundation.",
-      "Around the main shrine stand hundreds of smaller temples, ghats, hermitages and inscriptions. Daily worship, the evening aarati and the great Maha Shivaratri gathering keep the site continuously alive.",
+    visit: {
+      holder: "Pashupati Area Development Trust",
+      room: "East bank terraces open to all visitors",
+      hours: "04:00 to 19:00 daily",
+      directions: "Gaushala, Kathmandu; 15 minutes from Tribhuvan airport.",
+    },
+    timeline: [
+      {
+        label: "Early foundation",
+        events: [
+          {
+            title: "Lichchhavi-era shrine",
+            summary: "Inscriptions mention a shrine of Pashupati.",
+            date: "c. 5th c. CE",
+          },
+        ],
+      },
+      {
+        label: "Malla period",
+        events: [
+          {
+            title: "Reconstruction",
+            summary: "Major rebuilding after termite damage to the earlier roof.",
+            date: "1697",
+          },
+          {
+            title: "Patronage of Pratap Malla",
+            summary: "Additional shrines and donations recorded.",
+            date: "17th c.",
+          },
+        ],
+      },
+      {
+        label: "Modern era",
+        events: [
+          {
+            title: "UNESCO inscription",
+            summary: "Kathmandu Valley World Heritage property.",
+            date: "1979",
+          },
+        ],
+      },
     ],
-    gallery: [
-      { caption: "Main shrine from the western gate", credit: "HeritageGraph archive" },
-      { caption: "Evening aarati on the Bagmati ghats", credit: "HeritageGraph archive" },
-      { caption: "Gilded roof detail", credit: "HeritageGraph archive" },
-      { caption: "Shivaratri pilgrims", credit: "HeritageGraph archive" },
-      { caption: "Arya Ghat at dawn", credit: "HeritageGraph archive" },
-      { caption: "Stone inscription near the east stairs", credit: "HeritageGraph archive" },
+    media: [
+      image("pashu-1", "Main shrine from the western gate", "Gilded pagoda roof seen over the western gate"),
+      image("pashu-2", "Evening aarati on the Bagmati ghats", "Priests waving lamps at dusk beside the river"),
+      image("pashu-3", "Gilded roof detail", "Close view of gilded copper roof and finial"),
+      image("pashu-4", "Shivaratri pilgrims", "Crowd of pilgrims along the terraces"),
+      image("pashu-5", "Arya Ghat at dawn", "Stone steps leading to the river in morning mist"),
+      video("pashu-v1", "Documentary: Life on the Bagmati ghats", "18:40"),
+      video("pashu-v2", "Talk: Reading the Lichchhavi inscriptions", "42:10"),
+      {
+        id: "pashu-a1",
+        kind: "audio",
+        caption: "Evening aarati chant",
+        alt: "Audio recording of the evening chant",
+        credit: CREDIT,
+        licence: LICENCE,
+        duration: "6:20",
+      },
     ],
-    credits: [
+    people: [
       { slug: "pashupati-shiva", name: "Pashupati", role: "Presiding deity", category: "deities" },
       { slug: "maha-shivaratri", name: "Maha Shivaratri", role: "Principal festival", category: "festivals" },
-      { slug: "pashupati-area-guthi", name: "Pashupati Area Development Trust", role: "Custodian", category: "guthis" },
       { name: "Bhandarkhal Priests", role: "Ritual officiants", category: "persons" },
-      { name: "Pratap Malla", role: "Patron, 17th c.", category: "persons" },
-      { name: "Sandhya Aarati", role: "Daily ritual", category: "rituals" },
+      { slug: "pratap-malla", name: "Pratap Malla", role: "Patron", category: "persons", dates: "1624-1674" },
+      { slug: "sandhya-aarati", name: "Sandhya Aarati", role: "Daily ritual", category: "rituals" },
     ],
-    timeline: [
-      { label: "Origin", title: "Early foundation", summary: "Lichchhavi-era inscriptions mention the shrine.", date: "c. 5th c. CE" },
-      { label: "Rebuilt", title: "Malla patronage", summary: "Major reconstruction after termite damage.", date: "1697" },
-      { label: "Listed", title: "UNESCO inscription", summary: "Kathmandu Valley World Heritage property.", date: "1979" },
+    reflections: [
+      {
+        title: "A living site, not a museum",
+        author: "curator_ram",
+        body: "The rituals here run unbroken from dawn. Documenting the ghats means documenting the people who use them every day.",
+        date: "12 Mar 2026",
+      },
+      {
+        title: "Needs better inscription records",
+        author: "newar_scribe",
+        body: "Several stone inscriptions on the east stairs are still undigitised. Worth a contribution drive.",
+        date: "2 Feb 2026",
+      },
     ],
-    trivia: [
-      { label: "Access", text: "Only Hindus may enter the inner sanctum; the east bank terraces are open to all visitors." },
-      { label: "Name", text: "Pashupati means Lord of the Animals, an epithet of Shiva." },
+    essay: {
+      paragraphs: [
+        "The temple complex grew over many centuries around the central shrine of Pashupati, an aspect of Shiva. Its present gilded-roof pagoda dates to the late seventeenth century, though inscriptions point to a far older foundation.",
+        "Around the main shrine stand hundreds of smaller temples, ghats, hermitages and inscriptions. Daily worship, the evening aarati and the great Maha Shivaratri gathering keep the site continuously alive.",
+      ],
+      source: "Adapted from Department of Archaeology, Nepal, site notes",
+      keywords: ["Shaivism", "Bagmati", "Pagoda", "Pilgrimage", "Cremation ghats"],
+    },
+    sensitivity: [
+      {
+        kind: "sacred-restricted",
+        severity: "caution",
+        title: "Inner sanctum is restricted",
+        body: "Only Hindus may enter the inner sanctum. Photography is not permitted inside the main shrine.",
+      },
+      {
+        kind: "human-remains",
+        severity: "high",
+        title: "Active cremation ghats",
+        body: "Funeral rites take place daily on the Bagmati ghats. Images and documentary footage may show cremations.",
+      },
     ],
-    reviews: [
-      { title: "A living site, not a museum", author: "curator_ram", body: "The rituals here run unbroken from dawn. Documenting the ghats means documenting the people who use them every day.", score: 10, date: "12 Mar 2026" },
-      { title: "Needs better inscription records", author: "newar_scribe", body: "Several stone inscriptions on the east stairs are still undigitised. Worth a contribution drive.", score: 8, date: "2 Feb 2026" },
+    didYouKnow: [
+      { kind: "curiosity", text: "Pashupati means Lord of the Animals, an epithet of Shiva." },
+      { kind: "misconception", text: "The temple is not closed to all non-Hindus: the east bank terraces are open to every visitor." },
+      { kind: "connection", text: "The same river passes the Guhyeshwari temple downstream." },
     ],
-    details: [
+    faq: [
+      { question: "Can non-Hindus enter the temple?", answer: "Not the inner sanctum, but the east bank terraces offer a clear view and are open to all." },
+      { question: "When is the busiest time to visit?", answer: "Maha Shivaratri in February or March draws hundreds of thousands of pilgrims." },
+      { question: "Is photography allowed?", answer: "Outside the main shrine, yes; be discreet around the cremation ghats." },
+    ],
+    catalogue: [
+      { label: "Identifier", value: "HG-MON-0001" },
       { label: "Official name", value: "Pashupatinath Temple" },
-      { label: "Alternate names", value: "Pashupati Area, Deopatan" },
+      { label: "Alternative names", value: "Pashupati Area, Deopatan" },
+      { label: "Date", value: "5th c. CE, rebuilt 1697" },
       { label: "Architectural style", value: "Nepalese pagoda" },
-      { label: "Materials", value: "Brick, timber, gilded copper" },
-      { label: "Existence status", value: "Extant" },
+      { label: "Languages and scripts", value: "Sanskrit, Nepal Bhasa; Devanagari, Ranjana" },
       { label: "Coordinates", value: "27.7109 N, 85.3485 E" },
+      { label: "Credit line", value: "HeritageGraph archive, with Pashupati Area Development Trust" },
+    ],
+    news: [
+      { title: "Ghat restoration planned ahead of Shivaratri", source: "Heritage Watch Nepal", url: "https://example.org/news/pashupati-ghats" },
+      { title: "New readings of the east stairs inscriptions", source: "Journal of Himalayan Studies", url: "https://example.org/research/pashupati-inscriptions" },
     ],
     related: ["changu-narayan", "maha-shivaratri", "pashupati-shiva", "swayambhunath-stupa"],
     sources: ["UNESCO World Heritage Centre", "Department of Archaeology, Nepal"],
@@ -125,40 +191,65 @@ export const ENTITIES: HeritageEntity[] = [
     category: "monuments",
     name: "Swayambhunath Stupa",
     nameNe: "स्वयम्भूनाथ स्तुप",
+    transliteration: "Swayambhunath Stup",
     tagline: "The hilltop stupa watching over the Kathmandu Valley.",
     period: "c. 5th c. CE",
-    location: "Kathmandu, Bagmati Province",
-    tags: ["UNESCO World Heritage", "Buddhism", "Stupa"],
-    rating: 9.1,
-    ratingCount: 9320,
-    rank: 2,
+    origin: "Kathmandu, Bagmati Province",
+    material: "Brick, plaster, gilded copper",
+    themes: [
+      { kind: "culture", label: "Buddhism" },
+      { kind: "period", label: "Lichchhavi" },
+    ],
+    significance: [{ label: "UNESCO World Heritage", authority: "UNESCO", year: 1979 }],
+    conservation: {
+      status: "restoration",
+      summary: "Repair works continue after earthquake damage.",
+      data: [
+        { label: "Condition", value: "Stable; some shrines under restoration" },
+        { label: "Last major works", value: "2016 to 2023" },
+      ],
+    },
     summary: "A hilltop Buddhist stupa with painted eyes, shared by Buddhist and Hindu devotees and known for its resident monkeys.",
-    storyline: [
-      "Legend holds that the valley was once a lake and that a lotus bearing a self-arisen flame grew where the stupa now stands.",
-      "The whitewashed dome carries the all-seeing eyes of Buddha and is ringed by prayer wheels, shrines and monasteries.",
+    timeline: [
+      {
+        label: "Origins",
+        events: [{ title: "Earliest structure", summary: "Inscription dated to the Lichchhavi period.", date: "c. 460 CE" }],
+      },
+      {
+        label: "Recent",
+        events: [{ title: "Post-earthquake works", summary: "Repairs after the 2015 earthquake.", date: "2016 to 2023" }],
+      },
     ],
-    gallery: [
-      { caption: "The stupa from the eastern stairs", credit: "HeritageGraph archive" },
-      { caption: "Prayer wheels at the base", credit: "HeritageGraph archive" },
-      { caption: "Buddha eyes on the harmika", credit: "HeritageGraph archive" },
+    media: [
+      image("swayam-1", "The stupa from the eastern stairs"),
+      image("swayam-2", "Prayer wheels at the base"),
+      image("swayam-3", "Buddha eyes on the harmika", "Painted eyes on the stupa's square tower"),
     ],
-    credits: [
+    people: [
       { slug: "buddha-purnima", name: "Buddha Purnima", role: "Principal festival", category: "festivals" },
       { name: "Manjushri", role: "Founding legend", category: "deities" },
-      { name: "Shantikar Acharya", role: "Traditional founder", category: "persons" },
     ],
-    timeline: [
-      { label: "Origin", title: "Earliest structure", summary: "Inscription dated to the Lichchhavi period.", date: "c. 460 CE" },
-      { label: "Restored", title: "Post-earthquake works", summary: "Repairs after the 2015 earthquake.", date: "2016-2023" },
+    reflections: [{ title: "Best at sunrise", author: "valley_walker", body: "Go before the crowds. The hill setting is the whole point.", date: "20 Jan 2026" }],
+    essay: {
+      paragraphs: [
+        "Legend holds that the valley was once a lake and that a lotus bearing a self-arisen flame grew where the stupa now stands.",
+        "The whitewashed dome carries the all-seeing eyes of Buddha and is ringed by prayer wheels, shrines and monasteries.",
+      ],
+      source: "Adapted from UNESCO World Heritage Centre documentation",
+      keywords: ["Stupa", "Buddhism", "Lotus legend"],
+    },
+    sensitivity: [
+      { kind: "sacred-restricted", severity: "info", title: "Walk clockwise", body: "Visitors circumambulate the stupa clockwise; prayer wheels are spun by hand." },
     ],
-    trivia: [{ label: "Nickname", text: "Often called the Monkey Temple for its resident macaques." }],
-    reviews: [{ title: "Best at sunrise", author: "valley_walker", body: "Go before the crowds. The hill setting is the whole point.", score: 9, date: "20 Jan 2026" }],
-    details: [
+    didYouKnow: [{ kind: "curiosity", text: "Often called the Monkey Temple for its resident macaques." }],
+    faq: [{ question: "How many steps lead to the stupa?", answer: "The eastern stairway has 365 steps; a road also reaches the western side." }],
+    catalogue: [
+      { label: "Identifier", value: "HG-MON-0002" },
       { label: "Official name", value: "Swayambhunath" },
       { label: "Architectural style", value: "Stupa" },
-      { label: "Existence status", value: "Extant" },
       { label: "Coordinates", value: "27.7149 N, 85.2904 E" },
     ],
+    news: [],
     related: ["pashupatinath-temple", "buddha-purnima", "changu-narayan"],
     sources: ["UNESCO World Heritage Centre"],
   },
@@ -167,31 +258,44 @@ export const ENTITIES: HeritageEntity[] = [
     category: "monuments",
     name: "Changu Narayan Temple",
     nameNe: "चाँगुनारायण मन्दिर",
+    transliteration: "Changunarayan Mandir",
     tagline: "Nepal's oldest known temple, rich in Lichchhavi stonework.",
     period: "5th c. CE",
-    location: "Bhaktapur, Bagmati Province",
-    tags: ["UNESCO World Heritage", "Vaishnavism", "Lichchhavi"],
-    rating: 8.9,
-    ratingCount: 5410,
-    rank: 5,
-    summary: "A two-tiered Vaishnava temple on a ridge east of Bhaktapur, holding the oldest dated inscription in Nepal.",
-    storyline: ["The temple courtyard preserves Lichchhavi sculpture, including a Garuda pillar bearing the 464 CE inscription of King Manadeva."],
-    gallery: [
-      { caption: "Garuda pillar", credit: "HeritageGraph archive" },
-      { caption: "Struts with carved deities", credit: "HeritageGraph archive" },
+    origin: "Bhaktapur, Bagmati Province",
+    material: "Brick, timber, stone",
+    themes: [
+      { kind: "culture", label: "Vaishnavism" },
+      { kind: "period", label: "Lichchhavi" },
     ],
-    credits: [
+    significance: [
+      { label: "UNESCO World Heritage", authority: "UNESCO", year: 1979 },
+      { label: "Oldest dated inscription in Nepal", year: 464 },
+    ],
+    conservation: { status: "good", data: [{ label: "Condition", value: "Good" }] },
+    summary: "A two-tiered Vaishnava temple on a ridge east of Bhaktapur, holding the oldest dated inscription in Nepal.",
+    timeline: [
+      { label: "Lichchhavi period", events: [{ title: "Manadeva pillar", summary: "Oldest dated inscription in Nepal.", date: "464 CE" }] },
+    ],
+    media: [image("changu-1", "Garuda pillar"), image("changu-2", "Struts with carved deities")],
+    people: [
       { name: "Vishnu Vikranta", role: "Principal image", category: "deities" },
       { name: "Manadeva", role: "Inscription patron", category: "persons" },
     ],
-    timeline: [{ label: "Inscribed", title: "Manadeva pillar", summary: "Oldest dated inscription in Nepal.", date: "464 CE" }],
-    trivia: [{ label: "Note", text: "The temple appears on the Nepali two-rupee note." }],
-    reviews: [{ title: "Quiet and rewarding", author: "stone_reader", body: "Far fewer visitors than Durbar Square and the carvings are better.", score: 9, date: "5 Dec 2025" }],
-    details: [
+    reflections: [{ title: "Quiet and rewarding", author: "stone_reader", body: "Far fewer visitors than Durbar Square and the carvings are better.", date: "5 Dec 2025" }],
+    essay: {
+      paragraphs: ["The temple courtyard preserves Lichchhavi sculpture, including a Garuda pillar bearing the 464 CE inscription of King Manadeva."],
+      source: "Adapted from Department of Archaeology, Nepal",
+      keywords: ["Lichchhavi", "Inscription", "Garuda"],
+    },
+    sensitivity: [],
+    didYouKnow: [{ kind: "inscription", text: "The temple appears on the Nepali two-rupee note." }],
+    faq: [],
+    catalogue: [
+      { label: "Identifier", value: "HG-MON-0003" },
       { label: "Official name", value: "Changu Narayan" },
       { label: "Architectural style", value: "Nepalese pagoda" },
-      { label: "Existence status", value: "Extant" },
     ],
+    news: [],
     related: ["pashupatinath-temple", "swayambhunath-stupa"],
     sources: ["Department of Archaeology, Nepal"],
   },
@@ -200,40 +304,56 @@ export const ENTITIES: HeritageEntity[] = [
     category: "festivals",
     name: "Indra Jatra",
     nameNe: "इन्द्रजात्रा",
+    transliteration: "Indra Jatra",
     tagline: "Eight days of chariots, masked dances and the living goddess.",
     period: "Annual, Bhadra-Ashwin (Sept)",
-    location: "Kathmandu Durbar Square",
-    tags: ["Newar", "Chariot festival", "Masked dance", "Kumari"],
-    rating: 9.2,
-    ratingCount: 7780,
-    rank: 3,
+    origin: "Kathmandu Durbar Square",
+    themes: [
+      { kind: "culture", label: "Newar" },
+      { kind: "technique", label: "Masked dance" },
+    ],
+    significance: [{ label: "Living tradition of the Kathmandu Valley" }],
     summary: "Kathmandu's great street festival honouring Indra and Bhairav, with the Kumari chariot procession at its centre.",
-    storyline: [
-      "A lingo pole is raised in front of the old palace and the masked Lakhey and Pulukisi dances move through the old city.",
-      "On the last days the Kumari, Ganesh and Bhairav chariots are pulled through the streets by crowds of residents.",
+    timeline: [
+      {
+        label: "Festival days",
+        events: [
+          { title: "Raising the lingo", summary: "The Yosin pole is erected.", date: "Day 1" },
+          { title: "Kumari Jatra", summary: "First chariot procession.", date: "Day 3" },
+          { title: "Lowering the lingo", summary: "The pole is lowered and the festival ends.", date: "Day 8" },
+        ],
+      },
     ],
-    gallery: [
-      { caption: "Raising the lingo", credit: "HeritageGraph archive" },
-      { caption: "Lakhey dance", credit: "HeritageGraph archive" },
-      { caption: "Kumari chariot at Basantapur", credit: "HeritageGraph archive" },
+    media: [
+      image("indra-1", "Raising the lingo"),
+      image("indra-2", "Lakhey dance"),
+      image("indra-3", "Kumari chariot at Basantapur"),
+      video("indra-v1", "Documentary: Eight days of Indra Jatra", "24:05"),
     ],
-    credits: [
+    people: [
       { slug: "kumari-ghar-guthi", name: "Kumari Ghar Guthi", role: "Organiser", category: "guthis" },
       { name: "Living Kumari", role: "Central figure", category: "deities" },
-      { name: "Lakhey Dance", role: "Ritual", category: "rituals" },
     ],
-    timeline: [
-      { label: "Day 1", title: "Raising the lingo", summary: "The Yosin pole is erected.", date: "Day 1" },
-      { label: "Day 3", title: "Kumari Jatra", summary: "First chariot procession.", date: "Day 3" },
-      { label: "Day 8", title: "Lowering the lingo", summary: "The pole is lowered and the festival ends.", date: "Day 8" },
+    reflections: [{ title: "Unmissable", author: "kathmandu_local", body: "The street atmosphere is unlike any other festival in the valley.", date: "14 Sep 2025" }],
+    essay: {
+      paragraphs: [
+        "A lingo pole is raised in front of the old palace and the masked Lakhey and Pulukisi dances move through the old city.",
+        "On the last days the Kumari, Ganesh and Bhairav chariots are pulled through the streets by crowds of residents.",
+      ],
+      source: "Adapted from Kathmandu Metropolitan City records",
+      keywords: ["Kumari", "Lakhey", "Chariot"],
+    },
+    sensitivity: [
+      { kind: "sacred-restricted", severity: "info", title: "Masked dancers embody deities", body: "Lakhey dancers embody a deity during the festival; please do not touch or obstruct them." },
     ],
-    trivia: [{ label: "Tradition", text: "The Kumari blesses the head of state with a tika during the festival." }],
-    reviews: [{ title: "Unmissable", author: "kathmandu_local", body: "The street atmosphere is unlike any other festival in the valley.", score: 10, date: "14 Sep 2025" }],
-    details: [
+    didYouKnow: [{ kind: "curiosity", text: "The Kumari blesses the head of state with a tika during the festival." }],
+    faq: [{ question: "Where is the best place to watch?", answer: "Basantapur Durbar Square, arriving early on the chariot days." }],
+    catalogue: [
+      { label: "Identifier", value: "HG-FES-0001" },
       { label: "Festival type", value: "Street procession" },
       { label: "Duration", value: "8 days" },
-      { label: "Location", value: "Kathmandu Durbar Square" },
     ],
+    news: [],
     related: ["kumari-ghar-guthi", "pashupatinath-temple", "maha-shivaratri"],
     sources: ["Kathmandu Metropolitan City records"],
   },
@@ -242,30 +362,28 @@ export const ENTITIES: HeritageEntity[] = [
     category: "festivals",
     name: "Maha Shivaratri",
     nameNe: "महाशिवरात्रि",
+    transliteration: "Mahashivaratri",
     tagline: "The great night of Shiva at Pashupatinath.",
     period: "Annual, Falgun (Feb-Mar)",
-    location: "Pashupatinath, Kathmandu",
-    tags: ["Shaivism", "Pilgrimage", "Night vigil"],
-    rating: 9.0,
-    ratingCount: 6120,
-    rank: 4,
+    origin: "Pashupatinath, Kathmandu",
+    themes: [{ kind: "culture", label: "Shaivism" }],
+    significance: [],
     summary: "A night-long vigil drawing hundreds of thousands of pilgrims and sadhus to the Pashupatinath precinct.",
-    storyline: ["Devotees fast, keep the night vigil and bathe in the Bagmati while sadhus arrive from across South Asia."],
-    gallery: [
-      { caption: "Sadhus gathering at the ghats", credit: "HeritageGraph archive" },
-      { caption: "Night vigil fires", credit: "HeritageGraph archive" },
-    ],
-    credits: [
+    timeline: [{ label: "The night", events: [{ title: "Main vigil", summary: "Worship continues until dawn.", date: "Chaturdashi night" }] }],
+    media: [image("shiva-1", "Sadhus gathering at the ghats"), image("shiva-2", "Night vigil fires")],
+    people: [
       { slug: "pashupati-shiva", name: "Pashupati", role: "Honoured deity", category: "deities" },
       { slug: "pashupatinath-temple", name: "Pashupatinath Temple", role: "Venue", category: "monuments" },
     ],
-    timeline: [{ label: "Night", title: "Main vigil", summary: "Worship continues until dawn.", date: "Chaturdashi night" }],
-    trivia: [{ label: "Crowds", text: "Attendance is commonly reported in the hundreds of thousands." }],
-    reviews: [{ title: "Intense and humbling", author: "pilgrim_notes", body: "Plan a day ahead; the ghats are packed by midday.", score: 9, date: "27 Feb 2026" }],
-    details: [
+    reflections: [{ title: "Intense and humbling", author: "pilgrim_notes", body: "Plan a day ahead; the ghats are packed by midday.", date: "27 Feb 2026" }],
+    sensitivity: [],
+    didYouKnow: [{ kind: "curiosity", text: "Attendance is commonly reported in the hundreds of thousands." }],
+    faq: [],
+    catalogue: [
       { label: "Festival type", value: "Religious" },
       { label: "Duration", value: "1 night" },
     ],
+    news: [],
     related: ["pashupatinath-temple", "pashupati-shiva"],
     sources: ["Pashupati Area Development Trust"],
   },
@@ -274,21 +392,22 @@ export const ENTITIES: HeritageEntity[] = [
     category: "festivals",
     name: "Buddha Purnima",
     nameNe: "बुद्ध पूर्णिमा",
+    transliteration: "Buddha Purnima",
     tagline: "The birth, enlightenment and passing of the Buddha.",
     period: "Annual, Baisakh (May)",
-    location: "Lumbini and Swayambhunath",
-    tags: ["Buddhism", "Full moon"],
-    rating: 8.8,
-    ratingCount: 4020,
-    rank: 6,
+    origin: "Lumbini and Swayambhunath",
+    themes: [{ kind: "culture", label: "Buddhism" }],
+    significance: [],
     summary: "A full-moon observance marked with butter lamps, processions and offerings at stupas across Nepal.",
-    storyline: ["Monasteries hold readings and processions; Lumbini, the Buddha's birthplace, hosts the largest gatherings."],
-    gallery: [{ caption: "Butter lamps at the stupa", credit: "HeritageGraph archive" }],
-    credits: [{ slug: "swayambhunath-stupa", name: "Swayambhunath Stupa", role: "Venue", category: "monuments" }],
-    timeline: [{ label: "Full moon", title: "Procession", summary: "Circumambulation of the stupa.", date: "Baisakh Purnima" }],
-    trivia: [{ label: "Name", text: "Also called Vesak or Swanya Punhi in Newar communities." }],
-    reviews: [{ title: "Calm and beautiful", author: "monastery_friend", body: "Evening lamp-lighting is the highlight.", score: 9, date: "23 May 2025" }],
-    details: [{ label: "Festival type", value: "Religious" }],
+    timeline: [],
+    media: [image("buddha-1", "Butter lamps at the stupa")],
+    people: [{ slug: "swayambhunath-stupa", name: "Swayambhunath Stupa", role: "Venue", category: "monuments" }],
+    reflections: [{ title: "Calm and beautiful", author: "monastery_friend", body: "Evening lamp-lighting is the highlight.", date: "23 May 2025" }],
+    sensitivity: [],
+    didYouKnow: [{ kind: "curiosity", text: "Also called Vesak or Swanya Punhi in Newar communities." }],
+    faq: [],
+    catalogue: [{ label: "Festival type", value: "Religious" }],
+    news: [],
     related: ["swayambhunath-stupa"],
     sources: ["Lumbini Development Trust"],
   },
@@ -297,24 +416,32 @@ export const ENTITIES: HeritageEntity[] = [
     category: "deities",
     name: "Pashupati",
     nameNe: "पशुपति",
+    transliteration: "Pashupati",
     tagline: "Shiva as Lord of all living beings.",
     period: "Ancient",
-    location: "Pashupatinath Temple",
-    tags: ["Shaivism", "Chaturmukhi linga"],
-    rating: 9.3,
-    ratingCount: 8100,
-    rank: 7,
+    origin: "Pashupatinath Temple",
+    themes: [{ kind: "culture", label: "Shaivism" }],
+    significance: [],
     summary: "The presiding form of Shiva at Pashupatinath, worshipped as a four-faced linga.",
-    storyline: ["The image is a black stone linga with four faces facing the cardinal directions, with a fifth, unseen, facing upward."],
-    gallery: [{ caption: "Chaturmukhi linga (reproduction)", credit: "HeritageGraph archive" }],
-    credits: [{ slug: "pashupatinath-temple", name: "Pashupatinath Temple", role: "Principal shrine", category: "monuments" }],
     timeline: [],
-    trivia: [{ label: "Form", text: "Five faces are described in tradition; four are visible." }],
-    reviews: [],
-    details: [
-      { label: "Religious tradition", value: "Shaivism" },
-      { label: "Alternate names", value: "Pashupatinath, Lord of Animals" },
+    media: [image("pashupati-1", "Chaturmukhi linga (reproduction)")],
+    people: [{ slug: "pashupatinath-temple", name: "Pashupatinath Temple", role: "Principal shrine", category: "monuments" }],
+    reflections: [],
+    essay: {
+      paragraphs: ["The image is a black stone linga with four faces facing the cardinal directions, with a fifth, unseen, facing upward."],
+      source: "Adapted from Department of Archaeology, Nepal",
+      keywords: ["Linga", "Chaturmukhi"],
+    },
+    sensitivity: [
+      { kind: "sacred-restricted", severity: "high", title: "Original image not publicly shown", body: "The original image may not be photographed; only a reproduction is shown here." },
     ],
+    didYouKnow: [{ kind: "curiosity", text: "Five faces are described in tradition; four are visible." }],
+    faq: [],
+    catalogue: [
+      { label: "Religious tradition", value: "Shaivism" },
+      { label: "Alternative names", value: "Pashupatinath, Lord of Animals" },
+    ],
+    news: [],
     related: ["pashupatinath-temple", "maha-shivaratri"],
     sources: ["Department of Archaeology, Nepal"],
   },
@@ -323,45 +450,79 @@ export const ENTITIES: HeritageEntity[] = [
     category: "guthis",
     name: "Kumari Ghar Guthi",
     nameNe: "कुमारी घर गुठी",
+    transliteration: "Kumari Ghar Guthi",
     tagline: "The trust that keeps the Kumari tradition.",
     period: "Medieval",
-    location: "Kathmandu Durbar Square",
-    tags: ["Newar", "Trust"],
-    rating: 8.6,
-    ratingCount: 1900,
-    rank: 8,
+    origin: "Kathmandu Durbar Square",
+    themes: [{ kind: "culture", label: "Newar" }],
+    significance: [],
     summary: "A traditional Newar guthi responsible for the Kumari's household and her ritual calendar.",
-    storyline: ["The guthi organises the Kumari's public appearances, chariot festivals and household upkeep."],
-    gallery: [{ caption: "Kumari Ghar courtyard", credit: "HeritageGraph archive" }],
-    credits: [{ slug: "indra-jatra", name: "Indra Jatra", role: "Festival organised", category: "festivals" }],
     timeline: [],
-    trivia: [],
-    reviews: [],
-    details: [{ label: "Guthi type", value: "Ritual trust" }, { label: "Location", value: "Basantapur" }],
+    media: [image("kumari-1", "Kumari Ghar courtyard")],
+    people: [{ slug: "indra-jatra", name: "Indra Jatra", role: "Festival organised", category: "festivals" }],
+    reflections: [],
+    sensitivity: [],
+    didYouKnow: [],
+    faq: [],
+    catalogue: [
+      { label: "Guthi type", value: "Ritual trust" },
+      { label: "Location", value: "Basantapur" },
+    ],
+    news: [],
     related: ["indra-jatra"],
     sources: ["Kathmandu Metropolitan City records"],
   },
+  {
+    slug: "pratap-malla",
+    category: "persons",
+    name: "Pratap Malla",
+    nameNe: "प्रताप मल्ल",
+    transliteration: "Pratap Malla",
+    tagline: "The poet-king of Kantipur who reshaped the Durbar Square.",
+    period: "1624 to 1674",
+    origin: "Kantipur (Kathmandu)",
+    themes: [{ kind: "period", label: "Malla" }],
+    significance: [],
+    summary: "A seventeenth-century Malla king, patron of temples and author of poems and inscriptions in many languages.",
+    timeline: [{ label: "Reign", events: [{ title: "Accession", summary: "Becomes king of Kantipur.", date: "1641" }] }],
+    media: [image("pratap-1", "Pratap Malla's inscription at Hanuman Dhoka")],
+    people: [{ slug: "pashupatinath-temple", name: "Pashupatinath Temple", role: "Patronised", category: "monuments" }],
+    reflections: [],
+    essay: {
+      paragraphs: ["Pratap Malla is remembered for the multilingual stone inscription at Hanuman Dhoka and for patronage across the valley."],
+      source: "Adapted from Department of Archaeology, Nepal",
+      keywords: ["Malla", "Inscription", "Patron"],
+    },
+    sensitivity: [],
+    didYouKnow: [],
+    faq: [],
+    catalogue: [{ label: "Reign", value: "1641 to 1674" }],
+    news: [],
+    related: ["pashupatinath-temple"],
+    sources: ["Department of Archaeology, Nepal"],
+  },
+  {
+    slug: "sandhya-aarati",
+    category: "rituals",
+    name: "Sandhya Aarati",
+    nameNe: "सन्ध्या आरती",
+    transliteration: "Sandhya Aarati",
+    tagline: "The evening lamp ritual on the Bagmati ghats.",
+    period: "Daily, at dusk",
+    origin: "Pashupatinath ghats",
+    themes: [{ kind: "culture", label: "Shaivism" }],
+    significance: [],
+    summary: "A daily dusk offering of lamps, chants and music to the river and to Pashupati.",
+    timeline: [],
+    media: [image("aarati-1", "Lamps being waved at dusk")],
+    people: [{ slug: "pashupatinath-temple", name: "Pashupatinath Temple", role: "Venue", category: "monuments" }],
+    reflections: [],
+    sensitivity: [],
+    didYouKnow: [],
+    faq: [{ question: "Is it open to visitors?", answer: "Yes, from the east bank terraces." }],
+    catalogue: [],
+    news: [],
+    related: ["pashupatinath-temple"],
+    sources: ["Pashupati Area Development Trust"],
+  },
 ];
-
-export function listEntities(): HeritageEntity[] {
-  return ENTITIES;
-}
-
-export function getEntity(slug: string): HeritageEntity | undefined {
-  return ENTITIES.find((e) => e.slug === slug);
-}
-
-export function topRated(limit = 6): HeritageEntity[] {
-  return [...ENTITIES].sort((a, b) => b.rating - a.rating).slice(0, limit);
-}
-
-export function byCategory(category: DummyCategory): HeritageEntity[] {
-  return ENTITIES.filter((e) => e.category === category);
-}
-
-export function relatedOf(entity: HeritageEntity): HeritageEntity[] {
-  return entity.related.flatMap((slug) => {
-    const e = getEntity(slug);
-    return e ? [e] : [];
-  });
-}
