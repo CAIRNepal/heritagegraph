@@ -4579,6 +4579,14 @@ class ProjectViewSet(viewsets.ModelViewSet):
                 "You do not have permission to perform this state transition."
             )
 
+        if (
+            target in (Project.STATE_APPROVED, Project.STATE_MERGED)
+            and project.owner_id == request.user.id
+        ):
+            raise PermissionDenied(
+                "You cannot approve or merge your own project."
+            )
+
         if target == Project.STATE_IN_REVIEW:
             blockers = validate_project_for_review(project)
             if blockers:
