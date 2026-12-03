@@ -104,6 +104,8 @@ export const RECORDS: HeritageRecord[] = [
       image("pashu-3", "Gilded roof detail", "Close view of gilded copper roof and finial"),
       image("pashu-4", "Shivaratri pilgrims", "Crowd of pilgrims along the terraces"),
       image("pashu-5", "Arya Ghat at dawn", "Stone steps leading to the river in morning mist"),
+      image("pashu-6", "Bagmati bridge at sunset", "Footbridge over the Bagmati at sunset"),
+      { ...image("pashu-3d", "Photogrammetry model of the main shrine"), kind: "3d" },
       video("pashu-v1", "Documentary: Life on the Bagmati ghats", "18:40"),
       video("pashu-v2", "Talk: Reading the Lichchhavi inscriptions", "42:10"),
       {
@@ -116,6 +118,11 @@ export const RECORDS: HeritageRecord[] = [
         duration: "6:20",
       },
     ],
+    thenAndNow: {
+      caption: "The western gate area before and after the 1934 earthquake rebuilding.",
+      before: image("pashu-then", "Western gate, early 1930s", "Archive photograph of the western gate"),
+      after: image("pashu-now", "Western gate today", "Recent photograph of the western gate"),
+    },
     people: [
       { slug: "pashupati-shiva", name: "Pashupati", role: "Presiding deity", category: "deities" },
       { slug: "maha-shivaratri", name: "Maha Shivaratri", role: "Principal festival", category: "festivals" },

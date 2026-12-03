@@ -5,6 +5,9 @@ export type SectionKey =
   | "recognition"
   | "provenance"
   | "gallery"
+  | "documentaries"
+  | "viewers"
+  | "then-and-now"
   | "people"
   | "stories"
   | "related"
@@ -42,7 +45,18 @@ const DEFS: Record<SectionKey, SectionDef> = {
     anchor: "Provenance",
     hasData: (r) => r.timeline.some((era) => era.events.length > 0),
   },
-  gallery: { key: "gallery", title: "Gallery", anchor: "Gallery", hasData: (r) => r.media.length > 0 },
+  gallery: { key: "gallery", title: "Gallery", anchor: "Gallery", hasData: (r) => r.media.some((m) => m.kind === "image") },
+  documentaries: {
+    key: "documentaries",
+    title: "Documentaries and talks",
+    hasData: (r) => r.media.some((m) => m.kind === "video" || m.kind === "audio"),
+  },
+  viewers: {
+    key: "viewers",
+    title: "3D and deep zoom",
+    hasData: (r) => r.media.some((m) => m.kind === "3d"),
+  },
+  "then-and-now": { key: "then-and-now", title: "Then and now", hasData: (r) => !!r.thenAndNow },
   people: { key: "people", title: "People connected", hasData: (r) => r.people.length > 0 },
   stories: { key: "stories", title: "Visitor reflections", anchor: "Stories", hasData: (r) => r.reflections.length > 0 },
   related: { key: "related", title: "Related objects", hasData: (r) => r.related.length > 0 },
@@ -70,6 +84,9 @@ const DEFAULT_ORDER: SectionKey[] = [
   "recognition",
   "provenance",
   "gallery",
+  "documentaries",
+  "viewers",
+  "then-and-now",
   "people",
   "stories",
   "related",

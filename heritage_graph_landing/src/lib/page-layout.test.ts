@@ -196,3 +196,25 @@ describe("buildPageLayout context and catalogue sections", () => {
     expect(k.indexOf("catalogue")).toBeLessThan(k.indexOf("news"));
   });
 });
+
+describe("buildPageLayout evidence and media sections", () => {
+  const media = (id: string, kind: "image" | "video" | "audio" | "3d") => ({
+    id,
+    kind,
+    caption: id,
+    alt: id,
+    credit: "c",
+    licence: "CC BY",
+  });
+
+  it("splits media into gallery, documentaries and 3D viewer sections", () => {
+    expect(keys(makeRecord({ media: [media("a", "image")] }))).toEqual(["overview", "gallery"]);
+    expect(keys(makeRecord({ media: [media("v", "video")] }))).toEqual(["overview", "documentaries"]);
+    expect(keys(makeRecord({ media: [media("m", "3d")] }))).toEqual(["overview", "viewers"]);
+  });
+
+  it("shows then and now only when a before/after pair exists", () => {
+    const pair = { caption: "c", before: media("b", "image"), after: media("n", "image") };
+    expect(keys(makeRecord({ thenAndNow: pair }))).toEqual(["overview", "then-and-now"]);
+  });
+});

@@ -62,6 +62,13 @@ export interface MediaItem {
   duration?: string;
 }
 
+/** A before/after pair of images of the same subject. */
+export interface ThenAndNow {
+  caption: string;
+  before: MediaItem;
+  after: MediaItem;
+}
+
 export interface ConnectedPerson {
   /** Links to another record when present. */
   slug?: string;
@@ -147,6 +154,7 @@ export interface HeritageRecord {
   timeline: TimelineEra[];
   media: MediaItem[];
   people: ConnectedPerson[];
+  thenAndNow?: ThenAndNow;
   reflections: Reflection[];
   essay?: Essay;
   sensitivity: SensitivityNote[];
