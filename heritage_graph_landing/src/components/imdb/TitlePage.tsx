@@ -7,6 +7,9 @@ import { RecognitionStrip } from "@/components/imdb/sections/RecognitionStrip";
 import { ThenAndNow } from "@/components/imdb/sections/ThenAndNow";
 import { TimelineSection } from "@/components/imdb/sections/TimelineSection";
 import { ViewerPlaceholders } from "@/components/imdb/sections/ViewerPlaceholders";
+import { RecordHero } from "@/components/imdb/RecordHero";
+import { SubNav } from "@/components/imdb/SubNav";
+import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import type { HeritageRecord, SensitivitySeverity } from "@/lib/heritage-record";
 import { CATEGORY_LABEL, buildPageLayout, type LayoutSection } from "@/lib/page-layout";
 import { cn } from "@/lib/utils";
@@ -247,112 +250,11 @@ interface TitlePageProps {
 
 export function TitlePage({ record, related, picks }: TitlePageProps) {
   const layout = buildPageLayout(record);
-  const count = (kind: string) => record.media.filter((m) => m.kind === kind).length;
-  const tiles = [
-    { label: "Images", n: count("image") },
-    { label: "Videos", n: count("video") },
-    { label: "Audio", n: count("audio") },
-    { label: "3D models", n: count("3d") },
-  ].filter((t) => t.n > 0);
 
   return (
     <article>
-      <header className="bg-tertiary text-primary-foreground">
-        <div className="mx-auto max-w-7xl px-5 py-8 md:px-8">
-          <nav aria-label="Breadcrumb" className="mb-4 text-sm opacity-80">
-            <ol className="flex flex-wrap gap-x-2">
-              {layout.breadcrumb.map((b, i) => (
-                <li key={b.label} className="flex gap-2">
-                  {i > 0 && <span aria-hidden>/</span>}
-                  {b.href ? (
-                    <Link href={b.href} className="hover:underline">
-                      {b.label}
-                    </Link>
-                  ) : (
-                    <span aria-current="page">{b.label}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <h1 className="text-4xl md:text-5xl">{record.name}</h1>
-          <p className="mt-1 text-lg opacity-80">
-            <span lang="ne">{record.nameNe}</span> ({record.transliteration})
-          </p>
-          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm opacity-80">
-            <div className="flex gap-2">
-              <dt className="sr-only">Type</dt>
-              <dd>{CATEGORY_LABEL[record.category]}</dd>
-            </div>
-            {layout.facts.map((f) => (
-              <div key={f.label} className="flex gap-2">
-                <dt className="opacity-70">{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {layout.badges.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Significance and condition">
-              {layout.badges.map((b) => (
-                <li
-                  key={b.label}
-                  className={cn(
-                    "border px-3 py-1 text-sm",
-                    b.kind === "significance" ? "border-accent text-accent" : "border-current",
-                  )}
-                >
-                  {b.label}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="mt-6 grid gap-2 md:grid-cols-[1fr_220px]">
-            <Poster
-              name={record.name}
-              caption={record.media[0]?.caption}
-              alt={record.media[0]?.alt}
-              className="aspect-video md:aspect-auto md:min-h-72"
-            />
-            {tiles.length > 0 && (
-              <ul className="grid grid-cols-2 gap-2 md:grid-cols-1">
-                {tiles.map((t) => (
-                  <li
-                    key={t.label}
-                    className="flex flex-col items-center justify-center border border-current/30 p-4 text-center"
-                  >
-                    <span className="text-2xl font-semibold">{t.n}</span>
-                    <span className="label-caps opacity-70">{t.label}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {record.themes.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Themes">
-              {record.themes.map((t) => (
-                <li key={`${t.kind}-${t.label}`} className="border border-current/40 px-3 py-1 text-sm">
-                  {t.label}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </header>
-
-      <nav aria-label="On this page" className="sticky top-0 z-10 border-b bg-background">
-        <ul className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-5 py-3 text-sm md:px-8">
-          {layout.anchors.map((a) => (
-            <li key={a.id}>
-              <a href={`#${a.id}`} className="hover:text-accent">
-                {a.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <RecordHero record={record} layout={layout} />
+      <SubNav anchors={layout.anchors} />
 
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-10 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-12">
@@ -381,38 +283,7 @@ export function TitlePage({ record, related, picks }: TitlePageProps) {
           )}
         </div>
 
-        <aside className="space-y-8" aria-label="Sidebar">
-          <Link
-            href="/explore"
-            className="block bg-primary px-4 py-3 text-center text-sm text-primary-foreground hover:bg-primary-container"
-          >
-            Contribute to this record
-          </Link>
-          {picks.length > 0 && (
-            <section aria-labelledby="picks-h">
-              <h2 id="picks-h" className="mb-3 border-l-4 border-accent pl-3 text-xl">
-                More to explore
-              </h2>
-              <ul className="space-y-3">
-                {picks.map((r) => (
-                  <li key={r.slug}>
-                    <Link href={`/heritage/${r.slug}`} className="group flex gap-3">
-                      <Poster name={r.name} className="h-20 w-14 shrink-0" />
-                      <span>
-                        <span className="block font-serif leading-5 group-hover:text-accent">
-                          {r.name}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {CATEGORY_LABEL[r.category]}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </aside>
+        <RecordSidebar record={record} picks={picks} />
       </div>
     </article>
   );
