@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.http import HttpResponse
+from rest_framework.exceptions import PermissionDenied
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -10,7 +11,12 @@ from rest_framework.response import Response
 from apps.heritage_data.contributor_terms import require_accepted as require_contributor_terms
 
 from . import services, storage
-from .exceptions import DatasetSubmissionError, FileTooLarge, SubmissionValidationError
+from .exceptions import (
+    DatasetSubmissionError,
+    FileTooLarge,
+    SubmissionValidationError,
+    TransitionConflict,
+)
 from .models import DatasetSubmission, SubmissionStatus
 from .permissions import IsModerator, IsOwnerOrModerator
 from .serializers import (
@@ -67,10 +73,31 @@ class DatasetSubmissionViewSet(
             return Response({"error": exc.code, "details": exc.details}, status=exc.http_status)
         return super().handle_exception(exc)
 
+    @staticmethod
+    def _resolve_resubmission(user, previous_id):
+        """The earlier submission being corrected: own, and failed or rejected."""
+        if previous_id is None:
+            return None
+        previous = DatasetSubmission.objects.filter(pk=previous_id).first()
+        if previous is None:
+            raise SubmissionValidationError(
+                "The submission being corrected does not exist.",
+                details={"resubmission_of": ["Unknown submission."]},
+            )
+        if previous.contributor_id != user.id:
+            raise PermissionDenied("You can only correct your own submissions.")
+        if previous.status not in (SubmissionStatus.VALIDATION_FAILED, SubmissionStatus.REJECTED):
+            raise TransitionConflict(
+                "Only a submission that failed validation or was rejected can be corrected.",
+                details={"status": previous.status},
+            )
+        return previous
+
     def create(self, request, *args, **kwargs):
         require_contributor_terms(request.user)
         meta = SubmissionCreateSerializer(data=request.data)
         meta.is_valid(raise_exception=True)
+        previous = self._resolve_resubmission(request.user, meta.validated_data.pop("resubmission_of"))
         upload = request.FILES.get("file")
         if upload is None:
             raise SubmissionValidationError(
@@ -91,6 +118,7 @@ class DatasetSubmissionViewSet(
             data=upload.read(),
             filename=upload.name.replace("\\", "/").rsplit("/", 1)[-1],
             metadata=meta.validated_data,
+            resubmission_of=previous,
         )
         submission = self.get_queryset().get(pk=submission.pk)
         return Response(

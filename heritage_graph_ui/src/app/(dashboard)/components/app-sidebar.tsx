@@ -259,6 +259,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     icon: IconClipboardList,
                   },
                   {
+                    title: t('myDatasets'),
+                    url: '/contribute/dataset/mine',
+                    icon: IconClipboardList,
+                  },
+                  {
                     title: t('updateExisting'),
                     url: '/contribute/improve',
                     icon: IconSearch,

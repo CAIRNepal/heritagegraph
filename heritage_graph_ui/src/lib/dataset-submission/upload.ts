@@ -11,6 +11,8 @@ export interface DatasetUploadInput {
   licence: string;
   rightsStatement: string;
   containsSensitive: boolean;
+  /** Id of the failed/rejected submission this upload corrects. */
+  resubmissionOf?: string;
 }
 
 export function isTurtleFilename(name: string): boolean {
@@ -46,6 +48,8 @@ export async function uploadDatasetSubmission(input: DatasetUploadInput): Promis
   form.append("licence", input.licence);
   form.append("rights_statement", input.rightsStatement.trim());
   form.append("contains_sensitive", input.containsSensitive ? "true" : "false");
+
+  if (input.resubmissionOf) form.append("resubmission_of", input.resubmissionOf);
 
   try {
     // Content-Type is deliberately not set: the browser adds the multipart boundary.

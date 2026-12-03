@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,14 +17,31 @@ import type { DatasetSubmission } from "@/lib/dataset-submission/types";
 import { DatasetRequirements } from "./DatasetRequirements";
 import { ValidationReport } from "./ValidationReport";
 
-export function DatasetUploadForm() {
+export interface DatasetUploadInitialValues {
+  title: string;
+  description: string;
+  institution: string;
+  licence: string;
+  rightsStatement: string;
+  containsSensitive: boolean;
+}
+
+interface DatasetUploadFormProps {
+  /** Prefill the metadata (used when correcting an earlier submission). */
+  initialValues?: DatasetUploadInitialValues;
+  /** Id of the failed or rejected submission this upload corrects. */
+  resubmissionOf?: string;
+  heading?: string;
+}
+
+export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: DatasetUploadFormProps = {}) {
   const { data: session } = useSession();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [institution, setInstitution] = useState("");
-  const [licence, setLicence] = useState("");
-  const [rightsStatement, setRightsStatement] = useState("");
-  const [containsSensitive, setContainsSensitive] = useState(false);
+  const [title, setTitle] = useState(initialValues?.title ?? "");
+  const [description, setDescription] = useState(initialValues?.description ?? "");
+  const [institution, setInstitution] = useState(initialValues?.institution ?? "");
+  const [licence, setLicence] = useState(initialValues?.licence ?? "");
+  const [rightsStatement, setRightsStatement] = useState(initialValues?.rightsStatement ?? "");
+  const [containsSensitive, setContainsSensitive] = useState(initialValues?.containsSensitive ?? false);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -54,6 +72,7 @@ export function DatasetUploadForm() {
       licence,
       rightsStatement,
       containsSensitive,
+      resubmissionOf,
     });
     setLoading(false);
     if (result.kind === "success") setSubmission(result.submission);
@@ -63,10 +82,17 @@ export function DatasetUploadForm() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-6">
       <header>
-        <h1 className="text-2xl font-semibold">Upload a dataset (Turtle)</h1>
+        <h1 className="text-2xl font-semibold">{heading ?? "Upload a dataset (Turtle)"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Upload one .ttl file. It is checked straight away and, if valid, waits for a moderator.
         </p>
+        {resubmissionOf ? null : (
+          <p className="mt-1 text-sm">
+            <Link href="/contribute/dataset/mine" className="underline">
+              My dataset submissions
+            </Link>
+          </p>
+        )}
       </header>
 
       <DatasetRequirements />

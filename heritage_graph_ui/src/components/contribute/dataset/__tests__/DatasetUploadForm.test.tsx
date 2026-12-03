@@ -123,6 +123,14 @@ describe("DatasetUploadForm", () => {
     expect((screen.getByRole("button", { name: /upload dataset/i }) as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it("sends no resubmission_of by default", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(SUBMISSION), { status: 201 }));
+    render(<DatasetUploadForm />);
+    await fillAndSubmit();
+    await screen.findByText("Waiting for review");
+    expect((fetchMock.mock.calls[0][1].body as FormData).has("resubmission_of")).toBe(false);
+  });
+
   it("shows a network error", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     render(<DatasetUploadForm />);

@@ -48,6 +48,36 @@ export interface DatasetSubmission {
   [key: string]: unknown;
 }
 
+export interface SubmissionEvent {
+  id: string;
+  from_status: SubmissionStatus | "";
+  to_status: SubmissionStatus;
+  /** Username, or null for system actions. */
+  actor: string | null;
+  note: string;
+  created_at: string;
+}
+
+export interface DatasetSubmissionListItem {
+  id: string;
+  title: string;
+  status: SubmissionStatus;
+  created_at: string;
+}
+
+export interface DatasetSubmissionDetail extends DatasetSubmission {
+  description: string;
+  institution: string;
+  licence: string;
+  rights_statement: string;
+  contains_sensitive: boolean;
+  created_at: string;
+  rejection_reason: string;
+  graph_iri: string;
+  resubmission_of: string | null;
+  events: SubmissionEvent[];
+}
+
 export type UploadResult =
   | { kind: "success"; submission: DatasetSubmission }
   | { kind: "error"; status: number; message: string }

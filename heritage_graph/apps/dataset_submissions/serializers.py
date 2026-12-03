@@ -48,6 +48,7 @@ class SubmissionCreateSerializer(serializers.Serializer):
     licence = serializers.CharField()
     rights_statement = serializers.CharField(required=False, allow_blank=True, default="")
     contains_sensitive = serializers.BooleanField(required=False, default=False)
+    resubmission_of = serializers.UUIDField(required=False, allow_null=True, default=None)
 
     def validate_licence(self, value):
         allowed = settings.DATASET_ALLOWED_LICENCES

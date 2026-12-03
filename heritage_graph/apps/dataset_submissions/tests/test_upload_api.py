@@ -340,3 +340,77 @@ class TransitionTests(APITestCase):
 
     def test_licences_setting(self):
         self.assertEqual(len(settings.DATASET_ALLOWED_LICENCES), 3)
+
+
+@override_settings(CONTRIBUTOR_TERMS_REQUIRED=True)
+class ResubmissionApiTests(APITestCase):
+    """`resubmission_of` links a corrected upload to a failed or rejected one."""
+
+    def setUp(self):
+        cache.clear()
+        root = tempfile.mkdtemp(prefix="hg_ds_")
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        o = override_settings(BUNDLE_STORAGE_ROOT=root)
+        o.enable()
+        self.addCleanup(o.disable)
+        self.user = User.objects.create_user(username="up", email="up@example.com", password="pw")
+        self.other = User.objects.create_user(username="ot", email="ot@example.com", password="pw")
+        for u in (self.user, self.other):
+            contributor_terms.accept(u)
+
+    def upload(self, data=VALID_TTL, **extra):
+        body = {
+            "title": "Corrected",
+            "institution": "CAIR-Nepal",
+            "licence": CC_BY,
+            "file": SimpleUploadedFile("data.ttl", data),
+        }
+        body.update(extra)
+        return self.client.post(URL, body, format="multipart")
+
+    def failed(self, user=None):
+        self.client.force_authenticate(user or self.user)
+        return self.upload(BROKEN_TTL).data["id"]
+
+    def test_resubmission_of_failed_sets_link(self):
+        old = self.failed()
+        r = self.upload(resubmission_of=old)
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(str(r.data["resubmission_of"]), old)
+        self.assertEqual(r.data["status"], "PENDING_REVIEW")
+
+    def test_resubmission_of_rejected_allowed(self):
+        self.client.force_authenticate(self.user)
+        old = self.upload().data["id"]
+        sub = DatasetSubmission.objects.get(pk=old)
+        transition(sub, "REJECTED", actor=self.other, note="Out of scope")
+        r = self.upload(resubmission_of=old)
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(str(r.data["resubmission_of"]), old)
+
+    def test_plain_upload_has_no_link(self):
+        self.client.force_authenticate(self.user)
+        self.assertIsNone(self.upload().data["resubmission_of"])
+
+    def test_resubmission_of_pending_review_is_409(self):
+        self.client.force_authenticate(self.user)
+        ok = self.upload().data["id"]
+        r = self.upload(BROKEN_TTL, resubmission_of=ok)
+        self.assertEqual(r.status_code, 409, r.data)
+        self.assertEqual(DatasetSubmission.objects.count(), 1)
+
+    def test_resubmission_of_someone_elses_is_403(self):
+        old = self.failed(self.other)
+        self.client.force_authenticate(self.user)
+        r = self.upload(resubmission_of=old)
+        self.assertEqual(r.status_code, 403, r.data)
+        self.assertEqual(DatasetSubmission.objects.count(), 1)
+
+    def test_resubmission_of_unknown_id_is_400(self):
+        self.client.force_authenticate(self.user)
+        r = self.upload(resubmission_of="00000000-0000-0000-0000-000000000000")
+        self.assertEqual(r.status_code, 400, r.data)
+
+    def test_resubmission_of_malformed_id_is_400(self):
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.upload(resubmission_of="nope").status_code, 400)
