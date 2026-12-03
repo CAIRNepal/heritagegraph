@@ -8,6 +8,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],

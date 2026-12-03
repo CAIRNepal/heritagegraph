@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { Poster } from "@/components/imdb/Poster";
+import { DocumentariesSection } from "@/components/imdb/sections/DocumentariesSection";
+import { GallerySection } from "@/components/imdb/sections/GallerySection";
+import { PeopleSection } from "@/components/imdb/sections/PeopleSection";
+import { RecognitionStrip } from "@/components/imdb/sections/RecognitionStrip";
+import { ThenAndNow } from "@/components/imdb/sections/ThenAndNow";
+import { TimelineSection } from "@/components/imdb/sections/TimelineSection";
+import { ViewerPlaceholders } from "@/components/imdb/sections/ViewerPlaceholders";
 import type { HeritageRecord, SensitivitySeverity } from "@/lib/heritage-record";
 import { CATEGORY_LABEL, buildPageLayout, type LayoutSection } from "@/lib/page-layout";
 import { cn } from "@/lib/utils";
@@ -80,94 +87,48 @@ function SectionBody({ section, record }: SectionBodyProps) {
     case "recognition":
       return (
         <SectionFrame section={section}>
-          <ul className="flex flex-wrap gap-3">
-            {record.significance.map((s) => (
-              <li key={s.label} className="border bg-surface-low px-4 py-3">
-                <p className="font-serif text-lg">{s.label}</p>
-                <p className="text-xs text-muted-foreground">
-                  {[s.authority, s.year].filter(Boolean).join(" · ")}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <RecognitionStrip items={record.significance} />
         </SectionFrame>
       );
     case "provenance":
       return (
         <SectionFrame section={section}>
-          <div className="space-y-6">
-            {record.timeline
-              .filter((era) => era.events.length > 0)
-              .map((era) => (
-                <div key={era.label}>
-                  <h3 className="label-caps mb-2 text-accent">{era.label}</h3>
-                  <ol className="grid gap-px border bg-border sm:grid-cols-3">
-                    {era.events.map((e) => (
-                      <li key={e.title} className="bg-background p-4">
-                        <p className="font-serif text-lg">{e.title}</p>
-                        <p className="text-xs text-muted-foreground">{e.date}</p>
-                        <p className="mt-2 text-sm text-muted-foreground">{e.summary}</p>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-          </div>
+          <TimelineSection eras={record.timeline} />
         </SectionFrame>
       );
-    case "gallery":
+    case "gallery": {
+      const images = record.media.filter((m) => m.kind === "image");
       return (
-        <SectionFrame section={section} aside={String(record.media.length)}>
-          <ul className="flex snap-x gap-3 overflow-x-auto pb-2">
-            {record.media.map((m) => (
-              <li key={m.id} className="w-64 shrink-0 snap-start">
-                <Poster
-                  name={record.name}
-                  caption={m.duration ? `${m.caption} (${m.duration})` : m.caption}
-                  alt={m.alt}
-                  className="aspect-video w-full"
-                />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {m.credit} · {m.licence}
-                </p>
-              </li>
-            ))}
-          </ul>
+        <SectionFrame section={section} aside={String(images.length)}>
+          <GallerySection items={images} name={record.name} />
+        </SectionFrame>
+      );
+    }
+    case "documentaries":
+      return (
+        <SectionFrame section={section}>
+          <DocumentariesSection
+            items={record.media.filter((m) => m.kind === "video" || m.kind === "audio")}
+            name={record.name}
+          />
+        </SectionFrame>
+      );
+    case "viewers":
+      return (
+        <SectionFrame section={section}>
+          <ViewerPlaceholders models={record.media.filter((m) => m.kind === "3d")} />
+        </SectionFrame>
+      );
+    case "then-and-now":
+      return (
+        <SectionFrame section={section}>
+          {record.thenAndNow && <ThenAndNow data={record.thenAndNow} name={record.name} />}
         </SectionFrame>
       );
     case "people":
       return (
         <SectionFrame section={section}>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {record.people.map((c) => {
-              const body = (
-                <>
-                  <Poster name={c.name} className="size-16 shrink-0 [border-radius:9999px]" />
-                  <span className="min-w-0">
-                    <span className="block font-serif text-lg leading-5 group-hover:text-accent">
-                      {c.name}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {c.role}
-                      {c.dates ? ` · ${c.dates}` : ""}
-                    </span>
-                    <span className="label-caps text-outline">{CATEGORY_LABEL[c.category]}</span>
-                  </span>
-                </>
-              );
-              return (
-                <li key={c.name}>
-                  {c.slug ? (
-                    <Link href={`/heritage/${c.slug}`} className="group flex items-center gap-4">
-                      {body}
-                    </Link>
-                  ) : (
-                    <div className="group flex items-center gap-4">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <PeopleSection people={record.people} />
         </SectionFrame>
       );
     case "stories":
