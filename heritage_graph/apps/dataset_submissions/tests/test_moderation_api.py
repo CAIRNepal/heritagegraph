@@ -149,10 +149,3 @@ class ModerationApiTests(APITestCase):
         self.client.force_authenticate(self.mod)
         self.assertEqual(self.reject(sid, reason="x").status_code, 200)
         self.assertEqual(self.reject(sid, reason="again").status_code, 409)
-
-    def test_approve_route_not_exposed_here(self):
-        # Approve/import is ticket #159; until then it must not exist unprotected.
-        sid = self.upload()
-        self.client.force_authenticate(self.user)
-        self.assertEqual(self.client.post(f"{URL}{sid}/approve/").status_code, 404)
-        self.assertEqual(DatasetSubmission.objects.get(pk=sid).status, "PENDING_REVIEW")

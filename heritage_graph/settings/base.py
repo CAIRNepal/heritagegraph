@@ -493,6 +493,10 @@ DATASET_MAX_UPLOAD_BYTES = int(os.environ.get("DATASET_MAX_UPLOAD_BYTES", 20 * 1
 # Triple cap and parse/validation time budget (seconds, cooperative; see turtle.py).
 DATASET_MAX_TRIPLES = int(os.environ.get("DATASET_MAX_TRIPLES", 500_000))
 DATASET_PARSE_TIMEOUT_SECONDS = float(os.environ.get("DATASET_PARSE_TIMEOUT_SECONDS", 30))
+# Named-graph namespace for imported submissions: <namespace><submission uuid>.
+DATASET_GRAPH_NAMESPACE = os.environ.get(
+    "DATASET_GRAPH_NAMESPACE", "https://cair-nepal.org/heritagegraph/graph/submission/"
+)
 DATASET_ALLOWED_LICENCES = [
     "https://creativecommons.org/publicdomain/zero/1.0/",  # CC0 1.0
     "https://creativecommons.org/licenses/by/4.0/",  # CC BY 4.0
