@@ -2,22 +2,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens: DESIGN.md "Editorial Cultural Archive". Colours live only here. */
+/* Design tokens: DESIGN.md "Editorial Cultural Archive". Colours live only here.
+   Landing deviates from DESIGN.md on purpose: the maroon primary/accent and reddish greys are
+   replaced by on-surface black (#1b1b1e) and neutral greys. */
 :root {
   --background: #fbf8fc;
   --foreground: #1b1b1e;
   --surface-low: #f6f2f7;
   --surface-container: #f0edf1;
   --surface-high: #eae7eb;
-  --muted-foreground: #57423f;
-  --outline: #8a716e;
-  --border: #dec0bb;
-  --primary: #791c14;
+  --muted-foreground: #46464a;
+  --outline: #6b6b70;
+  --border: #cfcfd4;
+  --primary: #1b1b1e;
   --primary-foreground: #ffffff;
-  --primary-container: #993328;
-  --accent: #993328;
+  --primary-container: #3a3a3f;
+  --accent: #1b1b1e;
   --secondary: #5e5e67;
-  --tertiary: #4a3c30;
+  --tertiary: #26262a;
   --error: #ba1a1a;
   --scrim: #000000;
   --on-scrim: #ffffff;
@@ -29,15 +31,15 @@
   --surface-low: #232326;
   --surface-container: #2a2a2d;
   --surface-high: #343437;
-  --muted-foreground: #dec0bb;
-  --outline: #a58a87;
-  --border: #57423f;
-  --primary: #ffb4a9;
-  --primary-foreground: #410001;
-  --primary-container: #993328;
-  --accent: #ffb4a9;
+  --muted-foreground: #cfcfd4;
+  --outline: #9a9aa0;
+  --border: #46464a;
+  --primary: #f3f0f4;
+  --primary-foreground: #1b1b1e;
+  --primary-container: #cfcfd4;
+  --accent: #f3f0f4;
   --secondary: #c7c5d0;
-  --tertiary: #d8c3b2;
+  --tertiary: #d9d9de;
   --error: #ffb4ab;
   --scrim: #000000;
   --on-scrim: #ffffff;

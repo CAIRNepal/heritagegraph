@@ -73,7 +73,7 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
                 key={b.label}
                 className={cn(
                   "border px-3 py-1 text-sm",
-                  b.kind === "significance" ? "border-accent text-accent" : "border-current",
+                  b.kind === "significance" ? "border-current font-semibold" : "border-current/50",
                 )}
               >
                 {b.label}

@@ -23,10 +23,10 @@ describe("SavedLink", () => {
   it("shows no badge when empty and a count that follows the local store", () => {
     render(<SavedLink />);
     expect(screen.getByRole("link", { name: "Saved" }).textContent).not.toMatch(/\d/);
-    act(() => toggleSaved("indra-jatra"));
-    act(() => toggleSaved("changu-narayan"));
+    act(() => toggleSaved("Q301339"));
+    act(() => toggleSaved("Q1062150"));
     expect(screen.getByRole("link", { name: "2 saved" }).textContent).toContain("2");
-    act(() => toggleSaved("indra-jatra"));
+    act(() => toggleSaved("Q301339"));
     expect(screen.getByRole("link", { name: "1 saved" })).toBeTruthy();
   });
 });

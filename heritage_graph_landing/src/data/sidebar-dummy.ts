@@ -8,15 +8,15 @@ export const SIDEBAR_DUMMY: SidebarContent = {
     href: "/explore",
   },
   featureBySlug: {
-    "pashupatinath-temple": {
+    "Q380384": {
       title: "Pashupatinath after dark",
       blurb: "How the Sandhya Aarati turns the Bagmati ghats into a nightly ceremony.",
-      href: "/heritage/sandhya-aarati",
+      href: "/heritage/hg-sandhya-aarati",
     },
-    "indra-jatra": {
+    "Q301339": {
       title: "The Kumari chariot festival",
       blurb: "Eight days of masked dances and processions in Basantapur.",
-      href: "/heritage/kumari-ghar-guthi",
+      href: "/heritage/hg-kumari-ghar-guthi",
     },
   },
   editorial: [
@@ -24,19 +24,19 @@ export const SIDEBAR_DUMMY: SidebarContent = {
       id: "valley-shrines",
       title: "Shrines of the Valley",
       curator: "HeritageGraph editors",
-      slugs: ["pashupatinath-temple", "swayambhunath-stupa", "changu-narayan"],
+      slugs: ["Q380384", "Q12946982", "Q1062150"],
     },
     {
       id: "festival-calendar",
       title: "A year of festivals",
       curator: "HeritageGraph editors",
-      slugs: ["indra-jatra", "maha-shivaratri", "buddha-purnima"],
+      slugs: ["Q301339", "Q848070", "Q215700"],
     },
     {
       id: "world-heritage",
       title: "UNESCO-listed sites",
       curator: "HeritageGraph editors",
-      slugs: ["pashupatinath-temple", "swayambhunath-stupa", "changu-narayan"],
+      slugs: ["Q380384", "Q12946982", "Q1062150"],
     },
   ],
   community: [
@@ -44,13 +44,13 @@ export const SIDEBAR_DUMMY: SidebarContent = {
       id: "pilgrim-route",
       title: "A pilgrim's week in Kathmandu",
       curator: "Community member",
-      slugs: ["pashupatinath-temple", "swayambhunath-stupa", "maha-shivaratri"],
+      slugs: ["Q380384", "Q12946982", "Q848070"],
     },
     {
       id: "festival-photos",
       title: "Festival street photography",
       curator: "Community member",
-      slugs: ["indra-jatra", "buddha-purnima"],
+      slugs: ["Q301339", "Q215700"],
     },
   ],
   quizzes: [

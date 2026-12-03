@@ -136,6 +136,7 @@ export interface ExhibitionPromo {
 }
 
 export interface HeritageRecord {
+  /** URL id: the record's Wikidata QID (e.g. Q380384). Records with no Wikidata item use a local `hg-` id. */
   slug: string;
   category: HeritageCategory;
   name: string;

@@ -6,7 +6,7 @@ import { dummyRecordSource as source } from "./dummy-record-source";
 
 describe("dummy record source", () => {
   it("gets a record by slug and returns undefined for an unknown slug", async () => {
-    expect((await source.get("pashupatinath-temple"))?.name).toBe("Pashupatinath Temple");
+    expect((await source.get("Q380384"))?.name).toBe("Pashupatinath Temple");
     expect(await source.get("nope")).toBeUndefined();
   });
 
@@ -25,7 +25,7 @@ describe("dummy record source", () => {
   });
 
   it("searches by name ignoring case, with a two character minimum", async () => {
-    expect((await source.search("PASHUPATI")).map((r) => r.slug)).toContain("pashupatinath-temple");
+    expect((await source.search("PASHUPATI")).map((r) => r.slug)).toContain("Q380384");
     expect(await source.search("p")).toEqual([]);
   });
 
@@ -41,9 +41,9 @@ describe("dummy record source", () => {
   });
 
   it("resolves related records", async () => {
-    const related = await source.related("pashupatinath-temple");
-    expect(related.map((r) => r.slug)).toContain("maha-shivaratri");
-    expect(related.map((r) => r.slug)).not.toContain("pashupatinath-temple");
+    const related = await source.related("Q380384");
+    expect(related.map((r) => r.slug)).toContain("Q848070");
+    expect(related.map((r) => r.slug)).not.toContain("Q380384");
   });
 
   it("has no ratings or ranks on any record", async () => {

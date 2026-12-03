@@ -55,7 +55,7 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
           </div>
         </Link>
         <aside aria-label="Up next">
-          <h2 className="label-caps mb-3 text-accent">Up next</h2>
+          <h2 className="label-caps mb-3 opacity-80">Up next</h2>
           <ul className="space-y-3">
             {upNext.map((r) => (
               <li key={r.slug}>
