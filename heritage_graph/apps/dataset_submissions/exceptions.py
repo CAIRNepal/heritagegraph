@@ -34,6 +34,22 @@ class DuplicateSubmission(DatasetSubmissionError):
     code = "duplicate_file"
 
 
+class SelfApprovalForbidden(DatasetSubmissionError):
+    http_status = status.HTTP_403_FORBIDDEN
+    code = "self_approval"
+
+
+class SensitiveSubmission(DatasetSubmissionError):
+    """Submissions flagged as containing sensitive material cannot be approved in v1."""
+
+    http_status = status.HTTP_409_CONFLICT
+    code = "sensitive_blocked"
+
+
+class ImportFailure(Exception):
+    """The import step failed; recorded as IMPORT_FAILED (never a 500 to the client)."""
+
+
 class FileTooLarge(DatasetSubmissionError):
     http_status = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
     code = "file_too_large"
