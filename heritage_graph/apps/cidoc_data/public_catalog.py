@@ -98,7 +98,7 @@ KINDS: tuple[Kind, ...] = (
         category="monuments",
         model=Monument,
         class_label="Monument",
-        class_iri=HG + "Monument",
+        class_iri=HG + "BuddhistMonument",
         crm_label="E22 Human-Made Object",
         crm_iri=CRM + "E22_Human-Made_Object",
         search=("name", "description", "note", "location_name"),
@@ -529,6 +529,28 @@ def long_text(kind: Kind, obj: Any) -> list[str]:
     return seen
 
 
+DEFAULT_LICENCE = "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences."
+LICENCE_LABELS = {
+    "https://creativecommons.org/publicdomain/zero/1.0/": "CC0 1.0",
+    "https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/": "CC BY-SA 4.0",
+}
+
+
+def licence_label(iri: str) -> str:
+    """Readable name for a licence IRI; the IRI itself when it is not a known one."""
+    return LICENCE_LABELS.get(iri.strip(), iri.strip())
+
+
+def licence_text(obj: Any) -> str:
+    """The licence line for a record: its data source's licence, else the catalog default."""
+    src = getattr(obj, "source", None)
+    iri = _text(getattr(src, "license_iri", "")) if src is not None else ""
+    if not iri:
+        return DEFAULT_LICENCE
+    return f"Record data: {licence_label(iri)} ({_text(src.datacite_publisher) or _text(src.name)}). Images carry their own licences."
+
+
 def record(kind: Kind, obj: Any) -> dict[str, Any]:
     qid = qids_for(kind.model, [obj.pk]).get(str(obj.pk))
     base = card(kind, obj, qid)
@@ -554,7 +576,7 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
             "crm_iri": kind.crm_iri,
         },
         "external_ids": external,
-        "license": "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences.",
+        "license": licence_text(obj),
         "access_tier": _text(getattr(obj, "access_tier", "")),
         "updated_at": updated.isoformat() if updated else None,
     }

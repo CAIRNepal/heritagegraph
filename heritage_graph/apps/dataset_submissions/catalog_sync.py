@@ -1,16 +1,428 @@
-"""Catalog sync step of the import (ticket #161 plugs in here)."""
+"""Catalog sync step of the import (ticket #161).
+
+On approval, every subject of the dataset whose class is one of the seven the
+public catalog shows becomes (or updates) a published catalog row, and
+object-valued predicates between such subjects become accepted
+``HeritageAssertion`` edges. The mapping rules are fixed in
+``documentation/contribution/DATASET_SUBMISSION_MAPPING.md``.
+
+``plan_catalog`` is pure (graph in, plan out); ``find_row`` is its one database
+read and is shared with the validation-time ``catalog_preview``;
+``sync_catalog`` writes. The importer calls ``sync_catalog`` inside the same
+transaction as the APPROVED -> IMPORTED transition, so any exception rolls
+the rows back and yields IMPORT_FAILED.
+"""
 
 from __future__ import annotations
 
+import logging
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+from apps.cidoc_data import public_catalog as cat
+from apps.cidoc_data.linkml_loader import get_effective_registry_payload
+from apps.cidoc_data.models import (
+    DataSource,
+    HeritageAssertion,
+    LodExternalIdentity,
+)
+from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
+from django.utils import timezone
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import RDF, RDFS
+
+from . import storage
 from .models import DatasetSubmission
 
+logger = logging.getLogger(__name__)
 
-def sync_catalog(submission: DatasetSubmission) -> None:
+HG = cat.HG
+CRM = cat.CRM
+GEO_WKT = "http://www.opengis.net/ont/geosparql#asWKT"
+P3_NOTE = URIRef(CRM + "P3_has_note")
+IMPORT_PASS = "dataset_submission"
+
+CLASS_KEY = {
+    HG + "ArchitecturalStructure": "structure",
+    HG + "BuddhistMonument": "monument",
+    HG + "Festival": "festival",
+    HG + "Deity": "deity",
+    CRM + "E21_Person": "person",
+    HG + "Guthi": "guthi",
+    HG + "RitualEvent": "ritual",
+}
+TOKEN_RE = r"[A-Za-z0-9._-]{1,64}"
+PREFIXES = {"heritageGraph:": HG, "hg:": HG, "crm:": CRM}
+
+# (predicate, row field, mode). Modes: text, enum, wkt, iri_label (label of the
+# target node when it is in the file, or a plain literal), literal (literals only).
+FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
+    "structure": (
+        (HG + "hasArchitecturalStyle", "architectural_style", "enum"),
+        (HG + "existenceStatus", "existence_status", "enum"),
+        (GEO_WKT, "point", "wkt"),
+        (CRM + "P55_has_current_location", "location_name", "iri_label"),
+    ),
+    "monument": (
+        (HG + "existenceStatus", "existence_status", "enum"),
+        (GEO_WKT, "point", "wkt"),
+        (CRM + "P55_has_current_location", "location_name", "iri_label"),
+    ),
+    "festival": (
+        (HG + "ritualType", "festival_type", "text"),
+        (HG + "routeDescription", "route_description", "text"),
+        (CRM + "P7_took_place_at", "location_name", "iri_label"),
+    ),
+    "ritual": (
+        (HG + "ritualType", "ritual_type", "enum"),
+        (HG + "lunarDateTithi", "lunar_date_tithi", "text"),
+        (HG + "recurrencePattern", "recurrence_pattern", "text"),
+        (HG + "routeDescription", "route_description", "text"),
+        (CRM + "P7_took_place_at", "location_name", "iri_label"),
+        (CRM + "P14_carried_out_by", "performed_by", "literal"),
+    ),
+    "deity": ((HG + "hasReligiousTradition", "religious_tradition", "iri_label"),),
+    "person": ((HG + "expertiseArea", "occupation", "text"),),
+    "guthi": ((HG + "guthiType", "guthi_type", "enum"),),
+}
+NOTE_FIELD = {"person": "biography"}
+# Required choice fields: a new row gets "Other" when the file omits or garbles them.
+REQUIRED_CHOICE_FIELDS = ("structure_type", "ritual_type", "guthi_type")
+
+
+@dataclass
+class PlannedSubject:
+    iri: str
+    key: str
+    token: str
+    name: str
+    labels: dict[str, str]
+    fields: dict[str, Any]
+    warnings: list[str] = field(default_factory=list)
+
+
+@dataclass
+class CatalogPlan:
+    subjects: list[PlannedSubject] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+# ── reading the graph ────────────────────────────────────────────────────
+
+
+def _lang_rank(lit: Literal) -> tuple[int, str]:
+    lang = (lit.language or "").lower()
+    return (0 if lang == "en" else 1 if not lang else 2, str(lit))
+
+
+def _literals(graph: Graph, subject, predicate) -> list[Literal]:
+    return sorted(
+        (o for o in graph.objects(subject, predicate) if isinstance(o, Literal)), key=_lang_rank
+    )
+
+
+def _labels(graph: Graph, subject) -> dict[str, str]:
+    """Label per language; an untagged label counts as English."""
+    out: dict[str, str] = {}
+    for lit in _literals(graph, subject, RDFS.label):
+        text = str(lit).strip()
+        lang = lit.language.lower().split("-")[0] if lit.language else "en"
+        if text:
+            out.setdefault(lang, text)
+    return out
+
+
+def _wkt_to_point(text: str) -> str | None:
+    """``POINT(lon lat)`` to the catalog's ``"lat, lng"`` string."""
+    m = re.fullmatch(
+        r"\s*(?:<[^>]*>\s*)?POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)\s*", text, re.I
+    )
+    if not m:
+        return None
+    lng, lat = float(m.group(1)), float(m.group(2))
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return None
+    return f"{lat}, {lng}"
+
+
+def _model_field(key: str, name: str):
+    return cat.KIND_BY_KEY[key].model._meta.get_field(name)
+
+
+def _fit(key: str, name: str, value: str) -> str:
+    limit = getattr(_model_field(key, name), "max_length", None)
+    return value[:limit] if limit else value
+
+
+def parse_iri(iri: str) -> tuple[str, str] | None:
+    """``(key, token)`` for a resource IRI of one of the seven keys, else ``None``."""
+    ns = settings.HERITAGE_RESOURCE_NS
+    m = re.fullmatch(re.escape(ns) + r"([a-z]+)/(" + TOKEN_RE + ")", iri)
+    if not m or m.group(1) not in cat.KIND_BY_KEY:
+        return None
+    return m.group(1), m.group(2)
+
+
+def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> PlannedSubject | None:
+    iri = str(subject)
+    types = {str(o) for o in graph.objects(subject, RDF.type)}
+    keys = {CLASS_KEY[t] for t in types if t in CLASS_KEY}
+    if not keys:
+        return None  # unsupported class (or untyped): stays in the named graph only
+    if len(keys) > 1:
+        warnings.append(f"{iri}: has more than one catalog class; not published")
+        return None
+    key = keys.pop()
+    parsed = parse_iri(iri)
+    if parsed is None:
+        warnings.append(f"{iri}: not a <resource>/<key>/<token> IRI of a catalog class; not published")
+        return None
+    if parsed[0] != key:
+        warnings.append(f"{iri}: IRI key '{parsed[0]}' does not match its class ({key}); not published")
+        return None
+    labels = _labels(graph, subject)
+    name = labels.get("en") or labels.get("ne") or next(iter(labels.values()), "")
+    if len(name) < 2:
+        warnings.append(f"{iri}: no usable label; not published")
+        return None
+    plan = PlannedSubject(iri, key, parsed[1], _fit(key, "name", name), labels, {})
+    notes = _literals(graph, subject, P3_NOTE)
+    if notes:
+        plan.fields[NOTE_FIELD.get(key, "note")] = str(notes[0]).strip()
+    for predicate, fname, mode in FIELD_MAP.get(key, ()):
+        value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
+        if value:
+            plan.fields[fname] = value
+    return plan
+
+
+def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | None:
+    objects = sorted(graph.objects(subject, predicate), key=str)
+    if not objects:
+        return None
+    first = objects[0]
+    if mode == "iri_label" and isinstance(first, URIRef):
+        labels = _labels(graph, first)
+        text = labels.get("en") or next(iter(labels.values()), "")
+    elif isinstance(first, Literal):
+        text = str(first).strip()
+    elif mode == "literal":
+        text = next((str(o).strip() for o in objects if isinstance(o, Literal)), "")
+    else:
+        text = ""
+    if not text:
+        return None
+    if mode == "wkt":
+        point = _wkt_to_point(text)
+        if point is None:
+            plan.warnings.append(f"{plan.iri}: unreadable coordinates '{text}'; skipped")
+        return point
+    if mode == "enum":
+        allowed = {str(c[0]) for c in _model_field(key, fname).choices}
+        if text not in allowed:
+            plan.warnings.append(f"{plan.iri}: '{text}' is not a valid {fname}; skipped")
+            return None
+    return _fit(key, fname, text)
+
+
+def plan_catalog(graph: Graph) -> CatalogPlan:
+    """Which subjects of ``graph`` become catalog rows, and with what field values."""
+    plan = CatalogPlan()
+    for subject in sorted({s for s in graph.subjects() if isinstance(s, URIRef)}, key=str):
+        planned = _plan_subject(graph, subject, plan.warnings)
+        if planned is not None:
+            plan.subjects.append(planned)
+            plan.warnings.extend(planned.warnings)
+    return plan
+
+
+# ── resolving rows ───────────────────────────────────────────────────────
+
+
+def _ct(model: type) -> ContentType:
+    return ContentType.objects.get_for_model(model, for_concrete_model=True)
+
+
+def find_row(key: str, iri: str, token: str):
+    """The existing row for a subject IRI (mapping note, section 2), or ``None``.
+
+    Order: a ``LodExternalIdentity`` bound to the IRI, then an all-digit token
+    naming an existing pk. Never creates anything.
+    """
+    model = cat.KIND_BY_KEY[key].model
+    identity = LodExternalIdentity.objects.filter(external_iri=iri).first()
+    if identity is not None and identity.content_type_id == _ct(model).id:
+        row = model.objects.filter(pk=identity.object_id).first()
+        if row is not None:
+            return row
+    if token.isdigit():
+        return model.objects.filter(pk=int(token)).first()
+    return None
+
+
+def catalog_preview(graph: Graph) -> list[dict[str, str]]:
+    """What approval would create or update: ``[{iri, key, label, action}]``."""
+    return [
+        {
+            "iri": p.iri,
+            "key": p.key,
+            "label": p.name,
+            "action": "update" if find_row(p.key, p.iri, p.token) is not None else "create",
+        }
+        for p in plan_catalog(graph).subjects
+    ]
+
+
+# ── writing ──────────────────────────────────────────────────────────────
+
+
+def citation_for(submission: DatasetSubmission) -> str:
+    return (
+        f"{submission.title}. {submission.institution}. "
+        f"Licence: {cat.licence_label(submission.licence)} ({submission.licence}). "
+        f"HeritageGraph dataset submission {submission.id}."
+    )
+
+
+def ensure_data_source(submission: DatasetSubmission) -> DataSource:
+    """One DataSource per submission, found by its graph IRI as ``pid``."""
+    from .importer import graph_iri_for
+
+    pid = graph_iri_for(submission)
+    contributor = submission.contributor
+    values = {
+        "name": submission.title[:300],
+        "source_type": "field_survey",
+        "citation": f"{citation_for(submission)} SHA-256 {submission.sha256}.",
+        "license_iri": submission.licence,
+        "datacite_publisher": submission.institution[:200],
+        "datacite_creator": (contributor.get_full_name() or "")[:300],
+        "datacite_publication_year": timezone.now().year,
+        "datacite_resource_type": "Dataset",
+        "access_tier": "public",
+        "ingest_status": "ready",
+        "contributed_by": contributor,
+        "note": submission.rights_statement,
+    }
+    source = DataSource.objects.filter(pid=pid).first()
+    if source is None:
+        return DataSource.objects.create(pid=pid, **values)
+    for name, value in values.items():
+        setattr(source, name, value)
+    source.save()
+    return source
+
+
+def _upsert_row(plan: PlannedSubject, submission, source):
+    model = cat.KIND_BY_KEY[plan.key].model
+    row = find_row(plan.key, plan.iri, plan.token)
+    created = row is None
+    if created:
+        values = dict(plan.fields)
+        for fname in REQUIRED_CHOICE_FIELDS:
+            if hasattr(model, fname):
+                values.setdefault(fname, "Other")
+        row = model(name=plan.name, contributor=submission.contributor.get_username(), **values)
+    else:
+        row.name = plan.name
+        for fname, value in plan.fields.items():
+            setattr(row, fname, value)
+    if plan.labels:
+        row.labels = plan.labels
+    row.status = "accepted"
+    row.access_tier = "public"
+    row.source = source
+    row.source_citation = citation_for(submission)
+    row.save()
+    if created:
+        # A stale identity (its row is gone) is re-pointed at the new row.
+        LodExternalIdentity.objects.update_or_create(
+            external_iri=plan.iri,
+            defaults={
+                "content_type": _ct(model),
+                "object_id": str(row.pk),
+                "source_batch_sha256": submission.sha256,
+                "import_pass": IMPORT_PASS,
+            },
+        )
+    return row
+
+
+def _predicate_slots() -> dict[tuple[str, str], str]:
+    """``(class key, predicate IRI) -> registry slot key``, from the effective registry."""
+    out: dict[tuple[str, str], str] = {}
+    classes = get_effective_registry_payload()["classes"]
+    for key in cat.KIND_BY_KEY:
+        for f in (classes.get(key) or {}).get("fields", []):
+            slot = f.get("slot_uri") or ""
+            if f.get("type") != "relation" or not slot:
+                continue
+            for prefix, base in PREFIXES.items():
+                if slot.startswith(prefix):
+                    slot = base + slot[len(prefix) :]
+                    break
+            out[(key, slot)] = f["key"]
+    return out
+
+
+def _sync_relations(
+    graph: Graph, plan: CatalogPlan, rows: dict[str, Any], submission, source
+) -> int:
+    """Create the accepted edges between catalog subjects (idempotent). Returns edges seen."""
+    slots = _predicate_slots()
+    marker = f"dataset:{submission.id}"
+    skipped = {iri for iri in (str(s) for s in graph.subjects() if isinstance(s, URIRef))} - set(rows)
+    seen = 0
+    for p in plan.subjects:
+        subject_row = rows[p.iri]
+        for _s, predicate, obj in graph.triples((URIRef(p.iri), None, None)):
+            slot = slots.get((p.key, str(predicate)))
+            if slot is None or not isinstance(obj, URIRef):
+                continue
+            target = rows.get(str(obj))
+            if target is None and str(obj) not in skipped:
+                parsed = parse_iri(str(obj))
+                if parsed is not None:  # an existing row of a catalog class, outside the file
+                    target = find_row(parsed[0], str(obj), parsed[1])
+            if target is None:
+                continue  # outside the seven classes, or itself not published
+            seen += 1
+            lookup = {
+                "content_type": _ct(type(subject_row)),
+                "object_id": subject_row.pk,
+                "object_content_type": _ct(type(target)),
+                "object_object_id": target.pk,
+                "asserted_property": f"relationship.{slot}",
+            }
+            edge = HeritageAssertion.objects.filter(**lookup).first() or HeritageAssertion(
+                **lookup, asserted_value="", confidence="likely"
+            )
+            edge.reconciliation_status = "accepted"
+            edge.source = source
+            edge.source_citation = citation_for(submission)
+            edge.contributed_by = marker
+            edge.attributed_to_agent = marker
+            edge.save()
+    return seen
+
+
+def sync_catalog(submission: DatasetSubmission) -> dict[str, int]:
     """Create or update published catalog rows for ``submission``'s records.
 
     Called by ``importer.import_submission`` inside the same database
     transaction as the APPROVED -> IMPORTED transition, after the named graph
-    and provenance are written. Ticket #161 implements the body; until then
-    this is a deliberate no-op.
+    and provenance are written. Returns counts; warnings (skipped subjects,
+    unknown enum values) are logged. Idempotent: re-running changes nothing.
     """
-    return None
+    graph = Graph().parse(data=storage.read_original(submission.storage_key), format="turtle")
+    plan = plan_catalog(graph)
+    for warning in plan.warnings:
+        logger.warning("Dataset submission %s: %s", submission.id, warning)
+    if not plan.subjects:
+        return {"rows": 0, "edges": 0}
+    source = ensure_data_source(submission)
+    rows = {p.iri: _upsert_row(p, submission, source) for p in plan.subjects}
+    edges = _sync_relations(graph, plan, rows, submission, source)
+    return {"rows": len(rows), "edges": edges}

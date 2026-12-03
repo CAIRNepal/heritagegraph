@@ -173,3 +173,12 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 ## 9. Fixture
 
 `heritage_graph/apps/dataset_submissions/tests/fixtures/sample_bhaktapur.ttl`: 4 subjects (2 structures, 1 festival, 1 deity), 24 triples, labels in `@en` and `@ne`, two relations (`hg:participatesInRitual` structure to festival, `hg:invokesDeity` festival to deity). Verified with pySHACL 0.40, `inference="none"`, against the generated shapes file: conforms. Removing one label gives a `MinCount` violation on `rdfs:label`. Expected sync result: 2 structures, 1 festival, 1 deity created (new tokens) and 2 `HeritageAssertion` edges.
+
+## 10. Decisions (implemented in ticket #161)
+
+- The public IRI of a created row stays pk-derived (`resource/<key>/<pk>`, `hg-<key>-<pk>` on the site, Wikidata QID when linked). The spec line "the contributor's IRI is the canonical IRI" does not hold; the contributor's IRI resolves through `LodExternalIdentity` (`import_pass="dataset_submission"`) and stays in the submission's named graph.
+- Licence column added: `DataSource.license_iri` (migration `0027`). `public_catalog.record()` shows `Record data: <label> (<publisher>)` for the three CC licences; a blank value keeps the old CC BY 4.0 (CAIR-Nepal) line.
+- `KINDS["monument"].class_iri` is now `hg:BuddhistMonument`.
+- Row resolution, field table and relations follow sections 2, 4 and 5. Untagged labels count as English. `structure_type`, `ritual_type` and `guthi_type` fall back to `Other` on create when the file omits or garbles them. An existing row keeps its original `contributor`; `source` and `source_citation` move to the new dataset.
+- The validation report's `catalog_preview` is filled at upload by a validation step (`validation.catalog_preview_step`) using the same planner as the sync.
+- Not done in v1: removing edges that disappear from a later file, subclass typing, images, and unpublish of rows (spec #152 admin command).
