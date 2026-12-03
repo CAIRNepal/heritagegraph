@@ -160,7 +160,18 @@ def namespace_step(ctx: ValidationContext) -> None:
     ctx.report["namespace_errors"] = errors
 
 
-STEPS = [parse_step, count_step, shacl_step, namespace_step]
+def catalog_preview_step(ctx: ValidationContext) -> None:
+    """Which catalog rows approval would create or update (informational, never an error)."""
+    from .catalog_sync import catalog_preview
+
+    try:
+        ctx.report["catalog_preview"] = catalog_preview(ctx.graph)
+    except Exception:  # noqa: BLE001 - a preview problem must not fail validation
+        logger.exception("Dataset catalog preview could not be built")
+        ctx.report["catalog_preview"] = []
+
+
+STEPS = [parse_step, count_step, shacl_step, namespace_step, catalog_preview_step]
 
 
 def _conforms(report: dict) -> bool:

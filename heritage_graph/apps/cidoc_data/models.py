@@ -1066,6 +1066,14 @@ class DataSource(models.Model):
         default="Dataset",
         help_text="DataCite resource type (Dataset, Image, Sound, Text, …)",
     )
+    license_iri = models.URLField(
+        max_length=300,
+        blank=True,
+        help_text=(
+            "Licence the source's data is published under (for example a "
+            "Creative Commons IRI). Blank means the catalog default."
+        ),
+    )
 
     # CARE / TK labels
     access_tier = models.CharField(

@@ -152,3 +152,28 @@ class PublicCatalogTest(APITestCase):
     def test_unknown_references_are_404(self):
         for ref in ("Q1", "hg-structure-99999", "hg-nothing-1", "not a ref", "Q12abc"):
             self.assertEqual(self.get(f"{LIST}{ref}/").status_code, 404, ref)
+
+
+class PublicCatalogLicenceTest(APITestCase):
+    def test_record_without_data_source_licence_keeps_the_default_line(self):
+        obj = Deity.objects.create(name="Plain Deity", status="accepted")
+        r = self.client.get(f"{LIST}hg-deity-{obj.pk}/")
+        self.assertEqual(
+            r.json()["license"],
+            "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences.",
+        )
+
+    def test_record_shows_the_licence_of_its_data_source(self):
+        from apps.cidoc_data.models import DataSource
+
+        src = DataSource.objects.create(
+            name="Survey",
+            source_type="field_survey",
+            datacite_publisher="Some Museum",
+            license_iri="https://creativecommons.org/publicdomain/zero/1.0/",
+        )
+        obj = Deity.objects.create(name="Licensed Deity", status="accepted", source=src)
+        text = self.client.get(f"{LIST}hg-deity-{obj.pk}/").json()["license"]
+        self.assertIn("CC0 1.0", text)
+        self.assertIn("Some Museum", text)
+        self.assertNotIn("CAIR-Nepal", text)
