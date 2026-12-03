@@ -23,6 +23,10 @@ from .throttles import DatasetUploadThrottle
 logger = logging.getLogger(__name__)
 
 
+def _format_size(n: int) -> str:
+    return f"{n // (1024 * 1024)} MB" if n >= 1024 * 1024 else f"{n} bytes"
+
+
 class DatasetSubmissionViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -73,8 +77,8 @@ class DatasetSubmissionViewSet(
         limit = settings.DATASET_MAX_UPLOAD_BYTES
         if upload.size > limit:
             raise FileTooLarge(
-                f"The file is larger than {limit // (1024 * 1024)} MB.",
-                details={"limit_bytes": limit},
+                f"The file is larger than the {_format_size(limit)} limit.",
+                details={"limit_bytes": limit, "message": f"Limit is {_format_size(limit)}."},
             )
         submission = services.create_submission(
             user=request.user,

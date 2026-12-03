@@ -37,3 +37,17 @@ class DuplicateSubmission(DatasetSubmissionError):
 class FileTooLarge(DatasetSubmissionError):
     http_status = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
     code = "file_too_large"
+
+
+class NotTurtle(SubmissionValidationError):
+    """The upload is not Turtle (JSON-LD, RDF/XML, N-Quads, TriG, ...)."""
+
+    code = "not_turtle"
+
+
+class TooManyTriples(SubmissionValidationError):
+    code = "too_many_triples"
+
+
+class ValidationTimeout(SubmissionValidationError):
+    code = "validation_timeout"
