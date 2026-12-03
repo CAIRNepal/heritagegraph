@@ -7,12 +7,16 @@ export type SectionKey =
   | "gallery"
   | "people"
   | "stories"
+  | "related"
+  | "themes"
   | "history"
   | "sensitivity"
   | "did-you-know"
+  | "exhibition"
   | "faq"
   | "catalogue"
-  | "conservation";
+  | "conservation"
+  | "news";
 
 export interface LayoutSection {
   key: SectionKey;
@@ -41,6 +45,8 @@ const DEFS: Record<SectionKey, SectionDef> = {
   gallery: { key: "gallery", title: "Gallery", anchor: "Gallery", hasData: (r) => r.media.length > 0 },
   people: { key: "people", title: "People connected", hasData: (r) => r.people.length > 0 },
   stories: { key: "stories", title: "Visitor reflections", anchor: "Stories", hasData: (r) => r.reflections.length > 0 },
+  related: { key: "related", title: "Related objects", hasData: (r) => r.related.length > 0 },
+  themes: { key: "themes", title: "Explore themes", hasData: (r) => r.themes.length > 0 },
   history: { key: "history", title: "History and significance", hasData: (r) => !!r.essay },
   sensitivity: {
     key: "sensitivity",
@@ -48,6 +54,7 @@ const DEFS: Record<SectionKey, SectionDef> = {
     hasData: (r) => r.sensitivity.length > 0,
   },
   "did-you-know": { key: "did-you-know", title: "Did you know", hasData: (r) => r.didYouKnow.length > 0 },
+  exhibition: { key: "exhibition", title: "Featured exhibition", hasData: (r) => !!r.exhibition },
   faq: { key: "faq", title: "FAQ", anchor: "FAQ", hasData: (r) => r.faq.length > 0 },
   catalogue: { key: "catalogue", title: "Catalogue record", anchor: "Details", hasData: (r) => r.catalogue.length > 0 },
   conservation: {
@@ -55,6 +62,7 @@ const DEFS: Record<SectionKey, SectionDef> = {
     title: "Physical and conservation data",
     hasData: (r) => !!r.conservation && r.conservation.data.length > 0,
   },
+  news: { key: "news", title: "News and research", hasData: (r) => r.news.length > 0 },
 };
 
 const DEFAULT_ORDER: SectionKey[] = [
@@ -64,12 +72,16 @@ const DEFAULT_ORDER: SectionKey[] = [
   "gallery",
   "people",
   "stories",
+  "related",
+  "themes",
   "history",
   "sensitivity",
   "did-you-know",
+  "exhibition",
   "faq",
   "catalogue",
   "conservation",
+  "news",
 ];
 
 export interface Anchor {
