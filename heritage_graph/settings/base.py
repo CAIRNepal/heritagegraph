@@ -168,7 +168,7 @@ REST_FRAMEWORK = {
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
         "bundle_upload": "10/day",
-        "dataset_upload": "20/day",
+        "dataset_upload": os.environ.get("THROTTLE_DATASET_UPLOAD", "20/day"),
         "token_obtain": "10/min",
         "register": "5/hour",
         "dev_login": "20/hour",
@@ -491,6 +491,9 @@ BUNDLE_MAX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 BUNDLE_MAX_QUADS = 500_000
 # Dataset submissions (Turtle upload -> review -> publish); apps/dataset_submissions.
 DATASET_MAX_UPLOAD_BYTES = int(os.environ.get("DATASET_MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
+# Triple cap and parse/validation time budget (seconds, cooperative; see turtle.py).
+DATASET_MAX_TRIPLES = int(os.environ.get("DATASET_MAX_TRIPLES", 500_000))
+DATASET_PARSE_TIMEOUT_SECONDS = float(os.environ.get("DATASET_PARSE_TIMEOUT_SECONDS", 30))
 DATASET_ALLOWED_LICENCES = [
     "https://creativecommons.org/publicdomain/zero/1.0/",  # CC0 1.0
     "https://creativecommons.org/licenses/by/4.0/",  # CC BY 4.0
