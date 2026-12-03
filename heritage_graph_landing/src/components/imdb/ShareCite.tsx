@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 
+import { RecordActions } from "@/components/imdb/RecordActions";
 import { CITATION_STYLES, formatCitation, type CitationStyle } from "@/lib/cite";
 
 interface ShareCiteProps {
   title: string;
+  slug?: string;
 }
 
 const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:text-accent";
 
 /** Share (Web Share API, copy-link fallback) and Cite this (APA, MLA, Chicago). */
-export function ShareCite({ title }: ShareCiteProps) {
+export function ShareCite({ title, slug }: ShareCiteProps) {
   const [status, setStatus] = useState("");
   const [citeOpen, setCiteOpen] = useState(false);
   const [style, setStyle] = useState<CitationStyle>("apa");
@@ -61,8 +63,9 @@ export function ShareCite({ title }: ShareCiteProps) {
       >
         Cite this
       </button>
-      {/* Slot for Save / Mark as visited (ticket #144). */}
-      <div data-slot="record-actions" />
+      <div data-slot="record-actions" className="contents">
+        {slug && <RecordActions slug={slug} />}
+      </div>
       <span role="status" className="text-sm opacity-80">
         {status}
       </span>

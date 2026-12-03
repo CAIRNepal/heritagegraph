@@ -50,7 +50,7 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
               <span lang="ne">{record.nameNe}</span> ({record.transliteration})
             </p>
           </div>
-          <ShareCite title={record.name} />
+          <ShareCite title={record.name} slug={record.slug} />
         </div>
 
         <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm opacity-80">
