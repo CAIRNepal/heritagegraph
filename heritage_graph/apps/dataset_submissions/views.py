@@ -4,21 +4,22 @@ from django.conf import settings
 from django.http import HttpResponse
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.parsers import MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from apps.heritage_data.contributor_terms import require_accepted as require_contributor_terms
 
 from . import services, storage
 from .exceptions import DatasetSubmissionError, FileTooLarge, SubmissionValidationError
-from .models import DatasetSubmission
-from .permissions import IsOwnerOrModerator
+from .models import DatasetSubmission, SubmissionStatus
+from .permissions import IsModerator, IsOwnerOrModerator
 from .serializers import (
     SubmissionCreateSerializer,
     SubmissionDetailSerializer,
     SubmissionListSerializer,
 )
 from .throttles import DatasetUploadThrottle
+from .transitions import transition
 
 logger = logging.getLogger(__name__)
 
@@ -35,8 +36,13 @@ class DatasetSubmissionViewSet(
     permission_classes = [permissions.IsAuthenticated, IsOwnerOrModerator]
     parser_classes = [MultiPartParser]
 
+    def get_permissions(self):
+        if self.action in ("queue", "reject"):
+            return [permissions.IsAuthenticated(), IsModerator()]
+        return super().get_permissions()
+
     def get_serializer_class(self):
-        if self.action == "list":
+        if self.action in ("list", "queue"):
             return SubmissionListSerializer
         return SubmissionDetailSerializer
 
@@ -97,3 +103,30 @@ class DatasetSubmissionViewSet(
         response["Content-Disposition"] = f'attachment; filename="submission-{submission.id}.ttl"'
         response["X-Content-Type-Options"] = "nosniff"
         return response
+
+    @action(detail=False, methods=["get"])
+    def queue(self, request):
+        """Moderator queue: waiting and failed-import submissions, oldest first."""
+        qs = self.get_queryset().filter(
+            status__in=[SubmissionStatus.PENDING_REVIEW, SubmissionStatus.IMPORT_FAILED]
+        ).order_by("created_at")
+        page = self.paginate_queryset(qs)
+        serializer = self.get_serializer(page if page is not None else qs, many=True)
+        if page is not None:
+            return self.get_paginated_response(serializer.data)
+        return Response(serializer.data)
+
+    @action(
+        detail=True, methods=["post"], parser_classes=[JSONParser, FormParser, MultiPartParser]
+    )
+    def reject(self, request, pk=None):
+        submission = self.get_object()
+        reason = request.data.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            raise SubmissionValidationError(
+                "A reason is required to reject a submission.",
+                details={"reason": ["This field is required."]},
+            )
+        transition(submission, SubmissionStatus.REJECTED, actor=request.user, note=reason.strip())
+        submission = self.get_queryset().get(pk=submission.pk)
+        return Response(self.get_serializer(submission).data)
