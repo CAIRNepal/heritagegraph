@@ -43,7 +43,9 @@ def create_submission(*, user, data: bytes, filename: str, metadata: dict, resub
 
 def run_validation(submission: DatasetSubmission, data: bytes) -> DatasetSubmission:
     """SUBMITTED -> PENDING_REVIEW or VALIDATION_FAILED."""
-    report = validate_turtle(data)
+    from .importer import graph_iri_for
+
+    report = validate_turtle(data, own_graph=graph_iri_for(submission))
     parsed = report["parse"]["ok"]
     ok = report["conforms"]
     return transition(

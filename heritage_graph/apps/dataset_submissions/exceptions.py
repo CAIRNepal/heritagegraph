@@ -46,6 +46,12 @@ class SensitiveSubmission(DatasetSubmissionError):
     code = "sensitive_blocked"
 
 
+class ExistingSubjectsUnacknowledged(SubmissionValidationError):
+    """Approval needs ``acknowledged_existing``: the dataset touches existing records."""
+
+    code = "existing_subjects_unacknowledged"
+
+
 class ImportFailure(Exception):
     """The import step failed; recorded as IMPORT_FAILED (never a 500 to the client)."""
 

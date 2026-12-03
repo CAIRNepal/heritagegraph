@@ -13,6 +13,7 @@ from apps.heritage_data.contributor_terms import require_accepted as require_con
 from . import importer, services, storage
 from .exceptions import (
     DatasetSubmissionError,
+    ExistingSubjectsUnacknowledged,
     FileTooLarge,
     SelfApprovalForbidden,
     SensitiveSubmission,
@@ -165,6 +166,43 @@ class DatasetSubmissionViewSet(
         submission = self.get_queryset().get(pk=submission.pk)
         return Response(self.get_serializer(submission).data)
 
+    @staticmethod
+    def _existing_acknowledgement_note(request, submission) -> str:
+        """Enforce ``acknowledged_existing``; return the suffix for the APPROVED note."""
+        report = submission.validation_report or {}
+        existing = report.get("existing_subjects") or []
+        unchecked = not (report.get("existing_check") or {}).get("ok", True)
+        if not existing and not unchecked:
+            return ""
+        value = request.data.get("acknowledged_existing")
+        acknowledged = value is True or str(value).strip().lower() in ("true", "1", "yes", "on")
+        if not acknowledged:
+            if existing:
+                message = (
+                    f"This dataset touches {len(existing)} existing record(s); "
+                    "set acknowledged_existing to approve."
+                )
+            else:
+                message = (
+                    "The existing-subject check could not run at validation time; "
+                    "set acknowledged_existing to approve."
+                )
+            raise ExistingSubjectsUnacknowledged(
+                message,
+                details={
+                    "message": message,
+                    "count": len(existing),
+                    "existing_subjects": existing,
+                    "existing_check_ok": not unchecked,
+                },
+            )
+        parts = []
+        if existing:
+            parts.append(f"Acknowledged {len(existing)} existing subjects")
+        if unchecked:
+            parts.append("Acknowledged that the existing-subject check could not run")
+        return ". " + ". ".join(parts)
+
     def _approve_and_import(self, request, submission, *, retry):
         required = SubmissionStatus.IMPORT_FAILED if retry else SubmissionStatus.PENDING_REVIEW
         if submission.status != required:
@@ -182,8 +220,9 @@ class DatasetSubmissionViewSet(
                 "This submission is flagged as containing sensitive material and cannot be "
                 "approved in this version."
             )
-        # `acknowledged_existing` is accepted in the body but not enforced yet (ticket #162).
-        note = "Retry import" if retry else "Approved"
+        note = "Retry import"
+        if not retry:
+            note = "Approved" + self._existing_acknowledgement_note(request, submission)
         transition(submission, SubmissionStatus.APPROVED, actor=request.user, note=note)
         importer.import_submission(submission)
         submission = self.get_queryset().get(pk=submission.pk)

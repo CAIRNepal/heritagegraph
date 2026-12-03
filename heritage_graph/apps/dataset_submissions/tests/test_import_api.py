@@ -95,6 +95,8 @@ class ImportApiTests(APITestCase):
 
     def approve(self, sid, by=None, **body):
         self.client.force_authenticate(by or self.mod)
+        # The module shares one store across tests, so subjects overlap: acknowledge (#162).
+        body.setdefault("acknowledged_existing", True)
         return self.client.post(f"{URL}{sid}/approve/", body, format="json")
 
     def retry(self, sid, by=None):

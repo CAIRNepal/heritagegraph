@@ -39,6 +39,7 @@ class ValidationContext:
     graph: Graph | None = None
     report: dict = field(default_factory=dict)
     stop: bool = False
+    own_graph: str | None = None  # the submission's own graph: never an existing hit
 
 
 def new_report() -> dict:
@@ -49,6 +50,7 @@ def new_report() -> dict:
         "shacl": {"violations": []},
         "namespace_errors": [],
         "existing_subjects": [],
+        "existing_check": {"ok": True, "error": None},
         "catalog_preview": [],
         "generated_at": None,
     }
@@ -143,21 +145,98 @@ def shacl_step(ctx: ValidationContext) -> None:
     ctx.report["shacl"] = {"violations": violations}
 
 
-def namespace_step(ctx: ValidationContext) -> None:
+def _subject_iri_problem(subject) -> str | None:
+    """Why a subject is not an acceptable HeritageGraph resource IRI, else ``None``."""
     ns = settings.HERITAGE_RESOURCE_NS
+    iri = str(subject)
+    if not isinstance(subject, URIRef):
+        return "Subject is not an IRI"
+    if not iri.startswith(ns) or len(iri) == len(ns):
+        return f"Subject is outside the HeritageGraph resource namespace {ns}"
+    if _BAD_IRI_CHARS.search(iri):
+        return "Subject IRI contains a character that is not allowed (whitespace, control characters, backslash or any of < > \" { } | ^ `)"
+    return None
+
+
+def namespace_step(ctx: ValidationContext) -> None:
     errors = []
     for subject in sorted({s for s in ctx.graph.subjects() if not isinstance(s, BNode)}, key=str):
-        iri = str(subject)
-        if not isinstance(subject, URIRef):
-            message = "Subject is not an IRI"
-        elif not iri.startswith(ns) or len(iri) == len(ns):
-            message = f"Subject is outside the HeritageGraph resource namespace {ns}"
-        elif _BAD_IRI_CHARS.search(iri):
-            message = "Subject IRI contains a character that is not allowed (whitespace, control characters, backslash or any of < > \" { } | ^ `)"
-        else:
-            continue
-        errors.append({"subject": iri, "message": message})
+        message = _subject_iri_problem(subject)
+        if message:
+            errors.append({"subject": str(subject), "message": message})
     ctx.report["namespace_errors"] = errors
+
+
+EXISTING_CHUNK = 50
+
+
+def _graph_hits(iris: list[str], own_graph: str | None) -> dict[str, list[str]]:
+    """``{subject: [graph, ...]}`` for subjects already present in any other named graph.
+
+    Only ever called with IRIs that passed ``_subject_iri_problem``, so they are
+    safe to interpolate into the query.
+    """
+    from apps.graph.kg_engine.store import KnowledgeGraphStore
+
+    store = KnowledgeGraphStore()
+    hits: dict[str, set[str]] = {}
+    for i in range(0, len(iris), EXISTING_CHUNK):
+        values = " ".join(f"<{iri}>" for iri in iris[i : i + EXISTING_CHUNK])
+        exclude = f"FILTER(?g != <{own_graph}>) " if own_graph else ""
+        rows = store.select(
+            f"SELECT DISTINCT ?s ?g WHERE {{ VALUES ?s {{ {values} }} "
+            f"GRAPH ?g {{ ?s ?p ?o }} {exclude}}}"
+        )
+        for row in rows:
+            hits.setdefault(row["s"], set()).add(row["g"])
+    return {s: sorted(g) for s, g in hits.items()}
+
+
+def existing_subjects_step(ctx: ValidationContext) -> None:
+    """Warn about subjects that already exist as catalog rows or in another graph.
+
+    Warnings only: never affects ``conforms``. A store that cannot be queried
+    is recorded in ``existing_check`` (graph check unknown), not an error.
+    """
+    from .catalog_sync import find_row, plan_catalog
+
+    valid = sorted(
+        {
+            str(s)
+            for s in ctx.graph.subjects()
+            if isinstance(s, URIRef) and _subject_iri_problem(s) is None
+        }
+    )
+    found: list[dict] = []
+    try:
+        for p in plan_catalog(ctx.graph).subjects:
+            if p.iri not in valid:
+                continue
+            row = find_row(p.key, p.iri, p.token)
+            if row is not None:
+                found.append(
+                    {
+                        "subject": p.iri,
+                        "source": "catalog",
+                        "detail": f"Existing {p.key} catalog record (id {row.pk}) will be updated",
+                    }
+                )
+    except Exception:  # noqa: BLE001 - never fail validation
+        logger.exception("Dataset existing-catalog check failed")
+        ctx.report["existing_check"] = {"ok": False, "error": "catalog lookup failed"}
+    try:
+        for subject, graphs in _graph_hits(valid, ctx.own_graph).items():
+            found.append(
+                {
+                    "subject": subject,
+                    "source": "graph",
+                    "detail": "Already present in graph " + ", ".join(graphs),
+                }
+            )
+    except Exception as exc:  # noqa: BLE001 - store down: unknown, not a failure
+        logger.exception("Dataset existing-subject graph check failed")
+        ctx.report["existing_check"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    ctx.report["existing_subjects"] = sorted(found, key=lambda e: (e["subject"], e["source"]))
 
 
 def catalog_preview_step(ctx: ValidationContext) -> None:
@@ -171,7 +250,7 @@ def catalog_preview_step(ctx: ValidationContext) -> None:
         ctx.report["catalog_preview"] = []
 
 
-STEPS = [parse_step, count_step, shacl_step, namespace_step, catalog_preview_step]
+STEPS = [parse_step, count_step, shacl_step, namespace_step, existing_subjects_step, catalog_preview_step]
 
 
 def _conforms(report: dict) -> bool:
@@ -182,8 +261,8 @@ def _conforms(report: dict) -> bool:
     )
 
 
-def validate_turtle(data: bytes) -> dict:
-    ctx = ValidationContext(data=data, report=new_report())
+def validate_turtle(data: bytes, own_graph: str | None = None) -> dict:
+    ctx = ValidationContext(data=data, report=new_report(), own_graph=own_graph)
     for step in STEPS:
         step(ctx)
         if ctx.stop:

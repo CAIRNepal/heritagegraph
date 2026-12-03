@@ -89,7 +89,9 @@ class CatalogSyncApiTests(APITestCase):
 
     def approve(self, sid):
         self.client.force_authenticate(self.mod)
-        r = self.client.post(f"{URL}{sid}/approve/", {}, format="json")
+        r = self.client.post(
+            f"{URL}{sid}/approve/", {"acknowledged_existing": True}, format="json"
+        )
         self.assertEqual(r.status_code, 200, r.data)
         return r.data
 
