@@ -163,3 +163,36 @@ describe("buildPageLayout category differences", () => {
     expect(crumb).toEqual({ label: "Guthis", href: "/explore?category=guthis" });
   });
 });
+
+describe("buildPageLayout context and catalogue sections", () => {
+  it("shows related, themes, news and exhibition only when data exists", () => {
+    expect(keys(makeRecord())).not.toContain("related");
+    expect(keys(makeRecord())).not.toContain("themes");
+    expect(keys(makeRecord())).not.toContain("news");
+    expect(keys(makeRecord())).not.toContain("exhibition");
+    const full = makeRecord({
+      related: ["a"],
+      themes: [{ kind: "period", label: "Malla" }],
+      news: [{ title: "T", source: "S", url: "https://x.test" }],
+      exhibition: { title: "Show", blurb: "B", href: "/explore" },
+    });
+    expect(keys(full)).toEqual(
+      expect.arrayContaining(["related", "themes", "news", "exhibition"]),
+    );
+  });
+
+  it("orders context before catalogue and news last", () => {
+    const k = keys(
+      makeRecord({
+        related: ["a"],
+        faq: [{ question: "q", answer: "a" }],
+        catalogue: [{ label: "ID", value: "1" }],
+        news: [{ title: "T", source: "S", url: "https://x.test" }],
+      }),
+    );
+    expect(k[k.length - 1]).toBe("news");
+    expect(k.indexOf("related")).toBeLessThan(k.indexOf("faq"));
+    expect(k.indexOf("faq")).toBeLessThan(k.indexOf("catalogue"));
+    expect(k.indexOf("catalogue")).toBeLessThan(k.indexOf("news"));
+  });
+});
