@@ -2,6 +2,7 @@ from django.conf import settings
 from rest_framework import serializers
 
 from .models import DatasetSubmission, DatasetSubmissionEvent
+from .permissions import is_moderator
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -12,7 +13,11 @@ class EventSerializer(serializers.ModelSerializer):
         fields = ["id", "from_status", "to_status", "actor", "note", "created_at"]
 
     def get_actor(self, obj):
-        return obj.actor.username if obj.actor_id else None
+        """Moderators see who acted; everyone else sees a generic label (no identity leak)."""
+        request = self.context.get("request")
+        if request is not None and is_moderator(request.user):
+            return obj.actor.username if obj.actor_id else None
+        return "Moderator" if obj.actor_id else "System"
 
 
 class SubmissionListSerializer(serializers.ModelSerializer):

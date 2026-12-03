@@ -124,6 +124,21 @@ class ModerationApiTests(APITestCase):
         self.assertEqual(d.data["status"], "REJECTED")
         self.assertEqual(d.data["rejection_reason"], "Missing provenance")
 
+    def test_event_actor_is_hidden_from_the_contributor_but_not_from_moderators(self):
+        sid = self.upload()
+        self.client.force_authenticate(self.mod)
+        self.assertEqual(self.reject(sid, reason="Not enough detail").status_code, 200)
+
+        self.client.force_authenticate(self.user)
+        events = self.client.get(f"{URL}{sid}/").data["events"]
+        self.assertEqual([e["actor"] for e in events], ["System", "System", "Moderator"])
+        self.assertNotIn("mo@example.com", str(events))
+        self.assertNotIn(self.mod.username, [e["actor"] for e in events])
+
+        self.client.force_authenticate(self.mod)
+        events = self.client.get(f"{URL}{sid}/").data["events"]
+        self.assertEqual(events[-1]["actor"], self.mod.username)
+
     def test_reject_without_reason_is_400_and_changes_nothing(self):
         sid = self.upload()
         self.client.force_authenticate(self.mod)
