@@ -143,7 +143,9 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
   const sensitive = Boolean(sub.contains_sensitive);
   const licenceLabel = LICENCES.find((l) => l.iri === sub.licence)?.label ?? sub.licence;
   const canApprove = sub.status === "PENDING_REVIEW";
-  const canRetry = sub.status === "IMPORT_FAILED";
+  // APPROVED is only seen when the import never finished (the process died after approval).
+  const stranded = sub.status === "APPROVED";
+  const canRetry = sub.status === "IMPORT_FAILED" || stranded;
   const approveDisabled = busy !== null || sensitive || (needsAck && !acknowledged);
   const contributor = typeof sub.contributor === "string" ? sub.contributor : "";
   const failureNote = canRetry ? importFailureNote(sub.events) : "";
@@ -175,10 +177,16 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
       {canRetry ? (
         <section aria-labelledby="ds-import-failed" className="flex flex-col gap-1 border border-destructive p-3">
           <h2 id="ds-import-failed" className="text-lg font-semibold">
-            {t("importFailedHeading")}
+            {stranded ? t("importIncompleteHeading") : t("importFailedHeading")}
           </h2>
-          <p className="text-sm">{t("importFailedBody")}</p>
-          <pre className="whitespace-pre-wrap break-words text-sm">{failureNote || t("importFailedNoNote")}</pre>
+          {stranded ? (
+            <p className="text-sm">{t("importIncompleteBody")}</p>
+          ) : (
+            <>
+              <p className="text-sm">{t("importFailedBody")}</p>
+              <pre className="whitespace-pre-wrap break-words text-sm">{failureNote || t("importFailedNoNote")}</pre>
+            </>
+          )}
         </section>
       ) : null}
 

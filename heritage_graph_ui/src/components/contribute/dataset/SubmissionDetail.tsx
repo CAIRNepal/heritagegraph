@@ -120,8 +120,7 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
       {sub.status === "IMPORTED" ? (
         <Alert>
           <AlertDescription>
-            This dataset has been published.
-            {/* TODO(#161): link to the published records here once that endpoint exists. */}
+            This dataset has been published: its records are now part of the public catalog.
           </AlertDescription>
         </Alert>
       ) : null}

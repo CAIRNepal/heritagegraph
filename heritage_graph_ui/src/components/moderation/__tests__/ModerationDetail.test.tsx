@@ -160,6 +160,14 @@ describe("ModerationDetail", () => {
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
   });
 
+  it("offers Retry import for a stranded APPROVED submission, with a note", async () => {
+    load(detail({ status: "APPROVED" }));
+    render(<ModerationDetail id={ID} />);
+    expect(await screen.findByRole("heading", { name: "Import did not finish" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry import" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
   it("retries an import", async () => {
     load(
       detail({
