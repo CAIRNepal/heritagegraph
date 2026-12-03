@@ -215,7 +215,7 @@ function HorizontalScroller({
 
 export default function ContributeDashboard() {
   const t = useTranslations("contributeHub");
-  const tAgent = useTranslations("agentContribute.hubCard");
+  const tAgent = useTranslations("datasetContribute.hubCard");
   const router = useRouter();
   const { registry, reload, degradedReason } = useOntology();
   const hub = registry.contribute_hub ?? {
@@ -377,7 +377,7 @@ export default function ContributeDashboard() {
 
         <motion.div variants={scaleIn} className="sm:col-span-2">
           <Link
-            href="/contribute/agent"
+            href="/contribute/dataset"
             className={cn(
               "group flex h-full items-start gap-4 p-5",
               glassCard,
