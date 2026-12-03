@@ -2,12 +2,12 @@ import Link from "next/link";
 
 import { Poster } from "@/components/imdb/Poster";
 import { APP_URL } from "@/lib/config";
-import type { HeritageRecord } from "@/lib/heritage-record";
-import { CATEGORY_LABEL, type LayoutSection, type SectionKey } from "@/lib/page-layout";
+import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
+import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
 
 import { Catalogue } from "./Catalogue";
 import { Reflections } from "./Reflections";
-import { RelatedCarousel } from "./RelatedCarousel";
+import { Connections } from "./Connections";
 import { SectionFrame } from "./SectionFrame";
 import { SensitivityNotes } from "./SensitivityNotes";
 
@@ -29,10 +29,9 @@ export const CONTEXT_SECTION_KEYS: ReadonlySet<SectionKey> = new Set<SectionKey>
 interface ContextSectionProps {
   section: LayoutSection;
   record: HeritageRecord;
-  related: HeritageRecord[];
 }
 
-export function ContextSection({ section, record, related }: ContextSectionProps) {
+export function ContextSection({ section, record }: ContextSectionProps) {
   const frame = (children: React.ReactNode, aside?: string) => (
     <SectionFrame id={section.id} title={section.title} aside={aside}>
       {children}
@@ -43,7 +42,7 @@ export function ContextSection({ section, record, related }: ContextSectionProps
     case "stories":
       return frame(<Reflections reflections={record.reflections} />);
     case "related":
-      return related.length > 0 ? frame(<RelatedCarousel items={related} />) : null;
+      return frame(<Connections relations={record.relations} />);
     case "themes":
       return frame(
         <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
@@ -149,20 +148,20 @@ export function ContextSection({ section, record, related }: ContextSectionProps
 }
 
 interface VisitorsAlsoExploredProps {
-  picks: HeritageRecord[];
+  picks: RecordCard[];
 }
 
 export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
   if (picks.length === 0) return null;
   return (
-    <SectionFrame id="also-explored" title="Visitors also explored">
+    <SectionFrame id="also-explored" title="More to explore">
       <ul className="grid gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
           <li key={r.slug}>
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
-              <Poster name={r.name} className="aspect-video w-full" />
+              <Poster name={r.name} image={r.image} className="aspect-video w-full" />
               <p className="p-3 font-serif leading-5 group-hover:text-accent">{r.name}</p>
-              <p className="px-3 pb-3 text-xs text-muted-foreground">{CATEGORY_LABEL[r.category]}</p>
+              <p className="px-3 pb-3 text-xs text-muted-foreground">{r.type}</p>
             </Link>
           </li>
         ))}

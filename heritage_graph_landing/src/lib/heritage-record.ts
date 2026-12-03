@@ -60,6 +60,13 @@ export interface MediaItem {
   licence: string;
   /** Duration label for audio and video, e.g. "12:30". */
   duration?: string;
+  /** Image URLs: card-sized, page-sized and full size. Absent means "no file yet". */
+  thumbSrc?: string;
+  mediumSrc?: string;
+  src?: string;
+  /** Where the file is described (e.g. its Wikimedia Commons page) and its licence text. */
+  sourceUrl?: string;
+  licenceUrl?: string;
 }
 
 /** A before/after pair of images of the same subject. */
@@ -135,13 +142,61 @@ export interface ExhibitionPromo {
   href: string;
 }
 
-export interface HeritageRecord {
+/** What a list, rail, search suggestion or relation needs to show a record. */
+export interface RecordCard {
   /** URL id: the record's Wikidata QID (e.g. Q380384). Records with no Wikidata item use a local `hg-` id. */
   slug: string;
   category: HeritageCategory;
   name: string;
   nameNe: string;
-  /** Latin-script transliteration of the Nepali name. */
+  summary: string;
+  /** Short kind label, e.g. "Temple" or "Festival". */
+  type: string;
+  location: string;
+  image?: MediaItem;
+}
+
+/** A link between records, named by its ontology predicate (e.g. "dedicated_to"). */
+export interface RecordRelation {
+  predicate: string;
+  /** Reader-facing label for this direction, e.g. "Dedicated to". */
+  label: string;
+  direction: "out" | "in";
+  target: {
+    /** Present only when the target has a page of its own. */
+    slug?: string;
+    name: string;
+    category?: HeritageCategory;
+    classLabel: string;
+    image?: MediaItem;
+  };
+}
+
+export interface RecordOntology {
+  classLabel: string;
+  classIri: string;
+  crmLabel: string;
+  crmIri: string;
+}
+
+export interface SourceCitation {
+  name: string;
+  citation: string;
+  url?: string;
+}
+
+export interface HeritageRecord extends RecordCard {
+  /** The Wikidata item, when the record is linked to one. */
+  wikidataId?: string;
+  ontology?: RecordOntology;
+  relations: RecordRelation[];
+  coordinates?: { lat: number; lng: number };
+  /** Evidence trail: who says this, in what words. */
+  citations: SourceCitation[];
+  /** Licence statement for the record's data. */
+  dataLicence?: string;
+  updatedAt?: string;
+  /** Latin-script transliteration of the Nepali name, when known. */
   transliteration: string;
   tagline: string;
   period: string;
@@ -150,7 +205,6 @@ export interface HeritageRecord {
   themes: ThemeTag[];
   significance: Significance[];
   conservation?: Conservation;
-  summary: string;
   visit?: VisitInfo;
   timeline: TimelineEra[];
   media: MediaItem[];
@@ -168,4 +222,24 @@ export interface HeritageRecord {
   /** Slugs of related records. */
   related: string[];
   sources: string[];
+}
+
+export const CATEGORIES_IN_ORDER: HeritageCategory[] = [
+  "monuments",
+  "festivals",
+  "deities",
+  "persons",
+  "guthis",
+  "rituals",
+];
+
+export function isHeritageCategory(value: string | null | undefined): value is HeritageCategory {
+  return !!value && (CATEGORIES_IN_ORDER as string[]).includes(value);
+}
+
+/** A record URL id: a Wikidata QID, or a local `hg-` reference. */
+export const RECORD_ID_PATTERN = /^(Q[1-9][0-9]{0,12}|hg-[a-z]+-[0-9]{1,12})$/;
+
+export function isRecordId(value: string): boolean {
+  return RECORD_ID_PATTERN.test(value);
 }

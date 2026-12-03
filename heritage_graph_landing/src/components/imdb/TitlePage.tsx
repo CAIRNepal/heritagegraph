@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Poster } from "@/components/imdb/Poster";
 import { DocumentariesSection } from "@/components/imdb/sections/DocumentariesSection";
 import { GallerySection } from "@/components/imdb/sections/GallerySection";
 import { PeopleSection } from "@/components/imdb/sections/PeopleSection";
@@ -14,10 +13,9 @@ import {
   HelpImprove,
   VisitorsAlsoExplored,
 } from "@/components/imdb/sections/ContextSection";
-import type { HeritageRecord } from "@/lib/heritage-record";
+import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
-import { CATEGORY_LABEL, buildPageLayout, type LayoutSection } from "@/lib/page-layout";
-import { cn } from "@/lib/utils";
+import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
 
 interface SectionFrameProps {
   section: LayoutSection;
@@ -59,10 +57,9 @@ function Rows({ rows }: RowsProps) {
 interface SectionBodyProps {
   section: LayoutSection;
   record: HeritageRecord;
-  related: HeritageRecord[];
 }
 
-function SectionBody({ section, record, related }: SectionBodyProps) {
+function SectionBody({ section, record }: SectionBodyProps) {
   switch (section.key) {
     case "overview": {
       const visit = record.visit;
@@ -129,17 +126,16 @@ function SectionBody({ section, record, related }: SectionBodyProps) {
         </SectionFrame>
       );
     default:
-      return <ContextSection section={section} record={record} related={related} />;
+      return <ContextSection section={section} record={record} />;
   }
 }
 
 interface TitlePageProps {
   record: HeritageRecord;
-  related: HeritageRecord[];
-  picks: HeritageRecord[];
+  picks: RecordCard[];
 }
 
-export function TitlePage({ record, related, picks }: TitlePageProps) {
+export function TitlePage({ record, picks }: TitlePageProps) {
   const layout = buildPageLayout(record);
 
   return (
@@ -150,14 +146,14 @@ export function TitlePage({ record, related, picks }: TitlePageProps) {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-10 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-12">
           {layout.sections.map((s) => (
-            <SectionBody key={s.key} section={s} record={record} related={related} />
+            <SectionBody key={s.key} section={s} record={record} />
           ))}
 
           <VisitorsAlsoExplored picks={picks} />
           <HelpImprove name={record.name} />
         </div>
 
-        <RecordSidebar record={record} picks={picks} />
+        <RecordSidebar record={record} />
       </div>
     </article>
   );

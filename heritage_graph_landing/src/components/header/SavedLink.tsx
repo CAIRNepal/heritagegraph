@@ -11,7 +11,7 @@ export function SavedLink() {
   const count = saved.length;
   return (
     <Link
-      href="/explore?saved=1"
+      href="/saved"
       aria-label={count > 0 ? `${count} saved` : "Saved"}
       className="relative inline-flex h-9 items-center gap-2 px-2 text-sm hover:text-accent"
     >

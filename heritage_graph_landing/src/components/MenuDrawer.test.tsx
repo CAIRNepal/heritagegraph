@@ -23,7 +23,7 @@ describe("MenuDrawer", () => {
     const user = userEvent.setup();
     render(<MenuDrawer />);
     await user.click(screen.getByRole("button", { name: /menu/i }));
-    for (const g of ["Explore", "By theme", "Learn", "Visit"]) {
+    for (const g of ["Explore", "By category", "Learn", "Take part"]) {
       expect(screen.getByRole("heading", { name: g })).toBeTruthy();
     }
     expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);

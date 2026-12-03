@@ -3,6 +3,11 @@ import { HomeRails } from "@/components/imdb/HomeRails";
 import { Provenance } from "@/components/landing/Provenance";
 import { ContributeCallout } from "@/components/landing/ContributeCallout";
 
+// Rendered per request, never at build time: a build has no backend to read, and a page
+// prerendered without one would ship its "unavailable" fallback. Backend reads are cached
+// for CATALOG_REVALIDATE_SECONDS by the fetch layer, so this stays cheap.
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return (
     <>
@@ -17,8 +22,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* IMDb-style banner and rails on dummy data (src/data/heritage-dummy.ts via the RecordSource).
-          The live-API CategoryGrid and FeaturedRecords components are kept for the swap-back. */}
+      {/* Featured banner and category rails, read from the backend catalog. */}
       <HomeRails />
 
       <Provenance />

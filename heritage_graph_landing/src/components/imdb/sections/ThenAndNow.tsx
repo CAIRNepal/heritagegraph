@@ -17,14 +17,9 @@ export function ThenAndNow({ data, name }: ThenAndNowProps) {
   return (
     <figure className="space-y-3">
       <div className="relative aspect-video overflow-hidden">
-        <Poster name={name} caption={`Now: ${after.caption}`} alt={after.alt} className="absolute inset-0" />
+        <Poster name={name} image={after} size="medium" alt={after.alt} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-          <Poster
-            name={name}
-            caption={`Then: ${before.caption}`}
-            alt={before.alt}
-            className="absolute inset-0 from-tertiary to-primary-container"
-          />
+          <Poster name={name} image={before} size="medium" alt={before.alt} className="absolute inset-0" />
         </div>
         <div aria-hidden className="absolute inset-y-0 w-0.5 bg-on-scrim" style={{ left: `${position}%` }} />
       </div>

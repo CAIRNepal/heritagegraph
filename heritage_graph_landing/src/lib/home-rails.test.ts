@@ -1,37 +1,62 @@
 import { describe, expect, it } from "vitest";
-import type { HeritageCategory, HeritageRecord } from "./heritage-record";
-import { selectHomeRails } from "./home-rails";
+import { makeCard } from "@/test/fixtures";
+import type { HeritageCategory, RecordCard } from "./heritage-record";
+import { dayNumber, imagesFirst, selectHomeRails } from "./home-rails";
 
-const rec = (slug: string, category: HeritageCategory) => ({ slug, category }) as HeritageRecord;
+const withImage = (slug: string, category: HeritageCategory): RecordCard => makeCard({ id: slug, category });
+const withoutImage = (slug: string, category: HeritageCategory): RecordCard =>
+  makeCard({ id: slug, category, image: null });
 
-const records = [
-  rec("a", "monuments"),
-  rec("b", "festivals"),
-  rec("c", "monuments"),
-  rec("d", "festivals"),
-  rec("e", "persons"),
-];
+describe("imagesFirst", () => {
+  it("puts records with an image first, keeps order otherwise and drops duplicates", () => {
+    const out = imagesFirst([
+      withoutImage("a", "monuments"),
+      withImage("b", "monuments"),
+      withImage("b", "monuments"),
+      withImage("c", "monuments"),
+    ]);
+    expect(out.map((r) => r.slug)).toEqual(["b", "c", "a"]);
+  });
+});
 
 describe("selectHomeRails", () => {
-  it("features the first record and lists the next as up next, keeping editorial order", () => {
-    const r = selectHomeRails(records, { upNext: 2 });
-    expect(r.featured?.slug).toBe("a");
-    expect(r.upNext.map((x) => x.slug)).toEqual(["b", "c"]);
+  const lists = {
+    monuments: [withImage("m1", "monuments"), withImage("m2", "monuments"), withoutImage("m3", "monuments")],
+    festivals: [withImage("f1", "festivals")],
+    deities: [],
+    persons: [withoutImage("p1", "persons")],
+  };
+
+  it("builds one rail per non-empty category in category order", () => {
+    expect(selectHomeRails(lists).rails.map((r) => r.key)).toEqual(["monuments", "festivals", "persons"]);
   });
 
-  it("builds a featured rail then category rails in editorial order, skipping empty categories", () => {
-    const r = selectHomeRails(records, { featuredLimit: 3 });
-    expect(r.rails.map((x) => x.key)).toEqual(["featured", "monuments", "festivals", "persons"]);
-    expect(r.rails[0].items.map((x) => x.slug)).toEqual(["a", "b", "c"]);
-    expect(r.rails[2].items.map((x) => x.slug)).toEqual(["b", "d"]);
+  it("features a record that has an image, and rotates with the seed", () => {
+    expect(selectHomeRails(lists, { seed: 0 }).featured?.slug).toBe("m1");
+    expect(selectHomeRails(lists, { seed: 1 }).featured?.slug).toBe("m2");
+    expect(selectHomeRails(lists, { seed: 2 }).featured?.slug).toBe("f1");
+    expect(selectHomeRails(lists, { seed: 3 }).featured?.slug).toBe("m1");
+    expect(selectHomeRails(lists, { seed: -1 }).featured?.slug).toBe("f1");
   });
 
-  it("returns no featured record and no rails when empty", () => {
-    expect(selectHomeRails([])).toEqual({ featured: undefined, upNext: [], rails: [] });
+  it("lists the next records as up next, never the featured one", () => {
+    const r = selectHomeRails(lists, { seed: 0, upNext: 2 });
+    expect(r.upNext.map((x) => x.slug)).toEqual(["m2", "f1"]);
   });
 
-  it("exposes no rating or rank on rail items", () => {
-    const r = selectHomeRails(records);
-    expect(JSON.stringify(r)).not.toMatch(/rating|rank|score/i);
+  it("has no featured record when nothing has an image, and nothing at all when empty", () => {
+    expect(selectHomeRails({ persons: [withoutImage("p1", "persons")] }).featured).toBeUndefined();
+    expect(selectHomeRails({})).toEqual({ featured: undefined, upNext: [], rails: [] });
+  });
+
+  it("exposes no rating or rank", () => {
+    expect(JSON.stringify(selectHomeRails(lists))).not.toMatch(/rating|rank|score/i);
+  });
+});
+
+describe("dayNumber", () => {
+  it("is stable within a day and changes at the next", () => {
+    expect(dayNumber(new Date("2026-12-03T01:00:00Z"))).toBe(dayNumber(new Date("2026-12-03T23:00:00Z")));
+    expect(dayNumber(new Date("2026-12-04T00:00:00Z"))).toBe(dayNumber(new Date("2026-12-03T00:00:00Z")) + 1);
   });
 });

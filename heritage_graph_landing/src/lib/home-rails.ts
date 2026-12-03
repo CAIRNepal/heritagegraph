@@ -1,4 +1,4 @@
-import type { HeritageCategory, HeritageRecord } from "./heritage-record";
+import { CATEGORIES_IN_ORDER, type HeritageCategory, type RecordCard } from "./heritage-record";
 import { CATEGORY_PLURAL } from "./page-layout";
 
 export interface HomeRail {
@@ -6,21 +6,21 @@ export interface HomeRail {
   title: string;
   subtitle: string;
   href: string;
-  items: HeritageRecord[];
+  items: RecordCard[];
 }
 
 export interface HomeSelection {
-  featured: HeritageRecord | undefined;
-  upNext: HeritageRecord[];
+  featured: RecordCard | undefined;
+  upNext: RecordCard[];
   rails: HomeRail[];
 }
 
 export interface HomeOptions {
+  /** Rotates the featured record; pass e.g. the day number so it changes daily but is stable within a day. */
+  seed?: number;
   upNext?: number;
-  featuredLimit?: number;
+  railLength?: number;
 }
-
-const CATEGORY_ORDER: HeritageCategory[] = ["monuments", "festivals", "deities", "persons", "guthis", "rituals"];
 
 const CATEGORY_SUBTITLE: Record<HeritageCategory, string> = {
   monuments: "Temples, stupas and squares",
@@ -31,26 +31,29 @@ const CATEGORY_SUBTITLE: Record<HeritageCategory, string> = {
   rituals: "Living practices",
 };
 
-/**
- * Pure home-page selection. Input is already editorially ordered by the record
- * source; this never reorders by any score, it only groups and slices.
- */
-export function selectHomeRails(records: HeritageRecord[], options: HomeOptions = {}): HomeSelection {
-  const { upNext = 3, featuredLimit = 8 } = options;
-  const [featured, ...rest] = records;
-  if (!featured) return { featured: undefined, upNext: [], rails: [] };
+/** Records with an image first, then the rest; each id once; order otherwise kept. */
+export function imagesFirst(items: RecordCard[]): RecordCard[] {
+  const seen = new Set<string>();
+  const unique = items.filter((r) => !seen.has(r.slug) && !!seen.add(r.slug));
+  return [...unique.filter((r) => r.image), ...unique.filter((r) => !r.image)];
+}
 
-  const rails: HomeRail[] = [
-    {
-      key: "featured",
-      title: "Featured heritage",
-      subtitle: "Chosen by our editors",
-      href: "/explore",
-      items: records.slice(0, featuredLimit),
-    },
-  ];
-  for (const category of CATEGORY_ORDER) {
-    const items = records.filter((r) => r.category === category);
+/** A stable day number, for rotating the featured record. */
+export function dayNumber(now: Date = new Date()): number {
+  return Math.floor(now.getTime() / 86_400_000);
+}
+
+/**
+ * Pure home-page selection from per-category lists. The featured record rotates
+ * with `seed` among records that have an image; nothing is ranked by score.
+ */
+export function selectHomeRails(
+  byCategory: Partial<Record<HeritageCategory, RecordCard[]>>,
+  { seed = 0, upNext = 3, railLength = 12 }: HomeOptions = {},
+): HomeSelection {
+  const rails: HomeRail[] = [];
+  for (const category of CATEGORIES_IN_ORDER) {
+    const items = imagesFirst(byCategory[category] ?? []).slice(0, railLength);
     if (items.length === 0) continue;
     rails.push({
       key: category,
@@ -60,5 +63,11 @@ export function selectHomeRails(records: HeritageRecord[], options: HomeOptions 
       items,
     });
   }
+
+  const pool = rails.flatMap((r) => r.items).filter((r) => r.image);
+  if (pool.length === 0) return { featured: undefined, upNext: [], rails };
+  const start = ((seed % pool.length) + pool.length) % pool.length;
+  const rotated = [...pool.slice(start), ...pool.slice(0, start)];
+  const [featured, ...rest] = rotated;
   return { featured, upNext: rest.slice(0, upNext), rails };
 }

@@ -1,5 +1,5 @@
 import { CATEGORIES } from "./config";
-import type { HeritageCategory, HeritageRecord } from "./heritage-record";
+import type { HeritageCategory, RecordCard } from "./heritage-record";
 
 /** Search scope: everything, or one of the six categories. */
 export type SearchScope = "all" | HeritageCategory;
@@ -26,20 +26,23 @@ export interface Suggestion {
   primary: string;
   secondary: string;
   type: string;
-  period: string;
+  location: string;
   href: string;
+  image?: RecordCard["image"];
 }
 
-export function toSuggestions(records: HeritageRecord[], language: RecordLanguage): Suggestion[] {
+export function toSuggestions(records: RecordCard[], language: RecordLanguage): Suggestion[] {
   return records.map((r) => {
-    const ne = language === "ne";
+    const ne = language === "ne" && !!r.nameNe;
     return {
       slug: r.slug,
       primary: ne ? r.nameNe : r.name,
-      secondary: ne ? `${r.name} · ${r.transliteration}` : `${r.nameNe} · ${r.transliteration}`,
-      type: CATEGORIES.find((c) => c.slug === r.category)?.label ?? r.category,
-      period: r.period,
+      // The other-language name when we have one; otherwise the record's own name is enough.
+      secondary: ne ? r.name : r.nameNe,
+      type: r.type,
+      location: r.location,
       href: `/heritage/${r.slug}`,
+      image: r.image,
     };
   });
 }

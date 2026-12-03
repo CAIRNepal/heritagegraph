@@ -2,22 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { APP_URL } from "@/lib/config";
-import { carouselKeyAction } from "@/lib/carousel";
+import { makeRecord } from "@/test/fixtures";
 
 import { Catalogue } from "./Catalogue";
 import { ContextSection, HelpImprove } from "./ContextSection";
 import { Reflections } from "./Reflections";
 import { SensitivityNotes } from "./SensitivityNotes";
-
-describe("carouselKeyAction", () => {
-  it("maps arrow, home and end keys and ignores others", () => {
-    expect(carouselKeyAction("ArrowRight")).toBe("next");
-    expect(carouselKeyAction("ArrowLeft")).toBe("prev");
-    expect(carouselKeyAction("Home")).toBe("first");
-    expect(carouselKeyAction("End")).toBe("last");
-    expect(carouselKeyAction("a")).toBeNull();
-  });
-});
 
 describe("Reflections", () => {
   const html = renderToStaticMarkup(
@@ -61,23 +51,40 @@ describe("Catalogue", () => {
 });
 
 describe("ContextSection", () => {
-  const base = {
-    slug: "x", category: "monuments" as const, name: "X", nameNe: "x", transliteration: "x",
-    tagline: "", period: "", origin: "", themes: [], significance: [], summary: "", timeline: [],
-    media: [], people: [], reflections: [], sensitivity: [], didYouKnow: [], faq: [], catalogue: [],
-    news: [], related: [], sources: [],
-  };
-  it("renders an FAQ accordion and renders nothing for an empty related list", () => {
-    const record = { ...base, faq: [{ question: "Why?", answer: "Because." }] };
+  it("renders an FAQ accordion and lists connections grouped by predicate label", () => {
+    const record = { ...makeRecord(), faq: [{ question: "Why?", answer: "Because." }] };
     const faq = renderToStaticMarkup(
-      <ContextSection section={{ key: "faq", id: "faq", title: "FAQ" }} record={record} related={[]} />,
+      <ContextSection section={{ key: "faq", id: "faq", title: "FAQ" }} record={record} />,
     );
     expect(faq).toContain("<details");
     expect(faq).toContain("Because.");
     const rel = renderToStaticMarkup(
-      <ContextSection section={{ key: "related", id: "related", title: "R" }} record={record} related={[]} />,
+      <ContextSection
+        section={{ key: "related", id: "related", title: "Connections" }}
+        record={{
+          ...record,
+          relations: [
+            {
+              predicate: "dedicated_to",
+              label: "Dedicated to",
+              direction: "out",
+              target: { slug: "Q2055566", name: "Pashupati", category: "deities", classLabel: "Deity" },
+            },
+            {
+              predicate: "has_religious_tradition",
+              label: "Tradition",
+              direction: "out",
+              target: { name: "Hinduism", classLabel: "Tradition" },
+            },
+          ],
+        }}
+      />,
     );
-    expect(rel).toBe("");
+    expect(rel).toContain("Dedicated to");
+    expect(rel).toContain('href="/heritage/Q2055566"');
+    // A target with no page of its own is text, not a dead link.
+    expect(rel).toContain("Hinduism");
+    expect(rel).not.toContain("/heritage/undefined");
   });
   it("links help-improve actions to the main app", () => {
     const html = renderToStaticMarkup(<HelpImprove name="X" />);

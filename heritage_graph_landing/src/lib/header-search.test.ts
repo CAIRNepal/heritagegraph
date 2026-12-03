@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dummyRecordSource } from "@/data/dummy-record-source";
+import { makeCard } from "@/test/fixtures";
 
 import {
   SEARCH_SCOPES,
@@ -30,28 +30,26 @@ describe("scopes", () => {
 });
 
 describe("toSuggestions", () => {
-  it("emphasises the English name by default and the Nepali name on request", async () => {
-    const [rec] = await dummyRecordSource.search("pashupatinath", { limit: 1 });
+  it("emphasises the English name by default and the Nepali name on request", () => {
+    const rec = makeCard();
     const en = toSuggestions([rec], "en")[0];
     expect(en.primary).toBe("Pashupatinath Temple");
-    expect(en.secondary).toContain("पशुपतिनाथ मन्दिर");
+    expect(en.secondary).toBe("पशुपतिनाथ मन्दिर");
     const ne = toSuggestions([rec], "ne")[0];
     expect(ne.primary).toBe("पशुपतिनाथ मन्दिर");
-    expect(ne.secondary).toContain("Pashupatinath Temple");
+    expect(ne.secondary).toBe("Pashupatinath Temple");
   });
-  it("carries type, period and the record href", async () => {
-    const [rec] = await dummyRecordSource.search("indra jatra", { limit: 1 });
-    const s = toSuggestions([rec], "en")[0];
-    expect(s.type).toBe("Festivals");
-    expect(s.period).toBe(rec.period);
-    expect(s.href).toBe(`/heritage/${rec.slug}`);
+  it("falls back to the English name when there is no Nepali name", () => {
+    const rec = makeCard({ name_ne: "" });
+    expect(toSuggestions([rec], "ne")[0].primary).toBe("Pashupatinath Temple");
+    expect(toSuggestions([rec], "en")[0].secondary).toBe("");
   });
-  it("respects source scope, min chars and diacritics end to end", async () => {
-    expect(await dummyRecordSource.search("p")).toEqual([]);
-    const folded = await dummyRecordSource.search("PASHUPATINATH");
-    expect(folded.length).toBeGreaterThan(0);
-    const scoped = await dummyRecordSource.search("pashupati", { category: "festivals" });
-    expect(scoped.every((r) => r.category === "festivals")).toBe(true);
+  it("carries type, location, image and the record href", () => {
+    const s = toSuggestions([makeCard()], "en")[0];
+    expect(s.type).toBe("Temple");
+    expect(s.location).toBe("Kathmandu");
+    expect(s.href).toBe("/heritage/Q380384");
+    expect(s.image?.licence).toBe("CC BY-SA 4.0");
   });
 });
 

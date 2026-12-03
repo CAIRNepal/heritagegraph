@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { API_URL } from "@/lib/config";
+import { PUBLIC_API_URL } from "@/lib/config";
 import { EndpointCard, type Endpoint } from "@/components/api-docs/EndpointCard";
 
 export const metadata: Metadata = {
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Public, read-only HeritageGraph API: discovery, search, featured records, records and related records.",
 };
 
-const BASE = `${API_URL}/api/v1/cidoc`;
+const BASE = `${PUBLIC_API_URL}/api/v1/cidoc`;
 const CATEGORY_KEYS = "monuments | festivals | deities | persons | guthis | rituals";
 
 const ROW = `{
@@ -178,7 +178,7 @@ const related = await res.json();`,
 ];
 
 export default function ApiPage() {
-  const schemaUrl = `${API_URL}/schema/public/`;
+  const schemaUrl = `${PUBLIC_API_URL}/schema/public/`;
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
       <span className="label-caps text-accent">Developers</span>

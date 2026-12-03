@@ -110,7 +110,7 @@ services:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-heritage_graph.settings.pipeline_e2e}
       DEBUG: ${DEBUG:-False}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-key-change-in-production}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend.localhost}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend.localhost,backend}
       # Database
       DB_ENGINE: ${DB_ENGINE:-django.db.backends.postgresql}
       # Single source of truth: derived from the POSTGRES_* variables
@@ -265,6 +265,10 @@ services:
       PORT: "3000"
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://frontend.localhost}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://backend.localhost}
+      # Server-side catalog reads go over the internal network (needs `backend` in the API ALLOWED_HOSTS).
+      API_INTERNAL_URL: ${LANDING_API_INTERNAL_URL:-http://backend:8000}
+      # This site's public origin: canonical links, sitemap, Open Graph.
+      SITE_URL: ${LANDING_SITE_URL:-http://landing.localhost}
     networks:
       - proxy
     expose:
@@ -275,7 +279,7 @@ services:
       - "traefik.http.routers.landing.entrypoints=web"
       - "traefik.http.services.landing.loadbalancer.server.port=3000"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3

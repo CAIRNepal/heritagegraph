@@ -1,34 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { makeRecord as baseRecord } from "@/test/fixtures";
+
 import type { HeritageRecord } from "./heritage-record";
 import { buildPageLayout } from "./page-layout";
 
 function makeRecord(overrides: Partial<HeritageRecord> = {}): HeritageRecord {
-  return {
-    slug: "test-record",
-    category: "monuments",
-    name: "Test Temple",
-    nameNe: "परीक्षण मन्दिर",
-    transliteration: "Parikshan Mandir",
-    tagline: "A test.",
-    period: "17th c.",
-    origin: "Kathmandu",
-    themes: [],
-    significance: [],
-    summary: "A summary.",
-    timeline: [],
-    media: [],
-    people: [],
-    reflections: [],
-    sensitivity: [],
-    didYouKnow: [],
-    faq: [],
-    catalogue: [],
-    news: [],
-    related: [],
-    sources: [],
-    ...overrides,
-  };
+  return { ...baseRecord(), period: "17th c.", origin: "Kathmandu", ...overrides };
 }
 
 const keys = (r: HeritageRecord) => buildPageLayout(r).sections.map((s) => s.key);
@@ -115,7 +93,7 @@ describe("buildPageLayout breadcrumb", () => {
     expect(buildPageLayout(makeRecord()).breadcrumb).toEqual([
       { label: "Home", href: "/" },
       { label: "Monuments", href: "/explore?category=monuments" },
-      { label: "Test Temple" },
+      { label: "Pashupatinath Temple" },
     ]);
   });
 });
@@ -127,8 +105,8 @@ describe("buildPageLayout category differences", () => {
   it("labels hero facts per category and skips missing ones", () => {
     const monument = buildPageLayout(makeRecord({ material: "Brick" })).facts;
     expect(monument).toEqual([
-      { label: "Period", value: "17th c." },
-      { label: "Origin", value: "Kathmandu" },
+      { label: "Built", value: "17th c." },
+      { label: "Location", value: "Kathmandu" },
       { label: "Material", value: "Brick" },
     ]);
     const person = buildPageLayout(makeRecord({ category: "persons" })).facts;
@@ -164,33 +142,44 @@ describe("buildPageLayout category differences", () => {
   });
 });
 
+const dedicated = {
+  predicate: "dedicated_to",
+  label: "Dedicated to",
+  direction: "out" as const,
+  target: { slug: "Q2055566", name: "Pashupati", category: "deities" as const, classLabel: "Deity" },
+};
+
 describe("buildPageLayout context and catalogue sections", () => {
-  it("shows related, themes, news and exhibition only when data exists", () => {
+  it("shows connections, news and exhibition only when data exists; themes never get a section", () => {
     expect(keys(makeRecord())).not.toContain("related");
     expect(keys(makeRecord())).not.toContain("themes");
     expect(keys(makeRecord())).not.toContain("news");
     expect(keys(makeRecord())).not.toContain("exhibition");
     const full = makeRecord({
-      related: ["a"],
-      themes: [{ kind: "period", label: "Malla" }],
+      relations: [dedicated],
+      themes: [{ kind: "culture", label: "Hinduism" }],
       news: [{ title: "T", source: "S", url: "https://x.test" }],
       exhibition: { title: "Show", blurb: "B", href: "/explore" },
     });
     expect(keys(full)).toEqual(
-      expect.arrayContaining(["related", "themes", "news", "exhibition"]),
+      expect.arrayContaining(["related", "news", "exhibition"]),
     );
+    // Traditions are shown as tags in the hero, so there is no separate themes section.
+    expect(keys(full)).not.toContain("themes");
+    expect(buildPageLayout(full).anchors.map((a) => a.label)).toContain("Connections");
   });
 
   it("orders context before catalogue and news last", () => {
     const k = keys(
       makeRecord({
-        related: ["a"],
+        relations: [dedicated],
         faq: [{ question: "q", answer: "a" }],
         catalogue: [{ label: "ID", value: "1" }],
         news: [{ title: "T", source: "S", url: "https://x.test" }],
       }),
     );
     expect(k[k.length - 1]).toBe("news");
+    expect(k).toContain("related");
     expect(k.indexOf("related")).toBeLessThan(k.indexOf("faq"));
     expect(k.indexOf("faq")).toBeLessThan(k.indexOf("catalogue"));
     expect(k.indexOf("catalogue")).toBeLessThan(k.indexOf("news"));

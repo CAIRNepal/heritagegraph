@@ -10,13 +10,12 @@ export interface FooterColumn {
   links: FooterLink[];
 }
 
-/** Shared destination for pages that are not built yet. */
-export function comingSoonHref(page: string): string {
-  return `/coming-soon?page=${encodeURIComponent(page)}`;
-}
-
 const app = (path: string): string => `${APP_URL}${path}`;
 
+/**
+ * Every destination here exists today: a page of this site, or a page of the main app
+ * (heritage_graph_ui). Do not add a link before its page exists; there is no placeholder route.
+ */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Explore",
@@ -27,7 +26,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Deities", href: exploreHref("deities") },
       { label: "People", href: exploreHref("persons") },
       { label: "Atlas", href: app("/atlas") },
-      { label: "Collections", href: comingSoonHref("Collections") },
     ],
   },
   {
@@ -36,7 +34,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Stories", href: app("/stories") },
       { label: "Methods", href: app("/methods") },
       { label: "Open data API", href: "/api" },
-      { label: "Education", href: comingSoonHref("Education") },
     ],
   },
   {
@@ -44,8 +41,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "About HeritageGraph", href: app("/about") },
       { label: "Team", href: app("/team") },
-      { label: "Community", href: app("/community/contributors") },
-      { label: "Partners", href: app("/community/organizations") },
+      { label: "Community", href: app("/community") },
     ],
   },
   {
@@ -54,7 +50,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Contribute", href: app("/contribute") },
       { label: "Sign in", href: app("/auth/login") },
       { label: "Services", href: app("/services") },
-      { label: "Help centre", href: comingSoonHref("Help centre") },
     ],
   },
   {
@@ -62,8 +57,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "Privacy", href: app("/privacy") },
       { label: "Terms", href: app("/terms") },
-      { label: "Licensing and credits", href: comingSoonHref("Licensing and credits") },
-      { label: "Accessibility", href: comingSoonHref("Accessibility") },
     ],
   },
 ];

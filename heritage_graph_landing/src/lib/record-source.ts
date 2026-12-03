@@ -1,25 +1,43 @@
-import type { HeritageCategory, HeritageRecord } from "./heritage-record";
+import type { HeritageCategory, HeritageRecord, RecordCard } from "./heritage-record";
 
 export interface ListOptions {
   category?: HeritageCategory;
   limit?: number;
+  /** Only records that have a credited image (for image-led rails). */
+  withImage?: boolean;
 }
 
-export interface SearchOptions {
+export interface BrowseParams {
   category?: HeritageCategory;
-  limit?: number;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: "name" | "recent";
+}
+
+export interface BrowseResult {
+  items: RecordCard[];
+  total: number;
+  page: number;
+  totalPages: number;
+  /** Result count per category for the current query, for the category tabs. */
+  counts: Record<HeritageCategory, number>;
 }
 
 /**
- * Where heritage records come from. Components depend on this interface only;
- * the dummy implementation is replaced by the live API without touching them.
+ * Where heritage records come from. Components depend on this interface only.
+ *
+ * Contract: `get` resolves to `undefined` only when the record does not exist.
+ * Any other failure (backend down, timeout) rejects, so callers can show an error
+ * state instead of a false "not found".
  */
 export interface RecordSource {
-  get(slug: string): Promise<HeritageRecord | undefined>;
-  /** Editorially ordered, never by score. */
-  list(options?: ListOptions): Promise<HeritageRecord[]>;
-  /** Empty for queries under two characters; tolerant of case and diacritics. */
-  search(query: string, options?: SearchOptions): Promise<HeritageRecord[]>;
-  /** Records the given record points to, resolved; unknown slugs are dropped. */
-  related(slug: string): Promise<HeritageRecord[]>;
+  get(id: string): Promise<HeritageRecord | undefined>;
+  /** Stable order (by name), never by score. */
+  list(options?: ListOptions): Promise<RecordCard[]>;
+  /** Empty for queries under two characters. */
+  search(query: string, options?: { category?: HeritageCategory; limit?: number }): Promise<RecordCard[]>;
+  browse(params?: BrowseParams): Promise<BrowseResult>;
+  /** Cards for the given ids; unknown ids are dropped. */
+  cards(ids: string[]): Promise<RecordCard[]>;
 }

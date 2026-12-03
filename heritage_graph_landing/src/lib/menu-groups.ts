@@ -10,40 +10,34 @@ export interface MenuGroup {
   links: MenuLink[];
 }
 
-function comingSoon(page: string): string {
-  return `/coming-soon?page=${encodeURIComponent(page)}`;
-}
-
-/** Drawer navigation. Unbuilt pages go to the shared coming-soon page. */
+/** Drawer navigation. Only destinations that exist today; there is no placeholder route. */
 export const MENU_GROUPS: MenuGroup[] = [
   {
     title: "Explore",
     links: [
       { label: "Browse all records", href: exploreHref() },
+      { label: "My Collection", href: "/saved" },
+      { label: "Atlas", href: `${APP_URL}/atlas` },
       { label: "Knowledge graph", href: `${APP_URL}/knowledge/entity` },
-      { label: "Collections", href: comingSoon("collections") },
-      { label: "Map", href: comingSoon("map") },
-      { label: "Timeline", href: comingSoon("timeline") },
     ],
   },
   {
-    title: "By theme",
+    title: "By category",
     links: CATEGORIES.map((c) => ({ label: c.label, href: exploreHref(c.slug) })),
   },
   {
     title: "Learn",
     links: [
-      { label: "Stories", href: comingSoon("stories") },
-      { label: "Education", href: comingSoon("education") },
+      { label: "Stories", href: `${APP_URL}/stories` },
+      { label: "Methods", href: `${APP_URL}/methods` },
       { label: "Open data API", href: "/api" },
     ],
   },
   {
-    title: "Visit",
+    title: "Take part",
     links: [
-      { label: "Plan a visit", href: comingSoon("plan-a-visit") },
-      { label: "Partners", href: comingSoon("partners") },
       { label: "Contribute", href: `${APP_URL}/contribute` },
+      { label: "About HeritageGraph", href: `${APP_URL}/about` },
     ],
   },
 ];

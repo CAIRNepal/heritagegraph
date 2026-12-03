@@ -59,8 +59,14 @@ const DEFS: Record<SectionKey, SectionDef> = {
   "then-and-now": { key: "then-and-now", title: "Then and now", hasData: (r) => !!r.thenAndNow },
   people: { key: "people", title: "People connected", hasData: (r) => r.people.length > 0 },
   stories: { key: "stories", title: "Visitor reflections", anchor: "Stories", hasData: (r) => r.reflections.length > 0 },
-  related: { key: "related", title: "Related objects", hasData: (r) => r.related.length > 0 },
-  themes: { key: "themes", title: "Explore themes", hasData: (r) => r.themes.length > 0 },
+  related: {
+    key: "related",
+    title: "Connections",
+    anchor: "Connections",
+    hasData: (r) => r.relations.length > 0,
+  },
+  // Traditions are shown as tags in the hero, so this section never renders on its own.
+  themes: { key: "themes", title: "Explore themes", hasData: () => false },
   history: { key: "history", title: "History and significance", hasData: (r) => !!r.essay },
   sensitivity: {
     key: "sensitivity",
@@ -157,7 +163,7 @@ export const CONSERVATION_LABEL: Record<ConservationStatus, string> = {
 };
 
 const FACT_LABELS: Record<HeritageCategory, { period: string; origin: string }> = {
-  monuments: { period: "Period", origin: "Origin" },
+  monuments: { period: "Built", origin: "Location" },
   festivals: { period: "When", origin: "Where" },
   deities: { period: "Era", origin: "Principal shrine" },
   persons: { period: "Lifespan", origin: "Birthplace" },

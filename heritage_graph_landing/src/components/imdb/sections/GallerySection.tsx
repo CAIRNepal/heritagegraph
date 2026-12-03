@@ -113,10 +113,25 @@ function Lightbox({ items, name, start, onClose }: LightboxProps) {
         Close
       </button>
       <div className="w-full max-w-4xl">
-        <MediaFigure item={item} name={name} hideCredit />
+        <MediaFigure item={item} name={name} size="full" fit="contain" className="aspect-auto h-[60vh]" hideCredit />
         <p className="mt-3 font-serif text-lg">{item.caption}</p>
         <p className="text-sm opacity-80">
-          Credit: {item.credit} · Licence: {item.licence}
+          Credit: {item.credit} · Licence:{" "}
+          {item.licenceUrl ? (
+            <a href={item.licenceUrl} rel="noopener noreferrer" className="underline">
+              {item.licence}
+            </a>
+          ) : (
+            item.licence
+          )}
+          {item.sourceUrl && (
+            <>
+              {" · "}
+              <a href={item.sourceUrl} rel="noopener noreferrer" className="underline">
+                Source file
+              </a>
+            </>
+          )}
         </p>
       </div>
       <div className="flex items-center gap-4">

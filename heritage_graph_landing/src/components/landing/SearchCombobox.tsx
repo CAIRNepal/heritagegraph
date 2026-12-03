@@ -13,16 +13,18 @@ import {
   type SearchScope,
   type Suggestion,
 } from "@/lib/header-search";
-import type { HeritageRecord } from "@/lib/heritage-record";
-import type { RecordSource } from "@/lib/record-source";
-import { recordSource } from "@/lib/record-source-instance";
+import { fetchSuggestions } from "@/lib/client-records";
+import type { HeritageCategory, RecordCard } from "@/lib/heritage-record";
 import { useLanguage } from "@/lib/use-language";
 
 const MIN_CHARS = 2;
-const MAX_SUGGESTIONS = 6;
+const DEBOUNCE_MS = 200;
+
+type SuggestFn = (query: string, category?: HeritageCategory, signal?: AbortSignal) => Promise<RecordCard[]>;
 
 interface SearchComboboxProps {
-  source?: RecordSource;
+  /** Where suggestions come from; defaults to this site's `/api/suggest`. */
+  suggest?: SuggestFn;
   inputRef?: React.Ref<HTMLInputElement>;
   autoFocus?: boolean;
   /** Called after navigation, e.g. to close the mobile sheet. */
@@ -31,7 +33,7 @@ interface SearchComboboxProps {
 
 /** Scoped search with suggestions, following the ARIA combobox pattern. */
 export function SearchCombobox({
-  source = recordSource,
+  suggest = fetchSuggestions,
   inputRef,
   autoFocus,
   onNavigate,
@@ -42,7 +44,8 @@ export function SearchCombobox({
   const listId = `${uid}-list`;
   const [scope, setScope] = useState<SearchScope>("all");
   const [query, setQuery] = useState("");
-  const [records, setRecords] = useState<HeritageRecord[]>([]);
+  const [records, setRecords] = useState<RecordCard[]>([]);
+  const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
 
@@ -51,19 +54,28 @@ export function SearchCombobox({
 
   useEffect(() => {
     if (!canSuggest) return;
-    let cancelled = false;
-    source
-      .search(trimmed, { category: scopeCategory(scope), limit: MAX_SUGGESTIONS })
-      .then((found) => {
-        if (cancelled) return;
-        setRecords(found);
-        setActive(-1);
-        setOpen(true);
-      });
+    const ctrl = new AbortController();
+    // Debounced, and the previous request is cancelled, so fast typing makes one request, not one per key.
+    const timer = setTimeout(() => {
+      suggest(trimmed, scopeCategory(scope), ctrl.signal)
+        .then((found) => {
+          setFailed(false);
+          setRecords(found);
+          setActive(-1);
+          setOpen(true);
+        })
+        .catch(() => {
+          if (!ctrl.signal.aborted) {
+            setFailed(true);
+            setRecords([]);
+          }
+        });
+    }, DEBOUNCE_MS);
     return () => {
-      cancelled = true;
+      clearTimeout(timer);
+      ctrl.abort();
     };
-  }, [source, trimmed, scope, canSuggest]);
+  }, [suggest, trimmed, scope, canSuggest]);
 
   const suggestions: Suggestion[] = canSuggest ? toSuggestions(records, language) : [];
   const expanded = open && canSuggest && suggestions.length > 0;
@@ -154,7 +166,7 @@ export function SearchCombobox({
         <Search className="size-4" aria-hidden />
       </button>
       <div aria-live="polite" className="sr-only">
-        {expanded ? `${suggestions.length} suggestions available` : ""}
+        {expanded ? `${suggestions.length} suggestions available` : failed ? "Suggestions are unavailable; press Enter to search." : ""}
       </div>
       <ul
         id={listId}
@@ -174,14 +186,16 @@ export function SearchCombobox({
               onClick={() => go(s.href)}
               className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${i === active ? "bg-surface-high" : "hover:bg-surface-low"}`}
             >
-              <Poster name={s.primary} className="size-10 shrink-0 [&_span]:text-sm" />
+              <Poster name={s.primary} image={s.image} className="size-10 shrink-0 [&_span]:text-sm" />
               <span className="min-w-0">
                 <span data-primary className="block truncate text-sm font-medium">
                   {s.primary}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">{s.secondary}</span>
+                {s.secondary && (
+                  <span className="block truncate text-xs text-muted-foreground">{s.secondary}</span>
+                )}
                 <span className="block truncate text-xs text-muted-foreground">
-                  {s.type} · {s.period}
+                  {[s.type, s.location].filter(Boolean).join(" · ")}
                 </span>
               </span>
             </li>

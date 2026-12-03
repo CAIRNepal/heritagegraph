@@ -3,10 +3,7 @@ import Link from "next/link";
 
 import { RecentlyViewed } from "@/components/footer/RecentlyViewed";
 import { APP_URL } from "@/lib/config";
-import { comingSoonHref, FOOTER_COLUMNS } from "@/lib/footer-links";
-
-const SOCIALS = ["Facebook", "Instagram", "YouTube", "X"];
-const PARTNERS = ["Partner one", "Partner two", "Partner three"];
+import { FOOTER_COLUMNS } from "@/lib/footer-links";
 
 interface FooterLinkItemProps {
   href: string;
@@ -32,80 +29,22 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <RecentlyViewed />
 
-        <section
-          aria-labelledby="join-title"
-          className="grid gap-6 border-b py-8 md:grid-cols-[2fr_1fr_1fr]"
-        >
+        <section aria-labelledby="join-title" className="flex flex-wrap items-center justify-between gap-4 border-b py-8">
           <div>
             <h2 id="join-title" className="font-serif text-2xl">
-              Join HeritageGraph
+              Help build the record
             </h2>
             <p className="mt-1 max-w-md text-sm text-muted-foreground">
-              Contribute records, or follow new additions by email. Newsletter signup is a
-              placeholder until the mailing service is connected.
+              HeritageGraph is open data, built by its contributors. Add what you know, with a source.
             </p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              <a
-                href={`${APP_URL}/auth/login`}
-                className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
-              >
-                Create an account
-              </a>
-              <form
-                aria-label="Newsletter signup (placeholder)"
-                className="flex gap-2"
-                action="/coming-soon"
-              >
-                <label htmlFor="footer-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="footer-email"
-                  type="email"
-                  name="email"
-                  placeholder="you@example.com"
-                  className="rounded-md border bg-background px-3 py-2 text-sm"
-                />
-                <input type="hidden" name="page" value="Newsletter" />
-                <button type="submit" className="rounded-md border px-3 py-2 text-sm">
-                  Subscribe
-                </button>
-              </form>
-            </div>
           </div>
-
-          <div className="rounded-lg border bg-background p-4">
-            <h3 className="label-caps text-secondary">Follow us</h3>
-            <ul className="mt-2 flex flex-col gap-1">
-              {SOCIALS.map((s) => (
-                <li key={s}>
-                  <Link href={comingSoonHref(s)} className="text-sm hover:text-accent">
-                    {s}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-lg border bg-background p-4">
-            <h3 className="label-caps text-secondary">Plan a visit and get the app</h3>
-            <div className="mt-2 flex items-center gap-3">
-              <div
-                role="img"
-                aria-label="QR code placeholder"
-                className="flex size-16 shrink-0 items-center justify-center border border-dashed text-[10px] text-muted-foreground"
-              >
-                QR code
-              </div>
-              <div className="flex flex-col gap-1">
-                <Link href={comingSoonHref("Plan a visit")} className="text-sm hover:text-accent">
-                  Plan a visit
-                </Link>
-                <Link href={comingSoonHref("Mobile app")} className="text-sm hover:text-accent">
-                  Get the app
-                </Link>
-              </div>
-            </div>
+          <div className="flex flex-wrap gap-3">
+            <a href={`${APP_URL}/contribute`} className="bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-container">
+              Contribute
+            </a>
+            <a href={`${APP_URL}/auth/login`} className="border px-4 py-2 text-sm hover:bg-surface-high">
+              Create an account
+            </a>
           </div>
         </section>
 
@@ -120,21 +59,14 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 border-t py-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 border-t py-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2">
             <Image src="/logo.svg" alt="" width={24} height={24} />
             <span className="font-serif">HeritageGraph</span>
           </div>
-          <ul aria-label="Partners" className="flex gap-3 text-xs text-muted-foreground">
-            {PARTNERS.map((p) => (
-              <li key={p} className="rounded border border-dashed px-2 py-1">
-                {p}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} CAIR-Nepal. Records shown in English, with Nepali
-            names where available.
+          <p className="max-w-xl text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} CAIR-Nepal. Record data is open under CC BY 4.0; images carry the
+            licence shown with each one. Nepali names appear where available.
           </p>
         </div>
       </div>

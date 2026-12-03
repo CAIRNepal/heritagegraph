@@ -6,17 +6,21 @@ interface MediaFigureProps {
   item: MediaItem;
   name: string;
   className?: string;
+  size?: "thumb" | "medium" | "full";
+  fit?: "cover" | "contain";
   /** Hide the credit line when a parent already shows it. */
   hideCredit?: boolean;
 }
 
 /** An image with real alt text plus its credit and licence. */
-export function MediaFigure({ item, name, className, hideCredit }: MediaFigureProps) {
+export function MediaFigure({ item, name, className, size = "thumb", fit, hideCredit }: MediaFigureProps) {
   return (
     <figure>
       <Poster
         name={name}
-        caption={item.duration ? `${item.caption} (${item.duration})` : item.caption}
+        image={item}
+        size={size}
+        fit={fit}
         alt={item.alt}
         className={cn("aspect-video w-full", className)}
       />
