@@ -10,10 +10,12 @@ from rest_framework.response import Response
 
 from apps.heritage_data.contributor_terms import require_accepted as require_contributor_terms
 
-from . import services, storage
+from . import importer, services, storage
 from .exceptions import (
     DatasetSubmissionError,
     FileTooLarge,
+    SelfApprovalForbidden,
+    SensitiveSubmission,
     SubmissionValidationError,
     TransitionConflict,
 )
@@ -47,7 +49,7 @@ class DatasetSubmissionViewSet(
     parser_classes = [MultiPartParser]
 
     def get_permissions(self):
-        if self.action in ("queue", "reject"):
+        if self.action in ("queue", "reject", "approve", "retry_import"):
             return [permissions.IsAuthenticated(), IsModerator()]
         return super().get_permissions()
 
@@ -162,3 +164,49 @@ class DatasetSubmissionViewSet(
         transition(submission, SubmissionStatus.REJECTED, actor=request.user, note=reason.strip())
         submission = self.get_queryset().get(pk=submission.pk)
         return Response(self.get_serializer(submission).data)
+
+    def _approve_and_import(self, request, submission, *, retry):
+        required = SubmissionStatus.IMPORT_FAILED if retry else SubmissionStatus.PENDING_REVIEW
+        if submission.status != required:
+            raise TransitionConflict(
+                f"Cannot {'retry the import of' if retry else 'approve'} a submission "
+                f"that is {submission.status}.",
+                details={"from": submission.status, "required": str(required)},
+            )
+        if submission.contributor_id == request.user.id:
+            raise SelfApprovalForbidden(
+                "You cannot approve your own submission; another moderator must do it."
+            )
+        if submission.contains_sensitive:
+            raise SensitiveSubmission(
+                "This submission is flagged as containing sensitive material and cannot be "
+                "approved in this version."
+            )
+        # `acknowledged_existing` is accepted in the body but not enforced yet (ticket #162).
+        note = "Retry import" if retry else "Approved"
+        transition(submission, SubmissionStatus.APPROVED, actor=request.user, note=note)
+        importer.import_submission(submission)
+        submission = self.get_queryset().get(pk=submission.pk)
+        return Response(self.get_serializer(submission).data)
+
+    @action(
+        detail=True, methods=["post"], parser_classes=[JSONParser, FormParser, MultiPartParser]
+    )
+    def approve(self, request, pk=None):
+        """Approve and import into the submission's own named graph.
+
+        Answers 200 with the submission once approval was accepted; a failed
+        import shows as status IMPORT_FAILED with the error in the last event's
+        note (use retry-import).
+        """
+        return self._approve_and_import(request, self.get_object(), retry=False)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="retry-import",
+        parser_classes=[JSONParser, FormParser, MultiPartParser],
+    )
+    def retry_import(self, request, pk=None):
+        """IMPORT_FAILED -> APPROVED, then run the import again (409 otherwise)."""
+        return self._approve_and_import(request, self.get_object(), retry=True)
