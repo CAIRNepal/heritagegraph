@@ -79,7 +79,7 @@ class UnpublishDatasetCommandTests(APITestCase):
         self.assertEqual(r.status_code, 201, r.data)
         sid = r.data["id"]
         self.client.force_authenticate(self.mod)
-        r = self.client.post(f"{URL}{sid}/approve/", {}, format="json")
+        r = self.client.post(f"{URL}{sid}/approve/", {"acknowledged_existing": True}, format="json")
         self.assertEqual(r.data["status"], "IMPORTED", r.data)
         return sid
 
