@@ -1,10 +1,14 @@
-// components/theme-toggle.tsx
 'use client';
 
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
+/**
+ * Light/dark switch for the site bar: a square bordered icon button, the same
+ * family as the bar's other controls and the landing site's theme button.
+ * The icon names the theme you will switch to.
+ */
 export function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -13,35 +17,21 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  if (!mounted || !resolvedTheme) return null;
+  if (!mounted || !resolvedTheme) {
+    // Hold the space so the bar does not shift when the theme resolves.
+    return <span aria-hidden="true" className="inline-block size-11 shrink-0" />;
+  }
 
   const isDark = resolvedTheme === 'dark';
 
   return (
-    <label className="relative inline-flex items-center cursor-pointer">
-      <input
-        type="checkbox"
-        className="sr-only peer"
-        checked={isDark}
-        onChange={() => {
-          if (!resolvedTheme) return;
-          setTheme(isDark ? 'light' : 'dark');
-        }}
-        aria-label="Toggle Dark Mode"
-        disabled={!mounted || !resolvedTheme}
-      />
-      <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-primary transition-colors"></div>
-      <div
-        className={`absolute left-1 top-1 w-4 h-4 bg-background rounded-full border border-border transform transition-transform
-          ${isDark ? 'translate-x-5' : 'translate-x-0'}`}
-      />
-      <div className="absolute left-1 top-1 flex items-center justify-center w-4 h-4 pointer-events-none">
-        {isDark ? (
-          <Sun className="w-3 h-3 text-foreground" />
-        ) : (
-          <Moon className="w-3 h-3 text-foreground" />
-        )}
-      </div>
-    </label>
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="inline-flex size-11 shrink-0 items-center justify-center border border-border text-foreground transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {isDark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
+    </button>
   );
 }

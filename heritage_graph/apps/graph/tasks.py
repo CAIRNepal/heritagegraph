@@ -265,3 +265,28 @@ def mint_doi(self, project_snapshot_id: str) -> dict:
     except Exception as exc:
         logger.exception("mint_doi failed for snapshot %s", project_snapshot_id)
         raise self.retry(exc=exc)
+
+
+# ── kg/graph payload cache ─────────────────────────────────────────────────────
+
+@shared_task(ignore_result=True)
+def rebuild_kg_graph_cache(
+    *, scope: str, node_limit: int, edge_limit: int, include_lux: bool
+) -> None:
+    """Rebuild one cached kg/graph payload off the request path.
+
+    Queued by KnowledgeGraphGraphView when it serves a stale entry, so the
+    slow build (notably the LUX pass) never blocks a visitor.
+    """
+    from apps.graph.kg_engine import graph_cache
+    from apps.graph.views import build_graph_payload
+
+    params = {
+        "scope": scope,
+        "node_limit": node_limit,
+        "edge_limit": edge_limit,
+        "include_lux": include_lux,
+    }
+    graph_cache.rebuild(
+        graph_cache.params_key(**params), lambda: build_graph_payload(**params)
+    )

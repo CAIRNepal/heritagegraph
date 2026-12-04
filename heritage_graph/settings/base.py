@@ -154,7 +154,9 @@ REST_FRAMEWORK = {
     # no rate limit at all, leaving unbounded expensive queries against Oxigraph
     # open to any caller.
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
+        # AnonRateThrottle, plus one shared budget for the landing site's
+        # server when it presents LANDING_SERVER_KEY (see the class).
+        "apps.heritage_data.throttles.AnonOrTrustedServerRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
@@ -163,6 +165,8 @@ REST_FRAMEWORK = {
         # scripted abuse is throttled. Override per-environment if needed.
         "anon": os.environ.get("THROTTLE_ANON", "120/min"),
         "user": os.environ.get("THROTTLE_USER", "600/min"),
+        # The landing site's server-side catalog reads (one bucket, all pages).
+        "trusted_server": os.environ.get("THROTTLE_TRUSTED_SERVER", "3000/min"),
         # SPARQL is the expensive surface: each request can scan the store.
         "sparql": os.environ.get("THROTTLE_SPARQL", "20/min"),
         "project_create": "10/hour",
@@ -175,6 +179,10 @@ REST_FRAMEWORK = {
         "public_contribution": "20/hour",
     },
 }
+
+# Shared secret the landing site's server sends as X-HeritageGraph-Server-Key
+# to get the trusted_server throttle scope. Empty disables it (anon rules).
+LANDING_SERVER_KEY = os.environ.get("LANDING_SERVER_KEY", "")
 
 # The public SPARQL proxy is a plain Django view, outside DRF throttling, so it
 # reads its own limit. Every request there can scan the whole store.

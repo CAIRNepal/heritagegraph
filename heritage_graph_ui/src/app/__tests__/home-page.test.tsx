@@ -171,11 +171,11 @@ describe('category grid', () => {
     expectLinksResolve(markup);
   });
 
-  it('reads counts from the discovery endpoint through the API client', async () => {
-    apiFetchJson.mockResolvedValueOnce({ counts });
+  it('reads counts from the public catalog through the API client', async () => {
+    apiFetchJson.mockResolvedValueOnce({ counts, results: [] });
     await expect(fetchCategoryCounts()).resolves.toEqual(counts);
     expect(String(apiFetchJson.mock.calls.at(-1)?.[0])).toMatch(
-      /^http:\/\/api\.test\/api\/v1\/cidoc\/discovery\/\?/,
+      /^http:\/\/api\.test\/api\/v1\/cidoc\/public\/records\/\?page_size=1$/,
     );
   });
 });
@@ -219,11 +219,35 @@ describe('featured records', () => {
     expect(markup).toContain(en.landingHome.featured.loadError);
   });
 
-  it('reads featured rows through the API client', async () => {
-    apiFetchJson.mockResolvedValueOnce({ results: rows });
-    await expect(fetchFeaturedRecords()).resolves.toEqual(rows);
+  it('reads featured rows from the public catalog, addressed by their own row', async () => {
+    apiFetchJson.mockResolvedValueOnce({
+      results: [
+        {
+          id: 'Q1062530',
+          ref: 'hg-structure-12',
+          category: 'monuments',
+          kind: 'structure',
+          class_label: 'Architectural structure',
+          name: 'Patan Durbar Square',
+          summary: 'A royal palace complex.',
+          type: '',
+          location: 'Lalitpur',
+        },
+      ],
+    });
+    await expect(fetchFeaturedRecords()).resolves.toEqual([
+      {
+        id: '12',
+        resource: 'monuments',
+        segment: 'structure',
+        type: 'Architectural structure',
+        name: 'Patan Durbar Square',
+        summary: 'A royal palace complex.',
+        location_hint: 'Lalitpur',
+      },
+    ]);
     expect(String(apiFetchJson.mock.calls.at(-1)?.[0])).toMatch(
-      /^http:\/\/api\.test\/api\/v1\/cidoc\/featured\/\?limit=6$/,
+      /^http:\/\/api\.test\/api\/v1\/cidoc\/public\/records\/\?page_size=6&sort=name&has_image=1$/,
     );
   });
 });

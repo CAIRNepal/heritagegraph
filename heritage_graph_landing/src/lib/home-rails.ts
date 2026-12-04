@@ -69,5 +69,9 @@ export function selectHomeRails(
   const start = ((seed % pool.length) + pool.length) % pool.length;
   const rotated = [...pool.slice(start), ...pool.slice(0, start)];
   const [featured, ...rest] = rotated;
-  return { featured, upNext: rest.slice(0, upNext), rails };
+  // A taste of the other categories, not the featured record's neighbours (who sit in the rail below).
+  const seen = new Set<HeritageCategory>([featured.category]);
+  const fromOthers = rest.filter((r) => !seen.has(r.category) && !!seen.add(r.category));
+  const picks = [...fromOthers, ...rest.filter((r) => !fromOthers.includes(r))];
+  return { featured, upNext: picks.slice(0, upNext), rails };
 }

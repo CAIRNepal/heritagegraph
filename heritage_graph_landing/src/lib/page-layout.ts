@@ -37,7 +37,8 @@ interface SectionDef {
 }
 
 const DEFS: Record<SectionKey, SectionDef> = {
-  overview: { key: "overview", title: "Overview", anchor: "Overview", hasData: () => true },
+  // The hero already shows the summary, so Overview earns its place only with visiting details.
+  overview: { key: "overview", title: "Overview", anchor: "Overview", hasData: (r) => !!r.visit },
   recognition: { key: "recognition", title: "Recognition", hasData: (r) => r.significance.length > 0 },
   provenance: {
     key: "provenance",
@@ -45,7 +46,13 @@ const DEFS: Record<SectionKey, SectionDef> = {
     anchor: "Provenance",
     hasData: (r) => r.timeline.some((era) => era.events.length > 0),
   },
-  gallery: { key: "gallery", title: "Gallery", anchor: "Gallery", hasData: (r) => r.media.some((m) => m.kind === "image") },
+  // The lead image is the hero, so a gallery needs at least one more.
+  gallery: {
+    key: "gallery",
+    title: "Gallery",
+    anchor: "Gallery",
+    hasData: (r) => r.media.filter((m) => m.kind === "image").length > 1,
+  },
   documentaries: {
     key: "documentaries",
     title: "Documentaries and talks",

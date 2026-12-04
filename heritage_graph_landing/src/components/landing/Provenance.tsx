@@ -23,30 +23,32 @@ const STEPS: Step[] = [
   },
 ];
 
+/** How records are sourced and reviewed: a quiet reference block, not a peer of the collection above it. */
 export function Provenance() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-20 md:px-8" aria-labelledby="provenance-h">
-      <h2 id="provenance-h" className="mb-6 border-b pb-3 text-3xl">
-        Sources and review
-      </h2>
-      <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-        <div className="space-y-4 font-serif text-lg text-muted-foreground">
-          <p>
-            HeritageGraph is a platform by CAIR-Nepal for publishing cultural heritage data as
-            linked open data. Records are modelled on the CIDOC-CRM ontology, extended with PROV-O
-            for provenance.
-          </p>
-          <p>
-            Published data is released under the Creative Commons Attribution 4.0 International
-            licence (CC BY 4.0), unless a resource carries a more restrictive access tier.
-          </p>
+    <section className="border-t bg-surface-low" aria-labelledby="provenance-h">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 md:px-8 lg:grid-cols-[1fr_2fr] lg:gap-14">
+        <div>
+          <h2 id="provenance-h" className="text-2xl">
+            Sources and review
+          </h2>
+          <div className="mt-4 space-y-3 text-sm text-muted-foreground">
+            <p>
+              HeritageGraph is a platform by CAIR-Nepal for publishing cultural heritage data as
+              linked open data. Records are modelled on the CIDOC-CRM ontology, extended with PROV-O
+              for provenance.
+            </p>
+            <p>
+              Published data is released under the Creative Commons Attribution 4.0 International
+              licence (CC BY 4.0), unless a resource carries a more restrictive access tier.
+            </p>
+          </div>
         </div>
-        <ol className="grid gap-px border bg-border sm:grid-cols-2">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="bg-background p-5 md:p-6">
-              <span className="label-caps text-accent">Step {i + 1}</span>
-              <h3 className="mt-2 text-xl">{s.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{s.body}</p>
+        <ol className="grid list-inside list-decimal gap-x-10 gap-y-5 text-sm sm:grid-cols-2">
+          {STEPS.map((s) => (
+            <li key={s.title} className="marker:text-muted-foreground">
+              <h3 className="inline font-serif text-lg">{s.title}</h3>
+              <p className="mt-1 text-muted-foreground">{s.body}</p>
             </li>
           ))}
         </ol>

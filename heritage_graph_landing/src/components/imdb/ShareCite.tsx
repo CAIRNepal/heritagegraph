@@ -10,7 +10,7 @@ interface ShareCiteProps {
   slug?: string;
 }
 
-const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:text-accent";
+const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:underline";
 
 /** Share (Web Share API, copy-link fallback) and Cite this (APA, MLA, Chicago). */
 export function ShareCite({ title, slug }: ShareCiteProps) {
@@ -113,7 +113,7 @@ export function ShareCite({ title, slug }: ShareCiteProps) {
           <p className="font-serif text-sm">{citation()}</p>
           <button
             type="button"
-            className="border px-3 py-1 text-sm hover:text-accent"
+            className="border px-3 py-1 text-sm hover:underline"
             onClick={() => copy(citation(), "Citation copied")}
           >
             Copy citation

@@ -1,6 +1,7 @@
 import type { ApiCard, ApiImage, ApiRecord, ApiRelation } from "@/lib/catalog-api";
 import {
   isHeritageCategory,
+  type ConnectedPerson,
   type HeritageCategory,
   type HeritageRecord,
   type LabelledValue,
@@ -8,6 +9,8 @@ import {
   type RecordCard,
   type RecordRelation,
   type ThemeTag,
+  type TimelineEra,
+  type TimelineEvent,
 } from "@/lib/heritage-record";
 
 /**
@@ -80,6 +83,65 @@ function fact(facts: ApiRecord["facts"], label: string): string {
   return facts.find((f) => f.label === label)?.value ?? "";
 }
 
+/** Catalogue facts that date a record (mirrors the backend's dating facts). */
+const DATE_FACTS = new Set(["Built", "When", "Born", "Died"]);
+
+/** A sortable year from a formatted date ("c. 1702", "325 CE", "200 BCE"), else null. */
+function yearOf(date: string): number | null {
+  const m = date.match(/(\d{1,4})/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  return /BCE?/i.test(date) ? -year : year;
+}
+
+/**
+ * People connected to the record: related person records, each with the
+ * relation as their role. Only accepted, published relations reach the API.
+ */
+export function toPeople(api: ApiRecord): ConnectedPerson[] {
+  const seen = new Set<string>();
+  const people: ConnectedPerson[] = [];
+  for (const r of api.relations) {
+    if (r.target.category !== "persons" || !r.target.name || seen.has(r.target.name)) continue;
+    seen.add(r.target.name);
+    people.push({
+      slug: r.target.linkable && r.target.id ? r.target.id : undefined,
+      name: r.target.name,
+      role: r.label,
+      category: "persons",
+      dates: r.target.date ? `${(r.target.date_label || "").toLowerCase()} ${r.target.date}`.trim() : undefined,
+    });
+  }
+  return people;
+}
+
+/**
+ * A timeline from what is recorded: the record's own dating facts plus related
+ * records that carry a date, in year order. Fewer than two dated events is not
+ * a timeline (the hero already shows a single date), so it stays empty.
+ */
+export function toTimeline(api: ApiRecord): TimelineEra[] {
+  const events: TimelineEvent[] = [];
+  for (const f of api.facts) {
+    if (DATE_FACTS.has(f.label) && f.value) {
+      events.push({ title: f.label, summary: api.name, date: f.value });
+    }
+  }
+  for (const r of api.relations) {
+    if (!r.target.date || !r.target.name) continue;
+    events.push({
+      title: r.target.name,
+      summary: [r.label, r.target.date_label].filter(Boolean).join(" · "),
+      date: r.target.date,
+    });
+  }
+  if (events.length < 2) return [];
+  // Undated-looking values keep their order, after every dated one.
+  const year = (e: TimelineEvent) => yearOf(e.date) ?? Number.MAX_SAFE_INTEGER;
+  events.sort((a, b) => year(a) - year(b));
+  return [{ label: "Recorded dates", events }];
+}
+
 export function toRecord(api: ApiRecord): HeritageRecord {
   const card = toCard(api);
   const relations = api.relations.filter((r) => r.target.name).map(toRelation);
@@ -122,9 +184,9 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     themes,
     significance: [],
     summary: lead ?? "",
-    timeline: [],
+    timeline: toTimeline(api),
     media: api.media.map((m, i) => toMedia(m, api.name, i)),
-    people: [],
+    people: toPeople(api),
     reflections: [],
     essay:
       more.length > 0 ? { paragraphs: more, source: api.sources[0]?.name ?? "", keywords: [] } : undefined,

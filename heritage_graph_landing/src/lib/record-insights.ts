@@ -1,0 +1,119 @@
+import type { HeritageRecord } from "@/lib/heritage-record";
+import { NEPAL_OUTLINE, NEPAL_VIEW_BOUNDS } from "@/lib/nepal-outline";
+
+/**
+ * Facts the record page can work out from what a record already holds, so a
+ * thin record still reads as a full one without anything being invented:
+ * how long ago a dated record was made, where it sits in Nepal, and which
+ * parts of the record are still empty.
+ */
+
+/** Kathmandu Durbar Square: the reference point a reader already knows. */
+export const KATHMANDU = { name: "Kathmandu", lat: 27.7042, lng: 85.3067 } as const;
+
+/** A plain four-digit (or shorter) CE year, e.g. "1806". Ranges, centuries and BCE dates are left alone. */
+export function plainYear(value: string): number | undefined {
+  const m = /^\s*(\d{3,4})\s*(CE|AD)?\s*$/i.exec(value);
+  return m ? Number(m[1]) : undefined;
+}
+
+/** "220 years ago" for a plain year in the past; undefined for anything else. */
+export function yearsAgo(value: string, now: Date = new Date()): string | undefined {
+  const year = plainYear(value);
+  if (year === undefined) return undefined;
+  const n = now.getUTCFullYear() - year;
+  if (n < 1) return undefined;
+  return n === 1 ? "1 year ago" : `${n.toLocaleString("en-GB")} years ago`;
+}
+
+/** Great-circle distance in kilometres. */
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+const POINTS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"] as const;
+
+/** The compass point from `from` to `to`, in eight directions. */
+export function compassPoint(from: { lat: number; lng: number }, to: { lat: number; lng: number }): string {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const y = Math.sin(rad(to.lng - from.lng)) * Math.cos(rad(to.lat));
+  const x =
+    Math.cos(rad(from.lat)) * Math.sin(rad(to.lat)) -
+    Math.sin(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.cos(rad(to.lng - from.lng));
+  const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  return POINTS[Math.round(bearing / 45) % 8];
+}
+
+/** "About 185 km west of Kathmandu", or "In Kathmandu" within 5 km. */
+export function fromKathmandu(at: { lat: number; lng: number }): string {
+  const d = distanceKm(KATHMANDU, at);
+  if (d < 5) return "In Kathmandu";
+  const km = d < 20 ? Math.round(d) : Math.round(d / 5) * 5;
+  return `About ${km} km ${compassPoint(KATHMANDU, at)} of Kathmandu`;
+}
+
+/** True when the point falls inside the map's frame of Nepal. */
+export function inNepalFrame(at: { lat: number; lng: number }): boolean {
+  const b = NEPAL_VIEW_BOUNDS;
+  return at.lng >= b.west && at.lng <= b.east && at.lat >= b.south && at.lat <= b.north;
+}
+
+/** Project a point into an SVG box of the given width, keeping Nepal's proportions (equirectangular, cos-corrected). */
+export function projector(width: number) {
+  const b = NEPAL_VIEW_BOUNDS;
+  const k = Math.cos((((b.north + b.south) / 2) * Math.PI) / 180);
+  const scale = width / ((b.east - b.west) * k);
+  const height = (b.north - b.south) * scale;
+  const project = (lng: number, lat: number) => [(lng - b.west) * k * scale, (b.north - lat) * scale] as const;
+  const outline = NEPAL_OUTLINE.map(([lng, lat]) => project(lng, lat).map((v) => v.toFixed(1)).join(",")).join(" ");
+  return { width, height, project, outline };
+}
+
+/** The place a record is at: its location field, else its "located at" relation. */
+export function placeOf(record: HeritageRecord): string {
+  if (record.origin) return record.origin;
+  const rel = record.relations.find((r) => r.direction === "out" && /location|located|place/i.test(`${r.predicate} ${r.label}`));
+  return rel?.target.name ?? "";
+}
+
+export interface Holding {
+  key: string;
+  label: string;
+  /** What the record has, e.g. "1 photograph"; undefined when it has nothing here. */
+  detail?: string;
+}
+
+/**
+ * What a record holds and what it still lacks, in the order a reader would
+ * look for them. Drives the "What this record holds" panel and its invitations
+ * to fill the gaps.
+ */
+export function holdings(record: HeritageRecord): Holding[] {
+  const photos = record.media.filter((m) => m.kind === "image").length;
+  const paragraphs = (record.summary ? 1 : 0) + (record.essay?.paragraphs.length ?? 0);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  // A one-line summary ("Hindu temple in Tansen, Nepal") is a label, not a description.
+  const described = paragraphs > 1 || record.summary.length > 120;
+  return [
+    { key: "photo", label: "Photographs", detail: photos ? plural(photos, "photograph", "photographs") : undefined },
+    { key: "place", label: "Location", detail: record.coordinates ? "Mapped" : placeOf(record) || undefined },
+    { key: "date", label: "Date", detail: record.period || undefined },
+    { key: "nepali", label: "Name in Nepali", detail: record.nameNe || undefined },
+    { key: "history", label: "History and description", detail: described ? plural(paragraphs, "paragraph", "paragraphs") : undefined },
+    {
+      key: "links",
+      label: "Connections",
+      detail: record.relations.length ? plural(record.relations.length, "link", "links") : undefined,
+    },
+    {
+      key: "sources",
+      label: "Sources",
+      detail: record.citations.length ? [...new Set(record.citations.map((c) => c.name).filter(Boolean))].join(", ") || "Cited" : undefined,
+    },
+  ];
+}

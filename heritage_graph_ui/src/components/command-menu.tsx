@@ -24,6 +24,7 @@ import {
 
 import { useChatStore } from '@/lib/chat/useChatStore';
 import { getPublicApiUrl } from '@/lib/api-base';
+import { cn } from '@/lib/utils';
 
 // universal_search returns results grouped by plural key; the detail route is
 // /knowledge/<singular-domain>/view/<id>.
@@ -206,23 +207,45 @@ export function CommandMenu() {
   );
 }
 
-/** A header button that opens the palette and shows the ⌘K hint. */
-export function CommandMenuTrigger() {
-  const dispatch = React.useCallback(() => {
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }),
+function openPalette() {
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
+}
+
+/**
+ * The bar's search, in the landing site's shape: a wide field between the
+ * brand and the utilities, with the search icon at its end. It opens the
+ * palette (⌘K) rather than taking text itself, so there is one search with
+ * one set of results. Where the bar is narrow, the `icon` variant stands in.
+ */
+export function CommandMenuTrigger({ variant = 'field', className }: { variant?: 'field' | 'icon'; className?: string }) {
+  if (variant === 'icon') {
+    return (
+      <button
+        type="button"
+        onClick={openPalette}
+        aria-label="Open search"
+        className={cn(
+          'inline-flex size-11 shrink-0 items-center justify-center border border-border text-foreground transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          className,
+        )}
+      >
+        <IconSearch className="size-4" aria-hidden="true" />
+      </button>
     );
-  }, []);
+  }
   return (
     <button
       type="button"
-      onClick={dispatch}
-      aria-label="Open search (Command or Control + K)"
-      className="hidden @[44rem]/header:inline-flex items-center gap-2 border border-border bg-transparent px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+      onClick={openPalette}
+      aria-label="Search HeritageGraph (Command or Control + K)"
+      className={cn(
+        'flex h-11 w-full min-w-0 items-center gap-3 border border-border bg-transparent pr-3 pl-4 text-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        className,
+      )}
     >
-      <IconSearch className="h-3.5 w-3.5" />
-      <span>Search…</span>
-      <kbd className="ml-1 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+      <span className="min-w-0 flex-1 truncate text-left">Search HeritageGraph</span>
+      <kbd className="hidden bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground @[64rem]/header:inline">⌘K</kbd>
+      <IconSearch className="size-4 shrink-0 text-foreground" aria-hidden="true" />
     </button>
   );
 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
+import { BrandMark } from "@/components/BrandMark";
+import { LanguageToggle } from "@/components/header/LanguageToggle";
 import { trapTabTarget } from "@/lib/header-search";
 import { MENU_GROUPS } from "@/lib/menu-groups";
 
@@ -61,7 +63,7 @@ export function MenuDrawer() {
         aria-controls={id}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-2 border px-3 hover:border-foreground"
+        className="inline-flex h-11 shrink-0 items-center gap-2 border px-3 hover:border-foreground"
       >
         <Menu className="h-4 w-4" aria-hidden />
         <span className="label-caps hidden sm:inline">Menu</span>
@@ -83,13 +85,16 @@ export function MenuDrawer() {
             className="h-full w-full max-w-sm overflow-y-auto border-r bg-background p-6"
           >
             <div className="mb-6 flex items-center justify-between">
-              <span className="font-serif text-xl">HeritageGraph</span>
+              <span className="flex items-center gap-2.5">
+                <BrandMark className="h-9 w-auto" />
+                <span className="font-serif text-xl tracking-tight">HeritageGraph</span>
+              </span>
               <button
                 ref={closeRef}
                 type="button"
                 aria-label="Close menu"
                 onClick={close}
-                className="inline-flex h-9 w-9 items-center justify-center border hover:border-foreground"
+                className="inline-flex h-11 w-11 items-center justify-center border hover:border-foreground"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -101,7 +106,7 @@ export function MenuDrawer() {
                   <ul className="flex flex-col">
                     {g.links.map((l) => (
                       <li key={l.label}>
-                        <Link href={l.href} onClick={close} className="block py-2 text-sm hover:text-accent">
+                        <Link href={l.href} onClick={close} className="block py-2 text-sm hover:underline">
                           {l.label}
                         </Link>
                       </li>
@@ -110,6 +115,11 @@ export function MenuDrawer() {
                 </section>
               ))}
             </nav>
+            {/* The header hides the language choice below md; it lives here instead. */}
+            <section className="mt-8 border-t pt-6 lg:hidden">
+              <h2 className="label-caps mb-3 text-muted-foreground">Record names</h2>
+              <LanguageToggle />
+            </section>
           </div>
         </div>
       )}

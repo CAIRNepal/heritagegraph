@@ -5,174 +5,150 @@ import { EndpointCard, type Endpoint } from "@/components/api-docs/EndpointCard"
 export const metadata: Metadata = {
   title: "API | HeritageGraph",
   description:
-    "Public, read-only HeritageGraph API: discovery, search, featured records, records and related records.",
+    "Public, read-only HeritageGraph API: the catalog of published records, and the reviewed knowledge graph.",
 };
 
 const BASE = `${PUBLIC_API_URL}/api/v1/cidoc`;
 const CATEGORY_KEYS = "monuments | festivals | deities | persons | guthis | rituals";
 
-const ROW = `{
-    "id": "12",
-    "resource": "monuments",
-    "type": "Monument",
-    "name": "...",
-    "summary": "...",
-    "location_hint": "...",
-    "cultural_entity_id": null,
-    "status": "accepted",
-    "is_published": true,
-    "has_media": false
-  }`;
+const CARD = `{
+      "id": "Q1062530",
+      "wikidata_id": "Q1062530",
+      "ref": "hg-structure-12",
+      "category": "monuments",
+      "kind": "structure",
+      "class_label": "Architectural structure",
+      "name": "...",
+      "name_ne": "...",
+      "summary": "...",
+      "type": "temple",
+      "location": "...",
+      "image": { "url": "...", "thumb_url": "...", "license": "CC BY-SA 4.0", ... } | null
+    }`;
 
 const endpoints: Endpoint[] = [
   {
-    id: "discovery",
-    title: "Discovery",
-    path: "/api/v1/cidoc/discovery/",
+    id: "records",
+    title: "Records",
+    path: "/api/v1/cidoc/public/records/",
     summary:
-      "Paginated list of published records in one category, with counts for every category. An empty q lists the newest records.",
+      "Browse and search the published catalog: one page of record cards, with how many results each category holds. This is the endpoint this site is built on.",
     params: [
-      { name: "type", type: CATEGORY_KEYS, description: "Category to list. Default persons. Unknown values return 400." },
-      { name: "q", type: "string", description: "Optional case-insensitive text search." },
-      {
-        name: "page",
-        type: "integer",
-        description: "1-based page. Values below 1 become 1; a page past the end returns empty results.",
-      },
-      { name: "page_size", type: "integer", description: "Rows per page. Default 100, maximum 100." },
+      { name: "category", type: CATEGORY_KEYS, description: "Optional. Omit for every category. Unknown values return 400." },
+      { name: "q", type: "string", description: "Optional text search across names (Nepali labels included) and descriptions." },
+      { name: "has_image", type: "boolean", description: "Only records with a credited image." },
+      { name: "sort", type: "name | recent", description: "Default name. recent is newest first, across categories." },
+      { name: "page", type: "integer", description: "1-based page." },
+      { name: "page_size", type: "integer", description: "Default 24, maximum 60. Pages deeper than 600 results return 400: narrow the search." },
     ],
-    curl: `curl "${BASE}/discovery/?type=monuments&q=stupa&page=1&page_size=12"`,
+    curl: `curl "${BASE}/public/records/?category=monuments&q=stupa&page_size=12"`,
     fetch: `const res = await fetch(
-  "${BASE}/discovery/?type=monuments&q=stupa&page=1&page_size=12",
+  "${BASE}/public/records/?category=monuments&q=stupa&page_size=12",
 );
 const data = await res.json();`,
     response: `{
   "q": "stupa",
-  "type": "monuments",
+  "category": "monuments",
   "counts": { "monuments": 0, "festivals": 0, "deities": 0,
               "persons": 0, "guthis": 0, "rituals": 0 },
-  "results": [
-  ${ROW}
-  ],
+  "total": 0,
   "page": 1,
   "page_size": 12,
-  "total": 0,
   "total_pages": 1,
-  "next": null,
-  "previous": null
-}`,
-    notes:
-      "counts reflect the current q across all categories. next and previous are absolute URLs or null.",
-  },
-  {
-    id: "featured",
-    title: "Featured",
-    path: "/api/v1/cidoc/featured/",
-    summary:
-      "The most recently added published records, newest first, optionally limited to one category.",
-    params: [
-      { name: "type", type: CATEGORY_KEYS, description: "Optional category. Default: all categories." },
-      { name: "limit", type: "integer", description: "Maximum rows. Default 6, maximum 24." },
-    ],
-    curl: `curl "${BASE}/featured/?type=festivals&limit=6"`,
-    fetch: `const res = await fetch("${BASE}/featured/?type=festivals&limit=6");
-const data = await res.json();`,
-    response: `{
-  "type": "festivals",
-  "limit": 6,
   "results": [
-  ${ROW}
+    ${CARD}
   ]
 }`,
-    notes: "type is an empty string when no category was requested.",
-  },
-  {
-    id: "search",
-    title: "Search",
-    path: "/api/v1/cidoc/search/",
-    summary:
-      "Cross-model text search. Returns full serialised records grouped by model. Anonymous callers only receive published records.",
-    params: [
-      { name: "q", type: "string", required: true, description: "Search text. Missing or empty returns 400." },
-    ],
-    curl: `curl "${BASE}/search/?q=kumari"`,
-    fetch: `const res = await fetch("${BASE}/search/?q=kumari");
-const groups = await res.json();`,
-    response: `{
-  "persons": [ { ... } ],
-  "locations": [],
-  "events": [],
-  "traditions": [],
-  "deities": [],
-  "guthis": [],
-  "structures": [],
-  "rituals": [],
-  "festivals": [],
-  "monuments": []
-}`,
+    notes:
+      "counts reflect the current q and has_image across all categories. id is the Wikidata QID when the record has one, else its local reference; ref is always the local reference.",
   },
   {
     id: "record",
     title: "Record",
-    path: "/api/v1/cidoc/{resource}/{id}/",
+    path: "/api/v1/cidoc/public/records/{id}/",
     summary:
-      "A single published record. {resource} is the category key returned in each discovery row (monuments, festivals, deities, persons, guthis, rituals) and {id} is the row id.",
+      "One published record with its narrative, catalogue facts, credited images, sources, ontology class and its accepted relations to other published records.",
     params: [
-      { name: "resource", type: CATEGORY_KEYS, required: true, description: "Path segment: category key." },
-      { name: "id", type: "string", required: true, description: "Path segment: record id from a discovery row." },
+      {
+        name: "id",
+        type: "string",
+        required: true,
+        description: "A Wikidata QID (Q1062530) or a local reference (hg-structure-12). A non-canonical id redirects (308) to the canonical one.",
+      },
     ],
-    curl: `curl "${BASE}/monuments/12/"`,
-    fetch: `const res = await fetch("${BASE}/monuments/12/");
+    curl: `curl "${BASE}/public/records/Q1062530/"`,
+    fetch: `const res = await fetch("${BASE}/public/records/Q1062530/");
 if (!res.ok) throw new Error(String(res.status));
 const record = await res.json();`,
     response: `{
-  "id": 12,
-  "name": "...",
-  ...  // category-specific fields
+  ...card fields,
+  "labels": { "en": "...", "ne": "..." },
+  "paragraphs": ["..."],
+  "facts": [ { "label": "Built", "value": "1702" } ],
+  "coordinates": { "lat": 27.67, "lng": 85.43 } | null,
+  "media": [ { "url": "...", "license": "...", "artist": "..." } ],
+  "relations": [
+    { "predicate": "dedicated_to", "label": "Dedicated to", "direction": "out",
+      "source_citation": "...",
+      "target": { "id": "...", "name": "...", "category": "deities",
+                  "linkable": true, "date": "", "date_label": "" } }
+  ],
+  "sources": [ { "name": "Wikidata", "citation": "...", "url": "..." } ],
+  "ontology": { "class_label": "...", "class_iri": "...", "crm_label": "...", "crm_iri": "..." },
+  "external_ids": { "wikidata": "https://www.wikidata.org/wiki/Q1062530" },
+  "license": "...",
+  "updated_at": "2026-01-01T00:00:00+00:00"
 }`,
-    notes: "Fields differ per category. See the OpenAPI schema for the full list.",
+    notes:
+      "Unpublished, restricted and unknown records are 404. Relations come only from accepted claims whose other end is also published.",
   },
   {
-    id: "related",
-    title: "Related records",
-    path: "/api/v1/cidoc/related/",
+    id: "graph",
+    title: "Knowledge graph",
+    path: "/api/v1/cidoc/kg/graph/",
     summary:
-      "Published records that reference the given record, grouped by referring type. Only published records are returned.",
+      "The reviewed public knowledge graph as nodes and edges, typed by ontology class, with provenance for every edge backed by a claim. The museum and the graph view render this.",
     params: [
-      { name: "domain", type: "string", required: true, description: "Ontology key of the record being viewed." },
-      { name: "id", type: "string", required: true, description: "Id of that record." },
-      {
-        name: "group",
-        type: "string",
-        description: "Optional ontology key of the referring type, to return one group.",
-      },
-      { name: "page", type: "integer", description: "Page number applied per group. Default 1." },
-      { name: "page_size", type: "integer", description: "Items per group. Default 10, maximum 50." },
+      { name: "include_lux", type: "none | linked", description: "Also return Yale LUX collection records linked to the graph. Default none." },
+      { name: "node_limit", type: "integer", description: "Default 2000, maximum 5000." },
+      { name: "edge_limit", type: "integer", description: "Default 3000, maximum 10000." },
     ],
-    curl: `curl "${BASE}/related/?domain=deity&id=3"`,
-    fetch: `const res = await fetch("${BASE}/related/?domain=deity&id=3");
-const related = await res.json();`,
+    curl: `curl "${BASE}/kg/graph/?include_lux=none"`,
+    fetch: `const res = await fetch("${BASE}/kg/graph/?include_lux=none");
+const graph = await res.json();`,
     response: `{
-  "domain": "deity",
-  "entity_id": "3",
-  "page": 1,
-  "page_size": 10,
-  "group": null,
-  "total_related": 0,
-  "groups": [
-    {
-      "domain_key": "...",
-      "display_type": "...",
-      "count": 0,
-      "page": 1,
-      "page_size": 10,
-      "has_more": false,
-      "results": [
-        { "id": "...", "domain_key": "...", "name": "...",
-          "summary": "...", "display_type": "..." }
-      ]
-    }
-  ]
+  "graph": "https://cair-nepal.org/heritagegraph/graph/public",
+  "scope": "reviewed",
+  "nodes": [ { "id": "<resource IRI>", "types": ["<class IRI>"], "label": "...",
+               "comment": "...", "lat": "...", "long": "...",
+               "clusterAliases": [], "recordSource": { ... } } ],
+  "edges": [ { "source": "<IRI>", "target": "<IRI>", "predicate": "<IRI>",
+               "predicateLabel": "...",
+               "provenance": { "source": "...", "confidence": "...", ... } | null } ],
+  "counts": { "nodes": 0, "edges": 0, "edgesWithProvenance": 0 }
+}`,
+    notes:
+      "Served from a shared cache that is refreshed whenever the graph changes; the X-KG-Cache header says hit, stale (served while it rebuilds) or built. Records judged to be the same subject are merged into one node.",
+  },
+  {
+    id: "neighborhood",
+    title: "Neighbourhood",
+    path: "/api/v1/cidoc/kg/neighborhood/",
+    summary: "Every edge into and out of one resource in the public graph, for expanding a node.",
+    params: [
+      { name: "uri", type: "string", required: true, description: "The resource IRI (a node id from the graph)." },
+      { name: "limit", type: "integer", description: "Default 50, maximum 200." },
+      { name: "include_lux", type: "none | linked", description: "Also follow links to Yale LUX records." },
+    ],
+    curl: `curl "${BASE}/kg/neighborhood/?uri=<resource IRI>&limit=60"`,
+    fetch: `const params = new URLSearchParams({ uri: nodeId, limit: "60" });
+const res = await fetch(\`${BASE}/kg/neighborhood/?\${params}\`);
+const { edges } = await res.json();`,
+    response: `{
+  "uri": "<resource IRI>",
+  "count": 1,
+  "edges": [ { "direction": "outbound", "predicate": "<IRI>",
+               "value": "<IRI or literal>", "valueLabel": "...", "valueType": "<class IRI>" } ]
 }`,
   },
 ];
@@ -208,7 +184,7 @@ export default function ApiPage() {
 
       <nav aria-label="Endpoints" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {endpoints.map((e) => (
-          <a key={e.id} href={`#${e.id}`} className="hover:text-accent">
+          <a key={e.id} href={`#${e.id}`} className="hover:underline">
             {e.title}
           </a>
         ))}

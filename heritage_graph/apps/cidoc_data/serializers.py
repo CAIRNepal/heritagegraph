@@ -868,15 +868,16 @@ class VisibleAssertionsMixin:
     """Nested ``assertions`` limited to what the requesting viewer may see.
 
     Both ends of every embedded assertion must be visible (see
-    ``list_visibility.apply_assertion_visibility``); without a request the
+    ``list_visibility.apply_assertion_read_visibility``), and pending or
+    rejected claims only reach reviewers and their owners; without a request the
     viewer is anonymous.
     """
 
     def get_assertions(self, obj):
-        from .list_visibility import apply_assertion_visibility
+        from .list_visibility import apply_assertion_read_visibility
 
         request = self.context.get("request")
-        visible = apply_assertion_visibility(obj.assertions.all(), request)
+        visible = apply_assertion_read_visibility(obj.assertions.all(), request)
         return HeritageAssertionSerializer(
             visible, many=True, context=self.context
         ).data

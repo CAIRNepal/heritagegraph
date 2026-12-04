@@ -32,7 +32,7 @@ def _int(request, name: str, default: int) -> int | None:
 
 
 def _order(qs, sort: str):
-    return qs.order_by("-id") if sort == "recent" else qs.order_by("name", "id")
+    return qs.order_by("-created_at", "-id") if sort == "recent" else qs.order_by("name", "id")
 
 
 @extend_schema(
@@ -87,14 +87,20 @@ def public_records(request):
     total = sum(queryset(k).count() for k in kinds)
     window = page * size
 
-    rows: list[dict] = []
+    keyed: list[tuple] = []
     for kind in kinds:
         objs = list(_order(queryset(kind), sort)[:window])
-        rows.extend(cat.cards(kind, objs))
-    if sort == "name":
-        rows.sort(key=lambda r: (r["name"].casefold(), r["id"]))
-    else:
-        rows.sort(key=lambda r: r["id"], reverse=True)
+        for obj, row in zip(objs, cat.cards(kind, objs)):
+            # "recent" merges kinds by when each record was created; ids are
+            # QIDs or hg- refs and say nothing about age across models.
+            key = (
+                (row["name"].casefold(), row["id"])
+                if sort == "name"
+                else (-(obj.created_at.timestamp() if obj.created_at else 0), row["id"])
+            )
+            keyed.append((key, row))
+    keyed.sort(key=lambda kr: kr[0])
+    rows = [row for _, row in keyed]
     results = rows[(page - 1) * size : window]
 
     return Response(

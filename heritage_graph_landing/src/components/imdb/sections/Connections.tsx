@@ -32,7 +32,7 @@ export function Connections({ relations }: ConnectionsProps) {
                 <>
                   {t.slug && <Poster name={t.name} image={t.image} className="size-14 shrink-0" />}
                   <span className="min-w-0">
-                    <span className="block font-serif text-lg leading-5 group-hover:text-accent">{t.name}</span>
+                    <span className="block font-serif text-lg leading-5 group-hover:underline">{t.name}</span>
                     <span className="block text-sm text-muted-foreground">{t.classLabel}</span>
                   </span>
                 </>

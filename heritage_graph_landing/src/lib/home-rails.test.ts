@@ -39,9 +39,11 @@ describe("selectHomeRails", () => {
     expect(selectHomeRails(lists, { seed: -1 }).featured?.slug).toBe("f1");
   });
 
-  it("lists the next records as up next, never the featured one", () => {
+  it("lists up next from other categories first, never the featured record", () => {
     const r = selectHomeRails(lists, { seed: 0, upNext: 2 });
-    expect(r.upNext.map((x) => x.slug)).toEqual(["m2", "f1"]);
+    expect(r.featured?.slug).toBe("m1");
+    // f1 is the only other imaged category; the second pick tops up from the featured category.
+    expect(r.upNext.map((x) => x.slug)).toEqual(["f1", "m2"]);
   });
 
   it("has no featured record when nothing has an image, and nothing at all when empty", () => {

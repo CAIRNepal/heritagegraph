@@ -46,7 +46,7 @@ export function TimelineSection({ eras }: TimelineSectionProps) {
             onClick={() => setActive(i)}
             className={cn(
               "label-caps border px-4 py-2",
-              i === active ? "bg-primary text-primary-foreground" : "hover:text-accent",
+              i === active ? "bg-primary text-primary-foreground" : "hover:underline",
             )}
           >
             {e.label}

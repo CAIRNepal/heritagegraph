@@ -1,5 +1,9 @@
+import { CircleCheck, CircleDashed, FileJson, Plus } from "lucide-react";
+
 import { APP_URL, PUBLIC_API_URL } from "@/lib/config";
 import type { HeritageRecord } from "@/lib/heritage-record";
+import { holdings } from "@/lib/record-insights";
+import { cn } from "@/lib/utils";
 
 interface BlockProps {
   id: string;
@@ -9,12 +13,10 @@ interface BlockProps {
 
 function Block({ id, title, children }: BlockProps) {
   return (
-    <section aria-labelledby={id} className="space-y-3">
-      <div className="border-l-4 border-accent pl-3">
-        <h2 id={id} className="text-xl">
-          {title}
-        </h2>
-      </div>
+    <section aria-labelledby={id} className="space-y-4">
+      <h2 id={id} className="border-b pb-2 text-xl">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -34,7 +36,58 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 }
 
-/** What this record is, where its data comes from, and how to reuse it. */
+/**
+ * How complete the record is, part by part: what it holds, and an invitation
+ * to add each thing it lacks. A thin record says so plainly instead of
+ * looking finished.
+ */
+function Holdings({ record }: RecordSidebarProps) {
+  const items = holdings(record);
+  const held = items.filter((h) => h.detail).length;
+  return (
+    <Block id="holds-h" title="What this record holds">
+      <div>
+        <p className="flex items-baseline gap-2">
+          <span className="font-serif text-4xl leading-none">{held}</span>
+          <span className="text-sm text-muted-foreground">of {items.length} parts documented</span>
+        </p>
+        <div className="mt-3 flex gap-1" aria-hidden>
+          {items.map((h) => (
+            <span key={h.key} className={cn("h-1.5 flex-1", h.detail ? "bg-brand-teal" : "bg-surface-high")} />
+          ))}
+        </div>
+      </div>
+      <ul className="divide-y border text-sm">
+        {items.map((h) => (
+          <li key={h.key} className="flex items-center gap-3 px-3 py-2.5">
+            {h.detail ? (
+              <CircleCheck className="size-4 shrink-0 text-brand-teal" aria-label="Documented" />
+            ) : (
+              <CircleDashed className="size-4 shrink-0 text-muted-foreground" aria-label="Missing" />
+            )}
+            <span className={cn("min-w-0 flex-1", !h.detail && "text-muted-foreground")}>{h.label}</span>
+            {h.detail ? (
+              <span className="max-w-[45%] truncate text-right text-xs text-muted-foreground" title={h.detail}>
+                {h.detail}
+              </span>
+            ) : (
+              <a
+                href={`${APP_URL}/contribute`}
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent underline-offset-4 hover:underline"
+              >
+                <Plus className="size-3.5" aria-hidden />
+                Add
+                <span className="sr-only"> {h.label.toLowerCase()}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Block>
+  );
+}
+
+/** How complete the record is, what it is, where its data comes from, and how to reuse it. */
 export function RecordSidebar({ record }: RecordSidebarProps) {
   const rows: { label: string; value: React.ReactNode }[] = [];
   if (record.ontology) {
@@ -45,7 +98,7 @@ export function RecordSidebar({ record }: RecordSidebarProps) {
           {record.ontology.classLabel}
           <span className="block text-xs text-muted-foreground">
             CIDOC-CRM:{" "}
-            <a href={record.ontology.crmIri} rel="noopener noreferrer" className="underline hover:text-accent">
+            <a href={record.ontology.crmIri} rel="noopener noreferrer" className="underline underline-offset-2 hover:decoration-2">
               {record.ontology.crmLabel}
             </a>
           </span>
@@ -60,42 +113,22 @@ export function RecordSidebar({ record }: RecordSidebarProps) {
         <a
           href={`https://www.wikidata.org/wiki/${record.wikidataId}`}
           rel="noopener noreferrer"
-          className="underline hover:text-accent"
+          className="underline underline-offset-2 hover:decoration-2"
         >
           {record.wikidataId}
         </a>
       ),
     });
   }
-  rows.push({ label: "Record ID", value: record.slug });
+  if (record.slug !== record.wikidataId) rows.push({ label: "Record ID", value: record.slug });
   if (record.dataLicence) rows.push({ label: "Reuse", value: record.dataLicence });
   if (record.updatedAt && formatDate(record.updatedAt)) {
     rows.push({ label: "Updated", value: formatDate(record.updatedAt) });
   }
 
   return (
-    <aside className="space-y-8" aria-label="About this record">
-      <a
-        href={`${APP_URL}/contribute`}
-        className="block bg-primary px-4 py-3 text-center text-sm text-primary-foreground hover:bg-primary-container"
-      >
-        Contribute to this record
-      </a>
-
-      {record.coordinates && (
-        <Block id="where-h" title="Location">
-          <p className="text-sm text-muted-foreground">
-            {record.coordinates.lat.toFixed(5)}, {record.coordinates.lng.toFixed(5)}
-          </p>
-          <a
-            href={mapUrl(record.coordinates.lat, record.coordinates.lng)}
-            rel="noopener noreferrer"
-            className="block border px-4 py-2 text-center text-sm hover:text-accent"
-          >
-            View on map
-          </a>
-        </Block>
-      )}
+    <aside className="space-y-10 lg:sticky lg:top-36 lg:self-start" aria-label="About this record">
+      <Holdings record={record} />
 
       <Block id="about-h" title="About this record">
         <dl className="divide-y border bg-surface-low text-sm">
@@ -109,8 +142,9 @@ export function RecordSidebar({ record }: RecordSidebarProps) {
         <a
           href={`${PUBLIC_API_URL}/api/v1/cidoc/public/records/${encodeURIComponent(record.slug)}/`}
           rel="noopener noreferrer"
-          className="block border px-4 py-2 text-center text-sm hover:text-accent"
+          className="flex items-center justify-center gap-2 border px-4 py-2.5 text-sm hover:bg-surface-low hover:underline"
         >
+          <FileJson className="size-4" aria-hidden />
           View as open data (JSON)
         </a>
       </Block>

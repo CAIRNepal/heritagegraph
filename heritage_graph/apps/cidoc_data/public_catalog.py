@@ -358,6 +358,9 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
     return {
         "id": public_id(kind, obj.pk, qid),
         "wikidata_id": qid,
+        # Always the local reference (hg-<kind>-<pk>), even when ``id`` is a
+        # QID, so a client can address the record's own row.
+        "ref": f"hg-{kind.key}-{obj.pk}",
         "category": kind.category,
         "kind": kind.key,
         "class_label": kind.class_label,
@@ -390,6 +393,19 @@ def search_q(kind: Kind, q: str) -> Q:
 # ── relations ────────────────────────────────────────────────────────────
 
 
+#: Catalogue facts that date a record; the first one present dates a relation
+#: end, so a record page can place related people and events on a timeline.
+_DATE_FACT_LABELS = ("Built", "When", "Born", "Died")
+
+
+def _date_of(kind: Kind, obj: Any) -> tuple[str, str]:
+    """``(label, value)`` of the first dating fact, e.g. ``("Built", "1702")``."""
+    for f in facts(kind, obj):
+        if f["label"] in _DATE_FACT_LABELS:
+            return f["label"], f["value"]
+    return "", ""
+
+
 def _ref_for(obj: Any) -> dict[str, Any]:
     """Card-like summary for any relation end, catalog or not."""
     kind = KIND_BY_MODEL.get(type(obj))
@@ -397,6 +413,7 @@ def _ref_for(obj: Any) -> dict[str, Any]:
     qid = qids_for(type(obj), [obj.pk]).get(str(obj.pk))
     if kind is not None:
         c = card(kind, obj, qid)
+        date_label, date = _date_of(kind, obj)
         return {
             "id": c["id"],
             "wikidata_id": qid,
@@ -405,6 +422,8 @@ def _ref_for(obj: Any) -> dict[str, Any]:
             "class_label": kind.class_label,
             "image": c["image"],
             "linkable": True,
+            "date": date,
+            "date_label": date_label,
         }
     return {
         "id": qid or "",
@@ -414,6 +433,8 @@ def _ref_for(obj: Any) -> dict[str, Any]:
         "class_label": type(obj).__name__,
         "image": None,
         "linkable": False,
+        "date": "",
+        "date_label": "",
     }
 
 

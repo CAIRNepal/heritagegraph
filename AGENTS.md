@@ -152,6 +152,9 @@ The Django `ROOT_URLCONF` in base.py is set to `"urls"` — the file is at `heri
 ### 8. CIDOC reads go through one visibility resolver
 `apps/cidoc_data/list_visibility.py` is the only place that decides who may read a CIDOC row. It is an allowlist on `access_tier == "public"` (null/unknown tiers are withheld); contributors also see their own rows, staff see all, and a relation (assertion, cluster membership) needs both ends visible. Never filter inline: `ContributionFlowMixin.get_queryset` applies it to every non-mutating action, including custom `@action`s. `apps/cidoc_data/test_access_layer.py` holds the leak fixture and a route-coverage meta-test that fails when a route or action under the data plane is neither covered nor explicitly exempted in `ROUTE_COVERAGE`.
 
+### 9. Two public read contracts (`docs/adr/0001-two-read-contracts.md`)
+Public pages read the catalog (`/cidoc/public/records/`); graph surfaces (museum, graph view) read `/cidoc/kg/graph/` + `/cidoc/kg/neighborhood/`. Anonymous users see **accepted** assertions only (`apply_assertion_read_visibility`). No silent demo fallback: the museum is live by default (`NEXT_PUBLIC_MUSEUM_DEFAULT_SOURCE=demo` overrides), the frozen snapshot is a labelled sample at `?source=demo`, and the backend never backfills prose by label. `kg/graph` is cached in Redis with a version token bumped on every store write (`apps/graph/kg_engine/graph_cache.py`, header `X-KG-Cache`). The landing server sends `X-HeritageGraph-Server-Key` (`LANDING_SERVER_KEY`, same value on backend and landing) for its own `trusted_server` throttle scope. The `kgmaintenance` service runs `manage.py kg_maintenance --loop` (drains `RDFSyncOutbox`, purges orphans); `/health/detailed/` reports `kg_sync`.
+
 ---
 
 ## 🔌 API Endpoints Summary
@@ -320,6 +323,7 @@ Separate deployment; reads the public API only (anonymous, no auth, no curator c
 
 - `/` — hero + search, featured record and one rail per category (from `public/records/`), provenance section, contribute callout. Server-rendered per request (`force-dynamic`); backend reads are cached.
 - `/explore` — server-rendered search, category tabs with counts and pagination over `public/records/`; state lives in the URL (works without JavaScript).
+- `/how-it-works` — public explainer: animated record and reviewer journeys, the seven ways to contribute, the role ladder, and how to become a reviewer, moderator or admin. Content in `src/lib/how-it-works.ts`; notes in `documentation/contribution/PLATFORM_WORKFLOWS.md`.
 - `/heritage/<Wikidata id or hg- reference>` — the record page, read from `public/records/<ref>/`; `/view/<category>/<pk>` redirects to it. Full data, deployment and gotchas: `documentation/deployment/LANDING_SITE.md`.
 - `/api` — human docs for the public API (endpoint cards with example requests, link to `/schema/public/`).
 - `/view/[resource]/[id]` — public record page (`resource` is a category key, e.g. `monuments`); shows the record plus a related-records panel from `related/` when it returns groups, and a link to the record's graph view in the curator app. Unknown or unpublished records render a 404.
@@ -341,6 +345,7 @@ Separate deployment; reads the public API only (anonymous, no auth, no curator c
 | `frontend` | custom (heritage_graph_ui/Dockerfile) | 3000 | `frontend.localhost` |
 | `landing` | custom (heritage_graph_landing/Dockerfile, standalone Next.js build) | 3000 | `landing.localhost` |
 | `oxigraph` | ghcr.io/oxigraph/oxigraph | 7878 | — (internal RDF/SPARQL) |
+| `kgmaintenance` | backend image, `kg_maintenance --loop` | — | — (Coolify/Dokploy: outbox drain + orphan purge) |
 
 ---
 

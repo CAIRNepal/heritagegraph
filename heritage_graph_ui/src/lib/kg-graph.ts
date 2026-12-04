@@ -65,6 +65,10 @@ export interface KgGraphNode {
   clusterId?: string | null;
   canonicalMemberId?: string | null;
   clusterLabel?: string | null;
+  /** Labels of the other records collapsed into this one (server-side). */
+  clusterAliases?: string[];
+  /** IRIs of every record in this identity cluster, this one included. */
+  clusterMembers?: string[];
   typeScope?: string | null;
   /** curated HeritageGraph vs linked Yale LUX stub */
   sourceLayer?: 'curated' | 'lux';

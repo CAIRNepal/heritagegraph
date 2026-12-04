@@ -11,19 +11,19 @@ type RailProps = Omit<HomeRail, "key">;
 function Rail({ title, subtitle, items, href }: RailProps) {
   if (items.length === 0) return null;
   return (
-    <section className="mx-auto max-w-7xl px-5 pb-12 md:px-8">
+    <section className="mx-auto max-w-7xl px-5 pb-10 md:px-8 md:pb-12">
       <Link href={href} className="group mb-4 flex items-center gap-3 border-l-4 border-accent pl-3">
-        <h2 className="text-2xl group-hover:text-accent md:text-3xl">{title}</h2>
+        <h2 className="text-2xl group-hover:underline md:text-3xl">{title}</h2>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
         {subtitle && <span className="hidden text-sm text-muted-foreground sm:inline">{subtitle}</span>}
       </Link>
       <ul className="flex snap-x gap-4 overflow-x-auto pb-3">
         {items.map((r) => (
-          <li key={r.slug} className="w-40 shrink-0 snap-start border bg-surface-low md:w-48">
+          <li key={r.slug} className="w-36 shrink-0 snap-start border bg-surface-low sm:w-40 md:w-48">
             <Link href={`/heritage/${r.slug}`} className="group block">
               <Poster name={r.name} image={r.image} className="aspect-[3/4] w-full" />
               <div className="space-y-1 p-3">
-                <p className="line-clamp-2 font-serif text-base leading-5 group-hover:text-accent">{r.name}</p>
+                <p className="line-clamp-2 font-serif text-base leading-5 group-hover:underline">{r.name}</p>
                 {r.nameNe && (
                   <p lang="ne" className="text-xs text-muted-foreground">
                     {r.nameNe}
@@ -46,8 +46,8 @@ interface FeaturedHeroProps {
 
 function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
   return (
-    <section className="bg-tertiary text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 md:grid-cols-[1fr_320px] md:px-8">
+    <section className="bg-hero text-hero-foreground">
+      <div className="mx-auto grid max-w-7xl gap-6 px-5 py-6 md:grid-cols-[1fr_320px] md:px-8 md:py-8">
         <div>
           <Link href={`/heritage/${record.slug}`} className="group block">
             <Poster name={record.name} image={record.image} size="medium" priority className="aspect-video w-full" />
@@ -61,7 +61,7 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
             </p>
           )}
         </div>
-        <aside aria-label="Up next">
+        <aside aria-label="Up next" className="hidden md:block">
           <h2 className="label-caps mb-3 opacity-80">Up next</h2>
           <ul className="space-y-3">
             {upNext.map((r) => (
@@ -82,10 +82,10 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
   );
 }
 
-/** A rail needs a few image-bearing records; top up with the rest when a category has few photographs. */
+/** A rail of photographs when a category has enough of them; only a category with almost none falls back to unillustrated records. */
 async function railItems(category: (typeof CATEGORIES_IN_ORDER)[number]): Promise<RecordCard[]> {
   const withImage = await recordSource.list({ category, limit: 12, withImage: true });
-  if (withImage.length >= 6) return withImage;
+  if (withImage.length >= 3) return withImage;
   return imagesFirst([...withImage, ...(await recordSource.list({ category, limit: 12 }))]);
 }
 
@@ -113,7 +113,7 @@ export async function HomeRails() {
   return (
     <>
       {featured && <FeaturedHero record={featured} upNext={upNext} />}
-      <div className="pt-10">
+      <div className="pt-10 md:pt-12">
         {rails.map(({ key, ...rail }) => (
           <Rail key={key} {...rail} />
         ))}

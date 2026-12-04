@@ -13,7 +13,7 @@ export function SavedLink() {
     <Link
       href="/saved"
       aria-label={count > 0 ? `${count} saved` : "Saved"}
-      className="relative inline-flex h-9 items-center gap-2 px-2 text-sm hover:text-accent"
+      className="relative inline-flex h-11 items-center gap-2 px-2 text-sm hover:underline"
     >
       <Bookmark className="size-4" aria-hidden />
       <span className="hidden sm:inline" aria-hidden>

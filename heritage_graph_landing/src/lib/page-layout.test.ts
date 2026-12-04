@@ -12,8 +12,12 @@ function makeRecord(overrides: Partial<HeritageRecord> = {}): HeritageRecord {
 const keys = (r: HeritageRecord) => buildPageLayout(r).sections.map((s) => s.key);
 
 describe("buildPageLayout sections", () => {
-  it("renders only the overview for a record with no optional data", () => {
-    expect(keys(makeRecord())).toEqual(["overview"]);
+  it("renders no section for a record with no optional data (the hero carries the summary)", () => {
+    expect(keys(makeRecord())).toEqual([]);
+  });
+
+  it("shows the overview only when there are visiting details to add to the hero", () => {
+    expect(keys(makeRecord({ visit: { holder: "Trust" } }))).toEqual(["overview"]);
   });
 
   it("includes a section once its data exists, in page order", () => {
@@ -23,7 +27,7 @@ describe("buildPageLayout sections", () => {
       timeline: [{ label: "Origin", events: [{ title: "Built", summary: "s", date: "1697" }] }],
       catalogue: [{ label: "Accession", value: "HG-1" }],
     });
-    expect(keys(record)).toEqual(["overview", "recognition", "provenance", "faq", "catalogue"]);
+    expect(keys(record)).toEqual(["recognition", "provenance", "faq", "catalogue"]);
   });
 
   it("hides the timeline when every era is empty", () => {
@@ -37,8 +41,10 @@ describe("buildPageLayout anchors", () => {
   it("lists anchors only for present anchorable sections, in page order", () => {
     const full = makeRecord({
       timeline: [{ label: "Origin", events: [{ title: "Built", summary: "s", date: "1697" }] }],
+      visit: { holder: "Trust" },
       media: [
         { id: "m1", kind: "image", caption: "c", alt: "a", credit: "x", licence: "CC BY 4.0" },
+        { id: "m2", kind: "image", caption: "c", alt: "a", credit: "x", licence: "CC BY 4.0" },
       ],
       reflections: [{ title: "t", author: "a", body: "b", date: "d" }],
       faq: [{ question: "Q?", answer: "A." }],
@@ -55,7 +61,7 @@ describe("buildPageLayout anchors", () => {
   });
 
   it("omits anchors for hidden sections", () => {
-    expect(buildPageLayout(makeRecord()).anchors).toEqual([{ id: "overview", label: "Overview" }]);
+    expect(buildPageLayout(makeRecord()).anchors).toEqual([]);
   });
 
   it("only points anchors at ids of rendered sections", () => {
@@ -131,9 +137,9 @@ describe("buildPageLayout category differences", () => {
   it("puts the essay before the timeline for people and deities, after it otherwise", () => {
     const order = (category: HeritageRecord["category"]) =>
       keys(makeRecord({ category, essay, timeline }));
-    expect(order("persons")).toEqual(["overview", "history", "provenance"]);
-    expect(order("deities")).toEqual(["overview", "history", "provenance"]);
-    expect(order("monuments")).toEqual(["overview", "provenance", "history"]);
+    expect(order("persons")).toEqual(["history", "provenance"]);
+    expect(order("deities")).toEqual(["history", "provenance"]);
+    expect(order("monuments")).toEqual(["provenance", "history"]);
   });
 
   it("links to the breadcrumb category page for each category", () => {
@@ -197,13 +203,17 @@ describe("buildPageLayout evidence and media sections", () => {
   });
 
   it("splits media into gallery, documentaries and 3D viewer sections", () => {
-    expect(keys(makeRecord({ media: [media("a", "image")] }))).toEqual(["overview", "gallery"]);
-    expect(keys(makeRecord({ media: [media("v", "video")] }))).toEqual(["overview", "documentaries"]);
-    expect(keys(makeRecord({ media: [media("m", "3d")] }))).toEqual(["overview", "viewers"]);
+    expect(keys(makeRecord({ media: [media("a", "image"), media("b", "image")] }))).toEqual(["gallery"]);
+    expect(keys(makeRecord({ media: [media("v", "video")] }))).toEqual(["documentaries"]);
+    expect(keys(makeRecord({ media: [media("m", "3d")] }))).toEqual(["viewers"]);
+  });
+
+  it("does not repeat the lead image as a one-image gallery", () => {
+    expect(keys(makeRecord({ media: [media("a", "image")] }))).toEqual([]);
   });
 
   it("shows then and now only when a before/after pair exists", () => {
     const pair = { caption: "c", before: media("b", "image"), after: media("n", "image") };
-    expect(keys(makeRecord({ thenAndNow: pair }))).toEqual(["overview", "then-and-now"]);
+    expect(keys(makeRecord({ thenAndNow: pair }))).toEqual(["then-and-now"]);
   });
 });

@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/explore`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/how-it-works`, changeFrequency: "monthly", priority: 0.5 },
   ];
   try {
     const records: MetadataRoute.Sitemap = [];

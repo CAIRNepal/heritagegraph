@@ -13,7 +13,7 @@ const OPTIONS: { key: RecordLanguage; label: string }[] = [
 export function LanguageToggle() {
   const current = useLanguage();
   return (
-    <div role="group" aria-label="Record name language" className="inline-flex border text-xs">
+    <div role="group" aria-label="Record name language" className="inline-flex h-11 border text-xs">
       {OPTIONS.map((o) => (
         <button
           key={o.key}
@@ -23,8 +23,8 @@ export function LanguageToggle() {
           onClick={() => setLanguage(o.key)}
           className={
             current === o.key
-              ? "bg-foreground px-2 py-1.5 text-background"
-              : "px-2 py-1.5 hover:text-accent"
+              ? "bg-foreground px-3 text-background"
+              : "px-3 hover:underline"
           }
         >
           {o.label}

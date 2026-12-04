@@ -1,3 +1,4 @@
+import { PosterImage } from "@/components/imdb/PosterImage";
 import type { MediaItem } from "@/lib/heritage-record";
 import { cn } from "@/lib/utils";
 
@@ -21,31 +22,19 @@ function source(image: MediaItem, size: NonNullable<PosterProps["size"]>): strin
   return image.thumbSrc ?? image.mediumSrc ?? image.src;
 }
 
-/** An image tile. Falls back to initials on a plain tile when there is no image. */
+/** First letters of the first two words, by grapheme so Devanagari conjuncts and emoji are not split. */
+export function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean).slice(0, 2);
+  const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter() : undefined;
+  return words
+    .map((w) => (segmenter ? (segmenter.segment(w)[Symbol.iterator]().next().value?.segment ?? "") : Array.from(w)[0] ?? ""))
+    .join("");
+}
+
+/** An image tile. Falls back to initials on a plain tile when there is no image or it fails to load. */
 export function Poster({ name, image, size = "thumb", alt, className, priority, fit = "cover" }: PosterProps) {
   const url = image ? source(image, size) : undefined;
-  if (image && url) {
-    return (
-      <div className={cn("relative overflow-hidden bg-surface-high", className)}>
-        {/* Wikimedia serves pre-sized thumbnails, so the Next image optimiser would only add a hop. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={url}
-          alt={alt ?? image.alt}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
-        />
-      </div>
-    );
-  }
-  const initials = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w.charAt(0))
-    .join("");
-  return (
+  const initialsTile = (
     <div
       role="img"
       aria-label={alt ?? name}
@@ -55,8 +44,32 @@ export function Poster({ name, image, size = "thumb", alt, className, priority, 
       )}
     >
       <span aria-hidden className="font-serif text-4xl opacity-70">
-        {initials}
+        {initialsOf(name)}
       </span>
     </div>
   );
+  if (image && url) {
+    return (
+      <div className={cn("relative overflow-hidden bg-surface-high", className)}>
+        <PosterImage
+          src={url}
+          alt={alt ?? image.alt}
+          eager={priority}
+          fit={fit}
+          fallback={
+            <div
+              role="img"
+              aria-label={alt ?? name}
+              className="absolute inset-0 flex items-center justify-center text-muted-foreground"
+            >
+              <span aria-hidden className="font-serif text-4xl opacity-70">
+                {initialsOf(name)}
+              </span>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
+  return initialsTile;
 }

@@ -1,8 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ERAS, type EraId } from '@/lib/heritage-atlas/atlas-model';
-import { cn } from '@/lib/utils';
+
+const ANY = '__any';
 
 interface PeriodFilterProps {
   era: EraId | null;
@@ -13,36 +17,34 @@ interface PeriodFilterProps {
 
 /**
  * Show one period. It filters every lens, not only the map: the exhibit's
- * Previous/Next, the timeline and the map all walk the same records.
+ * Previous/Next, the time walk and the map all walk the same records.
+ *
+ * A menu, not a row of chips: six chips, most of them empty, used to take a
+ * third of the rail's height away from the list they filter.
  */
 export function PeriodFilter({ era, onEra, counts }: PeriodFilterProps) {
   const { t, eraName, eraSpan } = useAtlasWords();
+  const tf = useTranslations('heritageMuseum.filters');
   return (
-    <div role="group" aria-label={t('whenTitle')} className="grid gap-1.5">
-      <p className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{t('whenTitle')}</p>
-      <div className="flex flex-wrap gap-1">
+    <Select value={era ?? ANY} onValueChange={(v) => onEra(v === ANY ? null : (v as EraId))}>
+      <SelectTrigger size="sm" aria-label={t('whenTitle')} className="w-full min-w-0 rounded-none bg-card">
+        <SelectValue>{era ? eraName(era) : tf('anyPeriod')}</SelectValue>
+      </SelectTrigger>
+      <SelectContent position="popper" align="start" className="rounded-none">
+        <SelectItem value={ANY}>{tf('anyPeriod')}</SelectItem>
         {ERAS.map((e) => {
           const n = counts[e.id];
-          const on = era === e.id;
           return (
-            <button
-              key={e.id}
-              type="button"
-              aria-pressed={on}
-              disabled={n === 0 && !on}
-              onClick={() => onEra(on ? null : e.id)}
-              title={eraSpan(e.id)}
-              className={cn(
-                'inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors disabled:cursor-default disabled:opacity-40',
-                on ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-muted-foreground',
-              )}
-            >
-              {eraName(e.id)}
-              <span className={cn('tabular-nums', on ? 'opacity-70' : 'text-muted-foreground')}>{n}</span>
-            </button>
+            <SelectItem key={e.id} value={e.id} disabled={n === 0 && era !== e.id}>
+              <span className="flex w-full items-baseline gap-2">
+                <span>{eraName(e.id)}</span>
+                <span className="text-xs text-muted-foreground">{eraSpan(e.id)}</span>
+                <span className="ml-auto pl-3 text-xs tabular-nums text-muted-foreground">{n}</span>
+              </span>
+            </SelectItem>
           );
         })}
-      </div>
-    </div>
+      </SelectContent>
+    </Select>
   );
 }

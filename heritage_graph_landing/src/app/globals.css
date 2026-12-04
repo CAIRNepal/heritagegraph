@@ -6,6 +6,9 @@
    Landing deviates from DESIGN.md on purpose: the maroon primary/accent and reddish greys are
    replaced by on-surface black (#1b1b1e) and neutral greys. */
 :root {
+  /* Brand mark colours (logo.svg): pagoda gold and graph teal. Same in both themes. */
+  --brand-gold: #ca942f;
+  --brand-teal: #117686;
   --background: #fbf8fc;
   --foreground: #1b1b1e;
   --surface-low: #f6f2f7;
@@ -23,6 +26,9 @@
   --error: #ba1a1a;
   --scrim: #000000;
   --on-scrim: #ffffff;
+  --hero: #26262a;
+  --hero-foreground: #ffffff;
+  color-scheme: light;
 }
 
 .dark {
@@ -43,9 +49,15 @@
   --error: #ffb4ab;
   --scrim: #000000;
   --on-scrim: #ffffff;
+  /* A dark band, not an inverted one: the hero stays below the page in brightness. */
+  --hero: #2a2a2d;
+  --hero-foreground: #f3f0f4;
+  color-scheme: dark;
 }
 
 @theme inline {
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-teal: var(--brand-teal);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface-low: var(--surface-low);
@@ -63,9 +75,11 @@
   --color-error: var(--error);
   --color-scrim: var(--scrim);
   --color-on-scrim: var(--on-scrim);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
 
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), var(--font-devanagari-serif), Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-devanagari-sans), system-ui, sans-serif;
 
   /* Sharp geometry per DESIGN.md */
   --radius-sm: 0;
@@ -90,11 +104,18 @@
   h3 {
     font-family: var(--font-serif);
     font-weight: 400;
+    /* Long names and unbroken identifiers must wrap, not push the page sideways. */
+    overflow-wrap: anywhere;
+  }
+  /* Devanagari needs more line height than Latin or matras and conjuncts collide. */
+  :lang(ne) {
+    line-height: 1.6;
+    letter-spacing: 0;
   }
 }
 
 @utility label-caps {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -111,4 +132,55 @@
     line-height: 4rem;
     letter-spacing: -0.02em;
   }
+}
+
+/* How-it-works walkthrough: the text beside the scene settles in a little when its stage opens.
+   It never starts invisible, so the old text is not replaced by a blank flash. */
+@keyframes journey-soft {
+  from {
+    opacity: 0.45;
+    transform: translateY(5px);
+  }
+}
+.journey-text {
+  animation: journey-soft 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.journey-step {
+  animation: journey-soft 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Autoplay timer: fills across the header while a step is showing. */
+@keyframes journey-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.journey-timer {
+  animation-name: journey-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-text,
+  .journey-step {
+    animation: none;
+  }
+  .journey-timer {
+    display: none;
+  }
+}
+
+/* Teal for icons and marks drawn on the page surface: the brand teal, lifted on dark for contrast. */
+:root {
+  --teal-ink: #117686;
+}
+.dark {
+  --teal-ink: #5ec3d3;
+}
+@theme inline {
+  --color-teal-ink: var(--teal-ink);
 }

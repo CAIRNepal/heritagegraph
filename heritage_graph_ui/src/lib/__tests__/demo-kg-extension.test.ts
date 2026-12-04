@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import curated from '@/data/heritage-demo.json';
 import extension from '@/data/heritage-demo-kg.json';
 
 interface FrozenRecord {
@@ -18,14 +17,13 @@ interface FrozenRecord {
 }
 
 const records = extension['@graph'] as FrozenRecord[];
-const curatedIds = new Set(curated['@graph'].map((n) => n['@id']));
 const ids = new Set(records.map((n) => n['@id']));
 
-describe('demo corpus: records frozen from the knowledge graph', () => {
-  it('adds records without touching the curated originals', () => {
+describe('sample collection: records frozen from the knowledge graph', () => {
+  it('is a standalone snapshot of published records', () => {
     expect(records.length).toBe(extension._provenance.records);
-    expect(records.length).toBeGreaterThan(curated['@graph'].length);
-    for (const id of ids) expect(curatedIds.has(id)).toBe(false);
+    expect(records.length).toBeGreaterThan(0);
+    expect(extension._provenance).not.toHaveProperty('foldedIntoCurated');
   });
 
   it('credits every photograph with its licence and Commons page', () => {
@@ -51,9 +49,9 @@ describe('demo corpus: records frozen from the knowledge graph', () => {
     }
   });
 
-  it('links only to records the demo corpus contains', () => {
+  it('links only to records the snapshot contains', () => {
     for (const n of records) {
-      for (const r of n.kgRelations) expect(ids.has(r.target) || curatedIds.has(r.target), `${n.label} ${r.predicate}`).toBe(true);
+      for (const r of n.kgRelations) expect(ids.has(r.target), `${n.label} ${r.predicate}`).toBe(true);
     }
   });
 });

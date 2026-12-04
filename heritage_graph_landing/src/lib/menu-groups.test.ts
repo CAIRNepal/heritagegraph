@@ -12,6 +12,7 @@ describe("MENU_GROUPS", () => {
       const ok =
         link.href.startsWith("/explore") ||
         link.href === "/api" ||
+        link.href === "/how-it-works" ||
         link.href === "/saved" ||
         link.href.startsWith(APP_URL);
       expect(ok, link.href).toBe(true);

@@ -117,7 +117,11 @@
     "explore": "अन्वेषण",
     "reference": "सन्दर्भ",
     "dashboardGroup": "ड्यासबोर्ड",
-    "knowledgeHubShort": "ज्ञानकोश"
+    "knowledgeHubShort": "ज्ञानकोश",
+    "menu": "मेनु",
+    "openMenu": "मेनु खोल्नुहोस्",
+    "language": "भाषा",
+    "accountMenu": "{name} को खाता मेनु"
   },
   "user": {
     "home": "गृहपृष्ठ",
@@ -419,7 +423,7 @@
     "subtitle": "कथामार्फत नेपाली सम्पदा अन्वेषण गर्नुहोस्",
     "stats": "{nodes} नोड · {links} सम्बन्ध",
     "dataSource": {
-      "demo": "डेमो डाटा",
+      "demo": "नमुना",
       "live": "लाइभ KG",
       "loading": "लोड हुँदैछ…",
       "label": "Which collection to show"
@@ -436,10 +440,11 @@
     "switchToXr": "कथामा जानुहोस्",
     "liveBadge": "Live graph",
     "graphCapped": "{total} मध्ये सबैभन्दा बढी जोडिएका {shown} वस्तु देखाइँदै — बाँकी हेर्न खोज्नुहोस् वा फिल्टर गर्नुहोस्।",
-    "demoBanner": "{count, plural, =0 {डेमो सङ्ग्रह — छानिएका स्थल र सार्वजनिक ज्ञान ग्राफबाट लिइएका अभिलेख।} other {डेमो सङ्ग्रह — # अभिलेख: छानिएका स्थल र सार्वजनिक ज्ञान ग्राफबाट लिइएका अभिलेख, जसमध्ये अधिकांश विकिडेटाबाट आयात गरिएका र अझै कुनै व्यक्तिले समीक्षा नगरेका छन्।}}",
+    "demoBanner": "{count, plural, =0 {नमुना सङ्ग्रह: समीक्षा गरिएको सार्वजनिक ज्ञान ग्राफको मिति-अङ्कित प्रतिलिपि।} other {नमुना सङ्ग्रह: समीक्षा गरिएको सार्वजनिक ज्ञान ग्राफका # अभिलेखको मिति-अङ्कित प्रतिलिपि। हालका अभिलेखका लागि प्रत्यक्ष (Live) मा जानुहोस्।}}",
     "demoBannerAction": "Switch to the live graph",
     "sparseLive": "The live graph has {count} entities — the corpus is still growing.",
     "sparseLiveContribute": "योगदान गर्नुहोस्",
+    "unmappedLive": "{count, plural, one {# अभिलेख देखाइएको छैन: यसको प्रकार अझै सङ्ग्रहालयमा समावेश छैन।} other {# अभिलेख देखाइएका छैनन्: तिनका प्रकार अझै सङ्ग्रहालयमा समावेश छैनन्।}}",
     "storiesLiveHint": "कथाहरूले चित्रयुक्त स्थान देखाउँछन्। फोटो नभएका हालसालै आयात गरिएका सहित सबै {count} लाइभ वस्तु हेर्न नक्सा वा ग्राफ खोल्नुहोस्।",
     "storiesLiveHintMap": "नक्सा खोल्नुहोस्",
     "storiesLiveHintGraph": "ग्राफ खोल्नुहोस्",
@@ -493,7 +498,10 @@
       "showAll": "सबै देखाउनुहोस्",
       "clearSearch": "खोज मेट्नुहोस्",
       "showingCount": "{total} मध्ये {visible} स्थान",
-      "showingWithMedia": "{count} मा तस्बिर"
+      "showingWithMedia": "{count} मा तस्बिर",
+      "allKinds": "सबै प्रकार",
+      "anyPeriod": "जुनसुकै काल",
+      "clear": "फिल्टर हटाउनुहोस्"
     },
     "legend": {
       "show": "वस्तु प्रकारहरू देखाउनुहोस्",
@@ -534,7 +542,7 @@
       "dismiss": "त्रुटि खारेज गर्नुहोस्",
       "liveUnavailable": "प्रत्यक्ष ज्ञान ग्राफ अहिले उपलब्ध छैन। चित्रसहितको सङ्ग्रह भने चल्छ।",
       "liveTimeout": "प्रत्यक्ष ज्ञान ग्राफले जवाफ दिन धेरै समय लगाइरहेको छ। केही बेरपछि फेरि प्रयास गर्नुहोस्।",
-      "showDemo": "चित्रसहितको सङ्ग्रह देखाउनुहोस्"
+      "showDemo": "नमुना सङ्ग्रह देखाउनुहोस्"
     },
     "empty": {
       "filtersTitle": "फिल्टरसँग मेल खाने नोड छैन",
@@ -643,7 +651,10 @@
         "reviewed": "Community reviewed",
         "curated": "From the curated corpus",
         "inReview": "In review"
-      }
+      },
+      "showAll": "सबै {count} देखाउनुहोस्",
+      "showFewer": "कम देखाउनुहोस्",
+      "onMap": "नक्सामा"
     },
     "ontologyBadges": {
       "cidoc": "CIDOC-CRM",
@@ -772,7 +783,9 @@
       "exhibit": "Exhibit",
       "map": "Map",
       "position": "{k} of {n}",
-      "announce": "{label}, {lens}, {k} of {n}"
+      "announce": "{label}, {lens}, {k} of {n}",
+      "walk": "समयको यात्रा",
+      "endWalk": "यात्रा अन्त्य गर्नुहोस्"
     },
     "record": {
       "openExhibit": "Open the exhibit",

@@ -14,7 +14,10 @@ visibility resolver before and after, then rolls back.
 
 from __future__ import annotations
 
-from apps.cidoc_data.list_visibility import PUBLIC_TIER, apply_assertion_visibility
+from apps.cidoc_data.list_visibility import (
+    PUBLIC_TIER,
+    apply_assertion_read_visibility,
+)
 from apps.cidoc_data.models import HeritageAssertion, MetaData, PromotionAudit
 from django.apps import apps
 from django.contrib.auth import get_user_model
@@ -36,7 +39,9 @@ def _domain_models() -> dict:
 
 
 def _visible_assertion_ids() -> set:
-    qs = apply_assertion_visibility(HeritageAssertion.objects.all(), AnonymousUser())
+    qs = apply_assertion_read_visibility(
+        HeritageAssertion.objects.all(), AnonymousUser()
+    )
     return set(qs.values_list("pk", flat=True))
 
 
