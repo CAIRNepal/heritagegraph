@@ -102,6 +102,8 @@
     "truthClaims": "Truth Claims",
     "reviewWorkspace": "Review workspace",
     "methods": "Methods & data",
+    "myDatasets": "My dataset uploads",
+    "datasetModeration": "Dataset moderation",
     "mySubmissions": "My submissions",
     "updateExisting": "Update existing",
     "myProjects": "My projects",
@@ -115,7 +117,11 @@
     "explore": "Explore",
     "reference": "Reference",
     "dashboardGroup": "Dashboard",
-    "knowledgeHubShort": "Knowledge Hub"
+    "knowledgeHubShort": "Knowledge Hub",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "language": "Language",
+    "accountMenu": "Account menu for {name}"
   },
   "user": {
     "home": "Home",
@@ -237,6 +243,93 @@
         "title": "Reviewed",
         "basis": "Contributions with a final review decision.",
         "pending": "{pending} still awaiting review."
+      }
+    },
+    "home": {
+      "title": "Dashboard",
+      "greeting": "{greeting}, {name}",
+      "introSignedIn": "Your records, what the archive holds and what is waiting on you, in one place.",
+      "introSignedOut": "What the archive holds today. Sign in to follow your own records through review.",
+      "newContribution": "New contribution",
+      "exploreGraph": "Explore the graph",
+      "catalogue": {
+        "title": "Published catalogue",
+        "total": "{total, plural, one {# published record} other {# published records}}",
+        "chartLabel": "Published records by category",
+        "share": "{share}% of the catalogue",
+        "gap": "None yet",
+        "addFirst": "Add the first",
+        "community": "{contributors, plural, one {# contributor} other {# contributors}} · {reviews, plural, one {# review} other {# reviews}} so far",
+        "browse": "Browse the museum",
+        "loadError": "The catalogue counts could not be loaded. Try again in a moment.",
+        "retry": "Try again"
+      },
+      "mine": {
+        "title": "Your records",
+        "viewAll": "All your submissions",
+        "statusLabel": "Your records by status",
+        "status": {
+          "pending": "Waiting for review",
+          "revise": "Changes requested",
+          "accepted": "Published",
+          "draft": "Drafts",
+          "rejected": "Not accepted"
+        },
+        "latest": "Recently updated",
+        "updated": "Updated {when}",
+        "empty": "You haven’t added a record yet. Your submissions appear here, with where each one is in review.",
+        "startFirst": "Add your first record",
+        "partial": "Counting your latest {shown} of {count} records.",
+        "loadError": "Your records could not be loaded.",
+        "retry": "Try again",
+        "signInTitle": "Follow your work",
+        "signInBody": "Sign in to see your records, where each one is in review, your monthly figures and your notifications.",
+        "signIn": "Sign in with Google",
+        "thisMonth": "Submitted this month",
+        "thisMonthBasis": "{last} last month",
+        "acceptance": "Acceptance rate",
+        "acceptanceBasis": "{accepted} of {reviewed} reviewed",
+        "acceptanceNone": "Nothing reviewed yet",
+        "total": "Submitted in all"
+      },
+      "review": {
+        "title": "Review queue",
+        "waiting": "{count, plural, =0 {Nothing waiting} one {# submission waiting} other {# submissions waiting}}",
+        "open": "Open the queue"
+      },
+      "progress": {
+        "title": "Your progress",
+        "points": "{points, plural, one {# point} other {# points}}",
+        "rankLine": "{tier} · #{rank} on the leaderboard",
+        "tracks": {
+          "curation": "Curation",
+          "annotation": "Annotation",
+          "verification": "Verification",
+          "exhibition": "Exhibition"
+        },
+        "trackValue": "{points} of {next}",
+        "details": "How points work"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "empty": "No notifications yet.",
+        "unread": "Unread",
+        "all": "All notifications"
+      },
+      "recent": {
+        "title": "Recently published",
+        "empty": "Nothing has been published yet.",
+        "loadError": "Recently published records could not be loaded."
+      },
+      "community": {
+        "title": "Top contributors",
+        "score": "{score, plural, one {# point} other {# points}}",
+        "records": "{count, plural, one {# record} other {# records}}",
+        "empty": "No contributors yet.",
+        "leaderboard": "Full leaderboard"
+      },
+      "graph": {
+        "title": "Linked-data graph"
       }
     }
   },
@@ -417,7 +510,7 @@
     "subtitle": "Explore Nepalese heritage through stories",
     "stats": "{nodes} nodes · {links} relations",
     "dataSource": {
-      "demo": "Demo corpus",
+      "demo": "Sample",
       "live": "Live graph",
       "loading": "Loading…",
       "label": "Which collection to show"
@@ -434,13 +527,14 @@
     "switchToXr": "Switch to stories",
     "liveBadge": "Live graph",
     "graphCapped": "Showing the {shown} most connected of {total} entities — search or filter to focus on the rest.",
-    "demoBanner": "{count, plural, =0 {Demo corpus — curated sites and records frozen from the public knowledge graph.} other {Demo corpus — # records: curated sites plus records frozen from the public knowledge graph, most of them imported from Wikidata and not yet reviewed by a person.}}",
+    "demoBanner": "{count, plural, =0 {Sample collection: a dated snapshot of the reviewed public knowledge graph.} other {Sample collection: a dated snapshot of # records from the reviewed public knowledge graph. Switch to Live for current records.}}",
     "demoBannerAction": "Switch to the live graph",
     "sparseLive": "The live graph has {count} entities — the corpus is still growing.",
     "storiesLiveHint": "Stories highlights illustrated places. Switch to Map or Graph to see all {count} live entities (including recent imports without photos).",
     "storiesLiveHintMap": "Open Map",
     "storiesLiveHintGraph": "Open Graph",
     "sparseLiveContribute": "Contribute",
+    "unmappedLive": "{count, plural, one {# record is not shown: its type has no place in the museum yet.} other {# records are not shown: their types have no place in the museum yet.}}",
     "export": {
       "json": "Export JSON",
       "jsonAria": "Download visible subgraph as JSON"
@@ -491,7 +585,10 @@
       "showAll": "Show all",
       "clearSearch": "Clear search",
       "showingCount": "{visible} of {total} places",
-      "showingWithMedia": "{count} with imagery"
+      "showingWithMedia": "{count} with imagery",
+      "allKinds": "All kinds",
+      "anyPeriod": "Any period",
+      "clear": "Clear filters"
     },
     "legend": {
       "show": "Show entity types",
@@ -538,7 +635,7 @@
       "dismiss": "Dismiss error",
       "liveUnavailable": "The live knowledge graph isn’t available right now. The illustrated collection still works.",
       "liveTimeout": "The live knowledge graph is taking too long to answer. Try again in a moment.",
-      "showDemo": "Show the illustrated collection"
+      "showDemo": "Show the sample collection"
     },
     "empty": {
       "filtersTitle": "No heritage nodes match your filters",
@@ -641,7 +738,10 @@
         "reviewed": "Community reviewed",
         "curated": "From the curated corpus",
         "inReview": "In review"
-      }
+      },
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer",
+      "onMap": "On the map"
     },
     "ontologyBadges": {
       "cidoc": "CIDOC-CRM",
@@ -770,7 +870,9 @@
       "exhibit": "Exhibit",
       "map": "Map",
       "position": "{k} of {n}",
-      "announce": "{label}, {lens}, {k} of {n}"
+      "announce": "{label}, {lens}, {k} of {n}",
+      "walk": "Walk through time",
+      "endWalk": "End the walk"
     },
     "record": {
       "openExhibit": "Open the exhibit",
@@ -1416,7 +1518,7 @@
     "scrollRight": "Scroll right",
     "scrollHint": "Scroll to see more types",
     "swipeHint": "Swipe or use arrows",
-    "searchTypesPlaceholder": "Search types… e.g. temple, festival, person",
+    "searchTypesPlaceholder": "Search types, e.g. temple",
     "journeys": {
       "places": {
         "label": "Places & things",
@@ -1440,6 +1542,50 @@
       "duplicate": "Same thing twice?",
       "mySubmissions": "My submissions",
       "project": "Work as a project"
+    },
+    "title": "Contribute",
+    "intro": "Add what is missing from Nepal’s heritage record, or improve what is already here. A reviewer checks every submission before it is published.",
+    "waysLabel": "Ways to contribute",
+    "ways": {
+      "addBody": "A temple, festival, deity, person or source that is not in the archive yet.",
+      "quickLabel": "Most people start with",
+      "allTypes": "See all {count} types",
+      "updateBody": "Find the record first, then correct a detail, add a source or link it to another record.",
+      "updateCta": "Find a record",
+      "datasetCta": "Upload a .ttl file"
+    },
+    "process": {
+      "title": "What happens after you submit",
+      "add": {
+        "title": "You describe it",
+        "body": "Fill in the form for the type you chose."
+      },
+      "cite": {
+        "title": "You cite a source",
+        "body": "A book, inscription, website or oral history. A record with no source cannot be accepted."
+      },
+      "review": {
+        "title": "A reviewer checks it",
+        "body": "Accepted records are published to the archive. You can follow each one in My submissions."
+      }
+    },
+    "typesIntro": "Pick the closest match. You can link it to people, places and events afterwards.",
+    "typeCount": "{count, plural, one {# type} other {# types}}",
+    "showSpecialist": "Show {count, plural, one {# specialist type} other {# specialist types}}",
+    "hideSpecialist": "Hide specialist types",
+    "matches": "{count, plural, =0 {No types} one {# type} other {# types}} match “{query}”",
+    "noMatch": "No type matched. Try another word, or check whether the record already exists.",
+    "otherTitle": "Other ways to help",
+    "otherBodies": {
+      "connect": "Say how two existing records relate to each other.",
+      "duplicate": "Flag two records that describe the same thing.",
+      "project": "Group contributions and work on them with others."
+    },
+    "loadError": {
+      "title": "We couldn’t load contribution options",
+      "body": "This is usually temporary. Try again in a moment.",
+      "bodySignedOut": "This is usually temporary. Try again in a moment, or sign in first.",
+      "retry": "Try again"
     }
   },
   "myContributions": {
@@ -1906,109 +2052,110 @@
       }
     }
   },
-  "agentContribute": {
-    "title": "Contribute with an AI agent",
-    "intro": "The HeritageGraph contribution skill turns a PDF, spreadsheet, JSON catalog or text file into a validated RDF bundle. An AI coding agent does the work on your own machine, and you upload the resulting bundle folder here.",
+  "datasetContribute": {
     "hubCard": {
-      "title": "Contribute with an AI agent",
-      "description": "Turn a PDF, spreadsheet, JSON catalog or text file into a validated bundle on your own machine, then upload it for review.",
-      "cta": "See how it works"
-    },
-    "skillNote": "The skill is maintained in the CAIRNepal/hg-skill repository. Review it before you install it.",
-    "install": {
-      "heading": "1. Install the skill",
-      "agentLabel": "Your AI coding agent",
-      "scopeLabel": "Install scope",
-      "scopeProject": "This project",
-      "scopeGlobal": "Global",
-      "yesLabel": "Skip prompts",
-      "yesHint": "Adds -y to the command.",
-      "commandLabel": "Install command",
-      "copy": "Copy command",
-      "copied": "Copied",
-      "copyFailed": "Could not copy. Select the command and copy it by hand.",
-      "bootstrap": "The first use bootstraps the hg CLI into ~/.heritagegraph/.",
-      "unpinned": "No release tag is pinned yet, so this install tracks the default version (main).",
-      "pinned": "This install is pinned to {ref}."
-    },
-    "prereq": {
-      "heading": "Prerequisites",
-      "node": "Node.js 22.20 or later",
-      "git": "git",
-      "python": "Python 3.10 or later, with pip",
-      "doctorLead": "After installing, check your setup with:"
-    },
-    "workflow": {
-      "heading": "Workflow",
-      "step1Title": "Install the skill",
-      "step1Body": "Run the install command above for your agent.",
-      "step2Title": "Give the agent your document",
-      "step2Body": "Open your agent, give it your document (PDF, spreadsheet, JSON catalog or text) and invoke the {skill} skill.",
-      "step3Title": "Review the reports",
-      "step3Body": "Read the review-queue and the diff reports by hand. Extraction is done by the AI agent and is not verified, so you must check it yourself.",
-      "step4Title": "Build the bundle",
-      "step4Body": "Run the command below, using the run directory the agent worked in.",
-      "step5Title": "Upload the bundle",
-      "step5Body": "Upload the 06_contribution_bundle folder using the form on this page.",
-      "bundleCommandLabel": "Bundle command"
-    },
-    "gates": {
-      "heading": "Quality gates",
-      "stages": "The pipeline runs these stages in order: extract, entity resolution, RDF mapping, SHACL validation, diff against the KG mirror, bundle.",
-      "rule1": "A graph does not move on until it passes SHACL.",
-      "rule2": "A contribution does not get bundled until it has been diffed against the live knowledge graph.",
-      "duplicates": "Suspected duplicates are flagged as SUSPECTED and are resolved at the entity-resolution stage.",
-      "mirror": "The diff needs a synced mirror of the knowledge graph. Sync it with:",
-      "unverified": "Extraction is done by the AI agent and is not verified. Review it by hand before you upload."
-    },
-    "process": {
-      "heading": "What happens on this platform",
-      "body": "The skill itself documents submitting by pull request. Here you can submit to our review queue instead.",
-      "private": "Nothing is made public automatically. Your item goes to review as private, and reviewers decide what happens next.",
-      "sensitivity": "The skill marks material with sensitivity values (public, restricted-sacred, guthi-internal). These values belong to the skill. Reviewers decide how they map to platform access."
-    },
-    "upload": {
-      "heading": "Upload your bundle",
-      "limits": "Up to {files} files and {mb} MB in total. Allowed file names: {names}. bundle.json is required. You can also upload a single .zip.",
-      "dropLabel": "Drop the bundle files or one .zip here",
-      "dropHint": "Or choose the 06_contribution_bundle folder or files below.",
-      "pickFolder": "Choose folder",
-      "pickFiles": "Choose files",
-      "selected": "Selected files",
-      "remove": "Clear selection",
-      "titleLabel": "Title (optional)",
-      "licenseLabel": "License",
-      "confirmHeading": "Confirmations",
-      "confirmRights": "I have the right to contribute this material and I accept the contributor terms.",
-      "confirmReviewed": "I have reviewed the extraction, evidence and diff reports by hand.",
-      "confirmSensitivity": "I have flagged any sacred, restricted or community-controlled content.",
-      "termsLink": "Contributor terms",
-      "submit": "Submit for review",
-      "submitting": "Uploading...",
-      "needSession": "Sign in again to upload.",
-      "checkIssues": "Fix these problems before uploading",
-      "issue": {
-        "empty": "Choose the bundle files or a .zip first.",
-        "too_many": "Too many files. The limit is {max}.",
-        "too_large": "The selection is larger than {maxMb} MB.",
-        "name_not_allowed": "{name} is not an allowed file name.",
-        "duplicate_name": "{name} appears more than once.",
-        "missing_bundle": "{name} is missing.",
-        "zip_mixed": "Upload one .zip on its own, without other files."
-      },
-      "serverErrors": "The server rejected this bundle",
-      "successTitle": "Bundle uploaded",
-      "successBody": "Your bundle is now in review as private. Nothing is public.",
-      "successLink": "View your projects",
-      "uploadAnother": "Upload another bundle",
-      "err401": "Your session has expired. Sign in again and retry.",
-      "err403": "You must accept the contributor terms before you can upload.",
-      "err409": "This bundle has already been uploaded.",
-      "err409Existing": "The existing project is {id}.",
-      "err429": "Too many uploads. Wait a while and try again.",
-      "errGeneric": "The upload failed (status {status}). Try again later.",
-      "errNetwork": "Could not reach the server. Check your connection and try again.",
-      "errNoErrors": "The bundle was rejected, but the server gave no details."
+      "title": "Upload a dataset (Turtle)",
+      "description": "Upload one .ttl file with your metadata. It is validated straight away, then reviewed by a moderator.",
+      "cta": "Upload a dataset"
     }
+  },
+  "datasetModeration": {
+    "nav": "Dataset moderation",
+    "title": "Dataset moderation queue",
+    "intro": "Datasets waiting for review, and approved datasets whose import failed. Oldest first.",
+    "loading": "Loading the queue…",
+    "empty": "Nothing is waiting for review.",
+    "loadError": "Could not load the moderation queue.",
+    "notAuthorised": "Not authorised",
+    "notAuthorisedBody": "Only moderators can use dataset moderation.",
+    "checkingAccess": "Checking your access…",
+    "cols": {
+      "title": "Title",
+      "institution": "Institution",
+      "contributor": "Contributor",
+      "submitted": "Submitted",
+      "records": "Records",
+      "status": "Status",
+      "flags": "Warnings"
+    },
+    "flagExisting": "Warning: updates existing records",
+    "flagSensitive": "Warning: flagged sensitive",
+    "flagNone": "None",
+    "review": "Review",
+    "showingFirst": "Showing the first {shown} of {count} submissions.",
+    "back": "Back to the queue",
+    "loadingOne": "Loading submission…",
+    "loadOneError": "Could not load this submission.",
+    "submittedBy": "Submitted by {name} on {date}",
+    "detailsHeading": "Details",
+    "institution": "Institution",
+    "licence": "Licence",
+    "description": "Description",
+    "rights": "Rights statement",
+    "sensitiveField": "Sensitive material",
+    "yes": "Yes",
+    "no": "No",
+    "downloadTtl": "Download Turtle file",
+    "downloadError": "Could not download the file.",
+    "sensitiveBannerTitle": "Flagged as containing sensitive material",
+    "sensitiveBannerBody": "This submission cannot be approved in v1. You can reject it with a reason.",
+    "previewHeading": "Records to be published",
+    "previewIntro": "These catalog records will be created or updated if this dataset is approved.",
+    "previewEmpty": "No catalog records will be published from this dataset.",
+    "previewLabel": "Label",
+    "previewKey": "Type",
+    "previewAction": "Action",
+    "actionCreate": "Create",
+    "actionUpdate": "Update",
+    "existingHeading": "Warning: these records already exist",
+    "existingBody": "Approving will update the existing records below.",
+    "existingSourceCatalog": "in the public catalog",
+    "existingSourceGraph": "in the graph",
+    "existingCheckFailed": "The check for existing records could not run when this dataset was validated. Approving may update existing records.",
+    "acknowledge": "I understand these existing records will be updated",
+    "actionsHeading": "Decision",
+    "approve": "Approve",
+    "approving": "Approving…",
+    "reject": "Reject",
+    "rejectReasonLabel": "Reason for rejecting (shown to the contributor)",
+    "rejectConfirm": "Confirm rejection",
+    "rejecting": "Rejecting…",
+    "rejectReasonRequired": "A reason is required to reject a submission.",
+    "cancel": "Cancel",
+    "retry": "Retry import",
+    "retrying": "Retrying…",
+    "selfApproval": "You cannot approve your own submission; another moderator must do it.",
+    "sensitiveBlocked": "This submission is flagged as containing sensitive material and cannot be approved in v1.",
+    "conflict": "This submission is no longer in a state that allows this action. Reload to see its current status.",
+    "forbidden": "You are not authorised to do this.",
+    "actionError": "The action failed. Try again.",
+    "networkError": "Could not reach the server. Try again.",
+    "importFailedHeading": "Import failed",
+    "importFailedBody": "The approval was accepted but the import did not complete. Error:",
+    "importFailedNoNote": "No error message was recorded.",
+    "importIncompleteHeading": "Import did not finish",
+    "importIncompleteBody": "This submission was approved but the import did not finish. Retry the import to complete it.",
+    "approvedDone": "Approved and published.",
+    "rejectedDone": "Submission rejected.",
+    "rejectionReason": "Rejection reason",
+    "historyHeading": "History",
+    "historyEntry": "{status} by {actor} on {date}",
+    "system": "the system"
+  },
+  "siteFooter": {
+    "tagline": "An open, sourced record of Nepal’s cultural heritage: its places, people, festivals and traditions.",
+    "projectOf": "A project of",
+    "explore": "Explore",
+    "contribute": "Take part",
+    "about": "About",
+    "atlas": "Heritage Atlas",
+    "unesco": "UNESCO sites",
+    "services": "Services",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "licence": "© {year} CAIR-Nepal. Record data CC BY 4.0, code MIT; each image carries its own licence.",
+    "github": "HeritageGraph on GitHub",
+    "email": "Email CAIR-Nepal",
+    "legal": "Legal"
   }
 }

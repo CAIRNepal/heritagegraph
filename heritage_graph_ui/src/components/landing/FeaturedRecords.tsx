@@ -58,7 +58,7 @@ export function FeaturedRecordsView({ state }: FeaturedRecordsViewProps) {
             {state.data.map((row) => (
               <li key={`${row.resource}-${row.id}`} className="bg-background">
                 <Link
-                  href={landingRecordHref(row.resource, row.id)}
+                  href={landingRecordHref(row.resource, row.id, row.segment)}
                   className="group flex h-full flex-col gap-3 p-5 hover:bg-muted md:p-6"
                 >
                   <span className="label-caps text-primary">{label(row)}</span>

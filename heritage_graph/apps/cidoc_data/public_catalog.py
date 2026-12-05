@@ -98,7 +98,7 @@ KINDS: tuple[Kind, ...] = (
         category="monuments",
         model=Monument,
         class_label="Monument",
-        class_iri=HG + "Monument",
+        class_iri=HG + "BuddhistMonument",
         crm_label="E22 Human-Made Object",
         crm_iri=CRM + "E22_Human-Made_Object",
         search=("name", "description", "note", "location_name"),
@@ -358,6 +358,9 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
     return {
         "id": public_id(kind, obj.pk, qid),
         "wikidata_id": qid,
+        # Always the local reference (hg-<kind>-<pk>), even when ``id`` is a
+        # QID, so a client can address the record's own row.
+        "ref": f"hg-{kind.key}-{obj.pk}",
         "category": kind.category,
         "kind": kind.key,
         "class_label": kind.class_label,
@@ -390,6 +393,19 @@ def search_q(kind: Kind, q: str) -> Q:
 # ── relations ────────────────────────────────────────────────────────────
 
 
+#: Catalogue facts that date a record; the first one present dates a relation
+#: end, so a record page can place related people and events on a timeline.
+_DATE_FACT_LABELS = ("Built", "When", "Born", "Died")
+
+
+def _date_of(kind: Kind, obj: Any) -> tuple[str, str]:
+    """``(label, value)`` of the first dating fact, e.g. ``("Built", "1702")``."""
+    for f in facts(kind, obj):
+        if f["label"] in _DATE_FACT_LABELS:
+            return f["label"], f["value"]
+    return "", ""
+
+
 def _ref_for(obj: Any) -> dict[str, Any]:
     """Card-like summary for any relation end, catalog or not."""
     kind = KIND_BY_MODEL.get(type(obj))
@@ -397,6 +413,7 @@ def _ref_for(obj: Any) -> dict[str, Any]:
     qid = qids_for(type(obj), [obj.pk]).get(str(obj.pk))
     if kind is not None:
         c = card(kind, obj, qid)
+        date_label, date = _date_of(kind, obj)
         return {
             "id": c["id"],
             "wikidata_id": qid,
@@ -405,6 +422,8 @@ def _ref_for(obj: Any) -> dict[str, Any]:
             "class_label": kind.class_label,
             "image": c["image"],
             "linkable": True,
+            "date": date,
+            "date_label": date_label,
         }
     return {
         "id": qid or "",
@@ -414,6 +433,8 @@ def _ref_for(obj: Any) -> dict[str, Any]:
         "class_label": type(obj).__name__,
         "image": None,
         "linkable": False,
+        "date": "",
+        "date_label": "",
     }
 
 
@@ -529,6 +550,28 @@ def long_text(kind: Kind, obj: Any) -> list[str]:
     return seen
 
 
+DEFAULT_LICENCE = "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences."
+LICENCE_LABELS = {
+    "https://creativecommons.org/publicdomain/zero/1.0/": "CC0 1.0",
+    "https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/": "CC BY-SA 4.0",
+}
+
+
+def licence_label(iri: str) -> str:
+    """Readable name for a licence IRI; the IRI itself when it is not a known one."""
+    return LICENCE_LABELS.get(iri.strip(), iri.strip())
+
+
+def licence_text(obj: Any) -> str:
+    """The licence line for a record: its data source's licence, else the catalog default."""
+    src = getattr(obj, "source", None)
+    iri = _text(getattr(src, "license_iri", "")) if src is not None else ""
+    if not iri:
+        return DEFAULT_LICENCE
+    return f"Record data: {licence_label(iri)} ({_text(src.datacite_publisher) or _text(src.name)}). Images carry their own licences."
+
+
 def record(kind: Kind, obj: Any) -> dict[str, Any]:
     qid = qids_for(kind.model, [obj.pk]).get(str(obj.pk))
     base = card(kind, obj, qid)
@@ -554,7 +597,7 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
             "crm_iri": kind.crm_iri,
         },
         "external_ids": external,
-        "license": "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences.",
+        "license": licence_text(obj),
         "access_tier": _text(getattr(obj, "access_tier", "")),
         "updated_at": updated.isoformat() if updated else None,
     }

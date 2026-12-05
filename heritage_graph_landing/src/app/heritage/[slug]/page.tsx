@@ -4,6 +4,7 @@ import { TitlePage } from "@/components/imdb/TitlePage";
 import { SITE_URL } from "@/lib/config";
 import { isRecordId } from "@/lib/heritage-record";
 import { recordJsonLd, recordUrl, serializeJsonLd } from "@/lib/json-ld";
+import { placeOf } from "@/lib/record-insights";
 import { recordSource } from "@/lib/record-source-instance";
 
 // Pages are rendered on first request and then served from cache, refreshed in the
@@ -58,15 +59,21 @@ export default async function HeritageRecordPage({ params }: PageProps) {
   // One URL per record: a local reference for a record that has a Wikidata id redirects to it.
   if (record.slug !== slug) permanentRedirect(`/heritage/${record.slug}`);
 
-  const more = await recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []);
-  const picks = more.filter((r) => r.slug !== record.slug).slice(0, 3);
+  const place = placeOf(record);
+  const [more, samePlace] = await Promise.all([
+    recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
+    place ? recordSource.search(place, { limit: 6 }).catch(() => []) : Promise.resolve([]),
+  ]);
+  const nearby = samePlace.filter((r) => r.slug !== record.slug).slice(0, 4);
+  const near = new Set(nearby.map((r) => r.slug));
+  const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug)).slice(0, 3);
 
   return (
     <>
       {recordJsonLd(record, SITE_URL).map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />
       ))}
-      <TitlePage record={record} picks={picks} />
+      <TitlePage record={record} picks={picks} nearby={nearby} />
     </>
   );
 }

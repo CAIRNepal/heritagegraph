@@ -3,7 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { Globe } from 'lucide-react';
+import { Check, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,6 +12,50 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { type Locale, locales, LOCALE_COOKIE } from '@/i18n/routing';
+import { cn } from '@/lib/utils';
+
+function useSwitchLocale() {
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const switchLocale = (next: Locale) => {
+    if (next === locale) return;
+    document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax`;
+    startTransition(() => router.refresh());
+  };
+  return { locale, isPending, switchLocale };
+}
+
+const TOGGLE_LABELS: Record<Locale, string> = { en: 'EN', ne: 'नेपाली' };
+
+/**
+ * The bar's language switch: both languages in view, the current one filled,
+ * as on the landing site. One click, where the dropdown took two.
+ */
+export function LanguageToggle({ className }: { className?: string }) {
+  const t = useTranslations('language');
+  const { locale, isPending, switchLocale } = useSwitchLocale();
+  return (
+    <div role="group" aria-label={t('switchTo')} className={cn('inline-flex h-11 shrink-0 border border-border text-xs', className)}>
+      {locales.map((loc) => (
+        <button
+          key={loc}
+          type="button"
+          lang={loc}
+          aria-pressed={loc === locale}
+          disabled={isPending}
+          onClick={() => switchLocale(loc)}
+          className={cn(
+            'cursor-pointer px-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-wait',
+            loc === locale ? 'bg-foreground font-medium text-background' : 'text-foreground underline-offset-4 hover:underline',
+          )}
+        >
+          {TOGGLE_LABELS[loc]}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /**
  * Language switcher dropdown.
@@ -36,9 +80,9 @@ export function LanguageSwitcher() {
     });
   }
 
-  const localeLabels: Record<Locale, { label: string; flag: string }> = {
-    en: { label: 'English', flag: '🇬🇧' },
-    ne: { label: 'नेपाली', flag: '🇳🇵' },
+  const localeLabels: Record<Locale, { label: string }> = {
+    en: { label: 'English' },
+    ne: { label: 'नेपाली' },
   };
 
   return (
@@ -46,15 +90,12 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="relative"
+          className="h-10 shrink-0 gap-1.5 rounded-none border border-border px-2.5 text-xs font-semibold hover:border-foreground hover:bg-transparent"
           disabled={isPending}
           aria-label={t('switchTo')}
         >
-          <Globe className="h-4 w-4" />
-          <span className="absolute -bottom-0.5 -right-0.5 text-[10px] font-bold leading-none bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary rounded px-0.5">
-            {locale === 'en' ? 'EN' : 'ने'}
-          </span>
+          <Globe className="size-4" aria-hidden="true" />
+          <span lang={locale}>{locale === 'en' ? 'EN' : 'ने'}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[140px]">
@@ -64,10 +105,9 @@ export function LanguageSwitcher() {
             onClick={() => switchLocale(loc)}
             className={loc === locale ? 'bg-accent font-medium' : ''}
           >
-            <span className="mr-2">{localeLabels[loc].flag}</span>
-            {localeLabels[loc].label}
+            <span lang={loc}>{localeLabels[loc].label}</span>
             {loc === locale && (
-              <span className="ml-auto text-xs text-muted-foreground">✓</span>
+              <Check className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
             )}
           </DropdownMenuItem>
         ))}

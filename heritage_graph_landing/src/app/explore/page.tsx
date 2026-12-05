@@ -57,7 +57,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       <h1 className="text-display">Explore</h1>
 
       {/* A plain GET form: works without JavaScript and keeps the query in the URL. */}
-      <form role="search" action="/explore" className="mt-8 flex max-w-2xl border bg-surface-low">
+      <form role="search" action="/explore" className="mt-8 flex max-w-2xl border border-outline bg-surface-low focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
         {params.category && <input type="hidden" name="category" value={params.category} />}
         <label htmlFor="explore-q" className="sr-only">
           Search records
@@ -67,7 +67,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           name="q"
           defaultValue={params.q}
           placeholder="Search monuments, festivals, people…"
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none"
+          className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none placeholder:text-muted-foreground"
         />
         <button type="submit" className="label-caps flex items-center gap-2 bg-primary px-5 text-primary-foreground">
           <Search className="size-4" aria-hidden /> Search
@@ -110,7 +110,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   <Poster name={r.name} image={r.image} className="size-24 shrink-0" />
                   <span className="min-w-0">
                     <span className="label-caps text-muted-foreground">{r.type}</span>
-                    <span className="mt-1 block font-serif text-xl leading-6 group-hover:text-accent">{r.name}</span>
+                    <span className="mt-1 block font-serif text-xl leading-6 group-hover:underline">{r.name}</span>
                     {r.location && <span className="mt-1 block text-sm text-muted-foreground">{r.location}</span>}
                     {r.summary && (
                       <span className="mt-2 line-clamp-2 block text-sm text-muted-foreground">{r.summary}</span>

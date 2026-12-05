@@ -11,9 +11,9 @@ export function Catalogue({ rows, sources = [] }: CatalogueProps) {
   return (
     <dl className="divide-y border">
       {all.map((d) => (
-        <div key={d.label} className="grid grid-cols-[10rem_1fr] gap-4 p-3 text-sm">
+        <div key={d.label} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
           <dt className="label-caps text-muted-foreground">{d.label}</dt>
-          <dd>{d.value}</dd>
+          <dd className="min-w-0 break-words">{d.value}</dd>
         </div>
       ))}
     </dl>

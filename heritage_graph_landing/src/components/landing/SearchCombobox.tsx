@@ -122,7 +122,7 @@ export function SearchCombobox({
         e.preventDefault();
         submit();
       }}
-      className="relative flex w-full items-center border bg-background focus-within:border-foreground"
+      className="relative flex w-full items-center border border-outline bg-background focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground"
     >
       <select
         aria-label="Search scope"
@@ -161,7 +161,7 @@ export function SearchCombobox({
       <button
         type="submit"
         aria-label="Search"
-        className="inline-flex h-10 w-10 items-center justify-center hover:text-accent"
+        className="inline-flex h-10 w-10 items-center justify-center hover:bg-surface-high"
       >
         <Search className="size-4" aria-hidden />
       </button>

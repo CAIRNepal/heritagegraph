@@ -13,9 +13,12 @@ import {
   HelpImprove,
   VisitorsAlsoExplored,
 } from "@/components/imdb/sections/ContextSection";
+import { SectionFrame as Frame } from "@/components/imdb/sections/SectionFrame";
+import { WhereSection } from "@/components/imdb/sections/WhereSection";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
+import { placeOf } from "@/lib/record-insights";
 
 interface SectionFrameProps {
   section: LayoutSection;
@@ -25,15 +28,9 @@ interface SectionFrameProps {
 
 function SectionFrame({ section, aside, children }: SectionFrameProps) {
   return (
-    <section id={section.id} aria-labelledby={`${section.id}-h`} className="scroll-mt-24 space-y-4">
-      <div className="flex items-baseline gap-3 border-l-4 border-accent pl-3">
-        <h2 id={`${section.id}-h`} className="text-2xl">
-          {section.title}
-        </h2>
-        {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
-      </div>
+    <Frame id={section.id} title={section.title} aside={aside}>
       {children}
-    </section>
+    </Frame>
   );
 }
 
@@ -45,9 +42,9 @@ function Rows({ rows }: RowsProps) {
   return (
     <dl className="divide-y border">
       {rows.map((d) => (
-        <div key={d.label} className="grid grid-cols-[10rem_1fr] gap-4 p-3 text-sm">
+        <div key={d.label} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
           <dt className="label-caps text-muted-foreground">{d.label}</dt>
-          <dd>{d.value}</dd>
+          <dd className="min-w-0 break-words">{d.value}</dd>
         </div>
       ))}
     </dl>
@@ -133,19 +130,33 @@ function SectionBody({ section, record }: SectionBodyProps) {
 interface TitlePageProps {
   record: HeritageRecord;
   picks: RecordCard[];
+  /** Other records for the same place, for "Where it is". */
+  nearby?: RecordCard[];
 }
 
-export function TitlePage({ record, picks }: TitlePageProps) {
+export function TitlePage({ record, picks, nearby = [] }: TitlePageProps) {
   const layout = buildPageLayout(record);
+  const hasWhere = Boolean(record.coordinates || placeOf(record));
+  // "Where it is" follows the overview (when there is one) and leads otherwise.
+  const lead = layout.sections[0]?.key === "overview" ? 1 : 0;
+  const anchors = hasWhere
+    ? [...layout.anchors.slice(0, lead), { id: "where", label: "Where" }, ...layout.anchors.slice(lead)]
+    : layout.anchors;
+  const first = layout.sections.slice(0, lead);
+  const rest = layout.sections.slice(lead);
 
   return (
     <article>
       <RecordHero record={record} layout={layout} />
-      <SubNav anchors={layout.anchors} />
+      {anchors.length > 0 && <SubNav anchors={anchors} />}
 
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-10 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-12">
-          {layout.sections.map((s) => (
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="space-y-14">
+          {first.map((s) => (
+            <SectionBody key={s.key} section={s} record={record} />
+          ))}
+          <WhereSection record={record} nearby={nearby} />
+          {rest.map((s) => (
             <SectionBody key={s.key} section={s} record={record} />
           ))}
 

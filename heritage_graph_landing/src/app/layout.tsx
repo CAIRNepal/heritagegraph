@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Newsreader, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/header/Header";
@@ -9,6 +9,10 @@ import { SITE_URL } from "@/lib/config";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader" });
+// Nepali names are shown beside English ones across the site; without these they fall back to
+// whatever Devanagari font the visitor's device happens to have (often none on Android/Linux).
+const devanagariSans = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari-sans", preload: false });
+const devanagariSerif = Noto_Serif_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari-serif", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,13 +22,20 @@ export const metadata: Metadata = {
   openGraph: { siteName: "HeritageGraph", type: "website", locale: "en" },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1b1e" },
+  ],
+};
+
 interface RootLayoutProps {
   children: React.ReactNode;
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable} ${devanagariSans.variable} ${devanagariSerif.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>
           <a

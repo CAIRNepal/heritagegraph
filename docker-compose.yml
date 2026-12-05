@@ -122,6 +122,8 @@ services:
       # Google Auth (backend verifies Google ID tokens)
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/2}
+      # Must equal the landing service's value (trusted_server throttle scope).
+      LANDING_SERVER_KEY: ${LANDING_SERVER_KEY:-}
       HERITAGEGRAPH_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-true}
       # CORS
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://frontend.localhost,http://landing.localhost}
@@ -267,6 +269,9 @@ services:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://backend.localhost}
       # Server-side catalog reads go over the internal network (needs `backend` in the API ALLOWED_HOSTS).
       API_INTERNAL_URL: ${LANDING_API_INTERNAL_URL:-http://backend:8000}
+      # Shared with the backend: gives the landing's catalog reads their own
+      # throttle budget (all of them come from this one server). Server-only.
+      LANDING_SERVER_KEY: ${LANDING_SERVER_KEY:-}
       # This site's public origin: canonical links, sitemap, Open Graph.
       SITE_URL: ${LANDING_SITE_URL:-http://landing.localhost}
     networks:

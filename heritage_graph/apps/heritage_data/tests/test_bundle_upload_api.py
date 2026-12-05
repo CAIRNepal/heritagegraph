@@ -1,10 +1,11 @@
-"""Contribution bundle upload/download API and retention command.
+"""Retired bundle upload (410), bundle download API and retention command.
 
 Run:
     cd heritage_graph
     python manage.py test apps.heritage_data.tests.test_bundle_upload_api
 """
 
+import hashlib
 import io
 import shutil
 import tempfile
@@ -12,35 +13,51 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-from apps.heritage_data import contributor_terms
+from apps.heritage_data import bundle_storage, contributor_terms
 from apps.heritage_data.authentication import (
     GoogleTokenAuthentication,
     SafeJWTAuthentication,
 )
-from apps.heritage_data.models import ContributionBundle, Project
+from apps.heritage_data.models import ContributionBundle, Project, ProjectMembership
 from apps.heritage_data.views import ProjectViewSet
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from .bundle_helpers import make_bundle, make_zip
+from .bundle_helpers import make_bundle
 
 User = get_user_model()
 UPLOAD = "/api/v1/data/projects/bundle-upload/"
-CONFIRM = {
-    "confirm_rights": "true",
-    "confirm_reviewed": "true",
-    "confirm_sensitivity": "true",
-}
 
 
-def _files(bundle):
-    return [SimpleUploadedFile(n, d) for n, d in bundle.items()]
+def seed_bundle(owner, bundle_id="bundle-1", state=Project.STATE_IN_REVIEW):
+    """Create a stored bundle directly (uploads are retired, data persists)."""
+    files = make_bundle(
+        bundle_id=bundle_id, extra={"provenance.ttl": f"# {bundle_id}\n".encode()}
+    )
+    archive = bundle_storage.build_archive(files)
+    project = Project.objects.create(
+        slug=f"bundle-{bundle_id}",
+        title=f"Contribution {bundle_id}",
+        owner=owner,
+        visibility=Project.VISIBILITY_PRIVATE,
+        state=state,
+    )
+    ProjectMembership.objects.create(
+        project=project, user=owner, role=ProjectMembership.ROLE_OWNER
+    )
+    return ContributionBundle.objects.create(
+        project=project,
+        uploader=owner,
+        bundle_id=bundle_id,
+        named_graph="https://example.org/graph/contrib-1",
+        sha256=hashlib.sha256(archive).hexdigest(),
+        archive_path=bundle_storage.save_archive(project.id, archive),
+        archive_size=len(archive),
+    )
 
 
 # Production authenticator order: its first class sends WWW-Authenticate, so
@@ -70,137 +87,21 @@ class BundleApiTests(APITestCase):
         for u in (self.user, self.other, self.staff):
             contributor_terms.accept(u)
 
-    def post(self, bundle=None, extra=None, as_zip=False):
-        bundle = bundle if bundle is not None else make_bundle()
-        data = dict(CONFIRM)
-        data.update(extra or {})
-        if as_zip:
-            data["files"] = SimpleUploadedFile("bundle.zip", make_zip(bundle))
-        else:
-            data["files"] = _files(bundle)
-        return self.client.post(UPLOAD, data, format="multipart")
-
-    def test_anonymous_401(self):
-        with mock.patch.object(ProjectViewSet, "authentication_classes", PROD_AUTH):
-            self.assertEqual(self.post().status_code, 401)
-
-    def test_no_terms_consent_403(self):
-        u = User.objects.create_user(
-            username="nt", email="nt@example.com", password="pw"
-        )
-        self.client.force_authenticate(u)
-        r = self.post()
-        self.assertEqual(r.status_code, 403)
-        self.assertEqual(r.data["code"], "contributor_terms_required")
-
-    def test_missing_confirmations_400(self):
+    def test_upload_is_gone_and_points_to_dataset_submissions(self):
         self.client.force_authenticate(self.user)
-        data = {"confirm_rights": "true", "files": _files(make_bundle())}
-        r = self.client.post(UPLOAD, data, format="multipart")
-        self.assertEqual(r.status_code, 400)
-        codes = {e["code"] for e in r.data["errors"]}
-        self.assertEqual(codes, {"confirmation_required"})
-        self.assertEqual(len(r.data["errors"]), 2)
+        r = self.client.post(UPLOAD, {}, format="multipart")
+        self.assertEqual(r.status_code, 410)
+        self.assertIn("error", r.data)
+        self.assertIn("details", r.data)
+        self.assertIn("/api/v1/data/dataset-submissions/", r.data["details"])
         self.assertEqual(Project.objects.count(), 0)
 
-    def test_valid_upload_creates_private_in_review_project(self):
-        self.client.force_authenticate(self.user)
-        r = self.post(extra={"title": "My temple", "license": "CC0-1.0"})
-        self.assertEqual(r.status_code, 201, r.data)
-        self.assertEqual(r.data["status"], "in_review")
-        self.assertEqual(r.data["bundle_id"], "bundle-1")
-        self.assertEqual(r.data["summary"]["quad_count"], 1)
-        project = Project.objects.get(pk=r.data["project_id"])
-        self.assertEqual(project.state, Project.STATE_IN_REVIEW)
-        self.assertEqual(project.visibility, Project.VISIBILITY_PRIVATE)
-        self.assertEqual(project.owner, self.user)
-        self.assertEqual(project.title, "My temple")
-        self.assertEqual(project.license, "CC0-1.0")
-        self.assertIsNotNone(project.submitted_at)
-        cb = project.contribution_bundle
-        self.assertEqual(cb.uploader, self.user)
-        self.assertEqual(len(cb.sha256), 64)
-        self.assertEqual(cb.confirmations["confirm_rights"], True)
-
-    def test_zip_upload(self):
-        self.client.force_authenticate(self.user)
-        self.assertEqual(self.post(as_zip=True).status_code, 201)
-
-    def test_default_license_and_title(self):
-        self.client.force_authenticate(self.user)
-        r = self.post()
-        self.assertEqual(Project.objects.get().license, Project.LICENSE_CC_BY)
-        self.assertEqual(r.status_code, 201)
-
-    def test_bad_license_400(self):
-        self.client.force_authenticate(self.user)
-        r = self.post(extra={"license": "WTFPL"})
-        self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["errors"][0]["code"], "invalid_license")
-
-    def test_invalid_bundle_lists_all_errors(self):
-        self.client.force_authenticate(self.user)
-        bundle = make_bundle(extra={"evil.sh": b"x"})
-        bundle["provenance.ttl"] = b"changed"
-        r = self.post(bundle)
-        self.assertEqual(r.status_code, 400)
-        codes = {e["code"] for e in r.data["errors"]}
-        self.assertTrue({"unexpected_file", "checksum_mismatch"} <= codes)
-        self.assertEqual(Project.objects.count(), 0)
-
-    def test_no_files_400(self):
-        self.client.force_authenticate(self.user)
-        r = self.client.post(UPLOAD, dict(CONFIRM), format="multipart")
-        self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["errors"][0]["code"], "empty_bundle")
-
-    def test_upload_size_cap(self):
-        self.client.force_authenticate(self.user)
-        with override_settings(BUNDLE_MAX_UPLOAD_BYTES=10):
-            r = self.post()
-        self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["errors"][0]["code"], "too_large")
-
-    def test_duplicate_bundle_id_409(self):
-        self.client.force_authenticate(self.user)
-        first = self.post()
-        other = make_bundle(nq=None, extra={"provenance.ttl": b"# different\n"})
-        r = self.post(other)
-        self.assertEqual(r.status_code, 409)
-        self.assertEqual(r.data["existing_project_id"], first.data["project_id"])
-
-    def test_duplicate_conflict_hides_other_users_project_id(self):
-        self.client.force_authenticate(self.user)
-        self.post()
-        self.client.force_authenticate(self.other)
-        r = self.post()
-        self.assertEqual(r.status_code, 409)
-        self.assertNotIn("existing_project_id", r.data)
-
-    def test_duplicate_sha256_409(self):
-        self.client.force_authenticate(self.user)
-        self.post()
-        r = self.post()
-        self.assertEqual(r.status_code, 409)
-        self.assertIn("detail", r.data)
-
-    def test_stored_outside_media_and_public_paths(self):
-        self.client.force_authenticate(self.user)
-        self.post()
-        cb = ContributionBundle.objects.get()
-        stored = Path(self.root, cb.archive_path).resolve()
-        self.assertTrue(stored.is_file())
-        for public in (settings.MEDIA_ROOT, settings.STATIC_ROOT):
-            self.assertFalse(stored.is_relative_to(Path(public).resolve()))
-        self.assertFalse(
-            Path(self.root)
-            .resolve()
-            .is_relative_to(Path(settings.MEDIA_ROOT).resolve())
-        )
+    def test_upload_is_gone_for_anonymous_too(self):
+        r = self.client.post(UPLOAD, {}, format="multipart")
+        self.assertEqual(r.status_code, 410)
 
     def test_download_uploader_and_reviewer(self):
-        self.client.force_authenticate(self.user)
-        slug = Project.objects.get(pk=self.post().data["project_id"]).slug
+        slug = seed_bundle(self.user).project.slug
         url = f"/api/v1/data/projects/{slug}/bundle/"
         for who in (self.user, self.staff):
             self.client.force_authenticate(who)
@@ -212,24 +113,13 @@ class BundleApiTests(APITestCase):
             self.assertIn("attachment", r["Content-Disposition"])
 
     def test_download_other_user_404_and_anonymous_401(self):
-        self.client.force_authenticate(self.user)
-        slug = Project.objects.get(pk=self.post().data["project_id"]).slug
+        slug = seed_bundle(self.user).project.slug
         url = f"/api/v1/data/projects/{slug}/bundle/"
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get(url).status_code, 404)
         self.client.force_authenticate(None)
         with mock.patch.object(ProjectViewSet, "authentication_classes", PROD_AUTH):
             self.assertEqual(self.client.get(url).status_code, 401)
-
-    def test_throttle_429(self):
-        self.client.force_authenticate(self.user)
-        for _ in range(10):
-            self.assertEqual(
-                self.client.post(UPLOAD, {}, format="multipart").status_code, 400
-            )
-        self.assertEqual(
-            self.client.post(UPLOAD, {}, format="multipart").status_code, 429
-        )
 
 
 @override_settings(CONTRIBUTOR_TERMS_REQUIRED=True)
@@ -248,18 +138,11 @@ class PurgeCommandTests(APITestCase):
         self.client.force_authenticate(self.user)
 
     def _upload(self, n, state, age_days):
-        bundle = make_bundle(
-            bundle_id=f"b{n}", extra={"provenance.ttl": f"# {n}\n".encode()}
+        cb = seed_bundle(self.user, bundle_id=f"b{n}", state=state)
+        Project.objects.filter(pk=cb.project_id).update(
+            updated_at=timezone.now() - timedelta(days=age_days)
         )
-        data = dict(CONFIRM)
-        data["files"] = _files(bundle)
-        r = self.client.post(UPLOAD, data, format="multipart")
-        self.assertEqual(r.status_code, 201, r.data)
-        project = Project.objects.get(pk=r.data["project_id"])
-        Project.objects.filter(pk=project.pk).update(
-            state=state, updated_at=timezone.now() - timedelta(days=age_days)
-        )
-        return ContributionBundle.objects.get(project=project)
+        return cb
 
     def _exists(self, cb):
         return Path(self.root, cb.archive_path).exists()

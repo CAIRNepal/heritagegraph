@@ -13,7 +13,10 @@ from apps.cidoc_data.models import (
     LodExternalIdentity,
     Person,
 )
+from datetime import timedelta
+
 from django.contrib.contenttypes.models import ContentType
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 LIST = "/api/v1/cidoc/public/records/"
@@ -31,9 +34,13 @@ def link_qid(obj, qid):
 
 def relate(subject, obj, code="dedicated_to"):
     return HeritageAssertion.objects.create(
-        content_type=ContentType.objects.get_for_model(subject, for_concrete_model=True),
+        content_type=ContentType.objects.get_for_model(
+            subject, for_concrete_model=True
+        ),
         object_id=subject.pk,
-        object_content_type=ContentType.objects.get_for_model(obj, for_concrete_model=True),
+        object_content_type=ContentType.objects.get_for_model(
+            obj, for_concrete_model=True
+        ),
         object_object_id=obj.pk,
         asserted_property=f"relationship.{code}",
         reconciliation_status="accepted",
@@ -85,7 +92,9 @@ class PublicCatalogTest(APITestCase):
         self.assertEqual(body["id"], "Q123456")
         self.assertEqual(body["wikidata_id"], "Q123456")
         self.assertEqual(body["name_ne"], "परीक्षण मन्दिर")
-        self.assertEqual(body["external_ids"]["wikidata"], "https://www.wikidata.org/wiki/Q123456")
+        self.assertEqual(
+            body["external_ids"]["wikidata"], "https://www.wikidata.org/wiki/Q123456"
+        )
 
     def test_record_without_wikidata_gets_a_local_reference(self):
         listed = self.get(f"{LIST}?category=persons").json()["results"]
@@ -96,7 +105,9 @@ class PublicCatalogTest(APITestCase):
     def test_record_states_its_ontology_class_and_evidence(self):
         body = self.get(f"{LIST}Q123456/").json()
         self.assertEqual(body["ontology"]["crm_label"], "E22 Human-Made Object")
-        self.assertTrue(body["ontology"]["class_iri"].endswith("ArchitecturalStructure"))
+        self.assertTrue(
+            body["ontology"]["class_iri"].endswith("ArchitecturalStructure")
+        )
         self.assertIn({"label": "Built", "value": "325"}, body["facts"])
         self.assertIn({"label": "Type", "value": "Temple"}, body["facts"])
 
@@ -109,7 +120,9 @@ class PublicCatalogTest(APITestCase):
 
     def test_unpublished_and_restricted_records_are_not_found(self):
         self.assertEqual(self.get(f"{LIST}Q999/").status_code, 404)
-        self.assertEqual(self.get(f"{LIST}hg-deity-{self.restricted.pk}/").status_code, 404)
+        self.assertEqual(
+            self.get(f"{LIST}hg-deity-{self.restricted.pk}/").status_code, 404
+        )
 
     def test_unpublished_and_restricted_records_are_not_listed(self):
         names = {r["name"] for r in self.get(LIST).json()["results"]}
@@ -125,6 +138,36 @@ class PublicCatalogTest(APITestCase):
         back = self.get(f"{LIST}hg-deity-{self.deity.pk}/").json()["relations"]
         self.assertEqual(back[0]["direction"], "in")
         self.assertEqual(back[0]["target"]["id"], "Q123456")
+
+    def test_relation_end_carries_its_date(self):
+        back = self.get(f"{LIST}hg-deity-{self.deity.pk}/").json()["relations"]
+        target = back[0]["target"]
+        self.assertEqual(target["date_label"], "Built")
+        self.assertTrue(target["date"])  # formatted construction_date of the temple
+        fwd = self.get(f"{LIST}Q123456/").json()["relations"][0]["target"]
+        self.assertEqual((fwd["date"], fwd["date_label"]), ("", ""))  # undated deity
+
+    def test_recent_sort_merges_kinds_by_creation_time(self):
+        # auto_now_add can tie on coarse clocks, so state the order explicitly.
+        base = timezone.now()
+        for offset, obj in enumerate((self.temple, self.deity, self.local_only)):
+            type(obj).objects.filter(pk=obj.pk).update(
+                created_at=base + timedelta(minutes=offset)
+            )
+        rows = self.get(f"{LIST}?sort=recent&page_size=60").json()["results"]
+        names = [r["name"] for r in rows]
+        # local_only (a Person) was created after the temple and the deity.
+        self.assertLess(names.index("Local Person"), names.index("Test Temple"))
+        self.assertLess(names.index("Test Deity"), names.index("Test Temple"))
+
+    def test_cards_carry_the_local_reference(self):
+        row = next(
+            r
+            for r in self.get(f"{LIST}?q=temple").json()["results"]
+            if r["name"] == "Test Temple"
+        )
+        self.assertEqual(row["id"], "Q123456")
+        self.assertEqual(row["ref"], f"hg-structure-{self.temple.pk}")
 
     def test_search_and_category_counts(self):
         body = self.get(f"{LIST}?q=temple").json()
@@ -152,3 +195,28 @@ class PublicCatalogTest(APITestCase):
     def test_unknown_references_are_404(self):
         for ref in ("Q1", "hg-structure-99999", "hg-nothing-1", "not a ref", "Q12abc"):
             self.assertEqual(self.get(f"{LIST}{ref}/").status_code, 404, ref)
+
+
+class PublicCatalogLicenceTest(APITestCase):
+    def test_record_without_data_source_licence_keeps_the_default_line(self):
+        obj = Deity.objects.create(name="Plain Deity", status="accepted")
+        r = self.client.get(f"{LIST}hg-deity-{obj.pk}/")
+        self.assertEqual(
+            r.json()["license"],
+            "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences.",
+        )
+
+    def test_record_shows_the_licence_of_its_data_source(self):
+        from apps.cidoc_data.models import DataSource
+
+        src = DataSource.objects.create(
+            name="Survey",
+            source_type="field_survey",
+            datacite_publisher="Some Museum",
+            license_iri="https://creativecommons.org/publicdomain/zero/1.0/",
+        )
+        obj = Deity.objects.create(name="Licensed Deity", status="accepted", source=src)
+        text = self.client.get(f"{LIST}hg-deity-{obj.pk}/").json()["license"]
+        self.assertIn("CC0 1.0", text)
+        self.assertIn("Some Museum", text)
+        self.assertNotIn("CAIR-Nepal", text)

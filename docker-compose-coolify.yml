@@ -67,6 +67,32 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Standalone RDF triplestore (SPARQL 1.1). Internal-only: its /update endpoint
+  # is unauthenticated, so it is NEVER published through the proxy. Required in
+  # production: the museum and graph view read the projection (kg/* endpoints).
+  # Same pin as docker-compose-dokploy.yml; keep the two in step.
+  oxigraph:
+    image: oxigraph/oxigraph:0.5.9
+    restart: always
+    command: ["serve", "--location", "/data", "--bind", "0.0.0.0:7878"]
+    volumes:
+      - oxigraph-data:/data
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: "0.5"
+        reservations:
+          memory: 128M
+          cpus: "0.1"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   # ---------------------------------------------------------------
   # Redis (Celery broker for OCR / document processing)
   # ---------------------------------------------------------------
@@ -130,6 +156,8 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       HERITAGEGRAPH_DEV_AUTH: "false"
       REDIS_URL: redis://redis:6379/2
+      # Must equal the landing service's value (trusted_server throttle scope).
+      LANDING_SERVER_KEY: ${LANDING_SERVER_KEY:-}
       # CORS - Set to your frontend domain(s), comma-separated
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://heritagegraph.xyz,https://heritagegraph.xyz,https://landing.heritagegraph.xyz,http://landing.heritagegraph.xyz}
       CELERY_BROKER_URL: redis://redis:6379/0
@@ -141,11 +169,20 @@ services:
       OCR_MAX_PAGES_PER_DOCUMENT: ${OCR_MAX_PAGES_PER_DOCUMENT:-100}
       OCR_MAX_FILE_BYTES: ${OCR_MAX_FILE_BYTES:-26214400}
       OCR_CLAUDE_VISION_MAX_CALLS_PER_DOCUMENT: ${OCR_CLAUDE_VISION_MAX_CALLS_PER_DOCUMENT:-1}
+      # Knowledge-graph store (required: museum + graph view read kg/*).
+      # Populate once after first deploy: `rdf_load_tbox` then `rdf_rebuild`.
+      RDF_SYNC_ENABLED: ${RDF_SYNC_ENABLED:-true}
+      OXIGRAPH_URL: http://oxigraph:7878
+      RDF_ENDPOINT_URL: http://oxigraph:7878/update
+      RDF_QUERY_URL: http://oxigraph:7878/query
+      RDF_RESOURCE_BASE_URI: ${RDF_RESOURCE_BASE_URI:-https://api.heritagegraph.xyz}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      oxigraph:
+        condition: service_started
     volumes:
       - backend-static:/app/heritage_graph/staticfiles
       - backend-media:/app/heritage_graph/media
@@ -180,6 +217,57 @@ services:
   # ocr-worker — SUSPENDED (future functionality). The OCR / document-to-graph
   # pipeline is paused and removed from the active stack; full definition is in
   # git history. To revive: restore this service and set OCR_ENABLED=true.
+
+  # ---------------------------------------------------------------
+  # Knowledge-graph upkeep (manage.py kg_maintenance). Retries projection
+  # writes that failed at save time (outbox) every 5 minutes and removes
+  # subjects whose Postgres row was deleted outside the signals (ghost nodes)
+  # every hour. Same image as the backend; the entrypoint is skipped so this
+  # never runs migrations.
+  # ---------------------------------------------------------------
+  kgmaintenance:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      target: runtime-lean
+    restart: always
+    entrypoint: ["python", "manage.py"]
+    command: ["kg_maintenance", "--loop"]
+    environment:
+      DJANGO_ENV: production
+      DJANGO_SETTINGS_MODULE: heritage_graph.settings.production
+      DEBUG: "False"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY is required}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-api.heritagegraph.xyz,localhost,backend}
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${POSTGRES_DB:-heritage_db}
+      DB_USER: ${POSTGRES_USER:-heritage_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_URL: redis://redis:6379/2
+      # Knowledge-graph store (required: museum + graph view read kg/*).
+      # Populate once after first deploy: `rdf_load_tbox` then `rdf_rebuild`.
+      RDF_SYNC_ENABLED: ${RDF_SYNC_ENABLED:-true}
+      OXIGRAPH_URL: http://oxigraph:7878
+      RDF_ENDPOINT_URL: http://oxigraph:7878/update
+      RDF_QUERY_URL: http://oxigraph:7878/query
+      RDF_RESOURCE_BASE_URI: ${RDF_RESOURCE_BASE_URI:-https://api.heritagegraph.xyz}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # ---------------------------------------------------------------
   # Next.js Frontend (Main Application)
@@ -250,6 +338,9 @@ services:
       NODE_ENV: production
       # Server-side catalog reads use the internal network (`backend` must be in ALLOWED_HOSTS).
       API_INTERNAL_URL: ${LANDING_API_INTERNAL_URL:-http://backend:8000}
+      # Shared with the backend: gives the landing's catalog reads their own
+      # throttle budget (all of them come from this one server). Server-only.
+      LANDING_SERVER_KEY: ${LANDING_SERVER_KEY:-}
       SITE_URL: ${LANDING_SITE_URL:-}
     networks:
       - internal
@@ -357,6 +448,8 @@ volumes:
   postgres-data:
     driver: local
   redis-data:
+    driver: local
+  oxigraph-data:
     driver: local
   backend-static:
     driver: local

@@ -16,6 +16,8 @@ interface CollectionNoticesProps {
   liveLoading: boolean;
   /** Records currently shown from the live graph, when it has loaded. */
   liveCount: number | null;
+  /** Live records not drawn because their type has no museum NodeType. */
+  unmappedCount?: number;
   onRetry: () => void;
   onShowDemo: () => void;
   onDismiss: () => void;
@@ -37,15 +39,17 @@ export function useCollectionErrorMessage() {
 }
 
 /**
- * The two notices above the collection: a live-graph load failure, with retry
- * and a way back to the demo corpus, and a sparse live graph, said plainly
- * rather than shown as if it were the whole picture.
+ * The notices above the collection: a live-graph load failure, with retry and
+ * a way to the sample collection; a sparse live graph, said plainly rather
+ * than shown as if it were the whole picture; and records the museum cannot
+ * draw (no NodeType for their ontology class), counted instead of dropped.
  */
-export function CollectionNotices({ source, liveError, liveLoading, liveCount, onRetry, onShowDemo, onDismiss }: CollectionNoticesProps) {
+export function CollectionNotices({ source, liveError, liveLoading, liveCount, unmappedCount = 0, onRetry, onShowDemo, onDismiss }: CollectionNoticesProps) {
   const t = useTranslations('heritageMuseum');
   const messageFor = useCollectionErrorMessage();
   const retryable = liveError === 'timeout' || liveError === 'live';
   const sparse = source === 'live' && !liveLoading && !liveError && liveCount != null && liveCount < SPARSE_LIVE_RECORDS;
+  const hidden = source === 'live' && !liveError && unmappedCount > 0;
 
   return (
     <>
@@ -76,6 +80,11 @@ export function CollectionNotices({ source, liveError, liveLoading, liveCount, o
           <Link href="/contribute/entity" className="text-primary underline underline-offset-2">
             {t('sparseLiveContribute')}
           </Link>
+        </div>
+      ) : null}
+      {hidden ? (
+        <div className="z-20 flex-shrink-0 border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground" role="status">
+          {t('unmappedLive', { count: unmappedCount })}
         </div>
       ) : null}
     </>

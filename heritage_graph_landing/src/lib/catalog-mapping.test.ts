@@ -135,3 +135,37 @@ describe("toRecord", () => {
     expect(apiRecord().media).toEqual([]);
   });
 });
+
+describe("toPeople and toTimeline", () => {
+  const person = relation({
+    predicate: "built_by",
+    label: "Built by",
+    target: { id: "hg-person-4", name: "Bhupatindra Malla", category: "persons", class_label: "Person", date: "1702", date_label: "Died" },
+  });
+
+  it("lists related person records with their role and dates", () => {
+    const r = makeRecord({ relations: [person, relation()] });
+    expect(r.people).toEqual([
+      { slug: "hg-person-4", name: "Bhupatindra Malla", role: "Built by", category: "persons", dates: "died 1702" },
+    ]);
+  });
+
+  it("builds a timeline only when at least two dated events are recorded, in year order", () => {
+    expect(makeRecord({ facts: [{ label: "Built", value: "1702" }], relations: [] }).timeline).toEqual([]);
+    const r = makeRecord({
+      facts: [{ label: "Built", value: "1702" }],
+      relations: [{ ...person, target: { ...person.target, date: "1696", date_label: "Born" } }],
+    });
+    expect(r.timeline).toHaveLength(1);
+    expect(r.timeline[0].events.map((e) => e.date)).toEqual(["1696", "1702"]);
+    expect(r.timeline[0].events[0]).toMatchObject({ title: "Bhupatindra Malla", summary: "Built by · Born" });
+  });
+
+  it("sorts BCE before CE", () => {
+    const r = makeRecord({
+      facts: [{ label: "When", value: "300 CE" }],
+      relations: [{ ...person, target: { ...person.target, date: "200 BCE", date_label: "Born" } }],
+    });
+    expect(r.timeline[0].events.map((e) => e.date)).toEqual(["200 BCE", "300 CE"]);
+  });
+});

@@ -1,0 +1,172 @@
+/*
+ * Stage scenes for the how-it-works walkthrough.
+ * Every element is drawn in its finished state; the keyframes only say where it comes FROM.
+ * So with reduced motion (or no animation support) the scene is simply the end state.
+ */
+.scene {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scene * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pop {
+  animation: pop 560ms var(--ease) var(--d, 0ms) both;
+}
+.fade {
+  animation: fade 480ms ease-out var(--d, 0ms) both;
+}
+.slideL {
+  animation: slide-l 640ms var(--ease) var(--d, 0ms) both;
+}
+.slideR {
+  animation: slide-r 640ms var(--ease) var(--d, 0ms) both;
+}
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 520ms var(--ease) var(--d, 0ms) both;
+}
+.stamp {
+  animation: stamp 520ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) both;
+}
+.shrink {
+  animation: shrink 760ms var(--ease) var(--d, 0ms) both;
+}
+.scan {
+  animation: scan 1700ms cubic-bezier(0.45, 0, 0.25, 1) var(--d, 0ms) both;
+}
+.pick {
+  animation: pick 1000ms var(--ease) var(--d, 0ms) both;
+}
+.toLeft {
+  animation: to-left 700ms var(--ease) var(--d, 0ms) both;
+}
+.toRight {
+  animation: to-right 700ms var(--ease) var(--d, 0ms) both;
+}
+.outline {
+  animation: outline-out 500ms ease-out var(--d, 0ms) both;
+}
+
+/* One-shot effects that end invisible. */
+.travel {
+  opacity: 0;
+  animation: travel 900ms var(--ease) var(--d, 0ms) both;
+}
+.ripple {
+  opacity: 0;
+  animation: ripple 900ms ease-out var(--d, 0ms) 1 both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-l {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes slide-r {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes shrink {
+  from {
+    opacity: 0.35;
+    transform: scale(2.6);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-72px);
+  }
+}
+@keyframes pick {
+  0% {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(90px);
+  }
+  55% {
+    transform: translateY(60px);
+  }
+}
+@keyframes to-left {
+  from {
+    transform: translateX(95px);
+  }
+}
+@keyframes to-right {
+  from {
+    transform: translateX(-95px);
+  }
+}
+@keyframes outline-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes travel {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty));
+  }
+}
+@keyframes ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+  }
+  .travel,
+  .ripple,
+  .outline {
+    display: none;
+  }
+}

@@ -97,9 +97,24 @@ class AccessLayerFixture(APITestCase):
                 **extra,
             )
 
-        cls.a_pub = assertion(cls.hub, "Zpub-assertion")
+        cls.a_pub = assertion(
+            cls.hub, "Zpub-assertion", reconciliation_status="accepted"
+        )
+        # Public ends, but not accepted: moderation must withhold these.
+        cls.a_pending = assertion(
+            cls.hub, f"{LEAK}-assert-pending", obj=cls.twin, contributed_by="bob"
+        )
+        cls.a_rejected = assertion(
+            cls.hub,
+            f"{LEAK}-assert-rejected",
+            obj=cls.twin2,
+            reconciliation_status="rejected",
+        )
         cls.a_obj_hidden = assertion(
-            cls.hub, f"{LEAK}-assert-object-hidden", obj=cls.hidden_deity["restricted"]
+            cls.hub,
+            f"{LEAK}-assert-object-hidden",
+            obj=cls.hidden_deity["restricted"],
+            reconciliation_status="accepted",
         )
         cls.a_subj_hidden = {
             t: assertion(cls.hidden_deity[t], f"{LEAK}-assert-subject-{t}")
@@ -132,7 +147,11 @@ class AccessLayerFixture(APITestCase):
         cls.structure = ArchitecturalStructure.objects.create(
             name="Zpub Structure", status="accepted"
         )
-        assertion(cls.structure, "Zpub-structure-assertion")
+        assertion(
+            cls.structure,
+            "Zpub-structure-assertion",
+            reconciliation_status="accepted",
+        )
         assertion(
             cls.structure,
             f"{LEAK}-structure-edge",
@@ -313,6 +332,36 @@ class AssertionTest(AccessLayerFixture):
         listed = _client().get(f"{API}/assertions/").json()
         rows = listed["results"] if isinstance(listed, dict) else listed
         self.assertIn("Zpub-assertion", {r["assertion_content"] for r in rows})
+
+    def test_pending_and_rejected_assertions_hidden_from_public(self):
+        withheld = [self.a_pending, self.a_rejected]
+        for who, client in {"anon": _client(), "dave": _client(self.dave)}.items():
+            body = _text(client.get(f"{API}/assertions/"))
+            for a in withheld:
+                self.assertNotIn(a.assertion_content, body, who)
+                resp = client.get(f"{API}/assertions/{a.id}/")
+                self.assertEqual(resp.status_code, 404, f"{who} {a.assertion_content}")
+            # The model-field spelling of the filter must not widen the list.
+            body = _text(client.get(f"{API}/assertions/?reconciliation_status=pending"))
+            self.assertNotIn(self.a_pending.assertion_content, body, who)
+
+    def test_reconciliation_status_param_filters(self):
+        rows = _client(self.staff).get(
+            f"{API}/assertions/?reconciliation_status=accepted&limit=500"
+        ).json()
+        rows = rows["results"] if isinstance(rows, dict) else rows
+        self.assertTrue(rows)
+        self.assertEqual({r["reconciliation_status"] for r in rows}, {"accepted"})
+
+    def test_contributor_sees_own_pending_assertion(self):
+        body = _text(_client(self.bob).get(f"{API}/assertions/"))
+        self.assertIn(self.a_pending.assertion_content, body)
+        self.assertNotIn(self.a_rejected.assertion_content, body)
+
+    def test_staff_see_every_moderation_state(self):
+        body = _text(_client(self.staff).get(f"{API}/assertions/?limit=500"))
+        self.assertIn(self.a_pending.assertion_content, body)
+        self.assertIn(self.a_rejected.assertion_content, body)
 
     def test_contributors_see_only_assertions_on_their_own_rows(self):
         a = _text(_client(self.alice).get(f"{API}/assertions/"))
@@ -676,6 +725,8 @@ ROUTE_COVERAGE.update(
         "KnowledgeGraphNeighborhoodView": "exempt: RDF store, PUBLIC graph only (projection gate)",
         "KnowledgeGraphQueryView": "exempt: RDF store, PUBLIC graph only (projection gate)",
         "KnowledgeGraphGraphView": "exempt: RDF store; scope=all is staff-only",
+        "public_records": "PublicCatalogLeakTest",
+        "public_record": "PublicCatalogLeakTest",
         "AssistSuggestFieldView": "exempt: write-side authoring assist",
         "CidocRevertView": "exempt: write",
         "universal_search": "SearchAndDiscoveryTest",
@@ -725,6 +776,26 @@ NON_ENTITY_PREFIXES = (
     "user/",
     "^$",
 )
+
+
+class PublicCatalogLeakTest(AccessLayerFixture):
+    """The landing site's public catalog: published rows, accepted claims only."""
+
+    def test_list_is_clean_for_strangers(self):
+        for who, client in self.strangers().items():
+            self.assert_clean(
+                client.get(f"{API}/public/records/?page_size=60"), who
+            )
+
+    def test_record_is_clean_and_hidden_rows_are_404(self):
+        for who, client in self.strangers().items():
+            self.assert_clean(
+                client.get(f"{API}/public/records/hg-deity-{self.hub.pk}/"), who
+            )
+            for t in HIDDEN_TIERS:
+                pk = self.hidden_deity[t].pk
+                resp = client.get(f"{API}/public/records/hg-deity-{pk}/")
+                self.assertEqual(resp.status_code, 404, f"{who} {t}")
 
 
 def _walk(patterns, prefix=""):

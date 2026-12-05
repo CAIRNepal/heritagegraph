@@ -1,0 +1,179 @@
+"""Dataset submission (Turtle upload -> review -> publish) models.
+
+``DatasetSubmission.status`` may only be changed through
+``apps.dataset_submissions.transitions.transition``; ``save()`` refuses any
+other status change. ``DatasetSubmissionEvent`` is append-only.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+from django.conf import settings
+from django.db import models
+
+
+class SubmissionStatus(models.TextChoices):
+    SUBMITTED = "SUBMITTED", "Submitted"
+    VALIDATION_FAILED = "VALIDATION_FAILED", "Failed validation"
+    PENDING_REVIEW = "PENDING_REVIEW", "Waiting for review"
+    REJECTED = "REJECTED", "Rejected"
+    APPROVED = "APPROVED", "Approved"
+    IMPORTED = "IMPORTED", "Imported"
+    IMPORT_FAILED = "IMPORT_FAILED", "Import failed"
+
+
+# A file's bytes may be in at most one submission in these statuses (duplicate check).
+# VALIDATION_FAILED and REJECTED are terminal, so resubmitting corrected bytes (or the
+# same bytes after a rejection) stays possible.
+LIVE_STATUSES = [
+    SubmissionStatus.SUBMITTED,
+    SubmissionStatus.PENDING_REVIEW,
+    SubmissionStatus.APPROVED,
+    SubmissionStatus.IMPORTED,
+    SubmissionStatus.IMPORT_FAILED,
+]
+
+
+class DatasetSubmission(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    contributor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="dataset_submissions",
+    )
+    title = models.CharField(max_length=300)
+    description = models.TextField(blank=True)
+    institution = models.CharField(max_length=300)
+    licence = models.URLField(max_length=200)
+    rights_statement = models.TextField(blank=True)
+    contains_sensitive = models.BooleanField(default=False)
+
+    original_filename = models.CharField(max_length=255, blank=True)  # display only
+    storage_key = models.CharField(max_length=300, blank=True)
+    sha256 = models.CharField(max_length=64, db_index=True)
+    size_bytes = models.PositiveBigIntegerField(default=0)
+
+    status = models.CharField(
+        max_length=20,
+        choices=SubmissionStatus.choices,
+        default=SubmissionStatus.SUBMITTED,
+        db_index=True,
+    )
+    validation_report = models.JSONField(default=dict, blank=True)
+    triple_count = models.PositiveIntegerField(null=True, blank=True)
+    subject_count = models.PositiveIntegerField(null=True, blank=True)
+    graph_iri = models.CharField(max_length=500, blank=True)
+    rejection_reason = models.TextField(blank=True)
+    resubmission_of = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="resubmissions",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        db_table = "dataset_submission"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sha256"],
+                condition=models.Q(status__in=LIVE_STATUSES),
+                name="uniq_live_dataset_sha256",
+            )
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._loaded_status = None if self._state.adding else self.status
+        self._status_write_ok = False
+
+    def save(self, *args, **kwargs):
+        if (
+            not self._state.adding
+            and not self._status_write_ok
+            and self.status != self._loaded_status
+        ):
+            raise RuntimeError(
+                "DatasetSubmission.status can only be changed via transitions.transition()."
+            )
+        super().save(*args, **kwargs)
+        self._loaded_status = self.status
+
+    def __str__(self) -> str:
+        return f"{self.title} [{self.status}]"
+
+
+class _AppendOnlyQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise RuntimeError("DatasetSubmissionEvent is append-only.")
+
+    def delete(self):
+        raise RuntimeError("DatasetSubmissionEvent is append-only.")
+
+    def bulk_update(self, *args, **kwargs):
+        raise RuntimeError("DatasetSubmissionEvent is append-only.")
+
+
+class DatasetSubmissionEvent(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="events"
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )  # null = system
+    from_status = models.CharField(max_length=20, blank=True)  # blank = creation
+    to_status = models.CharField(max_length=20, choices=SubmissionStatus.choices)
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = _AppendOnlyQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_event"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise RuntimeError("DatasetSubmissionEvent is append-only.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise RuntimeError("DatasetSubmissionEvent is append-only.")
+
+
+class DatasetCreatedRow(models.Model):
+    """A catalog row that a submission's sync created (not merely updated).
+
+    Written by ``catalog_sync`` at creation time. Submissions imported before
+    this table existed have no rows here; the unpublish command then treats
+    every row of such a submission as "updated, leave alone".
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="created_rows"
+    )
+    content_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.CASCADE)
+    object_id = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_created_row"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["submission", "content_type", "object_id"],
+                name="uniq_dataset_created_row",
+            )
+        ]

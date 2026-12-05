@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { APP_URL } from "./config";
 import { FOOTER_COLUMNS } from "./footer-links";
 
-const LANDING_PATHS = ["/", "/explore", "/api"];
+const LANDING_PATHS = ["/", "/explore", "/api", "/how-it-works"];
 
 describe("footer links", () => {
   it("has the five spec columns in order", () => {

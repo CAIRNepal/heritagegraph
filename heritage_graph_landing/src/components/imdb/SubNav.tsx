@@ -25,7 +25,8 @@ export function SubNav({ anchors }: SubNavProps) {
         }
         setActive(pickActiveSection(ids, visible));
       },
-      { rootMargin: "-80px 0px -60% 0px" },
+      // Site header (4rem) plus this bar: a section counts once it clears both.
+      { rootMargin: "-120px 0px -60% 0px" },
     );
     for (const id of ids) {
       const el = document.getElementById(id);
@@ -35,7 +36,7 @@ export function SubNav({ anchors }: SubNavProps) {
   }, [anchors]);
 
   return (
-    <nav aria-label="On this page" className="sticky top-0 z-10 border-b bg-background">
+    <nav aria-label="On this page" className="sticky top-16 z-30 border-b bg-background">
       <ul className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-5 py-3 text-sm md:px-8">
         {anchors.map((a) => (
           <li key={a.id}>
@@ -43,7 +44,7 @@ export function SubNav({ anchors }: SubNavProps) {
               href={`#${a.id}`}
               aria-current={active === a.id ? "location" : undefined}
               className={cn(
-                "border-b-2 border-transparent pb-1 hover:text-accent",
+                "border-b-2 border-transparent pb-1 hover:underline",
                 active === a.id && "border-accent font-semibold text-accent",
               )}
             >

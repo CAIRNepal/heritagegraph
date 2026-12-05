@@ -71,7 +71,6 @@ from .contributor_terms import require_accepted as require_contributor_terms
 from .serializers import UserSerializer as _PublicUserSerializer
 from .serializers import *
 from .throttles import (
-    BundleUploadThrottle,
     ProjectAssetUploadThrottle,
     ProjectCreateThrottle,
 )
@@ -194,6 +193,9 @@ _SUBMISSION_DEPRECATION = (
     "structured contribution forms (POST /api/v1/cidoc/<type>/), which feed "
     "the review queue and the knowledge graph."
 )
+
+
+_DATASET_SUBMISSIONS_PATH = "/api/v1/data/dataset-submissions/"
 
 
 class SubmissionViewSet(viewsets.ModelViewSet):
@@ -4390,14 +4392,11 @@ class ProgressionView(APIView):
 # PROJECT-BASED CONTRIBUTION VIEWSETS (final_plan.md §3)
 # =====================================================================
 
-import os  # noqa: E402
-import uuid  # noqa: E402
 
-from django.db import IntegrityError, transaction  # noqa: E402
+from django.db import transaction  # noqa: E402
 from django.http import FileResponse  # noqa: E402
-from rest_framework.parsers import MultiPartParser  # noqa: E402
 
-from . import bundle_storage, bundle_validation  # noqa: E402
+from . import bundle_storage  # noqa: E402
 from .models import (  # noqa: E402
     ContributionBundle,
     Media,
@@ -4465,8 +4464,11 @@ class ProjectViewSet(viewsets.ModelViewSet):
         # otherwise reject them before their own checks run.
         if action in ("transition", "rollback_merge"):
             return [permissions.IsAuthenticated()]
-        # Bundle upload/download do their own uploader-or-reviewer checks.
-        if action in ("bundle_upload", "bundle_download"):
+        # Retired upload answers 410 to everyone, signed in or not.
+        if action == "bundle_upload":
+            return [AllowAny()]
+        # Bundle download does its own uploader-or-reviewer checks.
+        if action == "bundle_download":
             return [permissions.IsAuthenticated()]
         safe = self.request.method in permissions.SAFE_METHODS
         if action in ("list", "retrieve") and safe:
@@ -4477,8 +4479,6 @@ class ProjectViewSet(viewsets.ModelViewSet):
         throttles = list(super().get_throttles())
         if getattr(self, "action", None) == "create":
             throttles.append(ProjectCreateThrottle())
-        if getattr(self, "action", None) == "bundle_upload":
-            throttles.append(BundleUploadThrottle())
         return throttles
 
     def get_queryset(self):
@@ -4579,6 +4579,14 @@ class ProjectViewSet(viewsets.ModelViewSet):
                 "You do not have permission to perform this state transition."
             )
 
+        if (
+            target in (Project.STATE_APPROVED, Project.STATE_MERGED)
+            and project.owner_id == request.user.id
+        ):
+            raise PermissionDenied(
+                "You cannot approve or merge your own project."
+            )
+
         if target == Project.STATE_IN_REVIEW:
             blockers = validate_project_for_review(project)
             if blockers:
@@ -4654,172 +4662,21 @@ class ProjectViewSet(viewsets.ModelViewSet):
         detail=False,
         methods=["post"],
         url_path="bundle-upload",
-        parser_classes=[MultiPartParser],
+        throttle_classes=[],
     )
     def bundle_upload(self, request):
-        """Upload a hg-skill ``06_contribution_bundle/`` for review.
+        """Retired: agent bundle uploads were replaced by dataset submissions.
 
-        Nothing is loaded into the knowledge graph; a private, in-review project
-        and a ``ContributionBundle`` record are created.
+        Existing bundles stay downloadable via ``GET <slug>/bundle/``.
         """
-        require_contributor_terms(request.user)
-
-        def fail(errors, code=status.HTTP_400_BAD_REQUEST):
-            return Response({"errors": errors}, status=code)
-
-        errors = []
-        for key in ("confirm_rights", "confirm_reviewed", "confirm_sensitivity"):
-            if str(request.data.get(key, "")).strip().lower() not in ("true", "1", "on", "yes"):
-                errors.append(
-                    {
-                        "code": "confirmation_required",
-                        "message": f"You must confirm '{key}' before uploading.",
-                    }
-                )
-        license_value = (request.data.get("license") or Project.LICENSE_CC_BY).strip()
-        if license_value not in dict(Project.LICENSE_CHOICES):
-            errors.append(
-                {
-                    "code": "invalid_license",
-                    "message": f"'{license_value}' is not a supported license. Choose one of: "
-                    + ", ".join(dict(Project.LICENSE_CHOICES))
-                    + ".",
-                }
-            )
-        uploads = request.FILES.getlist("files")
-        total = sum(f.size for f in uploads)
-        if total > bundle_validation.max_upload_bytes():
-            errors.append(
-                {
-                    "code": "too_large",
-                    "message": "The upload is larger than "
-                    f"{bundle_validation.max_upload_bytes() // (1024 * 1024)} MB.",
-                }
-            )
-        if errors:
-            return fail(errors)
-
-        try:
-            if len(uploads) == 1 and uploads[0].name.lower().endswith(".zip"):
-                files = bundle_validation.files_from_zip(uploads[0].read())
-            else:
-                files = {}
-                for f in uploads:
-                    name = os.path.basename(f.name.replace("\\", "/"))
-                    if name in files:
-                        errors.append(
-                            {
-                                "code": "duplicate_file",
-                                "message": f"'{name}' was uploaded more than once.",
-                                "file": name,
-                            }
-                        )
-                    files[name] = f.read()
-                if errors:
-                    return fail(errors)
-        except bundle_validation.BundleError as exc:
-            return fail(exc.errors)
-
-        result = bundle_validation.validate(files)
-        if result.errors:
-            return fail(result.errors)
-
-        archive = bundle_storage.build_archive(files)
-        digest = bundle_storage.sha256_hex(archive)
-        existing = ContributionBundle.objects.filter(
-            Q(bundle_id=result.bundle_id) | Q(sha256=digest)
-        ).first()
-        if existing:
-            return self._bundle_conflict(request, existing, result.bundle_id)
-
-        title = (request.data.get("title") or "").strip()[:200]
-        title = title or f"Contribution {result.bundle_id}"[:200]
-        stored_path = ""
-        try:
-            with transaction.atomic():
-                project = Project.objects.create(
-                    slug=f"bundle-{uuid.uuid4().hex[:12]}",
-                    title=title,
-                    owner=request.user,
-                    visibility=Project.VISIBILITY_PRIVATE,
-                    state=Project.STATE_IN_REVIEW,
-                    submitted_at=timezone.now(),
-                    license=license_value,
-                )
-                ProjectMembership.objects.create(
-                    project=project,
-                    user=request.user,
-                    role=ProjectMembership.ROLE_OWNER,
-                    invited_by=request.user,
-                )
-                stored_path = bundle_storage.save_archive(project.id, archive)
-                ContributionBundle.objects.create(
-                    project=project,
-                    uploader=request.user,
-                    bundle_id=result.bundle_id,
-                    named_graph=result.named_graph,
-                    sha256=digest,
-                    archive_path=stored_path,
-                    archive_size=len(archive),
-                    summary=result.summary,
-                    confirmations={
-                        "confirm_rights": True,
-                        "confirm_reviewed": True,
-                        "confirm_sensitivity": True,
-                    },
-                    license=license_value,
-                )
-                _log_project_activity(
-                    project,
-                    request.user,
-                    ProjectActivity.ACTION_CREATED,
-                    payload={"source": "contribution_bundle", "bundle_id": result.bundle_id},
-                )
-                _log_project_activity(
-                    project,
-                    request.user,
-                    ProjectActivity.ACTION_STATE_CHANGED,
-                    payload={
-                        "from": "",
-                        "to": Project.STATE_IN_REVIEW,
-                        "comment": "bundle upload",
-                    },
-                )
-                transaction.on_commit(lambda p=project: notify_project_review_webhook(p))
-        except IntegrityError:
-            bundle_storage.delete_archive(stored_path)
-            existing = ContributionBundle.objects.filter(
-                Q(bundle_id=result.bundle_id) | Q(sha256=digest)
-            ).first()
-            if existing:
-                return self._bundle_conflict(request, existing, result.bundle_id)
-            raise
-        except Exception:
-            bundle_storage.delete_archive(stored_path)
-            raise
-
         return Response(
             {
-                "project_id": str(project.id),
-                "project_slug": project.slug,
-                "bundle_id": result.bundle_id,
-                "status": Project.STATE_IN_REVIEW,
-                "summary": result.summary,
+                "error": "The agent bundle upload endpoint is retired.",
+                "details": "Submit datasets through POST "
+                f"{_DATASET_SUBMISSIONS_PATH} instead.",
             },
-            status=status.HTTP_201_CREATED,
+            status=status.HTTP_410_GONE,
         )
-
-    @staticmethod
-    def _bundle_conflict(request, existing, bundle_id):
-        body = {
-            "detail": f"This bundle (id '{bundle_id}') or an identical archive was "
-            "already uploaded.",
-        }
-        # Only point at the existing item when it is the caller's own; otherwise
-        # the id would leak another contributor's submission.
-        if existing.uploader_id == request.user.id:
-            body["existing_project_id"] = str(existing.project_id)
-        return Response(body, status=status.HTTP_409_CONFLICT)
 
     @action(detail=True, methods=["get"], url_path="bundle", url_name="bundle-download")
     def bundle_download(self, request, slug=None):

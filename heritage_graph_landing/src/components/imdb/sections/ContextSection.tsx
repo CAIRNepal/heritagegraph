@@ -53,7 +53,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
                 className="group block border bg-surface-low"
               >
                 <Poster name={t.label} className="aspect-video w-full" />
-                <p className="p-3 text-sm group-hover:text-accent">
+                <p className="p-3 text-sm group-hover:underline">
                   <span className="label-caps block text-muted-foreground">{t.kind}</span>
                   {t.label}
                 </p>
@@ -98,7 +98,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
     case "exhibition":
       return record.exhibition
         ? frame(
-            <div className="border bg-tertiary p-6 text-primary-foreground">
+            <div className="border bg-hero p-6 text-hero-foreground">
               <p className="font-serif text-2xl">{record.exhibition.title}</p>
               <p className="mt-2 text-sm opacity-80">{record.exhibition.blurb}</p>
               <Link href={record.exhibition.href} className="mt-4 inline-block underline">
@@ -134,7 +134,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
         <ul className="divide-y border">
           {record.news.map((n) => (
             <li key={n.url} className="p-3 text-sm">
-              <a href={n.url} rel="noopener noreferrer" className="font-serif text-lg hover:text-accent">
+              <a href={n.url} rel="noopener noreferrer" className="font-serif text-lg hover:underline">
                 {n.title}
               </a>
               <span className="ml-2 text-xs text-muted-foreground">{n.source}</span>
@@ -160,7 +160,7 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
           <li key={r.slug}>
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
               <Poster name={r.name} image={r.image} className="aspect-video w-full" />
-              <p className="p-3 font-serif leading-5 group-hover:text-accent">{r.name}</p>
+              <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>
               <p className="px-3 pb-3 text-xs text-muted-foreground">{r.type}</p>
             </Link>
           </li>
@@ -187,7 +187,7 @@ export function HelpImprove({ name }: HelpImproveProps) {
           <li key={label}>
             <a
               href={`${APP_URL}/contribute`}
-              className="inline-block border px-4 py-2 text-sm hover:text-accent"
+              className="inline-block border px-4 py-2 text-sm hover:underline"
             >
               {label}
             </a>

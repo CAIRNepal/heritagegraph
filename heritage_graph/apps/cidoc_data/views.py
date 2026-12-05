@@ -21,7 +21,7 @@ from .entity_page import build_entity_page
 from .entity_page_config import PAGE_VARY_HEADERS
 from .list_visibility import (
     WRITE_ACTIONS,
-    apply_assertion_visibility,
+    apply_assertion_read_visibility,
     apply_cidoc_action_visibility,
     apply_cidoc_retrieve_visibility,
     apply_cluster_visibility,
@@ -877,7 +877,11 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
         # Filter by entity type and ID
         entity_type = self.request.query_params.get("entity_type")
         entity_id = self.request.query_params.get("entity_id")
-        status = self.request.query_params.get("status")
+        # ``reconciliation_status`` is the model field name; accept it as an
+        # alias so clients filtering by it are not silently unfiltered.
+        status = self.request.query_params.get(
+            "status"
+        ) or self.request.query_params.get("reconciliation_status")
         cultural_entity_id = (
             self.request.query_params.get("cultural_entity_id") or ""
         ).strip()
@@ -920,7 +924,7 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
 
         # Both ends must be visible; mutations stay with IsReviewerOrAdmin.
         if self.action not in WRITE_ACTIONS:
-            qs = apply_assertion_visibility(qs, self.request)
+            qs = apply_assertion_read_visibility(qs, self.request)
         return qs
 
 

@@ -1,15 +1,19 @@
+import { cn } from "@/lib/utils";
+
 interface SectionFrameProps {
   id: string;
   title: string;
   aside?: string;
+  className?: string;
   children: React.ReactNode;
 }
 
-export function SectionFrame({ id, title, aside, children }: SectionFrameProps) {
+/** A record-page section: a serif heading over a hairline, then its content. */
+export function SectionFrame({ id, title, aside, className, children }: SectionFrameProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 space-y-4">
-      <div className="flex items-baseline gap-3 border-l-4 border-accent pl-3">
-        <h2 id={`${id}-h`} className="text-2xl">
+    <section id={id} aria-labelledby={`${id}-h`} className={cn("scroll-mt-36 space-y-5", className)}>
+      <div className="flex items-baseline justify-between gap-3 border-b pb-3">
+        <h2 id={`${id}-h`} className="text-2xl md:text-3xl">
           {title}
         </h2>
         {aside && <span className="text-sm text-muted-foreground">{aside}</span>}

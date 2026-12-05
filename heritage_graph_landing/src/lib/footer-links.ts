@@ -33,6 +33,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "Stories", href: app("/stories") },
       { label: "Methods", href: app("/methods") },
+      { label: "How it works", href: "/how-it-works" },
       { label: "Open data API", href: "/api" },
     ],
   },

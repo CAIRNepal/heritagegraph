@@ -40,7 +40,7 @@ import {
 import {
   fetchInstanceGraphData,
   fetchForkEdges,
-  mergeForkData,
+  withForkEdges,
   getInstanceStats,
   INSTANCE_CATEGORY_COLORS,
   type InstanceNode,
@@ -367,13 +367,18 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
     setInstanceError(null);
     try {
       const token = (session as any)?.accessToken;
-      const [baseData, forkData] = await Promise.all([
-        fetchInstanceGraphData(API_BASE_URL, token),
-        fetchForkEdges(API_BASE_URL, token),
-      ]);
-      const data = showForkEdges
-        ? mergeForkData(baseData, forkData)
-        : baseData;
+      // The reviewed knowledge-graph projection: stored relations only.
+      const baseData = await fetchInstanceGraphData(API_BASE_URL, token);
+      let data = baseData;
+      if (showForkEdges) {
+        try {
+          data = withForkEdges(baseData, await fetchForkEdges(API_BASE_URL, baseData, token));
+        } catch (forkErr) {
+          // The graph itself loaded; say what is missing rather than hide it.
+          console.warn('graphview: fork links failed to load', forkErr);
+          setInstanceError('Fork links could not be loaded; the graph is shown without them.');
+        }
+      }
       setInstanceData(data);
       return data;
     } catch (err: unknown) {
@@ -439,6 +444,10 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
         if (data && data.nodes.length > 0) {
           mountInstanceGraph(data);
         } else {
+          // Failed or empty: clear the canvas so the ontology graph is not
+          // left showing under the Heritage tab as if it were the data.
+          cyRef.current?.destroy();
+          cyRef.current = null;
           setReady(true);
         }
       }
@@ -453,6 +462,8 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
     if (data && data.nodes.length > 0) {
       mountInstanceGraph(data);
     } else {
+      cyRef.current?.destroy();
+      cyRef.current = null;
       setReady(true);
     }
   }, [loadInstanceData, mountInstanceGraph]);
@@ -907,7 +918,7 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
           <p className="mt-2 text-[10px] text-muted-foreground">
             {viewMode === 'ontology'
               ? 'Solid edges = class hierarchy · Dashed = object properties'
-              : 'Solid = relationship · Dashed green = co-located · Dashed purple = fork'}
+              : 'Solid = stored relationship · Dashed green = location · Dashed purple = fork'}
           </p>
         </div>
       ) : null}
@@ -949,6 +960,14 @@ export default function GraphViewPage({ embedded = false }: { embedded?: boolean
               </div>
             </div>
           )}
+
+          {viewMode === 'instance' && ready && !instanceLoading && (instanceData?.unmapped ?? 0) > 0 ? (
+            <div className="absolute bottom-3 left-3 z-20 max-w-sm border border-border bg-background/90 px-3 py-2 text-xs text-muted-foreground" role="status">
+              {instanceData!.unmapped === 1
+                ? '1 record is not drawn: its type has no category in this view.'
+                : `${instanceData!.unmapped} records are not drawn: their types have no category in this view.`}
+            </div>
+          ) : null}
 
           {viewMode === 'instance' && instanceError ? (
             <div className="absolute left-3 right-3 top-3 z-20 flex items-center gap-2 border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">

@@ -13,6 +13,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "apps.users",
     "apps.heritage_data",
+    "apps.dataset_submissions",
     "apps.cidoc_data",
     "apps.document_processing",
     "apps.assistant",
@@ -153,7 +154,9 @@ REST_FRAMEWORK = {
     # no rate limit at all, leaving unbounded expensive queries against Oxigraph
     # open to any caller.
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
+        # AnonRateThrottle, plus one shared budget for the landing site's
+        # server when it presents LANDING_SERVER_KEY (see the class).
+        "apps.heritage_data.throttles.AnonOrTrustedServerRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
@@ -162,11 +165,13 @@ REST_FRAMEWORK = {
         # scripted abuse is throttled. Override per-environment if needed.
         "anon": os.environ.get("THROTTLE_ANON", "120/min"),
         "user": os.environ.get("THROTTLE_USER", "600/min"),
+        # The landing site's server-side catalog reads (one bucket, all pages).
+        "trusted_server": os.environ.get("THROTTLE_TRUSTED_SERVER", "3000/min"),
         # SPARQL is the expensive surface: each request can scan the store.
         "sparql": os.environ.get("THROTTLE_SPARQL", "20/min"),
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
-        "bundle_upload": "10/day",
+        "dataset_upload": os.environ.get("THROTTLE_DATASET_UPLOAD", "20/day"),
         "token_obtain": "10/min",
         "register": "5/hour",
         "dev_login": "20/hour",
@@ -174,6 +179,10 @@ REST_FRAMEWORK = {
         "public_contribution": "20/hour",
     },
 }
+
+# Shared secret the landing site's server sends as X-HeritageGraph-Server-Key
+# to get the trusted_server throttle scope. Empty disables it (anon rules).
+LANDING_SERVER_KEY = os.environ.get("LANDING_SERVER_KEY", "")
 
 # The public SPARQL proxy is a plain Django view, outside DRF throttling, so it
 # reads its own limit. Every request there can scan the whole store.
@@ -453,7 +462,7 @@ RDF_INFERRED_GRAPH_URI = os.environ.get(
 )
 # Promote OCR/agent auto-accepted triples into the public graph.
 RDF_KG_PROMOTE_ON_AUTO_ACCEPT = os.environ.get(
-    "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", "true"
+    "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", "false"
 ).lower() in {"1", "true", "yes", "y", "on"}
 # Enqueue failed Oxigraph writes for ``manage.py rdf_drain_outbox``.
 RDF_KG_OUTBOX_ENABLED = os.environ.get("RDF_KG_OUTBOX_ENABLED", "true").lower() in {
@@ -487,6 +496,20 @@ GRAPH_MODELS = {
 BUNDLE_MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 BUNDLE_MAX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 BUNDLE_MAX_QUADS = 500_000
+# Dataset submissions (Turtle upload -> review -> publish); apps/dataset_submissions.
+DATASET_MAX_UPLOAD_BYTES = int(os.environ.get("DATASET_MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
+# Triple cap and parse/validation time budget (seconds, cooperative; see turtle.py).
+DATASET_MAX_TRIPLES = int(os.environ.get("DATASET_MAX_TRIPLES", 500_000))
+DATASET_PARSE_TIMEOUT_SECONDS = float(os.environ.get("DATASET_PARSE_TIMEOUT_SECONDS", 30))
+# Named-graph namespace for imported submissions: <namespace><submission uuid>.
+DATASET_GRAPH_NAMESPACE = os.environ.get(
+    "DATASET_GRAPH_NAMESPACE", "https://cair-nepal.org/heritagegraph/graph/submission/"
+)
+DATASET_ALLOWED_LICENCES = [
+    "https://creativecommons.org/publicdomain/zero/1.0/",  # CC0 1.0
+    "https://creativecommons.org/licenses/by/4.0/",  # CC BY 4.0
+    "https://creativecommons.org/licenses/by-sa/4.0/",  # CC BY-SA 4.0
+]
 CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
     os.environ.get("CONTRIBUTION_BUNDLE_RETENTION_DAYS", "90")
 )

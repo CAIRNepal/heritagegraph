@@ -25,6 +25,8 @@ export interface ApiImage {
 export interface ApiCard {
   id: string;
   wikidata_id: string | null;
+  /** Always the local hg-<kind>-<pk> reference, even when id is a QID. */
+  ref?: string;
   category: string;
   kind: string;
   class_label: string;
@@ -49,6 +51,9 @@ export interface ApiRelation {
     class_label: string;
     image: ApiImage | null;
     linkable: boolean;
+    /** The related record's own dating fact, e.g. date_label "Built", date "1702". */
+    date?: string;
+    date_label?: string;
   };
 }
 
@@ -117,9 +122,18 @@ const BASE = "/api/v1/cidoc/public/records/";
  * X-Forwarded-Proto from the proxy tier, so an internal caller states that TLS was terminated
  * upstream. Only sent for API_INTERNAL_URL, never for a public URL.
  */
-const INTERNAL_HEADERS: Record<string, string> = process.env.API_INTERNAL_URL
-  ? { "X-Forwarded-Proto": "https" }
-  : {};
+const INTERNAL_HEADERS: Record<string, string> = {
+  ...(process.env.API_INTERNAL_URL ? { "X-Forwarded-Proto": "https" } : {}),
+  /*
+   * Every page this site renders reads the catalog from this one server, so to
+   * the backend all of it is one IP. The shared server-only key gives those
+   * reads their own throttle budget instead of the per-IP anonymous one a
+   * single crawler could exhaust. Runtime, server-only: never NEXT_PUBLIC_.
+   */
+  ...(process.env.LANDING_SERVER_KEY
+    ? { "X-HeritageGraph-Server-Key": process.env.LANDING_SERVER_KEY }
+    : {}),
+};
 
 async function request<T>(path: string, params: URLSearchParams, what: string): Promise<T> {
   const query = params.toString();

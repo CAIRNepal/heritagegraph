@@ -116,10 +116,11 @@ def health_check_detailed(request):
         "version": "1.0.0",
         "database": check_database(),
         "oxigraph": check_oxigraph(),
+        "kg_sync": check_kg_sync(),
     }
 
     # Determine overall status
-    if not checks["database"]["healthy"] or not checks["oxigraph"]["healthy"]:
+    if not all(checks[k]["healthy"] for k in ("database", "oxigraph", "kg_sync")):
         checks["status"] = "degraded"
 
     status_code = 200 if checks["status"] == "healthy" else 503
@@ -153,6 +154,46 @@ def check_oxigraph():
         }
     except Exception as e:
         return {"healthy": False, "message": f"Oxigraph health check failed: {str(e)}"}
+
+
+#: A projection write pending longer than this means the maintenance loop is
+#: not draining (or the store is down) and the public graph is going stale.
+KG_OUTBOX_STALE_SECONDS = 60 * 60
+
+
+def check_kg_sync():
+    """Projection sync: enabled, plus outbox backlog and its oldest entry.
+
+    The museum and graph view read the projection, so sync being off or a
+    backlog older than an hour is a degraded deployment, not a detail.
+    """
+    try:
+        from apps.graph.models import RDFSyncOutbox
+        from django.conf import settings
+        from django.utils import timezone
+
+        enabled = bool(getattr(settings, "RDF_SYNC_ENABLED", False))
+        pending = RDFSyncOutbox.objects.filter(processed_at__isnull=True)
+        count = pending.count()
+        oldest = pending.order_by("created_at").values_list("created_at", flat=True)
+        oldest_at = oldest.first()
+        age = int((timezone.now() - oldest_at).total_seconds()) if oldest_at else 0
+        healthy = enabled and age < KG_OUTBOX_STALE_SECONDS
+        if not enabled:
+            message = "RDF_SYNC_ENABLED is off: kg/* endpoints return 503"
+        elif not healthy:
+            message = f"Outbox backlog {count}, oldest {age}s: run kg_maintenance"
+        else:
+            message = "Projection sync on"
+        return {
+            "healthy": healthy,
+            "enabled": enabled,
+            "outbox_pending": count,
+            "oldest_pending_seconds": age,
+            "message": message,
+        }
+    except Exception as e:
+        return {"healthy": False, "message": f"KG sync check failed: {str(e)}"}
 
 
 @require_http_methods(["GET"])

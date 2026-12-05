@@ -175,6 +175,48 @@ def apply_assertion_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
     )
 
 
+def _is_active_reviewer(user_or_request) -> bool:
+    user = getattr(user_or_request, "user", user_or_request)
+    role = getattr(user, "reviewer_role", None) if user else None
+    return bool(role is not None and getattr(role, "is_active", False))
+
+
+def apply_assertion_read_visibility(
+    queryset: QuerySet, user_or_request
+) -> QuerySet:
+    """Assertions a viewer may read: both ends visible AND moderation allows.
+
+    Every public read path for assertions goes through this function.
+
+    - Staff and active reviewers: every status (they moderate the queue).
+    - Authenticated contributors: accepted, the ones they contributed, and
+      claims touching a row that is visible to them only because they own it
+      (their own unpublished record's working state).
+    - Anonymous: accepted only. Pending and rejected claims never leave the
+      API for the public.
+
+    The moderation gate is deliberately not inside
+    :func:`apply_assertion_visibility` (end visibility only): cluster
+    visibility reuses that one and must not hide a whole cluster because one
+    membership is still pending review.
+    """
+    is_auth, is_staff, username = _viewer(user_or_request)
+    if is_staff or _is_active_reviewer(user_or_request):
+        return queryset
+    queryset = apply_assertion_visibility(queryset, user_or_request)
+    accepted = Q(reconciliation_status="accepted")
+    if not is_auth:
+        return queryset.filter(accepted)
+    user = getattr(user_or_request, "user", user_or_request)
+    owners = {v for v in (username, getattr(user, "email", None)) if v}
+    both_ends_public = _end_visible_q("content_type", "object_id", None) & (
+        _end_visible_q("object_content_type", "object_object_id", None)
+    )
+    return queryset.filter(
+        accepted | Q(contributed_by__in=owners) | ~both_ends_public
+    )
+
+
 def apply_cluster_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
     """Hide any cluster that has a membership the viewer cannot see.
 

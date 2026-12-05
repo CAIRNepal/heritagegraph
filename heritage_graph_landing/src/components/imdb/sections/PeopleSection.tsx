@@ -16,7 +16,7 @@ export function PeopleSection({ people }: PeopleSectionProps) {
           <>
             <Poster name={c.name} className="size-16 shrink-0 [border-radius:9999px]" />
             <span className="min-w-0">
-              <span className="block font-serif text-lg leading-5 group-hover:text-accent">
+              <span className="block font-serif text-lg leading-5 group-hover:underline">
                 {c.name}
               </span>
               <span className="block text-sm text-muted-foreground">

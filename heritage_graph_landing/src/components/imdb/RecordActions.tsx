@@ -9,7 +9,7 @@ interface RecordActionsProps {
   slug: string;
 }
 
-const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:text-accent";
+const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:underline";
 
 /** Save / Mark as visited buttons; also logs this record to recently viewed. */
 export function RecordActions({ slug }: RecordActionsProps) {

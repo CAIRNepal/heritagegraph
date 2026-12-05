@@ -30,6 +30,7 @@ export const MENU_GROUPS: MenuGroup[] = [
     links: [
       { label: "Stories", href: `${APP_URL}/stories` },
       { label: "Methods", href: `${APP_URL}/methods` },
+      { label: "How it works", href: "/how-it-works" },
       { label: "Open data API", href: "/api" },
     ],
   },

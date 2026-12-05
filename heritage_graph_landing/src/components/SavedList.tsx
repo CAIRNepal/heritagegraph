@@ -63,7 +63,7 @@ export function SavedList() {
             <Poster name={r.name} image={r.image} className="size-20 shrink-0" />
             <span className="min-w-0">
               <span className="label-caps text-muted-foreground">{r.type}</span>
-              <span className="block font-serif text-lg leading-5 group-hover:text-accent">{r.name}</span>
+              <span className="block font-serif text-lg leading-5 group-hover:underline">{r.name}</span>
             </span>
           </Link>
         </li>

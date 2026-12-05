@@ -1,0 +1,280 @@
+"""Approved datasets become published catalog rows (ticket #161).
+
+Driven through the HTTP API: upload -> a second user approves -> the public
+catalog endpoints (the same anonymous client style as
+``apps/cidoc_data/test_public_catalog.py``) show the records.
+
+Run:
+    cd heritage_graph
+    PYTHONUTF8=1 python manage.py test apps.dataset_submissions.tests.test_catalog_sync_api
+"""
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+from apps.cidoc_data.models import (
+    DataSource,
+    Deity,
+    HeritageAssertion,
+    LodExternalIdentity,
+    Monument,
+)
+from apps.heritage_data import contributor_terms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from rest_framework.test import APIClient, APITestCase
+
+from .test_upload_api import CC_BY, URL
+
+User = get_user_model()
+FIXTURES = Path(__file__).parent / "fixtures"
+SAMPLE = (FIXTURES / "sample_bhaktapur.ttl").read_bytes()
+PUBLIC = "/api/v1/cidoc/public/records/"
+CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/"
+R = "https://cair-nepal.org/heritagegraph/resource"
+_TMP_STORE = tempfile.mkdtemp(prefix="hg_ds_catalog_oxigraph_")
+
+HEAD = (
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
+    "@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .\n"
+    "@prefix hg: <https://cair-nepal.org/heritagegraph/> .\n"
+)
+
+
+@override_settings(
+    CONTRIBUTOR_TERMS_REQUIRED=True,
+    OXIGRAPH_STORE_PATH=_TMP_STORE,
+    RDF_ENDPOINT_URL="",
+    RDF_QUERY_URL="",
+)
+class CatalogSyncApiTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        root = tempfile.mkdtemp(prefix="hg_ds_cat_")
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        o = override_settings(BUNDLE_STORAGE_ROOT=root)
+        o.enable()
+        self.addCleanup(o.disable)
+        self.user = User.objects.create_user(username="up", email="up@example.com", password="pw")
+        self.mod = User.objects.create_user(username="mo", email="mo@example.com", password="pw")
+        self.mod.groups.add(Group.objects.get_or_create(name="Moderators")[0])
+        for u in (self.user, self.mod):
+            contributor_terms.accept(u)
+        self.n = 0
+        self.anon = APIClient()
+
+    # -- helpers -----------------------------------------------------------
+
+    def upload(self, ttl: bytes, licence=CC_BY, title=None):
+        self.n += 1
+        self.client.force_authenticate(self.user)
+        r = self.client.post(
+            URL,
+            {
+                "title": title or f"Bhaktapur inventory {self.n}",
+                "institution": "Bhaktapur Museum",
+                "licence": licence,
+                "file": SimpleUploadedFile("d.ttl", ttl + f"\n# {self.n}\n".encode()),
+            },
+            format="multipart",
+        )
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(r.data["status"], "PENDING_REVIEW", r.data["validation_report"])
+        return r.data["id"]
+
+    def approve(self, sid):
+        self.client.force_authenticate(self.mod)
+        r = self.client.post(
+            f"{URL}{sid}/approve/", {"acknowledged_existing": True}, format="json"
+        )
+        self.assertEqual(r.status_code, 200, r.data)
+        return r.data
+
+    def publish(self, ttl: bytes, **kw):
+        data = self.approve(self.upload(ttl, **kw))
+        self.assertEqual(data["status"], "IMPORTED", data["events"][-1])
+        return data
+
+    def records(self, **params):
+        r = self.anon.get(PUBLIC, params)
+        self.assertEqual(r.status_code, 200)
+        return r.json()
+
+    def record_named(self, name):
+        for item in self.records(page_size=60)["results"]:
+            if item["name"] == name:
+                r = self.anon.get(f"{PUBLIC}{item['id']}/")
+                self.assertEqual(r.status_code, 200)
+                return r.json()
+        self.fail(f"{name} is not in the public catalog")
+
+    # -- tests -------------------------------------------------------------
+
+    def test_contributor_name_is_not_in_the_public_record(self):
+        self.user.first_name, self.user.last_name = "Zxqwv", "Plorbnik"
+        self.user.save()
+        self.publish(SAMPLE, title="Bhaktapur inventory")
+        rec = self.record_named("Nyatapola Temple")
+        payload = json.dumps(rec, ensure_ascii=False)
+        for part in ("Zxqwv", "Plorbnik", "up@example.com"):
+            self.assertNotIn(part, payload)
+        source = DataSource.objects.get(name="Bhaktapur inventory")
+        self.assertEqual(source.datacite_creator, "Bhaktapur Museum")
+
+    def test_approved_fixture_appears_in_public_catalog_with_credit_and_licence(self):
+        data = self.publish(SAMPLE, title="Bhaktapur inventory")
+        listing = self.records(page_size=60)
+        names = {i["name"] for i in listing["results"]}
+        self.assertEqual(
+            names, {"Nyatapola Temple", "Bhairavnath Temple", "Bisket Jatra", "Bhairava"}
+        )
+        rec = self.record_named("Nyatapola Temple")
+        self.assertEqual(rec["name_ne"], "न्यातपोल मन्दिर")
+        self.assertEqual(rec["class_label"], "Architectural structure")
+        self.assertTrue(rec["id"].startswith("hg-structure-"))
+        self.assertIn("Five-storey", rec["paragraphs"][0])
+        facts = {f["label"]: f["value"] for f in rec["facts"]}
+        self.assertEqual(facts["Architectural style"], "Pagoda")
+        self.assertEqual(facts["Status"], "Extant")
+        self.assertAlmostEqual(rec["coordinates"]["lat"], 27.6714, places=3)
+        source = rec["sources"][0]
+        self.assertEqual(source["name"], "Bhaktapur inventory")
+        self.assertIn("Bhaktapur Museum", source["citation"])
+        self.assertIn(data["id"], source["citation"])
+        self.assertIn("CC BY 4.0", rec["license"])
+        self.assertNotIn("CAIR-Nepal", rec["license"])
+
+    def test_record_shows_relation_to_the_other_record_of_the_dataset(self):
+        self.publish(SAMPLE)
+        rec = self.record_named("Bhairavnath Temple")
+        rel = [r for r in rec["relations"] if r["predicate"] == "participates_in_ritual"]
+        self.assertEqual(len(rel), 1, rec["relations"])
+        self.assertEqual(rel[0]["target"]["name"], "Bisket Jatra")
+        festival = self.record_named("Bisket Jatra")
+        self.assertEqual(
+            {(r["predicate"], r["direction"]) for r in festival["relations"]},
+            {("participates_in_ritual", "in"), ("invokes_deity", "out")},
+        )
+
+    def test_licence_label_follows_the_dataset(self):
+        self.publish(SAMPLE, licence=CC0)
+        self.assertIn("CC0 1.0", self.record_named("Bhairava")["license"])
+        other = HEAD + f'<{R}/deity/other> a hg:Deity ; rdfs:label "Other Deity" .\n'
+        self.publish(other.encode(), licence=CC_BY_SA)
+        self.assertIn("CC BY-SA 4.0", self.record_named("Other Deity")["license"])
+
+    def test_unsupported_only_dataset_imports_graph_but_creates_no_rows(self):
+        ttl = HEAD + f'<{R}/thing/1> rdfs:comment "Not a catalog subject" .\n'
+        data = self.publish(ttl.encode())
+        self.assertTrue(data["graph_iri"])
+        self.assertEqual(self.records()["results"], [])
+        self.assertEqual(Deity.objects.count() + Monument.objects.count(), 0)
+
+    def test_second_dataset_with_same_iris_updates_rows_without_duplicates(self):
+        self.publish(SAMPLE)
+        ids = set(LodExternalIdentity.objects.values_list("id", flat=True))
+        edges = HeritageAssertion.objects.count()
+        self.assertEqual(edges, 2)
+        renamed = SAMPLE.replace(b'"Bhairava"@en', b'"Bhairav"@en')
+        self.publish(renamed, title="Second inventory")
+        self.assertEqual(self.records(page_size=60)["total"], 4)
+        self.assertEqual(set(LodExternalIdentity.objects.values_list("id", flat=True)), ids)
+        self.assertEqual(HeritageAssertion.objects.count(), edges)
+        rec = self.record_named("Bhairav")
+        self.assertEqual(rec["sources"][0]["name"], "Second inventory")
+
+    def test_failed_sync_rolls_back_and_retry_creates_no_duplicates(self):
+        sid = self.upload(SAMPLE)
+        target = "apps.dataset_submissions.catalog_sync._sync_relations"
+        with mock.patch(target, side_effect=RuntimeError("boom")):
+            data = self.approve(sid)
+        self.assertEqual(data["status"], "IMPORT_FAILED")
+        self.assertIn("boom", data["events"][-1]["note"])
+        self.assertEqual(self.records()["results"], [])
+        self.assertEqual(HeritageAssertion.objects.count(), 0)
+        self.client.force_authenticate(self.mod)
+        r = self.client.post(f"{URL}{sid}/retry-import/", {}, format="json")
+        self.assertEqual(r.data["status"], "IMPORTED")
+        self.assertEqual(self.records(page_size=60)["total"], 4)
+        self.assertEqual(HeritageAssertion.objects.count(), 2)
+        self.assertEqual(LodExternalIdentity.objects.count(), 4)
+
+    def test_digit_token_updates_the_existing_row(self):
+        existing = Deity.objects.create(name="Old name", status="accepted", contributor="x")
+        ttl = HEAD + f'<{R}/deity/{existing.pk}> a hg:Deity ; rdfs:label "New name"@en .\n'
+        self.publish(ttl.encode())
+        self.assertEqual(Deity.objects.count(), 1)
+        existing.refresh_from_db()
+        self.assertEqual(existing.name, "New name")
+        self.assertEqual(existing.contributor, "x")  # original contributor kept
+        self.assertEqual(self.records()["total"], 1)
+
+    def test_digit_token_without_row_creates_a_row_with_its_own_pk(self):
+        ttl = HEAD + f'<{R}/deity/987654> a hg:Deity ; rdfs:label "Fresh"@en .\n'
+        self.publish(ttl.encode())
+        deity = Deity.objects.get()
+        self.assertNotEqual(deity.pk, 987654)
+        self.assertEqual(LodExternalIdentity.objects.get().external_iri, f"{R}/deity/987654")
+
+    def test_subject_whose_iri_key_mismatches_its_type_gets_no_row(self):
+        ttl = HEAD + (
+            f'<{R}/monument/1> a hg:ArchitecturalStructure ; rdfs:label "Mismatch"@en .\n'
+            f'<{R}/deity/ok> a hg:Deity ; rdfs:label "Fine"@en .\n'
+        )
+        self.publish(ttl.encode())
+        self.assertEqual([i["name"] for i in self.records()["results"]], ["Fine"])
+
+    def test_unknown_enum_value_is_skipped_not_guessed(self):
+        ttl = HEAD + (
+            f'<{R}/structure/s1> a hg:ArchitecturalStructure ; rdfs:label "Odd"@en ;\n'
+            '    hg:hasArchitecturalStyle "Cubist" ; hg:existenceStatus "Extant" .\n'
+        )
+        self.publish(ttl.encode())
+        facts = {f["label"] for f in self.record_named("Odd")["facts"]}
+        self.assertNotIn("Architectural style", facts)
+        self.assertIn("Status", facts)
+
+    def test_person_guthi_and_ritual_map_their_fields(self):
+        ttl = HEAD + (
+            f'<{R}/person/p1> a crm:E21_Person ; rdfs:label "Ram"@en ;\n'
+            '    crm:P3_has_note "A carver."@en ; hg:expertiseArea "Woodcarving" .\n'
+            f'<{R}/guthi/g1> a hg:Guthi ; rdfs:label "Jatra Guthi"@en ; hg:guthiType "JatraGuthi" ;\n'
+            f"    hg:performsRitual <{R}/ritual/r1> .\n"
+            f'<{R}/ritual/r1> a hg:RitualEvent ; rdfs:label "Chariot pull"@en ;\n'
+            '    hg:ritualType "Jatra" ; hg:lunarDateTithi "Chaitra 1" .\n'
+        )
+        self.publish(ttl.encode())
+        person = self.record_named("Ram")
+        self.assertEqual(person["paragraphs"], ["A carver."])
+        pf = {(f["label"], f["value"]) for f in person["facts"]}
+        self.assertIn(("Occupation", "Woodcarving"), pf)
+        guthi = self.record_named("Jatra Guthi")
+        gf = {(f["label"], f["value"]) for f in guthi["facts"]}
+        self.assertIn(("Type", "Jatraguthi"), gf)
+        self.assertEqual(guthi["relations"][0]["predicate"], "performs_ritual")
+
+    def test_validation_report_previews_creates_then_updates(self):
+        first = self.upload(SAMPLE)
+        self.client.force_authenticate(self.user)
+        preview = self.client.get(f"{URL}{first}/").data["validation_report"]["catalog_preview"]
+        self.assertEqual(
+            sorted((p["key"], p["label"], p["action"]) for p in preview),
+            [
+                ("deity", "Bhairava", "create"),
+                ("festival", "Bisket Jatra", "create"),
+                ("structure", "Bhairavnath Temple", "create"),
+                ("structure", "Nyatapola Temple", "create"),
+            ],
+        )
+        self.approve(first)
+        sid = self.upload(SAMPLE)
+        self.client.force_authenticate(self.user)
+        report = self.client.get(f"{URL}{sid}/").data["validation_report"]
+        self.assertEqual({p["action"] for p in report["catalog_preview"]}, {"update"})

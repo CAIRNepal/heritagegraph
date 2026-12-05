@@ -1,5 +1,6 @@
-import { AgentContributePageClient } from "@/components/contribute/agent/AgentContributePageClient";
+import { redirect } from "next/navigation";
 
-export default function ContributeWithAgentPage() {
-  return <AgentContributePageClient />;
+/** The agent bundle upload was replaced by the dataset upload page. */
+export default function ContributeAgentRedirectPage() {
+  redirect("/contribute/dataset");
 }

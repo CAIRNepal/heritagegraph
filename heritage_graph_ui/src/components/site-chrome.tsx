@@ -10,17 +10,18 @@
  */
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
 import { signIn, useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { Github, Mail, ExternalLink } from 'lucide-react';
+import { Github, Mail } from 'lucide-react';
+
+import { IconPencilPlus } from '@tabler/icons-react';
 
 import AuthButtons from '@/components/AuthButtons';
+import { BrandMark } from '@/components/brand-mark';
 import { CommandMenuTrigger } from '@/components/command-menu';
-import { LanguageSwitcher } from '@/components/language-switcher';
+import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { UserProgressBadge } from '@/components/progression-widgets';
 import { Button } from '@/components/ui/button';
 import { navCta } from '@/lib/nav-cta';
 import { archivalPrimaryButton } from '@/lib/shell-styles';
@@ -32,110 +33,225 @@ const NotificationBell = dynamic(
 );
 
 /**
- * The controls at the right of the bar.
+ * Everything right of the brand: the search field, then the utilities, then
+ * the one filled button — the landing bar's order, with notifications in the
+ * place the landing gives "Saved".
  *
- * Breakpoints are keyed to `@container/header` rather than the viewport: in the
- * workspace shell the bar sits inside a 288px sidebar inset, so at a 900px
- * viewport it is only 597px wide, and viewport-keyed breakpoints let controls
- * through that the bar has no room for. None of them can shrink.
+ * Breakpoints key to `@container/header`, the bar's own width, so the bar
+ * behaves the same in both shells. The progress badge that used to sit here
+ * is in the dashboard and the account menu; it was the fourth control saying
+ * "you are signed in".
  */
-export function HeaderControls({ cta = false }: { cta?: boolean }) {
+export function HeaderControls() {
   const { status } = useSession();
   const authed = status === 'authenticated';
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-1 @[30rem]/header:gap-3">
-      <CommandMenuTrigger />
-      {authed ? <UserProgressBadge /> : null}
-      {authed ? <NotificationBell /> : null}
-      <LanguageSwitcher />
-      {cta ? <SiteCta /> : null}
-      {cta && !authed ? null : <AuthButtons />}
-      <ThemeToggle />
+    <div className="flex min-w-0 flex-1 items-center gap-2 @[48rem]/header:gap-4">
+      <div className="hidden min-w-0 flex-1 @[60rem]/header:flex @[60rem]/header:max-w-xl">
+        <CommandMenuTrigger />
+      </div>
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <CommandMenuTrigger variant="icon" className="@[60rem]/header:hidden" />
+        {authed ? <NotificationBell /> : null}
+        {/* Below lg the language switch lives in the menu, as on the landing site. */}
+        <LanguageToggle className="hidden lg:inline-flex" />
+        <ThemeToggle />
+        <SiteCta />
+        {authed ? <AuthButtons /> : null}
+      </div>
     </div>
   );
 }
 
 /**
- * The public bar's solid call-to-action, in the landing's style: a filled
- * foreground-colour block with an uppercase label. Signed out it starts Google
- * sign-in; signed in it goes to the workspace (the avatar menu stays beside it).
+ * The filled button that closes the bar, in the slot of the landing site's
+ * "Curator access". Signed out it starts Google sign-in; signed in it is
+ * Contribute, the app's own next step (see lib/nav-cta). The account menu
+ * beside it holds the dashboard and sign-out.
  */
 export function SiteCta() {
   const { status } = useSession();
   const t = useTranslations('nav');
   const cta = navCta(status);
-  const cls = cn('shrink-0 rounded-none px-4', archivalPrimaryButton);
+  const cls = cn('h-11 shrink-0 rounded-none px-4', archivalPrimaryButton);
 
   if (cta.action === 'pending') {
     // Fixed width so the bar does not shift when the session resolves.
-    return (
-      <div
-        aria-hidden="true"
-        className="hidden h-8 w-28 shrink-0 bg-muted @[40rem]/header:block"
-      />
-    );
+    return <div aria-hidden="true" className="h-11 w-24 shrink-0" />;
   }
-  if (cta.action === 'dashboard') {
+  if (cta.action === 'contribute') {
+    // On a phone the account menu and the menu drawer both hold Contribute;
+    // the bar keeps its room for the brand.
     return (
-      <Button asChild size="sm" className={cn(cls, 'hidden @[40rem]/header:inline-flex')}>
-        <Link href={cta.href}>{t(cta.labelKey)}</Link>
+      <Button asChild className={cn(cls, 'hidden gap-2 @[40rem]/header:inline-flex')}>
+        <Link href={cta.href}>
+          <IconPencilPlus className="size-4" aria-hidden="true" />
+          {t(cta.labelKey)}
+        </Link>
       </Button>
     );
   }
   return (
-    <Button size="sm" className={cls} onClick={() => signIn('google')}>
+    <Button className={cls} onClick={() => signIn('google')}>
       {t(cta.labelKey)}
     </Button>
   );
 }
 
-export function SiteFooter() {
-  const t = useTranslations('common');
+/** Footer link columns. Every destination is a route that exists in this app. */
+const FOOTER_COLUMNS = [
+  {
+    key: 'explore',
+    links: [
+      { label: ['nav', 'heritageMuseum'], href: '/heritage-museum' },
+      { label: ['nav', 'stories'], href: '/stories' },
+      { label: ['siteFooter', 'atlas'], href: '/atlas' },
+      { label: ['siteFooter', 'unesco'], href: '/unesco' },
+    ],
+  },
+  {
+    key: 'contribute',
+    links: [
+      { label: ['nav', 'contribute'], href: '/contribute' },
+      { label: ['nav', 'mySubmissions'], href: '/contribute/my-contributions' },
+      { label: ['nav', 'dashboard'], href: '/dashboard' },
+      { label: ['nav', 'contributors'], href: '/community/contributors' },
+    ],
+  },
+  {
+    key: 'about',
+    links: [
+      { label: ['nav', 'about'], href: '/about' },
+      { label: ['nav', 'methods'], href: '/methods' },
+      { label: ['nav', 'team'], href: '/team' },
+      { label: ['nav', 'organizations'], href: '/community/organizations' },
+    ],
+  },
+] as const;
+
+const LEGAL_LINKS = [
+  { key: 'privacy', href: '/privacy' },
+  { key: 'terms', href: '/terms' },
+  { key: 'services', href: '/services' },
+] as const;
+
+const footerLinkCls =
+  'text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+const iconLinkCls =
+  'inline-flex size-10 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+function FooterIconLinks() {
+  const t = useTranslations('siteFooter');
   return (
-    <footer className="border-t border-border bg-background px-4 py-2 md:px-6">
-      <div className="flex items-center justify-between gap-4 text-xs text-muted-foreground">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/cair-logo/fulllogo_nobuffer.png"
-            alt="CAIR-Nepal"
-            width={1280}
-            height={314}
-            className="opacity-70"
-            // next/image warns when CSS overrides one dimension but not the
-            // other; stating both keeps the intrinsic aspect ratio explicit.
-            style={{ height: '1.25rem', width: 'auto' }}
-            sizes="80px"
-          />
-          <span className="hidden sm:inline">
-            {t('copyright', { year: new Date().getFullYear() })}
-          </span>
+    <div className="flex items-center gap-2">
+      <a
+        href="https://github.com/CAIRNepal/heritagegraph"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t('github')}
+        className={iconLinkCls}
+      >
+        <Github className="size-4" aria-hidden="true" />
+      </a>
+      <a href="mailto:info@cair-nepal.org" aria-label={t('email')} className={iconLinkCls}>
+        <Mail className="size-4" aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
+/**
+ * The site footer. `full` (the public pages) carries the brand, the three link
+ * columns and the legal row; `compact` (the workspace, which already has a
+ * sidebar of its own) is one quiet row so it never competes with the work.
+ */
+export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' }) {
+  const t = useTranslations('siteFooter');
+  const tNav = useTranslations('nav');
+  const year = new Date().getFullYear();
+  const label = ([ns, key]: readonly [string, string]) =>
+    ns === 'nav' ? tNav(key) : t(key);
+
+  if (variant === 'compact') {
+    return (
+      <footer className="border-t border-border bg-background px-4 py-3 md:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="h-6 w-auto" />
+            <p className="text-xs text-muted-foreground">{t('licence', { year })}</p>
+          </div>
+          <nav aria-label={t('legal')} className="flex items-center gap-4">
+            {LEGAL_LINKS.map(({ key, href }) => (
+              <Link key={key} href={href} className="text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
+                {t(key)}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <div className="flex items-center gap-1">
-          <a
-            href="https://github.com/CAIRNepal/heritagegraph"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
-          >
-            <Github className="h-3.5 w-3.5" />
-          </a>
-          <a
-            href="mailto:info@cair-nepal.org"
-            aria-label="Email"
-            className="p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
-          >
-            <Mail className="h-3.5 w-3.5" />
-          </a>
-          <a
-            href="https://www.cair-nepal.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="CAIR-Nepal"
-            className="p-1 transition-colors hover:text-foreground focus-visible:text-foreground"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="border-t border-border bg-muted/40">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="grid gap-x-10 gap-y-10 py-12 md:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+          <div className="max-w-sm">
+            <Link
+              href="/"
+              aria-label={tNav('home')}
+              className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <BrandMark className="h-12 w-auto" />
+              <span className="font-serif text-2xl tracking-tight text-foreground">HeritageGraph</span>
+            </Link>
+            <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
+              {t('tagline')}
+            </p>
+            <p className="mt-5 text-sm text-muted-foreground">
+              {t('projectOf')}{' '}
+              <a
+                href="https://www.cair-nepal.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              >
+                CAIR-Nepal
+              </a>
+            </p>
+          </div>
+
+          {FOOTER_COLUMNS.map((col) => (
+            <nav key={col.key} aria-labelledby={`footer-${col.key}`}>
+              <h2 id={`footer-${col.key}`} className="label-caps text-foreground">
+                {t(col.key)}
+              </h2>
+              <ul className="mt-4 flex flex-col gap-3">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={footerLinkCls}>
+                      {label(l.label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-4 border-t border-border py-6 md:flex-row md:items-center md:justify-between">
+          <p className="text-xs text-muted-foreground">{t('licence', { year })}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <nav aria-label={t('legal')} className="flex items-center gap-5">
+              {LEGAL_LINKS.map(({ key, href }) => (
+                <Link key={key} href={href} className={cn(footerLinkCls, 'text-xs')}>
+                  {t(key)}
+                </Link>
+              ))}
+            </nav>
+            <FooterIconLinks />
+          </div>
         </div>
       </div>
     </footer>
@@ -144,30 +260,26 @@ export function SiteFooter() {
 
 /**
  * The bar itself, so both shells share one set of paddings and borders: a flat
- * surface with a 1px hairline beneath it (DESIGN.md: no shadow, no blur).
+ * surface with a 1px hairline beneath it (DESIGN.md: no shadow, no blur), 4rem
+ * tall in both, as on the landing site.
  */
 export function SiteBar({
   children,
   landing = false,
 }: {
   children: React.ReactNode;
-  /** The public pages' landing-style bar: taller, with a centred max-width row. */
+  /** The public pages: the row is centred at the landing's max width. The workspace runs full width, over its sidebar. */
   landing?: boolean;
 }) {
   return (
     <header
-      className={cn(
-        '@container/header sticky top-0 z-40 border-b border-border bg-background',
-        // Both heights come from `--site-header-h` so dependent offsets
-        // (sticky sidebars, viewport-height pages) can track the bar.
-        landing ? 'h-(--site-header-h)' : 'h-14',
-      )}
+      className="@container/header sticky top-0 z-40 h-16 border-b border-border bg-background"
       role="banner"
     >
       <div
         className={cn(
-          'relative flex h-full items-center gap-2',
-          landing ? 'mx-auto max-w-7xl gap-3 px-5 md:px-8' : 'px-4 md:px-6',
+          'relative flex h-full items-center gap-3 @[48rem]/header:gap-4',
+          landing ? 'mx-auto max-w-7xl px-4 md:px-8' : 'px-4 md:px-6',
         )}
       >
         {children}
