@@ -18,6 +18,7 @@ Run:
 import tempfile
 
 from apps.cidoc_data.canonical_status import can_transition, to_canonical_status
+from apps.cidoc_data.testing_helpers import publish_as_reviewer
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
     Location,
@@ -93,7 +94,12 @@ class PublishedEditLifecycleTest(APITestCase):
         self.assertEqual(person.status, "accepted")
         self.assertIsNotNone(wrapper.accepted_revision)
 
+        # Accepting is not publishing: the record is projected only once a
+        # reviewer explicitly makes it public.
         uri = resource_uri_for_instance(person)
+        self.assertEqual(self._labels_in_graph(uri), set())
+        with self.captureOnCommitCallbacks(execute=True):
+            publish_as_reviewer(person, self.reviewer)
         self.assertIn("King Bhupatindra Malla", self._labels_in_graph(uri))
 
         # Edit the published record: the row must NOT change and the graph
@@ -158,6 +164,7 @@ class PublishedEditLifecycleTest(APITestCase):
         wrapper = self._wrapper_for(person)
         with self.captureOnCommitCallbacks(execute=True):
             wrapper.accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(person, self.reviewer)
 
         # Stage a rename, then reject it.
         with self.captureOnCommitCallbacks(execute=True):
@@ -254,6 +261,7 @@ class PublishedEditLifecycleTest(APITestCase):
         wrapper = self._wrapper_for(person)
         with self.captureOnCommitCallbacks(execute=True):
             wrapper.accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(person, self.reviewer)
         uri = resource_uri_for_instance(person)
         self.assertIn("Withdrawable Person", self._labels_in_graph(uri))
 
@@ -415,12 +423,20 @@ class QRPromotionTest(APITestCase):
         monument.refresh_from_db()
         self.assertEqual(monument.status, "accepted")
         uri = resource_uri_for_instance(monument)
-        labels = {
-            e.get("value")
-            for e in self.engine.neighborhood(uri)
-            if e.get("predicate", "").endswith("label")
-        }
-        self.assertIn("Nyatapola Temple", labels)
+
+        def labels():
+            return {
+                e.get("value")
+                for e in self.engine.neighborhood(uri)
+                if e.get("predicate", "").endswith("label")
+            }
+
+        # Accepted but still private: not projected until a reviewer publishes.
+        self.assertEqual(monument.visibility, "private")
+        self.assertNotIn("Nyatapola Temple", labels())
+        with self.captureOnCommitCallbacks(execute=True):
+            publish_as_reviewer(monument, self.reviewer)
+        self.assertIn("Nyatapola Temple", labels())
 
     def test_invalid_target_type_rolls_back_review(self):
         resp = self.client.post(
@@ -501,7 +517,7 @@ class OutboxStaleReplayTest(APITestCase):
         from apps.graph.models import RDFSyncOutbox
 
         engine = get_kg_engine()
-        person = Person.objects.create(name="Outbox Person", status="accepted")
+        person = Person.objects.create(name="Outbox Person", status="accepted", visibility="public")
         uri = resource_uri_for_instance(person)
 
         # Simulate a write that failed while the entity was accepted: the
@@ -549,7 +565,7 @@ class PublishedDeleteGuardTest(APITestCase):
             format="json",
         )
         pk = resp.json()["id"]
-        Person.objects.filter(pk=pk).update(status="accepted")
+        Person.objects.filter(pk=pk).update(status="accepted", visibility="public")
 
         denied = self.client.delete(f"/api/v1/cidoc/persons/{pk}/")
         self.assertEqual(denied.status_code, 403)
@@ -607,7 +623,7 @@ class ProjectionTriplesTest(APITestCase):
         )
         from apps.graph.kg_engine.uris import label_for_instance
 
-        person = Person.objects.create(name="Projection Person", status="accepted")
+        person = Person.objects.create(name="Projection Person", status="accepted", visibility="public")
         triples, managed = tripleset_for_metadata_instance(
             person,
             resource_uri_fn=resource_uri_for_instance,

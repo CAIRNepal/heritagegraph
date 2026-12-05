@@ -9,6 +9,7 @@ import json
 import tempfile
 
 from apps.cidoc_data.models import DataSource, Deity, HeritageAssertion, Tradition
+from apps.cidoc_data.testing_helpers import publish_as_reviewer
 from apps.graph.kg_engine import get_kg_engine
 from apps.graph.kg_engine.uris import resource_uri_for_instance
 from apps.heritage_data.models import CulturalEntity
@@ -43,7 +44,7 @@ class FormLinksTest(APITestCase):
         self.client.force_authenticate(user=self.contributor)
         self.engine = get_kg_engine()
         self.tradition = Tradition.objects.create(
-            name="Vaishnavism", status="accepted", source_citation="Fixture."
+            name="Vaishnavism", status="accepted", visibility="public", source_citation="Fixture."
         )
 
     def _wrapper_for(self, instance):
@@ -86,6 +87,7 @@ class FormLinksTest(APITestCase):
 
         with self.captureOnCommitCallbacks(execute=True):
             wrapper.accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(deity, self.reviewer)
 
         edge = HeritageAssertion.objects.get(
             asserted_property="relationship.has_religious_tradition", object_id=deity.pk
@@ -202,12 +204,14 @@ class FormLinksTest(APITestCase):
         deity = Deity.objects.get(pk=resp.json()["id"])
         with self.captureOnCommitCallbacks(execute=True):
             self._wrapper_for(deity).accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(deity, self.reviewer)
         deity_uri = resource_uri_for_instance(deity)
         target_uri = resource_uri_for_instance(pending)
         self.assertNotIn(target_uri, json.dumps(self.engine.neighborhood(deity_uri)))
 
         with self.captureOnCommitCallbacks(execute=True):
             self._wrapper_for(pending).accept_contribution(self.reviewer, "ok")
+            publish_as_reviewer(pending, self.reviewer)
         self.assertIn(target_uri, json.dumps(self.engine.neighborhood(deity_uri)))
 
 
@@ -218,7 +222,7 @@ class AssertionReviewGateTest(APITestCase):
         self.contributor = User.objects.create_user(
             username="claimant", email="c2@example.com", password="pw"
         )
-        self.deity = Deity.objects.create(name="Bhairava", status="accepted")
+        self.deity = Deity.objects.create(name="Bhairava", status="accepted", visibility="public")
         self.source = DataSource.objects.create(name="Field notes", source_type="field_survey")
         self.client.force_authenticate(user=self.contributor)
 
@@ -258,7 +262,7 @@ class StatedConfidenceTest(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="sure", email="s@example.com", password="pw")
         self.client.force_authenticate(user=self.user)
-        self.tradition = Tradition.objects.create(name="Vaishnavism", status="accepted")
+        self.tradition = Tradition.objects.create(name="Vaishnavism", status="accepted", visibility="public")
 
     def test_an_accepted_assertion_cannot_be_saved_without_a_confidence(self):
         with self.assertRaises(ValueError):
@@ -331,12 +335,12 @@ class CareTierPublicationTest(APITestCase):
         for tier in ("restricted", "community_only", "sensitive_indigenous"):
             with self.captureOnCommitCallbacks(execute=True):
                 deity = Deity.objects.create(
-                    name=f"Tiered {tier}", status="accepted", access_tier=tier, source_citation="x"
+                    name=f"Tiered {tier}", status="accepted", visibility="public", access_tier=tier, source_citation="x"
                 )
             self.assertFalse(is_published_for_rdf(deity), tier)
             uri = resource_uri_for_instance(deity)
             self.assertIn(uri, unpublished_resource_iris(), tier)
             self.assertEqual(get_kg_engine().neighborhood(uri), [], tier)
 
-        public = Deity.objects.create(name="Open", status="accepted", source_citation="x")
+        public = Deity.objects.create(name="Open", status="accepted", visibility="public", source_citation="x")
         self.assertTrue(is_published_for_rdf(public))

@@ -88,6 +88,19 @@ ACCESS_TIER_CHOICES = [
     ("sensitive_indigenous", "Sensitive / indigenous"),
 ]
 
+# Who may see a record, independent of review status and CARE access tier.
+# Anonymous users only ever see ``public`` (and only once published). Until record
+# ownership and project/org membership are modelled, ``restricted`` and ``private``
+# are both visible only to the owner and authorised reviewers/curators.
+VISIBILITY_PRIVATE = "private"
+VISIBILITY_RESTRICTED = "restricted"
+VISIBILITY_PUBLIC = "public"
+VISIBILITY_CHOICES = [
+    (VISIBILITY_PRIVATE, "Private"),
+    (VISIBILITY_RESTRICTED, "Restricted"),
+    (VISIBILITY_PUBLIC, "Public"),
+]
+
 
 class MetaData(models.Model):
     """
@@ -103,6 +116,23 @@ class MetaData(models.Model):
         choices=ACCESS_TIER_CHOICES,
         default="public",
         help_text="CARE-aligned access tier for publication and LOD export",
+    )
+    visibility = models.CharField(
+        max_length=16,
+        choices=VISIBILITY_CHOICES,
+        default=VISIBILITY_PRIVATE,
+        help_text=(
+            "Who may see this record. New records are private. Public also needs "
+            "a published status and a public access tier. Only a reviewer can "
+            "make a record public; every change is audited."
+        ),
+    )
+    visibility_review_needed = models.BooleanField(
+        default=False,
+        help_text=(
+            "Set when a legacy record was made public by the visibility backfill "
+            "rather than by a reviewer; clears when a reviewer confirms visibility."
+        ),
     )
     care_labels = models.JSONField(
         default=list,
@@ -1224,6 +1254,39 @@ class EntityCluster(models.Model):
 
     def __str__(self) -> str:
         return f"{self.canonical_label} ({self.type_scope})"
+
+
+class VisibilityAuditEvent(models.Model):
+    """Append-only audit trail of record visibility changes (including the initial value)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    model_label = models.CharField(max_length=100)
+    object_id = models.CharField(max_length=64)
+    old_visibility = models.CharField(max_length=16, blank=True)
+    new_visibility = models.CharField(max_length=16)
+    # A human decision has an ``actor``. Pipeline changes (imports) have none and
+    # name themselves in ``actor_label``; those never count as a human decision.
+    actor = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="visibility_audit_events",
+    )
+    actor_label = models.CharField(max_length=100, blank=True)
+    reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "visibility_audit_event"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["model_label", "object_id"])]
+
+    def __str__(self) -> str:
+        return (
+            f"{self.model_label}:{self.object_id} "
+            f"{self.old_visibility or '-'} -> {self.new_visibility}"
+        )
 
 
 class ClusterAuditEvent(models.Model):

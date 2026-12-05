@@ -76,9 +76,11 @@ class FormToKnowledgeGraphToVisualizationTest(APITestCase):
         # Curation gate: only published-status rows enter graph/public.
         with self.captureOnCommitCallbacks(execute=True):
             person.status = "accepted"
-            person.save(update_fields=["status"])
+            person.visibility = "public"
+            person.save(update_fields=["status", "visibility"])
             location.status = "accepted"
-            location.save(update_fields=["status"])
+            location.visibility = "public"
+            location.save(update_fields=["status", "visibility"])
 
         # GET them back through the API (read path the knowledge pages use)
         self.assertEqual(

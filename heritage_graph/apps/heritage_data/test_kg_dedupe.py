@@ -76,6 +76,24 @@ class KgDedupeAndGhostCleanupTest(APITestCase):
         cidoc_uri = resource_uri_for_instance(monument)
         wrapper_uri = cultural_entity_uri(wrapper.entity_id)
 
+        # Accepting is not publishing: nothing is projected until a reviewer
+        # makes the record public.
+        self.assertEqual(
+            len(engine.query(f"SELECT ?p WHERE {{ GRAPH ?g {{ <{cidoc_uri}> ?p ?o }} }}")),
+            0,
+            "an accepted but private record must not be projected",
+        )
+        from apps.cidoc_data.testing_helpers import publish_as_reviewer
+
+        reviewer = User.objects.create_user(
+            username="dedupe_reviewer",
+            email="dr@example.com",
+            password="pw",
+            is_staff=True,
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            publish_as_reviewer(monument, reviewer)
+
         cidoc_rows = engine.query(
             f"SELECT ?p WHERE {{ GRAPH ?g {{ <{cidoc_uri}> ?p ?o }} }}"
         )

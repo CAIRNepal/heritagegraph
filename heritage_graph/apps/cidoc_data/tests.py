@@ -184,11 +184,13 @@ class RelatedEntitiesApiTest(APITestCase):
 
     def test_related_source_via_syncretism(self):
         src = Source.objects.create(
+            visibility="public",
             title="Ref Book",
             authors="A",
             type="book",
         )
         SyncreticRelationship.objects.create(
+            visibility="public",
             name="Equivalence claim",
             documented_in_source=str(src.pk),
         )
@@ -207,8 +209,9 @@ class RelatedEntitiesApiTest(APITestCase):
         self.assertEqual(g0["results"][0]["name"], "Equivalence claim")
 
     def test_related_deity_via_iconography(self):
-        deity = Deity.objects.create(name="Test Deity")
+        deity = Deity.objects.create(name="Test Deity", visibility="public")
         IconographicObject.objects.create(
+            visibility="public",
             name="Test Object",
             depicts_deity=str(deity.pk),
         )
@@ -223,15 +226,18 @@ class RelatedEntitiesApiTest(APITestCase):
 
     def test_related_pagination_and_group_filter(self):
         src = Source.objects.create(
+            visibility="public",
             title="Multi",
             authors="B",
             type="journal",
         )
         SyncreticRelationship.objects.create(
+            visibility="public",
             name="First",
             documented_in_source=str(src.pk),
         )
         SyncreticRelationship.objects.create(
+            visibility="public",
             name="Second",
             documented_in_source=str(src.pk),
         )
@@ -534,6 +540,7 @@ class FrontendContributionPipelineTest(TestCase):
                 # execute the on-commit callbacks like a committed request.
                 with self.captureOnCommitCallbacks(execute=True):
                     person.status = "accepted"
+                    person.visibility = "public"
                     person.save()
                 quads = list(store.quads_for_pattern(subj, None, None, None))
                 self.assertGreater(

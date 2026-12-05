@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from apps.cidoc_data.publication_policy import PUBLISHED_STATUSES
+from apps.cidoc_data.publication_policy import PUBLIC_VISIBILITY, PUBLISHED_STATUSES
 from django.apps import apps as django_apps
 from django.db.models import Q, QuerySet
 
@@ -40,12 +40,32 @@ def published_metadata_q() -> Q:
     """Rows visible in the public heritage catalog (legacy null/empty = published).
 
     Mirrors ``publication_policy.is_published_for_rdf``: an approved (or legacy
-    unset) status is necessary but not sufficient, a non-public ``access_tier``
-    is withheld from every public surface.
+    unset) status is necessary but not sufficient. A non-public ``access_tier``
+    or a record that is not marked ``public`` is withheld from every public surface.
     """
     return (
-        Q(status__in=PUBLISHED_STATUSES) | Q(status__isnull=True) | Q(status="")
-    ) & Q(access_tier=PUBLIC_TIER)
+        (Q(status__in=PUBLISHED_STATUSES) | Q(status__isnull=True) | Q(status=""))
+        & Q(access_tier=PUBLIC_TIER)
+        & Q(visibility=PUBLIC_VISIBILITY)
+    )
+
+
+def _owner_q(username: str | None) -> Q:
+    """Rows the caller owns. Never matches when there is no username.
+
+    ``Q(contributor=None)`` would match every row with a null contributor, so a
+    missing username must not be turned into a filter value.
+    """
+    if not username:
+        return Q(pk__isnull=True)
+    return Q(contributor=username)
+
+
+def _is_privileged(user) -> bool:
+    """Staff or an active reviewer/curator: may see non-public records."""
+    from apps.heritage_data.permissions import is_reviewer_or_staff
+
+    return is_reviewer_or_staff(user)
 
 
 def _viewer(user_or_request):
@@ -67,10 +87,11 @@ def is_staff_viewer(user_or_request) -> bool:
 def visible_rows_q(user_or_request) -> Q:
     """Q for MetaData-backed rows this viewer may read (empty Q for staff)."""
     _, is_staff, username = _viewer(user_or_request)
-    if is_staff:
+    user = getattr(user_or_request, "user", user_or_request)
+    if is_staff or _is_privileged(user):
         return Q()
     if username:
-        return published_metadata_q() | Q(contributor=username)
+        return published_metadata_q() | _owner_q(username)
     return published_metadata_q()
 
 
@@ -181,9 +202,7 @@ def _is_active_reviewer(user_or_request) -> bool:
     return bool(role is not None and getattr(role, "is_active", False))
 
 
-def apply_assertion_read_visibility(
-    queryset: QuerySet, user_or_request
-) -> QuerySet:
+def apply_assertion_read_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
     """Assertions a viewer may read: both ends visible AND moderation allows.
 
     Every public read path for assertions goes through this function.
@@ -212,9 +231,7 @@ def apply_assertion_read_visibility(
     both_ends_public = _end_visible_q("content_type", "object_id", None) & (
         _end_visible_q("object_content_type", "object_object_id", None)
     )
-    return queryset.filter(
-        accepted | Q(contributed_by__in=owners) | ~both_ends_public
-    )
+    return queryset.filter(accepted | Q(contributed_by__in=owners) | ~both_ends_public)
 
 
 def apply_cluster_visibility(queryset: QuerySet, user_or_request) -> QuerySet:
@@ -242,6 +259,7 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     - Staff + ?all=1: full table (curation).
     """
     is_auth, is_staff, username = _viewer(request)
+    is_staff = is_staff or _is_privileged(getattr(request, "user", None))
 
     if is_staff and _is_truthy(request.query_params.get("all")):
         status = (request.query_params.get("status") or "").strip()
@@ -256,7 +274,10 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     if status:
         qs = queryset.filter(status=status)
         if status in PUBLISHED_STATUSES and not is_staff:
-            qs = qs.filter(access_tier=PUBLIC_TIER)
+            # Others' private/restricted rows stay hidden even when approved.
+            qs = qs.filter(access_tier=PUBLIC_TIER).filter(
+                Q(visibility=PUBLIC_VISIBILITY) | _owner_q(username)
+            )
         # Any explicitly requested non-published status is private: owner or
         # staff only. Anonymous callers get nothing — previously a missing
         # username skipped the owner filter and leaked every pending row.

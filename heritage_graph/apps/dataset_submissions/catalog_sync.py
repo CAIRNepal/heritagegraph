@@ -26,6 +26,8 @@ from apps.cidoc_data.models import (
     DataSource,
     HeritageAssertion,
     LodExternalIdentity,
+    VISIBILITY_PUBLIC,
+    VisibilityAuditEvent,
 )
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
@@ -119,7 +121,8 @@ def _lang_rank(lit: Literal) -> tuple[int, str]:
 
 def _literals(graph: Graph, subject, predicate) -> list[Literal]:
     return sorted(
-        (o for o in graph.objects(subject, predicate) if isinstance(o, Literal)), key=_lang_rank
+        (o for o in graph.objects(subject, predicate) if isinstance(o, Literal)),
+        key=_lang_rank,
     )
 
 
@@ -137,7 +140,9 @@ def _labels(graph: Graph, subject) -> dict[str, str]:
 def _wkt_to_point(text: str) -> str | None:
     """``POINT(lon lat)`` to the catalog's ``"lat, lng"`` string."""
     m = re.fullmatch(
-        r"\s*(?:<[^>]*>\s*)?POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)\s*", text, re.I
+        r"\s*(?:<[^>]*>\s*)?POINT\s*\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\)\s*",
+        text,
+        re.I,
     )
     if not m:
         return None
@@ -165,7 +170,9 @@ def parse_iri(iri: str) -> tuple[str, str] | None:
     return m.group(1), m.group(2)
 
 
-def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> PlannedSubject | None:
+def _plan_subject(
+    graph: Graph, subject: URIRef, warnings: list[str]
+) -> PlannedSubject | None:
     iri = str(subject)
     types = {str(o) for o in graph.objects(subject, RDF.type)}
     keys = {CLASS_KEY[t] for t in types if t in CLASS_KEY}
@@ -177,10 +184,14 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
     key = keys.pop()
     parsed = parse_iri(iri)
     if parsed is None:
-        warnings.append(f"{iri}: not a <resource>/<key>/<token> IRI of a catalog class; not published")
+        warnings.append(
+            f"{iri}: not a <resource>/<key>/<token> IRI of a catalog class; not published"
+        )
         return None
     if parsed[0] != key:
-        warnings.append(f"{iri}: IRI key '{parsed[0]}' does not match its class ({key}); not published")
+        warnings.append(
+            f"{iri}: IRI key '{parsed[0]}' does not match its class ({key}); not published"
+        )
         return None
     labels = _labels(graph, subject)
     name = labels.get("en") or labels.get("ne") or next(iter(labels.values()), "")
@@ -217,12 +228,16 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
     if mode == "wkt":
         point = _wkt_to_point(text)
         if point is None:
-            plan.warnings.append(f"{plan.iri}: unreadable coordinates '{text}'; skipped")
+            plan.warnings.append(
+                f"{plan.iri}: unreadable coordinates '{text}'; skipped"
+            )
         return point
     if mode == "enum":
         allowed = {str(c[0]) for c in _model_field(key, fname).choices}
         if text not in allowed:
-            plan.warnings.append(f"{plan.iri}: '{text}' is not a valid {fname}; skipped")
+            plan.warnings.append(
+                f"{plan.iri}: '{text}' is not a valid {fname}; skipped"
+            )
             return None
     return _fit(key, fname, text)
 
@@ -230,7 +245,9 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
 def plan_catalog(graph: Graph) -> CatalogPlan:
     """Which subjects of ``graph`` become catalog rows, and with what field values."""
     plan = CatalogPlan()
-    for subject in sorted({s for s in graph.subjects() if isinstance(s, URIRef)}, key=str):
+    for subject in sorted(
+        {s for s in graph.subjects() if isinstance(s, URIRef)}, key=str
+    ):
         planned = _plan_subject(graph, subject, plan.warnings)
         if planned is not None:
             plan.subjects.append(planned)
@@ -269,7 +286,9 @@ def catalog_preview(graph: Graph) -> list[dict[str, str]]:
             "iri": p.iri,
             "key": p.key,
             "label": p.name,
-            "action": "update" if find_row(p.key, p.iri, p.token) is not None else "create",
+            "action": "update"
+            if find_row(p.key, p.iri, p.token) is not None
+            else "create",
         }
         for p in plan_catalog(graph).subjects
     ]
@@ -325,7 +344,9 @@ def _upsert_row(plan: PlannedSubject, submission, source):
         for fname in REQUIRED_CHOICE_FIELDS:
             if hasattr(model, fname):
                 values.setdefault(fname, "Other")
-        row = model(name=plan.name, contributor=submission.contributor.get_username(), **values)
+        row = model(
+            name=plan.name, contributor=submission.contributor.get_username(), **values
+        )
     else:
         row.name = plan.name
         for fname, value in plan.fields.items():
@@ -334,9 +355,23 @@ def _upsert_row(plan: PlannedSubject, submission, source):
         row.labels = plan.labels
     row.status = "accepted"
     row.access_tier = "public"
+    # A moderator approved this dataset, which is the review that makes its records
+    # public. The import pipeline is not a human, so the audit event names itself
+    # in ``actor_label`` rather than claiming a reviewer made the decision.
+    previous_visibility = getattr(row, "visibility", "") if not created else ""
+    row.visibility = VISIBILITY_PUBLIC
     row.source = source
     row.source_citation = citation_for(submission)
     row.save()
+    if previous_visibility != VISIBILITY_PUBLIC:
+        VisibilityAuditEvent.objects.create(
+            model_label=row._meta.label,
+            object_id=str(row.pk),
+            old_visibility=previous_visibility,
+            new_visibility=VISIBILITY_PUBLIC,
+            actor_label="dataset import",
+            reason=f"Dataset submission {submission.pk} approved by a moderator",
+        )
     if created:
         DatasetCreatedRow.objects.get_or_create(
             submission=submission, content_type=_ct(model), object_id=str(row.pk)
@@ -377,7 +412,9 @@ def _sync_relations(
     """Create the accepted edges between catalog subjects (idempotent). Returns edges seen."""
     slots = _predicate_slots()
     marker = f"dataset:{submission.id}"
-    skipped = {iri for iri in (str(s) for s in graph.subjects() if isinstance(s, URIRef))} - set(rows)
+    skipped = {
+        iri for iri in (str(s) for s in graph.subjects() if isinstance(s, URIRef))
+    } - set(rows)
     seen = 0
     for p in plan.subjects:
         subject_row = rows[p.iri]
@@ -388,7 +425,9 @@ def _sync_relations(
             target = rows.get(str(obj))
             if target is None and str(obj) not in skipped:
                 parsed = parse_iri(str(obj))
-                if parsed is not None:  # an existing row of a catalog class, outside the file
+                if (
+                    parsed is not None
+                ):  # an existing row of a catalog class, outside the file
                     target = find_row(parsed[0], str(obj), parsed[1])
             if target is None:
                 continue  # outside the seven classes, or itself not published
@@ -400,7 +439,9 @@ def _sync_relations(
                 "object_object_id": target.pk,
                 "asserted_property": f"relationship.{slot}",
             }
-            edge = HeritageAssertion.objects.filter(**lookup).first() or HeritageAssertion(
+            edge = HeritageAssertion.objects.filter(
+                **lookup
+            ).first() or HeritageAssertion(
                 **lookup, asserted_value="", confidence="likely"
             )
             edge.reconciliation_status = "accepted"
@@ -420,7 +461,9 @@ def sync_catalog(submission: DatasetSubmission) -> dict[str, int]:
     and provenance are written. Returns counts; warnings (skipped subjects,
     unknown enum values) are logged. Idempotent: re-running changes nothing.
     """
-    graph = Graph().parse(data=storage.read_original(submission.storage_key), format="turtle")
+    graph = Graph().parse(
+        data=storage.read_original(submission.storage_key), format="turtle"
+    )
     plan = plan_catalog(graph)
     for warning in plan.warnings:
         logger.warning("Dataset submission %s: %s", submission.id, warning)

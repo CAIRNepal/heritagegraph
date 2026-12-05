@@ -58,7 +58,11 @@ class AccessLayerFixture(APITestCase):
 
         def deity(name, tier="public", contributor="carol"):
             return Deity.objects.create(
-                name=name, status="accepted", access_tier=tier, contributor=contributor
+                visibility="public",
+                name=name,
+                status="accepted",
+                access_tier=tier,
+                contributor=contributor,
             )
 
         cls.hub = deity("Zpub Hub Deity")
@@ -70,6 +74,7 @@ class AccessLayerFixture(APITestCase):
 
         def icon(name, tier="public", contributor="carol"):
             return IconographicObject.objects.create(
+                visibility="public",
                 name=name,
                 status="accepted",
                 access_tier=tier,
@@ -145,7 +150,7 @@ class AccessLayerFixture(APITestCase):
 
         # Public structure whose nested assertions include a hidden-object edge.
         cls.structure = ArchitecturalStructure.objects.create(
-            name="Zpub Structure", status="accepted"
+            visibility="public", name="Zpub Structure", status="accepted"
         )
         assertion(
             cls.structure,
@@ -346,9 +351,11 @@ class AssertionTest(AccessLayerFixture):
             self.assertNotIn(self.a_pending.assertion_content, body, who)
 
     def test_reconciliation_status_param_filters(self):
-        rows = _client(self.staff).get(
-            f"{API}/assertions/?reconciliation_status=accepted&limit=500"
-        ).json()
+        rows = (
+            _client(self.staff)
+            .get(f"{API}/assertions/?reconciliation_status=accepted&limit=500")
+            .json()
+        )
         rows = rows["results"] if isinstance(rows, dict) else rows
         self.assertTrue(rows)
         self.assertEqual({r["reconciliation_status"] for r in rows}, {"accepted"})
@@ -482,14 +489,20 @@ class EntityPageTest(AccessLayerFixture):
     def setUpTestData(cls):
         super().setUpTestData()
         cls.page_structure = ArchitecturalStructure.objects.create(
+            visibility="public",
             name="Zpub Page Structure",
             structure_type="Temple",
             architectural_style="Newar",
             existence_status="Extant",
-            labels={"en": "Zpub Page Structure Alt", "ne": "Zpub नेपाली नाम", "fr": "Zpub Fr"},
+            labels={
+                "en": "Zpub Page Structure Alt",
+                "ne": "Zpub नेपाली नाम",
+                "fr": "Zpub Fr",
+            },
             status="accepted",
         )
         cls.hidden_structure = ArchitecturalStructure.objects.create(
+            visibility="public",
             name=f"{LEAK}-structure-hidden",
             structure_type="Temple",
             status="accepted",
@@ -497,6 +510,7 @@ class EntityPageTest(AccessLayerFixture):
             contributor="carol",
         )
         cls.own_structure = ArchitecturalStructure.objects.create(
+            visibility="public",
             name=f"{LEAK}-structure-own-A",
             structure_type="Temple",
             status="accepted",
@@ -504,6 +518,7 @@ class EntityPageTest(AccessLayerFixture):
             contributor="alice",
         )
         cls.mystery_structure = ArchitecturalStructure.objects.create(
+            visibility="public",
             name=f"{LEAK}-structure-mystery",
             structure_type="Temple",
             status="accepted",
@@ -553,8 +568,12 @@ class EntityPageTest(AccessLayerFixture):
                 self.assertNotIn(LEAK, _text(resp))
 
     def test_contributor_sees_only_own_and_staff_sees_all(self):
-        self.assertEqual(_client(self.alice).get(self.url(self.own_structure)).status_code, 200)
-        self.assertEqual(_client(self.bob).get(self.url(self.own_structure)).status_code, 404)
+        self.assertEqual(
+            _client(self.alice).get(self.url(self.own_structure)).status_code, 200
+        )
+        self.assertEqual(
+            _client(self.bob).get(self.url(self.own_structure)).status_code, 404
+        )
         for ent in (self.hidden_structure, self.mystery_structure):
             self.assertEqual(_client(self.staff).get(self.url(ent)).status_code, 200)
 
@@ -562,6 +581,7 @@ class EntityPageTest(AccessLayerFixture):
         from apps.cidoc_data.models import RitualEvent
 
         ritual = RitualEvent.objects.create(
+            visibility="public",
             name="Zpub Ritual",
             ritual_type="NityaPuja",
             lunar_date_tithi="Purnima",
@@ -569,12 +589,16 @@ class EntityPageTest(AccessLayerFixture):
         )
         resp = _client().get(f"{API}/rituals/{ritual.pk}/page/")
         self.assertEqual(resp.status_code, 200)
-        facts = {f["field"]: f["display"] for f in self.sections(resp)["facts"]["items"]}
+        facts = {
+            f["field"]: f["display"] for f in self.sections(resp)["facts"]["items"]
+        }
         self.assertEqual(facts["lunar_date_tithi"], "Purnima")
         self.assertIn("Nitya Puja", facts["ritual_type"])
 
     def test_unknown_id_is_404(self):
-        self.assertEqual(_client().get(f"{API}/structures/99999999/page/").status_code, 404)
+        self.assertEqual(
+            _client().get(f"{API}/structures/99999999/page/").status_code, 404
+        )
 
     def test_cache_headers_are_private_and_vary_on_viewer(self):
         for ent, expected in ((self.page_structure, 200), (self.hidden_structure, 404)):
@@ -783,9 +807,7 @@ class PublicCatalogLeakTest(AccessLayerFixture):
 
     def test_list_is_clean_for_strangers(self):
         for who, client in self.strangers().items():
-            self.assert_clean(
-                client.get(f"{API}/public/records/?page_size=60"), who
-            )
+            self.assert_clean(client.get(f"{API}/public/records/?page_size=60"), who)
 
     def test_record_is_clean_and_hidden_rows_are_404(self):
         for who, client in self.strangers().items():
@@ -824,6 +846,16 @@ def _route_keys():
         else:
             keys.setdefault(getattr(cb, "__name__", repr(cb)), set()).add(route)
     return keys, unknown_prefixes
+
+
+# ``set_visibility`` is the reviewer-only, audited publish action added with
+# record-level visibility (#94). Its permission and audit behaviour are pinned in
+# test_record_visibility.py; it never reads another viewer's rows.
+for _key in _route_keys()[0]:
+    if _key.endswith(".set_visibility"):
+        ROUTE_COVERAGE[_key] = (
+            "exempt: reviewer-only audited write; covered by test_record_visibility"
+        )
 
 
 class RouteCoverageMetaTest(APITestCase):

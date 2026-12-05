@@ -2,7 +2,11 @@ import json
 import os
 import re
 
-from apps.heritage_data.permissions import IsExpertCurator, IsReviewerOrAdmin
+from apps.heritage_data.permissions import (
+    IsExpertCurator,
+    IsReviewerOrAdmin,
+    is_reviewer_or_staff,
+)
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
@@ -11,7 +15,7 @@ from django.utils.cache import patch_cache_control, patch_vary_headers
 from rest_framework import permissions, viewsets
 from rest_framework import status as drf_status
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -29,11 +33,17 @@ from .list_visibility import (
     entity_is_visible,
 )
 from .pagination import HeritageLimitOffsetPagination
-from .publication_policy import is_published_for_rdf
+from .publication_policy import is_published_for_rdf, publication_blockers
 
 User = get_user_model()
 from .cidoc_registry_keys import registry_class_key_for_model
 from .models import *
+from .models import (
+    VISIBILITY_CHOICES,
+    VISIBILITY_PRIVATE,
+    VISIBILITY_PUBLIC,
+    VisibilityAuditEvent,
+)
 from .registry_validation import coerce_for_jsonschema, validate_payload_for_class_drf
 from .serializers import *
 
@@ -170,6 +180,15 @@ class ContributionFlowMixin:
         data = serializer.validated_data
         for name in _WORKFLOW_ONLY_FIELDS:
             data.pop(name, None)
+        # Visibility is never changed through a generic edit (forms echo the whole
+        # record back): create sets the initial value, and every later change goes
+        # through the audited ``set_visibility`` action.
+        requested_visibility = data.pop("visibility", None)
+        data.pop("visibility_review_needed", None)
+        if instance is None:
+            self._initial_visibility = self._checked_initial_visibility(
+                requested_visibility
+            )
         if instance is None or IsReviewerOrAdmin().has_permission(self.request, self):
             return
         errors = {}
@@ -187,6 +206,25 @@ class ContributionFlowMixin:
                 )
         if errors:
             raise DRFValidationError(errors)
+
+    def _checked_initial_visibility(self, requested) -> str:
+        """Initial visibility for a new record: private unless asked otherwise.
+
+        The owner may start a record private or restricted; only a reviewer may
+        create one as public (backend-enforced, whatever the client sends).
+        """
+        if requested in (None, ""):
+            return VISIBILITY_PRIVATE
+        allowed = {value for value, _label in VISIBILITY_CHOICES}
+        if requested not in allowed:
+            raise DRFValidationError({"visibility": "Unknown visibility."})
+        if requested == VISIBILITY_PUBLIC and not is_reviewer_or_staff(
+            self.request.user
+        ):
+            raise DRFValidationError(
+                {"visibility": "Only a reviewer can make a record public."}
+            )
+        return requested
 
     def _validate_registry_payload(self, serializer, *, instance=None):
         from apps.cidoc_data.linkml_loader import get_effective_registry_payload
@@ -231,9 +269,67 @@ class ContributionFlowMixin:
                 permissions.IsAuthenticated(),
                 CidocObjectEditPermission(),
             ]
-        if self.action == "create":
+        if self.action in ("create", "set_visibility"):
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
+
+    @action(detail=True, methods=["post"], url_path="set-visibility")
+    def set_visibility(self, request, pk=None):
+        """Change a record's visibility. The only post-create way to do so.
+
+        Owners may set ``private`` or ``restricted``; only a reviewer/curator may
+        set ``public``, and only when the central policy has no other blocker
+        (accepted status, public access tier, an identifying name). Setting a
+        published record back to ``private``/``restricted`` unpublishes it. A
+        reviewer confirming visibility also clears the
+        legacy-backfill audit flag. Every change is recorded in the audit trail.
+        """
+        from django.db import transaction
+
+        instance = self.get_object()
+        user = request.user
+        reviewer = is_reviewer_or_staff(user)
+        owner = bool(instance.contributor) and instance.contributor == user.username
+        if not (owner or reviewer):
+            # Do not reveal that a non-public record exists.
+            if is_published_for_rdf(instance):
+                raise PermissionDenied("Only the owner or a reviewer can change visibility.")
+            raise NotFound()
+
+        new = request.data.get("visibility")
+        if new not in {value for value, _label in VISIBILITY_CHOICES}:
+            raise DRFValidationError({"visibility": "Unknown visibility."})
+        if new == VISIBILITY_PUBLIC and not reviewer:
+            raise PermissionDenied("Only a reviewer can make a record public.")
+        if new == VISIBILITY_PUBLIC:
+            # Publishing never bypasses the central policy: refuse, with the
+            # reasons, instead of recording a "publish" that would not be served.
+            blockers = publication_blockers(instance)
+            if blockers:
+                raise DRFValidationError(
+                    {
+                        "visibility": "This record cannot be published yet.",
+                        "blockers": blockers,
+                    }
+                )
+
+        old = instance.visibility
+        with transaction.atomic():
+            instance.visibility = new
+            fields = ["visibility"]
+            if reviewer and instance.visibility_review_needed:
+                instance.visibility_review_needed = False
+                fields.append("visibility_review_needed")
+            instance.save(update_fields=fields)
+            VisibilityAuditEvent.objects.create(
+                model_label=instance._meta.label,
+                object_id=str(instance.pk),
+                old_visibility=old,
+                new_visibility=new,
+                actor=user,
+                reason=(request.data.get("reason") or "").strip(),
+            )
+        return Response({"id": instance.pk, "visibility": instance.visibility})
 
     def _find_cultural_entity_for_instance(self, instance):
         from django.db import connection
@@ -463,9 +559,21 @@ class ContributionFlowMixin:
         # one logical contribution: an orphaned row (saved but unreviewable)
         # must never exist, so all three commit or none do.
         with transaction.atomic():
+            initial_visibility = getattr(
+                self, "_initial_visibility", VISIBILITY_PRIVATE
+            )
             instance = serializer.save(
                 contributor=self.request.user.username,
                 status="pending_review",
+                visibility=initial_visibility,
+            )
+            VisibilityAuditEvent.objects.create(
+                model_label=instance._meta.label,
+                object_id=str(instance.pk),
+                old_visibility="",
+                new_visibility=initial_visibility,
+                actor=self.request.user,
+                reason="initial value on create",
             )
 
             entity_name = (

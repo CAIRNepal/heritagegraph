@@ -74,6 +74,7 @@ class GalleryMediaTests(APITestCase):
             deity = Deity.objects.create(
                 name=f"Zleak-parent-{tier}",
                 status="accepted",
+                visibility="public",
                 access_tier=tier,
                 contributor="carol",
             )

@@ -49,8 +49,22 @@ def submit_for_review(self):
     )
 
 # Revision keys that are workflow metadata, never CIDOC model fields.
+#
+# ``visibility`` is excluded on purpose: a revision snapshots the row as it was when
+# written, so applying it would silently undo a later reviewer decision (or
+# re-publish a record a reviewer unpublished) without an audit event. Visibility
+# changes only through the audited ``set-visibility`` action.
 _CIDOC_APPLY_EXCLUDED = frozenset(
-    {"id", "status", "contributor", "created_at", "_cidoc_model", "_cidoc_id"}
+    {
+        "id",
+        "status",
+        "contributor",
+        "created_at",
+        "visibility",
+        "visibility_review_needed",
+        "_cidoc_model",
+        "_cidoc_id",
+    }
 )
 
 

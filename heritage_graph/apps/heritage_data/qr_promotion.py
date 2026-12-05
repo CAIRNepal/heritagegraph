@@ -57,6 +57,9 @@ def promote_public_contribution(contribution, *, target_type: str, reviewer):
         "description": contribution.content,
         "contributor": f"qr:{contribution.contributor_name or 'Anonymous'}",
         "status": "pending_review",
+        # An anonymous field note is not public until a reviewer accepts it and
+        # makes it public.
+        "visibility": "private",
     }
     if "name" in field_names:
         cidoc_kwargs["name"] = entity_name

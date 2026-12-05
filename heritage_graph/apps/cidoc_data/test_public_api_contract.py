@@ -15,7 +15,7 @@ class PublicDiscoveryPaginationTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         for i in range(5):
-            Person.objects.create(name=f"Pgperson {i}", status="accepted")
+            Person.objects.create(name=f"Pgperson {i}", status="accepted", visibility="public")
         Person.objects.create(name="Pgperson hidden pending", status="pending_review")
         Person.objects.create(name="Pgperson hidden rejected", status="rejected")
 
@@ -82,11 +82,11 @@ class PublicDiscoveryPaginationTest(APITestCase):
 class PublicFeaturedTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.pub_person = Person.objects.create(name="Ftpub person", status="accepted")
+        cls.pub_person = Person.objects.create(name="Ftpub person", status="accepted", visibility="public")
         cls.pub_monument = Monument.objects.create(
-            name="Ftpub monument", status="accepted"
+            name="Ftpub monument", status="accepted", visibility="public"
         )
-        cls.pub_deity = Deity.objects.create(name="Ftpub deity", status="accepted")
+        cls.pub_deity = Deity.objects.create(name="Ftpub deity", status="accepted", visibility="public")
         Person.objects.create(name="Ftsecret pending", status="pending_review")
         Monument.objects.create(name="Ftsecret rejected", status="rejected")
 

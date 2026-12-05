@@ -53,6 +53,7 @@ class PublicCatalogTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.temple = ArchitecturalStructure.objects.create(
+            visibility="public",
             name="Test Temple",
             structure_type="temple",
             construction_date="0325",
@@ -70,14 +71,21 @@ class PublicCatalogTest(APITestCase):
             ],
         )
         link_qid(cls.temple, "Q123456")
-        cls.deity = Deity.objects.create(name="Test Deity", status="accepted")
-        cls.local_only = Person.objects.create(name="Local Person", status="accepted")
+        cls.deity = Deity.objects.create(
+            visibility="public", name="Test Deity", status="accepted"
+        )
+        cls.local_only = Person.objects.create(
+            visibility="public", name="Local Person", status="accepted"
+        )
         cls.draft = ArchitecturalStructure.objects.create(
             name="Draft Temple", structure_type="temple", status="draft"
         )
         link_qid(cls.draft, "Q999")
         cls.restricted = Deity.objects.create(
-            name="Secret Deity", status="accepted", access_tier="restricted"
+            visibility="public",
+            name="Secret Deity",
+            status="accepted",
+            access_tier="restricted",
         )
         relate(cls.temple, cls.deity)
         relate(cls.temple, cls.restricted)
@@ -199,7 +207,9 @@ class PublicCatalogTest(APITestCase):
 
 class PublicCatalogLicenceTest(APITestCase):
     def test_record_without_data_source_licence_keeps_the_default_line(self):
-        obj = Deity.objects.create(name="Plain Deity", status="accepted")
+        obj = Deity.objects.create(
+            visibility="public", name="Plain Deity", status="accepted"
+        )
         r = self.client.get(f"{LIST}hg-deity-{obj.pk}/")
         self.assertEqual(
             r.json()["license"],
@@ -215,7 +225,9 @@ class PublicCatalogLicenceTest(APITestCase):
             datacite_publisher="Some Museum",
             license_iri="https://creativecommons.org/publicdomain/zero/1.0/",
         )
-        obj = Deity.objects.create(name="Licensed Deity", status="accepted", source=src)
+        obj = Deity.objects.create(
+            visibility="public", name="Licensed Deity", status="accepted", source=src
+        )
         text = self.client.get(f"{LIST}hg-deity-{obj.pk}/").json()["license"]
         self.assertIn("CC0 1.0", text)
         self.assertIn("Some Museum", text)

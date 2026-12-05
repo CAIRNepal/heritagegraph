@@ -5,6 +5,7 @@ stored state (CIDOC row, wrapper CulturalEntity, Revision history).
 """
 
 from apps.cidoc_data.models import DataSource, Person
+from apps.cidoc_data.testing_helpers import publish_as_reviewer
 from apps.heritage_data.models import CulturalEntity, ReviewerRole, Revision
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -183,7 +184,7 @@ class WorkflowFieldForgeryTest(APITestCase):
 
     def _publish(self, person):
         _wrapper_for(person).accept_contribution(self.staff, "ok")
-        person.refresh_from_db()
+        publish_as_reviewer(person, self.staff)
         self.assertEqual(person.status, "accepted")
 
     # -- create ---------------------------------------------------------

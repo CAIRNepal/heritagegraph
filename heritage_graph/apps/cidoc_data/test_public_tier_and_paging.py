@@ -18,30 +18,30 @@ class PublicTierVisibilityTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.open = Person.objects.create(
-            name=f"{TIER} Open", status="accepted", access_tier="public"
+            name=f"{TIER} Open", status="accepted", visibility="public", access_tier="public"
         )
         cls.tiered = [
             Person.objects.create(
-                name=f"{TIER} {tier}", status="accepted", access_tier=tier
+                name=f"{TIER} {tier}", status="accepted", visibility="public", access_tier=tier
             )
             for tier in ("restricted", "community_only", "sensitive_indigenous")
         ]
-        cls.deity = Deity.objects.create(name="Tierdeity", status="accepted")
+        cls.deity = Deity.objects.create(name="Tierdeity", status="accepted", visibility="public")
         IconographicObject.objects.create(
-            name="Tierobj open", status="accepted", depicts_deity=str(cls.deity.pk)
+            name="Tierobj open", status="accepted", visibility="public", depicts_deity=str(cls.deity.pk)
         )
         IconographicObject.objects.create(
             name="Tierobj secret",
-            status="accepted",
+            status="accepted", visibility="public",
             access_tier="sensitive_indigenous",
             depicts_deity=str(cls.deity.pk),
         )
         cls.hidden_deity = Deity.objects.create(
-            name="Hiddendeity", status="accepted", access_tier="restricted"
+            name="Hiddendeity", status="accepted", visibility="public", access_tier="restricted"
         )
         IconographicObject.objects.create(
             name="Tierobj of hidden",
-            status="accepted",
+            status="accepted", visibility="public",
             depicts_deity=str(cls.hidden_deity.pk),
         )
 
@@ -98,11 +98,11 @@ class PublicTierVisibilityTest(APITestCase):
 class PublicPagingBoundsTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.deity = Deity.objects.create(name="Pagedeity", status="accepted")
+        cls.deity = Deity.objects.create(name="Pagedeity", status="accepted", visibility="public")
         IconographicObject.objects.create(
-            name="Pageobj", status="accepted", depicts_deity=str(cls.deity.pk)
+            name="Pageobj", status="accepted", visibility="public", depicts_deity=str(cls.deity.pk)
         )
-        Person.objects.create(name="Pageperson", status="accepted")
+        Person.objects.create(name="Pageperson", status="accepted", visibility="public")
 
     def test_discovery_huge_page_returns_empty_page(self):
         resp = self.client.get(f"{BASE}/discovery/?type=persons&page={HUGE}")

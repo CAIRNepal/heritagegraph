@@ -127,6 +127,9 @@ class Command(BaseCommand):
                     continue
                 data = {k: v for k, v in clean.items() if k in field_names}
                 data.setdefault("status", SEED_STATUS)
+                # Seed data is the curated public corpus; new rows otherwise
+                # default to private.
+                data.setdefault("visibility", "public")
                 try:
                     Model.objects.create(**data)
                     created += 1

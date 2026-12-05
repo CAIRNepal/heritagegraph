@@ -14,14 +14,18 @@ RELATED = "/api/v1/cidoc/related/"
 class PublicRelatedVisibilityTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.deity = Deity.objects.create(name="Reldeity", status="accepted")
+        cls.deity = Deity.objects.create(name="Reldeity", status="accepted", visibility="public")
         for name, status in [
             ("Relobj accepted", "accepted"),
             ("Relobj pending", "pending_review"),
             ("Relobj rejected", "rejected"),
         ]:
+            # Public in every case: status is what withholds the other two.
             IconographicObject.objects.create(
-                name=name, status=status, depicts_deity=str(cls.deity.pk)
+                name=name,
+                status=status,
+                visibility="public",
+                depicts_deity=str(cls.deity.pk),
             )
 
     def _body(self):
