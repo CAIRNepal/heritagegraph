@@ -73,11 +73,17 @@ class Command(BaseCommand):
                 self.stdout.write(
                     self.style.WARNING("Repairing: admin migrations applied but users is not.")
                 )
-                if "users_user" in tables:
-                    call_command("migrate", "users", "--fake-initial", "--noinput", verbosity=1)
-
+                # Remove admin rows first: any `migrate` call runs the consistency
+                # check, which would raise while admin is recorded before users.
                 cursor.execute("DELETE FROM django_migrations WHERE app = %s", ["admin"])
                 self.stdout.write(self.style.SUCCESS(f"Removed {cursor.rowcount} admin rows from django_migrations."))
+
+                if "users_user" in tables:
+                    call_command("migrate", "users", "--fake-initial", "--noinput", verbosity=1)
+                else:
+                    call_command("migrate", "users", "--noinput", verbosity=1)
+                # Re-record admin in the right order; fakes if django_admin_log already exists.
+                call_command("migrate", "admin", "--fake-initial", "--noinput", verbosity=1)
 
             # 3. Aggressively fix any potential ID sorting orders for users 
             # In case Django checks migration ID or date ordering, ensure users are chronologically first.
