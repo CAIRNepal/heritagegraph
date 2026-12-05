@@ -5,13 +5,150 @@ Use the repository file **`docker-compose-dokploy.yml`** as the Compose definiti
 ## Quick checklist
 
 1. **Compose file:** `docker-compose-dokploy.yml` at repo root; use the **monorepo root** as the Docker build context for **backend** and **frontend** (the Next.js `frontend` image needs `tools/` + `ontology/` for the `npm run build` prebuild).
-2. **Secrets in Dokploy:** `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. For the **in-app assistant**, set **`OPENROUTER_API_KEY`** and at least **`OPENROUTER_MODEL_STANDARD`** (and optional `OPENROUTER_MODEL_FAST` / `OPENROUTER_MODEL_PREMIUM`). **`ANTHROPIC_API_KEY`** is only needed if you restore the suspended OCR worker.
+2. **Secrets in Dokploy:** `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GRAFANA_ADMIN_PASSWORD` (the compose file refuses to start without it) and `LANDING_SERVER_KEY`. For the **in-app assistant**, set **`OPENROUTER_API_KEY`** and at least **`OPENROUTER_MODEL_STANDARD`** (and optional `OPENROUTER_MODEL_FAST` / `OPENROUTER_MODEL_PREMIUM`). **`ANTHROPIC_API_KEY`** is only needed if you restore the suspended OCR worker.
 3. **URLs:** `NEXT_PUBLIC_API_URL` (public `https://…` API), `NEXTAUTH_URL` (public `https://…` app), `CORS_ALLOWED_ORIGINS` (comma-separated **app** origins, e.g. `https://dev.heritagegraph.xyz` — required for browser API calls after sign-in).
 4. **`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`:** Set on **both** `frontend` and `backend` (same OAuth client). Missing `GOOGLE_CLIENT_ID` on the backend yields failed sign-in (`BACKEND_REJECTED`).
 5. **`ALLOWED_HOSTS`:** Must list every **API** hostname that hits Django **plus** `backend` (NextAuth uses `INTERNAL_BACKEND_URL=http://backend:8000`). Example:  
    `devapi.heritagegraph.xyz,api.heritagegraph.xyz,localhost,backend`  
    Do **not** point `INTERNAL_BACKEND_URL` at the public API URL unless that hostname is in `ALLOWED_HOSTS`. Omitting `backend` causes `400` / DisallowedHost (`BACKEND_DISALLOWED_HOST` on login).
 6. **Domains in Dokploy:** API → **backend** port **8000**; dashboard → **frontend** **3000**; landing → **landing** **3000**. Redis is internal only (no public route).
+
+## Production deployment with Google sign-in (step by step)
+
+Follow this top to bottom for a first production deploy. Google is the **only** public login in production: the password routes are not mounted (`PASSWORD_AUTH_PATHS_ENABLED = False`) and the dev email login is always off, whatever the dev flags say. Replace the example hostnames with your own.
+
+| Role | Example hostname | Dokploy domain target |
+|------|------------------|-----------------------|
+| Landing site (public) | `heritagegraph.cair-nepal.org` | `landing` port **3000** |
+| App (dashboard, sign-in, contribute) | `app.heritagegraph.cair-nepal.org` | `frontend` port **3000** |
+| API (Django) | `api.heritagegraph.cair-nepal.org` | `backend` port **8000** |
+
+Redis, Postgres, Oxigraph, Prometheus and Grafana are internal only: **do not** give them a public domain. Oxigraph's `/update` endpoint has no authentication.
+
+### Step 1: Create the Google OAuth client
+
+In [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials):
+
+1. **OAuth consent screen:** user type **External**, fill in app name, support email and authorized domain, then **Publish app** (status *In production*). While it is in *Testing*, only listed test users can sign in and everyone else gets `access_denied`.
+2. **Create credentials → OAuth client ID → Web application.**
+3. **Authorized JavaScript origins:** `https://app.heritagegraph.cair-nepal.org` (the `NEXTAUTH_URL` origin).
+4. **Authorized redirect URIs:** `https://app.heritagegraph.cair-nepal.org/api/auth/callback/google`
+5. Copy the **Client ID** and **Client secret**.
+
+The redirect URI is always `<NEXTAUTH_URL>/api/auth/callback/google`. It must match exactly: scheme, host and no trailing slash. Add a second URI for any other app hostname (for example a dev environment).
+
+How the pieces fit: the browser signs in through NextAuth (frontend). NextAuth gets a Google token and then calls Django over the internal network (`INTERNAL_BACKEND_URL`). Django verifies the token with `google-auth` against `GOOGLE_CLIENT_ID`. So the **same client ID** has to be set on both `frontend` and `backend`, and the secret on `frontend`.
+
+### Step 2: Create the Dokploy Compose project
+
+1. **Create → Compose**, source **Git**, repository `CAIRNepal/heritagegraph`, the branch you deploy, compose path **`docker-compose-dokploy.yml`** (repo root, monorepo build context).
+2. Choose **Docker Compose** (not Stack) so `build:` contexts work.
+3. Paste the environment from Step 3 into the **Environment** tab.
+
+### Step 3: Environment variables
+
+Generate the secrets on your machine; never commit them:
+
+```bash
+openssl rand -base64 48   # DJANGO_SECRET_KEY
+openssl rand -base64 32   # NEXTAUTH_SECRET
+openssl rand -hex 24      # POSTGRES_PASSWORD, GRAFANA_ADMIN_PASSWORD, LANDING_SERVER_KEY (one each)
+```
+
+```env
+# --- Secrets (required: compose fails fast if missing) ---
+POSTGRES_PASSWORD=<generated>
+DJANGO_SECRET_KEY=<generated>          # a default or guessable key aborts startup in production
+NEXTAUTH_SECRET=<generated>
+GRAFANA_ADMIN_PASSWORD=<generated>
+GOOGLE_CLIENT_ID=<xxxx>.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=<from Google>
+
+# --- Public URLs (https only) ---
+NEXT_PUBLIC_API_URL=https://api.heritagegraph.cair-nepal.org
+NEXTAUTH_URL=https://app.heritagegraph.cair-nepal.org
+LANDING_SITE_URL=https://heritagegraph.cair-nepal.org
+
+# --- Django host / origin policy ---
+ALLOWED_HOSTS=api.heritagegraph.cair-nepal.org,localhost,backend
+CORS_ALLOWED_ORIGINS=https://app.heritagegraph.cair-nepal.org,https://heritagegraph.cair-nepal.org
+CSRF_TRUSTED_ORIGINS=https://api.heritagegraph.cair-nepal.org,https://app.heritagegraph.cair-nepal.org
+RDF_RESOURCE_BASE_URI=https://api.heritagegraph.cair-nepal.org
+
+# --- Landing -> backend catalog throttle (same value on both services) ---
+LANDING_SERVER_KEY=<generated>
+
+# --- Optional ---
+OPENROUTER_API_KEY=<key>                    # in-app assistant only
+OPENROUTER_MODEL_STANDARD=anthropic/claude-3-5-haiku-20241022
+```
+
+Leave `INTERNAL_BACKEND_URL` and `LANDING_API_INTERNAL_URL` unset: they default to `http://backend:8000`, which is what you want. The compose file already pins `HERITAGEGRAPH_DEV_AUTH=false` and `NEXT_PUBLIC_DEV_AUTH=false`; do **not** override them in production.
+
+> **Why the defaults are not enough.** The compose defaults point at `*.heritagegraph.xyz`. On any other domain you must set `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` and `ALLOWED_HOSTS` yourself, or sign-in works in the browser but API calls are blocked (CORS) and Django admin login fails (CSRF).
+
+**Build-time variables:** `NEXT_PUBLIC_API_URL` and `NEXTAUTH_URL` (which feeds `NEXT_PUBLIC_APP_URL`) are compiled into the `frontend` and `landing` bundles. Set them **before the first build**. Changing them later does nothing until you rebuild without cache.
+
+### Step 4: Domains and TLS
+
+In the Compose app's **Domains** tab add the three rows from the table above, with **HTTPS** on and certificate **Let's Encrypt**. Point DNS `A` records for all three hostnames at the Dokploy server first, otherwise certificate issuance fails. Django trusts the proxy's `X-Forwarded-Proto` header, and the session and CSRF cookies are `Secure`, so the site must be reached over HTTPS.
+
+### Step 5: Deploy and wait for health
+
+Click **Deploy**. The first build is slow (Next.js builds, Python image). On backend start the entrypoint, with no manual steps, runs:
+
+- migrations (with `MIGRATION_AUTO_REPAIR=1`) and `collectstatic`;
+- the schema registry rebuild and relationship predicate seed;
+- the RDF bootstrap (`rdf_load_tbox`, then `rdf_rebuild --if-empty`) against Oxigraph;
+- identity cluster bootstrap and entity resolution.
+
+All services should reach *healthy*. `backend` has a 120 s start period, so give it time before you suspect a failure.
+
+### Step 6: Smoke-test Google sign-in
+
+```bash
+curl -fsS https://api.heritagegraph.cair-nepal.org/health/                       # 200
+curl -fsS "https://api.heritagegraph.cair-nepal.org/api/v1/cidoc/kg/graph/?scope=reviewed&node_limit=5" | head -c 200
+curl -fsS https://app.heritagegraph.cair-nepal.org/api/auth/providers | head -c 300   # must list "google"
+```
+
+Then open `https://app.heritagegraph.cair-nepal.org`, click **Sign in with Google** and complete the Google prompt. You should land back in the app signed in, with the **Dev Sign-in** option absent. Also check that the landing site at `https://heritagegraph.cair-nepal.org` shows records.
+
+### Step 7: Make the first admin
+
+Sign in with Google once so your user exists, then promote it. Passwords are not used to sign in, so promote by email:
+
+```bash
+# In Dokploy: Compose app → backend service → Terminal (or `docker exec -it <backend-container> bash`)
+python manage.py shell -c "
+from django.contrib.auth import get_user_model
+U = get_user_model()
+print(U.objects.filter(email='you@example.org').update(is_staff=True, is_superuser=True), 'user(s) promoted')
+"
+python manage.py setup_roles                       # create Contributors / Reviewers / Moderators groups
+python manage.py setup_roles --assign-superuser    # superusers: Moderators group + expert_curator role
+```
+
+After that, sign out and back in; the `/platform-admin/users` page can assign reviewer and other roles from the UI. See [PLATFORM_WORKFLOWS.md](../contribution/PLATFORM_WORKFLOWS.md) for what each role can do.
+
+Optionally set `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` on the `backend` service if you also want a password superuser for `/admin/` (they are not passed through by the compose file by default; add them to the backend `environment:` block).
+
+### Google sign-in troubleshooting
+
+| Symptom | Cause and fix |
+|---------|---------------|
+| `redirect_uri_mismatch` from Google | The redirect URI in Cloud Console does not equal `<NEXTAUTH_URL>/api/auth/callback/google` exactly. Fix the console entry, or `NEXTAUTH_URL`, then redeploy |
+| `access_denied` / "app not verified" for non-test users | Consent screen still in *Testing*. Publish it (Step 1) |
+| No "Sign in with Google" button | `GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` missing on `frontend`. Check `/api/auth/providers` |
+| Sign-in returns to the login page with `BACKEND_REJECTED` | `GOOGLE_CLIENT_ID` missing or different on `backend`; it must equal the frontend's |
+| `BACKEND_DISALLOWED_HOST` / `400` on login | `backend` is missing from `ALLOWED_HOSTS` or `INTERNAL_BACKEND_URL` points at the public API. Use `http://backend:8000` |
+| Signed in, but the dashboard shows 403 or CORS errors | `CORS_ALLOWED_ORIGINS` does not list the app origin, or `NEXT_PUBLIC_API_URL` was wrong at build time (rebuild) |
+| Session breaks after about an hour | Google did not issue a refresh token. Make sure the client is a *Web application* and users re-consent (the app already requests `prompt=consent`) |
+| `/admin/` login fails with a CSRF error | `CSRF_TRUSTED_ORIGINS` is missing the API origin (scheme required) |
+| Backend exits at start with `DJANGO_SECRET_KEY must be set...` | Secret unset or left at a default value |
+| Compose refuses to start with `GRAFANA_ADMIN_PASSWORD is required` | Set it in the Dokploy environment |
+
+See also [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) and the auth guides in [`../auth/`](../auth/).
 
 ### Devenv vs production (same compose file)
 
