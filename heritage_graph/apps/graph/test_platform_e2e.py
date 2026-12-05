@@ -226,6 +226,12 @@ class PlatformReviewE2ETest(APITestCase):
         )
 
     def test_contribution_queue_counts_and_list(self):
+        # The queue is reviewer-only since the Phase 0A read-scoping fix; an
+        # anonymous caller must not see pending contributions.
+        anon = self.client.get("/api/v1/data/contribution-queue/queue-counts/")
+        self.assertIn(anon.status_code, (401, 403))
+
+        self.client.force_authenticate(user=self.reviewer)
         counts = self.client.get("/api/v1/data/contribution-queue/queue-counts/")
         self.assertEqual(counts.status_code, 200)
         for key in ("all", "new_claims", "conflicts", "flagged", "expiring"):

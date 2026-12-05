@@ -61,6 +61,9 @@ class Command(BaseCommand):
             count = self._load_local(graph_uri, tbox_paths)
             self.stdout.write(f"  triples in schema graph: {count}")
 
+        from apps.graph.kg_engine.graph_cache import mark_graph_changed
+
+        mark_graph_changed()  # predicate labels in the graph payload come from here
         loaded = ", ".join(p.name for p in tbox_paths)
         self.stdout.write(
             self.style.SUCCESS(

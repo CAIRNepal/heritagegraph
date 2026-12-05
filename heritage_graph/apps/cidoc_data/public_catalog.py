@@ -1,0 +1,603 @@
+"""Public catalog for the consumer-facing landing site.
+
+Read-only, anonymous, published records only. Two endpoints are built on this
+module (see ``public_catalog_views.py``):
+
+* ``GET /api/v1/cidoc/public/records/``        search and browse
+* ``GET /api/v1/cidoc/public/records/<ref>/``  one record, with evidence
+
+**Record references.** A record is addressed by its Wikidata QID (``Q380384``),
+resolved through ``LodExternalIdentity``. A published record that has no
+Wikidata item gets a stable local reference, ``hg-<model>-<pk>`` (for example
+``hg-structure-12``), so every published record has a URL. Both forms resolve to
+the same record; responses always carry the canonical form in ``id``.
+
+**Publication gate.** Every queryset starts from ``published_metadata_q()``, the
+same gate as the discovery feed and the assistant's corpus. Relations are
+returned only when the far end passes the same gate.
+
+**Ontology grounding.** Each record names its ontology class (HeritageGraph
+class and the CIDOC-CRM class it specialises) and each relation carries its
+HeritageGraph predicate code, so the landing site can explain *what kind of
+thing* a record is and *why* two records are connected, rather than inventing
+presentation categories.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Iterable
+
+from apps.cidoc_data.list_visibility import published_metadata_q
+from apps.cidoc_data.models import (
+    ArchitecturalStructure,
+    Deity,
+    Festival,
+    Guthi,
+    HeritageAssertion,
+    LodExternalIdentity,
+    Monument,
+    Person,
+    RitualEvent,
+)
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
+
+WD_ENTITY = "http://www.wikidata.org/entity/"
+QID_RE = re.compile(r"^Q[1-9][0-9]{0,12}$")
+LOCAL_REF_RE = re.compile(r"^hg-([a-z]+)-([0-9]{1,12})$")
+
+CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+HG = "https://cair-nepal.org/heritagegraph/"  # heritageGraph: prefix in ontology/HeritageGraph.yaml
+
+
+@dataclass(frozen=True)
+class Kind:
+    """One catalog model: how it is addressed, labelled and described."""
+
+    key: str  # local-reference segment and ontology key
+    category: str  # landing category
+    model: type
+    class_label: str
+    class_iri: str
+    crm_label: str
+    crm_iri: str
+    search: tuple[str, ...]
+    summary_fields: tuple[str, ...]
+    # (model field, label) pairs shown as catalogue facts, in order.
+    facts: tuple[tuple[str, str], ...]
+    location_field: str = ""
+    type_field: str = ""
+
+
+KINDS: tuple[Kind, ...] = (
+    Kind(
+        key="structure",
+        category="monuments",
+        model=ArchitecturalStructure,
+        class_label="Architectural structure",
+        class_iri=HG + "ArchitecturalStructure",
+        crm_label="E22 Human-Made Object",
+        crm_iri=CRM + "E22_Human-Made_Object",
+        search=("name", "description", "note", "location_name"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("structure_type", "Type"),
+            ("architectural_style", "Architectural style"),
+            ("construction_date", "Built"),
+            ("location_name", "Location"),
+            ("existence_status", "Status"),
+            ("condition", "Condition"),
+        ),
+        location_field="location_name",
+        type_field="structure_type",
+    ),
+    Kind(
+        key="monument",
+        category="monuments",
+        model=Monument,
+        class_label="Monument",
+        class_iri=HG + "BuddhistMonument",
+        crm_label="E22 Human-Made Object",
+        crm_iri=CRM + "E22_Human-Made_Object",
+        search=("name", "description", "note", "location_name"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("monument_type", "Type"),
+            ("construction_date", "Built"),
+            ("location_name", "Location"),
+            ("existence_status", "Status"),
+        ),
+        location_field="location_name",
+        type_field="monument_type",
+    ),
+    Kind(
+        key="festival",
+        category="festivals",
+        model=Festival,
+        class_label="Festival",
+        class_iri=HG + "Festival",
+        crm_label="E7 Activity",
+        crm_iri=CRM + "E7_Activity",
+        search=("name", "description", "note", "location_name"),
+        summary_fields=("description", "note", "route_description"),
+        facts=(
+            ("festival_type", "Type"),
+            ("date", "When"),
+            ("duration", "Duration"),
+            ("location_name", "Location"),
+        ),
+        location_field="location_name",
+        type_field="festival_type",
+    ),
+    Kind(
+        key="deity",
+        category="deities",
+        model=Deity,
+        class_label="Deity",
+        class_iri=HG + "Deity",
+        crm_label="E28 Conceptual Object",
+        crm_iri=CRM + "E28_Conceptual_Object",
+        search=("name", "description", "note", "alternate_names"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("religious_tradition", "Tradition"),
+            ("alternate_names", "Also known as"),
+        ),
+    ),
+    Kind(
+        key="person",
+        category="persons",
+        model=Person,
+        class_label="Person",
+        class_iri=CRM + "E21_Person",
+        crm_label="E21 Person",
+        crm_iri=CRM + "E21_Person",
+        search=("name", "description", "aliases", "occupation", "biography"),
+        summary_fields=("biography", "description"),
+        facts=(
+            ("aliases", "Also known as"),
+            ("birth_date", "Born"),
+            ("death_date", "Died"),
+            ("occupation", "Occupation"),
+        ),
+    ),
+    Kind(
+        key="guthi",
+        category="guthis",
+        model=Guthi,
+        class_label="Guthi",
+        class_iri=HG + "Guthi",
+        crm_label="E74 Group",
+        crm_iri=CRM + "E74_Group",
+        search=("name", "description", "note", "location"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("guthi_type", "Type"),
+            ("location", "Location"),
+            ("managed_structures", "Manages"),
+        ),
+        location_field="location",
+        type_field="guthi_type",
+    ),
+    Kind(
+        key="ritual",
+        category="rituals",
+        model=RitualEvent,
+        class_label="Ritual",
+        class_iri=HG + "RitualEvent",
+        crm_label="E7 Activity",
+        crm_iri=CRM + "E7_Activity",
+        search=("name", "description", "note", "location_name", "performed_by"),
+        summary_fields=("description", "note", "route_description"),
+        facts=(
+            ("ritual_type", "Type"),
+            ("date", "When"),
+            ("recurrence_pattern", "Recurs"),
+            ("lunar_date_tithi", "Lunar date"),
+            ("performed_by", "Performed by"),
+            ("location_name", "Location"),
+        ),
+        location_field="location_name",
+        type_field="ritual_type",
+    ),
+)
+
+KIND_BY_KEY = {k.key: k for k in KINDS}
+KIND_BY_MODEL = {k.model: k for k in KINDS}
+CATEGORIES = tuple(dict.fromkeys(k.category for k in KINDS))
+
+# predicate code -> (label when this record is the subject, label when it is the object)
+PREDICATE_LABELS: dict[str, tuple[str, str]] = {
+    "has_current_location": ("Located at", "Place of"),
+    "located_in": ("Located in", "Contains"),
+    "took_place_at": ("Takes place at", "Hosts"),
+    "dedicated_to": ("Dedicated to", "Temples and shrines dedicated here"),
+    "invokes_deity": ("Invokes", "Invoked at"),
+    "has_religious_tradition": ("Tradition", "Followed here"),
+    "is_component_of": ("Part of", "Includes"),
+    "is_part_of_festival": ("Part of festival", "Includes"),
+    "commissioned_by": ("Commissioned by", "Commissioned"),
+}
+
+MAX_RELATIONS = 60
+SUMMARY_CHARS = 280
+
+# Wikimedia thumbnail URLs carry the rendered width (".../1920px-File.jpg").
+_THUMB_RE = re.compile(r"/(\d{2,4})px-")
+# Widths Wikimedia serves without a rate-limit penalty.
+THUMB_STEPS = (250, 500, 960, 1280, 1920)
+
+
+def thumb(url: str, width: int) -> str:
+    if "wikimedia.org" in url and _THUMB_RE.search(url):
+        return _THUMB_RE.sub(f"/{width}px-", url, count=1)
+    return url
+
+
+def _text(value: Any) -> str:
+    return str(value).strip() if value not in (None, "") else ""
+
+
+def format_edtf(value: str) -> str:
+    """Show plain years as years ("0325" -> "325"); leave other EDTF untouched."""
+    v = value.strip()
+    if re.fullmatch(r"-?\d{1,4}", v):
+        n = int(v)
+        return f"{abs(n)} BCE" if n < 0 else str(n)
+    return v
+
+
+def truncate(text: str, limit: int = SUMMARY_CHARS) -> str:
+    text = text.strip()
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def published(kind: Kind):
+    return kind.model.objects.filter(published_metadata_q())
+
+
+def _content_type(model: type) -> ContentType:
+    return ContentType.objects.get_for_model(model, for_concrete_model=True)
+
+
+def qids_for(model: type, pks: Iterable[Any]) -> dict[str, str]:
+    """``{pk: "Q123"}`` for the rows that have a Wikidata identity."""
+    ids = [str(p) for p in pks]
+    if not ids:
+        return {}
+    rows = LodExternalIdentity.objects.filter(
+        content_type=_content_type(model),
+        object_id__in=ids,
+        external_iri__startswith=WD_ENTITY,
+    ).values_list("object_id", "external_iri")
+    out: dict[str, str] = {}
+    for object_id, iri in rows:
+        qid = iri[len(WD_ENTITY) :]
+        if QID_RE.match(qid):
+            out.setdefault(object_id, qid)
+    return out
+
+
+def public_id(kind: Kind, pk: Any, qid: str | None) -> str:
+    return qid or f"hg-{kind.key}-{pk}"
+
+
+def resolve(ref: str) -> tuple[Kind, Any] | None:
+    """The published row behind a record reference, or ``None``."""
+    ref = (ref or "").strip()
+    if QID_RE.match(ref):
+        rows = LodExternalIdentity.objects.filter(external_iri=WD_ENTITY + ref)
+        for row in rows:
+            model = row.content_type.model_class()
+            kind = KIND_BY_MODEL.get(model)
+            if kind is None:
+                continue
+            obj = published(kind).filter(pk=row.object_id).first()
+            if obj is not None:
+                return kind, obj
+        return None
+    m = LOCAL_REF_RE.match(ref)
+    if m and m.group(1) in KIND_BY_KEY:
+        kind = KIND_BY_KEY[m.group(1)]
+        obj = published(kind).filter(pk=m.group(2)).first()
+        if obj is not None:
+            return kind, obj
+    return None
+
+
+# ── media ────────────────────────────────────────────────────────────────
+
+
+def media_items(obj: Any) -> list[dict[str, Any]]:
+    out = []
+    for m in getattr(obj, "media", None) or []:
+        if not isinstance(m, dict):
+            continue
+        url = _text(m.get("url"))
+        if not re.match(r"^https://", url):
+            continue  # only TLS images are ever surfaced
+        out.append(
+            {
+                "url": url,
+                "thumb_url": thumb(url, 500),
+                "medium_url": thumb(url, 960),
+                "file": _text(m.get("file")),
+                "description_url": _text(m.get("descriptionUrl")),
+                "license": _text(m.get("license")),
+                "license_url": _text(m.get("licenseUrl")),
+                "artist": _text(m.get("artist")),
+                "source": _text(m.get("source")),
+            }
+        )
+    return out
+
+
+# ── cards and records ────────────────────────────────────────────────────
+
+
+def _summary(kind: Kind, obj: Any) -> str:
+    for field in kind.summary_fields:
+        value = _text(getattr(obj, field, ""))
+        if value:
+            return truncate(value)
+    return ""
+
+
+def labels_of(obj: Any) -> dict[str, str]:
+    raw = getattr(obj, "labels", None)
+    if not isinstance(raw, dict):
+        return {}
+    return {str(k): _text(v) for k, v in raw.items() if _text(v)}
+
+
+def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
+    media = media_items(obj)
+    labels = labels_of(obj)
+    return {
+        "id": public_id(kind, obj.pk, qid),
+        "wikidata_id": qid,
+        # Always the local reference (hg-<kind>-<pk>), even when ``id`` is a
+        # QID, so a client can address the record's own row.
+        "ref": f"hg-{kind.key}-{obj.pk}",
+        "category": kind.category,
+        "kind": kind.key,
+        "class_label": kind.class_label,
+        "name": _text(obj.name),
+        "name_ne": labels.get("ne", ""),
+        "summary": _summary(kind, obj),
+        "type": _text(getattr(obj, kind.type_field, "")) if kind.type_field else "",
+        "location": _text(getattr(obj, kind.location_field, ""))
+        if kind.location_field
+        else "",
+        "image": media[0] if media else None,
+    }
+
+
+def cards(kind: Kind, objs: list[Any]) -> list[dict[str, Any]]:
+    qids = qids_for(kind.model, [o.pk for o in objs])
+    return [card(kind, o, qids.get(str(o.pk))) for o in objs]
+
+
+def search_q(kind: Kind, q: str) -> Q:
+    q = q.strip()
+    cond = Q()
+    for field in kind.search:
+        cond |= Q(**{f"{field}__icontains": q})
+    # Labels hold Nepali / Newar names, so a Devanagari query matches them.
+    cond |= Q(labels__icontains=q)
+    return cond
+
+
+# ── relations ────────────────────────────────────────────────────────────
+
+
+#: Catalogue facts that date a record; the first one present dates a relation
+#: end, so a record page can place related people and events on a timeline.
+_DATE_FACT_LABELS = ("Built", "When", "Born", "Died")
+
+
+def _date_of(kind: Kind, obj: Any) -> tuple[str, str]:
+    """``(label, value)`` of the first dating fact, e.g. ``("Built", "1702")``."""
+    for f in facts(kind, obj):
+        if f["label"] in _DATE_FACT_LABELS:
+            return f["label"], f["value"]
+    return "", ""
+
+
+def _ref_for(obj: Any) -> dict[str, Any]:
+    """Card-like summary for any relation end, catalog or not."""
+    kind = KIND_BY_MODEL.get(type(obj))
+    name = _text(getattr(obj, "name", "")) or _text(getattr(obj, "title", ""))
+    qid = qids_for(type(obj), [obj.pk]).get(str(obj.pk))
+    if kind is not None:
+        c = card(kind, obj, qid)
+        date_label, date = _date_of(kind, obj)
+        return {
+            "id": c["id"],
+            "wikidata_id": qid,
+            "name": c["name"],
+            "category": kind.category,
+            "class_label": kind.class_label,
+            "image": c["image"],
+            "linkable": True,
+            "date": date,
+            "date_label": date_label,
+        }
+    return {
+        "id": qid or "",
+        "wikidata_id": qid,
+        "name": name,
+        "category": None,
+        "class_label": type(obj).__name__,
+        "image": None,
+        "linkable": False,
+        "date": "",
+        "date_label": "",
+    }
+
+
+def _published_obj(ct: ContentType, pk: Any):
+    model = ct.model_class()
+    if model is None or not hasattr(model, "access_tier"):
+        return None
+    return model.objects.filter(published_metadata_q(), pk=pk).first()
+
+
+def relations_for(kind: Kind, obj: Any) -> list[dict[str, Any]]:
+    ct = _content_type(kind.model)
+    base = HeritageAssertion.objects.filter(
+        reconciliation_status="accepted",
+        asserted_property__startswith="relationship.",
+        object_content_type__isnull=False,
+        supersedes__isnull=True,
+    )
+    outgoing = base.filter(content_type=ct, object_id=obj.pk)
+    incoming = base.filter(object_content_type=ct, object_object_id=obj.pk)
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    def add(assertion, direction: str, other_ct, other_pk):
+        other = _published_obj(other_ct, other_pk)
+        if other is None:
+            return
+        code = assertion.asserted_property.split(".", 1)[1]
+        ref = _ref_for(other)
+        key = (code, direction, ref["id"] or ref["name"])
+        if key in seen:
+            return
+        seen.add(key)
+        forward, backward = PREDICATE_LABELS.get(
+            code, (code.replace("_", " ").capitalize(),) * 2
+        )
+        out.append(
+            {
+                "predicate": code,
+                "label": forward if direction == "out" else backward,
+                "direction": direction,
+                "target": ref,
+                "source_citation": _text(assertion.source_citation),
+            }
+        )
+
+    for a in outgoing.select_related("object_content_type")[:MAX_RELATIONS]:
+        add(a, "out", a.object_content_type, a.object_object_id)
+    for a in incoming.select_related("content_type")[:MAX_RELATIONS]:
+        add(a, "in", a.content_type, a.object_id)
+    return out[:MAX_RELATIONS]
+
+
+# ── sources ──────────────────────────────────────────────────────────────
+
+
+def sources_for(obj: Any) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    src = getattr(obj, "source", None)
+    if src is not None:
+        out.append(
+            {
+                "name": _text(src.name),
+                "citation": _text(src.citation),
+                "url": _text(getattr(src, "url", "")),
+            }
+        )
+    citation = _text(getattr(obj, "source_citation", ""))
+    if citation and not any(s["citation"] == citation for s in out):
+        out.append({"name": "", "citation": citation, "url": ""})
+    return out
+
+
+def field_provenance(obj: Any) -> dict[str, str]:
+    fs = getattr(obj, "field_sources", None)
+    return {str(k): _text(v) for k, v in fs.items()} if isinstance(fs, dict) else {}
+
+
+# ── full record ──────────────────────────────────────────────────────────
+
+
+def coordinates(obj: Any) -> dict[str, float] | None:
+    from apps.cidoc_data.serializers import _stored_point_to_latlng
+
+    point = getattr(obj, "point", None)
+    lat, lng = _stored_point_to_latlng(point) if point is not None else (None, None)
+    if lat is None or lng is None:
+        return None
+    return {"lat": lat, "lng": lng}
+
+
+def facts(kind: Kind, obj: Any) -> list[dict[str, str]]:
+    out = []
+    for field, label in kind.facts:
+        value = _text(getattr(obj, field, ""))
+        if not value:
+            continue
+        if "date" in field or field == "construction_date":
+            value = format_edtf(value)
+        elif field.endswith("_type") or field in ("existence_status", "condition"):
+            value = value.replace("_", " ").replace("-", " ").capitalize()
+        out.append({"label": label, "value": value})
+    return out
+
+
+def long_text(kind: Kind, obj: Any) -> list[str]:
+    """Narrative paragraphs, de-duplicated, in the order of ``summary_fields``."""
+    seen: list[str] = []
+    for field in kind.summary_fields:
+        value = _text(getattr(obj, field, ""))
+        if value and value not in seen:
+            seen.append(value)
+    return seen
+
+
+DEFAULT_LICENCE = "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences."
+LICENCE_LABELS = {
+    "https://creativecommons.org/publicdomain/zero/1.0/": "CC0 1.0",
+    "https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/": "CC BY-SA 4.0",
+}
+
+
+def licence_label(iri: str) -> str:
+    """Readable name for a licence IRI; the IRI itself when it is not a known one."""
+    return LICENCE_LABELS.get(iri.strip(), iri.strip())
+
+
+def licence_text(obj: Any) -> str:
+    """The licence line for a record: its data source's licence, else the catalog default."""
+    src = getattr(obj, "source", None)
+    iri = _text(getattr(src, "license_iri", "")) if src is not None else ""
+    if not iri:
+        return DEFAULT_LICENCE
+    return f"Record data: {licence_label(iri)} ({_text(src.datacite_publisher) or _text(src.name)}). Images carry their own licences."
+
+
+def record(kind: Kind, obj: Any) -> dict[str, Any]:
+    qid = qids_for(kind.model, [obj.pk]).get(str(obj.pk))
+    base = card(kind, obj, qid)
+    labels = labels_of(obj)
+    updated = getattr(obj, "updated_at", None) or getattr(obj, "created_at", None)
+    external = {}
+    if qid:
+        external["wikidata"] = f"https://www.wikidata.org/wiki/{qid}"
+    return {
+        **base,
+        "labels": labels,
+        "paragraphs": long_text(kind, obj),
+        "facts": facts(kind, obj),
+        "coordinates": coordinates(obj),
+        "media": media_items(obj),
+        "relations": relations_for(kind, obj),
+        "sources": sources_for(obj),
+        "field_provenance": field_provenance(obj),
+        "ontology": {
+            "class_label": kind.class_label,
+            "class_iri": kind.class_iri,
+            "crm_label": kind.crm_label,
+            "crm_iri": kind.crm_iri,
+        },
+        "external_ids": external,
+        "license": licence_text(obj),
+        "access_tier": _text(getattr(obj, "access_tier", "")),
+        "updated_at": updated.isoformat() if updated else None,
+    }

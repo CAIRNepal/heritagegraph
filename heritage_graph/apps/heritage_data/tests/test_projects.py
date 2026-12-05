@@ -136,6 +136,52 @@ class ProjectWorkspaceAPITests(APITestCase):
         self.project.refresh_from_db()
         self.assertEqual(self.project.state, Project.STATE_APPROVED)
 
+    def test_owner_reviewer_cannot_approve_own_project(self):
+        self.owner.groups.add(Group.objects.get(name="Reviewers"))
+        self.project.state = Project.STATE_IN_REVIEW
+        self.project.save(update_fields=["state", "updated_at"])
+        self.client.force_authenticate(user=self.owner)
+
+        res = self.client.post(
+            f"/api/v1/data/projects/{self.project.slug}/transition/",
+            {"target_state": Project.STATE_APPROVED},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 403)
+        self.assertIn("own project", str(res.data["detail"]))
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.state, Project.STATE_IN_REVIEW)
+
+    def test_owner_moderator_cannot_merge_own_project(self):
+        moderators, _ = Group.objects.get_or_create(name="Moderators")
+        self.owner.groups.add(moderators)
+        self.project.state = Project.STATE_APPROVED
+        self.project.save(update_fields=["state", "updated_at"])
+        self.client.force_authenticate(user=self.owner)
+
+        res = self.client.post(
+            f"/api/v1/data/projects/{self.project.slug}/transition/",
+            {"target_state": Project.STATE_MERGED},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 403)
+        self.assertIn("own project", str(res.data["detail"]))
+
+    def test_other_moderator_can_merge_project(self):
+        moderators, _ = Group.objects.get_or_create(name="Moderators")
+        self.other.groups.add(moderators)
+        self.project.state = Project.STATE_APPROVED
+        self.project.visibility = Project.VISIBILITY_PUBLIC
+        self.project.save(update_fields=["state", "visibility", "updated_at"])
+        self.client.force_authenticate(user=self.other)
+
+        res = self.client.post(
+            f"/api/v1/data/projects/{self.project.slug}/transition/",
+            {"target_state": Project.STATE_MERGED},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200)
+
     def test_idor_upload_to_private_project_denied(self):
         private = Project.objects.create(
             slug="private-proj",

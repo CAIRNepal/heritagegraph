@@ -37,7 +37,7 @@ export function LensTabs({ lens, onLens, counts }: LensTabsProps) {
   };
 
   return (
-    <div role="tablist" aria-label={t('label')} className="flex overflow-hidden border border-border bg-card">
+    <div role="tablist" aria-label={t('label')} className="flex shrink-0 overflow-hidden border border-border bg-card">
       {LENSES.map((l, i) => {
         const Icon = ICONS[l];
         const active = l === lens;
@@ -72,7 +72,7 @@ export function LensTabs({ lens, onLens, counts }: LensTabsProps) {
             <span className="hidden sm:inline">{t(l)}</span>
             <span className="sr-only sm:hidden">{t(l)}</span>
             {count != null ? (
-              <span className={cn('text-xs tabular-nums', active ? 'opacity-70' : 'text-muted-foreground')}>{count}</span>
+              <span className={cn('hidden text-xs tabular-nums min-[400px]:inline', active ? 'opacity-70' : 'text-muted-foreground')}>{count}</span>
             ) : null}
           </button>
         );

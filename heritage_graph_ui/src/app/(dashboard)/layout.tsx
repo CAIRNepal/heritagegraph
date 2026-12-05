@@ -29,7 +29,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       which is the one thing this bar exists to prevent.
 
       Full width, it fits everywhere and is now literally identical on every
-      page. The sidebar starts below it (`top-14`, matching the bar's h-14) so
+      page. The sidebar starts below it (`top-16`, matching the bar's h-16) so
       the two do not overlap.
     */}
     <SidebarProvider
@@ -37,7 +37,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       style={
         {
           '--sidebar-width': 'calc(var(--spacing) * 72)',
-          '--header-height': 'calc(var(--spacing) * 14)',
+          '--header-height': 'calc(var(--spacing) * 16)',
+          '--site-header-h': '4rem',
         } as React.CSSProperties
       }
     >
@@ -47,7 +48,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </SiteBar>
 
       <div className="flex min-h-0 w-full flex-1">
-      <AppSidebar variant="sidebar" className="top-14 h-[calc(100svh-3.5rem)]" />
+      <AppSidebar variant="sidebar" className="top-16 h-[calc(100svh-4rem)]" />
 
       {/*
         SidebarInset renders its own <main>, which nested inside the explicit
@@ -64,7 +65,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       */}
       <SidebarInset role="presentation" className="min-w-0">
         {/* Banners sit below the bar, so the bar stays at y=0 and the sidebar's
-            `top-14` offset stays correct whether or not one is showing. */}
+            `top-16` offset stays correct whether or not one is showing. */}
         <ApiBaseWarning />
         <DegradedSchemaBanner />
 
@@ -76,7 +77,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
 
-        <SiteFooter />
+        <SiteFooter variant="compact" />
 
       </SidebarInset>
       </div>

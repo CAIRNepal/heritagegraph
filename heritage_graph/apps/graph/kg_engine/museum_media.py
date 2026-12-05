@@ -1,18 +1,18 @@
-"""Museum narrative + imagery for live KG nodes (ORM + curated Wikimedia index).
+"""Museum narrative + imagery for live KG nodes (ORM only).
 
-Surfaces contributor ``note`` text, linked ``Media`` uploads, and — when no upload
-exists — label-matched Wikimedia URLs from the frozen demo corpus (with stored
-``imageCredits`` for honest attribution). Also emits ``schema:image`` / ``rdfs:comment``
-triples for RDF projection.
+Surfaces contributor ``note`` text, linked ``Media`` uploads and images frozen
+with their licence by an authority import. Everything here is backed by a
+Postgres row: Postgres is the source of truth and the graph is its projection
+(docs/adr/0001-two-read-contracts.md). There is deliberately no fallback to the frontend's demo
+corpus; label-matched, uncited prose must never reach a live record. Also emits
+``schema:image`` / ``rdfs:comment`` triples for RDF projection.
 """
 
 from __future__ import annotations
 
-import json
-import re
+import threading
+import time
 from dataclasses import dataclass, field
-from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from apps.cidoc_data.cidoc_registry_keys import (
@@ -25,27 +25,10 @@ CRM = RDF_PREFIXES["crm"]
 RDFS = RDF_PREFIXES["rdfs"]
 SCHEMA_IMAGE = RDF_PREFIXES["schema"] + "image"
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
-_DEMO_CORPUS = _REPO_ROOT / "heritage_graph_ui" / "src" / "data" / "heritage-demo.json"
-
-# Normalized label aliases → demo corpus label key
-_LABEL_ALIASES: dict[str, str] = {
-    "swayambhunath stupa": "swayambhunath",
-    "swayambhu stupa": "swayambhunath",
-    "boudhanath stupa": "boudhanath",
-    "krishna mandir patan": "krishna mandir",
-    "pashupatinath temple": "pashupatinath",
-    "hanuman dhoka palace": "hanuman dhoka",
-    "kathmandu durbar square": "kathmandu durbar square",
-    "annapurna devi": "annapurna",
-    "annapurna goddess": "annapurna",
-}
-
-
-def _normalize_label(label: str | None) -> str:
-    text = re.sub(r"\s+", " ", (label or "").strip().lower())
-    text = re.sub(r"[^\w\s]", "", text)
-    return _LABEL_ALIASES.get(text, text)
+#: Upload index lifetime. Short enough that a new upload shows without a
+#: restart; long enough that one graph build reads it once. Media saves and
+#: deletes also clear it (see ``apps.graph.apps``).
+_UPLOAD_INDEX_TTL_SECONDS = 60
 
 
 @dataclass
@@ -54,7 +37,7 @@ class MuseumMediaBundle:
     image_url: str | None = None
     images: list[str] = field(default_factory=list)
     image_credits: dict[str, dict[str, str]] = field(default_factory=dict)
-    narrative_source: str | None = None  # orm_note | orm_media | demo_wikimedia
+    narrative_source: str | None = None  # orm_note
     image_source: str | None = None
 
 
@@ -100,152 +83,76 @@ def _absolute_media_url(file_field: Any) -> str | None:
     return f"{str(base).rstrip('/')}{url}"
 
 
-@dataclass
-class _DemoCorpusEntry:
-    images: list[str]
-    credits: dict[str, dict[str, str]]
-    story_text: str | None = None
-    description: str | None = None
+_upload_index_lock = threading.Lock()
+_upload_index: dict[tuple[str, int], list[Any]] | None = None
+_upload_index_built_at = 0.0
 
 
-@lru_cache(maxsize=1)
-def _demo_corpus_index() -> dict[str, _DemoCorpusEntry]:
-    """label (normalized) → frozen demo narrative + imagery."""
-    index: dict[str, _DemoCorpusEntry] = {}
-    if not _DEMO_CORPUS.is_file():
-        return index
-    try:
-        raw = json.loads(_DEMO_CORPUS.read_text(encoding="utf-8"))
-    except Exception:
-        return index
-    for item in raw.get("@graph") or []:
-        if not item.get("nodeType"):
-            continue
-        label = _normalize_label(item.get("label"))
-        if not label:
-            continue
-        urls: list[str] = []
-        if item.get("imageUrl"):
-            urls.append(str(item["imageUrl"]))
-        for u in item.get("images") or []:
-            if u and str(u) not in urls:
-                urls.append(str(u))
-        story = (item.get("storyText") or item.get("description") or "").strip() or None
-        desc = (item.get("description") or "").strip() or None
-        node_credits: dict[str, dict[str, str]] = {}
-        raw_credits = item.get("imageCredits") or {}
-        if isinstance(raw_credits, dict):
-            for url, credit in raw_credits.items():
-                if isinstance(credit, dict):
-                    node_credits[str(url)] = {
-                        k: str(v)
-                        for k, v in credit.items()
-                        if v is not None and str(v).strip()
-                    }
-        if not urls and not story:
-            continue
-        existing = index.get(label)
-        if existing:
-            for u in urls:
-                if u not in existing.images:
-                    existing.images.append(u)
-            existing.credits.update(node_credits)
-            if story and not existing.story_text:
-                existing.story_text = story
-            if desc and not existing.description:
-                existing.description = desc
-        else:
-            index[label] = _DemoCorpusEntry(
-                images=urls,
-                credits=node_credits,
-                story_text=story,
-                description=desc,
-            )
-    return index
+def clear_upload_media_index(*_args: Any, **_kwargs: Any) -> None:
+    """Drop the memoised upload index (signal-receiver compatible)."""
+    global _upload_index
+    with _upload_index_lock:
+        _upload_index = None
 
 
-def _demo_entry_for_label(label: str | None) -> _DemoCorpusEntry | None:
-    """Resolve a live label to a demo corpus entry.
+def _build_upload_media_index() -> dict[tuple[str, int], list[Any]]:
+    """(registry_segment, cidoc_pk) -> image Media linked via entity revisions.
 
-    Exact (and alias) match first. Fuzzy match only when a *demo* label is a
-    substring of the query — never the reverse — so a short name like
-    ``Annapurna`` cannot steal imagery from ``Pokhara & Annapurna Foothills``.
+    Two queries in total: revisions, then every image for the entities they
+    name (it used to be one Media query per revision).
     """
-    norm = _normalize_label(label)
-    if not norm:
-        return None
-    index = _demo_corpus_index()
-    hit = index.get(norm)
-    if hit:
-        return hit
-    # Longest contained demo label wins (more specific).
-    candidates = [
-        (demo_label, entry)
-        for demo_label, entry in index.items()
-        if demo_label and demo_label in norm
-    ]
-    if not candidates:
-        return None
-    candidates.sort(key=lambda item: len(item[0]), reverse=True)
-    return candidates[0][1]
-
-
-@lru_cache(maxsize=1)
-def _cidoc_upload_media_index() -> dict[tuple[str, int], list[Any]]:
-    """(registry_segment, cidoc_pk) → Media rows linked via CulturalEntity revisions."""
     from apps.heritage_data.models import Media, Revision
+    from django.apps import apps
 
-    index: dict[tuple[str, int], list[Any]] = {}
-    for rev in Revision.objects.select_related("entity").only("entity_id", "data"):
-        data = rev.data if isinstance(rev.data, dict) else {}
+    entity_for_key: dict[tuple[str, int], Any] = {}
+    segment_for_model: dict[str, str | None] = {}
+    for entity_id, data in Revision.objects.values_list("entity_id", "data"):
+        data = data if isinstance(data, dict) else {}
         model_name = data.get("_cidoc_model")
         cidoc_id = data.get("_cidoc_id")
         if not model_name or cidoc_id is None:
             continue
-        try:
-            from django.apps import apps
-
-            model = apps.get_model("cidoc_data", str(model_name))
-            segment = registry_class_key_for_model(model)
-        except Exception:
-            continue
+        name = str(model_name)
+        if name not in segment_for_model:
+            try:
+                segment_for_model[name] = registry_class_key_for_model(
+                    apps.get_model("cidoc_data", name)
+                )
+            except Exception:
+                segment_for_model[name] = None
+        segment = segment_for_model[name]
         if not segment:
             continue
-        key = (segment, int(cidoc_id))
-        if key in index:
+        try:
+            key = (segment, int(cidoc_id))
+        except (TypeError, ValueError):
             continue
-        media_rows = list(
-            Media.objects.filter(
-                cultural_entity_id=rev.entity_id,
-                media_type="image",
-            ).order_by("id")
-        )
-        if media_rows:
-            index[key] = media_rows
+        entity_for_key.setdefault(key, entity_id)
+
+    media_by_entity: dict[Any, list[Any]] = {}
+    for media in Media.objects.filter(
+        cultural_entity_id__in=set(entity_for_key.values()), media_type="image"
+    ).order_by("id"):
+        media_by_entity.setdefault(media.cultural_entity_id, []).append(media)
+
+    return {
+        key: media_by_entity[entity_id]
+        for key, entity_id in entity_for_key.items()
+        if media_by_entity.get(entity_id)
+    }
+
+
+def _cidoc_upload_media_index() -> dict[tuple[str, int], list[Any]]:
+    global _upload_index, _upload_index_built_at
+    with _upload_index_lock:
+        age = time.monotonic() - _upload_index_built_at
+        if _upload_index is not None and age < _UPLOAD_INDEX_TTL_SECONDS:
+            return _upload_index
+    index = _build_upload_media_index()
+    with _upload_index_lock:
+        _upload_index = index
+        _upload_index_built_at = time.monotonic()
     return index
-
-
-def wikimedia_bundle_for_label(label: str | None) -> MuseumMediaBundle | None:
-    entry = _demo_entry_for_label(label)
-    if not entry or not entry.images:
-        return None
-    bundle = MuseumMediaBundle(
-        comment=entry.story_text or entry.description,
-        image_url=entry.images[0],
-        images=list(entry.images),
-        narrative_source="demo_corpus_label_match",
-        image_source="demo_wikimedia_label_match",
-    )
-    for url in entry.images:
-        if url in entry.credits:
-            bundle.image_credits[url] = dict(entry.credits[url])
-        else:
-            bundle.image_credits[url] = {
-                "source": "Wikimedia Commons",
-                "license": "See file page",
-                "descriptionUrl": url,
-            }
-    return bundle
 
 
 def media_bundle_for_resource(
@@ -295,18 +202,6 @@ def media_bundle_for_resource(
         if not bundle.image_url:
             bundle.image_url = url
             bundle.image_source = "record_media"
-
-    if label:
-        wiki = wikimedia_bundle_for_label(label)
-        if wiki:
-            if not bundle.comment and wiki.comment:
-                bundle.comment = wiki.comment
-                bundle.narrative_source = wiki.narrative_source
-            if not bundle.images:
-                bundle.image_url = wiki.image_url
-                bundle.images = wiki.images
-                bundle.image_credits.update(wiki.image_credits)
-                bundle.image_source = wiki.image_source
 
     return bundle
 

@@ -71,6 +71,11 @@ describe('landingRecordHref', () => {
   it('falls back to the museum root for an unknown resource', () => {
     expect(landingRecordHref('nonsense', '1')).toBe('/heritage-museum');
   });
+
+  it("prefers the record's own segment over its category", () => {
+    expect(landingRecordHref('monuments', '12', 'structure')).toBe('/records/structure/12');
+    expect(landingRecordHref('monuments', '12', 'bad/seg')).toBe('/records/monument/12');
+  });
 });
 
 describe('landingViewAllHref', () => {

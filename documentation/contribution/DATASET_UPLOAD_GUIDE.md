@@ -1,0 +1,87 @@
+# Dataset upload guide (contributors)
+
+You can contribute many records at once by uploading one Turtle (`.ttl`) file at `/contribute/dataset`. A moderator reviews it before anything is published. A ready-made example is at `/samples/sample_bhaktapur.ttl` (also `heritage_graph/apps/dataset_submissions/tests/fixtures/sample_bhaktapur.ttl`). The sample is illustrative only.
+
+## Before you start
+
+- Sign in and accept the contributor terms.
+- One file per upload, `.ttl` only, up to 20 MB and 500,000 triples by default (operators can change these limits).
+- Uploads are rate limited (20 per day by default).
+- Uploading the same bytes twice is refused (409).
+
+## Form fields
+
+| Field | Notes |
+|---|---|
+| Title, description | Shown to moderators. |
+| Institution | Credited on every record you publish. |
+| Licence | One of CC0 1.0, CC BY 4.0, CC BY-SA 4.0. Shown on each record's page. |
+| Rights statement | Optional free text on who holds rights and any conditions. |
+| Contains sensitive material | Tick if in doubt. See below. |
+
+## What the file must contain
+
+Every subject you want published must:
+
+1. Have an IRI of the form `https://cair-nepal.org/heritagegraph/resource/<key>/<token>`.
+2. Have exactly one class, from the supported list.
+3. Have an `rdfs:label` (at least 2 characters); give `@en` and/or `@ne`. A Nepali label fills the Nepali name.
+4. Guthis also need `hg:guthiType`.
+
+### IRI rules
+
+- `<key>` must match the class: `structure`, `monument`, `festival`, `deity`, `person`, `guthi`, `ritual`.
+- `<token>` is any id you choose: letters, digits, `-`, `_`, `.`. Keep it stable; use the same IRI when you resubmit to update the same record.
+- An all-digit token that equals an existing record number refers to that record (an update). Use that only on purpose.
+- Everything you describe must sit under `https://cair-nepal.org/heritagegraph/resource/`. Subjects outside that namespace are reported as errors.
+
+### Supported classes
+
+| Class | Key |
+|---|---|
+| `hg:ArchitecturalStructure` | `structure` |
+| `hg:BuddhistMonument` | `monument` |
+| `hg:Festival` | `festival` |
+| `hg:Deity` | `deity` |
+| `crm:E21_Person` | `person` |
+| `hg:Guthi` | `guthi` |
+| `hg:RitualEvent` | `ritual` |
+
+Other classes are kept in the dataset's graph but do not become catalog records. A file with only unsupported classes publishes nothing visible. Which properties turn into which facts is listed in `DATASET_SUBMISSION_MAPPING.md`.
+
+### Relations
+
+An object-valued predicate between two of your subjects (for example `hg:participatesInRitual` from a temple to a festival) becomes a relation shown on both records.
+
+## Reading the validation report
+
+After upload you see a report. Status `PENDING_REVIEW` means it passed; `VALIDATION_FAILED` means it did not.
+
+- **Parse**: Turtle syntax errors with line numbers. Fix these first.
+- **Counts**: triples and subjects found.
+- **SHACL violations**: shape checks, for example a missing label. Each names the subject and the problem. These block the upload.
+- **Namespace errors**: IRIs outside the allowed namespace or with a key that does not match the class. These block the upload.
+- **Existing records**: subjects that already exist (see below). A warning, not an error.
+- **Records to be published**: a preview of each record, with label, class and whether it will be created or updated.
+
+## What "existing records" means
+
+A subject is flagged when its IRI already resolves to a catalog row (from an earlier dataset, a curated record, or a numeric token), or already appears in another dataset's graph. Approving may then update that record's fields from your file. A moderator must acknowledge the warning before approving. Check that you really mean to update.
+
+## Sensitive material
+
+Datasets flagged as containing sensitive material (for example restricted ritual knowledge, sacred details, personal data about living people, precise locations of at-risk sites) cannot be published in v1. A moderator cannot approve them. Remove that material and upload again without the flag.
+
+## After you submit
+
+Open your submission to see its status:
+
+- `PENDING_REVIEW`: waiting for a moderator.
+- `IMPORTED`: published. The records are public and credit your institution and licence.
+- `REJECTED`: read the moderator's reason.
+- `IMPORT_FAILED`: a moderator can retry; nothing is half published.
+- `VALIDATION_FAILED`: fix and resubmit.
+
+## Resubmitting
+
+From a `VALIDATION_FAILED` or `REJECTED` submission, upload a corrected file and mark it as a resubmission (the API field is `resubmission_of`). Only your own failed or rejected submissions can be resubmitted. A file with exactly the same bytes as an earlier upload is refused, so the corrected file must differ.

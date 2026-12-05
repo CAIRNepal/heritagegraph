@@ -90,7 +90,13 @@ def entity_display_title(instance) -> str:
     return str(instance.pk)
 
 
-def cluster_members_payload(cluster: EntityCluster) -> list[dict[str, Any]]:
+def cluster_members_payload(cluster: EntityCluster, viewer=None) -> list[dict[str, Any]]:
+    """Active members of a cluster, omitting entities ``viewer`` may not see.
+
+    ``viewer=None`` is anonymous (fails closed).
+    """
+    from .list_visibility import entity_is_visible
+
     out: list[dict[str, Any]] = []
     for row in active_memberships_for_cluster(cluster).select_related("content_type"):
         ct = row.content_type
@@ -98,6 +104,8 @@ def cluster_members_payload(cluster: EntityCluster) -> list[dict[str, Any]]:
             continue
         model = ct.model_class()
         if not model:
+            continue
+        if not entity_is_visible(model, row.object_id, viewer):
             continue
         try:
             obj = model.objects.get(pk=row.object_id)
@@ -116,15 +124,30 @@ def cluster_members_payload(cluster: EntityCluster) -> list[dict[str, Any]]:
     return out
 
 
-def build_identity_summary(content_type: ContentType, object_id: int) -> dict[str, Any]:
-    """Knowledge UI: canonical label, aliases, competing flag, ordered clusters."""
-    cluster_ids = cluster_distinct_ids_for_subject(content_type, object_id)
+def build_identity_summary(
+    content_type: ContentType, object_id: int, viewer=None
+) -> dict[str, Any]:
+    """Knowledge UI: canonical label, aliases, competing flag, ordered clusters.
+
+    Clusters with a member ``viewer`` cannot see are omitted entirely (their
+    label and members derive from that member). ``viewer=None`` is anonymous.
+    """
+    from .list_visibility import apply_cluster_visibility, entity_is_visible
+
+    cluster_ids = list(
+        apply_cluster_visibility(
+            EntityCluster.objects.filter(
+                pk__in=cluster_distinct_ids_for_subject(content_type, object_id)
+            ),
+            viewer,
+        ).values_list("pk", flat=True)
+    )
     competing = len(cluster_ids) > 1
 
     memberships = list(
-        active_memberships_for_subject(content_type, object_id).select_related(
-            "entity_cluster", "source"
-        )
+        active_memberships_for_subject(content_type, object_id)
+        .filter(Q(entity_cluster_id__in=cluster_ids))
+        .select_related("entity_cluster", "source")
     )
 
     def sort_key(m: HeritageAssertion) -> tuple[int, str]:
@@ -169,7 +192,7 @@ def build_identity_summary(content_type: ContentType, object_id: int) -> dict[st
                 "best_source_type": best["source_type"] if best else None,
                 "best_source_rank": best["source_rank"] if best else None,
                 "subject_membership_chain": evidence,
-                "members": cluster_members_payload(c),
+                "members": cluster_members_payload(c, viewer=viewer),
             }
         )
 
@@ -189,7 +212,7 @@ def build_identity_summary(content_type: ContentType, object_id: int) -> dict[st
             if not m.content_type_id:
                 continue
             model = m.content_type.model_class()
-            if model:
+            if model and entity_is_visible(model, m.object_id, viewer):
                 try:
                     o = model.objects.get(pk=m.object_id)
                     alias_titles.append(entity_display_title(o))

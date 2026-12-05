@@ -1,0 +1,102 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { CatalogNotFoundError, CatalogUnavailableError } from "@/lib/catalog-api";
+import { apiCard, apiRecord } from "@/test/fixtures";
+
+const fetchCatalogRecord = vi.fn();
+const fetchCatalogList = vi.fn();
+vi.mock("@/lib/catalog-api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/catalog-api")>()),
+  fetchCatalogRecord: (...a: unknown[]) => fetchCatalogRecord(...a),
+  fetchCatalogList: (...a: unknown[]) => fetchCatalogList(...a),
+}));
+
+import { apiRecordSource } from "./api-record-source";
+
+const list = (results = [apiCard()], extra = {}) => ({
+  q: "",
+  category: "",
+  counts: { monuments: 223, festivals: 20 },
+  total: results.length,
+  page: 1,
+  page_size: 24,
+  total_pages: 1,
+  results,
+  ...extra,
+});
+
+beforeEach(() => {
+  fetchCatalogRecord.mockReset();
+  fetchCatalogList.mockReset();
+});
+
+describe("get", () => {
+  it("returns the mapped record", async () => {
+    fetchCatalogRecord.mockResolvedValue(apiRecord());
+    expect((await apiRecordSource.get("Q380384"))?.name).toBe("Pashupatinath Temple");
+  });
+
+  it("returns undefined only for a true 404", async () => {
+    fetchCatalogRecord.mockRejectedValue(new CatalogNotFoundError("Q1"));
+    expect(await apiRecordSource.get("Q1")).toBeUndefined();
+  });
+
+  it("rethrows an outage so the page can show an error, not a false not-found", async () => {
+    fetchCatalogRecord.mockRejectedValue(new CatalogUnavailableError("down"));
+    await expect(apiRecordSource.get("Q1")).rejects.toBeInstanceOf(CatalogUnavailableError);
+  });
+
+  it("never sends a malformed id to the backend", async () => {
+    for (const id of ["pashupatinath-temple", "../etc", "q380384", "Q0", ""]) {
+      expect(await apiRecordSource.get(id)).toBeUndefined();
+    }
+    expect(fetchCatalogRecord).not.toHaveBeenCalled();
+  });
+});
+
+describe("search", () => {
+  it("returns nothing, without a request, for fewer than two characters", async () => {
+    expect(await apiRecordSource.search(" p ")).toEqual([]);
+    expect(fetchCatalogList).not.toHaveBeenCalled();
+  });
+
+  it("passes the trimmed query, category and limit", async () => {
+    fetchCatalogList.mockResolvedValue(list());
+    await apiRecordSource.search(" pashu ", { category: "monuments", limit: 4 });
+    expect(fetchCatalogList).toHaveBeenCalledWith({ q: "pashu", category: "monuments", pageSize: 4 });
+  });
+});
+
+describe("list and browse", () => {
+  it("lists cards, optionally only those with an image", async () => {
+    fetchCatalogList.mockResolvedValue(list());
+    const cards = await apiRecordSource.list({ category: "festivals", limit: 5, withImage: true });
+    expect(cards[0].slug).toBe("Q380384");
+    expect(fetchCatalogList).toHaveBeenCalledWith({ category: "festivals", hasImage: true, pageSize: 5 });
+  });
+
+  it("browse reports totals and a count for every category, zero when absent", async () => {
+    fetchCatalogList.mockResolvedValue(list([apiCard()], { total: 243, total_pages: 11, page: 2 }));
+    const r = await apiRecordSource.browse({ q: "temple", page: 2 });
+    expect(r).toMatchObject({ total: 243, totalPages: 11, page: 2 });
+    expect(r.counts).toEqual({ monuments: 223, festivals: 20, deities: 0, persons: 0, guthis: 0, rituals: 0 });
+  });
+});
+
+describe("cards", () => {
+  it("drops invalid and unknown ids and duplicates, and survives a failing lookup", async () => {
+    fetchCatalogRecord.mockImplementation(async (id: string) => {
+      if (id === "Q404") throw new CatalogNotFoundError(id);
+      return apiRecord({ id, name: id });
+    });
+    const out = await apiRecordSource.cards(["Q1", "Q1", "Q404", "stale-slug", "hg-person-7"]);
+    expect(out.map((c) => c.slug)).toEqual(["Q1", "hg-person-7"]);
+    expect(fetchCatalogRecord).toHaveBeenCalledTimes(3);
+  });
+
+  it("caps how many lookups one call can cause", async () => {
+    fetchCatalogRecord.mockImplementation(async (id: string) => apiRecord({ id }));
+    const ids = Array.from({ length: 40 }, (_, i) => `Q${i + 1}`);
+    expect(await apiRecordSource.cards(ids)).toHaveLength(12);
+  });
+});

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  IconBook2,
   IconExternalLink,
   IconPlayerPause,
   IconPlayerPlay,
@@ -12,7 +13,6 @@ import {
   IconPlus,
   IconShieldCheck,
   IconSparkles,
-  IconWorld,
 } from '@tabler/icons-react';
 
 import { Button } from '@/components/ui/button';
@@ -20,10 +20,11 @@ import { EntityRecordPanel } from '@/components/records/EntityRecordPanel';
 import { isEquirectangular } from '@/lib/heritage-museum/panorama-support';
 import { isCuratedResourceIri, resourceIriToDetailHref } from '@/lib/provenance';
 import { provenanceTier } from '@/lib/heritage-museum/provenance-tier';
+import { recordRef } from '@/lib/stories/build-story';
 import { unescoStatementForLabel } from '@/lib/unesco/status';
 import { cn } from '@/lib/utils';
 
-import { HG_CATEGORY_CONFIG, NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
+import { NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
 import { NodeGlyph } from '../../node-icons';
 import { useNarration } from '../../utils/useStoryPlayback';
 import { ImageAttribution } from '../ImageAttribution';
@@ -37,13 +38,9 @@ interface ExhibitViewProps {
   node: GraphNode;
   connections: Connection[];
   dataSource: MuseumDataSource;
-  onPrev?: () => void;
-  onNext?: () => void;
   /** Live data only: pull this record's neighbours from the knowledge graph. */
   onExpand?: () => void;
   expanding?: boolean;
-  /** Switch to the map lens on this record; absent when it has no location. */
-  onShowOnMap?: () => void;
 }
 
 /**
@@ -51,12 +48,13 @@ interface ExhibitViewProps {
  * (never cropped, nothing printed over it), then a label — name, kind, date,
  * place, why it matters — then what can be verified, then the story.
  */
-export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onExpand, expanding, onShowOnMap }: ExhibitViewProps) {
+export function ExhibitView({ node, connections, dataSource, onExpand, expanding }: ExhibitViewProps) {
   const t = useTranslations('heritageMuseum');
   const tx = useTranslations('heritageMuseum.exhibit');
   const tp = useTranslations('heritageMuseum.panel');
   const tGloss = useTranslations('entityRecord.typeGloss');
   const tUnesco = useTranslations('unescoEntry');
+  const tr = useTranslations('heritageMuseum.record');
   const words = useExhibitWords();
   const cfg = NODE_TYPE_CONFIG[node.nodeType];
   const image = heroImageOf(node);
@@ -65,6 +63,8 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
   const place = placeOf(connections);
   const unesco = unescoStatementForLabel(node.label);
   const detailHref = resourceIriToDetailHref(node.id);
+  const ref = isCuratedResourceIri(node.id) ? recordRef(node.id) : null;
+  const storyHref = ref && connections.length >= 2 ? `/stories/${ref.segment}/${ref.pk}` : null;
   // What the record rests on, not merely which graph it came from: most live
   // records are Wikidata imports, and "reviewed" would overstate them.
   const tier = isCuratedResourceIri(node.id) ? provenanceTier(node.recordSource) : null;
@@ -99,20 +99,6 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
 
   return (
     <article className="grid gap-0" aria-labelledby="exhibit-title">
-      <div className="mb-3.5 flex items-center justify-between gap-3">
-        <span className="hidden text-[13px] text-muted-foreground sm:inline">
-          {HG_CATEGORY_CONFIG[node.hgCategory]?.label} / {cfg?.label}
-        </span>
-        <span className="ml-auto flex gap-1.5">
-          <Button type="button" variant="outline" size="sm" onClick={onPrev} disabled={!onPrev} aria-label={tx('previousAria')}>
-            ← {tx('previous')}
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={onNext} disabled={!onNext} aria-label={tx('nextAria')}>
-            {tx('next')} →
-          </Button>
-        </span>
-      </div>
-
       <figure className="m-0 overflow-hidden border border-border bg-card">
         {image && !imgFailed ? (
           // Holds its height while the photograph loads, so the label below
@@ -157,7 +143,8 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           </p>
         ) : null}
         <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+          {/* The kind's plain-language gloss is its tooltip, not a line of its own. */}
+          <span className="inline-flex cursor-help items-center gap-1.5 font-medium text-foreground" title={tGloss(node.nodeType)}>
             <span className="size-[9px] rounded-full" style={{ background: cfg?.color }} aria-hidden />
             {cfg?.label}
           </span>
@@ -166,7 +153,6 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           {node.religion ? <span>{node.religion}</span> : null}
           {node.dynasty ? <span>{tp('dynasty', { name: node.dynasty })}</span> : null}
         </div>
-        <p className="text-xs text-muted-foreground">{tGloss(node.nodeType)}</p>
         {/* From ground truth, never node.unescoStatus (see lib/unesco/status). */}
         {unesco ? (
           <p className="inline-flex items-center gap-1.5 text-xs text-primary">
@@ -185,6 +171,14 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         {lede ? <p className="font-serif text-lg leading-normal text-foreground">{lede}</p> : null}
 
         <div className="flex flex-wrap gap-2 pt-2">
+          {storyHref ? (
+            <Button asChild size="sm">
+              <Link href={storyHref}>
+                <IconBook2 className="size-3.5" aria-hidden />
+                {tr('readStory')}
+              </Link>
+            </Button>
+          ) : null}
           {narration.supported && node.storyText?.trim() ? (
             narration.state === 'idle' ? (
               <Button type="button" variant="outline" size="sm" onClick={narration.play} title={t('media.narrate')}>
@@ -222,12 +216,6 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
               </Link>
             </Button>
           ) : null}
-          {onShowOnMap ? (
-            <Button type="button" variant="outline" size="sm" onClick={onShowOnMap}>
-              <IconWorld className="size-3.5" aria-hidden />
-              {tp('viewOnGlobe')}
-            </Button>
-          ) : null}
           {onExpand ? (
             <Button type="button" variant="outline" size="sm" onClick={onExpand} disabled={expanding} title={t('expand.title')}>
               <IconPlus className="size-3.5" aria-hidden />
@@ -243,23 +231,22 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         <EntityRecordPanel nodeId={node.id} />
       </div>
 
-      <section className="grid max-w-[46rem] gap-2.5 pt-6" aria-labelledby="exhibit-story">
-        <h3 id="exhibit-story" className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
-          {tp('story')}
-        </h3>
-        {dataSource === 'demo' && node.storyText?.trim() ? (
-          <p className="justify-self-start bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
-        ) : null}
-        {node.storyText?.trim() ? (
+      {/* A heading over "no narrative recorded" is an empty room: leave it out. */}
+      {node.storyText?.trim() ? (
+        <section className="grid max-w-[46rem] gap-2.5 pt-6" aria-labelledby="exhibit-story">
+          <h3 id="exhibit-story" className="font-serif text-xl text-foreground">
+            {tp('story')}
+          </h3>
+          {dataSource === 'demo' ? (
+            <p className="justify-self-start bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
+          ) : null}
           <p className="text-base leading-[1.75] whitespace-pre-line text-foreground">{node.storyText}</p>
-        ) : (
-          <p className="text-sm italic text-muted-foreground">{tp('noNarrativeRecorded')}</p>
-        )}
-      </section>
+        </section>
+      ) : null}
 
       {node.keyFacts?.length ? (
         <section className="grid max-w-[46rem] gap-2.5 pt-6" aria-labelledby="exhibit-facts">
-          <h3 id="exhibit-facts" className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+          <h3 id="exhibit-facts" className="font-serif text-xl text-foreground">
             {tp('keyFacts')}
           </h3>
           <dl className="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-2 text-sm">
@@ -279,13 +266,13 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           <div className="grid gap-4 pt-3 text-sm leading-relaxed text-foreground">
             {more.map(([h, v]) => (
               <div key={h} className="grid gap-1">
-                <h4 className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{h}</h4>
+                <h4 className="text-sm font-semibold text-foreground">{h}</h4>
                 <p>{v}</p>
               </div>
             ))}
             {node.rituals?.length ? (
               <div className="grid gap-1">
-                <h4 className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{tp('rituals')}</h4>
+                <h4 className="text-sm font-semibold text-foreground">{tp('rituals')}</h4>
                 <ul className="list-disc pl-5">
                   {node.rituals.map((r, i) => (
                     <li key={i}>{r}</li>
@@ -297,11 +284,10 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
         </details>
       ) : null}
 
-      <section className="grid max-w-[46rem] gap-2 pt-6 pb-2" aria-labelledby="exhibit-record">
-        <h3 id="exhibit-record" className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
-          {tx('record')}
-        </h3>
-        <dl className="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-[13px]">
+      {/* Identifiers are for citing and reusing the record, not for reading it: closed by default. */}
+      <details className="max-w-[46rem] pt-6 pb-2">
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">{tx('record')}</summary>
+        <dl className="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-1.5 pt-3 text-[13px]">
           <dt className="text-muted-foreground">ID</dt>
           <dd className="m-0 font-mono text-xs break-all text-foreground">{node.id}</dd>
           <dt className="text-muted-foreground">{tp('hgClass')}</dt>
@@ -309,7 +295,7 @@ export function ExhibitView({ node, connections, dataSource, onPrev, onNext, onE
           <dt className="text-muted-foreground">CIDOC-CRM</dt>
           <dd className="m-0 font-mono text-xs break-all text-foreground">{node.cidocMapping}</dd>
         </dl>
-      </section>
+      </details>
 
       {showPanorama && image ? (
         <PanoramaViewer imageUrl={image} node={node} reducedMotion={reducedMotion} onClose={() => setShowPanorama(false)} />

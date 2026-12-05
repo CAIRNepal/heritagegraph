@@ -1,16 +1,157 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { ExploreView } from "@/components/explore/ExploreView";
+import { Search } from "lucide-react";
+import { Poster } from "@/components/imdb/Poster";
+import { CatalogUnavailableError } from "@/lib/catalog-api";
+import { CATEGORIES } from "@/lib/config";
+import { isHeritageCategory, type HeritageCategory } from "@/lib/heritage-record";
+import { buildExploreHref, parseExploreParams } from "@/lib/explore-params";
+import type { BrowseResult } from "@/lib/record-source";
+import { recordSource } from "@/lib/record-source-instance";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Explore | HeritageGraph",
-  description: "Search and browse Nepal's cultural heritage records.",
+  description: "Search and browse Nepal's cultural heritage: monuments, festivals, deities, people, guthis and rituals.",
 };
 
-export default function ExplorePage() {
+interface ExplorePageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function ExplorePage({ searchParams }: ExplorePageProps) {
+  const params = parseExploreParams(await searchParams);
+  let result: BrowseResult | undefined;
+  let unavailable = false;
+  try {
+    result = await recordSource.browse({ category: params.category, q: params.q, page: params.page });
+  } catch (e) {
+    if (!(e instanceof CatalogUnavailableError)) throw e;
+    console.error("[explore] catalog unavailable:", e.message);
+    unavailable = true;
+  }
+
+  const tab = (category: HeritageCategory | undefined, label: string, count?: number) => {
+    const active = category === params.category;
+    return (
+      <li key={label}>
+        <Link
+          href={buildExploreHref({ ...params, category, page: 1 })}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "label-caps block border px-4 py-2",
+            active ? "border-primary bg-primary text-primary-foreground" : "bg-surface-low hover:bg-surface-high",
+          )}
+        >
+          {label}
+          {count !== undefined && <span className="ml-2 opacity-70">{count}</span>}
+        </Link>
+      </li>
+    );
+  };
+
+  const allCount = result ? Object.values(result.counts).reduce((a, b) => a + b, 0) : undefined;
+
   return (
-    <Suspense fallback={<div className="mx-auto max-w-7xl px-5 py-16 md:px-8">Loading…</div>}>
-      <ExploreView />
-    </Suspense>
+    <section className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
+      <h1 className="text-display">Explore</h1>
+
+      {/* A plain GET form: works without JavaScript and keeps the query in the URL. */}
+      <form role="search" action="/explore" className="mt-8 flex max-w-2xl border border-outline bg-surface-low focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
+        {params.category && <input type="hidden" name="category" value={params.category} />}
+        <label htmlFor="explore-q" className="sr-only">
+          Search records
+        </label>
+        <input
+          id="explore-q"
+          name="q"
+          defaultValue={params.q}
+          placeholder="Search monuments, festivals, people…"
+          className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none placeholder:text-muted-foreground"
+        />
+        <button type="submit" className="label-caps flex items-center gap-2 bg-primary px-5 text-primary-foreground">
+          <Search className="size-4" aria-hidden /> Search
+        </button>
+      </form>
+
+      <nav aria-label="Category" className="mt-8">
+        <ul className="flex flex-wrap gap-2">
+          {tab(undefined, "All", allCount)}
+          {CATEGORIES.filter((c) => isHeritageCategory(c.slug)).map((c) =>
+            tab(c.slug as HeritageCategory, c.label, result?.counts[c.slug as HeritageCategory]),
+          )}
+        </ul>
+      </nav>
+
+      {unavailable ? (
+        <div role="alert" className="mt-8 border border-error p-6">
+          <p className="font-serif text-xl">The collection is temporarily unavailable.</p>
+          <Link href={buildExploreHref(params)} className="label-caps mt-3 inline-block border px-4 py-2 hover:bg-surface-high">
+            Try again
+          </Link>
+        </div>
+      ) : result && result.items.length === 0 ? (
+        <div className="mt-8 border bg-surface-low p-8 text-center">
+          <p className="font-serif text-xl">No records found</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Try a different spelling, a shorter search, or another category.
+          </p>
+        </div>
+      ) : result ? (
+        <>
+          <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
+            {result.total} {result.total === 1 ? "record" : "records"}
+            {params.q && ` for “${params.q}”`}
+          </p>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {result.items.map((r) => (
+              <li key={r.slug} className="border bg-surface-low">
+                <Link href={`/heritage/${r.slug}`} className="group flex h-full gap-4 p-3 hover:bg-surface-high">
+                  <Poster name={r.name} image={r.image} className="size-24 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="label-caps text-muted-foreground">{r.type}</span>
+                    <span className="mt-1 block font-serif text-xl leading-6 group-hover:underline">{r.name}</span>
+                    {r.location && <span className="mt-1 block text-sm text-muted-foreground">{r.location}</span>}
+                    {r.summary && (
+                      <span className="mt-2 line-clamp-2 block text-sm text-muted-foreground">{r.summary}</span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {result.totalPages > 1 && (
+            <nav className="mt-8 flex items-center justify-between" aria-label="Pagination">
+              {result.page > 1 ? (
+                <Link
+                  href={buildExploreHref({ ...params, page: result.page - 1 })}
+                  rel="prev"
+                  className="label-caps border px-4 py-2 hover:bg-surface-high"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="text-sm text-muted-foreground">
+                Page {result.page} of {result.totalPages}
+              </span>
+              {result.page < result.totalPages ? (
+                <Link
+                  href={buildExploreHref({ ...params, page: result.page + 1 })}
+                  rel="next"
+                  className="label-caps border px-4 py-2 hover:bg-surface-high"
+                >
+                  Next
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
+        </>
+      ) : null}
+    </section>
   );
 }

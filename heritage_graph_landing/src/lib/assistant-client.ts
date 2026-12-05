@@ -1,6 +1,6 @@
-import { API_URL } from "@/lib/config";
+import { PUBLIC_API_URL } from "@/lib/config";
 
-const CHAT_URL = `${API_URL}/api/v1/assistant/chat/`;
+const CHAT_URL = `${PUBLIC_API_URL}/api/v1/assistant/chat/`;
 const TIMEOUT_MS = 60_000;
 
 export const CHAT_MAX_USER_CHARS = 4000;

@@ -17,6 +17,8 @@ interface EntityViewHeaderProps {
   onBack: () => void;
   backAriaLabel: string;
   actions: ReactNode;
+  /** `h2` when the page already has an h1 (the public overview above). */
+  headingLevel?: "h1" | "h2";
   className?: string;
 }
 
@@ -29,8 +31,10 @@ export function EntityViewHeader({
   onBack,
   backAriaLabel,
   actions,
+  headingLevel = "h1",
   className,
 }: EntityViewHeaderProps) {
+  const Heading = headingLevel;
   const subtitle = subtitleParts.filter(Boolean).join(" · ");
 
   return (
@@ -54,9 +58,9 @@ export function EntityViewHeader({
             </Button>
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-2">
-                <h1 className="min-w-0 font-serif text-xl font-semibold leading-snug tracking-tight text-foreground break-words sm:text-2xl">
+                <Heading className="min-w-0 font-serif text-xl font-semibold leading-snug tracking-tight text-foreground break-words sm:text-2xl">
                   {displayName}
-                </h1>
+                </Heading>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className="label-caps shrink-0">
                     {entityTypeLabel}

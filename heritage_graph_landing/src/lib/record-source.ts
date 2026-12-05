@@ -1,0 +1,43 @@
+import type { HeritageCategory, HeritageRecord, RecordCard } from "./heritage-record";
+
+export interface ListOptions {
+  category?: HeritageCategory;
+  limit?: number;
+  /** Only records that have a credited image (for image-led rails). */
+  withImage?: boolean;
+}
+
+export interface BrowseParams {
+  category?: HeritageCategory;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: "name" | "recent";
+}
+
+export interface BrowseResult {
+  items: RecordCard[];
+  total: number;
+  page: number;
+  totalPages: number;
+  /** Result count per category for the current query, for the category tabs. */
+  counts: Record<HeritageCategory, number>;
+}
+
+/**
+ * Where heritage records come from. Components depend on this interface only.
+ *
+ * Contract: `get` resolves to `undefined` only when the record does not exist.
+ * Any other failure (backend down, timeout) rejects, so callers can show an error
+ * state instead of a false "not found".
+ */
+export interface RecordSource {
+  get(id: string): Promise<HeritageRecord | undefined>;
+  /** Stable order (by name), never by score. */
+  list(options?: ListOptions): Promise<RecordCard[]>;
+  /** Empty for queries under two characters. */
+  search(query: string, options?: { category?: HeritageCategory; limit?: number }): Promise<RecordCard[]>;
+  browse(params?: BrowseParams): Promise<BrowseResult>;
+  /** Cards for the given ids; unknown ids are dropped. */
+  cards(ids: string[]): Promise<RecordCard[]>;
+}
