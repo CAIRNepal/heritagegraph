@@ -2329,7 +2329,12 @@ class ProjectAssetSerializer(serializers.ModelSerializer):
     def get_media_url(self, obj):
         if obj.media and obj.media.file:
             request = self.context.get("request")
-            url = obj.media.file.url
+            try:
+                url = obj.media.file.url
+            except ValueError:
+                # Private gallery storage has no public URL (served by the gated
+                # gallery-media endpoint), so there is nothing to link to here.
+                return None
             return request.build_absolute_uri(url) if request else url
         return None
 
