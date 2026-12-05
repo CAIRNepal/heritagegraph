@@ -49,4 +49,10 @@ jobs:
 
       - name: Run test suite
         working-directory: heritage_graph
+        # The suite sends hundreds of anonymous requests from one IP in a few
+        # minutes, which the production anon limit (120/min) throttles on fast
+        # runners. Throttle behaviour has its own tests with explicit rates.
+        env:
+          THROTTLE_ANON: 100000/min
+          THROTTLE_USER: 100000/min
         run: python manage.py test --verbosity 1
