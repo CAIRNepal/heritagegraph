@@ -13,6 +13,13 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
+
+def _graph_changed() -> None:
+    """Every successful store write stales the cached kg/graph payload."""
+    from apps.graph.kg_engine.graph_cache import mark_graph_changed
+
+    mark_graph_changed()
+
 # A pyoxigraph RocksDB store takes an exclusive lock and is safe to share across
 # threads, so cache one handle per path instead of re-opening on every read/write.
 # Re-opening per call caused silent lock contention (writes dropped while a read
@@ -200,8 +207,12 @@ class KnowledgeGraphStore:
     def update(self, sparql_update: str, *, timeout_s: int = 45) -> bool:
         endpoint = self._update_endpoint()
         if endpoint:
-            return self._remote_update(endpoint, sparql_update, timeout_s=timeout_s)
-        return self._local_update(sparql_update)
+            ok = self._remote_update(endpoint, sparql_update, timeout_s=timeout_s)
+        else:
+            ok = self._local_update(sparql_update)
+        if ok:
+            _graph_changed()
+        return ok
 
     def replace_managed_triples(
         self,
@@ -555,6 +566,7 @@ class KnowledgeGraphStore:
             except Exception as exc:
                 logger.warning("Local quad insert failed: %s", exc)
                 return False
+        _graph_changed()
         return True
 
     def local_replace_managed_triples(
@@ -592,6 +604,7 @@ class KnowledgeGraphStore:
             except Exception as exc:
                 logger.warning("Local quad insert failed: %s", exc)
                 return False
+        _graph_changed()
         return True
 
     def purge_public_graph(
@@ -658,4 +671,6 @@ DELETE WHERE {{
             if is_public_graph_pollution(subject=subj, object_iri=obj_str):
                 store.remove(quad)
                 pollution += 1
+        if pollution or ghost:
+            _graph_changed()
         return pollution, ghost

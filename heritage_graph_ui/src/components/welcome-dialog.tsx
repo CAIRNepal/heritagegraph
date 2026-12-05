@@ -93,14 +93,14 @@ export function WelcomeDialog() {
   return (
     <Dialog open={open} onOpenChange={dismiss}>
       <DialogContent
-        className="sm:max-w-lg"
+        className="max-h-[90svh] overflow-y-auto sm:max-w-lg"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           getStartedRef.current?.focus();
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-xl">Welcome to HeritageGraph 🏛️</DialogTitle>
+          <DialogTitle className="text-xl">Welcome to HeritageGraph</DialogTitle>
           <DialogDescription>
             A community knowledge graph of cultural heritage. Here is how to get started —
             press{' '}
@@ -115,12 +115,14 @@ export function WelcomeDialog() {
             return (
               <li
                 key={s.href}
-                className="flex items-start gap-3 border border-border p-3"
+                // On a phone the button wraps under the text instead of
+                // squeezing it into a column one word wide.
+                className="flex flex-wrap items-start gap-3 border border-border p-3"
               >
                 <span className="mt-0.5 bg-muted p-2 text-primary">
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" aria-hidden />
                 </span>
-                <div className="flex-1">
+                <div className="min-w-[11rem] flex-1">
                   <p className="font-medium leading-tight">{s.title}</p>
                   <p className="text-sm text-muted-foreground">{s.body}</p>
                 </div>
@@ -135,7 +137,7 @@ export function WelcomeDialog() {
           })}
         </ul>
 
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <IconSearch className="h-3.5 w-3.5" /> Tip: ⌘K opens search anywhere
           </span>

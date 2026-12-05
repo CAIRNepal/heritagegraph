@@ -195,6 +195,9 @@ _SUBMISSION_DEPRECATION = (
 )
 
 
+_DATASET_SUBMISSIONS_PATH = "/api/v1/data/dataset-submissions/"
+
+
 class SubmissionViewSet(viewsets.ModelViewSet):
     """
     Legacy `Submission` archive (Path D) — read-only.
@@ -4389,9 +4392,13 @@ class ProgressionView(APIView):
 # PROJECT-BASED CONTRIBUTION VIEWSETS (final_plan.md §3)
 # =====================================================================
 
-from django.db import transaction  # noqa: E402
 
+from django.db import transaction  # noqa: E402
+from django.http import FileResponse  # noqa: E402
+
+from . import bundle_storage  # noqa: E402
 from .models import (  # noqa: E402
+    ContributionBundle,
     Media,
     Project,
     ProjectActivity,
@@ -4456,6 +4463,12 @@ class ProjectViewSet(viewsets.ModelViewSet):
         # reviewers and moderators. The owner-only object permission would
         # otherwise reject them before their own checks run.
         if action in ("transition", "rollback_merge"):
+            return [permissions.IsAuthenticated()]
+        # Retired upload answers 410 to everyone, signed in or not.
+        if action == "bundle_upload":
+            return [AllowAny()]
+        # Bundle download does its own uploader-or-reviewer checks.
+        if action == "bundle_download":
             return [permissions.IsAuthenticated()]
         safe = self.request.method in permissions.SAFE_METHODS
         if action in ("list", "retrieve") and safe:
@@ -4566,6 +4579,14 @@ class ProjectViewSet(viewsets.ModelViewSet):
                 "You do not have permission to perform this state transition."
             )
 
+        if (
+            target in (Project.STATE_APPROVED, Project.STATE_MERGED)
+            and project.owner_id == request.user.id
+        ):
+            raise PermissionDenied(
+                "You cannot approve or merge your own project."
+            )
+
         if target == Project.STATE_IN_REVIEW:
             blockers = validate_project_for_review(project)
             if blockers:
@@ -4636,6 +4657,50 @@ class ProjectViewSet(viewsets.ModelViewSet):
             )
 
         return Response(ProjectDetailSerializer(project, context={"request": request}).data)
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="bundle-upload",
+        throttle_classes=[],
+    )
+    def bundle_upload(self, request):
+        """Retired: agent bundle uploads were replaced by dataset submissions.
+
+        Existing bundles stay downloadable via ``GET <slug>/bundle/``.
+        """
+        return Response(
+            {
+                "error": "The agent bundle upload endpoint is retired.",
+                "details": "Submit datasets through POST "
+                f"{_DATASET_SUBMISSIONS_PATH} instead.",
+            },
+            status=status.HTTP_410_GONE,
+        )
+
+    @action(detail=True, methods=["get"], url_path="bundle", url_name="bundle-download")
+    def bundle_download(self, request, slug=None):
+        """Stream the stored bundle to its uploader or a reviewer; 404 for anyone else."""
+        cb = ContributionBundle.objects.filter(project__slug=slug).first()
+        if cb is None or not cb.archive_path:
+            raise NotFound("Bundle not found.")
+        allowed = cb.uploader_id == request.user.id or IsReviewerOrAdmin().has_permission(
+            request, self
+        )
+        if not allowed:
+            raise NotFound("Bundle not found.")
+        try:
+            handle = bundle_storage.bundle_storage().open(cb.archive_path, "rb")
+        except FileNotFoundError:
+            raise NotFound("Bundle not found.")
+        response = FileResponse(
+            handle,
+            as_attachment=True,
+            filename=f"contribution-bundle-{cb.bundle_id}.zip",
+            content_type="application/zip",
+        )
+        response["Cache-Control"] = "private, no-store"
+        return response
 
     @action(detail=True, methods=["get"], url_path="activity")
     def activity(self, request, slug=None):

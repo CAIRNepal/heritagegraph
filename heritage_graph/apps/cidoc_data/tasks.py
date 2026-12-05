@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from task_dispatch import safe_delay
 import logging
+import re
 
 from celery import shared_task
 
@@ -209,6 +210,30 @@ def extract_archival_metadata(self, data_source_id: str):
 # RDF emission (all types)
 # ──────────────────────────────────────────────────────────────────────────────
 
+_NT_IRI_UNSAFE = re.compile(r'[\x00-\x20<>"{}|\\^`\x7f]')
+
+
+def _nt_iri(value: str) -> str:
+    """``<iri>`` with characters that could end the IRI percent-encoded."""
+    escaped = _NT_IRI_UNSAFE.sub(
+        lambda m: "".join(f"%{b:02X}" for b in m.group().encode("utf-8")), str(value)
+    )
+    return f"<{escaped}>"
+
+
+def _nt_literal(value: str) -> str:
+    """A quoted N-Triples literal (rdflib's n3() switches to triple quotes on newlines)."""
+    escaped = (
+        str(value)
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t")
+    )
+    return f'"{escaped}"'
+
+
 @shared_task(bind=True, max_retries=3, default_retry_delay=15)
 def emit_datasource_rdf(self, data_source_id: str):
     """Write DataSource type triple to the RDF outbox: source_pid rdf:type hg:XxxDataset."""
@@ -233,18 +258,17 @@ def emit_datasource_rdf(self, data_source_id: str):
         dct = "http://purl.org/dc/terms/"
         hg_class = source.hg_class
 
+        subject = _nt_iri(source.pid)
         ntriples = (
-            f"<{source.pid}> <{rdf}type> <{prov}Entity> .\n"
-            f"<{source.pid}> <{rdf}type> <{hg}{hg_class}> .\n"
-            f'<{source.pid}> <{dct}title> "{source.name}" .\n'
+            f"{subject} <{rdf}type> <{prov}Entity> .\n"
+            f"{subject} <{rdf}type> {_nt_iri(hg + hg_class)} .\n"
+            f"{subject} <{dct}title> {_nt_literal(source.name)} .\n"
         )
         if source.datacite_creator:
-            ntriples += (
-                f'<{source.pid}> <{dct}creator> "{source.datacite_creator}" .\n'
-            )
+            ntriples += f"{subject} <{dct}creator> {_nt_literal(source.datacite_creator)} .\n"
         if source.datacite_identifier:
             ntriples += (
-                f'<{source.pid}> <{dct}identifier> "{source.datacite_identifier}" .\n'
+                f"{subject} <{dct}identifier> {_nt_literal(source.datacite_identifier)} .\n"
             )
 
         graph_uri = GraphPartition.PROVENANCE.uri(suffix=f"source/{data_source_id}")

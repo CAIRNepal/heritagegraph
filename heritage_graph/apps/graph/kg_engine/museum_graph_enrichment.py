@@ -287,6 +287,24 @@ def enrich_museum_cluster_identity(
     )
     from apps.cidoc_data.rdf_publish import resource_uri_for_instance
 
+    # Every member of a cluster shares one canonical record: resolve it once per
+    # cluster, not once per member node (that was a query fan-out per node).
+    canonical_iri_by_cluster: dict[Any, str | None] = {}
+
+    def _canonical_iri(cluster: Any) -> str | None:
+        if cluster.id in canonical_iri_by_cluster:
+            return canonical_iri_by_cluster[cluster.id]
+        iri_out = None
+        canonical = select_canonical_member(cluster)
+        if canonical and canonical.get("entity_id") is not None:
+            ct_canon = ContentType.objects.filter(model=canonical["entity_type"]).first()
+            if ct_canon is not None:
+                canon_obj = _load_member_instance(ct_canon, int(canonical["entity_id"]))
+                if canon_obj is not None:
+                    iri_out = resource_uri_for_instance(canon_obj)
+        canonical_iri_by_cluster[cluster.id] = iri_out
+        return iri_out
+
     for iri, mem in first_membership.items():
         node = nodes[iri]
         cluster = _resolve_cluster(mem.entity_cluster)
@@ -296,12 +314,9 @@ def enrich_museum_cluster_identity(
         if cluster.id == mem.entity_cluster_id and members_per_cluster.get(cluster.id) == 1:
             node["canonicalMemberId"] = iri
             continue
-        canonical = select_canonical_member(cluster)
-        if canonical and canonical.get("entity_id") is not None:
-            ct_canon = ContentType.objects.get(model=canonical["entity_type"])
-            canon_obj = _load_member_instance(ct_canon, int(canonical["entity_id"]))
-            if canon_obj is not None:
-                node["canonicalMemberId"] = resource_uri_for_instance(canon_obj)
+        canonical_iri = _canonical_iri(cluster)
+        if canonical_iri:
+            node["canonicalMemberId"] = canonical_iri
 
 
 def record_source(instance: Any) -> dict[str, Any] | None:
@@ -404,3 +419,66 @@ def enrich_museum_graph_nodes(
                 changed = True
 
     enrich_museum_cluster_identity(nodes, instances)
+
+
+def _representative_rank(node: dict[str, Any], canonical_id: str | None) -> tuple:
+    """Sort key: canonical record, then media, then longest narrative, then a
+    label equal to the cluster label, then alphabetical (lower sorts first)."""
+    # Every member carries the cluster's canonicalMemberId, so only the record
+    # whose own id is that IRI is the canonical one.
+    is_canonical = bool(canonical_id and node.get("id") == canonical_id)
+    has_media = bool(node.get("imageUrl") or node.get("images"))
+    narrative = len(node.get("comment") or "")
+    label = node.get("label") or ""
+    matches_cluster = bool(node.get("clusterLabel") and label == node.get("clusterLabel"))
+    return (not is_canonical, not has_media, -narrative, not matches_cluster, label)
+
+
+def collapse_cluster_duplicates(
+    nodes: dict[str, dict[str, Any]],
+    edges: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """One node per identity cluster (records already judged the same referent).
+
+    The representative keeps its own id and gains ``clusterAliases`` (the other
+    records' labels) and ``clusterMembers`` (their ids, so a researcher can
+    still reach every underlying record). Edges are re-pointed at the
+    representative, self-loops dropped and duplicates removed. Done here, once,
+    so the museum and the graph view show the same deduplicated graph.
+    """
+    groups: dict[str, list[str]] = {}
+    for iri, node in nodes.items():
+        cluster_id = node.get("clusterId")
+        if cluster_id:
+            groups.setdefault(str(cluster_id), []).append(iri)
+
+    remap: dict[str, str] = {}
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        canonical_id = next(
+            (nodes[m].get("canonicalMemberId") for m in members if nodes[m].get("canonicalMemberId")),
+            None,
+        )
+        rep_id = min(members, key=lambda m: _representative_rank(nodes[m], canonical_id))
+        rep = nodes[rep_id]
+        others = [m for m in members if m != rep_id]
+        rep["clusterAliases"] = [nodes[m].get("label") for m in others if nodes[m].get("label")]
+        rep["clusterMembers"] = sorted(members)
+        for m in others:
+            remap[m] = rep_id
+
+    kept = {iri: node for iri, node in nodes.items() if iri not in remap}
+    seen: set[tuple[str, str, str]] = set()
+    out_edges: list[dict[str, Any]] = []
+    for edge in edges:
+        src = remap.get(edge["source"], edge["source"])
+        tgt = remap.get(edge["target"], edge["target"])
+        if src == tgt or src not in kept or tgt not in kept:
+            continue
+        key = (src, edge.get("predicate") or "", tgt)
+        if key in seen:
+            continue
+        seen.add(key)
+        out_edges.append({**edge, "source": src, "target": tgt})
+    return kept, out_edges

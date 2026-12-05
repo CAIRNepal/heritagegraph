@@ -7,11 +7,11 @@ describe('navCta', () => {
     expect(navCta('unauthenticated')).toEqual({ action: 'sign-in', labelKey: 'signIn' });
   });
 
-  it('offers the dashboard to a signed-in user', () => {
+  it('offers a signed-in curator the way to contribute', () => {
     expect(navCta('authenticated')).toEqual({
-      action: 'dashboard',
-      labelKey: 'goToDashboard',
-      href: '/dashboard',
+      action: 'contribute',
+      labelKey: 'contribute',
+      href: '/contribute',
     });
   });
 

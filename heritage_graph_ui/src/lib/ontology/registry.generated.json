@@ -1,5 +1,5 @@
 {
-  "schema_version": "9ac8232262a547b6a7b092fa6fd5aeffc2d15ad3efc77025dd34b6847cf735fb",
+  "schema_version": "2e4dbf282d699b1ffef2374e2de1fdc1ddf7601a46417be18597c2271bd1c59a",
   "tenant_id": null,
   "degraded": false,
   "classes": {
@@ -9480,6 +9480,177 @@
           "description"
         ],
         "additionalProperties": true
+      }
+    }
+  },
+  "pagemap": {
+    "version": 1,
+    "domains": {
+      "structure": {
+        "header": {
+          "title": "name",
+          "chips": [
+            "existence_status",
+            "has_architectural_style"
+          ]
+        },
+        "facts": [
+          {
+            "label": "Existence status",
+            "field": "existence_status"
+          },
+          {
+            "label": "Architectural style",
+            "field": "has_architectural_style"
+          },
+          {
+            "label": "Last known existence",
+            "field": "last_known_existence_date"
+          }
+        ],
+        "carousels": [
+          {
+            "key": "current_place",
+            "title": "Current place",
+            "role": "Located at",
+            "path": "P55/E53",
+            "target": "location",
+            "steps": [
+              {
+                "from": "structure",
+                "crm": "P55",
+                "to": "location",
+                "toCrm": "E53",
+                "relation": "has_current_location",
+                "direction": "forward",
+                "table": "cidoc_data_location",
+                "model": "Location"
+              }
+            ],
+            "select_related": [
+              "has_current_location"
+            ],
+            "prefetch_related": [],
+            "max_queries": 1
+          },
+          {
+            "key": "production_places",
+            "title": "Place of production",
+            "role": "Made at",
+            "path": "P108i/E12/P7/E53",
+            "target": "location",
+            "steps": [
+              {
+                "from": "structure",
+                "crm": "P108i",
+                "to": "production",
+                "toCrm": "E12",
+                "relation": "production_events",
+                "direction": "reverse",
+                "table": "cidoc_data_production",
+                "model": "Production"
+              },
+              {
+                "from": "production",
+                "crm": "P7",
+                "to": "location",
+                "toCrm": "E53",
+                "relation": "took_place_at",
+                "direction": "forward",
+                "table": "cidoc_data_location",
+                "model": "Location"
+              }
+            ],
+            "select_related": [],
+            "prefetch_related": [
+              "production_events__took_place_at"
+            ],
+            "max_queries": 3
+          },
+          {
+            "key": "custodians",
+            "title": "Custodians",
+            "role": "Custodian",
+            "path": "P30i/E10/P29/E40",
+            "target": "guthi",
+            "steps": [
+              {
+                "from": "structure",
+                "crm": "P30i",
+                "to": "transfer_of_custody",
+                "toCrm": "E10",
+                "relation": "custody_transfers",
+                "direction": "reverse",
+                "table": "cidoc_data_transferofcustody",
+                "model": "TransferOfCustody"
+              },
+              {
+                "from": "transfer_of_custody",
+                "crm": "P29",
+                "to": "guthi",
+                "toCrm": "E40",
+                "relation": "transferred_to_guthi",
+                "direction": "forward",
+                "table": "cidoc_data_guthi",
+                "model": "Guthi"
+              }
+            ],
+            "select_related": [],
+            "prefetch_related": [
+              "custody_transfers__transferred_to_guthi"
+            ],
+            "max_queries": 3
+          }
+        ],
+        "media": {
+          "kinds": [
+            "image",
+            "audio",
+            "video",
+            "model3d",
+            "document"
+          ]
+        },
+        "story": {
+          "field": "note"
+        },
+        "sources": {
+          "field": "documented_in_source"
+        }
+      },
+      "ritual": {
+        "header": {
+          "title": "name",
+          "chips": [
+            "ritual_type"
+          ]
+        },
+        "facts": [
+          {
+            "label": "Ritual type",
+            "field": "ritual_type"
+          },
+          {
+            "label": "Lunar date (tithi)",
+            "field": "lunar_date_tithi"
+          },
+          {
+            "label": "Recurrence",
+            "field": "recurrence_pattern"
+          },
+          {
+            "label": "Route",
+            "field": "route_description"
+          }
+        ],
+        "carousels": [],
+        "media": {
+          "kinds": []
+        },
+        "story": {
+          "field": "note"
+        },
+        "sources": null
       }
     }
   }

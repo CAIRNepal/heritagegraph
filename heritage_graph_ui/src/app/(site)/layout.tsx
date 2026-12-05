@@ -43,8 +43,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         <DegradedSchemaBanner />
 
         <SiteBar landing>
-          <SiteNav landing />
-          <HeaderControls cta />
+          <SiteNav />
+          <HeaderControls />
         </SiteBar>
 
         <main

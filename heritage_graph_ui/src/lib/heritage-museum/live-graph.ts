@@ -4,7 +4,7 @@ import {
   type GraphLink,
   type GraphNode,
 } from '@/app/(site)/heritage-museum/heritage-data';
-import { collapseClusterDuplicates, enrichKgNodeForMuseum } from '@/lib/heritage-museum/museum-graph';
+import { enrichKgNodeForMuseum } from '@/lib/heritage-museum/museum-graph';
 import { rdfTypeToNodeType, type KgGraphResponse, type KgNeighborhoodResponse } from '@/lib/kg-graph';
 
 /**
@@ -16,16 +16,23 @@ import { rdfTypeToNodeType, type KgGraphResponse, type KgNeighborhoodResponse } 
 //
 // The live view reads the Oxigraph PUBLIC graph: every node is typed by its real
 // rdf:type and every edge is a real triple (see lib/kg-graph.ts + the backend
-// /kg/graph/ endpoint). Node types come straight from the ontology via
-// RDF_CLASS_URI_TO_NODE_TYPE — no lossy category enum, no heuristic edges.
-// Nodes whose rdf:type maps to no NodeType are dropped to stay ontology-faithful.
-export function kgToGraphData(resp: KgGraphResponse): GraphData {
+// /kg/graph/ endpoint). The server has already done the projection work:
+// identity clusters are collapsed, coordinates propagated and narrative and
+// images attached. Here a node only gets its NodeType, straight from the
+// generated ontology table (RDF_CLASS_URI_TO_NODE_TYPE).
+// Nodes whose rdf:type maps to no NodeType are not drawn, and are counted in
+// `unmapped` so the museum can say so instead of dropping them silently.
+export function kgToGraphData(resp: KgGraphResponse): GraphData & { unmapped: number } {
   const nodes: GraphNode[] = [];
   const kept = new Set<string>();
 
+  let unmapped = 0;
   for (const n of resp.nodes) {
     const nodeType = rdfTypeToNodeType(n.types);
-    if (!nodeType) continue; // not an ontology class we visualise
+    if (!nodeType) {
+      unmapped += 1; // not an ontology class the museum draws
+      continue;
+    }
     const cfg = NODE_TYPE_CONFIG[nodeType];
     kept.add(n.id);
     const isLux = n.sourceLayer === 'lux';
@@ -54,6 +61,7 @@ export function kgToGraphData(resp: KgGraphResponse): GraphData {
       clusterLabel: n.clusterLabel ?? undefined,
       typeScope: n.typeScope ?? undefined,
       canonicalMemberId: n.canonicalMemberId ?? undefined,
+      clusterAliases: n.clusterAliases?.length ? n.clusterAliases : undefined,
       relations: [],
     });
   }
@@ -67,7 +75,7 @@ export function kgToGraphData(resp: KgGraphResponse): GraphData {
       provenance: e.provenance ?? null,
     }));
 
-  return collapseClusterDuplicates({ nodes, links });
+  return { nodes, links, unmapped };
 }
 
 /** The record's Nepali (else Nepal Bhasa) label, when it differs from the display label. */

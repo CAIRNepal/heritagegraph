@@ -29,6 +29,7 @@ class BuildDepositTest(TestCase):
                 labels={"ne": "विष्णु"},
                 note="First line.\nSecond line.",
                 status="accepted",
+                visibility="public",
                 source_citation="A book.",
             )
         out = Path(tempfile.mkdtemp()) / "deposit"

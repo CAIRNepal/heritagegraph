@@ -15,7 +15,7 @@ def promote_ntriples_to_public(ntriples: str, *, store: KnowledgeGraphStore | No
     """
     Copy assertion N-Triples into the public graph (additive; does not remove document graph).
     """
-    if not getattr(settings, "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", True):
+    if not getattr(settings, "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", False):
         return True
     public = GraphPartition.PUBLIC.uri()
     kg_store = store or KnowledgeGraphStore()

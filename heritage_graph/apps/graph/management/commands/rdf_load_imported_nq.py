@@ -109,6 +109,9 @@ class Command(BaseCommand):
         else:
             loaded = self._load_local(path, options["limit"], public_uri)
 
+        from apps.graph.kg_engine.graph_cache import mark_graph_changed
+
+        mark_graph_changed()  # LUX layer of the museum payload changed
         self.stdout.write(self.style.SUCCESS(f"Loaded {loaded} L0 quads into research graphs."))
 
     def _resolve_path(self, raw: str) -> Path:

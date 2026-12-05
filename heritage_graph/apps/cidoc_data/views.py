@@ -11,7 +11,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
-from django.utils.cache import patch_cache_control
+from django.utils.cache import patch_cache_control, patch_vary_headers
 from rest_framework import permissions, viewsets
 from rest_framework import status as drf_status
 from rest_framework.decorators import action
@@ -21,7 +21,17 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import identity_services
-from .list_visibility import apply_cidoc_list_visibility, apply_cidoc_retrieve_visibility
+from .entity_page import build_entity_page
+from .entity_page_config import PAGE_VARY_HEADERS
+from .list_visibility import (
+    WRITE_ACTIONS,
+    apply_assertion_read_visibility,
+    apply_cidoc_action_visibility,
+    apply_cidoc_retrieve_visibility,
+    apply_cluster_visibility,
+    apply_datasource_visibility,
+    entity_is_visible,
+)
 from .pagination import HeritageLimitOffsetPagination
 from .publication_policy import is_published_for_rdf, publication_blockers
 
@@ -130,12 +140,11 @@ class ContributionFlowMixin:
     ordering = ["-created_at"]
 
     def get_queryset(self):
-        qs = super().get_queryset()
-        if self.action == "list":
-            return apply_cidoc_list_visibility(qs, self.request)
-        if self.action == "retrieve":
-            return apply_cidoc_retrieve_visibility(qs, self.request)
-        return qs
+        # Every read action, including custom @actions, goes through the
+        # resolver; only mutating actions are left to permission classes.
+        return apply_cidoc_action_visibility(
+            super().get_queryset(), self.request, self.action
+        )
 
     def _payload_for_registry_validation(self, serializer, *, instance=None):
         """Build a dict of model field values suitable for JSON Schema validation."""
@@ -231,6 +240,26 @@ class ContributionFlowMixin:
             payload=payload,
             registry_jsonschema=registry.get("registry_jsonschema"),
         )
+
+    @action(detail=True, methods=["get"], url_path="page")
+    def page(self, request, pk=None):
+        """Public, section-based entity page (header, signals, facts, ...).
+
+        The entity is resolved through ``get_queryset``, so the one visibility
+        resolver decides existence: a restricted or unknown-tier entity is a 404
+        for anonymous viewers. ``finalize_response`` adds private cache headers.
+        """
+        entity = self.get_object()
+        return Response(build_entity_page(entity, request))
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if getattr(self, "action", None) == "page":
+            # One viewer's page must never be served to another (404s are
+            # viewer-dependent too): private, revalidated, keyed on credentials.
+            patch_cache_control(response, private=True, max_age=0, must_revalidate=True)
+            patch_vary_headers(response, PAGE_VARY_HEADERS)
+        return response
 
     def get_permissions(self):
         if self.action in ("update", "partial_update", "destroy"):
@@ -860,14 +889,8 @@ class DataSourceViewSet(viewsets.ModelViewSet):
         ingest_status = self.request.query_params.get("ingest_status")
         if ingest_status:
             qs = qs.filter(ingest_status=ingest_status)
-        # Hide sensitive sources from unauthenticated / non-privileged users
-        user = self.request.user
-        if not (user and user.is_authenticated and (
-            user.is_staff or user.is_superuser
-            or user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
-        )):
-            qs = qs.exclude(access_tier="sensitive_indigenous")
-        return qs
+        # Allowlist on public; owners and curators see more (list_visibility).
+        return apply_datasource_visibility(qs, self.request)
 
     def get_permissions(self):
         from .permissions import (
@@ -962,7 +985,11 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
         # Filter by entity type and ID
         entity_type = self.request.query_params.get("entity_type")
         entity_id = self.request.query_params.get("entity_id")
-        status = self.request.query_params.get("status")
+        # ``reconciliation_status`` is the model field name; accept it as an
+        # alias so clients filtering by it are not silently unfiltered.
+        status = self.request.query_params.get(
+            "status"
+        ) or self.request.query_params.get("reconciliation_status")
         cultural_entity_id = (
             self.request.query_params.get("cultural_entity_id") or ""
         ).strip()
@@ -1003,6 +1030,9 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
             else:
                 qs = qs.filter(id__in=ids)
 
+        # Both ends must be visible; mutations stay with IsReviewerOrAdmin.
+        if self.action not in WRITE_ACTIONS:
+            qs = apply_assertion_read_visibility(qs, self.request)
         return qs
 
 
@@ -1033,6 +1063,8 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         locked = self.request.query_params.get("locked")
         if locked is not None and locked != "":
             qs = qs.filter(locked=str(locked).lower() in ("1", "true", "yes"))
+        if self.action not in WRITE_ACTIONS:
+            qs = apply_cluster_visibility(qs, self.request)
         return qs
 
     def get_permissions(self):
@@ -1335,7 +1367,9 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         return Response(
             {
                 "cluster_id": str(cluster.id),
-                "members": identity_services.cluster_members_payload(cluster),
+                "members": identity_services.cluster_members_payload(
+                    cluster, viewer=request.user
+                ),
             }
         )
 
@@ -1382,7 +1416,14 @@ class EntityIdentitySummaryView(APIView):
                 {"detail": f"Unknown entity_type {entity_type!r}."},
                 status=drf_status.HTTP_404_NOT_FOUND,
             )
-        payload = identity_services.build_identity_summary(ct, oid)
+        model = ct.model_class()
+        if model is None or not entity_is_visible(model, oid, request):
+            return Response(
+                {"detail": "Not found."}, status=drf_status.HTTP_404_NOT_FOUND
+            )
+        payload = identity_services.build_identity_summary(
+            ct, oid, viewer=request.user
+        )
         return Response(payload)
 
 
@@ -2124,6 +2165,20 @@ class SparqlProxyView(APIView):
                 },
                 status=drf_status.HTTP_400_BAD_REQUEST,
             )
+        # Same CARE tier filter as the public /sparql proxy: this route used to
+        # forward the raw query, bypassing it.
+        from apps.graph.sparql_proxy import (
+            _TIER_FILTERS,
+            _inject_care_filters,
+            _resolve_user_tier,
+        )
+
+        q = _inject_care_filters(
+            q,
+            _TIER_FILTERS.get(
+                _resolve_user_tier(request), ("sensitive_indigenous", "community_only")
+            ),
+        )
         endpoint = (
             getattr(settings, "RDF_QUERY_URL", "").strip()
             or getattr(settings, "RDF_ENDPOINT_URL", "").strip()

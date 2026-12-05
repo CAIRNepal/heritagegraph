@@ -18,7 +18,7 @@ export function SearchBox() {
     <form
       role="search"
       onSubmit={onSubmit}
-      className="flex items-center border bg-background focus-within:border-foreground"
+      className="flex items-center border border-outline bg-background focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground"
     >
       <Search className="ml-4 size-5 shrink-0 text-outline" aria-hidden />
       <input
@@ -26,7 +26,7 @@ export function SearchBox() {
         name="q"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search monuments, festivals, deities, people, guthis, rituals"
+        placeholder="Search the collection"
         aria-label="Search the archive"
         className="min-w-0 flex-1 bg-transparent px-3 py-3.5 outline-none placeholder:text-muted-foreground"
       />

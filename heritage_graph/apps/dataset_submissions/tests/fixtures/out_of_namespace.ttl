@@ -1,0 +1,9 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix hg: <https://cair-nepal.org/heritagegraph/> .
+
+<https://example.org/structure/elsewhere> a hg:ArchitecturalStructure ;
+    rdfs:label "Wrong namespace" .
+<https://cair-nepal.org/heritagegraph/resource/structure/bad^char> a hg:ArchitecturalStructure ;
+    rdfs:label "Bad character" .
+<https://cair-nepal.org/heritagegraph/resource/structure/fine> a hg:ArchitecturalStructure ;
+    rdfs:label "Fine" .

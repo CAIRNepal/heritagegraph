@@ -540,6 +540,7 @@ class FrontendContributionPipelineTest(TestCase):
                 # execute the on-commit callbacks like a committed request.
                 with self.captureOnCommitCallbacks(execute=True):
                     person.status = "accepted"
+                    person.visibility = "public"
                     person.save()
                 quads = list(store.quads_for_pattern(subj, None, None, None))
                 self.assertGreater(

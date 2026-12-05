@@ -78,6 +78,9 @@ class OxigraphClient:
                     timeout=timeout_s,
                 )
                 resp.raise_for_status()
+                from apps.graph.kg_engine.graph_cache import mark_graph_changed
+
+                mark_graph_changed()
                 return
             except requests.RequestException as exc:
                 last_exc = exc

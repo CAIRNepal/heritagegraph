@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from . import views
+from .gallery_views import GalleryMediaFileView
 from .i18n_views import convert_date, locale_info
 
 # Create router
@@ -350,5 +351,16 @@ urlpatterns = [
             {"get": "retrieve", "patch": "partial_update", "delete": "destroy"}
         ),
         name="project-comment-detail",
+    ),
+    # Gated gallery media: the only way to read a gallery file or derivative.
+    path(
+        "gallery-media/<int:pk>/file/",
+        GalleryMediaFileView.as_view(),
+        name="gallery-media-file",
+    ),
+    path(
+        "gallery-media/<int:pk>/derivatives/<str:name>/",
+        GalleryMediaFileView.as_view(),
+        name="gallery-media-derivative",
     ),
 ]

@@ -1096,6 +1096,14 @@ class DataSource(models.Model):
         default="Dataset",
         help_text="DataCite resource type (Dataset, Image, Sound, Text, …)",
     )
+    license_iri = models.URLField(
+        max_length=300,
+        blank=True,
+        help_text=(
+            "Licence the source's data is published under (for example a "
+            "Creative Commons IRI). Blank means the catalog default."
+        ),
+    )
 
     # CARE / TK labels
     access_tier = models.CharField(
@@ -2140,3 +2148,27 @@ for _model in [
 #         ordering = ['-created_at']
 #         verbose_name = "User Notification"
 #         verbose_name_plural = "User Notifications"
+
+
+class PromotionAudit(models.Model):
+    """One row per applied ``promote_tier`` batch: who moved which records."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    actor = models.CharField(max_length=150, help_text="Username that applied it")
+    domain = models.CharField(max_length=64, help_text="Entity model name promoted")
+    records = models.JSONField(
+        default=list, help_text="[{'id': pk, 'old_tier': tier}, ...]"
+    )
+    old_tier = models.CharField(
+        max_length=32, help_text="Shared previous tier, or 'mixed'"
+    )
+    new_tier = models.CharField(max_length=32)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "promotion_audit"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.actor}: {self.domain} {self.old_tier}->{self.new_tier}"

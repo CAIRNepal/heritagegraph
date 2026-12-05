@@ -181,12 +181,46 @@ A PR that edits `HeritageGraph.yaml` or `ui-vizmap.yaml` without regenerating ar
 
 ---
 
+## Entity-page pagemap and step map
+
+The public entity page (spec #121) is configured, not coded. Two sibling inputs feed the same
+generation step (`tools/linkml_generate_registry.py`, run by `make ontology`):
+
+| File | Holds |
+|---|---|
+| `tools/ui-pagemap.yaml` | Per-domain sections: header, facts, carousels (with `role`), media, story, sources. Carousel paths are written in CRM codes, e.g. `P108i/E12/P7/E53`. |
+| `steps:` in `tools/ui-classmap.yaml` | The **step map**: one row per hop, CRM property code and class code bound to the per-class table and ORM relation (`from`, `crm`, `toCrm`, `to`, `property`, `relation`, `direction`, `table`). |
+
+The compiler (`heritage_graph/apps/cidoc_data/pagemap_compiler.py`) turns each path into a
+chain and writes it to `registry.generated.{json,ts}` under `pagemap` (typed accessor:
+`src/lib/ontology/pagemap.ts`). Leading forward FK hops become `select_related`; from the first
+reverse (multi-valued) hop the chain becomes one `prefetch_related` lookup. Each carousel records
+`max_queries` (1 + one query per prefetch level), so request-time code never walks per row.
+
+The build exits 1, listing every problem, on:
+
+- an unknown domain (pagemap key not in the class map)
+- an unknown class code or property code (CRM code that no step-map row uses), or an unknown slot
+  used as a header, fact, story or sources field
+- an unmapped step (known codes, but no row for that `from -P-> E` combination)
+- a step-map row naming a class missing from the class map, or a `property` slot that is not on
+  either class in `ontology/HeritageGraph.yaml`
+
+To add a domain: add its step-map rows (the relation and `table` are checked against the models by
+`test_pagemap_generator`), add a `domains.<key>` block in `tools/ui-pagemap.yaml`, run
+`make ontology`, commit the regenerated files. Tests:
+`cd heritage_graph && DJANGO_ENV=development python manage.py test apps.cidoc_data.test_pagemap_generator`.
+Generic `EntityRef` and assertion-based relations are not step-map hops; only direct FK relations are.
+
+---
+
 ## File inventory
 
 | File | Authoritative? | Edit directly? |
 |---|---|---|
 | `ontology/HeritageGraph.yaml` | Yes — semantic source | ✅ |
 | `tools/ui-vizmap.yaml` | Yes — presentational source | ✅ |
+| `tools/ui-pagemap.yaml` | Yes — entity-page path rules (CRM codes) | ✅ |
 | `tools/gen_heritage_viz_config.py` | Yes — generator logic | ✅ (to add output targets) |
 | `__generated__/heritage-viz-config.ts` | No — auto-generated | ❌ |
 | `__generated__/enums.ts` | No — auto-generated | ❌ |
