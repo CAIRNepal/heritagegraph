@@ -13,10 +13,12 @@ Standalone deployment: it talks only to the public API and links out to the cura
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Public HeritageGraph API base URL |
-| `NEXT_PUBLIC_APP_URL` | Curator app URL (target of "Curator access") |
+| `NEXT_PUBLIC_API_URL` | Public API base URL as visitors see it (build time) |
+| `NEXT_PUBLIC_APP_URL` | Curator app URL: Contribute / Sign in links (build time) |
+| `API_INTERNAL_URL` | Where the server reads the catalog, e.g. `http://backend:8000` (runtime) |
+| `SITE_URL` | This site's public origin, for canonical URLs and sitemap (runtime) |
 
-Both are inlined at build time (compose passes them as build args).
+All data comes from the backend's public catalog; there is no bundled sample data. Data flow, record URLs (Wikidata ids), failure behaviour and deployment gotchas are in `documentation/deployment/LANDING_SITE.md`.
 
 ## Build / Docker
 

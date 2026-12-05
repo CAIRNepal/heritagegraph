@@ -10,13 +10,43 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SCHEMA = ROOT / "ontology" / "HeritageGraph.yaml"
+DEFAULT_PAGEMAP = ROOT / "tools" / "ui-pagemap.yaml"
+DEFAULT_CLASSMAP = ROOT / "tools" / "ui-classmap.yaml"
 DEFAULT_JSON = ROOT / "heritage_graph_ui" / "src" / "lib" / "ontology" / "registry.generated.json"
 DEFAULT_TS = ROOT / "heritage_graph_ui" / "src" / "lib" / "ontology" / "registry.generated.ts"
+
+
+def build_pagemap(pagemap_path: Path, classmap_path: Path, schema_path: Path) -> dict:
+    """Compile the pagemap through the step map; exit 1 with every problem on failure."""
+    import yaml
+
+    from apps.cidoc_data.pagemap_compiler import PagemapError, compile_pagemap
+
+    empty = {"version": 1, "domains": {}}
+    if not pagemap_path.is_file():
+        return empty
+    classmap = yaml.safe_load(classmap_path.read_text(encoding="utf-8")) or {}
+    classes = {r["key"]: r["linkml"] for r in classmap.get("classes") or [] if r.get("key")}
+    schema = yaml.safe_load(schema_path.read_text(encoding="utf-8"))
+    pagemap = yaml.safe_load(pagemap_path.read_text(encoding="utf-8")) or empty
+    try:
+        return compile_pagemap(pagemap, classmap.get("steps") or [], classes, schema)
+    except PagemapError as exc:
+        print(f"Pagemap build failed ({pagemap_path.name}):", file=sys.stderr)
+        for err in exc.errors:
+            print(f"  - {err}", file=sys.stderr)
+        sys.exit(1)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
+    parser.add_argument(
+        "--pagemap", type=Path, default=DEFAULT_PAGEMAP, help="Entity-page pagemap (CRM paths)"
+    )
+    parser.add_argument(
+        "--classmap", type=Path, default=DEFAULT_CLASSMAP, help="Class map holding the step map"
+    )
     parser.add_argument("--out-json", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--out-ts", type=Path, default=DEFAULT_TS)
     parser.add_argument(
@@ -50,6 +80,7 @@ def main() -> None:
     semantic_patterns_path = ROOT / "tools" / "semantic-patterns.yaml"
     semantic_patterns = load_semantic_patterns_payload(semantic_patterns_path)
     registry_jsonschema = build_registry_jsonschema_blob(classes)
+    pagemap = build_pagemap(args.pagemap, args.classmap, schema_path)
     payload = {
         "schema_version": version,
         "tenant_id": None,
@@ -59,6 +90,7 @@ def main() -> None:
         "contribute_hub": contribute_hub,
         "semantic_patterns": semantic_patterns,
         "registry_jsonschema": registry_jsonschema,
+        "pagemap": pagemap,
     }
 
     text = json.dumps(payload, indent=2) + "\n"

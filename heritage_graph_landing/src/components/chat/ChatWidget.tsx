@@ -99,7 +99,7 @@ export function ChatWidget() {
               type="button"
               aria-label="Close assistant"
               onClick={close}
-              className="inline-flex h-8 w-8 items-center justify-center hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary-foreground"
+              className="inline-flex h-11 w-11 items-center justify-center hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary-foreground"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
@@ -172,7 +172,7 @@ export function ChatWidget() {
                   submit();
                 }
               }}
-              className="min-h-10 flex-1 resize-none border bg-background p-2 text-sm placeholder:text-outline focus-visible:outline-2 focus-visible:outline-primary"
+              className="min-h-10 flex-1 resize-none border border-outline bg-background p-2 text-sm placeholder:text-outline focus-visible:outline-2 focus-visible:outline-primary"
             />
             <button
               type="submit"

@@ -73,8 +73,12 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: settings.production
       DEBUG: "False"
-      HERITAGEGRAPH_DEV_AUTH: "false"
-      ALLOWED_HOSTS: ${DOMAIN:-example.com},www.${DOMAIN:-example.com},api.${DOMAIN:-example.com}
+      # Staging opt-in: APP_ENV=staging + HERITAGEGRAPH_DEV_AUTH=true + DEV_AUTH_ALLOWED_EMAILS.
+      # Defaults keep production closed; APP_ENV=production disables dev login outright.
+      APP_ENV: ${APP_ENV:-production}
+      HERITAGEGRAPH_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-false}
+      DEV_AUTH_ALLOWED_EMAILS: ${DEV_AUTH_ALLOWED_EMAILS:-}
+      ALLOWED_HOSTS: ${DOMAIN:-example.com},www.${DOMAIN:-example.com},api.${DOMAIN:-example.com},backend
       CORS_ALLOWED_ORIGINS: https://${DOMAIN:-example.com},https://www.${DOMAIN:-example.com},https://landing.${DOMAIN:-example.com}
       # No dev fallback: an unset secret resolves to empty and production.py
       # rejects it (rather than inheriting the base compose's dev default).
@@ -114,11 +118,13 @@ services:
       args:
         NEXT_PUBLIC_API_URL: https://api.${DOMAIN:-example.com}
         NEXT_PUBLIC_APP_URL: https://${DOMAIN:-example.com}
-        NEXT_PUBLIC_DEV_AUTH: "false"
+        NEXT_PUBLIC_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-false}
+        NEXT_PUBLIC_APP_ENV: ${APP_ENV:-production}
     environment:
       NEXT_PUBLIC_API_URL: https://api.${DOMAIN:-example.com}
       NEXTAUTH_URL: https://${DOMAIN:-example.com}
-      NEXT_PUBLIC_DEV_AUTH: "false"
+      NEXT_PUBLIC_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-false}
+      NEXT_PUBLIC_APP_ENV: ${APP_ENV:-production}
     # Remove dev volume mounts
     volumes: []
     labels:
@@ -142,6 +148,8 @@ services:
   # ---------------------------------------------------------------
   landing:
     restart: always
+    environment:
+      SITE_URL: https://landing.${DOMAIN:-example.com}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.landing.rule=Host(`landing.${DOMAIN:-example.com}`)"

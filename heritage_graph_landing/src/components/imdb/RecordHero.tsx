@@ -1,0 +1,166 @@
+import Link from "next/link";
+import { BookMarked, CalendarDays, Images, Landmark, MapPin } from "lucide-react";
+
+import { Poster } from "@/components/imdb/Poster";
+import { ShareCite } from "@/components/imdb/ShareCite";
+import type { HeritageRecord } from "@/lib/heritage-record";
+import type { PageLayout } from "@/lib/page-layout";
+import { fromKathmandu, placeOf, yearsAgo } from "@/lib/record-insights";
+
+interface RecordHeroProps {
+  record: HeritageRecord;
+  layout: PageLayout;
+}
+
+interface Fact {
+  icon: typeof CalendarDays;
+  label: string;
+  value: React.ReactNode;
+  note?: string;
+}
+
+/**
+ * The record at a glance: the photograph beside its label, as a museum hangs
+ * an object beside its card. The card carries every fact the record holds,
+ * each with what it means ("1806" and "220 years ago"; "Tansen" and how far
+ * that is from Kathmandu), so a record with one line of description still
+ * answers what, when, where and on whose word in the first screen.
+ */
+export function RecordHero({ record, layout }: RecordHeroProps) {
+  const lead = record.media[0];
+  const hasImage = Boolean(lead?.thumbSrc || lead?.mediumSrc || lead?.src);
+  const photos = record.media.filter((m) => m.kind === "image").length;
+  const place = placeOf(record);
+  const periodLabel = layout.facts.find((f) => f.value === record.period)?.label ?? "Date";
+
+  const facts: Fact[] = [];
+  if (record.period) {
+    facts.push({ icon: CalendarDays, label: periodLabel, value: record.period, note: yearsAgo(record.period) });
+  }
+  if (place || record.coordinates) {
+    facts.push({
+      icon: MapPin,
+      label: "Where",
+      value: place || "Nepal",
+      note: record.coordinates ? fromKathmandu(record.coordinates) : undefined,
+    });
+  }
+  facts.push({
+    icon: Landmark,
+    label: "Kind",
+    value: record.type || record.ontology?.classLabel,
+    note: record.ontology && record.type !== record.ontology.classLabel ? record.ontology.classLabel : undefined,
+  });
+  if (record.citations.length) {
+    const names = [...new Set(record.citations.map((c) => c.name).filter(Boolean))];
+    facts.push({
+      icon: BookMarked,
+      label: "Source",
+      value: names.join(", ") || "Cited",
+      note: record.wikidataId ? `Item ${record.wikidataId}` : undefined,
+    });
+  }
+
+  return (
+    <header className="bg-hero text-hero-foreground">
+      <div className="mx-auto max-w-7xl px-5 pt-6 pb-10 md:px-8 md:pb-12">
+        <nav aria-label="Breadcrumb" className="mb-6 text-sm opacity-80">
+          <ol className="flex flex-wrap gap-x-2">
+            {layout.breadcrumb.map((b, i) => (
+              <li key={b.label} className="flex gap-2">
+                {i > 0 && <span aria-hidden>/</span>}
+                {b.href ? (
+                  <Link href={b.href} className="underline-offset-4 hover:underline">
+                    {b.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page">{b.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+          {/* The photograph, whole: never cropped, framed in the hero's own dark. */}
+          <figure className="order-2 m-0 lg:order-1">
+            {hasImage ? (
+              <Poster
+                name={record.name}
+                image={lead}
+                size="medium"
+                priority
+                fit="contain"
+                className="aspect-[4/3] max-h-[34rem] w-full bg-black/25"
+              />
+            ) : (
+              <Poster name={record.name} className="aspect-[4/3] w-full" />
+            )}
+            {hasImage && (
+              <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs opacity-75">
+                <span>
+                  {lead.credit} ·{" "}
+                  {lead.sourceUrl ? (
+                    <a href={lead.sourceUrl} rel="noopener noreferrer" className="underline underline-offset-2">
+                      {lead.licence}
+                    </a>
+                  ) : (
+                    lead.licence
+                  )}
+                </span>
+                {photos > 1 && (
+                  <a href="#gallery" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+                    <Images className="size-3.5" aria-hidden />
+                    {photos} photographs
+                  </a>
+                )}
+              </figcaption>
+            )}
+          </figure>
+
+          <div className="order-1 flex flex-col gap-6 lg:order-2">
+            <div className="space-y-3">
+              <p className="label-caps flex items-center gap-2 opacity-80">
+                <span className="size-2 bg-brand-gold" aria-hidden />
+                {layout.breadcrumb[1]?.label ?? record.category} · {record.type}
+              </p>
+              <h1 className="text-4xl text-balance md:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">{record.name}</h1>
+              {record.nameNe && (
+                <p className="font-serif text-xl opacity-85" lang="ne">
+                  {record.nameNe}
+                </p>
+              )}
+              {record.summary && <p className="max-w-[46ch] font-serif text-lg leading-relaxed opacity-90">{record.summary}</p>}
+            </div>
+
+            {/* Hairlines between the cells come from a 1px gap over a rule-coloured ground. */}
+            <dl className="grid grid-cols-2 gap-px border border-current/20 bg-current/20">
+              {facts.map((f) => (
+                <div key={f.label} className="flex flex-col gap-2 bg-hero p-3 sm:flex-row sm:gap-3 sm:p-4">
+                  <f.icon className="mt-0.5 size-4 shrink-0 text-brand-gold" aria-hidden />
+                  <div className="min-w-0">
+                    <dt className="label-caps opacity-70">{f.label}</dt>
+                    <dd className="mt-1 font-serif text-lg leading-tight break-words sm:text-xl">{f.value}</dd>
+                    {f.note && <dd className="mt-1 text-sm opacity-75">{f.note}</dd>}
+                  </div>
+                </div>
+              ))}
+            </dl>
+
+            {record.themes.length > 0 && (
+              <ul className="flex flex-wrap gap-2" aria-label="Traditions">
+                {record.themes.map((t) => (
+                  <li key={`${t.kind}-${t.label}`} className="border border-current/40 px-3 py-1 text-sm">
+                    {t.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <ShareCite title={record.name} slug={record.slug} />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

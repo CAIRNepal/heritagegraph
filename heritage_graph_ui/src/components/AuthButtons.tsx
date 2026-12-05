@@ -4,7 +4,15 @@ import { useTranslations } from 'next-intl';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { IconDotsVertical, IconLogout, IconUserCircle, IconMedal } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconFiles,
+  IconLayoutDashboard,
+  IconLogout,
+  IconMedal,
+  IconPencilPlus,
+  IconUserCircle,
+} from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { archivalSecondaryButton } from '@/lib/shell-styles';
@@ -121,7 +129,7 @@ export default function AuthSection() {
     .toUpperCase();
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <>
       <ConfirmActionDialog
         open={signOutConfirmOpen}
         onOpenChange={setSignOutConfirmOpen}
@@ -134,29 +142,22 @@ export default function AuthSection() {
           await signOut({ callbackUrl: '/' });
         }}
       />
-      {backendInitError && (
-        <Alert variant="destructive" className="max-w-xs py-2 text-left">
-          <AlertTitle className="text-xs">Could not reach the server</AlertTitle>
-          <AlertDescription className="text-xs">{backendInitError}</AlertDescription>
-        </Alert>
-      )}
       <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2 px-2">
-          <SimpleRankAvatar
-            src={userImage}
-            tier={userTier}
-            size="sm"
-          />
-          <div className="hidden sm:flex flex-col items-start">
-            <span className="truncate max-w-[120px] text-sm font-medium leading-tight">
-              {userName}
-            </span>
-            <span className={`text-[10px] font-medium leading-tight ${tierInfo.ringClass.replace('ring-', 'text-').replace(' dark:ring-', ' dark:text-')}`}>
-              {tierInfo.name}
-            </span>
-          </div>
-          <IconDotsVertical className="h-4 w-4 text-muted-foreground" />
+        {/* One square control, the size of the bar's others. The name and rank
+            it used to print beside the avatar are in the menu it opens. */}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={tNav('accountMenu', { name: userName })}
+          className="relative size-11 shrink-0 rounded-none border border-border hover:border-foreground hover:bg-transparent"
+        >
+          <SimpleRankAvatar src={userImage} tier={userTier} size="sm" />
+          {/* A server problem is flagged on the button and explained in the
+              menu; printed in the bar, it pushed the avatar off the row. */}
+          {backendInitError ? (
+            <IconAlertTriangle className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-background text-destructive" aria-hidden="true" />
+          ) : null}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" sideOffset={4}>
@@ -176,12 +177,31 @@ export default function AuthSection() {
             </div>
           </div>
         </DropdownMenuLabel>
+        {backendInitError ? (
+          <Alert variant="destructive" className="mx-1 my-1 w-auto py-2 text-left">
+            <IconAlertTriangle aria-hidden="true" />
+            <AlertTitle className="text-xs">Could not reach the server</AlertTitle>
+            <AlertDescription className="text-xs">{backendInitError}</AlertDescription>
+          </Alert>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link href="/dashboard" className="flex items-center gap-2">
-              <IconUserCircle className="h-4 w-4" />
+              <IconLayoutDashboard className="h-4 w-4" />
               {tNav('dashboard')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/contribute" className="flex items-center gap-2">
+              <IconPencilPlus className="h-4 w-4" />
+              {tNav('contribute')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/contribute/my-contributions" className="flex items-center gap-2">
+              <IconFiles className="h-4 w-4" />
+              {tNav('mySubmissions')}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
@@ -213,6 +233,6 @@ export default function AuthSection() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    </div>
+    </>
   );
 }

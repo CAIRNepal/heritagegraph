@@ -1,0 +1,184 @@
+import { API_URL, REVALIDATE_SECONDS } from "@/lib/config";
+
+/**
+ * Typed client for the backend's public catalog (`/api/v1/cidoc/public/records/`).
+ * Server-side only: the browser reaches data through this app's own route handlers.
+ *
+ * Failure model, which pages depend on:
+ *   - 404 for a record  -> `CatalogNotFoundError` (render "not found")
+ *   - anything else bad -> `CatalogUnavailableError` (render the error page; never "not found",
+ *     so an outage cannot be mistaken for a missing record or get cached as one).
+ */
+
+export interface ApiImage {
+  url: string;
+  thumb_url: string;
+  medium_url: string;
+  file: string;
+  description_url: string;
+  license: string;
+  license_url: string;
+  artist: string;
+  source: string;
+}
+
+export interface ApiCard {
+  id: string;
+  wikidata_id: string | null;
+  /** Always the local hg-<kind>-<pk> reference, even when id is a QID. */
+  ref?: string;
+  category: string;
+  kind: string;
+  class_label: string;
+  name: string;
+  name_ne: string;
+  summary: string;
+  type: string;
+  location: string;
+  image: ApiImage | null;
+}
+
+export interface ApiRelation {
+  predicate: string;
+  label: string;
+  direction: "out" | "in";
+  source_citation: string;
+  target: {
+    id: string;
+    wikidata_id: string | null;
+    name: string;
+    category: string | null;
+    class_label: string;
+    image: ApiImage | null;
+    linkable: boolean;
+    /** The related record's own dating fact, e.g. date_label "Built", date "1702". */
+    date?: string;
+    date_label?: string;
+  };
+}
+
+export interface ApiRecord extends ApiCard {
+  labels: Record<string, string>;
+  paragraphs: string[];
+  facts: { label: string; value: string }[];
+  coordinates: { lat: number; lng: number } | null;
+  media: ApiImage[];
+  relations: ApiRelation[];
+  sources: { name: string; citation: string; url: string }[];
+  field_provenance: Record<string, string>;
+  ontology: { class_label: string; class_iri: string; crm_label: string; crm_iri: string };
+  external_ids: Record<string, string>;
+  license: string;
+  access_tier: string;
+  updated_at: string | null;
+  canonical: boolean;
+}
+
+export interface ApiList {
+  q: string;
+  category: string;
+  counts: Record<string, number>;
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  results: ApiCard[];
+}
+
+export interface ListParams {
+  category?: string;
+  q?: string;
+  hasImage?: boolean;
+  sort?: "name" | "recent";
+  page?: number;
+  pageSize?: number;
+}
+
+export class CatalogNotFoundError extends Error {
+  constructor(what: string) {
+    super(`Not found: ${what}`);
+    this.name = "CatalogNotFoundError";
+  }
+}
+
+export class CatalogUnavailableError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "CatalogUnavailableError";
+  }
+}
+
+const TIMEOUT_MS = Number(process.env.CATALOG_TIMEOUT_MS) || 8000;
+const RETRIES = 1;
+
+const BASE = "/api/v1/cidoc/public/records/";
+
+/**
+ * When the backend is reached over the internal network (plain http), Django with
+ * SECURE_SSL_REDIRECT would answer every request with a redirect to https. The backend trusts
+ * X-Forwarded-Proto from the proxy tier, so an internal caller states that TLS was terminated
+ * upstream. Only sent for API_INTERNAL_URL, never for a public URL.
+ */
+const INTERNAL_HEADERS: Record<string, string> = {
+  ...(process.env.API_INTERNAL_URL ? { "X-Forwarded-Proto": "https" } : {}),
+  /*
+   * Every page this site renders reads the catalog from this one server, so to
+   * the backend all of it is one IP. The shared server-only key gives those
+   * reads their own throttle budget instead of the per-IP anonymous one a
+   * single crawler could exhaust. Runtime, server-only: never NEXT_PUBLIC_.
+   */
+  ...(process.env.LANDING_SERVER_KEY
+    ? { "X-HeritageGraph-Server-Key": process.env.LANDING_SERVER_KEY }
+    : {}),
+};
+
+async function request<T>(path: string, params: URLSearchParams, what: string): Promise<T> {
+  const query = params.toString();
+  const url = `${API_URL}${path}${query ? `?${query}` : ""}`;
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RETRIES; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: "application/json", ...INTERNAL_HEADERS },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        next: { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
+      });
+      if (res.status === 404) throw new CatalogNotFoundError(what);
+      // 4xx other than 404 means we sent something wrong; retrying will not help.
+      if (res.status >= 400 && res.status < 500) {
+        throw new CatalogUnavailableError(`Catalog rejected the request (${res.status})`, res.status);
+      }
+      if (!res.ok) {
+        lastError = new CatalogUnavailableError(`Catalog error (${res.status})`, res.status);
+        continue;
+      }
+      return (await res.json()) as T;
+    } catch (e) {
+      if (e instanceof CatalogNotFoundError) throw e;
+      if (e instanceof CatalogUnavailableError && e.status && e.status < 500) throw e;
+      lastError = e;
+    }
+  }
+  if (lastError instanceof CatalogUnavailableError) throw lastError;
+  throw new CatalogUnavailableError(
+    lastError instanceof Error ? `Catalog unreachable: ${lastError.message}` : "Catalog unreachable",
+  );
+}
+
+export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
+  const params = new URLSearchParams();
+  if (p.category) params.set("category", p.category);
+  if (p.q) params.set("q", p.q);
+  if (p.hasImage) params.set("has_image", "1");
+  if (p.sort) params.set("sort", p.sort);
+  if (p.page && p.page > 1) params.set("page", String(p.page));
+  if (p.pageSize) params.set("page_size", String(p.pageSize));
+  return request<ApiList>(BASE, params, "catalog list");
+}
+
+export function fetchCatalogRecord(id: string): Promise<ApiRecord> {
+  return request<ApiRecord>(`${BASE}${encodeURIComponent(id)}/`, new URLSearchParams(), id);
+}

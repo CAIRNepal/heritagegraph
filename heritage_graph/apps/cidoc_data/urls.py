@@ -8,6 +8,7 @@ from apps.graph.views import (
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from .public_catalog_views import public_record, public_records
 from .views import *
 
 router = DefaultRouter()
@@ -134,4 +135,6 @@ urlpatterns = [
     path("discovery/", public_discovery, name="public-discovery"),
     path("featured/", public_featured, name="public-featured"),
     path("related/", related_entities, name="related-entities"),
+    path("public/records/", public_records, name="public-records"),
+    path("public/records/<str:ref>/", public_record, name="public-record"),
 ]

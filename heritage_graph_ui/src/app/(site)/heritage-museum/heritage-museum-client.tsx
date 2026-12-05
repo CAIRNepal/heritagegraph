@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { IconLayoutSidebarLeftExpand, IconRoute } from '@tabler/icons-react';
+import { IconChevronLeft, IconChevronRight, IconLayoutSidebarLeftExpand, IconRoute, IconX } from '@tabler/icons-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,6 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { nearbyPlaces, placesOf, type AtlasPlace, type EraId } from '@/lib/heritage-atlas/atlas-model';
 import { useAtlasRelief } from '@/lib/heritage-atlas/use-atlas-relief';
 import { attachRelations, kgNeighborhoodToGraph } from '@/lib/heritage-museum/live-graph';
-import { enrichMuseumGraph } from '@/lib/heritage-museum/museum-graph';
 import {
   LENSES,
   eraCounts,
@@ -28,6 +27,7 @@ import {
 import { API_BASE, useHeritageCollection } from '@/lib/heritage-museum/use-heritage-collection';
 import { fetchKgNeighborhood } from '@/lib/kg-graph';
 import { downloadJson } from '@/lib/provenance';
+import { cn } from '@/lib/utils';
 
 import type { GraphData, GraphLink, GraphNode, HgCategory } from './heritage-data';
 import { CollectionNotices, useCollectionErrorMessage } from './components/CollectionNotices';
@@ -40,7 +40,7 @@ import { MapLens } from './components/lenses/MapLens';
 import { KeyboardHelp } from './components/museum/KeyboardHelp';
 import { LENS_PANEL_ID, LensTabs } from './components/museum/LensTabs';
 import { PeriodFilter } from './components/museum/PeriodFilter';
-import { RecordPanel, type TourState } from './components/museum/RecordPanel';
+import { RecordPanel } from './components/museum/RecordPanel';
 import { exportVisibleGraphPayload } from './utils/exportGraph';
 
 /** The record panel sits beside the stage from this width; below it, under it. */
@@ -90,6 +90,7 @@ export function HeritageMindMapClient() {
   const [tour, setTour] = useState<{ stops: string[]; k: number } | null>(null);
   const [mapCommand, setMapCommand] = useState<(MapCommand & { n: number }) | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const switchSource = useCallback(() => {
     if (collection.switchTo(dataSource === 'demo' ? 'live' : 'demo')) {
@@ -108,9 +109,9 @@ export function HeritageMindMapClient() {
     setKind(initial.kind);
     setEra(initial.era);
     setSearchQuery(initial.q);
-    // The illustrated corpus is self-contained and always renders, so it is the
-    // default; the live graph loads when the URL or the visitor asks for it.
-    if (initial.source === 'live') collection.switchTo('live');
+    // The live reviewed graph is the default (useHeritageCollection decides);
+    // a citable link may still pin either collection explicitly.
+    if (initial.source) collection.switchTo(initial.source);
     // Runs once; the collection is stable enough for a one-shot read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -171,6 +172,13 @@ export function HeritageMindMapClient() {
     setSelectedId(node.id);
     setRailOpen(false);
     stageRef.current?.scrollTo({ top: 0 });
+    // Below lg the page scrolls, not the stage: bring the record's top back
+    // into view, under the site bar and the sticky lens toolbar.
+    const root = rootRef.current;
+    if (root && !window.matchMedia(RAIL_QUERY).matches) {
+      const top = root.getBoundingClientRect().top + window.scrollY - 64;
+      if (window.scrollY > top) window.scrollTo({ top });
+    }
   }, []);
   const selectByUser = useCallback(
     (node: GraphNode) => {
@@ -210,9 +218,18 @@ export function HeritageMindMapClient() {
       return { ...cur, k };
     });
   }, []);
-  const tourState: TourState | null = tour
-    ? { k: tour.k, n: tour.stops.length, onPrev: () => tourStep(-1), onNext: () => tourStep(1), onEnd: () => setTour(null) }
-    : null;
+  // One pager for both: Previous/Next walk the list, or the walk through time when one is on.
+  const pager = tour
+    ? {
+        label: ta('tourStop', { k: tour.k + 1, n: tour.stops.length }),
+        onPrev: tour.k > 0 ? () => tourStep(-1) : undefined,
+        onNext: tour.k < tour.stops.length - 1 ? () => tourStep(1) : undefined,
+      }
+    : {
+        label: index >= 0 ? tl('position', { k: index + 1, n: visibleNodes.length }) : null,
+        onPrev: prev ? () => selectByUser(prev) : undefined,
+        onNext: next ? () => selectByUser(next) : undefined,
+      };
 
   // ── Keyboard: 1–2 lenses, / search, ←/→ previous/next, Esc ends a walk ─────
   useEffect(() => {
@@ -285,7 +302,6 @@ export function HeritageMindMapClient() {
           const nodes = [...current.nodes, ...newNodes.filter((n) => !have.has(n.id))];
           const links = [...current.links, ...newLinks.filter((l) => !haveLinks.has(linkKey(l)))];
           attachRelations(nodes, links);
-          enrichMuseumGraph({ nodes, links });
           return { nodes, links };
         });
         toast.success(t('expand.added', { count: newNodes.length, name: node.label }));
@@ -320,6 +336,22 @@ export function HeritageMindMapClient() {
   }, []);
 
   // ── Pieces ─────────────────────────────────────────────────────────────────
+  const sourceControls = (summary: boolean, title?: React.ReactNode) => (
+    <RailControls
+      dataSource={dataSource}
+      demoCount={collection.demoCount}
+      liveLoading={liveLoading}
+      onSwitchSource={switchSource}
+      provenance={dataSource === 'demo' ? collection.demoProvenance : null}
+      liveApiBase={dataSource === 'live' ? API_BASE : null}
+      datasetMeta={dataSource === 'live' ? datasetMeta : null}
+      onExportJson={dataSource === 'live' ? handleExportJson : undefined}
+      showSummary={summary}
+      title={title}
+      className={title ? 'gap-3' : undefined}
+    />
+  );
+
   const rail = (
     <CollectionRail
       allNodes={fullGraph?.nodes ?? []}
@@ -331,30 +363,17 @@ export function HeritageMindMapClient() {
       kind={kind}
       onKindChange={setKind}
       onResetFilters={resetFilters}
-      showTitle={railColumn}
+      otherFiltersActive={era != null}
+      loading={loading || liveLoading}
       controls={
-        <RailControls
-          dataSource={dataSource}
-          demoCount={collection.demoCount}
-          liveLoading={liveLoading}
-          onSwitchSource={switchSource}
-          provenance={dataSource === 'demo' ? collection.demoProvenance : null}
-          liveApiBase={dataSource === 'live' ? API_BASE : null}
-          datasetMeta={dataSource === 'live' ? datasetMeta : null}
-          onExportJson={dataSource === 'live' ? handleExportJson : undefined}
-        />
+        railColumn ? (
+          // The column heads with what it lists: the museum, and which collection.
+          sourceControls(false, <h1 className="font-serif text-xl leading-tight whitespace-nowrap text-foreground">{t('title')}</h1>)
+        ) : (
+          sourceControls(true)
+        )
       }
-      filters={
-        <div className="grid gap-2.5">
-          <PeriodFilter era={era} onEra={setEra} counts={periodCounts} />
-          {datedCount > 1 ? (
-            <Button type="button" onClick={startTour} className="w-full">
-              <IconRoute className="size-4" aria-hidden />
-              {ta('tour')}
-            </Button>
-          ) : null}
-        </div>
-      }
+      filters={<PeriodFilter era={era} onEra={setEra} counts={periodCounts} />}
     />
   );
 
@@ -372,7 +391,6 @@ export function HeritageMindMapClient() {
         onLens={setLens}
         onSelect={selectByUser}
         onShowConnectionsOnMap={showConnectionsOnMap}
-        tour={tourState}
       />
     ) : null;
 
@@ -427,16 +445,13 @@ export function HeritageMindMapClient() {
       );
     }
     return (
-      <div className="px-4 pt-5 pb-12 sm:px-6 lg:px-[clamp(1.25rem,3vw,2.75rem)] lg:pt-7">
+      <div className="px-4 pt-4 pb-12 sm:px-6 lg:px-[clamp(1.25rem,3vw,2.75rem)] lg:pt-6">
         <ExhibitView
           node={selectedNode}
           connections={connections}
           dataSource={dataSource}
-          onPrev={prev ? () => selectByUser(prev) : undefined}
-          onNext={next ? () => selectByUser(next) : undefined}
           onExpand={dataSource === 'live' ? () => void expandNode(selectedNode) : undefined}
           expanding={expanding}
-          onShowOnMap={selectedPlace ? () => setLens('map') : undefined}
         />
       </div>
     );
@@ -445,7 +460,10 @@ export function HeritageMindMapClient() {
   const fullBleed = lens === 'map';
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground">
+    // Below lg the museum is an ordinary scrolling page: boxed to the screen,
+    // a phone held sideways left the record a 220px strip. From lg up it is a
+    // fixed-height workspace whose rail, stage and panel scroll on their own.
+    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col bg-background text-foreground lg:h-full lg:overflow-hidden">
       {/* One short announcement per move, instead of re-reading the whole panel. */}
       <p className="sr-only" aria-live="polite">
         {selectedNode ? tl('announce', { label: selectedNode.label, lens: tl(lens), k: index + 1, n: visibleNodes.length }) : ''}
@@ -455,37 +473,60 @@ export function HeritageMindMapClient() {
         liveError={liveError}
         liveLoading={liveLoading}
         liveCount={liveGraph ? liveGraph.nodes.length : null}
+        unmappedCount={collection.unmapped}
         onRetry={retryLive}
         onShowDemo={switchSource}
         onDismiss={collection.dismissLiveError}
       />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+      {/* No page bar: the title and the collection switch head the collection
+          column, and the lens toolbar is the only row above the record. Two
+          stacked bars cost ~120px before any content. */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_21rem]">
         {railColumn ? (
           <aside aria-label={tx('browseCollection')} className="min-h-0 border-r border-border">
             {rail}
           </aside>
         ) : null}
 
-        <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
+        <div className="flex min-h-0 min-w-0 flex-col lg:grid lg:grid-rows-[auto_minmax(0,1fr)]">
+          <div className="sticky top-16 z-20 flex items-center gap-1.5 border-b border-border bg-background px-3 py-2 sm:gap-2 sm:px-4 lg:static">
+            {!railColumn ? <h1 className="sr-only">{t('title')}</h1> : null}
             {!railColumn ? (
               <Button type="button" variant="outline" size="sm" onClick={() => setRailOpen(true)} aria-label={tx('browseCollection')}>
                 <IconLayoutSidebarLeftExpand className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{tx('browseCollection')}</span>
+                <span className="hidden md:inline">{tx('browseCollection')}</span>
               </Button>
             ) : null}
             <LensTabs lens={lens} onLens={setLens} counts={lensCounts} />
-            {/* Position and shortcuts are for wide, keyboard screens; on a phone
-                they pushed the stage down by a whole row. */}
-            <span className="ml-auto hidden items-center gap-3 sm:flex">
-              {index >= 0 ? (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {tl('position', { k: index + 1, n: visibleNodes.length })}
+            {tour ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setTour(null)} aria-label={ta('tourEnd')}>
+                <IconX className="size-4" aria-hidden />
+                <span className="hidden lg:inline">{ta('tourEnd')}</span>
+              </Button>
+            ) : datedCount > 1 ? (
+              <Button type="button" variant="outline" size="sm" onClick={startTour} aria-label={ta('tour')} title={ta('tour')}>
+                <IconRoute className="size-4" aria-hidden />
+                <span className="hidden lg:inline">{tl('walk')}</span>
+              </Button>
+            ) : null}
+
+            <div className="ml-auto flex items-center gap-1">
+              <Button type="button" variant="ghost" size="icon" className="size-10 lg:size-8" onClick={pager.onPrev} disabled={!pager.onPrev} aria-label={tx('previousAria')}>
+                <IconChevronLeft className="size-4" aria-hidden />
+              </Button>
+              {pager.label ? (
+                <span className={cn('hidden min-w-[4.5rem] text-center text-xs tabular-nums sm:inline', tour ? 'font-medium text-primary' : 'text-muted-foreground')}>
+                  {pager.label}
                 </span>
               ) : null}
-              <KeyboardHelp />
-            </span>
+              <Button type="button" variant="ghost" size="icon" className="size-10 lg:size-8" onClick={pager.onNext} disabled={!pager.onNext} aria-label={tx('nextAria')}>
+                <IconChevronRight className="size-4" aria-hidden />
+              </Button>
+              <span className="ml-1 hidden sm:inline-flex">
+                <KeyboardHelp />
+              </span>
+            </div>
           </div>
 
           <div
@@ -493,15 +534,15 @@ export function HeritageMindMapClient() {
             id={LENS_PANEL_ID}
             role="tabpanel"
             aria-labelledby={`museum-lens-${lens}`}
-            className={fullBleed && wide ? 'min-h-0 overflow-hidden' : 'min-h-0 overflow-auto'}
+            className={fullBleed && wide ? 'min-h-0 overflow-hidden' : 'min-h-0 lg:overflow-auto'}
           >
-            {fullBleed && !wide ? <div className="h-[62vh] min-h-[420px]">{stage}</div> : stage}
+            {fullBleed && !wide ? <div className="h-[min(70svh,40rem)] min-h-[20rem]">{stage}</div> : stage}
             {!wide && panel ? <div className="border-t border-border px-4 pt-5 pb-10 sm:px-6">{panel}</div> : null}
           </div>
         </div>
 
         {wide && panel ? (
-          <aside aria-label={selectedNode?.label} className="min-h-0 overflow-auto border-l border-border p-[18px]">
+          <aside aria-label={selectedNode?.label} className="min-h-0 overflow-auto border-l border-border px-5 py-5">
             {panel}
           </aside>
         ) : null}

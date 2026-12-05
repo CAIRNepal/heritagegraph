@@ -147,8 +147,8 @@ export function NotificationBell() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative overflow-visible">
-          <Bell className="h-5 w-5" />
+        <Button variant="ghost" size="icon" aria-label="Notifications" className="relative size-11 shrink-0 overflow-visible rounded-none border border-border hover:border-foreground hover:bg-transparent">
+          <Bell className="size-4" aria-hidden="true" />
           {unreadCount > 0 ?
             <span className="pointer-events-none absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background">
               {unreadCount > 99 ? "99+" : unreadCount}

@@ -8,7 +8,7 @@ from apps.graph.kg_engine.museum_graph_enrichment import (
     temporal_hint_from_instance,
 )
 from apps.graph.kg_engine.uris import resource_base
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 
 class MuseumGraphEnrichmentTests(TestCase):
@@ -148,7 +148,8 @@ class MuseumGraphEnrichmentTests(TestCase):
         self.assertIsNotNone(nodes[monument_iri]["lat"])
         self.assertEqual(nodes[monument_iri]["lat"], nodes[place_iri]["lat"])
 
-    def test_wikimedia_images_for_known_label(self):
+    def test_no_demo_corpus_backfill_for_known_label(self):
+        """Live nodes never borrow prose or images from the frontend demo file."""
         base = resource_base().rstrip("/")
         monument_iri = f"{base}/monument/99"
         nodes = {
@@ -162,14 +163,9 @@ class MuseumGraphEnrichmentTests(TestCase):
             },
         }
         enrich_museum_graph_nodes(nodes, [])
-        self.assertTrue(nodes[monument_iri].get("imageUrl"))
-        self.assertTrue(nodes[monument_iri].get("images"))
-        self.assertEqual(nodes[monument_iri].get("imageSource"), "demo_wikimedia_label_match")
-        self.assertIn("Buddha", nodes[monument_iri].get("comment") or "")
-        self.assertEqual(
-            nodes[monument_iri].get("narrativeSource"),
-            "demo_corpus_label_match",
-        )
+        self.assertFalse(nodes[monument_iri].get("imageUrl"))
+        self.assertFalse(nodes[monument_iri].get("comment"))
+        self.assertNotIn("demo", str(nodes[monument_iri].get("narrativeSource")))
 
     def test_borrowed_coordinates_are_marked_and_flow_inward_only(self):
         """A temple may borrow its town's point; a district must not take a temple's."""
@@ -199,3 +195,35 @@ class MuseumGraphEnrichmentTests(TestCase):
         nodes = {stub: {"id": stub, "label": "Boudhanath", "lat": None, "long": None, "inceptionYear": None}}
         enrich_museum_graph_nodes(nodes, [])
         self.assertEqual(nodes[stub]["coordinateSource"], "gazetteer")
+
+
+class CollapseClusterDuplicatesTest(SimpleTestCase):
+    def test_cluster_collapses_to_canonical_and_edges_repoint(self):
+        from apps.graph.kg_engine.museum_graph_enrichment import (
+            collapse_cluster_duplicates,
+        )
+
+        nodes = {
+            "a": {"id": "a", "label": "Boudha", "clusterId": "c1", "canonicalMemberId": "b"},
+            "b": {"id": "b", "label": "Boudhanath", "clusterId": "c1", "canonicalMemberId": "b"},
+            "p": {"id": "p", "label": "Kathmandu"},
+        }
+        edges = [
+            {"source": "a", "target": "p", "predicate": "located_at"},
+            {"source": "b", "target": "p", "predicate": "located_at"},
+            {"source": "a", "target": "b", "predicate": "same_as"},
+        ]
+        kept, out = collapse_cluster_duplicates(nodes, edges)
+        self.assertEqual(set(kept), {"b", "p"})
+        self.assertEqual(kept["b"]["clusterAliases"], ["Boudha"])
+        self.assertEqual(kept["b"]["clusterMembers"], ["a", "b"])
+        self.assertEqual(out, [{"source": "b", "target": "p", "predicate": "located_at"}])
+
+    def test_singleton_cluster_untouched(self):
+        from apps.graph.kg_engine.museum_graph_enrichment import (
+            collapse_cluster_duplicates,
+        )
+
+        nodes = {"a": {"id": "a", "label": "A", "clusterId": "c"}}
+        kept, _ = collapse_cluster_duplicates(nodes, [])
+        self.assertNotIn("clusterAliases", kept["a"])

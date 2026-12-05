@@ -35,7 +35,7 @@ from rest_framework import authentication, exceptions
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
-from .dev_auth_utils import dev_auth_enabled
+from .dev_auth_utils import dev_auth_email_permitted, dev_auth_enabled
 from .models import UserProfile
 
 logger = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ class DevHeaderAuthentication(authentication.BaseAuthentication):
             return None
 
         email = (request.headers.get("X-Dev-User") or "").strip().lower()
-        if not email:
+        if not email or not dev_auth_email_permitted(email):
             return None
 
         user, _created = User.objects.get_or_create(email=email)

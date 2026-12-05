@@ -67,6 +67,7 @@ urlpatterns = [
     path("graph/", include("apps.graph.urls")),
     # Versioned API (recommended for new clients)
     path("api/v1/data/", include("apps.heritage_data.urls")),
+    path("api/v1/data/", include("apps.dataset_submissions.urls")),
     path("api/v1/data/", include("apps.document_processing.urls")),
     path("api/v1/cidoc/", include("apps.cidoc_data.urls")),
     path("api/v1/graph/", include("apps.graph.urls")),
@@ -104,7 +105,9 @@ if getattr(settings, "PASSWORD_AUTH_PATHS_ENABLED", False):
             name="token_refresh",
         ),
     ]
-    if dev_auth_enabled():
-        urlpatterns.append(
-            path("api/dev/login/", DevLoginView.as_view(), name="dev_login")
-        )
+
+# Dev login is gated by its own rule (APP_ENV: development, or allowlisted staging;
+# never production), independent of the password token routes above, so staging can
+# use it without reopening /api/token/.
+if dev_auth_enabled():
+    urlpatterns.append(path("api/dev/login/", DevLoginView.as_view(), name="dev_login"))

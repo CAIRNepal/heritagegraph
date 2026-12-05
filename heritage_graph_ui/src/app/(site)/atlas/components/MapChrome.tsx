@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { IconChevronDown, IconChevronUp } from '@tabler/icons-react';
 
 import { ERAS, eraOf, type AtlasPlace } from '@/lib/heritage-atlas/atlas-model';
 import { NODE_TYPE_CONFIG } from '@/app/(site)/heritage-museum/heritage-data';
@@ -38,9 +39,9 @@ interface MapControlsProps {
 /** Extent and base-map switches, and the key, over the top-left of the map. */
 export function MapControls({ onExtent, basemap, onBasemap, colorBy, onColorBy, places }: MapControlsProps) {
   const { t, eraName, eraSpan } = useAtlasWords();
-  // Open on wide screens; on a phone the key would cover most of the map.
-  const [keyOpen, setKeyOpen] = useState(true);
-  useEffect(() => setKeyOpen(window.matchMedia('(min-width: 640px)').matches), []);
+  // Closed until asked for: open, it covered the map's north-west on every
+  // screen, and the markers' colours are the record kinds the rail already names.
+  const [keyOpen, setKeyOpen] = useState(false);
   const rows: [string, string][] =
     colorBy === 'kind'
       ? [...new Map(places.map((p) => [p.node.nodeType, NODE_TYPE_CONFIG[p.node.nodeType]])).values()]
@@ -67,9 +68,10 @@ export function MapControls({ onExtent, basemap, onBasemap, colorBy, onColorBy, 
           aria-expanded={keyOpen}
           aria-controls="atlas-key"
           onClick={() => setKeyOpen((o) => !o)}
-          className="label-caps cursor-pointer text-left text-foreground"
+          className="label-caps inline-flex cursor-pointer items-center gap-1 text-left text-foreground"
         >
-          {t('mapKey')} {keyOpen ? '▴' : '▾'}
+          {t('mapKey')}
+          {keyOpen ? <IconChevronUp className="size-3.5" aria-hidden /> : <IconChevronDown className="size-3.5" aria-hidden />}
         </button>
         <div id="atlas-key" hidden={!keyOpen} className="grid gap-1">
         <Segmented label={t('colorBy')} value={colorBy} options={[['kind', t('byKind')], ['period', t('byPeriod')]]} onChange={onColorBy} />

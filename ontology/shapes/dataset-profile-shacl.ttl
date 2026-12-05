@@ -1,0 +1,37 @@
+# Dataset-submission profile: what the public catalog needs from every record
+# in an uploaded Turtle dataset. Validated together with
+# generated-heritagegraph-minimal-shacl.ttl (inference off, no owl:imports).
+# Hand-written; keep the class list in step with the catalog's supported
+# classes (structure, monument, festival, deity, person, guthi, ritual).
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix hg: <https://cair-nepal.org/heritagegraph/> .
+@prefix hgds: <https://cair-nepal.org/heritagegraph/shacl/dataset#> .
+
+hgds:DatasetRecordShape a sh:NodeShape ;
+  rdfs:label "Dataset record: supported class and a label" ;
+  sh:targetSubjectsOf rdf:type, rdfs:label ;
+  sh:property [
+    sh:path rdf:type ;
+    sh:qualifiedValueShape [
+      sh:in (
+        hg:ArchitecturalStructure
+        hg:BuddhistMonument
+        hg:Festival
+        hg:Deity
+        crm:E21_Person
+        hg:Guthi
+        hg:RitualEvent
+      )
+    ] ;
+    sh:qualifiedMinCount 1 ;
+    sh:message "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)" ;
+  ] ;
+  sh:property [
+    sh:path rdfs:label ;
+    sh:minCount 1 ;
+    sh:message "Record has no rdfs:label" ;
+  ] .

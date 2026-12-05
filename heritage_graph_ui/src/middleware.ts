@@ -14,7 +14,7 @@ function pathRequiresLogin(pathname: string): boolean {
   const protectedPrefixes = [
     '/curation',
     '/platform-admin',
-    '/moderate',
+    '/moderation',
     '/account',
     '/progression',
     '/community/reviewer-request',

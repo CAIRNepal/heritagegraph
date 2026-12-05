@@ -12,7 +12,15 @@ from rest_framework import serializers
 
 CIDOC_PREFIX = "/api/v1/cidoc/"
 PUBLIC_FUNCTION_PATHS = frozenset(
-    f"{CIDOC_PREFIX}{name}/" for name in ("discovery", "search", "featured", "related")
+    f"{CIDOC_PREFIX}{name}/"
+    for name in (
+        "discovery",
+        "search",
+        "featured",
+        "related",
+        "public/records",
+        "public/records/{ref}",
+    )
 )
 CATEGORY_KEYS = ["monuments", "festivals", "deities", "persons", "guthis", "rituals"]
 PUBLIC_RECORD_RE = re.compile(

@@ -221,3 +221,12 @@ The design system employs a strict **Sharp (`roundedness: 0`)** geometry across 
 ### Media Plates & Visual Citations
 - Unadorned frames with an attached footer metadata strip containing archival accession number, original photographer/sketch artist, date recorded, and current conservation status.
 - Captions strictly in `body-sm` (`#52525B`) positioned beneath the plate, never overlaid as translucent gradients.
+## Public landing site deviations (`heritage_graph_landing`)
+
+The landing site reads from this system but departs from it on purpose. Its tokens live in `heritage_graph_landing/src/app/globals.css`, which is the source of truth for that app.
+
+- **Palette:** neutral on-surface black and greys replace the maroon primary/accent and the warm greys. `primary`, `accent` and `foreground` are therefore the same colour, so hover states use underline or a background shift, never a colour change.
+- **Hero band:** `--hero` / `--hero-foreground` give the featured banner and record header a dark band in both themes (it does not invert to a light slab in dark mode).
+- **Form fields:** borders use the `outline` token (at least 3:1 against the page) instead of the 1px hairline, and keyboard focus adds a 2px outline in addition to the border change, so focus is visible without relying on a 1px colour shift.
+- **Targets and labels:** interactive controls are at least 44px; `label-caps` is 12px.
+- **Theme:** `color-scheme` follows the active theme, and `theme-color` is set per scheme.

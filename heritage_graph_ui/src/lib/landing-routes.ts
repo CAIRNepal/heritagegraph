@@ -54,10 +54,14 @@ export function landingSearchHref(query: string): string {
   return `${MUSEUM}?${new URLSearchParams({ q }).toString()}`;
 }
 
-/** A featured record's page: the record route, or the museum if the resource is unknown. */
-export function landingRecordHref(resource: string, id: string): string {
-  const segment = RECORD_SEGMENT[resource as LandingCategory];
-  return segment ? `/records/${segment}/${encodeURIComponent(id)}` : MUSEUM;
+/**
+ * A featured record's page: the record route, or the museum if unknown.
+ * `segment` is the record's own registry segment when the API gives it; a
+ * category alone cannot say it (monuments hold structures and monuments).
+ */
+export function landingRecordHref(resource: string, id: string, segment?: string): string {
+  const seg = segment && /^[a-z_]+$/.test(segment) ? segment : RECORD_SEGMENT[resource as LandingCategory];
+  return seg ? `/records/${seg}/${encodeURIComponent(id)}` : MUSEUM;
 }
 
 /** The "View all" destination. */

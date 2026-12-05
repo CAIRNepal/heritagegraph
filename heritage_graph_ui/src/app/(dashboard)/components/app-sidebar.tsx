@@ -131,7 +131,7 @@ function sectionFor(pathname: string): Section {
   if (
     pathname.startsWith('/curation') ||
     pathname.startsWith('/review') ||
-    pathname.startsWith('/moderate')
+    pathname.startsWith('/moderation')
   ) {
     return 'curate';
   }
@@ -259,6 +259,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     icon: IconClipboardList,
                   },
                   {
+                    title: t('myDatasets'),
+                    url: '/contribute/dataset/mine',
+                    icon: IconClipboardList,
+                  },
+                  {
                     title: t('updateExisting'),
                     url: '/contribute/improve',
                     icon: IconSearch,
@@ -313,6 +318,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             { title: t('reviewWorkspace'), url: '/review', icon: IconListCheck },
             { title: t('mergeRequests'), url: '/review/merge-requests', icon: IconGitFork },
           ] : []),
+          ...(isModerator
+            ? [{ title: t('datasetModeration'), url: '/moderation', icon: IconShield }]
+            : []),
           ...(isModerator
             ? [{ title: t('kgProposals'), url: '/curation/kg-proposals', icon: IconLink }]
             : []),

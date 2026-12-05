@@ -102,6 +102,8 @@
     "truthClaims": "सत्य दाबीहरू",
     "reviewWorkspace": "समीक्षा कार्यस्थल",
     "methods": "विधि र डाटा",
+    "myDatasets": "मेरा डेटासेट अपलोडहरू",
+    "datasetModeration": "डेटासेट मोडरेसन",
     "mySubmissions": "मेरा पेसकसहरू",
     "updateExisting": "अवस्थित अद्यावधिक",
     "myProjects": "मेरा परियोजनाहरू",
@@ -115,7 +117,11 @@
     "explore": "अन्वेषण",
     "reference": "सन्दर्भ",
     "dashboardGroup": "ड्यासबोर्ड",
-    "knowledgeHubShort": "ज्ञानकोश"
+    "knowledgeHubShort": "ज्ञानकोश",
+    "menu": "मेनु",
+    "openMenu": "मेनु खोल्नुहोस्",
+    "language": "भाषा",
+    "accountMenu": "{name} को खाता मेनु"
   },
   "user": {
     "home": "गृहपृष्ठ",
@@ -417,7 +423,7 @@
     "subtitle": "कथामार्फत नेपाली सम्पदा अन्वेषण गर्नुहोस्",
     "stats": "{nodes} नोड · {links} सम्बन्ध",
     "dataSource": {
-      "demo": "डेमो डाटा",
+      "demo": "नमुना",
       "live": "लाइभ KG",
       "loading": "लोड हुँदैछ…",
       "label": "Which collection to show"
@@ -434,10 +440,11 @@
     "switchToXr": "कथामा जानुहोस्",
     "liveBadge": "Live graph",
     "graphCapped": "{total} मध्ये सबैभन्दा बढी जोडिएका {shown} वस्तु देखाइँदै — बाँकी हेर्न खोज्नुहोस् वा फिल्टर गर्नुहोस्।",
-    "demoBanner": "{count, plural, =0 {डेमो सङ्ग्रह — छानिएका स्थल र सार्वजनिक ज्ञान ग्राफबाट लिइएका अभिलेख।} other {डेमो सङ्ग्रह — # अभिलेख: छानिएका स्थल र सार्वजनिक ज्ञान ग्राफबाट लिइएका अभिलेख, जसमध्ये अधिकांश विकिडेटाबाट आयात गरिएका र अझै कुनै व्यक्तिले समीक्षा नगरेका छन्।}}",
+    "demoBanner": "{count, plural, =0 {नमुना सङ्ग्रह: समीक्षा गरिएको सार्वजनिक ज्ञान ग्राफको मिति-अङ्कित प्रतिलिपि।} other {नमुना सङ्ग्रह: समीक्षा गरिएको सार्वजनिक ज्ञान ग्राफका # अभिलेखको मिति-अङ्कित प्रतिलिपि। हालका अभिलेखका लागि प्रत्यक्ष (Live) मा जानुहोस्।}}",
     "demoBannerAction": "Switch to the live graph",
     "sparseLive": "The live graph has {count} entities — the corpus is still growing.",
     "sparseLiveContribute": "योगदान गर्नुहोस्",
+    "unmappedLive": "{count, plural, one {# अभिलेख देखाइएको छैन: यसको प्रकार अझै सङ्ग्रहालयमा समावेश छैन।} other {# अभिलेख देखाइएका छैनन्: तिनका प्रकार अझै सङ्ग्रहालयमा समावेश छैनन्।}}",
     "storiesLiveHint": "कथाहरूले चित्रयुक्त स्थान देखाउँछन्। फोटो नभएका हालसालै आयात गरिएका सहित सबै {count} लाइभ वस्तु हेर्न नक्सा वा ग्राफ खोल्नुहोस्।",
     "storiesLiveHintMap": "नक्सा खोल्नुहोस्",
     "storiesLiveHintGraph": "ग्राफ खोल्नुहोस्",
@@ -491,7 +498,10 @@
       "showAll": "सबै देखाउनुहोस्",
       "clearSearch": "खोज मेट्नुहोस्",
       "showingCount": "{total} मध्ये {visible} स्थान",
-      "showingWithMedia": "{count} मा तस्बिर"
+      "showingWithMedia": "{count} मा तस्बिर",
+      "allKinds": "सबै प्रकार",
+      "anyPeriod": "जुनसुकै काल",
+      "clear": "फिल्टर हटाउनुहोस्"
     },
     "legend": {
       "show": "वस्तु प्रकारहरू देखाउनुहोस्",
@@ -532,7 +542,7 @@
       "dismiss": "त्रुटि खारेज गर्नुहोस्",
       "liveUnavailable": "प्रत्यक्ष ज्ञान ग्राफ अहिले उपलब्ध छैन। चित्रसहितको सङ्ग्रह भने चल्छ।",
       "liveTimeout": "प्रत्यक्ष ज्ञान ग्राफले जवाफ दिन धेरै समय लगाइरहेको छ। केही बेरपछि फेरि प्रयास गर्नुहोस्।",
-      "showDemo": "चित्रसहितको सङ्ग्रह देखाउनुहोस्"
+      "showDemo": "नमुना सङ्ग्रह देखाउनुहोस्"
     },
     "empty": {
       "filtersTitle": "फिल्टरसँग मेल खाने नोड छैन",
@@ -641,7 +651,10 @@
         "reviewed": "Community reviewed",
         "curated": "From the curated corpus",
         "inReview": "In review"
-      }
+      },
+      "showAll": "सबै {count} देखाउनुहोस्",
+      "showFewer": "कम देखाउनुहोस्",
+      "onMap": "नक्सामा"
     },
     "ontologyBadges": {
       "cidoc": "CIDOC-CRM",
@@ -770,7 +783,9 @@
       "exhibit": "Exhibit",
       "map": "Map",
       "position": "{k} of {n}",
-      "announce": "{label}, {lens}, {k} of {n}"
+      "announce": "{label}, {lens}, {k} of {n}",
+      "walk": "समयको यात्रा",
+      "endWalk": "यात्रा अन्त्य गर्नुहोस्"
     },
     "record": {
       "openExhibit": "Open the exhibit",
@@ -1882,5 +1897,118 @@
       "body": "कुनै स्मारक, पर्व, देवता, व्यक्ति, गुठी वा विधि छुटेको छ? साइन इन गर्नुहोस्, स्रोतसहित अभिलेख थप्नुहोस्, र यहाँ प्रकाशित हुनुअघि त्यो समीक्षामा जानेछ।",
       "cta": "योगदान सुरु गर्नुहोस्"
     }
+  },
+  "entityPage": {
+    "overviewLabel": "अवलोकन",
+    "alternateNames": "वैकल्पिक नामहरू",
+    "types": "प्रकारहरू",
+    "empty": "यस अभिलेखको थप विवरण अहिलेसम्म प्रकाशित गरिएको छैन।",
+    "signals": {
+      "heading": "एक नजरमा",
+      "vitality": "अस्तित्व",
+      "condition": "अवस्था"
+    },
+    "facts": {
+      "heading": "मुख्य तथ्यहरू",
+      "fields": {
+        "existence_status": "अस्तित्वको स्थिति",
+        "has_architectural_style": "वास्तुकला शैली",
+        "last_known_existence_date": "अन्तिम ज्ञात अस्तित्व",
+        "ritual_type": "अनुष्ठानको प्रकार",
+        "lunar_date_tithi": "चन्द्र तिथि",
+        "recurrence_pattern": "आवृत्ति",
+        "route_description": "मार्ग"
+      }
+    }
+  },
+  "datasetContribute": {
+    "hubCard": {
+      "title": "डाटासेट अपलोड गर्नुहोस् (Turtle)",
+      "description": "आफ्नो विवरणसहित एउटा .ttl फाइल अपलोड गर्नुहोस्। यो तुरुन्तै जाँचिन्छ, अनि मोडरेटरले समीक्षा गर्छन्।",
+      "cta": "डाटासेट अपलोड गर्नुहोस्"
+    }
+  },
+  "datasetModeration": {
+    "nav": "डेटासेट मोडरेसन",
+    "title": "डेटासेट मोडरेसन पङ्क्ति",
+    "intro": "समीक्षाको प्रतीक्षामा रहेका डेटासेट, र स्वीकृत भए पनि आयात असफल भएका डेटासेट। पुरानो पहिले।",
+    "loading": "पङ्क्ति लोड हुँदैछ…",
+    "empty": "समीक्षाको प्रतीक्षामा केही छैन।",
+    "loadError": "मोडरेसन पङ्क्ति लोड गर्न सकिएन।",
+    "notAuthorised": "अनुमति छैन",
+    "notAuthorisedBody": "डेटासेट मोडरेसन मोडरेटरहरूले मात्र प्रयोग गर्न सक्छन्।",
+    "checkingAccess": "तपाईंको पहुँच जाँच हुँदैछ…",
+    "cols": {
+      "title": "शीर्षक",
+      "institution": "संस्था",
+      "contributor": "योगदानकर्ता",
+      "submitted": "पेस गरिएको",
+      "records": "अभिलेख",
+      "status": "अवस्था",
+      "flags": "चेतावनी"
+    },
+    "flagExisting": "चेतावनी: विद्यमान अभिलेख अद्यावधिक हुन्छन्",
+    "flagSensitive": "चेतावनी: संवेदनशील चिह्नित",
+    "flagNone": "छैन",
+    "review": "समीक्षा",
+    "showingFirst": "{count} मध्ये पहिलो {shown} पेसकीहरू देखाइँदैछ।",
+    "back": "पङ्क्तिमा फर्कनुहोस्",
+    "loadingOne": "पेसकी लोड हुँदैछ…",
+    "loadOneError": "यो पेसकी लोड गर्न सकिएन।",
+    "submittedBy": "{name} ले {date} मा पेस गरेको",
+    "detailsHeading": "विवरण",
+    "institution": "संस्था",
+    "licence": "इजाजतपत्र",
+    "description": "विवरण",
+    "rights": "अधिकार कथन",
+    "sensitiveField": "संवेदनशील सामग्री",
+    "yes": "छ",
+    "no": "छैन",
+    "downloadTtl": "Turtle फाइल डाउनलोड गर्नुहोस्",
+    "downloadError": "फाइल डाउनलोड गर्न सकिएन।",
+    "sensitiveBannerTitle": "संवेदनशील सामग्री भएको भनी चिह्नित",
+    "sensitiveBannerBody": "यो पेसकी v1 मा स्वीकृत गर्न सकिँदैन। कारणसहित अस्वीकार गर्न सकिन्छ।",
+    "previewHeading": "प्रकाशित हुने अभिलेखहरू",
+    "previewIntro": "यो डेटासेट स्वीकृत भए यी सूची अभिलेखहरू सिर्जना वा अद्यावधिक हुनेछन्।",
+    "previewEmpty": "यो डेटासेटबाट कुनै सूची अभिलेख प्रकाशित हुँदैन।",
+    "previewLabel": "लेबल",
+    "previewKey": "प्रकार",
+    "previewAction": "कार्य",
+    "actionCreate": "सिर्जना",
+    "actionUpdate": "अद्यावधिक",
+    "existingHeading": "चेतावनी: यी अभिलेखहरू पहिले नै छन्",
+    "existingBody": "स्वीकृत गर्दा तलका विद्यमान अभिलेखहरू अद्यावधिक हुनेछन्।",
+    "existingSourceCatalog": "सार्वजनिक सूचीमा",
+    "existingSourceGraph": "ग्राफमा",
+    "existingCheckFailed": "यो डेटासेट जाँच गर्दा विद्यमान अभिलेखको जाँच चल्न सकेन। स्वीकृत गर्दा विद्यमान अभिलेख अद्यावधिक हुन सक्छन्।",
+    "acknowledge": "यी विद्यमान अभिलेखहरू अद्यावधिक हुनेछन् भन्ने म बुझ्छु",
+    "actionsHeading": "निर्णय",
+    "approve": "स्वीकृत गर्नुहोस्",
+    "approving": "स्वीकृत हुँदैछ…",
+    "reject": "अस्वीकार गर्नुहोस्",
+    "rejectReasonLabel": "अस्वीकार गर्ने कारण (योगदानकर्तालाई देखाइन्छ)",
+    "rejectConfirm": "अस्वीकार पुष्टि गर्नुहोस्",
+    "rejecting": "अस्वीकार हुँदैछ…",
+    "rejectReasonRequired": "पेसकी अस्वीकार गर्न कारण आवश्यक छ।",
+    "cancel": "रद्द गर्नुहोस्",
+    "retry": "आयात फेरि प्रयास गर्नुहोस्",
+    "retrying": "फेरि प्रयास हुँदैछ…",
+    "selfApproval": "तपाईंले आफ्नै पेसकी स्वीकृत गर्न सक्नुहुन्न; अर्को मोडरेटरले गर्नुपर्छ।",
+    "sensitiveBlocked": "यो पेसकी संवेदनशील सामग्री भएको भनी चिह्नित छ र v1 मा स्वीकृत गर्न सकिँदैन।",
+    "conflict": "यो पेसकी अब यो कार्य गर्न मिल्ने अवस्थामा छैन। हालको अवस्था हेर्न पुनः लोड गर्नुहोस्।",
+    "forbidden": "तपाईंलाई यो गर्ने अनुमति छैन।",
+    "actionError": "कार्य असफल भयो। फेरि प्रयास गर्नुहोस्।",
+    "networkError": "सर्भरसँग सम्पर्क हुन सकेन। फेरि प्रयास गर्नुहोस्।",
+    "importFailedHeading": "आयात असफल",
+    "importFailedBody": "स्वीकृति भयो तर आयात पूरा भएन। त्रुटि:",
+    "importIncompleteHeading": "आयात पूरा भएन",
+    "importIncompleteBody": "यो पेसकी स्वीकृत भयो तर आयात पूरा भएन। आयात पूरा गर्न पुनः प्रयास गर्नुहोस्।",
+    "importFailedNoNote": "कुनै त्रुटि सन्देश अभिलेख गरिएको छैन।",
+    "approvedDone": "स्वीकृत र प्रकाशित भयो।",
+    "rejectedDone": "पेसकी अस्वीकार गरियो।",
+    "rejectionReason": "अस्वीकारको कारण",
+    "historyHeading": "इतिहास",
+    "historyEntry": "{status}, {actor} द्वारा, {date} मा",
+    "system": "प्रणाली"
   }
 }

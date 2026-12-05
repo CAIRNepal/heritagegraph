@@ -104,7 +104,15 @@ The app authenticates via Google. Without valid credentials the login page will 
    - `http://frontend.localhost/api/auth/callback/google` (Docker)
 6. Copy the **Client ID** and **Client Secret** into the `.env` files above.
 
-> **Skip for quick testing:** Set `HERITAGEGRAPH_DEV_AUTH=true` in `heritage_graph/.env` and `NEXT_PUBLIC_DEV_AUTH=true` in `heritage_graph_ui/.env.local`. This enables a dev-only email login that bypasses Google OAuth. Run `python manage.py seed_dev_users` once, then pick **Admin**, **Curator** or **Researcher** under *Development sign-in* on `/auth/login` to simulate each role (see `documentation/auth/AUTH.md`). Never enable this in production.
+> **Skip for quick testing (dev email login, no Google OAuth):**
+>
+> | Mode | Backend | Frontend | Who can sign in |
+> |---|---|---|---|
+> | **development** (localhost) | repo-root `.env`: `HERITAGEGRAPH_DEV_AUTH=true` | `heritage_graph_ui/.env.local`: `NEXT_PUBLIC_DEV_AUTH=true` | any email |
+> | **staging** | `APP_ENV=staging`, `HERITAGEGRAPH_DEV_AUTH=true`, `DEV_AUTH_ALLOWED_EMAILS=developer@localhost,curator@localhost,@cair-nepal.org` | build with `NEXT_PUBLIC_APP_ENV=staging`, `NEXT_PUBLIC_DEV_AUTH=true` | only allowlisted emails / `@domain` suffixes |
+> | **production** | `APP_ENV=production` (the default) | — | never; off regardless of flags |
+>
+> Run `python manage.py seed_dev_users` once, then pick **Admin**, **Curator** or **Researcher** under *Development sign-in* on `/auth/login` to simulate each role (see `documentation/auth/AUTH.md`). Django's dev settings read the **repo-root** `.env` (the same file docker compose uses), not `heritage_graph/.env`. Staging with an empty allowlist stays off, the seeded identities must be in the allowlist to sign in there, and staging never re-opens `/api/token/`. With `docker-compose.prod.yml` the same variables (`APP_ENV`, `HERITAGEGRAPH_DEV_AUTH`, `DEV_AUTH_ALLOWED_EMAILS`) are passed through; rebuild the frontend after changing them.
 
 ---
 
