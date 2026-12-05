@@ -460,7 +460,8 @@ RDF_INFERRED_GRAPH_URI = os.environ.get(
     "RDF_INFERRED_GRAPH_URI",
     "https://cair-nepal.org/heritagegraph/graph/inferred",
 )
-# Promote OCR/agent auto-accepted triples into the public graph.
+# Machine output is never auto-accepted, so this stays off by default; promotion to
+# the public graph follows human reviewer acceptance, not a confidence score.
 RDF_KG_PROMOTE_ON_AUTO_ACCEPT = os.environ.get(
     "RDF_KG_PROMOTE_ON_AUTO_ACCEPT", "false"
 ).lower() in {"1", "true", "yes", "y", "on"}
