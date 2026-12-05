@@ -1,0 +1,2933 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for contributors, developers, API users, partners, and AI integrations">
+      
+      
+        <meta name="author" content="CAIR-Nepal">
+      
+      
+        <link rel="canonical" href="https://cairnepal.github.io/heritagegraph/contribution/DATASET_SUBMISSION_MAPPING/">
+      
+      
+        <link rel="prev" href="../DATASET_MODERATION_GUIDE/">
+      
+      
+        <link rel="next" href="../DATASET_PILOT_NOTES/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Dataset to catalog mapping - HeritageGraph Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dataset-submission-turtle-to-catalog-mapping" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="HeritageGraph Documentation" class="md-header__button md-logo" aria-label="HeritageGraph Documentation" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HeritageGraph Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dataset to catalog mapping
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/CAIRNepal/heritagegraph" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    heritagegraph
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../SYSTEM_OVERVIEW/" class="md-tabs__link">
+          
+  
+  
+  Start here
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../FORMS/" class="md-tabs__link">
+          
+  
+  
+  Contribution
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../knowledge-graph/RDF_ENGINE/" class="md-tabs__link">
+          
+  
+  
+  Knowledge graph
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ontology/ONTOLOGY/" class="md-tabs__link">
+          
+  
+  
+  Ontology
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../auth/AUTH/" class="md-tabs__link">
+          
+  
+  
+  Authentication
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/VERSIONING/" class="md-tabs__link">
+          
+  
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../deployment/DEPLOYMENT/" class="md-tabs__link">
+          
+  
+  
+  Deployment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer/CONVENTIONS/" class="md-tabs__link">
+          
+  
+  
+  Developer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../performance/CACHING/" class="md-tabs__link">
+          
+  
+  
+  Performance
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../i18n/TRANSLATION/" class="md-tabs__link">
+          
+  
+  
+  i18n
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pipelines/OCR/" class="md-tabs__link">
+          
+  
+  
+  Pipelines
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../TECHNICAL_DEBT/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="HeritageGraph Documentation" class="md-nav__button md-logo" aria-label="HeritageGraph Documentation" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="logo">
+
+    </a>
+    HeritageGraph Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/CAIRNepal/heritagegraph" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    heritagegraph
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SYSTEM_OVERVIEW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FEATURE_WALKTHROUGH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TROUBLESHOOTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribution
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FORMS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATASET_UPLOAD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset upload guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATASET_MODERATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset moderation guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset to catalog mapping
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset to catalog mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-data-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What data exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-resource-iri-to-row" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Resource IRI to row
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Classes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-properties-to-row-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Properties to row fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Properties to row fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#common-to-all-seven" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common to all seven
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#per-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per class
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-relations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Relations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-the-first-shapes-must-require" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. What the first shapes must require
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-publication-flags-and-datasource-credit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Publication flags and DataSource credit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-gaps-and-open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Gaps and open questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-fixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Fixture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-decisions-implemented-in-ticket-161" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Decisions (implemented in ticket #161)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-decisions-implemented-in-ticket-163-unpublish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Decisions (implemented in ticket #163, unpublish)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATASET_PILOT_NOTES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset pilot notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/TESTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge graph
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Knowledge graph
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge-graph/RDF_ENGINE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RDF engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge-graph/PIPELINE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ontology
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Ontology
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/ONTOLOGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry & CIDOC mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Authentication
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OAuth & sessions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH_ROLES_DEVELOPER_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roles & permissions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/VERSIONING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/DEPLOYMENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/DOKPLOY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dokploy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/deploy_on_coolify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coolify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/LANDING_SITE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public landing site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/CONVENTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/SKILLS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Performance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/CACHING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/SEARCH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    i18n
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    i18n
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../i18n/TRANSLATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translation workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipelines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Pipelines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipelines/OCR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OCR (suspended)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TECHNICAL_DEBT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical debt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ARCHIVED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archived Sphinx site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-data-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What data exists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-resource-iri-to-row" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Resource IRI to row
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Classes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-properties-to-row-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Properties to row fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Properties to row fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#common-to-all-seven" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common to all seven
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#per-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per class
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-relations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Relations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-the-first-shapes-must-require" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. What the first shapes must require
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-publication-flags-and-datasource-credit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Publication flags and DataSource credit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-gaps-and-open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Gaps and open questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-fixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Fixture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-decisions-implemented-in-ticket-161" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Decisions (implemented in ticket #161)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-decisions-implemented-in-ticket-163-unpublish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Decisions (implemented in ticket #163, unpublish)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="dataset-submission-turtle-to-catalog-mapping">Dataset submission: Turtle to catalog mapping</h1>
+<p>Research spike for issue #160 (sub-issue of spec #152). It fixes the mapping that
+ticket #161 (catalog sync on approval) implements, and what the first shapes
+require. Everything below was read from the code at the time of writing.</p>
+<h2 id="1-what-data-exists">1. What data exists</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Shape</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/wikidata/heritage-snapshot.json</code> (frozen, 477 entities, 303 images)</td>
+<td>JSON: labels en/ne/new, one English description, instanceOf, claims (P131, P276, P825...), coord, image, inception</td>
+<td>Imported by <code>import_wikidata_heritage</code> straight into Postgres rows. Closest realistic content. Not Turtle.</td>
+</tr>
+<tr>
+<td><code>data/reconciled/danam-heritagegraph.nq</code> (DANAM)</td>
+<td>N-Quads, ~23.6k subjects, instance IRIs under <code>https://data.cair-nepal.org/heritagegraph/</code></td>
+<td><strong>Not in the repo</strong>; only the importer (<code>danam_import/</code>) and <code>documentation/research/DANAM_CORPUS_INTEGRATION_REPORT.md</code> exist. Imported via <code>LodExternalIdentity</code>, never by loading into <code>graph/public</code>.</td>
+</tr>
+<tr>
+<td><code>contribute-test-data/*.csv</code></td>
+<td>Form test rows</td>
+<td>Not RDF.</td>
+</tr>
+<tr>
+<td><code>ontology/*.ttl</code>, <code>ontology/lod/*.ttl</code></td>
+<td>T-Box, void, linkset, SKOS</td>
+<td>No instance data.</td>
+</tr>
+</tbody>
+</table>
+<p>There is <strong>no real Bhaktapur dataset in Turtle in the repo</strong>. The fixture
+<code>heritage_graph/apps/dataset_submissions/tests/fixtures/sample_bhaktapur.ttl</code> is
+derived from four Wikidata snapshot entities (Nyatapola, Bhairavnath temple,
+Biska Jatra, Bhairava) and is illustrative only. <strong>The real pilot file is still
+needed</strong> (section 8).</p>
+<h2 id="2-resource-iri-to-row">2. Resource IRI to row</h2>
+<p><code>apps/graph/kg_engine/uris.py</code>:</p>
+<ul>
+<li><code>resource_uri_for_instance(row)</code> gives <code>{RDF_RESOURCE_BASE_URI}/{registry key}/{pk}</code>. The key comes from <code>cidoc_registry_keys.DJANGO_MODEL_TO_REGISTRY_CLASS_KEY</code> (<code>structure</code>, <code>monument</code>, <code>festival</code>, <code>deity</code>, <code>person</code>, <code>guthi</code>, <code>ritual</code>).</li>
+<li><code>metadata_model_and_pk_for_resource_uri(iri)</code> is the inverse: exactly two path segments, key resolves to a <code>MetaData</code> model. It returns the pk as a <strong>string with no existence check</strong>.</li>
+<li>All seven models use <code>AutoField</code> integer pks, and <code>HeritageAssertion.object_id</code> / <code>object_object_id</code> are <code>PositiveIntegerField</code>. A contributor cannot mint a pk, and a UUID or slug cannot be one.</li>
+<li>Precedent for foreign IRIs: <code>LodExternalIdentity(external_iri, content_type, object_id)</code> (Wikidata and DANAM importers). It makes re-imports idempotent.</li>
+</ul>
+<p><strong>Recommended rule (one rule):</strong></p>
+<ol>
+<li>Subject IRI must be <code>{resource base}/&lt;key&gt;/&lt;token&gt;</code>, <code>&lt;key&gt;</code> one of the seven keys, <code>&lt;token&gt;</code> matching <code>[A-Za-z0-9._-]{1,64}</code>.</li>
+<li>Resolve in this order. (a) A <code>LodExternalIdentity</code> with <code>external_iri</code> equal to the subject IRI whose row exists: update it. (b) <code>&lt;token&gt;</code> is all digits and a row of that model with that pk exists: update it (this is how a file updates a record already on the site). (c) Otherwise create a new row with an auto pk and write <code>LodExternalIdentity(external_iri=&lt;subject IRI&gt;, import_pass="dataset_submission")</code>.</li>
+<li>Never create a row with a contributor-chosen pk (sequence collisions). A digits-only token that matches no row is treated as new (case c), not as an error.</li>
+<li>The public IRI of a created row is the pk-derived one (<code>resource/&lt;key&gt;/&lt;pk&gt;</code>, <code>hg-&lt;key&gt;-&lt;pk&gt;</code> on the site). The contributor's IRI stays resolvable through the identity row and is kept in the submission's named graph. The spec line "contributor's IRI is kept as the canonical IRI" cannot hold without changing <code>resource_uri_for_instance</code>; recommend we do not.</li>
+<li>The <code>&lt;key&gt;</code> in the IRI must agree with the subject's <code>rdf:type</code> class (section 3); a mismatch is a validation error.</li>
+</ol>
+<p>Note <code>LodExternalIdentity.external_iri</code> is globally unique (<code>URLField</code>, max 500). Two datasets using the same IRI hit the same row, which is the spec's "later dataset overwrites" decision. The LOD dereference does not resolve identity IRIs today; confirm whether it should.</p>
+<h2 id="3-classes">3. Classes</h2>
+<p>Catalog is <code>apps/cidoc_data/public_catalog.py</code> <code>KINDS</code>. Class IRIs come from the registry <code>classUri</code> and <code>ontology/shapes/generated-heritagegraph-minimal-shacl.ttl</code>. <code>hg:</code> is <code>https://cair-nepal.org/heritagegraph/</code>, <code>crm:</code> is <code>http://www.cidoc-crm.org/cidoc-crm/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Model</th>
+<th><code>rdf:type</code> the file must use</th>
+<th>CRM class (catalog)</th>
+<th>Shape exists</th>
+<th>Required by shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>structure</td>
+<td>ArchitecturalStructure</td>
+<td><code>hg:ArchitecturalStructure</code></td>
+<td>E22</td>
+<td>yes</td>
+<td>label</td>
+</tr>
+<tr>
+<td>monument</td>
+<td>Monument</td>
+<td><code>hg:BuddhistMonument</code></td>
+<td>E22</td>
+<td>yes</td>
+<td>label</td>
+</tr>
+<tr>
+<td>festival</td>
+<td>Festival</td>
+<td><code>hg:Festival</code></td>
+<td>E7</td>
+<td>yes</td>
+<td>label</td>
+</tr>
+<tr>
+<td>deity</td>
+<td>Deity</td>
+<td><code>hg:Deity</code></td>
+<td>E28</td>
+<td>yes</td>
+<td>label</td>
+</tr>
+<tr>
+<td>person</td>
+<td>Person</td>
+<td><code>crm:E21_Person</code></td>
+<td>E21</td>
+<td>yes</td>
+<td>label</td>
+</tr>
+<tr>
+<td>guthi</td>
+<td>Guthi</td>
+<td><code>hg:Guthi</code></td>
+<td>E74</td>
+<td>yes</td>
+<td>label, <code>hg:guthiType</code></td>
+</tr>
+<tr>
+<td>ritual</td>
+<td>RitualEvent</td>
+<td><code>hg:RitualEvent</code></td>
+<td>E7</td>
+<td>yes</td>
+<td>label</td>
+</tr>
+</tbody>
+</table>
+<p>Mismatch: <code>KINDS["monument"].class_iri</code> says <code>hg:Monument</code>, which does not exist in the ontology. The registry class (and the shape target) is <code>hg:BuddhistMonument</code>. Accept <code>hg:BuddhistMonument</code> in files; correct the catalog constant separately.</p>
+<p>Subclasses: shapes target the exact class. The ontology defines subclasses such as <code>hg:ReligiousStructure</code> and <code>hg:DhungeDhara</code> (DANAM uses them). With inference <code>none</code>, a subclass-typed node is not guaranteed a shape. v1: require one of the seven exact IRIs. Later: map <code>ReligiousStructure</code> to Temple, <code>WaterStructure</code> to Pokhari, plus <code>DhungeDhara</code>, <code>Stupa</code>, <code>Chaitya</code> onto <code>structure_type</code> (same table as <code>danam_import/constants.py</code> <code>STRUCTURE_TYPE_BY_RDF</code>).</p>
+<h2 id="4-properties-to-row-fields">4. Properties to row fields</h2>
+<p>Predicate IRIs are the registry <code>slot_uri</code> values (<code>heritageGraph:</code> expands to <code>hg:</code>). Registry slot keys do <strong>not</strong> match Django field names, so #161 needs an explicit table (below). "Catalog shows" comes from the <code>KINDS</code> facts, summary and search fields.</p>
+<h3 id="common-to-all-seven">Common to all seven</h3>
+<table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Row field</th>
+<th>Catalog shows</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rdfs:label</code> @en</td>
+<td><code>name</code> (200 chars)</td>
+<td>title, search</td>
+<td>English label, else first <code>ne</code>. <code>has_publishable_label</code> needs &gt;= 2 chars or the row is withheld.</td>
+</tr>
+<tr>
+<td><code>rdfs:label</code> all languages</td>
+<td><code>labels</code> JSON <code>{"en":..., "ne":...}</code></td>
+<td><code>name_ne</code> = <code>labels["ne"]</code>, Devanagari search</td>
+<td>Keep <code>ne</code> and <code>new</code> only if Devanagari (as the Wikidata importer does).</td>
+</tr>
+<tr>
+<td><code>crm:P3_has_note</code></td>
+<td><code>note</code> (structure, monument, festival, deity, guthi, ritual); <strong><code>biography</code> for person</strong> (no <code>note</code> field)</td>
+<td>summary, paragraphs</td>
+<td>No ontology predicate exists for a general description; <code>MetaData.description</code> stays unmapped. Prefer the @en literal.</td>
+</tr>
+<tr>
+<td><code>rdf:type</code></td>
+<td>which model</td>
+<td>class label, ontology block</td>
+<td>section 3</td>
+</tr>
+<tr>
+<td><code>schema:image</code> (not in shapes; the public projection already emits it)</td>
+<td><code>media</code> JSON <code>[{url, license, licenseUrl, artist, source, descriptionUrl}]</code></td>
+<td>image on card and record</td>
+<td>Only <code>https://</code> URLs are shown. A bare URL carries no licence (gap 5).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="per-class">Per class</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Predicate</th>
+<th>Row field</th>
+<th>Catalog shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>structure, monument</td>
+<td><code>hg:hasArchitecturalStyle</code></td>
+<td><code>architectural_style</code> (structure only; Pagoda, Shikhara, Stupa, Dome, Mughal, Rana_Neoclassical, Mixed, Other)</td>
+<td>"Architectural style" (structure)</td>
+</tr>
+<tr>
+<td>structure, monument</td>
+<td><code>hg:existenceStatus</code></td>
+<td><code>existence_status</code> (Extant, PartiallyExtant, Destroyed, Lost, Hypothetical, Unknown)</td>
+<td>"Status"</td>
+</tr>
+<tr>
+<td>structure, monument</td>
+<td><code>geo:asWKT</code> <code>POINT(lon lat)</code></td>
+<td><code>point</code> (CharField <code>"lat, lng"</code> when GIS is off; reuse <code>wikidata_import._point</code>)</td>
+<td>map coordinates</td>
+</tr>
+<tr>
+<td>structure, monument</td>
+<td><code>crm:P55_has_current_location</code> to an IRI</td>
+<td><code>location_name</code> = label of the target node if it is in the file; <strong>no row or edge in v1</strong> (Location is not a catalog class)</td>
+<td>"Location"</td>
+</tr>
+<tr>
+<td>structure</td>
+<td><code>crm:P46_is_composed_of</code>, <code>hg:managedByGuthi</code>, <code>hg:participatesInRitual</code></td>
+<td>edge (section 5)</td>
+<td>relations</td>
+</tr>
+<tr>
+<td>festival, ritual</td>
+<td><code>hg:ritualType</code></td>
+<td><code>ritual_type</code> (ritual, choices) or <code>festival_type</code> (festival, free text)</td>
+<td>"Type"</td>
+</tr>
+<tr>
+<td>festival, ritual</td>
+<td><code>hg:lunarDateTithi</code>, <code>hg:recurrencePattern</code></td>
+<td><code>lunar_date_tithi</code>, <code>recurrence_pattern</code> (ritual only; festival has no such field)</td>
+<td>facts (ritual)</td>
+</tr>
+<tr>
+<td>festival, ritual</td>
+<td><code>hg:routeDescription</code></td>
+<td><code>route_description</code></td>
+<td>summary</td>
+</tr>
+<tr>
+<td>festival, ritual</td>
+<td><code>crm:P7_took_place_at</code></td>
+<td><code>location_name</code> from the target's label if in the file</td>
+<td>"Location"</td>
+</tr>
+<tr>
+<td>festival, ritual</td>
+<td><code>hg:invokesDeity</code>, <code>crm:P9i_forms_part_of</code>, <code>crm:P9_consists_of</code>, <code>hg:managedByGuthi</code>, <code>hg:performedByGroup</code>, <code>crm:P8_took_place_on_or_within</code></td>
+<td>edge</td>
+<td>relations</td>
+</tr>
+<tr>
+<td>ritual</td>
+<td><code>crm:P14_carried_out_by</code></td>
+<td><code>performed_by</code> only when the object is a literal; IRI targets become an edge</td>
+<td>"Performed by"</td>
+</tr>
+<tr>
+<td>deity</td>
+<td><code>hg:hasReligiousTradition</code></td>
+<td><code>religious_tradition</code> (CharField) from the target's label if in file, else skipped</td>
+<td>"Tradition"</td>
+</tr>
+<tr>
+<td>deity</td>
+<td><code>hg:isInvokedInRitual</code></td>
+<td>edge</td>
+<td>relations</td>
+</tr>
+<tr>
+<td>person</td>
+<td><code>hg:expertiseArea</code></td>
+<td><code>occupation</code></td>
+<td>"Occupation"</td>
+</tr>
+<tr>
+<td>person</td>
+<td><code>crm:P107i_is_current_or_former_member_of</code>, <code>crm:P14i_performed</code></td>
+<td>edge</td>
+<td>relations</td>
+</tr>
+<tr>
+<td>person</td>
+<td>none</td>
+<td><code>aliases</code>, <code>birth_date</code>, <code>death_date</code> have <strong>no usable predicate</strong>; the ontology has <code>hg:birthTimespan</code> / <code>hg:deathTimespan</code> as relations to a TimeSpan node</td>
+<td>"Born", "Died" unreachable in v1</td>
+</tr>
+<tr>
+<td>guthi</td>
+<td><code>hg:guthiType</code></td>
+<td><code>guthi_type</code> (SiGuthi, JatraGuthi, PujaGuthi, TempleGuthi, NashaGuthi, SanaGuthi, SanGuthi, RajGuthi, Other)</td>
+<td>"Type"</td>
+</tr>
+<tr>
+<td>guthi</td>
+<td><code>hg:performsRitual</code>, <code>crm:P50i_is_current_keeper_of</code>, <code>crm:P107_has_current_or_former_member</code></td>
+<td>edge</td>
+<td>relations</td>
+</tr>
+</tbody>
+</table>
+<p>Not reachable from any ontology predicate, so Turtle cannot supply them in v1: <code>structure_type</code> (set <code>Other</code>, or derive from subclass later), <code>construction_date</code>, <code>condition</code>, <code>monument_type</code>, festival <code>date</code> and <code>duration</code>, <code>guthi.location</code>, <code>guthi.managed_structures</code>, ritual <code>date</code>. The only long-text predicate is <code>P3_has_note</code>.</p>
+<p>Unmapped triples stay in the named graph only (as the spec says). Enum values that match no choice produce a validation warning and are skipped, not guessed.</p>
+<h2 id="5-relations">5. Relations</h2>
+<p>The catalog reads <code>HeritageAssertion</code> rows (<code>public_catalog.relations_for</code>) with <code>reconciliation_status="accepted"</code>, <code>asserted_property</code> starting <code>relationship.</code>, an object entity set, <code>supersedes</code> null, and both ends passing <code>published_metadata_q()</code>.</p>
+<ul>
+<li>An object-valued predicate whose target is another subject in the file, or an existing row of one of the seven classes, becomes <code>HeritageAssertion(content_type, object_id, object_content_type, object_object_id, asserted_property="relationship.&lt;slot key&gt;", asserted_value="", reconciliation_status="accepted", confidence="likely", source=&lt;DataSource&gt;, source_citation=&lt;dataset citation&gt;, contributed_by="dataset:&lt;submission uuid&gt;", attributed_to_agent=same)</code>. <code>contributed_by</code> must not be in <code>TEST_ASSERTION_CONTRIBUTORS</code>. Resolve targets with the section 2 rule. Idempotency key: (subject, object, asserted_property), as in <code>wikidata_import._upsert_edge</code>.</li>
+<li>The code after <code>relationship.</code> is the <strong>registry slot key</strong>, not the predicate local name. Build the table by reversing <code>get_effective_registry_payload()</code> <code>slot_uri</code>, not by hand. Examples: <code>hg:invokesDeity</code> to <code>invokes_deity</code>, <code>hg:participatesInRitual</code> to <code>participates_in_ritual</code>, <code>hg:managedByGuthi</code> to <code>managed_by_guthi</code>, <code>crm:P46_is_composed_of</code> to <code>has_component</code>, <code>crm:P9i_forms_part_of</code> to <code>is_part_of_festival</code>, <code>crm:P9_consists_of</code> to <code>includes_ritual_event</code>, <code>hg:hasReligiousTradition</code> to <code>has_religious_tradition</code>, <code>hg:isInvokedInRitual</code> to <code>is_invoked_in_ritual</code>, <code>crm:P50i_is_current_keeper_of</code> to <code>holds_custody_of</code>, <code>crm:P107_has_current_or_former_member</code> to <code>has_membership</code>, <code>crm:P107i_is_current_or_former_member_of</code> to <code>member_of_group</code>, <code>crm:P14i_performed</code> to <code>carried_out_activity</code>, <code>hg:performsRitual</code> to <code>performs_ritual</code>, <code>crm:P7_took_place_at</code> to <code>took_place_at</code>, <code>crm:P55_has_current_location</code> to <code>has_current_location</code>.</li>
+<li><code>PREDICATE_LABELS</code> in the catalog covers only some codes; others display as the capitalised code. Not a blocker.</li>
+<li><code>dedicated_to</code> and <code>located_in</code> (used by the Wikidata importer and the catalog labels) have <strong>no ontology predicate</strong>, and <code>commissioned_by</code> is declared in the ontology but is not a registry slot. They cannot be written as ontology predicates in a Turtle file in v1. Decision needed: add predicates, or rely on <code>crm:P55_has_current_location</code> for "located at".</li>
+<li>Targets outside the seven classes (E53 Place, Tradition, Production...) produce no edge in v1.</li>
+<li>An edge waits until both ends are published; <code>rdf_signals._publish_edges_touching</code> projects it when the second end is published, so creation order does not matter.</li>
+</ul>
+<h2 id="6-what-the-first-shapes-must-require">6. What the first shapes must require</h2>
+<p>The generated shapes require a label for all seven (guthi also <code>hg:guthiType</code>); everything else is optional and the shapes are open. The "dataset profile" shapes should add, for every subject in the resource namespace:</p>
+<table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exactly one <code>rdf:type</code>, from the seven IRIs in section 3</td>
+<td>the class is the dispatch key; a file with only unsupported classes must report "nothing publishable"</td>
+</tr>
+<tr>
+<td><code>rdfs:label</code> min 1, at least one <code>@en</code> or <code>@ne</code></td>
+<td><code>name</code> needs a value; Nepali label feeds <code>name_ne</code></td>
+</tr>
+<tr>
+<td>label length &gt;= 2</td>
+<td><code>has_publishable_label</code>, otherwise the row is created but withheld</td>
+</tr>
+<tr>
+<td>IRI <code>&lt;key&gt;</code> segment equals the class key</td>
+<td>section 2 rule 5</td>
+</tr>
+<tr>
+<td>object-valued predicates are IRIs (<code>sh:nodeKind sh:IRI</code>)</td>
+<td>already in the generated shapes</td>
+</tr>
+<tr>
+<td>guthi: <code>hg:guthiType</code></td>
+<td>already in the generated shapes; model field is required</td>
+</tr>
+</tbody>
+</table>
+<p>Do not require more in v1. The real data has not been inspected, and the Wikidata snapshot has many valid records with only a label and a note. Optional: a <code>crm:P3_has_note</code> check as a warning (visible text), not an error.</p>
+<h2 id="7-publication-flags-and-datasource-credit">7. Publication flags and DataSource credit</h2>
+<p>A row is visible only when both gates pass. <code>published_metadata_q()</code> (<code>list_visibility.py</code>): <code>status</code> in <code>accepted | merged | published</code> (or null/empty) and <code>access_tier == "public"</code>. <code>is_published_for_rdf()</code> (<code>publication_policy.py</code>): canonical status not withheld, <code>access_tier</code> public, and <code>has_publishable_label</code> (name &gt;= 2 chars).</p>
+<p>Set on every created or updated row:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td><code>"accepted"</code></td>
+</tr>
+<tr>
+<td><code>access_tier</code></td>
+<td><code>"public"</code> (sensitive datasets are blocked at approval)</td>
+</tr>
+<tr>
+<td><code>contributor</code></td>
+<td>submitting user's username on create; an existing row keeps its original <code>contributor</code></td>
+</tr>
+<tr>
+<td><code>name</code>, <code>labels</code></td>
+<td>section 4</td>
+</tr>
+<tr>
+<td><code>source</code> (FK <code>DataSource</code>)</td>
+<td>the submission's DataSource (below)</td>
+</tr>
+<tr>
+<td><code>source_citation</code></td>
+<td>one line: dataset title, institution, licence, submission id</td>
+</tr>
+<tr>
+<td><code>field_sources</code></td>
+<td>optional, per mapped field, e.g. <code>{"labels": "dataset &lt;id&gt;"}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Saving a row fires <code>rdf_signals.queue_entity_projection</code> via <code>transaction.on_commit</code>, which writes the public graph. Catalog sync and the status change share one transaction (spec), so no extra publish call is needed. On update of an existing row, set <code>source</code> and <code>source_citation</code> to the new dataset (spec: attributed to that submission) and overwrite only the fields present in the file.</p>
+<p><strong>DataSource</strong> (<code>cidoc_data.models.DataSource</code>, UUID pk), one per submission, created idempotently (look up by <code>pid</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>submission title</td>
+</tr>
+<tr>
+<td><code>source_type</code></td>
+<td><code>"field_survey"</code> (closest of <code>SOURCE_CATEGORY_CHOICES</code>; there is no "dataset" choice)</td>
+</tr>
+<tr>
+<td><code>citation</code></td>
+<td><code>"&lt;title&gt;. &lt;institution&gt;. Licence: &lt;licence name&gt; &lt;licence IRI&gt;. HeritageGraph dataset submission &lt;uuid&gt;, SHA-256 &lt;hash&gt;."</code></td>
+</tr>
+<tr>
+<td><code>pid</code></td>
+<td>graph IRI <code>.../graph/submission/&lt;uuid&gt;</code> (<code>url</code> stays blank)</td>
+</tr>
+<tr>
+<td><code>datacite_publisher</code></td>
+<td>institution (the default is <code>"CAIR-Nepal"</code>, so set it)</td>
+</tr>
+<tr>
+<td><code>datacite_creator</code></td>
+<td>contributor display name</td>
+</tr>
+<tr>
+<td><code>datacite_publication_year</code>, <code>datacite_resource_type</code></td>
+<td>approval year, <code>"Dataset"</code></td>
+</tr>
+<tr>
+<td><code>access_tier</code>, <code>ingest_status</code>, <code>contributed_by</code></td>
+<td><code>"public"</code>, <code>"ready"</code>, the submitting user</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>rights statement</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gap: there is no licence column.</strong> <code>DataSource</code> and the catalog have nowhere to store the licence as data, and <code>public_catalog.record()</code> hard-codes <code>"license": "Record data: CC BY 4.0 (CAIR-Nepal)..."</code>. A CC0 or BY-SA dataset would be mislabelled. #161 should either add <code>DataSource.license_iri</code> and read it in <code>record()</code>/<code>sources_for()</code>, or accept licence-in-citation only (visible via <code>sources</code>, headline licence line still wrong). Recommend the column; it is the only schema change this mapping needs.</p>
+<h2 id="8-gaps-and-open-questions">8. Gaps and open questions</h2>
+<ol>
+<li><strong>Real pilot file missing.</strong> Which classes and predicates it uses decides how many facts are reachable. Re-run this note against it before #161 closes.</li>
+<li>New-IRI policy (section 2): confirm opaque tokens, <code>LodExternalIdentity</code> binding, pk-derived public IRI.</li>
+<li>Licence column (section 7).</li>
+<li><code>hg:Monument</code> vs <code>hg:BuddhistMonument</code> in <code>KINDS</code> (section 3).</li>
+<li>Images: a bare <code>schema:image</code> has no licence. Decide whether the dataset licence applies, or skip images until a licence-bearing predicate is agreed.</li>
+<li>Facts the catalog shows that Turtle cannot supply (<code>structure_type</code>, dates, persons' birth and death, festival date): add ontology predicates or accept a sparse facts panel.</li>
+<li><code>dedicated_to</code>, <code>located_in</code>, <code>commissioned_by</code> have no usable ontology predicate; Location (E53) is not a catalog class.</li>
+<li>Updating a row owned by another contributor: the spec's "overwrite mapped fields" differs from the Wikidata importer, which only enriches curated rows. Confirm.</li>
+<li>Unpublish must touch only rows created solely by that submission. Track this (for example <code>LodExternalIdentity.import_pass</code> plus the row's <code>source</code>).</li>
+<li><code>point</code> storage depends on GIS availability (<code>"lat, lng"</code> string or PointField); parse WKT in one helper.</li>
+</ol>
+<h2 id="9-fixture">9. Fixture</h2>
+<p><code>heritage_graph/apps/dataset_submissions/tests/fixtures/sample_bhaktapur.ttl</code>: 4 subjects (2 structures, 1 festival, 1 deity), 24 triples, labels in <code>@en</code> and <code>@ne</code>, two relations (<code>hg:participatesInRitual</code> structure to festival, <code>hg:invokesDeity</code> festival to deity). Verified with pySHACL 0.40, <code>inference="none"</code>, against the generated shapes file: conforms. Removing one label gives a <code>MinCount</code> violation on <code>rdfs:label</code>. Expected sync result: 2 structures, 1 festival, 1 deity created (new tokens) and 2 <code>HeritageAssertion</code> edges.</p>
+<h2 id="10-decisions-implemented-in-ticket-161">10. Decisions (implemented in ticket #161)</h2>
+<ul>
+<li>The public IRI of a created row stays pk-derived (<code>resource/&lt;key&gt;/&lt;pk&gt;</code>, <code>hg-&lt;key&gt;-&lt;pk&gt;</code> on the site, Wikidata QID when linked). The spec line "the contributor's IRI is the canonical IRI" does not hold; the contributor's IRI resolves through <code>LodExternalIdentity</code> (<code>import_pass="dataset_submission"</code>) and stays in the submission's named graph.</li>
+<li>Licence column added: <code>DataSource.license_iri</code> (migration <code>0027</code>). <code>public_catalog.record()</code> shows <code>Record data: &lt;label&gt; (&lt;publisher&gt;)</code> for the three CC licences; a blank value keeps the old CC BY 4.0 (CAIR-Nepal) line.</li>
+<li><code>KINDS["monument"].class_iri</code> is now <code>hg:BuddhistMonument</code>.</li>
+<li>Row resolution, field table and relations follow sections 2, 4 and 5. Untagged labels count as English. <code>structure_type</code>, <code>ritual_type</code> and <code>guthi_type</code> fall back to <code>Other</code> on create when the file omits or garbles them. An existing row keeps its original <code>contributor</code>; <code>source</code> and <code>source_citation</code> move to the new dataset.</li>
+<li>The validation report's <code>catalog_preview</code> is filled at upload by a validation step (<code>validation.catalog_preview_step</code>) using the same planner as the sync.</li>
+<li>Not done in v1: removing edges that disappear from a later file, subclass typing, images, and HTTP unpublish.</li>
+</ul>
+<h2 id="11-decisions-implemented-in-ticket-163-unpublish">11. Decisions (implemented in ticket #163, unpublish)</h2>
+<ul>
+<li>Created vs updated is recorded at sync time in <code>DatasetCreatedRow</code> (<code>submission</code>, <code>content_type</code>, <code>object_id</code>; migration <code>0002</code>). Deriving it from <code>LodExternalIdentity</code> was rejected: the identity only keeps the SHA-256 of the batch, which is not unique per submission (the same file can be submitted twice), and <code>row.source</code> alone cannot tell created from updated because the sync moves <code>source</code> on updates.</li>
+<li><code>unpublish_dataset</code> acts on a row only if it is in <code>DatasetCreatedRow</code> for the submission AND its <code>source.pid</code> is still this submission's graph IRI. A row a later dataset updated (its <code>source</code> moved) stays published. Submissions imported before the table existed have no tracked rows, so every row counts as "updated, leave alone"; only their graphs are dropped and their assertions withdrawn.</li>
+<li>Withdrawn rows get <code>status="draft"</code> (withheld by <code>is_published_for_rdf</code> and <code>published_metadata_q</code>; the post_save projection removes them from graph/public; never deleted, a curator can re-publish). Assertions with <code>contributed_by="dataset:&lt;uuid&gt;"</code> and status <code>accepted</code> become <code>superseded</code>. An edge re-asserted by a later dataset carries that dataset's marker and is left alone; an edge that was already accepted before the dataset and was re-marked by it is also withdrawn (not distinguishable).</li>
+<li>The graph and provenance graph are dropped with <code>DROP SILENT GRAPH</code>; a store failure raises <code>CommandError</code> (non-zero exit) before any database change.</li>
+<li>No audit event: the transition table has no state for this and <code>transition()</code> cannot express a same-status event. The action is written to the ops log (<code>logger.warning</code>). The submission stays <code>IMPORTED</code>.</li>
+<li>Idempotent: a second run finds nothing published and no accepted assertions, and reports 0.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

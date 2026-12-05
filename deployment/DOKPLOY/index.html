@@ -746,6 +746,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../../contribution/DATASET_UPLOAD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset upload guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_MODERATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset moderation guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_SUBMISSION_MAPPING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset to catalog mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_PILOT_NOTES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset pilot notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../testing/TESTING/" class="md-nav__link">
         
   
@@ -2616,7 +2728,7 @@ print(U.objects.filter(email='you@example.org').update(is_staff=True, is_superus
 python manage.py setup_roles                       # create Contributors / Reviewers / Moderators groups
 python manage.py setup_roles --assign-superuser    # superusers: Moderators group + expert_curator role
 </code></pre>
-<p>After that, sign out and back in; the <code>/platform-admin/users</code> page can assign reviewer and other roles from the UI. See <a href="../contribution/PLATFORM_WORKFLOWS.md">PLATFORM_WORKFLOWS.md</a> for what each role can do.</p>
+<p>After that, sign out and back in; the <code>/platform-admin/users</code> page can assign reviewer and other roles from the UI. See <a href="../../contribution/PLATFORM_WORKFLOWS/">PLATFORM_WORKFLOWS.md</a> for what each role can do.</p>
 <p>Optionally set <code>DJANGO_SUPERUSER_USERNAME</code>, <code>DJANGO_SUPERUSER_EMAIL</code> and <code>DJANGO_SUPERUSER_PASSWORD</code> on the <code>backend</code> service if you also want a password superuser for <code>/admin/</code> (they are not passed through by the compose file by default; add them to the backend <code>environment:</code> block).</p>
 <h3 id="google-sign-in-troubleshooting">Google sign-in troubleshooting</h3>
 <table>
