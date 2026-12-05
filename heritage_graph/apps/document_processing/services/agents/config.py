@@ -69,6 +69,8 @@ class PipelineConfig:
     # Provenance / named graphs
     provenance_named_graph: bool = True
     write_prov_triples: bool = True
+    # Machine output is never auto-promoted. The routing agent no longer reads this;
+    # it stays off by default so no other caller can promote on a confidence score.
     promote_to_public_graph: bool = False
 
     @classmethod

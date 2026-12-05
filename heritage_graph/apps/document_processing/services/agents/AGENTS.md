@@ -115,8 +115,7 @@ flowchart TD
     F1 -->|no| F2{Conflict?}
     F2 -->|yes| G2[conflict]
     F2 -->|no| F3{Confidence}
-    F3 -->|≥0.90| G3[auto_accept → Oxigraph]
-    F3 -->|0.70–0.89| G4[community_review]
+    F3 -->|≥0.70| G4[community_review]
     F3 -->|0.50–0.69| G5[expert_review]
     F3 -->|<0.50| G6[reject]
 ```
@@ -431,18 +430,15 @@ Updates `confidence_breakdown.entity_resolution` after resolution.
 |----------|-----------|-------|-----|----------|
 | 1 | `kumari_flag` in checks | `expert_curator` | pending | — |
 | 2 | SPARQL conflict | `conflict` | disputed | — |
-| 3 | score ≥ 0.90 | `auto_accept` | accepted | INSERT + PROV |
-| 4 | score ≥ 0.70 | `community_review` | pending | — |
-| 5 | score ≥ 0.50 | `expert_review` | pending | — |
-| 6 | else | `reject` | — | — |
+| 3 | score ≥ 0.70 (including ≥ 0.90) | `community_review` | pending | — |
+| 4 | score ≥ 0.50 | `expert_review` | pending | — |
+| 5 | else | `reject` | — | — |
+
+> **Machine output is never accepted.** No confidence score routes to `accepted` or writes to a graph; a human reviewer alone accepts a claim (`attributed_to_agent` keeps the machine origin). `auto_accept` remains only as a legacy enum value and is never produced.
 
 **DB fields:** `assertion_content`, `asserted_property`, `asserted_value`, `confidence`, `confidence_score`, `attributed_to_agent`, `reconciliation_status`, `source_citation`, `data_quality_note` (includes confidence factors + resolution notes).
 
-**Oxigraph insert (auto_accept only):**
-
-- Named graph: `hg:graph/document/<document_id>`
-- Core triple + `rdfs:label` / `rdf:type` stubs for new entities
-- Optional PROV-O activity triples when `write_prov_triples=true`
+**Oxigraph insert:** none from this agent. Projection to a graph follows human acceptance.
 
 **Output:** `EpistemicRoutingResult` (agent_version `5.1`)
 
@@ -499,7 +495,7 @@ GRAPH <https://cair-nepal.org/heritagegraph/graph/document/{document_uuid}>
 
 This supports document-level retraction, versioning, and curator audit without polluting the global default graph.
 
-### PROV-O activity (auto_accept)
+### PROV-O activity (legacy auto_accept; no longer emitted by routing)
 
 ```
 prov:Activity ─ prov:used ─▶ hg:document/{id}
@@ -563,7 +559,7 @@ from apps.document_processing.services.agents import (
 | `OXIGRAPH_URL` | `http://localhost:7878` | Oxigraph SPARQL endpoint |
 | `HERITAGEGRAPH_SHACL_SHAPES_PATH` | auto-resolve | Path to minimal SHACL TTL |
 | `HERITAGEGRAPH_SHACL_FAIL_OPEN` | `false` | If `true`, pySHACL errors do not reject |
-| `HERITAGEGRAPH_THRESHOLD_AUTO_ACCEPT` | `0.90` | Auto-insert threshold |
+| `HERITAGEGRAPH_THRESHOLD_AUTO_ACCEPT` | `0.90` | "certain" confidence label only; does not accept or insert |
 | `HERITAGEGRAPH_THRESHOLD_COMMUNITY_REVIEW` | `0.70` | Community queue lower bound |
 | `HERITAGEGRAPH_THRESHOLD_EXPERT_REVIEW` | `0.50` | Expert queue lower bound |
 | `HERITAGEGRAPH_FUZZY_AGREEMENT_THRESHOLD` | `82` | Extraction cross-run fuzzy match |
@@ -573,7 +569,7 @@ from apps.document_processing.services.agents import (
 | `HERITAGEGRAPH_CHUNK_OVERLAP_TOKENS` | `20` | Chunk overlap |
 | `HERITAGEGRAPH_MIN_EXTRACTION_CONFIDENCE` | `0.0` | Pre-SHACL candidate filter |
 | `HERITAGEGRAPH_PROVENANCE_NAMED_GRAPH` | `true` | Use per-document named graphs |
-| `HERITAGEGRAPH_WRITE_PROV_TRIPLES` | `true` | Emit PROV-O on auto_accept |
+| `HERITAGEGRAPH_WRITE_PROV_TRIPLES` | `true` | Unused by routing (no auto-insert) |
 | `HERITAGEGRAPH_USE_OLLAMA_CLASSIFICATION` | `true` | LLM vs heuristic doc classification |
 
 ---
@@ -707,9 +703,9 @@ run_epistemic_routing()    → EpistemicRoutingResult
         │
    ┌────┴──────┬──────────┬──────────────┬────────┐
    ▼           ▼          ▼              ▼        ▼
-auto_accept  community  expert_review  expert_  reject
-→ Oxigraph   _review    (domain exp)   curator  (logged)
-  + PROV      pending     pending       pending
+community  expert_review  expert_  reject
+_review    (domain exp)   curator  (logged)
+pending     pending       pending
   named graph
 ```
 

@@ -1291,7 +1291,10 @@ class Organization(models.Model):
 
     @property
     def member_count(self):
-        return self.members.count()
+        # Views annotate ``members_total`` to avoid one COUNT query per row.
+        # (Annotating ``member_count`` itself fails: this property has no setter.)
+        total = getattr(self, "members_total", None)
+        return total if total is not None else self.members.count()
 
 
 class OrganizationMembership(models.Model):
