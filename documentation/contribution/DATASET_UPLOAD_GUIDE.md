@@ -6,6 +6,7 @@ You can contribute many records at once by uploading one Turtle (`.ttl`) file at
 
 - Sign in and accept the contributor terms.
 - One file per upload, `.ttl` only, up to 20 MB and 500,000 triples by default (operators can change these limits).
+- Validation runs while you wait, inside a 30-second budget by default (`DATASET_PARSE_TIMEOUT_SECONDS`). A large file can use all of it: an 18 MB file takes well over a minute to check, so it is refused with a "validation took longer than the limit" message. Split big datasets into files of a few MB each. The upload page shows upload progress, then a "validating" timer.
 - Uploads are rate limited (20 per day by default).
 - Uploading the same bytes twice is refused (409).
 

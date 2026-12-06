@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +12,53 @@ import messages from "../../../../../messages/en.json";
 import { DatasetUploadForm } from "../DatasetUploadForm";
 
 const fetchMock = vi.fn();
+
+/** Stands in for XMLHttpRequest: tests answer each upload by hand. */
+class FakeXHR {
+  static all: FakeXHR[] = [];
+  method = "";
+  url = "";
+  headers: Record<string, string> = {};
+  body: FormData | null = null;
+  status = 0;
+  responseText = "";
+  upload: { onprogress: ((e: { lengthComputable: boolean; loaded: number; total: number }) => void) | null } = {
+    onprogress: null,
+  };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onabort: (() => void) | null = null;
+  constructor() {
+    FakeXHR.all.push(this);
+  }
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
+  }
+  setRequestHeader(k: string, v: string) {
+    this.headers[k] = v;
+  }
+  send(body: FormData) {
+    this.body = body;
+  }
+  progress(loaded: number, total: number) {
+    this.upload.onprogress?.({ lengthComputable: true, loaded, total });
+  }
+  respond(status: number, body: unknown) {
+    this.status = status;
+    this.responseText = JSON.stringify(body);
+    this.onload?.();
+  }
+  fail() {
+    this.onerror?.();
+  }
+}
+
+/** The nth upload request, once the form has sent it. */
+async function upload(n = 0): Promise<FakeXHR> {
+  await waitFor(() => expect(FakeXHR.all.length).toBeGreaterThan(n));
+  return FakeXHR.all[n];
+}
 
 /** The terms dialog is always mounted, so the form needs the intl provider. */
 function renderForm() {
@@ -26,7 +73,9 @@ beforeEach(() => {
   // jsdom lacks ResizeObserver (used by the Radix checkbox).
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   fetchMock.mockReset();
+  FakeXHR.all = [];
   vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("XMLHttpRequest", FakeXHR);
 });
 afterEach(() => {
   cleanup();
@@ -68,6 +117,7 @@ describe("DatasetUploadForm", () => {
     await fillAndSubmit(new File(["{}"], "data.jsonld"));
     expect(screen.getByText(/only .ttl/i)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(FakeXHR.all).toHaveLength(0);
   });
 
   it("offers the three licences with IRIs, the sample link and required fields", () => {
@@ -85,67 +135,88 @@ describe("DatasetUploadForm", () => {
   });
 
   it("posts multipart with the bearer token, shows loading, then the report", async () => {
-    let resolve!: (r: Response) => void;
-    fetchMock.mockReturnValue(new Promise<Response>((r) => (resolve = r)));
     renderForm();
     await fillAndSubmit();
 
     const button = (await screen.findByRole("button", { name: /uploading/i })) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
 
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toMatch(/\/api\/v1\/data\/dataset-submissions\/$/);
-    expect(init.headers.Authorization).toBe("Bearer tok-123");
-    const body = init.body as FormData;
+    const xhr = await upload();
+    expect(xhr.method).toBe("POST");
+    expect(xhr.url).toMatch(/\/api\/v1\/data\/dataset-submissions\/$/);
+    expect(xhr.headers.Authorization).toBe("Bearer tok-123");
+    expect(xhr.headers["Content-Type"]).toBeUndefined();
+    const body = xhr.body as FormData;
     expect((body.get("file") as File).name).toBe("data.ttl");
     expect(body.get("title")).toBe("Bhaktapur monuments");
     expect(body.get("institution")).toBe("CAIR-Nepal");
     expect(body.get("licence")).toBe(BY);
     expect(body.get("contains_sensitive")).toBe("false");
 
-    resolve(new Response(JSON.stringify(SUBMISSION), { status: 201 }));
+    xhr.respond(201, SUBMISSION);
     expect(await screen.findByText("Waiting for review")).toBeTruthy();
   });
 
-  it("shows the report for a submission that failed validation (still HTTP 201)", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          ...SUBMISSION,
-          status: "VALIDATION_FAILED",
-          validation_report: { ...SUBMISSION.validation_report, conforms: false, parse: { ok: false, error: "oops", line: 3 } },
-        }),
-        { status: 201 },
-      ),
-    );
+  it("shows upload progress, then a validating state once every byte is sent", async () => {
     renderForm();
     await fillAndSubmit();
+    const xhr = await upload();
+
+    act(() => xhr.progress(5 * 1024 * 1024, 20 * 1024 * 1024));
+    expect(screen.getByRole("progressbar", { name: "Uploading" })).toBeTruthy();
+    expect(screen.getByText(/Uploading 5\.0 MB of 20\.0 MB \(25%\)/)).toBeTruthy();
+
+    act(() => xhr.progress(20 * 1024 * 1024, 20 * 1024 * 1024));
+    expect(screen.getByRole("progressbar", { name: "Validating" })).toBeTruthy();
+    expect(screen.getByText(/Upload complete\. Validating on the server/)).toBeTruthy();
+
+    xhr.respond(201, SUBMISSION);
+    expect(await screen.findByText("Waiting for review")).toBeTruthy();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  it("explains a validation timeout instead of showing the raw code", async () => {
+    renderForm();
+    await fillAndSubmit();
+    (await upload()).respond(400, { error: "validation_timeout", details: { limit_seconds: 30 } });
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/30-second limit/));
+    expect(screen.getByRole("alert").textContent).toMatch(/smaller \.ttl files/);
+    expect(screen.getByRole("alert").textContent).not.toMatch(/validation_timeout/);
+  });
+
+  it("shows the report for a submission that failed validation (still HTTP 201)", async () => {
+    renderForm();
+    await fillAndSubmit();
+    (await upload()).respond(201, {
+      ...SUBMISSION,
+      status: "VALIDATION_FAILED",
+      validation_report: { ...SUBMISSION.validation_report, conforms: false, parse: { ok: false, error: "oops", line: 3 } },
+    });
     expect(await screen.findByText("Failed validation")).toBeTruthy();
     expect(screen.getByText(/line 3/i)).toBeTruthy();
   });
 
   it("shows the API error message and re-enables the form", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: "The file is larger than the 20 MB limit.", details: {} }), { status: 413 }),
-    );
     renderForm();
     await fillAndSubmit();
+    (await upload()).respond(413, { error: "The file is larger than the 20 MB limit.", details: {} });
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/20 MB limit/));
     expect((screen.getByRole("button", { name: /upload dataset/i }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("sends no resubmission_of by default", async () => {
-    fetchMock.mockResolvedValue(new Response(JSON.stringify(SUBMISSION), { status: 201 }));
     renderForm();
     await fillAndSubmit();
+    const xhr = await upload();
+    xhr.respond(201, SUBMISSION);
     await screen.findByText("Waiting for review");
-    expect((fetchMock.mock.calls[0][1].body as FormData).has("resubmission_of")).toBe(false);
+    expect((xhr.body as FormData).has("resubmission_of")).toBe(false);
   });
 
   it("shows a network error", async () => {
-    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     renderForm();
     await fillAndSubmit();
+    (await upload()).fail();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/could not reach/i));
   });
 
@@ -158,21 +229,21 @@ describe("DatasetUploadForm", () => {
       accepted_at: null,
       show_on_leaderboard: true,
     };
+    // Consent lookup, then acceptance; the uploads themselves go through XHR.
     fetchMock
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ detail: "Please accept the contributor terms before contributing.", code: "contributor_terms_required" }),
-          { status: 403 },
-        ),
-      )
       .mockResolvedValueOnce(new Response(JSON.stringify(consent), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ ...consent, accepted: true }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(SUBMISSION), { status: 201 }));
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...consent, accepted: true }), { status: 200 }));
     renderForm();
     await fillAndSubmit();
+    (await upload(0)).respond(403, {
+      detail: "Please accept the contributor terms before contributing.",
+      code: "contributor_terms_required",
+    });
 
     await userEvent.click(await screen.findByRole("button", { name: /agree/i }));
+    (await upload(1)).respond(201, SUBMISSION);
     expect(await screen.findByText("Waiting for review")).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(FakeXHR.all).toHaveLength(2);
   });
 });

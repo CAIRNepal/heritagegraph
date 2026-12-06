@@ -10,7 +10,33 @@ vi.mock("next-auth/react", () => ({
 import { SubmissionDetail } from "../SubmissionDetail";
 
 const fetchMock = vi.fn();
+
+/** Records the upload request: the form sends it with XMLHttpRequest, not fetch. */
+class FakeXHR {
+  static sent: FakeXHR[] = [];
+  method = "";
+  url = "";
+  body: FormData | null = null;
+  upload = { onprogress: null };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onabort: (() => void) | null = null;
+  status = 0;
+  responseText = "";
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
+  }
+  setRequestHeader() {}
+  send(body: FormData) {
+    this.body = body;
+    FakeXHR.sent.push(this);
+  }
+}
+
 beforeEach(() => {
+  FakeXHR.sent = [];
+  vi.stubGlobal("XMLHttpRequest", FakeXHR);
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
@@ -110,15 +136,14 @@ describe("SubmissionDetail", () => {
     expect((screen.getByLabelText(/^Institution/) as HTMLInputElement).value).toBe("CAIR-Nepal");
     expect((screen.getByLabelText(/^Licence/) as HTMLSelectElement).value).toBe(BY);
 
-    fetchMock.mockResolvedValue(new Response(JSON.stringify(detail("PENDING_REVIEW")), { status: 201 }));
     await user.upload(screen.getByLabelText(/Turtle file/), new File(["@prefix : <x> ."], "fixed.ttl"));
     await user.click(screen.getByRole("button", { name: /upload dataset/i }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    const [url, init] = fetchMock.mock.calls[1];
-    expect(String(url)).toMatch(/dataset-submissions\/$/);
-    expect(init.method).toBe("POST");
-    expect((init.body as FormData).get("resubmission_of")).toBe(ID);
+    await waitFor(() => expect(FakeXHR.sent).toHaveLength(1));
+    const [xhr] = FakeXHR.sent;
+    expect(xhr.url).toMatch(/dataset-submissions\/$/);
+    expect(xhr.method).toBe("POST");
+    expect((xhr.body as FormData).get("resubmission_of")).toBe(ID);
   });
 
   it("shows an error when the submission cannot be loaded", async () => {
