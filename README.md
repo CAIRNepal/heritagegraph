@@ -1,5 +1,7 @@
 # HeritageGraph
 
+<img width="2400" height="771" alt="HeritageGraph-horizontal-full-colour" src="https://github.com/user-attachments/assets/2631f215-6915-45f0-a81a-d095d381e470" />
+
 HeritageGraph is an initiative taken by researchers at **CAIR-Nepal**.
 
 While many individuals and organizations are doing remarkable work to preserve cultural heritage at the ground level, the growing trend is that today most users discover and interact with knowledge through the internet via browsers, search engines, and even chatbots like ChatGPT.
