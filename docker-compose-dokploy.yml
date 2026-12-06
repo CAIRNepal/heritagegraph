@@ -261,6 +261,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       DB_HOST: postgres
       DB_PORT: 5432
+      # Django's system check refuses to start without it (heritage_data.E001),
+      # even for a management command that never signs anyone in.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required for Google sign-in}
       REDIS_URL: redis://redis:6379/2
       # Knowledge-graph store (required: museum + graph view read kg/*).
       # Populate once after first deploy: `rdf_load_tbox` then `rdf_rebuild`.
@@ -367,7 +370,7 @@ services:
     expose:
       - "3000"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 5
