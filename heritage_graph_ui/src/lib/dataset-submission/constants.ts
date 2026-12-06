@@ -25,7 +25,7 @@ export const SUPPORTED_CLASSES = [
 
 /** Status shown in words, never by colour alone. */
 export const STATUS_LABELS: Record<SubmissionStatus, string> = {
-  SUBMITTED: "Submitted",
+  SUBMITTED: "Being checked",
   VALIDATION_FAILED: "Failed validation",
   PENDING_REVIEW: "Waiting for review",
   REJECTED: "Rejected",

@@ -114,8 +114,11 @@ def _describe_error(exc: Exception, data: bytes) -> tuple[str, int | None]:
     return msg, int(m.group(1)) if m else None
 
 
-def parse_turtle(data: bytes) -> ParseResult:
-    """Parse Turtle within the configured triple and time limits.
+def parse_turtle(data: bytes, timeout: float | None = None) -> ParseResult:
+    """Parse Turtle within the configured triple limit and a time budget.
+
+    ``timeout`` defaults to ``DATASET_PARSE_TIMEOUT_SECONDS``; background
+    validation passes its own, longer budget.
 
     Raises NotTurtle, TooManyTriples or ValidationTimeout (all HTTP 400);
     a plain syntax error is returned in the ParseResult.
@@ -128,7 +131,7 @@ def parse_turtle(data: bytes) -> ParseResult:
         )
     g = _LimitedGraph(
         max_triples=settings.DATASET_MAX_TRIPLES,
-        timeout=settings.DATASET_PARSE_TIMEOUT_SECONDS,
+        timeout=settings.DATASET_PARSE_TIMEOUT_SECONDS if timeout is None else timeout,
     )
     try:
         g.parse(data=data, format="turtle")

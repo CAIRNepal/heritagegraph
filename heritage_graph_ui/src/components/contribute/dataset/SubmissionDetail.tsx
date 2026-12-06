@@ -10,7 +10,7 @@ import { downloadOriginal, fetchSubmission } from "@/lib/dataset-submission/api"
 import { LICENCES, STATUS_LABELS } from "@/lib/dataset-submission/constants";
 import type { DatasetSubmissionDetail } from "@/lib/dataset-submission/types";
 
-import { DatasetUploadForm } from "./DatasetUploadForm";
+import { DatasetUploadForm, VALIDATION_POLL_MS } from "./DatasetUploadForm";
 import { formatDate } from "./MySubmissionsList";
 import { SubmissionStatusLabel, ValidationReport } from "./ValidationReport";
 
@@ -43,6 +43,26 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
       cancelled = true;
     };
   }, [token, id]);
+
+  // A large file is checked in the background after upload: refresh until it is done.
+  const checking = sub?.status === "SUBMITTED";
+  useEffect(() => {
+    if (!token || !checking) return;
+    let cancelled = false;
+    const timer = setInterval(() => {
+      fetchSubmission(token, id)
+        .then((s) => {
+          if (!cancelled && s.status !== "SUBMITTED") setSub(s);
+        })
+        .catch(() => {
+          /* retried on the next tick */
+        });
+    }, VALIDATION_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [token, id, checking]);
 
   async function onDownload() {
     if (!token || !sub) return;
@@ -108,6 +128,15 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
         ) : null}
       </header>
 
+      {checking ? (
+        <Alert>
+          <AlertDescription>
+            This file is being checked. A large file can take several minutes; this page updates when the check is
+            done.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {sub.status === "REJECTED" && sub.rejection_reason ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -166,7 +195,7 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
         ) : null}
       </section>
 
-      {sub.validation_report ? <ValidationReport report={sub.validation_report} status={sub.status} /> : null}
+      {sub.validation_report && !checking ? <ValidationReport report={sub.validation_report} status={sub.status} /> : null}
 
       <section aria-labelledby="ds-history" className="flex flex-col gap-2">
         <h2 id="ds-history" className="text-lg font-semibold">

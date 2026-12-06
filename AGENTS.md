@@ -346,6 +346,7 @@ Separate deployment; reads the public API only (anonymous, no auth, no curator c
 | `landing` | custom (heritage_graph_landing/Dockerfile, standalone Next.js build) | 3000 | `landing.localhost` |
 | `oxigraph` | ghcr.io/oxigraph/oxigraph | 7878 | — (internal RDF/SPARQL) |
 | `kgmaintenance` | backend image, `kg_maintenance --loop` | — | — (Coolify/Dokploy: outbox drain + orphan purge) |
+| `datasetvalidator` | backend image, `validate_submissions --loop` | — | — (Dokploy: validates dataset uploads ≥ `DATASET_BACKGROUND_VALIDATION_MIN_BYTES` stored as SUBMITTED; shares the `backend-bundles` volume) |
 
 ---
 

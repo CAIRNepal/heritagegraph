@@ -43,6 +43,7 @@ class ValidationContext:
     stop: bool = False
     own_graph: str | None = None  # the submission's own graph: never an existing hit
     deadline: float | None = None  # time.monotonic() value; checked between steps
+    budget: float | None = None  # seconds; None = DATASET_PARSE_TIMEOUT_SECONDS
 
 
 def new_report() -> dict:
@@ -60,7 +61,7 @@ def new_report() -> dict:
 
 
 def parse_step(ctx: ValidationContext) -> None:
-    result = parse_turtle(ctx.data)
+    result = parse_turtle(ctx.data, timeout=ctx.budget)
     ctx.report["parse"] = {"ok": result.ok, "error": result.error, "line": result.line}
     if not result.ok:
         ctx.stop = True
@@ -210,10 +211,11 @@ def existing_subjects_step(ctx: ValidationContext) -> None:
             if isinstance(s, URIRef) and _subject_iri_problem(s) is None
         }
     )
+    valid_set = set(valid)  # membership per planned subject: a list would be quadratic
     found: list[dict] = []
     try:
         for p in plan_catalog(ctx.graph).subjects:
-            if p.iri not in valid:
+            if p.iri not in valid_set:
                 continue
             row = find_row(p.key, p.iri, p.token)
             if row is not None:
@@ -264,17 +266,25 @@ def _conforms(report: dict) -> bool:
     )
 
 
-def validate_turtle(data: bytes, own_graph: str | None = None) -> dict:
+def validate_turtle(
+    data: bytes, own_graph: str | None = None, budget: float | None = None
+) -> dict:
     """Run every step; raise ``ValidationTimeout`` once the time budget is spent.
 
     The budget (``DATASET_PARSE_TIMEOUT_SECONDS``) is enforced cooperatively: the
     parser checks it per triple, and it is checked again before each later step
     starts. pyshacl cannot be interrupted mid-run, so one very large file can
     still overrun it inside the SHACL step; the triple cap bounds that.
+    ``budget`` overrides the setting (background validation allows longer).
     """
-    budget = settings.DATASET_PARSE_TIMEOUT_SECONDS
+    if budget is None:
+        budget = settings.DATASET_PARSE_TIMEOUT_SECONDS
     ctx = ValidationContext(
-        data=data, report=new_report(), own_graph=own_graph, deadline=time.monotonic() + budget
+        data=data,
+        report=new_report(),
+        own_graph=own_graph,
+        deadline=time.monotonic() + budget,
+        budget=budget,
     )
     for step in STEPS:
         if time.monotonic() > ctx.deadline:

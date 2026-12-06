@@ -198,6 +198,10 @@ services:
       # Writable LinkML overlay for published schema extension proposals (spec 006).
       # Lives on a named volume so approved extensions survive a redeploy.
       HERITAGEGRAPH_SCHEMA_EXTENSION_PATH: ${HERITAGEGRAPH_SCHEMA_EXTENSION_PATH:-/app/schema-overlay/extensions.yaml}
+      # Dataset (.ttl) uploads of at least this size are stored at once and checked
+      # by the `datasetvalidator` service instead of inside the request (checking an
+      # 18 MB file takes minutes; the request budget is DATASET_PARSE_TIMEOUT_SECONDS).
+      DATASET_BACKGROUND_VALIDATION_MIN_BYTES: ${DATASET_BACKGROUND_VALIDATION_MIN_BYTES:-2097152}
     depends_on:
       postgres:
         condition: service_healthy
@@ -209,6 +213,8 @@ services:
       - backend-static:/app/heritage_graph/staticfiles
       - backend-media:/app/heritage_graph/media
       - backend-gallery-private:/app/private_media
+      # Original dataset uploads: shared with `datasetvalidator`, and kept across redeploys.
+      - backend-bundles:/app/private_bundles
       - backend-schema-overlay:/app/schema-overlay
     networks:
       - internal
@@ -282,6 +288,62 @@ services:
         limits:
           memory: 256M
           cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ---------------------------------------------------------------
+  # Background validation of large dataset (.ttl) uploads
+  # (manage.py validate_submissions). The backend stores an upload of at least
+  # DATASET_BACKGROUND_VALIDATION_MIN_BYTES as SUBMITTED and answers at once; this
+  # service checks it (parse, SHACL, namespaces, existing subjects) and moves it to
+  # PENDING_REVIEW or VALIDATION_FAILED. Same image as the backend; the entrypoint
+  # is skipped so this never runs migrations. SHACL on ~350k triples needs ~600 MB.
+  # ---------------------------------------------------------------
+  datasetvalidator:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      target: runtime-lean
+    restart: always
+    entrypoint: ["python", "manage.py"]
+    command: ["validate_submissions", "--loop", "--interval", "5"]
+    environment:
+      DJANGO_ENV: production
+      DJANGO_SETTINGS_MODULE: heritage_graph.settings.production
+      DEBUG: "False"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY is required}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-api.heritagegraph.xyz,localhost,backend}
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${POSTGRES_DB:-heritage_db}
+      DB_USER: ${POSTGRES_USER:-heritage_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      # Django's system check refuses to start without it (heritage_data.E001).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required for Google sign-in}
+      REDIS_URL: redis://redis:6379/2
+      # The existing-subjects step reads the knowledge graph.
+      RDF_SYNC_ENABLED: ${RDF_SYNC_ENABLED:-true}
+      OXIGRAPH_URL: http://oxigraph:7878
+      RDF_ENDPOINT_URL: http://oxigraph:7878/update
+      RDF_QUERY_URL: http://oxigraph:7878/query
+      RDF_RESOURCE_BASE_URI: ${RDF_RESOURCE_BASE_URI:-https://api.heritagegraph.xyz}
+      DATASET_BACKGROUND_TIMEOUT_SECONDS: ${DATASET_BACKGROUND_TIMEOUT_SECONDS:-900}
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - backend-bundles:/app/private_bundles
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+          cpus: "1.0"
     logging:
       driver: "json-file"
       options:
@@ -497,6 +559,8 @@ volumes:
   backend-media:
     driver: local
   backend-schema-overlay:
+    driver: local
+  backend-bundles:
     driver: local
   oxigraph-data:
     driver: local

@@ -246,4 +246,35 @@ describe("DatasetUploadForm", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(FakeXHR.all).toHaveLength(2);
   });
+
+  it("keeps checking a large file the server validates in the background, then shows the report", async () => {
+    renderForm();
+    await fillAndSubmit();
+    const xhr = await upload();
+    act(() => xhr.progress(100, 100));
+
+    vi.useFakeTimers();
+    try {
+      // Stored but not yet checked: the server answers SUBMITTED at once.
+      await act(async () => xhr.respond(201, { ...SUBMISSION, status: "SUBMITTED", validation_report: {} }));
+      expect(screen.getByText(/Your file is saved and being checked/)).toBeTruthy();
+      expect(screen.getByRole("link", { name: "this submission" }).getAttribute("href")).toBe(
+        `/contribute/dataset/${SUBMISSION.id}`,
+      );
+      expect((screen.getByRole("button", { name: /uploading/i }) as HTMLButtonElement).disabled).toBe(true);
+
+      // First poll: still being checked. Second: done.
+      fetchMock
+        .mockResolvedValueOnce(new Response(JSON.stringify({ ...SUBMISSION, status: "SUBMITTED" }), { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify(SUBMISSION), { status: 200 }));
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      expect(screen.getByText(/being checked/)).toBeTruthy();
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await screen.findByText("Waiting for review")).toBeTruthy();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(new RegExp(`dataset-submissions/${SUBMISSION.id}/$`));
+  });
 });

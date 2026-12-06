@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ContributorTermsDialog } from "@/components/contribute/contributor-terms-dialog";
 import { fetchContributorConsent, type ContributorConsent } from "@/lib/contributor-consent";
+import { fetchSubmission } from "@/lib/dataset-submission/api";
 import { LICENCES } from "@/lib/dataset-submission/constants";
 import { isTurtleFilename, uploadDatasetSubmission, type UploadProgress } from "@/lib/dataset-submission/upload";
 import type { DatasetSubmission } from "@/lib/dataset-submission/types";
@@ -37,6 +38,9 @@ interface DatasetUploadFormProps {
   heading?: string;
 }
 
+/** How often to ask whether a background validation has finished. */
+export const VALIDATION_POLL_MS = 3000;
+
 function formatMb(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
@@ -56,19 +60,44 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
   const [submission, setSubmission] = useState<DatasetSubmission | null>(null);
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [validatingSeconds, setValidatingSeconds] = useState(0);
+  /** Id of a stored submission the server is still checking in the background. */
+  const [queuedId, setQueuedId] = useState<string | null>(null);
   const [consent, setConsent] = useState<ContributorConsent | null>(null);
   const [termsOpen, setTermsOpen] = useState(false);
   const accessToken = session?.accessToken;
 
-  // The server parses and checks the file before it answers, which can take a while
-  // for a large file: once every byte is sent, count the seconds so it visibly works.
+  // Once every byte is sent the server checks the file: inside the request for a
+  // small file, in the background for a large one (status SUBMITTED until done).
+  // Count the seconds across both so the page visibly works.
   const sent = progress !== null && progress.total > 0 && progress.loaded >= progress.total;
+  const validating = (loading && sent) || queuedId !== null;
   useEffect(() => {
-    if (!loading || !sent) return;
+    if (!validating) return;
     setValidatingSeconds(0);
     const id = setInterval(() => setValidatingSeconds((n) => n + 1), 1000);
     return () => clearInterval(id);
-  }, [loading, sent]);
+  }, [validating]);
+
+  // A large file was stored before being checked: ask until the check is done.
+  useEffect(() => {
+    if (!queuedId || !accessToken) return;
+    let cancelled = false;
+    const id = setInterval(() => {
+      fetchSubmission(accessToken, queuedId)
+        .then((latest) => {
+          if (cancelled || latest.status === "SUBMITTED") return;
+          setQueuedId(null);
+          setSubmission(latest);
+        })
+        .catch(() => {
+          /* a dropped poll is retried on the next tick */
+        });
+    }, VALIDATION_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [queuedId, accessToken]);
 
   function onFileChange(next: File | null) {
     setFile(next);
@@ -88,6 +117,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
   async function upload(chosen: File, token: string) {
     setLoading(true);
     setSubmission(null);
+    setQueuedId(null);
     setProgress({ loaded: 0, total: chosen.size });
     const result = await uploadDatasetSubmission({
       accessToken: token,
@@ -102,8 +132,12 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
       onProgress: setProgress,
     });
     setLoading(false);
+    if (result.kind === "success") {
+      if (result.submission.status === "SUBMITTED") return setQueuedId(result.submission.id);
+      setProgress(null);
+      return setSubmission(result.submission);
+    }
     setProgress(null);
-    if (result.kind === "success") return setSubmission(result.submission);
     // The server decides whether the terms are accepted. Refused for that reason:
     // show them, and on "I agree" send the same upload again.
     if (result.kind === "error" && result.status === 403 && /contributor terms/i.test(result.message)) {
@@ -122,7 +156,8 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
       <header>
         <h1 className="text-2xl font-semibold">{heading ?? "Upload a dataset (Turtle)"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Upload one .ttl file. It is checked straight away and, if valid, waits for a moderator.
+          Upload one .ttl file. It is checked straight away (large files in the background) and, if valid, waits for
+          a moderator.
         </p>
         {resubmissionOf ? null : (
           <p className="mt-1 text-sm">
@@ -200,9 +235,21 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
           </Alert>
         ) : null}
 
-        {loading && progress ? (
+        {(loading || queuedId) && progress ? (
           <div className="flex flex-col gap-1.5" role="status" aria-live="polite">
-            {sent ? (
+            {queuedId ? (
+              <>
+                <Progress aria-label="Validating" className="animate-pulse" value={100} />
+                <p className="text-sm text-muted-foreground">
+                  Your file is saved and being checked… {validatingSeconds}s. A large file can take several minutes. You
+                  can leave this page: the result will appear under{" "}
+                  <Link href={`/contribute/dataset/${queuedId}`} className="underline">
+                    this submission
+                  </Link>
+                  .
+                </p>
+              </>
+            ) : sent ? (
               <>
                 <Progress aria-label="Validating" className="animate-pulse" value={100} />
                 <p className="text-sm text-muted-foreground">
@@ -226,8 +273,8 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
         ) : null}
 
         <div>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Uploading and validating…" : "Upload dataset"}
+          <Button type="submit" disabled={loading || queuedId !== null}>
+            {loading || queuedId ? "Uploading and validating…" : "Upload dataset"}
           </Button>
         </div>
       </form>

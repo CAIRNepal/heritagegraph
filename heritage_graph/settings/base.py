@@ -502,6 +502,19 @@ DATASET_MAX_UPLOAD_BYTES = int(os.environ.get("DATASET_MAX_UPLOAD_BYTES", 20 * 1
 # Triple cap and parse/validation time budget (seconds, cooperative; see turtle.py).
 DATASET_MAX_TRIPLES = int(os.environ.get("DATASET_MAX_TRIPLES", 500_000))
 DATASET_PARSE_TIMEOUT_SECONDS = float(os.environ.get("DATASET_PARSE_TIMEOUT_SECONDS", 30))
+# Files of at least this many bytes are stored as SUBMITTED and validated later by
+# `manage.py validate_submissions --loop` instead of inside the upload request.
+# 0 (the default) validates every upload in the request, as before; only enable it
+# where that worker runs.
+DATASET_BACKGROUND_VALIDATION_MIN_BYTES = int(
+    os.environ.get("DATASET_BACKGROUND_VALIDATION_MIN_BYTES", 0)
+)
+# Time budget for one background validation, and how many times the worker may
+# start one submission before giving up on it (a file that kills the worker).
+DATASET_BACKGROUND_TIMEOUT_SECONDS = float(
+    os.environ.get("DATASET_BACKGROUND_TIMEOUT_SECONDS", 900)
+)
+DATASET_BACKGROUND_MAX_ATTEMPTS = int(os.environ.get("DATASET_BACKGROUND_MAX_ATTEMPTS", 3))
 # Named-graph namespace for imported submissions: <namespace><submission uuid>.
 DATASET_GRAPH_NAMESPACE = os.environ.get(
     "DATASET_GRAPH_NAMESPACE", "https://cair-nepal.org/heritagegraph/graph/submission/"

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -150,5 +150,22 @@ describe("SubmissionDetail", () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
     render(<SubmissionDetail id={ID} />);
     expect((await screen.findByRole("alert")).textContent).toMatch(/could not load/i);
+  });
+
+  it("says a background-validated file is being checked, hides the empty report, and refreshes", async () => {
+    respond({ ...detail("SUBMITTED"), validation_report: {} });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      render(<SubmissionDetail id={ID} />);
+      expect(await screen.findByText(/This file is being checked/)).toBeTruthy();
+      expect(screen.queryByRole("region", { name: "Validation report" })).toBeNull();
+
+      respond(detail("PENDING_REVIEW"));
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitFor(() => expect(screen.queryByText(/This file is being checked/)).toBeNull());
+    expect(screen.getByRole("region", { name: "Validation report" })).toBeTruthy();
   });
 });
