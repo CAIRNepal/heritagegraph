@@ -255,6 +255,9 @@ services:
     restart: always
     entrypoint: ["python", "manage.py"]
     command: ["kg_maintenance", "--loop"]
+    # No HTTP server here: the image's HEALTHCHECK (curl :8000/health/) would always fail.
+    healthcheck:
+      disable: true
     environment:
       DJANGO_ENV: production
       DJANGO_SETTINGS_MODULE: heritage_graph.settings.production
@@ -310,6 +313,9 @@ services:
     restart: always
     entrypoint: ["python", "manage.py"]
     command: ["validate_submissions", "--loop", "--interval", "5"]
+    # No HTTP server here: the image's HEALTHCHECK (curl :8000/health/) would always fail.
+    healthcheck:
+      disable: true
     environment:
       DJANGO_ENV: production
       DJANGO_SETTINGS_MODULE: heritage_graph.settings.production

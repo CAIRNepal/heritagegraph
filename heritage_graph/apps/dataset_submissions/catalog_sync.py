@@ -19,6 +19,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import unquote
 
 from apps.cidoc_data import public_catalog as cat
 from apps.cidoc_data.linkml_loader import get_effective_registry_payload
@@ -206,6 +207,10 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
     if mode == "iri_label" and isinstance(first, URIRef):
         labels = _labels(graph, first)
         text = labels.get("en") or next(iter(labels.values()), "")
+        if not text and "#" in str(first):
+            # A vocabulary term (``hg:ReligiousTradition#Buddhist``) that the file does
+            # not describe: its fragment is the value.
+            text = unquote(str(first).rsplit("#", 1)[1]).strip()
     elif isinstance(first, Literal):
         text = str(first).strip()
     elif mode == "literal":
