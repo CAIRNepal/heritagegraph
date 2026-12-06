@@ -1,15 +1,26 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { accessToken: "tok-123" }, status: "authenticated" }),
 }));
 
+import messages from "../../../../../messages/en.json";
 import { DatasetUploadForm } from "../DatasetUploadForm";
 
 const fetchMock = vi.fn();
+
+/** The terms dialog is always mounted, so the form needs the intl provider. */
+function renderForm() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DatasetUploadForm />
+    </NextIntlClientProvider>,
+  );
+}
 
 beforeEach(() => {
   // jsdom lacks ResizeObserver (used by the Radix checkbox).
@@ -51,7 +62,7 @@ const SUBMISSION = {
 
 describe("DatasetUploadForm", () => {
   it("restricts the picker to .ttl and rejects other files without calling the API", async () => {
-    render(<DatasetUploadForm />);
+    renderForm();
     const input = screen.getByLabelText(/Turtle file/) as HTMLInputElement;
     expect(input.accept).toBe(".ttl");
     await fillAndSubmit(new File(["{}"], "data.jsonld"));
@@ -60,7 +71,7 @@ describe("DatasetUploadForm", () => {
   });
 
   it("offers the three licences with IRIs, the sample link and required fields", () => {
-    render(<DatasetUploadForm />);
+    renderForm();
     const options = Array.from(screen.getByLabelText(/^Licence/).querySelectorAll("option"));
     expect(options.map((o) => o.value).filter(Boolean)).toEqual([
       "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -76,7 +87,7 @@ describe("DatasetUploadForm", () => {
   it("posts multipart with the bearer token, shows loading, then the report", async () => {
     let resolve!: (r: Response) => void;
     fetchMock.mockReturnValue(new Promise<Response>((r) => (resolve = r)));
-    render(<DatasetUploadForm />);
+    renderForm();
     await fillAndSubmit();
 
     const button = (await screen.findByRole("button", { name: /uploading/i })) as HTMLButtonElement;
@@ -107,7 +118,7 @@ describe("DatasetUploadForm", () => {
         { status: 201 },
       ),
     );
-    render(<DatasetUploadForm />);
+    renderForm();
     await fillAndSubmit();
     expect(await screen.findByText("Failed validation")).toBeTruthy();
     expect(screen.getByText(/line 3/i)).toBeTruthy();
@@ -117,7 +128,7 @@ describe("DatasetUploadForm", () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ error: "The file is larger than the 20 MB limit.", details: {} }), { status: 413 }),
     );
-    render(<DatasetUploadForm />);
+    renderForm();
     await fillAndSubmit();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/20 MB limit/));
     expect((screen.getByRole("button", { name: /upload dataset/i }) as HTMLButtonElement).disabled).toBe(false);
@@ -125,7 +136,7 @@ describe("DatasetUploadForm", () => {
 
   it("sends no resubmission_of by default", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify(SUBMISSION), { status: 201 }));
-    render(<DatasetUploadForm />);
+    renderForm();
     await fillAndSubmit();
     await screen.findByText("Waiting for review");
     expect((fetchMock.mock.calls[0][1].body as FormData).has("resubmission_of")).toBe(false);
@@ -133,8 +144,35 @@ describe("DatasetUploadForm", () => {
 
   it("shows a network error", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
-    render(<DatasetUploadForm />);
+    renderForm();
     await fillAndSubmit();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/could not reach/i));
+  });
+
+  it("asks for the contributor terms when the server requires them, then retries the upload", async () => {
+    const consent = {
+      terms_version: "2026-11-18",
+      terms: ["Published under CC BY 4.0."],
+      accepted: false,
+      accepted_version: null,
+      accepted_at: null,
+      show_on_leaderboard: true,
+    };
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ detail: "Please accept the contributor terms before contributing.", code: "contributor_terms_required" }),
+          { status: 403 },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(consent), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...consent, accepted: true }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(SUBMISSION), { status: 201 }));
+    renderForm();
+    await fillAndSubmit();
+
+    await userEvent.click(await screen.findByRole("button", { name: /agree/i }));
+    expect(await screen.findByText("Waiting for review")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });

@@ -10,6 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ContributorTermsDialog } from "@/components/contribute/contributor-terms-dialog";
+import { fetchContributorConsent, type ContributorConsent } from "@/lib/contributor-consent";
 import { LICENCES } from "@/lib/dataset-submission/constants";
 import { isTurtleFilename, uploadDatasetSubmission } from "@/lib/dataset-submission/upload";
 import type { DatasetSubmission } from "@/lib/dataset-submission/types";
@@ -47,6 +49,9 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submission, setSubmission] = useState<DatasetSubmission | null>(null);
+  const [consent, setConsent] = useState<ContributorConsent | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const accessToken = session?.accessToken;
 
   function onFileChange(next: File | null) {
     setFile(next);
@@ -54,18 +59,21 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
     setFileError(next && !isTurtleFilename(next.name) ? "Only .ttl (Turtle) files are accepted." : null);
   }
 
-  async function onSubmit(e: FormEvent) {
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     if (!file) return setFileError("Choose a .ttl file.");
     if (!isTurtleFilename(file.name)) return setFileError("Only .ttl (Turtle) files are accepted.");
-    if (!session?.accessToken) return setError("You need to be signed in to upload.");
+    if (!accessToken) return setError("You need to be signed in to upload.");
+    void upload(file, accessToken);
+  }
 
+  async function upload(chosen: File, token: string) {
     setLoading(true);
     setSubmission(null);
     const result = await uploadDatasetSubmission({
-      accessToken: session.accessToken,
-      file,
+      accessToken: token,
+      file: chosen,
       title,
       description,
       institution,
@@ -75,8 +83,18 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
       resubmissionOf,
     });
     setLoading(false);
-    if (result.kind === "success") setSubmission(result.submission);
-    else setError(result.message);
+    if (result.kind === "success") return setSubmission(result.submission);
+    // The server decides whether the terms are accepted. Refused for that reason:
+    // show them, and on "I agree" send the same upload again.
+    if (result.kind === "error" && result.status === 403 && /contributor terms/i.test(result.message)) {
+      try {
+        setConsent(await fetchContributorConsent(token));
+        return setTermsOpen(true);
+      } catch {
+        /* fall through to the plain message */
+      }
+    }
+    setError(result.message);
   }
 
   return (
@@ -168,6 +186,20 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
           </Button>
         </div>
       </form>
+
+      {termsOpen ? (
+        <ContributorTermsDialog
+          open={termsOpen}
+          consent={consent}
+          token={accessToken}
+          onOpenChange={setTermsOpen}
+          onAccepted={(next) => {
+            setConsent(next);
+            setTermsOpen(false);
+            if (file && accessToken) void upload(file, accessToken);
+          }}
+        />
+      ) : null}
 
       {submission ? (
         <ValidationReport report={submission.validation_report} status={submission.status} />
