@@ -11,7 +11,7 @@ Invoked from entrypoint when MIGRATION_AUTO_REPAIR=1 (see docker-compose-dokploy
 """
 
 from django.core.management import call_command
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
 
@@ -57,8 +57,17 @@ class Command(BaseCommand):
                     self.style.WARNING("Repairing: heritage_data is applied but users is not.")
                 )
                 if "users_user" not in tables:
-                    self.stdout.write(
-                        self.style.ERROR("Error: users_user table does not exist but heritage_data does. Cannot fake-initial safely.")
+                    # The schema predates the custom user model: user FKs are integer
+                    # columns pointing at auth_user, while users.User has a UUID key.
+                    # No reordering of django_migrations can fix that, so stop before
+                    # touching anything (the admin step below would half-repair).
+                    raise CommandError(
+                        "Legacy schema: heritage_data is migrated but users_user does not "
+                        "exist, so user foreign keys point at auth_user (integer ids) "
+                        "instead of users.User (UUID). This cannot be repaired by editing "
+                        "django_migrations. If the database holds no data worth keeping, "
+                        "back it up and reset the public schema; otherwise migrate the "
+                        "data by hand. See documentation/TROUBLESHOOTING.md."
                     )
                 else:
                     self.stdout.write("users_user exists; faking initial users migrations.")

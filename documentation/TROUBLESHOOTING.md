@@ -135,6 +135,23 @@ If problems persist, compare `django_migrations` rows for `users` and `admin` wi
 
 For **Dokploy**, `docker-compose-dokploy.yml` sets `MIGRATION_AUTO_REPAIR=1` on the backend so the entrypoint runs `python manage.py repair_migration_history` before `migrate`. The command is defined in `apps/heritage_data/management/commands/repair_migration_history.py`. You can run it manually or set the same env on other compose stacks. Set `MIGRATION_AUTO_REPAIR=0` once the DB is healthy if you want to skip the check.
 
+**Legacy schema (`heritage_data.0001_initial is applied before its dependency users.0001_initial` and no `users_user` table).** The database was migrated before the custom `users.User` model existed, so its user foreign keys are integers pointing at `auth_user`, while `users.User` has a UUID key. The repair command refuses this case. First check whether the database holds anything worth keeping:
+
+```sql
+SELECT (SELECT count(*) FROM auth_user) AS users,
+       (SELECT count(*) FROM django_migrations) AS migrations;
+```
+
+If it holds nothing worth keeping, back it up and reset the schema, then redeploy so `migrate` builds it from scratch:
+
+```bash
+docker exec <postgres-container> pg_dump -U heritage_user heritage_db > backup.sql
+docker exec <postgres-container> psql -U heritage_user -d heritage_db \
+  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO heritage_user;"
+```
+
+If it does hold real data, the users and every user foreign key have to be migrated to UUIDs by hand. Do not delete rows from `django_migrations` to get past the error.
+
 ---
 
 ## 🐛 Behavioral Quirks
