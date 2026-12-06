@@ -14,6 +14,7 @@ import { WelcomeDialog } from '@/components/welcome-dialog';
 import { OntologyProvider } from '@/lib/ontology/OntologyProvider';
 import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner';
 import { PwaRegister } from '@/components/pwa-register';
+import { UserRolesProvider } from '@/components/user-roles-provider';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -74,7 +75,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           role="main"
           className="flex min-h-0 flex-1 flex-col @container/main gap-3 bg-background px-4 py-4 md:px-6"
         >
-          {children}
+          <UserRolesProvider>{children}</UserRolesProvider>
         </main>
 
         <SiteFooter variant="compact" />

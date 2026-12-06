@@ -63,6 +63,9 @@ export function useUserRolesProvider(): UserRoles {
   const [error, setError] = useState<string | null>(null);
 
   const fetchRoles = useCallback(async () => {
+    // Still working out who is signed in: stay "loading" rather than reporting
+    // "no roles", which would flash a not-authorised page at a moderator.
+    if (status === 'loading') return;
     if (status !== 'authenticated' || !session?.accessToken) {
       setIsLoading(false);
       setReviewerApplication(null);

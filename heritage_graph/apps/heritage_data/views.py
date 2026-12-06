@@ -2957,10 +2957,12 @@ class ReviewerDashboardView(APIView):
             user=user, activity_type="conflict_resolved"
         ).count()
 
-        # Reviewer role
-        reviewer_role = None
-        if hasattr(user, "reviewer_role"):
-            reviewer_role = ReviewerRoleSerializer(user.reviewer_role).data
+        # Reviewer role: the instance, not its serialized form. The dashboard
+        # serializer nests ReviewerRoleSerializer, which reads attributes off a
+        # model; handed an already-serialized dict it raised KeyError('email')
+        # (UserSerializer hides the address from non-staff), a 500 for every
+        # reviewer.
+        reviewer_role = getattr(user, "reviewer_role", None)
 
         # Recent domain activity
         recent_activity = Activity.objects.select_related("entity", "user").order_by(
@@ -2994,7 +2996,7 @@ class ReviewerDashboardView(APIView):
             "recent_domain_activity": recent_domain_activity,
         }
 
-        serializer = ReviewerDashboardSerializer(data)
+        serializer = ReviewerDashboardSerializer(data, context={"request": request})
         return Response(serializer.data)
 
 
