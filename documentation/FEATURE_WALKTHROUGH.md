@@ -5,7 +5,7 @@
 > **3D / immersive** experiences. For each feature you get: the **stack**, the **data flow**,
 > **how it works step by step**, **why that stack was chosen**, and **talking points**.
 >
-> Pairs with [SYSTEM_OVERVIEW.md](./SYSTEM_OVERVIEW.md) (the architecture map). Use this
+> Pairs with the [developer guides](guides/developers/index.md). Use this
 > doc to drive a live demo or a slide deck.
 
 ---

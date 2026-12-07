@@ -15,7 +15,7 @@ The data model is event-centric and follows CIDOC-CRM, with PROV-O for provenanc
 | Knowledge graph | Oxigraph | Published RDF, queried with SPARQL |
 | Ontology | LinkML | One schema generates the forms, the API shapes and the RDF mapping |
 
-Start with the [system overview](SYSTEM_OVERVIEW.md) for the full picture and the reasoning behind these choices.
+Start with the [developer guides](guides/developers/index.md) for the full picture and the reasoning behind these choices.
 
 ## Find what you need
 

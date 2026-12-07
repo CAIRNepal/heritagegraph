@@ -12,7 +12,7 @@ A map of all project documentation. Start with [README.md](README.md) for setup.
 |-----|----------------|
 | [README.md](README.md) | Project intro, quick start, key commands |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Services, topology, auth flow, data models, Docker |
-| [documentation/SYSTEM_OVERVIEW.md](documentation/SYSTEM_OVERVIEW.md) | Plain-language system map |
+| [docs/en/guides/](docs/en/guides/developers/index.md) | Guides: brand, icons, chatbot, provenance, developer workflow |
 | [documentation/FEATURE_WALKTHROUGH.md](documentation/FEATURE_WALKTHROUGH.md) | Demo walkthrough |
 | [documentation/README.md](documentation/README.md) | Full documentation hub |
 

@@ -6,7 +6,7 @@ Canonical topic guides live here. The repository root keeps a short index in [`D
 
 | Doc | Topic |
 |-----|--------|
-| [`SYSTEM_OVERVIEW.md`](SYSTEM_OVERVIEW.md) | Plain-language map of the whole system |
+| [Developer guides](../docs/en/guides/developers/index.md) | Guides for working on the system |
 | [`FEATURE_WALKTHROUGH.md`](FEATURE_WALKTHROUGH.md) | Demo walkthrough (forms, graph, 3D) |
 | [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md) | Known issues and debugging |
 

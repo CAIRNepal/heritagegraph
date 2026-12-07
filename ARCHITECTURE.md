@@ -1,6 +1,6 @@
 # ARCHITECTURE.md
 
-How HeritageGraph's services fit together, how data moves through them, and why. Read this before changing anything that crosses a service boundary. For day-to-day rules see [`AGENTS.md`](AGENTS.md); for the plain-language tour see [`documentation/SYSTEM_OVERVIEW.md`](documentation/SYSTEM_OVERVIEW.md).
+How HeritageGraph's services fit together, how data moves through them, and why. Read this before changing anything that crosses a service boundary. For day-to-day rules see [`AGENTS.md`](AGENTS.md); for the guides see [`docs/en/guides/`](docs/en/guides/developers/index.md).
 
 ## The shape of the system
 
