@@ -53,11 +53,13 @@ from .models import (
     Share,
 )
 from .permissions import (
+    can_curate_qr,
     can_manage_project_members,
     forbid_own_proposal,
     forbid_self_review,
     is_reviewer_or_staff,
     scope_entities_for_user,
+    CanCurateQRContributions,
     IsAuthorOrStaff,
     IsCommunityReviewer,
     IsContributorOrReadOnly,
@@ -3901,9 +3903,12 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
     ViewSet for public contributions submitted via QR code scans.
 
     - POST /data/public-contributions/ — Anyone can create (no auth required)
-    - GET /data/public-contributions/ — Reviewers and staff can list
-    - GET /data/public-contributions/<id>/ — Reviewers can view details
-    - POST /data/public-contributions/<id>/review/ — Reviewers can approve/reject
+    - GET /data/public-contributions/ (+ /<id>/, /stats/) — any signed-in user.
+      Reviewers see everything; everyone else sees pending, approved and
+      incorporated notes without the contributor's email, phone or GPS, and
+      never rejected ones.
+    - POST /data/public-contributions/<id>/review/ — reviewers and moderators
+      only (``can_curate_qr``).
     """
 
     queryset = PublicContribution.objects.all()
@@ -3923,23 +3928,33 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
             return [ScopedRateThrottle()]
         return super().get_throttles()
 
+    def _is_curator(self):
+        return can_curate_qr(self.request.user)
+
     def get_serializer_class(self):
         if self.action == "create":
             return PublicContributionCreateSerializer
         elif self.action == "review":
             return PublicContributionReviewSerializer
-        return PublicContributionListSerializer
+        if self._is_curator():
+            return PublicContributionListSerializer
+        return PublicContributionPublicSerializer
 
     def get_permissions(self):
         if self.action == "create":
             # Anyone can submit a public contribution (QR scan)
             return [AllowAny()]
-        # list/retrieve expose contributor name/email, and review/stats are
-        # curation tools: staff or an active reviewer only.
-        return [IsAuthenticated(), IsReviewerOrAdmin()]
+        if self.action in ("list", "retrieve", "stats"):
+            # Readable by any signed-in user; get_queryset and the serializer
+            # keep contact details and rejected notes for curators only.
+            return [IsAuthenticated()]
+        # review, update, delete: curation decisions.
+        return [IsAuthenticated(), CanCurateQRContributions()]
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = super().get_queryset().select_related("entity", "reviewed_by")
+        if not self._is_curator():
+            queryset = queryset.exclude(status="rejected")
 
         # Filter by status if provided
         status_param = self.request.query_params.get("status")
@@ -4028,24 +4043,25 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"])
     def stats(self, request):
-        """Get statistics about public contributions."""
-        total = PublicContribution.objects.count()
-        pending = PublicContribution.objects.filter(status="pending").count()
-        approved = PublicContribution.objects.filter(status="approved").count()
-        rejected = PublicContribution.objects.filter(status="rejected").count()
-        incorporated = PublicContribution.objects.filter(status="incorporated").count()
+        """Counts for the QR page, over what the caller may see.
 
-        by_type = (
-            PublicContribution.objects.values("contribution_type")
-            .annotate(count=Count("id"))
-            .order_by("-count")
+        ``can_review`` tells the page whether to offer review actions.
+        """
+        is_curator = self._is_curator()
+        qs = PublicContribution.objects.all()
+        if not is_curator:
+            qs = qs.exclude(status="rejected")
+        counts = dict(
+            qs.values_list("status").annotate(n=Count("id")).values_list("status", "n")
         )
+        pending = counts.get("pending", 0)
+        approved = counts.get("approved", 0)
+        rejected = counts.get("rejected", 0)
+        incorporated = counts.get("incorporated", 0)
+        total = sum(counts.values())
 
-        by_source = (
-            PublicContribution.objects.values("submitted_via")
-            .annotate(count=Count("id"))
-            .order_by("-count")
-        )
+        by_type = qs.values("contribution_type").annotate(count=Count("id")).order_by("-count")
+        by_source = qs.values("submitted_via").annotate(count=Count("id")).order_by("-count")
 
         return Response(
             {
@@ -4056,6 +4072,7 @@ class PublicContributionViewSet(viewsets.ModelViewSet):
                 "incorporated": incorporated,
                 "by_type": list(by_type),
                 "by_source": list(by_source),
+                "can_review": is_curator,
             }
         )
 

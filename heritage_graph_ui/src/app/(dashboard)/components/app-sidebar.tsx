@@ -290,7 +290,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   },
                 ]
               : []),
-            { title: t('qrContributions'), url: '/curation/qr-contributions', icon: IconQrcode },
+            // Stays inside /contribute so this sidebar (and the way back) remain.
+            { title: t('qrContributions'), url: '/contribute/qr-contributions', icon: IconQrcode },
           ]}
         />
         ) : null}
@@ -326,6 +327,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             : []),
           ...(isReviewer
             ? [{ title: t('staleLinks'), url: '/curation/stale-links', icon: IconAlertTriangle }]
+            : []),
+          ...(isReviewer
+            ? [{ title: t('qrContributions'), url: '/curation/qr-contributions', icon: IconQrcode }]
             : []),
           { title: t('contributionsQueue'), url: '/curation/contributions', icon: IconFileDescription },
           { title: t('activityLog'), url: '/curation/activity', icon: IconChartBar },

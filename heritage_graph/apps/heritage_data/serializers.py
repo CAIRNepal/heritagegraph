@@ -1872,6 +1872,21 @@ class PublicContributionListSerializer(
         return obj.entity_name
 
 
+class PublicContributionPublicSerializer(PublicContributionListSerializer):
+    """What a signed-in non-reviewer sees: the note, never how to reach its author.
+
+    Drops the contributor's email and the GPS fix where the note was written;
+    the contributor's chosen display name stays, as it would on a public page.
+    """
+
+    class Meta(PublicContributionListSerializer.Meta):
+        fields = [
+            f
+            for f in PublicContributionListSerializer.Meta.fields
+            if f not in ("contributor_email", "latitude", "longitude", "reviewed_by")
+        ]
+
+
 class PublicContributionReviewSerializer(serializers.Serializer):
     """Serializer for reviewing (approving/rejecting) a public contribution."""
 

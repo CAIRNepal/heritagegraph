@@ -32,6 +32,30 @@ class IsReviewerOrAdmin(permissions.BasePermission):
         return hasattr(request.user, 'reviewer_role') and request.user.reviewer_role.is_active
 
 
+def can_curate_qr(user) -> bool:
+    """Who may decide on QR (public) contributions and see contributor contact details.
+
+    Matches the curator app's ``isReviewer``: staff, the Moderators or Reviewers
+    group, or an active reviewer role. Keeping one rule on both sides means a
+    reviewer never sees review buttons the API then refuses.
+    """
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_staff:
+        return True
+    if user.groups.filter(name__in=["Moderators", "Reviewers"]).exists():
+        return True
+    role = getattr(user, "reviewer_role", None)
+    return bool(role and role.is_active)
+
+
+class CanCurateQRContributions(permissions.BasePermission):
+    message = "Only reviewers and moderators can review QR contributions."
+
+    def has_permission(self, request, view):
+        return can_curate_qr(request.user)
+
+
 class IsEditor(permissions.BasePermission):
     """
     Permission to only allow editors (staff users) to access.

@@ -406,14 +406,49 @@ class PublicContributionPrivacyTests(Phase0ABase):
         )
         self.base = f"{CLEAN}/public-contributions/"
 
-    def test_anonymous_and_regular_users_cannot_list_or_retrieve(self):
-        for who in (None, self.outsider, self.contributor):
-            self.client.force_authenticate(user=who)
-            for url in (self.base, f"{self.base}{self.pc.pk}/", f"{self.base}stats/"):
-                resp = self.client.get(url)
-                self.assertIn(resp.status_code, (401, 403), (who, url))
-                self.assertNotIn("visitor@example.com", resp.content.decode())
-                self.assertNotIn("9800000000", resp.content.decode())
+    def test_anonymous_cannot_list_or_retrieve(self):
+        self.client.force_authenticate(user=None)
+        for url in (self.base, f"{self.base}{self.pc.pk}/", f"{self.base}stats/"):
+            resp = self.client.get(url)
+            self.assertIn(resp.status_code, (401, 403), url)
+            self.assertNotIn("visitor@example.com", resp.content.decode())
+
+    def test_signed_in_users_read_notes_without_contact_details(self):
+        self.pc.latitude, self.pc.longitude = "27.700000", "85.300000"
+        self.pc.save()
+        PublicContribution.objects.create(
+            entity_name="Stupa", content="spam", status="rejected"
+        )
+        for who in (self.outsider, self.contributor):
+            self.as_(who)
+            listing = self.client.get(self.base)
+            self.assertEqual(listing.status_code, 200)
+            body = listing.content.decode()
+            self.assertNotIn("visitor@example.com", body)
+            self.assertNotIn("9800000000", body)
+            self.assertNotIn("spam", body)  # rejected notes stay with curators
+            row = rows(listing)[0]
+            self.assertEqual(row["content"], "story")
+            for hidden in ("contributor_email", "latitude", "longitude", "reviewed_by"):
+                self.assertNotIn(hidden, row)
+            detail = self.client.get(f"{self.base}{self.pc.pk}/")
+            self.assertEqual(detail.status_code, 200)
+            self.assertNotIn("visitor@example.com", detail.content.decode())
+            stats = self.client.get(f"{self.base}stats/").json()
+            self.assertFalse(stats["can_review"])
+            self.assertEqual(stats["rejected"], 0)
+            self.assertEqual(stats["total"], 1)
+
+    def test_moderators_group_can_review(self):
+        from django.contrib.auth.models import Group
+
+        self.outsider.groups.add(Group.objects.get_or_create(name="Moderators")[0])
+        self.as_(self.outsider)
+        self.assertTrue(self.client.get(f"{self.base}stats/").json()["can_review"])
+        resp = self.client.post(
+            f"{self.base}{self.pc.pk}/review/", {"status": "approved"}, format="json"
+        )
+        self.assertEqual(resp.status_code, 200, resp.content)
 
     def test_reviewers_and_staff_can_see_contributor_details(self):
         for who in (self.reviewer, self.staff):
@@ -426,14 +461,19 @@ class PublicContributionPrivacyTests(Phase0ABase):
             self.assertEqual(
                 self.client.get(f"{self.base}{self.pc.pk}/").status_code, 200
             )
-            self.assertEqual(self.client.get(f"{self.base}stats/").status_code, 200)
+            stats = self.client.get(f"{self.base}stats/")
+            self.assertEqual(stats.status_code, 200)
+            self.assertTrue(stats.json()["can_review"])
 
     def test_review_is_reviewer_only(self):
-        self.as_(self.outsider)
-        resp = self.client.post(
-            f"{self.base}{self.pc.pk}/review/", {"status": "rejected"}, format="json"
-        )
-        self.assertEqual(resp.status_code, 403)
+        for who in (self.outsider, self.contributor):
+            self.as_(who)
+            resp = self.client.post(
+                f"{self.base}{self.pc.pk}/review/",
+                {"status": "rejected"},
+                format="json",
+            )
+            self.assertEqual(resp.status_code, 403)
         self.pc.refresh_from_db()
         self.assertEqual(self.pc.status, "pending")
 
