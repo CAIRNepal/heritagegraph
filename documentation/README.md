@@ -74,15 +74,7 @@ Canonical topic guides live here. The repository root keeps a short index in [`D
 
 ## MkDocs static site
 
-Build from repo root (see [`ARCHIVED.md`](ARCHIVED.md)):
-
-```bash
-pip install -r requirements.txt   # includes mkdocs + material theme
-make docs-build                     # → ./site/
-make docs-serve                     # http://localhost:8001
-```
-
-[`mkdocs.yml`](../mkdocs.yml) uses `docs_dir: documentation` — the nav mirrors the table above.
+The published site merges this folder with `docs/`. Build and publishing steps: [`developer/DOCS_SITE.md`](developer/DOCS_SITE.md).
 
 ## Maintenance
 

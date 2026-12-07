@@ -331,7 +331,7 @@ GET /api/v1/cidoc/sparql/?query=SELECT%20*%20WHERE%20%7B%20?s%20?p%20?o%20%7D%20
 Both **Atlas** and **Graphview** use:
 
 - [`heritage_graph_ui/src/lib/instance-graph.ts`](../../heritage_graph_ui/src/lib/instance-graph.ts) — `fetchInstanceGraphData()`
-- Atlas also uses [`heritage_graph_ui/src/lib/atlas-api-hydrate.ts`](../../heritage_graph_ui/src/lib/atlas-api-hydrate.ts) — `hydrateAtlasFromInstanceGraph()`
+- Atlas also uses `heritage_graph_ui/src/lib/atlas-api-hydrate.ts` — `hydrateAtlasFromInstanceGraph()`
 
 Live fetch pulls paginated CIDOC list endpoints under `/api/v1/cidoc/...` plus accepted assertions.
 
@@ -349,7 +349,7 @@ Live fetch pulls paginated CIDOC list endpoints under `/api/v1/cidoc/...` plus a
 
 1. Open **Atlas**.
 2. Switch corpus to **Live** (not Demo).
-3. Wait for “corpus ready” (see [`use-atlas-data-source.ts`](<../../heritage_graph_ui/src/app/(dashboard)/atlas/hooks/use-atlas-data-source.ts>)).
+3. Wait for “corpus ready” (see `use-atlas-data-source.ts` in the atlas hooks).
 4. **Globe:** entities with `latitude` and `longitude` in API JSON show as points.
 5. **Graph panel:** uses filtered entities and ontology edges from the same corpus.
 6. **Search / entity panel:** should list contributed names.

@@ -27,7 +27,7 @@ Each navigable ontology class in `tools/ui-classmap.yaml` maps to a **list route
 | [`GenericDataTable`](../../heritage_graph_ui/src/components/generic-data-table/generic-data-table.tsx) | Server pagination (`limit`/`offset`, default 20, max 100), debounced `?search=`, status tab → query params |
 | [`columns.tsx`](../../heritage_graph_ui/src/components/generic-data-table/columns.tsx) | Hand-tuned columns for 14 “primary” domains |
 | [`[domain]/page.tsx`](../../heritage_graph_ui/src/app/(dashboard)/knowledge/[domain]/page.tsx) | Fallback list for other registry keys (status column + auto fields) |
-| [`[domain]/view/[id]/page-client.tsx`](../../heritage_graph_ui/src/app/(dashboard)/knowledge/[domain]/view/[id]/page-client.tsx) | Generic detail view |
+| `[domain]/view/[id]/page-client.tsx` | Generic detail view |
 
 **List API visibility** (`apps/cidoc_data/list_visibility.py`):
 

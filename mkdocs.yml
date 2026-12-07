@@ -6,8 +6,8 @@ site_url: https://cairnepal.github.io/heritagegraph/
 repo_name: heritagegraph
 repo_url: https://github.com/CAIRNepal/heritagegraph
 
-# Canonical guides live under documentation/ (see documentation/ARCHIVED.md for legacy Sphinx).
-docs_dir: documentation
+# Source is assembled from documentation/ and docs/ by scripts/build_docs.py.
+docs_dir: .docs-src
 site_dir: site
 
 theme:
@@ -16,53 +16,123 @@ theme:
   logo: images/logo.svg
   favicon: images/logo.svg
   custom_dir: overrides
+  # Brand faces are self-hosted in overrides/assets/fonts (see typography.css)
+  font: false
   features:
     - navigation.tabs
     - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
     - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+  icon:
+    repo: fontawesome/brands/github
+
+edit_uri: edit/main/documentation/
+
+extra_css:
+  - assets/stylesheets/typography.css
 
 plugins:
   - search
 
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
 nav:
-  - Home: README.md
-  - Start here:
+  - Home: index.md
+  - Overview:
     - System overview: SYSTEM_OVERVIEW.md
     - Feature walkthrough: FEATURE_WALKTHROUGH.md
     - Troubleshooting: TROUBLESHOOTING.md
-  - Contribution:
+  - Contributing data:
     - Forms system: contribution/FORMS.md
-    - Dataset upload guide: contribution/DATASET_UPLOAD_GUIDE.md
-    - Dataset moderation guide: contribution/DATASET_MODERATION_GUIDE.md
+    - Contribution flow: contribution/CONTRIBUTION_FLOW.md
+    - Platform workflows: contribution/PLATFORM_WORKFLOWS.md
+    - Knowledge pages: contribution/KNOWLEDGE_PAGES.md
+    - Dataset upload: contribution/DATASET_UPLOAD_GUIDE.md
+    - Dataset moderation: contribution/DATASET_MODERATION_GUIDE.md
     - Dataset to catalog mapping: contribution/DATASET_SUBMISSION_MAPPING.md
     - Dataset pilot notes: contribution/DATASET_PILOT_NOTES.md
-    - Testing guide: testing/TESTING.md
+    - Citations and provenance: guides/citations-and-provenance.md
+    - Usernames: guides/username-selection.md
   - Knowledge graph:
     - RDF engine: knowledge-graph/RDF_ENGINE.md
     - Ingestion pipeline: knowledge-graph/PIPELINE.md
-  - Ontology:
-    - Registry & CIDOC mapping: ontology/ONTOLOGY.md
-  - Authentication:
-    - OAuth & sessions: auth/AUTH.md
-    - Roles & permissions: auth/AUTH_ROLES_DEVELOPER_GUIDE.md
-    - Adding providers: auth/AUTH_GUIDE.md
-  - API:
-    - Versioning: api/VERSIONING.md
+    - SPARQL federation: graph/SPARQL_FEDERATION.md
+    - Ontology and registry: ontology/ONTOLOGY.md
+    - Registry and model alignment: ontology/REGISTRY_MODEL_ALIGNMENT.md
+    - Upstream proposals: ontology/UPSTREAM_PROPOSALS.md
+  - Platform:
+    - Authentication: auth/AUTH.md
+    - Roles and permissions: auth/AUTH_ROLES_DEVELOPER_GUIDE.md
+    - Adding an OAuth provider: auth/AUTH_GUIDE.md
+    - API versioning: api/VERSIONING.md
+    - Chatbot: guides/chatbot.md
+    - Rate limiting: guides/rate-limiting.md
+    - Search suggestions: guides/search-suggestions.md
+    - Search: performance/SEARCH.md
+    - Caching: performance/CACHING.md
+    - Translation: i18n/TRANSLATION.md
+    - OCR pipeline (suspended): pipelines/OCR.md
   - Deployment:
     - Production: deployment/DEPLOYMENT.md
     - Dokploy: deployment/DOKPLOY.md
     - Coolify: deployment/deploy_on_coolify.md
     - Public landing site: deployment/LANDING_SITE.md
-  - Developer:
+  - Developing:
     - Conventions: developer/CONVENTIONS.md
+    - Dev workflow: developer/DEV_WORKFLOW.md
     - Skills matrix: developer/SKILLS.md
-  - Performance:
-    - Caching: performance/CACHING.md
-    - Search: performance/SEARCH.md
-  - i18n:
-    - Translation workflow: i18n/TRANSLATION.md
-  - Pipelines:
-    - OCR (suspended): pipelines/OCR.md
-  - Reference:
+    - YAML schema workflow: guides/developers/yaml-schema-workflow.md
+    - Testing: testing/TESTING.md
+    - Brand and theme: guides/brand-and-theme.md
+    - Icons: guides/icons.md
+    - Developer guides index: guides/developers/index.md
+    - Contributing to the docs: developer/DOCS_SITE.md
     - Technical debt: TECHNICAL_DEBT.md
-    - Archived Sphinx site: ARCHIVED.md
+    - Contribution UI report: contribution/CONTRIBUTION_UI_REPORT.md
+    - Pipeline audit (June 2026): contribution/PIPELINE_AUDIT_2026-06.md
+  - Design:
+    - Contribution workflow: design/contribution-workflow.md
+    - Implementation plan: design/implementation-plan.md
+    - YAML-driven schema: design/yaml-driven-schema.md
+    - Backend schema registry: design/backend-schema-registry.md
+    - Landing UI audit: design/landing-ui-audit.md
+    - Wireframes:
+      - design/wireframes/index.md
+      - System overview: design/wireframes/00-system-overview.md
+      - Identity and auth: design/wireframes/01-identity-auth.md
+      - Project management: design/wireframes/02-project-management.md
+      - Ingest and data sources: design/wireframes/03-ingest-datasource.md
+      - Contribute and assert: design/wireframes/04-contribute-assert.md
+      - Validation and reconciliation: design/wireframes/05-validation-reconciliation.md
+      - Merge request review: design/wireframes/06-merge-request-review.md
+      - LOD publication: design/wireframes/07-lod-publication.md
+      - Maintenance and supersession: design/wireframes/08-maintenance-supersession.md
+      - Feature specs: design/wireframes/09-feature-specs.md
+  - Specs and decisions:
+    - Pilot readiness (#102): specs/102-pilot-readiness.md
+    - Media access rights (#96): specs/96-media-access-rights-spec.md
+    - Museum demo corpus: specs/museum-demo-corpus-investigation.md
+    - "ADR 0001: two read contracts": decisions/0001-two-read-contracts.md
+  - Research:
+    - Ethics and consent: research/ETHICS_AND_CONSENT.md
+    - Knowledge graph rigor: research/NATURE_KG_RIGOR.md
+    - Danam corpus integration: research/DANAM_CORPUS_INTEGRATION_REPORT.md

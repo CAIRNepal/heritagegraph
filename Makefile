@@ -341,15 +341,17 @@ dev-local: ## Show local dev URLs and env hints
 # ================================================================
 docs-build: $(VENV_PY) ## Build MkDocs site locally (output -> site/)
 	@echo "==> Building MkDocs site to ./site"
-	$(VENV_PY) -m mkdocs build
+	$(VENV_PY) scripts/build_docs.py
+	$(VENV_PY) -m mkdocs build --strict
 
 docs-serve: $(VENV_PY) ## Serve MkDocs locally for live dev (http://localhost:8001)
 	@echo "==> Serving MkDocs (live) on http://localhost:8001"
+	$(VENV_PY) scripts/build_docs.py
 	$(VENV_PY) -m mkdocs serve -a 0.0.0.0:8001
 
 docs-clean: ## Remove generated site/ directory
-	@echo "==> Removing ./site directory"
-	rm -rf site/
+	@echo "==> Removing ./site and ./.docs-src"
+	rm -rf site/ .docs-src/
 
 kill-ports: ## Kill any process on ports 8000, 3000, and 3001
 	@lsof -ti:8000 | xargs kill -9 2>/dev/null && echo "  ✓ port 8000 cleared" || echo "  — port 8000 was free"
