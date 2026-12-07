@@ -8,7 +8,7 @@ import { AuthSessionMonitor } from '@/components/auth-session-monitor';
 
 export default function NextAuthSessionProvider({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       {/*
         reducedMotion="user" makes every Framer animation in the app honour the
         OS setting, rather than relying on each component to remember. Transform

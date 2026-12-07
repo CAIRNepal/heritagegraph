@@ -30,10 +30,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f3ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c2b31" },
-  ],
+  // Light is the default and the OS setting is ignored, so the browser bar matches.
+  themeColor: "#f7f3ea",
 };
 
 interface RootLayoutProps {

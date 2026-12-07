@@ -1,538 +1,214 @@
-# ARCHITECTURE.md — System Design & Data Flow
+# ARCHITECTURE.md
 
-> **Purpose:** This file documents how HeritageGraph's services communicate, how data flows through the system, and why the architecture is structured this way. Read this to understand the big picture before making changes.
+How HeritageGraph's services fit together, how data moves through them, and why. Read this before changing anything that crosses a service boundary. For day-to-day rules see [`AGENTS.md`](AGENTS.md); for the plain-language tour see [`documentation/SYSTEM_OVERVIEW.md`](documentation/SYSTEM_OVERVIEW.md).
 
----
+## The shape of the system
 
-## 🏗️ System Architecture
-
-```
-                        ┌──────────────────────────────────────────────────────┐
-                        │                    INTERNET                          │
-                        └───────────────────────┬──────────────────────────────┘
-                                                │
-                                         ┌──────▼──────┐
-                                         │   Traefik   │
-                                         │  :80 / :443 │
-                                         │ (rev proxy) │
-                                         └──────┬──────┘
-                                                │
-                    ┌───────────────┬───────────┼───────────────────────────┐
-                    │               │           │                           │
-              ┌─────▼─────┐  ┌─────▼─────┐ ┌───▼───┐              ┌──────▼──────┐
-              │ Frontend   │  │  Landing  │ │Backend│              │  Traefik    │
-              │ Next.js 15 │  │ Next.js 15│ │Django │              │  Dashboard  │
-              │ :3000      │  │ :3000     │ │:8000  │              │  :8080      │
-              └─────┬──────┘  └───────────┘ └───┬───┘              └─────────────┘
-                    │                           │
-                    │    ┌──────────────────────┘
-                    │    │
-                    │    ▼
-                    │  ┌───────────────┐     ┌────────────┐     ┌────────────┐
-                    │  │  PostgreSQL   │     │   Redis    │     │ Oxigraph   │
-                    │  │   :5432       │     │   :6379    │     │   :7878    │
-                    │  │ heritage_db   │     │ cache/queue│     │ RDF/SPARQL │
-                    │  └───────────────┘     └────────────┘     └────────────┘
-                    │
-                    │ (API calls with Bearer token)
-                    └──────────► Backend :8000
-```
-
----
-
-## 🌐 Network Topology
-
-### Docker Networks
-
-| Network | Purpose | Services |
-|---------|---------|----------|
-| `proxy` | Traefik-routed traffic (external access) | traefik, backend, frontend, landing |
-| `backend` | Internal service-to-service communication | postgres, backend, redis, oxigraph |
-
-### Routing Rules (Traefik Labels)
-
-| Host | Service | Port |
-|------|---------|------|
-| `localhost` / `frontend.localhost` | frontend | 3000 |
-| `backend.localhost` | backend | 8000 |
-| `landing.localhost` | landing (public exploration site) | 3000 |
-| `traefik.localhost` | traefik dashboard | 8080 |
-
-In production, replace `.localhost` with your domain (e.g., `api.example.com`).
-
----
-
-## 🔄 Authentication Flow
+HeritageGraph keeps two stores on purpose. **PostgreSQL** is the system of record: users, drafts, review state, audit. **Oxigraph** holds the published knowledge graph as RDF. Contributions are written to Postgres, reviewed by people, and only then projected into the graph. The graph is a read model that can always be rebuilt from Postgres.
 
 ```
-┌────────┐     ┌──────────┐     ┌──────────┐
-│ Browser │────▶│ Frontend │────▶│  Google  │
-│         │     │ Next.js  │     │  OAuth   │
-└────┬───┘     └────┬─────┘     └────┬─────┘
-     │              │                │
-     │  1. Click    │  2. Redirect   │
-     │  "Sign In"   │  to Google     │
-     │              │  consent       │
-     │              │                │
-     │              │  3. User logs  │
-     │              │  in at Google  │
-     │              │                │
-     │              │  4. Google     │
-     │              │◀─ issues ──────┤
-     │              │  id_token      │
-     │              │                │
-     │  5. NextAuth │                │
-     │◀─ stores ────┤                │
-     │   session    │                │
-     │              │                │
-     │  6. API call │                │
-     │  with Bearer │                │
-     │  id_token    │                │
-     │              ▼                │
-     │         ┌─────────┐          │
-     │         │ Backend │          │
-     │         │ Django  │          │
-     │         └────┬────┘          │
-     │              │               │
-     │              │ 7. Verify     │
-     │              │ Google ID     │
-     │              │ token via     │
-     │              │ google-auth   │
-     │              │               │
-     │              │ 8. Auto-create│
-     │              │ User + Profile│
-     │              ▼               │
-     │         ┌─────────┐          │
-     │         │  Django  │          │
-     │         │   DB     │          │
-     │         └─────────┘          │
+                              Internet
+                                 |
+                          Traefik (80/443)         Coolify and Dokploy replace it
+                                 |                 with the platform's own proxy
+          +----------------------+----------------------+
+          |                      |                      |
+   Curator app             Public site              Backend
+   Next.js :3000           Next.js :3000            Django :8000
+   (signed-in + (site))    (anonymous reads)        REST + SPARQL proxy
+          |                      |                      |
+          +---- Bearer token ----+------ public API ----+
+                                                        |
+              +-----------------+-----------------------+-----------------+
+              |                 |                       |                 |
+         PostgreSQL          Redis                   Oxigraph         OpenRouter
+         system of record    cache, graph cache,     RDF + SPARQL     in-app chat
+                             Celery broker           :7878
 ```
 
-### Token Flow Details
+| Service | Role |
+|---------|------|
+| Curator app (`heritage_graph_ui`) | Contribution forms, review queues, knowledge pages, the Heritage Museum, graph view. Also serves the public `(site)` pages and public entity pages. |
+| Public site (`heritage_graph_landing`) | Separate deployment so the curator bundle never ships publicly. Reads only the anonymous public API. Links to the curator app. |
+| Backend (`heritage_graph`) | All business logic, authentication, workflow, the REST API, and the SPARQL proxy. |
+| PostgreSQL | Users, contributions, revisions, review decisions, assertions, dataset submissions. |
+| Oxigraph | Named graphs: `graph/public` (published), the schema TBox, inference, per-dataset graphs and provenance partitions. |
+| Redis | Django cache, the `kg/graph` payload cache, optional Celery broker and result backend. |
+| `kgmaintenance`, `datasetvalidator` | Backend-image worker loops, present in the Coolify and Dokploy stacks (see Background work). |
 
-1. **Frontend** uses NextAuth v4 with Google OAuth provider
-2. **NextAuth callbacks:**
-   - `jwt` callback: stores Google's `account.id_token` into JWT
-   - `session` callback: exposes `accessToken` (the Google ID token) on session object
-   - `signIn` callback: verifies the provider token against Django (`GET /data/api/testme/`) before creating a session; failures redirect to `/auth/login?error=…` with a specific code
-3. **Backend** `GoogleTokenAuthentication`:
-   - Verifies Google ID token using `google-auth` library
-   - Checks token signature, expiry, issuer (`accounts.google.com`), and audience
-   - Auto-creates Django `User` + `UserProfile` from Google claims (email, given_name, family_name, sub)
+### Networks and routing
 
----
+| Network | Purpose | Members |
+|---------|---------|---------|
+| `proxy` | Traefik-routed traffic | traefik, backend, frontend, landing |
+| `backend` | Internal only | postgres, backend, redis, oxigraph |
 
-## 📊 Data Model Architecture
+Local hosts: `localhost` and `frontend.localhost` to the curator app, `landing.localhost` to the public site, `backend.localhost` to the API, `traefik.localhost` to the Traefik dashboard. In production the hosts are your domains. Only the proxy is exposed; Postgres, Redis and Oxigraph are never published.
 
-### Two Parallel Systems
-
-The codebase has two data architectures that co-exist:
-
-#### 1. Legacy System: `Submission` (being phased out)
-```
-User ──creates──▶ Submission (80+ flat fields)
-                      │
-                      ├──▶ MediaAttachment (files)
-                      ├──▶ ModerationRecord (review)
-                      ├──▶ EditSuggestion (community edits)
-                      ├──▶ VersionHistory (versions)
-                      └──▶ Notification (alerts)
-```
-- Heritage data stored as individual `CharField` fields
-- Rigid schema — adding new fields requires migrations
-- Used by legacy `/data/api/form-submit/` and flat-field submission APIs (no dedicated UI route)
-
-#### 2. New System: `CulturalEntity` → `Revision` (preferred)
-```
-User ──creates──▶ CulturalEntity
-                      │
-                      ├──▶ Revision (JSONField data)
-                      │       └── Versioned snapshots
-                      ├──▶ Activity (audit trail)
-                      └──▶ Comment (discussion)
-```
-- Heritage data stored as flexible `JSONField` in `Revision`
-- Schema-less — any data shape without migrations
-- Supports contribution/moderation workflow with state machine:
-  ```
-  draft → pending_review → accepted
-                         → rejected → (revise) → pending_review
-  ```
-- Used by `/contribute/entity/` and ontology-driven CIDOC forms
-
-#### 3. CIDOC-CRM Ontology: `cidoc_data` app
-
-Ontology **v1.0.0** in `ontology/HeritageGraph.yaml` — event-centric CIDOC-CRM + PROV-O. Exposed
-types are listed in `tools/ui-classmap.yaml` (see [`documentation/ontology/ONTOLOGY.md`](documentation/ontology/ONTOLOGY.md)).
+## Authentication
 
 ```
-Spatiotemporal & actors          Tangible heritage              Events (lifecycle)
-────────────────────────         ─────────────────              ──────────────────
-Person, Location                 ArchitecturalStructure         HistoricalEvent
-HistoricalPeriod, CalendarSystem IconographicObject, Monument   RitualEvent, Festival
-Deity, Tradition (ReligiousTrad.)                               Production, Consecration
-Guthi, CasteGroup                                               Enshrinement, TransferOfCustody
-                                                                KumariTenure/Selection/Retirement
-
-Provenance & identity            LinkML-only (no forms)
-─────────────────────            ─────────────────────
-Source (InformationObject)       Material, Technique, DocumentationActivity
-DataSource (lookup)              LinkedArt/LUX interop classes (Acquisition, Birth, …)
-HeritageAssertion, EntityCluster
-SyncreticRelationship
+Browser -> Curator app -> Google: consent and sign-in
+Google -> NextAuth: ID token (stored in the NextAuth JWT)
+Browser -> Backend: API call with Authorization: Bearer <Google ID token>
+Backend: verify the token with google-auth, then find or create User and profile
 ```
 
-- Each mapped model has a ViewSet at the path in `ui-classmap.yaml` (e.g. `/cidoc/productions/`)
-- Registry keys ↔ Django models: `cidoc_registry_keys.py`
-- `PersonRevision` auto-tracks Person changes via `post_save` signal
-- **Identity layer**: `EntityCluster` anchors referents per `type_scope`; same-referent
-  membership is stored on `HeritageAssertion` rows (`asserted_property=identity.same_referent`,
-  `entity_cluster` FK). Expert curators merge/split/lock clusters (optimistic `version`, append-only
-  `ClusterAuditEvent`). Reviewers triage `IdentityResolutionCandidate` via
-  `/api/v1/cidoc/identity-candidates/`; the Next.js queue lives at `/curation/identity`. Knowledge
-  entity pages call `GET /api/v1/cidoc/identity-summary/` for canonical labels and competing
-  clusters.
+1. NextAuth v4 with the Google provider. Its `jwt` callback keeps `account.id_token`; its `session` callback exposes it as `session.accessToken`.
+2. The `signIn` callback calls `GET /data/api/testme/` with the token before it creates a session. A failure redirects to `/auth/login?error=<code>`.
+3. `GoogleTokenAuthentication` checks signature, expiry, issuer and audience, then creates the Django `users.User` (custom model, `AUTH_USER_MODEL`) and profile from the Google claims. Non-Google tokens return `None` so the next class in the chain can try.
+4. Production accepts Google tokens and SimpleJWT. Development also accepts an `X-Dev-User` header, GitHub tokens and Django sessions. `AuthEvent` records sign-in activity.
+5. The public site sends no credentials. It may send `X-HeritageGraph-Server-Key` to use a trusted-server rate-limit scope.
 
-### Entity Relationship Map
+### Permissions
 
-```
-Django Auth User
-  │
-  ├──1:1──▶ UserProfile (extended profile, Google-synced)
-  ├──1:1──▶ UserStatistics (auto-calculated via signals)
-  ├──1:1──▶ Contributor (metadata)
-  │
-  ├──1:N──▶ CulturalEntity (new workflow)
-  │              ├──1:N──▶ Revision
-  │              ├──1:N──▶ Activity
-  │              ├──1:N──▶ Comment
-  │              ├──1:N──▶ ReviewDecision (epistemic review verdicts)
-  │              └──1:N──▶ ReviewFlag (quality/concern flags)
-  │
-  ├──1:1──▶ ReviewerRole (community_reviewer | domain_expert | expert_curator)
-  │
-  ├──1:N──▶ Submission (legacy workflow)
-  │              ├──1:N──▶ MediaAttachment
-  │              ├──1:1──▶ ModerationRecord
-  │              ├──1:N──▶ EditSuggestion
-  │              ├──1:N──▶ VersionHistory
-  │              └──1:N──▶ Notification
-  │
-  ├──1:N──▶ Person, Location, Event, HistoricalPeriod, Tradition, Source (cidoc_data)
-  │              └── Person → PersonRevision
-  ├──1:N──▶ ArchitecturalStructure, IconographicObject, Monument, Deity, Guthi, …
-  ├──1:N──▶ Production, Consecration, Enshrinement, TransferOfCustody, RitualEvent, Festival
-  ├──1:N──▶ HeritageAssertion, EntityCluster, SyncreticRelationship
-  └── (full registry ↔ model map: `cidoc_registry_keys.py`)
-```
+| Role | Source | Can |
+|------|--------|-----|
+| Anonymous | none | Read published records and accepted assertions, API docs |
+| Signed-in user | any Google account | Create contributions, edit own rows, comment, upload datasets |
+| Community reviewer | `ReviewerRole` | Review assigned queue, flag submissions |
+| Domain expert | `ReviewerRole` | Above, plus override confidence in their domain |
+| Expert curator | `ReviewerRole` | Above, plus resolve conflicts, merge and split identity clusters, assign roles |
+| Moderator | `Moderators` group | Dataset moderation, schema and graph proposals, project rollback |
+| Staff, superuser | Django flags | Everything, including `scope=all` graph reads |
 
----
+Reviewer applications (`ReviewerApplication`) let a contributor request a role; staff and expert curators grant it in `/platform-admin`.
 
-## 🖥️ Frontend Architecture
+## Data model
 
-### App Router Structure
+### Three layers
+
+1. **Legacy `Submission`** (flat fields, comments, moderation, versions). Read-only; writes return 410 Gone. Kept so old data stays reachable.
+2. **Workflow: `CulturalEntity`, `Revision`, `Activity`.** A `CulturalEntity` is the contribution's identity. Each `Revision` is a JSON snapshot of the submitted data. `Activity` is the audit trail. `ReviewDecision` and `ReviewFlag` hang off the entity. Status moves through one canonical vocabulary guarded in `cidoc_data/canonical_status.py`.
+3. **CIDOC records (`cidoc_data`).** Typed models generated from the LinkML ontology, one per registry type. Wrapper entities link to their CIDOC row through `cidoc_content_type` and `cidoc_object_id`.
 
 ```
-src/app/
-├── layout.tsx                      ← Root: fonts, SessionProvider, ThemeProvider
-├── api/auth/[...nextauth]/         ← NextAuth API route
-│
-└── (dashboard)/                    ← Route group (URLs have NO /dashboard prefix)
-    ├── layout.tsx                  ← Sidebar shell, ontology provider, chat
-    ├── page.tsx                    ← Dashboard home (/)
-    │
-    ├── knowledge/                  ← Browse (entity, person, location, structure, …)
-    ├── contribute/                 ← OntologyForm per domain + semantic patterns
-    │   ├── entity/, person/, location/, structure/, production/, consecration/, …
-    │   ├── pattern/[slug]/       ← Guided semantic workflows
-    │   ├── entity-proposal/, relationship-proposal/
-    │   └── projects/             ← Contributor project dossiers
-    │
-    ├── curation/                   ← Review & moderation
-    │   ├── contributions/, activity/, review/[id]/
-    │   ├── identity/, conflicts/, kg-proposals/, schema-extensions/
-    │   └── dashboard/            ← Reviewer metrics
-    │
-    ├── atlas/                      ← redirect to the museum's map lens; map components (AtlasMap, MapChrome)
-    ├── heritage-museum/            ← Museum XR / narrative graph
-    ├── graphview/                  ← Cytoscape graph visualization
-    ├── platform-admin/             ← Staff / expert-curator user management
-    ├── community/, leaderboard/, notification/, account/, …
-    └── …
+User -> CulturalEntity -> Revision (JSON), Activity, Comment, ReviewDecision, ReviewFlag
+                       -> CIDOC row (Person, Structure, Festival, ...)
+CIDOC row -> HeritageAssertion (property, value, source, confidence, status)
+          -> EntityCluster (identity) via identity.same_referent assertions
 ```
 
-**Auth gating:** `middleware.ts` protects `/curation`, `/platform-admin`, `/moderate`,
-`/account`, `/notification`, `/progression`. `/contribute` uses `RequireAuth` in
-`(dashboard)/contribute/layout.tsx`.
+Published records are never edited in place. An edit stages a new `Revision` for re-review while `accepted_revision` stays live.
 
-### Component Hierarchy
+### Ontology
 
-```
-RootLayout (fonts, providers)
-  └── SessionProvider
-      └── ThemeProvider
-          └── DashboardLayout
-              ├── SidebarProvider
-              │   ├── AppSidebar
-              │   │   ├── NavGroup (Knowledgebase)
-              │   │   ├── NavGroup (Curation)
-              │   │   ├── NavGroup (Community)
-              │   │   └── NavUser (auth + avatar)
-              │   └── SidebarInset
-              │       ├── SiteHeader (search, nav links)
-              │       └── {page content}
-              └── Sonner (toast notifications)
-```
+The schema is `ontology/HeritageGraph.yaml` (v1.2.0): event-centric CIDOC-CRM with PROV-O provenance. `make generate` turns it into the registry JSON the UI reads, Django serializers, minimal SHACL, the OWL TBox, a CRM bridge and SKOS vocabularies. `tools/ui-classmap.yaml` decides which classes get API endpoints and forms; some LinkML classes (Material, Technique, LinkedArt interop) exist only in the graph. Registry keys map to models in `cidoc_registry_keys.py`. The backend serves the merged registry at `GET /api/v1/cidoc/schema/registry/`, including approved schema extensions.
 
-### Data Flow Pattern
+### Provenance and identity
+
+- Nothing enters the graph without a source. Every assertion needs a source, a time, a property and a value.
+- Assertions supersede rather than overwrite. Current truth is the assertion nothing has invalidated.
+- Identity is claim-first. `EntityCluster` groups referents of one thing; membership is itself an assertion. Expert curators merge, split and lock clusters (optimistic `version`, append-only `ClusterAuditEvent`). Reviewers triage `IdentityResolutionCandidate` rows at `/curation/identity`.
+- Access is gated from ingest: `access_tier` and care labels travel with a record, and one resolver (`list_visibility.py`) decides every read.
+
+## Contribution to publication
 
 ```
-Page Component
-  │
-  ├── useSession() → get accessToken
-  │
-  ├── useEffect() → fetch from backend API
-  │       │
-  │       ├── GET /data/... or /cidoc/...
-  │       │   headers: { Authorization: Bearer <token> }
-  │       │
-  │       └── Response → useState → render
-  │
-  └── DataTable component
-      ├── TanStack React Table (sorting, filtering, pagination)
-      ├── dnd-kit (row reordering)
-      └── Drawer (row detail view)
+Contributor form --> CulturalEntity + Revision (pending_review)
+   --> triaged queue: new claims | conflicts | flagged | expiring
+   --> three-panel review workspace: context | submission | decision
+   --> decision: accept | accept with edits | request changes | reject | escalate
+   --> conflicts, if any: supersedes | coexist | existing stands | refines | disputed
+   --> accepted: CIDOC row updated, assertions accepted
+   --> on commit: RDF projection into graph/public (publication_policy gate)
+   --> read models: public catalog, kg/graph, museum, public site
 ```
 
-### Epistemic Review Flow
+Two other routes feed the same publication gate. A **dataset submission** (a Turtle file) is validated, approved by a moderator, imported into its own named graph, and synced into catalog rows. **QR and public notes** from visitors are promoted into the pipeline by a reviewer. Anything extracted by a model enters as a candidate and needs human review.
+
+## Reads
+
+Two contracts, by design ([`docs/adr/0001-two-read-contracts.md`](docs/adr/0001-two-read-contracts.md)):
+
+- **Catalog** (`/cidoc/public/records/`, `discovery`, `featured`, `related`, `search`): Postgres-backed, published rows only, used by the public site and public pages.
+- **Graph** (`/cidoc/kg/graph/`, `neighborhood`, `stats`, `POST /cidoc/kg/query/`): Oxigraph-backed, used by the Heritage Museum, map, stories and graph view. The museum and map share one endpoint, so pins and provenance panels agree. Server-side enrichment fills coordinates from the record, a gazetteer, or an inherited location, and each node states which (`coordinateSource`). Cluster duplicates are merged server-side.
+
+`kg/graph` for `scope=reviewed` is cached in Redis. A version token is bumped on every store write, media save and assertion or cluster change; the cache serves stale while it revalidates. Anonymous callers see accepted assertions only. There is no demo fallback: all prose and images come from Postgres rows.
+
+## Knowledge graph engine
+
+`apps/graph/kg_engine/` is the single orchestration layer when `RDF_SYNC_ENABLED` is on: project registry rows into the public named graph, run optional SHACL, and retry failed writes through `RDFSyncOutbox`. Graph writes are deferred to `transaction.on_commit`. Oxigraph is queried and updated over HTTP (`RDF_ENDPOINT_URL`, `RDF_QUERY_URL`); local development without Docker uses an embedded `pyoxigraph` store.
+
+Because the graph is derived, drift is possible. `rdf_rebuild` reprojects live rows but cannot see deleted ones, so run `kg_purge_orphans --apply` after it. Other tools: `kg_verify`, `kg_quality_report`, `kg_evaluate` (against `evaluation/gold/`), and exports (inference, nanopublications, VoID linksets, RDF-star). Full detail: [`documentation/knowledge-graph/RDF_ENGINE.md`](documentation/knowledge-graph/RDF_ENGINE.md).
+
+## Frontend
+
+The curator app uses the Next.js App Router with three route groups:
+
+- `(site)`: public shell (landing, museum, atlas map lens, stories, records, about, methods, team).
+- `(entity)`: public, server-rendered entity pages at `/knowledge/<domain>/view/<id>`. The layout chooses the workspace shell for signed-in users and the public shell for anonymous ones.
+- `(dashboard)`: signed-in shell with the sidebar (contribute, curation, knowledge, community, account).
 
 ```
-Contribution submitted (CulturalEntity → pending_review)
-        │
-        ▼
-┌─────────────────────────┐
-│  Review Queue (Triaged)  │
-│  ├── New Claims          │  (no prior reviews)
-│  ├── Conflicts           │  (competing assertions)
-│  ├── Flagged             │  (community-flagged concerns)
-│  └── Expiring            │  (stale reviews > 14 days)
-└────────┬────────────────┘
-         │
-         ▼
-┌─────────────────────────────────────────────┐
-│  Three-Panel Review Workspace               │
-│  ┌───────────┬──────────────┬─────────────┐ │
-│  │  Context   │  Submission  │  Decision   │ │
-│  │  - entity  │  - revision  │  - verdict  │ │
-│  │  - flags   │  - data      │  - conflict │ │
-│  │  - history │  - contrib   │  - override │ │
-│  │  - reviews │  - record    │  - feedback │ │
-│  └───────────┴──────────────┴─────────────┘ │
-└────────┬────────────────────────────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│  Review Decision     │
-│  ├── Accept          │ → entity.status = accepted
-│  ├── Accept w/ Edits │ → entity.status = accepted
-│  ├── Request Changes │ → entity.status = changes_requested
-│  ├── Reject          │ → entity.status = rejected
-│  └── Escalate        │ → escalated_to = expert curator
-└────────┬────────────┘
-         │
-         ▼ (if conflicts)
-┌─────────────────────┐
-│  Conflict Resolution │
-│  ├── Supersedes      │ → old assertion superseded
-│  ├── Coexist         │ → both assertions valid
-│  ├── Existing Stands │ → new assertion dismissed
-│  ├── Refines         │ → adds nuance
-│  └── Disputed        │ → marked for further review
-└─────────────────────┘
+RootLayout (fonts, next-intl, SessionProvider, ThemeProvider)
+  (site) layout        -> site nav, page, footer
+  (entity) layout      -> picks site or workspace shell by session
+  (dashboard) layout   -> SidebarProvider, AppSidebar, SiteHeader, page
 ```
 
-### Schema extension approval & registry merge
+Data fetching: client components read `session.accessToken` and call the API with a Bearer header (`src/lib/api-client.ts`); public entity pages fetch on the server with the viewer's token and cookies and `cache: 'no-store'`. Forms are generated from the registry (`OntologyForm`) and the semantic patterns in `tools/semantic-patterns.yaml`. Design tokens live in `globals.css`; the brand is in [`DESIGN.md`](DESIGN.md). Strings are in `messages/{en,ne}.json`.
 
-Moderators manage `SchemaExtensionProposal` rows (draft → submitted → approved → published). **Publish** validates LinkML YAML, checks overlapping `conflict_keys` against other active proposals, writes bytes to `HERITAGEGRAPH_SCHEMA_EXTENSION_PATH`, appends `SchemaExtensionAuditEvent`, and triggers `cidoc_data.linkml_loader` cache refresh so `get_effective_registry_payload` reflects the merged extension overlay (`ontology_builder.merge_extension_registry_overlay`).
+`src/middleware.ts` requires a session for `/curation`, `/platform-admin`, `/moderation`, `/account`, `/progression` and `/community/reviewer-request`; `/contribute` uses `RequireAuth`. The backend remains the authority on every request.
 
-The **`GET /api/v1/cidoc/schema/registry/`** response includes **`classes`**, **`enums`**, **`contribute_hub`**, **`semantic_patterns`** (from `tools/semantic-patterns.yaml`), and **`registry_jsonschema`**.
+## Background work
 
-### Knowledge Graph Engine (Oxigraph)
+| Worker | Where | What |
+|--------|-------|------|
+| `kgmaintenance` | Coolify, Dokploy | `kg_maintenance --loop`: drain `RDFSyncOutbox` every 5 minutes, purge orphans hourly. `/health/detailed/` degrades when outbox items are over an hour old. |
+| `datasetvalidator` | Dokploy | `validate_submissions --loop`: validates uploads at or above `DATASET_BACKGROUND_VALIDATION_MIN_BYTES` from the shared `backend-bundles` volume. |
+| Celery | optional | Graph cache rebuild and other tasks when async is enabled; eager in development. |
+| OCR worker | suspended | `OCR_ENABLED` defaults to false and `ocr-worker` is not in the active compose files. |
 
-When **`RDF_SYNC_ENABLED`** is set, **`apps/graph/kg_engine/`** is the single orchestration layer: registry projection → **public named graph**, optional SHACL, agent promotion on auto-accept, and **`RDFSyncOutbox`** retries. HTTP: `GET /cidoc/kg/stats/`, `GET /cidoc/kg/neighborhood/?uri=…`, `POST /cidoc/kg/query/`. See **`documentation/knowledge-graph/RDF_ENGINE.md`**. Ops: `make rdf-rebuild`, `make rdf-diagnose`, `make rdf-load-tbox`, `make rdf-drain-outbox`.
+## Containers and deployment
 
-**Shared live projection:** `GET /api/v1/cidoc/kg/graph/?scope=reviewed|all&include_lux=linked` returns render-ready nodes (rdf:type IRIs, labels, comments, WKT-derived `lat`/`long`, media) and edges (predicate + PROV-O provenance), enriched server-side by `enrich_museum_graph_nodes` (ORM coord backfill, gazetteer, inward-only location-edge propagation; every node states `coordinateSource` = record | gazetteer | inherited, plus `coordinateFrom`, so a borrowed point is never shown as the record's own). The **Heritage Museum** (whose map lens replaced the separate Atlas) and **Stories** consume this single endpoint (`lib/kg-graph.ts` → `hydrateAtlasFromKgGraph` / museum graph builder; shared geo propagation in `lib/kg-geo.ts`), so globe pins, map pins, and provenance panels stay consistent across surfaces.
+Compose files: `docker-compose.yml` (local, with Traefik), `docker-compose.prod.yml` (HTTPS), `docker-compose-coolify.yml`, `docker-compose-dokploy.yml`. Runbooks are in [`documentation/deployment/`](documentation/deployment/).
 
-**Caching, merging and maintenance** (`docs/adr/0001-two-read-contracts.md`): the reviewed payload is cached in Redis (`kg_engine/graph_cache.py`; version token bumped on every store write, Media save and assertion/cluster change; stale-while-revalidate, rebuilt by Celery `rebuild_kg_graph_cache` when async tasks are on). `scope=all` is staff-only and uncached. Cluster duplicates are merged server-side (`collapse_cluster_duplicates`, nodes carry `clusterAliases`). There is no demo-corpus backfill: narrative and images come from Postgres rows only. In production (Coolify, Dokploy) a `kgmaintenance` container runs `kg_maintenance --loop` (drain `RDFSyncOutbox` every 5 min, `kg_purge_orphans --apply` hourly), and `/health/detailed/` degrades when the outbox has pending items older than 1 h. In Dokploy a `datasetvalidator` container runs `validate_submissions --loop`: dataset uploads of at least `DATASET_BACKGROUND_VALIDATION_MIN_BYTES` are stored as SUBMITTED by the backend and validated there, reading the original from the shared `backend-bundles` volume (`/app/private_bundles`).
+Startup order for the backend: Postgres healthy, then `entrypoint.sh`: wait for the database, migrate (optional `MIGRATION_AUTO_REPAIR`), collect static files, create the superuser if configured, rebuild the schema registry, seed relationship predicates, load the TBox and run `rdf_rebuild --if-empty` when sync is on, bootstrap identity clusters and candidates, backfill assertion provenance, then gunicorn.
 
----
+Images (all multi-stage, non-root, with healthchecks):
 
-## 🐳 Docker Architecture
+- **Backend** (`Dockerfile.backend`, Python 3.12 slim): `runtime-lean` is the active image. `ocr-worker` is a heavier, suspended target with Tesseract and PyTorch dependencies from `requirements-ocr.txt`.
+- **Curator app** (`heritage_graph_ui/Dockerfile`, Node 20 Alpine): build context is the repository root so `npm run build` can run the generators in `tools/` against `ontology/`. Output is the standalone server, user `nextjs`.
+- **Public site** (`heritage_graph_landing/Dockerfile`, Node 20 Alpine): standalone server. `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_APP_URL` are build arguments because they are inlined at build time.
 
-### Container Lifecycle
+Persistent volumes: Postgres data, Oxigraph data, static files, media, private gallery media, and (Dokploy) the dataset bundle store and schema overlay. Gallery media and dataset originals must be private and survive deploys.
 
-```
-docker-compose up --build
-  │
-  ├── 1. postgres starts
-  │       └── init-scripts/01-init-databases.sh creates DBs
-  │       └── healthcheck: pg_isready
-  │
-  ├── 2. redis starts (no dependencies)
-  │       └── listens on :6379
-  │       └── used as Celery broker + result backend
-  │       └── healthcheck: redis-cli ping
-  │
-  ├── 3. traefik starts (no dependencies)
-  │       └── reads docker labels for routing
-  │
-  ├── 4. oxigraph starts (no strict dependency)
-  │       └── SPARQL endpoint on :7878
-  │
-  ├── 5. backend starts (depends: postgres healthy)
-  │       └── heritage_graph/entrypoint.sh:
-  │           ├── wait for DB connection
-  │           ├── run migrations (+ optional MIGRATION_AUTO_REPAIR)
-  │           ├── collect static files (production)
-  │           ├── create superuser (if env set)
-  │           ├── seed relationship predicates
-  │           ├── rdf_load_tbox + rdf_rebuild --if-empty (when RDF_SYNC_ENABLED)
-  │           ├── bootstrap_identity_clusters + refresh_identity_candidates --auto-merge
-  │           └── exec gunicorn (4 workers)
-  │       └── healthcheck: /health/
-  │
-  ├── 6. frontend starts (no strict dependency)
-  │       └── Next.js production server
-  │       └── healthcheck: GET /
-  │
-  └── 7. landing starts (no strict dependency)
-          └── Next.js standalone server (`node server.js`)
-          └── healthcheck: GET /
+## Security
 
-  # ocr-worker — SUSPENDED (comment block in docker-compose.yml; OCR_ENABLED defaults false)
-```
+Defense in depth, outermost first: the proxy terminates TLS and applies security headers; only proxy-connected services are reachable; containers run as non-root; Django enforces CORS, CSRF and authentication; Google ID tokens are verified server-side; PostgreSQL access is limited per user. Anonymous traffic is rate limited (`THROTTLE_ANON`, `THROTTLE_USER`, dataset upload and assistant scopes). Private files are served only through checked endpoints, never from a public path.
 
-### Build Stages
-
-**Backend (`Dockerfile.backend`) — Multi-Stage Build:**
-```
-Stage 1: base-builder (python:3.12-slim-bookworm)
-  └── install build deps, create pip wheels for main requirements
-
-Stage 2: ocr-builder (python:3.12-slim-bookworm) — for suspended OCR worker target only
-  └── install tesseract, PyTorch system deps
-  └── create pip wheels for requirements-ocr.txt
-
-Stage 3: runtime-lean (python:3.12-slim-bookworm) ← MAIN BACKEND IMAGE (active)
-  └── install runtime deps only (libpq, curl, postgresql-client)
-  └── copy wheels from base-builder
-  └── non-root user: django (1000)
-  └── CMD: gunicorn with 4 workers
-  └── Size: ~600MB (lightweight, no OCR)
-
-Stage 4: ocr-worker (python:3.12-slim-bookworm) ← SUSPENDED (not in active compose)
-  └── install full runtime + OCR deps (tesseract, libsm6, libgomp1)
-  └── copy wheels from both builders
-  └── non-root user: django (1000)
-  └── CMD: celery worker (processes OCR tasks)
-  └── Size: ~3GB (includes torch, transformers, etc.)
-```
-
-**Design Rationale:**
-- Separate images allow lean main backend (~600MB) vs. fat OCR worker (~3GB)
-- Faster deployment iteration on backend (small image)
-- Flexible scaling: run multiple generic backends, fewer expensive OCR workers
-- Development: both stages available for local testing
-
-**Frontend (`heritage_graph_ui/Dockerfile`):** Docker build context is the **repository root** (compose sets `context: .`) so `npm run build` can run `python3 ../tools/gen_heritage_viz_config.py` with `ontology/` and `tools/` present. Builder installs `python3` and `py3-yaml` on Alpine.
-```
-dependencies (node:20-alpine)
-  └── production npm install (optional cache stage)
-
-builder (node:20-alpine + python3)
-  └── COPY ontology, tools, heritage_graph_ui → npm run build (prebuild runs codegen)
-
-runner (node:20-alpine)
-  └── copy .next/standalone + static + public
-  └── non-root user: nextjs (1001)
-  └── CMD: node server.js
-```
-
----
-
-## 🔐 Security Architecture
-
-### Defense in Depth
-
-```
-Internet
-  │
-  ▼
-Traefik (TLS termination, rate limiting, security headers)
-  │
-  ▼
-Docker Network (proxy) — only Traefik-connected services are reachable
-  │
-  ▼
-Service (non-root containers, read-only where possible)
-  │
-  ▼
-Django (CORS, CSRF, authentication middleware)
-  │
-  ▼
-Google OAuth (ID tokens verified via google-auth library)
-  │
-  ▼
-PostgreSQL (user-level access, connection limits)
-```
-
-### Permission Model
-
-| Role | Source | Capabilities |
-|------|--------|--------------|
-| Anonymous | — | Read public data, view API docs |
-| Authenticated User | — | Create submissions, view own data, comment |
-| Contributor | "Contributors" | Create/edit own entities, suggest edits |
-| Community Reviewer | `ReviewerRole(role='community_reviewer')` | Review assigned queue, flag submissions, provide feedback |
-| Domain Expert | `ReviewerRole(role='domain_expert')` | All community reviewer permissions + override confidence, manage domain-specific content |
-| Expert Curator | `ReviewerRole(role='expert_curator')` | All domain expert permissions + resolve conflicts, assign reviewer roles, full moderation |
-| Staff | `is_staff=True` | Full admin access, user management |
-| Superuser | `is_superuser=True` | Everything |
-
----
-
-## 📡 Inter-Service Communication
+## Service communication
 
 | From | To | Protocol | Purpose |
 |------|----|----------|---------|
-| Browser | Traefik | HTTPS | All external traffic |
-| Traefik | Frontend | HTTP | Proxy Next.js |
-| Traefik | Backend | HTTP | Proxy Django API |
-| Frontend | Google | HTTPS | OAuth consent flow (via NextAuth) |
-| Frontend | Backend | HTTP (internal) | API calls (via browser, through Traefik) |
-| Browser | Landing | HTTP | Public exploration site |
-| Landing (server render + browser) | Backend | HTTP | Anonymous public API (`/api/v1/cidoc/discovery`, `featured`, `related`, `search`, `/schema/public/`) and chat (`/api/v1/assistant/chat/`); base URL baked at build time from `NEXT_PUBLIC_API_URL` (browser calls need the landing origin in backend CORS) |
-| Landing | Frontend (curator app) | link only | "Curator access" button to `NEXT_PUBLIC_APP_URL` (build-time) |
-| Backend | Google | HTTPS | Verify ID tokens (via google-auth) |
-| Backend | PostgreSQL | TCP | Database queries |
-| Backend | Redis | TCP:6379 | Django cache (optional) + Celery broker when async tasks enabled |
-| Backend | Oxigraph | HTTP:7878 | RDF UPDATE/QUERY (`RDF_ENDPOINT_URL`, `RDF_QUERY_URL`) |
-| Backend | OpenRouter API | HTTPS | In-app chat (`/api/v1/assistant/chat/`; tiered models) |
-| *(suspended)* OCR Worker | Redis / Postgres / Anthropic | — | OCR pipeline paused; `ocr-worker` not in active compose |
----
+| Browser | Proxy | HTTPS | All external traffic |
+| Browser | Curator app, public site | HTTPS | Pages |
+| Curator app (browser) | Backend | HTTPS | API calls with a Bearer token |
+| Curator app (server) | Backend | HTTP | Public entity pages |
+| Public site (server and browser) | Backend | HTTP | Anonymous public API and chat; the landing origin must be in `CORS_ALLOWED_ORIGINS` |
+| Public site | Curator app | link only | "Curator access" to `NEXT_PUBLIC_APP_URL` |
+| Curator app | Google | HTTPS | OAuth via NextAuth |
+| Backend | Google | HTTPS | Verify ID tokens |
+| Backend | PostgreSQL | TCP 5432 | Queries |
+| Backend | Redis | TCP 6379 | Cache, Celery broker |
+| Backend | Oxigraph | HTTP 7878 | SPARQL query and update |
+| Backend | OpenRouter | HTTPS | Assistant chat |
+| Backend | Anthropic | HTTPS | OCR vision (suspended) |
 
-## 📐 Design Decisions & Rationale
+## Design decisions
 
-| Decision | Why |
-|----------|-----|
-| **Traefik over Nginx** | Native Docker integration, automatic service discovery via labels, built-in Let's Encrypt |
-| **Google OAuth over Keycloak** | Simpler ops — no self-hosted auth server to maintain, Google handles login UI/security, fewer Docker services |
-| **JSONField for entity data** | Heritage data schemas vary widely; rigid columns don't scale |
-| **Separate public landing app** | Public exploration site (`/`, `/explore`, `/api`, `/view/...`) deployed independently so the curator bundle never ships publicly; it reads only the anonymous public API and links to the curator app via `NEXT_PUBLIC_APP_URL` |
-| **Django + Next.js** | Django excels at data modeling/API; Next.js excels at interactive UIs |
-| **PostgreSQL single database** | Simpler ops for small team; no longer need a separate Keycloak DB |
-| **Multi-stage Docker builds** | Smaller images, faster deploys, no build tools in production |
-| **Non-root containers** | Security best practice — limits blast radius of container escape |
-| **Celery + Redis for async tasks** | OCR is I/O-heavy; async prevents blocking Django. Redis scales to multiple workers, persistent queues. Alternatives: RQ (simpler, less reliable), APScheduler (no queue). Celery is battle-tested. |
-| **Separate OCR worker image** | Heavy deps (PyTorch, Tesseract) don't belong in main backend. Separate image: lean backend (~600MB) vs. fat worker (~3GB). Run fewer OCR workers, many generic backends. |
-| **requirements-ocr.txt separate file** | OCR deps are massive; separating them clarifies what goes where. Easy to skip in lightweight builds. |
+| Decision | Reason |
+|----------|--------|
+| Postgres as record, Oxigraph as read model | Relational integrity and Django workflow tooling for editing; RDF and SPARQL for publishing. The graph can be rebuilt, so it can never lose data. |
+| Human review before publication | Provenance and trust are the product. No model output is published unreviewed. |
+| One ontology source (LinkML) | Forms, serializers, SHACL and RDF mapping cannot disagree with each other; CI fails on drift. |
+| JSON revisions for contribution data | Heritage records vary widely; a rigid column per field does not scale. |
+| Claim-first identity | Duplicates are expected. Merging is an auditable, reversible claim, not a destructive edit. |
+| One visibility resolver | A single allowlist for reads prevents leaks from inline filters; a meta-test enforces coverage. |
+| Separate public site | The curator bundle never ships publicly, and the public site needs no credentials. |
+| Google OAuth, no self-hosted auth | Fewer services to run; Google handles the login UI. |
+| Django with Next.js | Django for data modelling and the API; Next.js for interactive UIs and server rendering. |
+| Traefik locally, platform proxy in Coolify and Dokploy | Label-based routing and automatic TLS for the Docker stack; managed platforms bring their own proxy. |
+| Multi-stage, non-root images | Smaller images, no build tools in production, limited blast radius. |
+| OCR in a separate image and requirements file | PyTorch and Tesseract would bloat the API image; the pipeline is suspended, so the lean image is the default. |

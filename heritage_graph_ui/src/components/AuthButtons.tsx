@@ -144,13 +144,14 @@ export default function AuthSection() {
       />
       <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        {/* One square control, the size of the bar's others. The name and rank
-            it used to print beside the avatar are in the menu it opens. */}
+        {/* Same height as the bar's other controls, with no box: the rank ring
+            is the avatar's edge. Hover shows a round tint instead. The name and
+            rank it used to print beside the avatar are in the menu it opens. */}
         <Button
           variant="ghost"
           size="icon"
           aria-label={tNav('accountMenu', { name: userName })}
-          className="relative size-11 shrink-0 rounded-none border border-border hover:border-foreground hover:bg-transparent"
+          className="relative size-11 shrink-0 rounded-full border-0 hover:bg-muted"
         >
           <SimpleRankAvatar src={userImage} tier={userTier} size="sm" />
           {/* A server problem is flagged on the button and explained in the
