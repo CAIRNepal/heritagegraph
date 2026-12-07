@@ -16,10 +16,13 @@ import { OntologyProvider } from '@/lib/ontology/OntologyProvider';
 import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner';
 import { PwaRegister } from '@/components/pwa-register';
 import { UserRolesProvider } from '@/components/user-roles-provider';
+import { CuratorSplash } from '@/components/curator-splash';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <OntologyProvider>
+    {/* First-load brand splash for the curator app; once per tab. */}
+    <CuratorSplash />
     <PwaRegister />
     {/*
       The bar sits ABOVE the sidebar, not beside it.

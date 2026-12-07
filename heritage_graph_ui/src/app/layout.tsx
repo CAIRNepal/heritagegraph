@@ -94,6 +94,14 @@ export default async function RootLayout({
         className="font-sans antialiased"
         suppressHydrationWarning
       >
+        {/* Before paint: if the curator splash already ran in this tab, mark
+            <html> so CSS hides it and later hard loads do not flash it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('hg-curator-splash')==='1')document.documentElement.dataset.hgSplash='seen'}catch(e){}",
+          }}
+        />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <NextAuthSessionProvider>{children}</NextAuthSessionProvider>
         </NextIntlClientProvider>

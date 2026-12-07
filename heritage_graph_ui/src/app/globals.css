@@ -626,3 +626,84 @@
     background-color: color-mix(in oklab, var(--primary-fill) 90%, black);
   }
 }
+
+/* Curator splash (components/curator-splash.tsx). One authored moment: the
+   mark settles out of a soft blur, the name and attribution rise after it,
+   and a crimson tick runs along a hairline while the shell loads. */
+html[data-hg-splash='seen'] .hg-splash {
+  display: none;
+}
+.hg-splash {
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 480ms;
+}
+.hg-splash-leaving {
+  opacity: 0;
+  visibility: hidden;
+}
+.hg-splash-mark {
+  animation: hg-splash-settle 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hg-splash-rise {
+  animation: hg-splash-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+.hg-splash-rise-late {
+  animation-delay: 360ms;
+}
+.hg-splash-track {
+  position: relative;
+  display: block;
+  width: 7rem;
+  height: 1px;
+  overflow: hidden;
+  background: var(--border);
+}
+.hg-splash-track::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1.75rem;
+  background: var(--brand-crimson);
+  animation: hg-splash-tick 1400ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes hg-splash-settle {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes hg-splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hg-splash-tick {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-splash,
+  .hg-splash-mark,
+  .hg-splash-rise {
+    animation: none;
+    transition: none;
+  }
+  .hg-splash-track::after {
+    animation: none;
+    transform: translateX(2.625rem);
+  }
+}
