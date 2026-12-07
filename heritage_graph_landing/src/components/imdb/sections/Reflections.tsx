@@ -22,7 +22,7 @@ export function Reflections({ reflections }: ReflectionsProps) {
       </ul>
       <a
         href={`${APP_URL}/contribute`}
-        className="inline-block bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-container"
+        className="inline-block bg-primary-fill px-4 py-2 text-sm text-primary-fill-foreground hover:bg-primary-container"
       >
         Contribute a memory
       </a>

@@ -139,7 +139,7 @@ export function StoryClient({ segment, pk }: StoryClientProps) {
                 {next.map((r) => (
                   <Link key={r.id} href={storyHref(r)} className="group border border-story-rule bg-story-panel hover:border-primary p-4">
                     <Eyebrow>{r.typeLabel}</Eyebrow>
-                    <p className="mt-1 font-serif text-lg">{r.label}</p>
+                    <p className="mt-1 font-sans text-lg">{r.label}</p>
                     {r.labelNe && <Nepali className="text-sm font-normal">{r.labelNe}</Nepali>}
                     <p className="mt-3 text-sm font-semibold group-hover:underline">{t('readItsStory')} →</p>
                   </Link>

@@ -23,8 +23,8 @@ const node = (id: string, label: string, extra: Partial<GraphNode> = {}): GraphN
 
 describe('parseMuseumParams', () => {
   it('reads the unified parameters', () => {
-    const s = parseMuseumParams(new URLSearchParams('source=live&node=x&lens=map&kind=event&era=malla&q=jatra'));
-    expect(s).toEqual({ source: 'live', node: 'x', lens: 'map', kind: 'event', era: 'malla', q: 'jatra' });
+    const s = parseMuseumParams(new URLSearchParams('node=x&lens=map&kind=event&era=malla&q=jatra'));
+    expect(s).toEqual({ node: 'x', lens: 'map', kind: 'event', era: 'malla', q: 'jatra' });
   });
 
   it('keeps old museum and atlas links working', () => {
@@ -36,7 +36,7 @@ describe('parseMuseumParams', () => {
   });
 
   it('ignores values it does not know', () => {
-    const s = parseMuseumParams(new URLSearchParams('source=other&lens=globe&kind=nope&era=future'));
+    const s = parseMuseumParams(new URLSearchParams('lens=globe&kind=nope&era=future'));
     expect(s).toEqual(DEFAULT_STATE);
   });
 });
@@ -44,7 +44,7 @@ describe('parseMuseumParams', () => {
 describe('serializeMuseumParams', () => {
   it('writes only what differs from the default, and round-trips', () => {
     expect(serializeMuseumParams(DEFAULT_STATE)).toBe('');
-    const state = { ...DEFAULT_STATE, source: 'live' as const, node: 'https://x/resource/structure/67', lens: 'map' as const, era: 'malla' as const };
+    const state = { ...DEFAULT_STATE, node: 'https://x/resource/structure/67', lens: 'map' as const, era: 'malla' as const };
     expect(parseMuseumParams(new URLSearchParams(serializeMuseumParams(state)))).toEqual(state);
   });
 });

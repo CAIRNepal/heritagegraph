@@ -9,10 +9,9 @@ if TYPE_CHECKING:
 
 
 def get_client_ip(request: HttpRequest) -> str | None:
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR")
+    from apps.heritage_data.client_ip import get_client_ip as _client_ip
+
+    return _client_ip(request) or None
 
 
 def get_user_agent(request: HttpRequest) -> str:

@@ -408,12 +408,36 @@ class CalendarSystemAdmin(MetaDataMixin, admin.ModelAdmin):
 
 @admin.register(DataSource)
 class DataSourceAdmin(admin.ModelAdmin):
-    list_display = ("name", "source_type", "author", "publication_year", "created_at")
-    list_filter = ("source_type", "created_at")
+    list_display = (
+        "name",
+        "source_type",
+        "author",
+        "publication_year",
+        "is_removed",
+        "created_at",
+    )
+    list_filter = ("source_type", "removed_at", "created_at")
     search_fields = ("name", "author", "citation")
     readonly_fields = ("id", "created_at")
     ordering = ("-created_at",)
     list_per_page = 25
+    actions = ["mark_removed"]
+
+    @admin.display(boolean=True, description="Removed")
+    def is_removed(self, obj):
+        return obj.is_removed
+
+    @admin.action(
+        description="Mark selected sources as removed (kept as provenance; do not delete)"
+    )
+    def mark_removed(self, request, queryset):
+        # Removal is recorded, not erased: deleting a source silently drops it from
+        # every record that cited it. Edit "Removal reason" afterwards to say why.
+        done = 0
+        for src in queryset.filter(removed_at__isnull=True):
+            src.mark_removed("Removed by an administrator.")
+            done += 1
+        self.message_user(request, f"{done} source(s) marked as removed.")
 
 
 @admin.register(HeritageAssertion)

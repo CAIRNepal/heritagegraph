@@ -3,17 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 
-import {
-  fetchHeritageDemoCorpus,
-  type CorpusProvenance,
-  type GraphData,
-} from '@/app/(site)/heritage-museum/heritage-data';
+import type { GraphData } from '@/app/(site)/heritage-museum/heritage-data';
 import { getPublicApiUrl, isPublicApiUrlConfigured } from '@/lib/api-base';
 import { attachRelations, kgToGraphData } from '@/lib/heritage-museum/live-graph';
 import { fetchKgGraph, type KgGraphResponse } from '@/lib/kg-graph';
 import { datasetMetaFromKgResponse, type DatasetMeta } from '@/lib/provenance';
 
-export type CollectionSource = 'demo' | 'live';
 export type LiveError = 'unconfigured' | 'notfound' | 'timeout' | 'live';
 
 export const API_BASE = getPublicApiUrl();
@@ -21,39 +16,18 @@ export const API_BASE = getPublicApiUrl();
 const LIVE_TIMEOUT_MS = 20_000;
 
 /**
- * Which collection a visit opens on.
+ * The heritage collection the museum and the atlas both show: the live,
+ * reviewed knowledge graph, read from the backend's policy-enforced API.
  *
- * The live reviewed graph, whenever the API is configured: a public museum
- * must not present a frozen snapshot as the collection. Operators can hold
- * the default at the sample until the live graph meets the readiness bar
- * (docs/adr/0001: >= ~300 records, warm load < 2 s) with
- * NEXT_PUBLIC_MUSEUM_DEFAULT_SOURCE=demo. A link with ?source= always wins.
- */
-export function defaultCollectionSource(): CollectionSource {
-  if (process.env.NEXT_PUBLIC_MUSEUM_DEFAULT_SOURCE === 'demo') return 'demo';
-  return API_BASE && isPublicApiUrlConfigured() ? 'live' : 'demo';
-}
-
-/**
- * The heritage collection the museum and the atlas both show: the live
- * reviewed knowledge graph (default), or the labelled sample collection, a
- * dated snapshot of that graph.
- *
- * The live graph loads curated records first, then Yale LUX links in the
- * background, merged only if they add anything. Both come from the backend's
- * shared cache, so neither is rebuilt per visit. A failure is shown, with
- * retry and a way to the sample; it never falls back on its own.
+ * It loads curated records first, then Yale LUX links in the background,
+ * merged only if they add anything. Both come from the backend's shared cache,
+ * so neither is rebuilt per visit. A failure is shown, with retry; the museum
+ * never substitutes a bundled sample for the real collection.
  */
 export function useHeritageCollection() {
   const { data: session } = useSession();
 
-  const [source, setSource] = useState<CollectionSource>(defaultCollectionSource);
   const [unmapped, setUnmapped] = useState(0);
-
-  const [demoGraph, setDemoGraph] = useState<GraphData | null>(null);
-  const [demoProvenance, setDemoProvenance] = useState<CorpusProvenance | null>(null);
-  const [demoLoading, setDemoLoading] = useState(true);
-  const [demoError, setDemoError] = useState<string | null>(null);
 
   const [liveGraph, setLiveGraph] = useState<GraphData | null>(null);
   const [liveLoading, setLiveLoading] = useState(false);
@@ -62,23 +36,6 @@ export function useHeritageCollection() {
   const liveAbortRef = useRef<AbortController | null>(null);
   /** A curated-graph request is running (guards against a second, duplicate one). */
   const liveInFlightRef = useRef(false);
-
-  useEffect(() => {
-    fetchHeritageDemoCorpus()
-      .then(({ graph, provenance }) => {
-        setDemoGraph(graph);
-        setDemoProvenance(
-          provenance
-            ? { retrieved: provenance.retrieved, generatedBy: provenance.generatedBy, imageSource: provenance.imageSource, note: provenance.note }
-            : null,
-        );
-        setDemoLoading(false);
-      })
-      .catch(() => {
-        setDemoError('demo');
-        setDemoLoading(false);
-      });
-  }, []);
 
   const applyLiveResponse = useCallback((resp: KgGraphResponse) => {
     const { nodes, links, unmapped: hidden } = kgToGraphData(resp);
@@ -143,56 +100,32 @@ export function useHeritageCollection() {
 
   useEffect(() => () => liveAbortRef.current?.abort(), []);
 
-  // Live is the default source: start loading it on first render.
+  // Start loading on first render.
   const autoLoadedRef = useRef(false);
   useEffect(() => {
-    if (autoLoadedRef.current || source !== 'live' || liveGraph) return;
+    if (autoLoadedRef.current || liveGraph) return;
     autoLoadedRef.current = true;
     void loadLive();
-  }, [source, liveGraph, loadLive]);
-
-  /** Switch collections. Returns false when live data is not configured. */
-  const switchTo = useCallback(
-    (next: CollectionSource): boolean => {
-      if (next === 'live') {
-        if (!API_BASE || !isPublicApiUrlConfigured()) {
-          setLiveError('unconfigured');
-          return false;
-        }
-        setSource('live');
-        if (!liveGraph && !liveInFlightRef.current) void loadLive();
-      } else {
-        setSource('demo');
-        setLiveError(null);
-      }
-      return true;
-    },
-    [liveGraph, loadLive],
-  );
+  }, [liveGraph, loadLive]);
 
   const retryLive = useCallback(() => {
     setLiveError(null);
     void loadLive();
   }, [loadLive]);
 
-  const graph = source === 'live' ? liveGraph : demoGraph;
   return {
-    source,
-    switchTo,
-    graph,
-    /** Waiting for the first graph of the current source. */
-    loading: source === 'live' ? liveLoading && !liveGraph : demoLoading,
-    error: source === 'live' ? liveError : demoError,
+    graph: liveGraph,
+    /** Waiting for the first graph. */
+    loading: liveLoading && !liveGraph,
+    error: liveError,
     liveLoading,
     liveError,
     dismissLiveError: () => setLiveError(null),
     retryLive,
     setLiveGraph,
-    datasetMeta: source === 'live' ? datasetMeta : null,
+    datasetMeta,
     /** Live records not drawn because their ontology class has no NodeType. */
-    unmapped: source === 'live' ? unmapped : 0,
-    demoProvenance,
-    demoCount: demoGraph?.nodes.length ?? 0,
+    unmapped,
   };
 }
 

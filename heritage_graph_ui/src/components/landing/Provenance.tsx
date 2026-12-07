@@ -11,17 +11,14 @@ export function Provenance() {
         {t('title')}
       </h2>
       <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-        <div className="space-y-4 font-serif text-lg text-muted-foreground">
+        <div className="space-y-4 font-sans text-lg text-muted-foreground">
           <p>{t('intro1')}</p>
           <p>{t('intro2')}</p>
         </div>
         <ol className="grid gap-px border bg-border sm:grid-cols-2">
-          {STEP_KEYS.map((key, i) => (
+          {STEP_KEYS.map((key) => (
             <li key={key} className="bg-background p-5 md:p-6">
-              <span className="label-caps text-primary">
-                {t('stepLabel')} {i + 1}
-              </span>
-              <h3 className="mt-2 font-serif text-xl">{t(`steps.${key}.title`)}</h3>
+              <h3 className="font-serif text-xl">{t(`steps.${key}.title`)}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{t(`steps.${key}.body`)}</p>
             </li>
           ))}

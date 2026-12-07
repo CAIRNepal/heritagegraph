@@ -45,16 +45,18 @@ class SparqlProxyThrottleTests(TestCase):
             _sparql_rate_limited(b), "a different IP must not inherit the block"
         )
 
-    @override_settings(SPARQL_THROTTLE_RATE="2/min")
+    @override_settings(
+        SPARQL_THROTTLE_RATE="2/min", REST_FRAMEWORK={"NUM_PROXIES": 1}
+    )
     def test_honours_forwarded_header(self):
-        """Behind Traefik every request shares REMOTE_ADDR."""
+        """Behind Traefik every request shares REMOTE_ADDR; the proxy appends the real peer."""
         req = _Req("10.0.0.1")
-        req.META["HTTP_X_FORWARDED_FOR"] = "198.51.100.7, 10.0.0.1"
+        req.META["HTTP_X_FORWARDED_FOR"] = "198.51.100.7"
         for _ in range(3):
             _sparql_rate_limited(req)
 
         other = _Req("10.0.0.1")
-        other.META["HTTP_X_FORWARDED_FOR"] = "198.51.100.8, 10.0.0.1"
+        other.META["HTTP_X_FORWARDED_FOR"] = "198.51.100.8"
         self.assertFalse(
             _sparql_rate_limited(other),
             "clients must be distinguished by forwarded IP, not the proxy's",

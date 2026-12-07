@@ -634,6 +634,40 @@ class ReadScopingTests(Phase0ABase):
         resp = self.client.get(f"{DATA}/entities/{self.pending.pk}/comments/")
         self.assertEqual([c["comment"] for c in rows(resp)], ["secret"])
 
+    def test_flat_comments_list_is_scoped_and_filters_by_person(self):
+        """GET /comments/ used to list every comment on the site and ignored user_id."""
+        Comments.objects.create(
+            user=self.contributor, submission=self.pending, comment="secret"
+        )
+        Comments.objects.create(
+            user=self.contributor, submission=self.accepted, comment="open"
+        )
+        Comments.objects.create(
+            user=self.reviewer, submission=self.accepted, comment="theirs"
+        )
+        flat = f"{CLEAN}/comments/"
+
+        self.anon()
+        self.assertEqual(
+            sorted(c["comment"] for c in rows(self.client.get(flat))), ["open", "theirs"]
+        )
+        mine = rows(self.client.get(flat, {"user_id": str(self.contributor.pk)}))
+        self.assertEqual([c["comment"] for c in mine], ["open"])  # secret stays hidden
+        by_name = rows(self.client.get(flat, {"username": "reviewer"}))
+        self.assertEqual([c["comment"] for c in by_name], ["theirs"])
+
+        self.as_(self.contributor)
+        mine = rows(self.client.get(flat, {"user_id": str(self.contributor.pk)}))
+        self.assertEqual(sorted(c["comment"] for c in mine), ["open", "secret"])
+
+        # A malformed id is an empty list, not a 500.
+        resp = self.client.get(flat, {"user_id": "not-a-uuid"})
+        self.assertEqual((resp.status_code, rows(resp)), (200, []))
+        # The legacy submission filter used a field that does not exist.
+        resp = self.client.get(flat, {"submission_id": str(self.accepted.pk)})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(rows(resp)), 2)
+
 
 @override_settings(OXIGRAPH_STORE_PATH=_TMP, RDF_SYNC_ENABLED=False)
 class PrivateProjectVisibilityTests(Phase0ABase):

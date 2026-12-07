@@ -2,62 +2,84 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens: DESIGN.md "Editorial Cultural Archive". Colours live only here.
-   Landing deviates from DESIGN.md on purpose: the maroon primary/accent and reddish greys are
-   replaced by on-surface black (#1b1b1e) and neutral greys. */
+/* Design tokens: HeritageGraph brand sheet ("Crimson, Teal & Gold"). Colours live only here.
+   Heritage Crimson #9E2B25 does the action work (buttons, links, focus, selection); Graph Teal
+   #0E3B43 is the ink and the hero band; Temple Gold #C79A3B is for accents and marks only, never
+   body text. Light ground is Ivory #F7F3EA; dark ground is Night Teal #0C2B31, where crimson
+   lifts to Crimson on dark #C4463B (marks, filled buttons) and #ee8478 (text, links).
+   The curator app (heritage_graph_ui) uses the same values. */
 :root {
-  /* Brand mark colours (logo.svg): pagoda gold and graph teal. Same in both themes. */
-  --brand-gold: #ca942f;
-  --brand-teal: #117686;
-  --background: #fbf8fc;
-  --foreground: #1b1b1e;
-  --surface-low: #f6f2f7;
-  --surface-container: #f0edf1;
-  --surface-high: #eae7eb;
-  --muted-foreground: #46464a;
-  --outline: #6b6b70;
-  --border: #cfcfd4;
-  --primary: #1b1b1e;
+  /* Brand mark colours (BrandMark.tsx, public/brand/*.svg). */
+  --brand-crimson: #9e2b25;
+  --brand-gold: #c79a3b;
+  --brand-teal: #0e3b43;
+  --brand-line: #0e3b43;
+  --brand-ivory: #f7f3ea;
+  --wordmark-graph: #0e3b43;
+  --background: #f7f3ea;
+  --foreground: #0c2b31;
+  --surface-low: #f1ebdf;
+  --surface-container: #ebe4d5;
+  --surface-high: #e2d9c6;
+  --muted-foreground: #46585b;
+  --outline: #6a7778;
+  --border: #ded4c1;
+  --primary: #9e2b25;
   --primary-foreground: #ffffff;
-  --primary-container: #3a3a3f;
-  --accent: #1b1b1e;
-  --secondary: #5e5e67;
-  --tertiary: #26262a;
-  --error: #ba1a1a;
+  --primary-container: #7c1f1a;
+  /* Filled crimson controls. Same as --primary on light; on dark the sheet's Crimson on dark. */
+  --primary-fill: #9e2b25;
+  --primary-fill-foreground: #ffffff;
+  --accent: #9e2b25;
+  --secondary: #46585b;
+  --tertiary: #0e3b43;
+  --error: #b3261e;
   --scrim: #000000;
   --on-scrim: #ffffff;
-  --hero: #26262a;
-  --hero-foreground: #ffffff;
+  --hero: #0e3b43;
+  --hero-foreground: #f7f3ea;
   color-scheme: light;
 }
 
 .dark {
-  --background: #1b1b1e;
-  --foreground: #f3f0f4;
-  --surface-low: #232326;
-  --surface-container: #2a2a2d;
-  --surface-high: #343437;
-  --muted-foreground: #cfcfd4;
-  --outline: #9a9aa0;
-  --border: #46464a;
-  --primary: #f3f0f4;
-  --primary-foreground: #1b1b1e;
-  --primary-container: #cfcfd4;
-  --accent: #f3f0f4;
-  --secondary: #c7c5d0;
-  --tertiary: #d9d9de;
+  --brand-crimson: #c4463b;
+  --brand-gold: #c79a3b;
+  --brand-teal: #16505a;
+  --brand-line: #8fb3b8;
+  --brand-ivory: #f7f3ea;
+  --wordmark-graph: #f7f3ea;
+  --background: #0c2b31;
+  --foreground: #f3eee3;
+  --surface-low: #10343b;
+  --surface-container: #143c44;
+  --surface-high: #1d4a53;
+  --muted-foreground: #b9cbcc;
+  --outline: #8aa7ab;
+  --border: #29535b;
+  --primary: #ee8478;
+  --primary-foreground: #2a0906;
+  --primary-container: #a8372e;
+  --primary-fill: #c4463b;
+  --primary-fill-foreground: #ffffff;
+  --accent: #ee8478;
+  --secondary: #b9cbcc;
+  --tertiary: #dbe6e6;
   --error: #ffb4ab;
   --scrim: #000000;
   --on-scrim: #ffffff;
-  /* A dark band, not an inverted one: the hero stays below the page in brightness. */
-  --hero: #2a2a2d;
-  --hero-foreground: #f3f0f4;
+  /* A deeper band, not an inverted one: the hero stays below the page in brightness. */
+  --hero: #071d21;
+  --hero-foreground: #f3eee3;
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-brand-crimson: var(--brand-crimson);
   --color-brand-gold: var(--brand-gold);
   --color-brand-teal: var(--brand-teal);
+  --color-brand-line: var(--brand-line);
+  --color-brand-ivory: var(--brand-ivory);
+  --color-wordmark-graph: var(--wordmark-graph);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface-low: var(--surface-low);
@@ -69,6 +91,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-container: var(--primary-container);
+  --color-primary-fill: var(--primary-fill);
+  --color-primary-fill-foreground: var(--primary-fill-foreground);
   --color-accent: var(--accent);
   --color-secondary: var(--secondary);
   --color-tertiary: var(--tertiary);
@@ -78,10 +102,10 @@
   --color-hero: var(--hero);
   --color-hero-foreground: var(--hero-foreground);
 
-  --font-serif: var(--font-newsreader), var(--font-devanagari-serif), Georgia, serif;
-  --font-sans: var(--font-inter), var(--font-devanagari-sans), system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), var(--font-devanagari-serif), Georgia, serif;
+  --font-sans: var(--font-jost), var(--font-devanagari-sans), system-ui, sans-serif;
 
-  /* Sharp geometry per DESIGN.md */
+  /* Square, hairline geometry (unchanged by the brand migration). */
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
@@ -92,18 +116,32 @@
   * {
     border-color: var(--border);
   }
+  html {
+    /* Browser surfaces carry the brand too: teal scrollbars, crimson caret and controls. */
+    scrollbar-color: color-mix(in oklab, var(--brand-line) 35%, transparent) transparent;
+    accent-color: var(--primary);
+  }
   body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     line-height: 1.5rem;
+    caret-color: var(--primary);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand-crimson) 24%, transparent);
+    color: inherit;
+  }
+  /* Cormorant Garamond SemiBold for display, per the brand sheet; lighter cuts are too fine on screen. */
+  .font-serif {
+    font-weight: 600;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-serif);
-    font-weight: 400;
+    font-weight: 600;
     /* Long names and unbroken identifiers must wrap, not push the page sideways. */
     overflow-wrap: anywhere;
   }
@@ -115,10 +153,11 @@
 }
 
 @utility label-caps {
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -174,13 +213,40 @@
   }
 }
 
-/* Teal for icons and marks drawn on the page surface: the brand teal, lifted on dark for contrast. */
+/* Teal for icons and marks drawn on the page surface: Graph Teal, lifted on dark for contrast. */
 :root {
-  --teal-ink: #117686;
+  --teal-ink: #0e3b43;
 }
 .dark {
-  --teal-ink: #5ec3d3;
+  --teal-ink: #8fb3b8;
 }
 @theme inline {
   --color-teal-ink: var(--teal-ink);
+}
+
+/* Menu drawer: slides in from the start edge; the backdrop fades. One authored moment,
+   off for reduced motion. The panel is never invisible, only offset, so a slow frame
+   shows the menu rather than nothing. */
+@keyframes menu-panel-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0.6;
+  }
+}
+@keyframes menu-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.menu-panel {
+  animation: menu-panel-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.menu-backdrop {
+  animation: menu-backdrop-in 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel,
+  .menu-backdrop {
+    animation: none;
+  }
 }

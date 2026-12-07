@@ -8,12 +8,20 @@ import { CITATION_STYLES, formatCitation, type CitationStyle } from "@/lib/cite"
 interface ShareCiteProps {
   title: string;
   slug?: string;
+  /** Stable identifier (QID or local reference), cited so the reference survives a URL change. */
+  identifier?: string;
+  /** When the record's data last changed; the citation's year follows it, not today's date. */
+  updatedAt?: string;
+  /** Names of the sources the record rests on (removed ones excluded). */
+  basedOn?: string[];
+  /** A source the record once cited has been removed. */
+  sourceRemoved?: boolean;
 }
 
 const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:underline";
 
 /** Share (Web Share API, copy-link fallback) and Cite this (APA, MLA, Chicago). */
-export function ShareCite({ title, slug }: ShareCiteProps) {
+export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceRemoved }: ShareCiteProps) {
   const [status, setStatus] = useState("");
   const [citeOpen, setCiteOpen] = useState(false);
   const [style, setStyle] = useState<CitationStyle>("apa");
@@ -39,14 +47,23 @@ export function ShareCite({ title, slug }: ShareCiteProps) {
     };
   }, [citeOpen]);
 
-  const citation = () =>
-    formatCitation(style, {
+  // The page's own address without a query string or #fragment, so the reference is the record, not a view of it.
+  const permalink = () =>
+    typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}`;
+
+  const citation = () => {
+    const revised = updatedAt ? new Date(updatedAt) : undefined;
+    return formatCitation(style, {
       title,
       publisher: "HeritageGraph",
-      url: typeof window === "undefined" ? "" : window.location.href,
-      year: new Date().getFullYear(),
+      url: permalink(),
+      year: revised && !Number.isNaN(revised.getTime()) ? revised.getUTCFullYear() : new Date().getFullYear(),
       accessed: new Date(),
+      identifier,
+      basedOn,
+      sourceRemoved,
     });
+  };
 
   async function copy(text: string, message: string) {
     try {
@@ -58,7 +75,7 @@ export function ShareCite({ title, slug }: ShareCiteProps) {
   }
 
   async function share() {
-    const url = window.location.href;
+    const url = permalink();
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url });
@@ -71,7 +88,7 @@ export function ShareCite({ title, slug }: ShareCiteProps) {
   }
 
   return (
-    <div ref={root} className="relative flex flex-wrap items-center gap-2">
+    <div ref={root} className="relative z-[35] flex flex-wrap items-center gap-2">
       <button type="button" className={BUTTON} onClick={share}>
         Share
       </button>
@@ -95,7 +112,9 @@ export function ShareCite({ title, slug }: ShareCiteProps) {
       {citeOpen && (
         <div
           id="cite-panel"
-          className="absolute left-0 top-full z-30 md:left-auto md:right-0 mt-2 w-[min(32rem,calc(100vw-2.5rem))] space-y-3 border bg-background p-4 text-foreground shadow-lg"
+          role="dialog"
+          aria-label="Cite this record"
+          className="absolute left-0 top-full md:left-auto md:right-0 mt-2 w-[min(32rem,calc(100vw-2.5rem))] max-h-[70svh] space-y-3 overflow-y-auto border bg-background p-4 text-foreground shadow-lg"
         >
           <div role="group" aria-label="Citation style" className="flex gap-2">
             {CITATION_STYLES.map((s) => (
@@ -110,7 +129,12 @@ export function ShareCite({ title, slug }: ShareCiteProps) {
               </button>
             ))}
           </div>
-          <p className="font-serif text-sm">{citation()}</p>
+          <p className="whitespace-pre-wrap break-words font-sans text-sm">{citation()}</p>
+          {sourceRemoved && (
+            <p className="text-xs text-muted-foreground">
+              One source this record cited has been removed; the citation says so.
+            </p>
+          )}
           <button
             type="button"
             className="border px-3 py-1 text-sm hover:underline"

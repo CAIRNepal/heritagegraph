@@ -20,7 +20,7 @@ export function SavedLink() {
         Saved
       </span>
       {count > 0 && (
-        <span className="min-w-5 bg-primary px-1 text-center text-[11px] leading-5 text-primary-foreground">
+        <span className="min-w-5 bg-primary-fill px-1 text-center text-[11px] leading-5 text-primary-fill-foreground">
           {count}
         </span>
       )}

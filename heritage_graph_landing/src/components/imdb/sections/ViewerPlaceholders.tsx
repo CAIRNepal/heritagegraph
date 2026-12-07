@@ -13,7 +13,7 @@ export function ViewerPlaceholders({ models }: ViewerPlaceholdersProps) {
     <ul className="grid gap-4 sm:grid-cols-2">
       {models.map((m) => (
         <li key={m.id} className={SLOT}>
-          <p className="font-serif text-lg">3D model: {m.caption}</p>
+          <p className="font-sans text-lg">3D model: {m.caption}</p>
           <p className="label-caps text-outline">3D viewer coming soon</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {m.credit} · {m.licence}
@@ -21,7 +21,7 @@ export function ViewerPlaceholders({ models }: ViewerPlaceholdersProps) {
         </li>
       ))}
       <li className={SLOT}>
-        <p className="font-serif text-lg">Deep-zoom image</p>
+        <p className="font-sans text-lg">Deep-zoom image</p>
         <p className="label-caps text-outline">Deep-zoom viewer coming soon</p>
       </li>
     </ul>

@@ -510,7 +510,6 @@
     "subtitle": "Explore Nepalese heritage through stories",
     "stats": "{nodes} nodes · {links} relations",
     "dataSource": {
-      "demo": "Sample",
       "live": "Live graph",
       "loading": "Loading…",
       "label": "Which collection to show"
@@ -527,8 +526,6 @@
     "switchToXr": "Switch to stories",
     "liveBadge": "Live graph",
     "graphCapped": "Showing the {shown} most connected of {total} entities — search or filter to focus on the rest.",
-    "demoBanner": "{count, plural, =0 {Sample collection: a dated snapshot of the reviewed public knowledge graph.} other {Sample collection: a dated snapshot of # records from the reviewed public knowledge graph. Switch to Live for current records.}}",
-    "demoBannerAction": "Switch to the live graph",
     "sparseLive": "The live graph has {count} entities — the corpus is still growing.",
     "storiesLiveHint": "Stories highlights illustrated places. Switch to Map or Graph to see all {count} live entities (including recent imports without photos).",
     "storiesLiveHintMap": "Open Map",
@@ -543,7 +540,6 @@
       "buttonLabel": "Sources",
       "title": "Sources, methods & provenance",
       "standards": "Standards this graph follows",
-      "demoImages": "Images: {source}",
       "intro": "HeritageGraph publishes a CIDOC-CRM-aligned knowledge graph. Live mode shows entities that passed the publication gate (scope=reviewed: accepted, merged or published records), projected from the public Oxigraph partition. Records imported from Wikidata pass that gate as accepted by the importer and are marked as not yet reviewed.",
       "datasetIdentity": "Dataset identity",
       "release": "Release",
@@ -565,17 +561,12 @@
       "liveStep2": "RDF projection to graph/public via kg_publish / rdf_rebuild",
       "liveStep3": "Museum reads GET /api/v1/cidoc/kg/graph/?scope=reviewed",
       "liveStep4": "Relationship edges cite HeritageAssertion provenance when available",
-      "demoWarningTitle": "Demo mode",
-      "demoWarningBody": "The frozen demo corpus is for reproducible illustrations. Cite the live graph, with each record's own source, for research.",
-      "demoFrozen": "Frozen: {date}",
       "reproducibility": "Reproducibility",
       "sparqlNote": "Query the public partition directly (read-only SPARQL):",
       "copySparql": "Copy sample SPARQL",
       "openSparql": "Open SPARQL endpoint",
       "fullMethodsPage": "Full methods documentation",
-      "doiPending": "Not yet deposited",
-      "demoExtension": "Also holds {count} records frozen from the public knowledge graph. Records imported from Wikidata were accepted by the importer, not reviewed by a person. They carry only sourced fields: labels, cited descriptions, licensed photographs, their own coordinates, dates and typed links, each with its record's source.",
-      "demoTextUnsourced": "The curated sites' descriptions, facts and dates have no recorded source, so they are not shown. Their photographs are credited, and the facts that can be checked come from Wikidata and Wikipedia, linked on each record."
+      "doiPending": "Not yet deposited"
     },
     "filters": {
       "regionLabel": "Heritage filters",
@@ -627,15 +618,13 @@
       "footerHint": "Bands = reference periods · Dashed ring = uncertain date · Scroll horizontally on dense corpora"
     },
     "errors": {
-      "demoLoad": "Could not load heritage data.",
       "liveLoad": "Could not reach the HeritageGraph API.",
       "loadTitle": "Unable to load heritage data",
       "retry": "Retry",
       "retrying": "Retrying…",
       "dismiss": "Dismiss error",
       "liveUnavailable": "The live knowledge graph isn’t available right now. The illustrated collection still works.",
-      "liveTimeout": "The live knowledge graph is taking too long to answer. Try again in a moment.",
-      "showDemo": "Show the sample collection"
+      "liveTimeout": "The live knowledge graph is taking too long to answer. Try again in a moment."
     },
     "empty": {
       "filtersTitle": "No heritage nodes match your filters",
@@ -732,7 +721,6 @@
       "provTemporal": "Temporal scope: {value}",
       "provDate": "Recorded: {value}",
       "noNarrativeRecorded": "No narrative recorded for this record.",
-      "sampleNarrative": "Sample narrative — written for this demonstration corpus, not sourced or verified. Do not cite.",
       "tier": {
         "imported": "Imported from Wikidata, not yet reviewed",
         "reviewed": "Community reviewed",
@@ -746,7 +734,7 @@
     "ontologyBadges": {
       "cidoc": "CIDOC-CRM",
       "hg": "hg:",
-      "prov": "PROV-O",
+      "prov": "PROV‑O",
       "jsonld": "JSON-LD"
     },
     "loadingGraph": "Loading heritage graph",
@@ -774,6 +762,9 @@
       "noMatches": "Nothing matches.",
       "resetFilters": "Clear search and filters",
       "browseCollection": "Browse the collection",
+      "resizeRail": "Resize the collection column (arrow keys; Enter resets)",
+      "resizePanel": "Resize the record column (arrow keys; Enter resets)",
+      "graphView": "Graph view",
       "closeCollection": "Close the collection",
       "previous": "Previous",
       "next": "Next",
@@ -880,7 +871,6 @@
       "in": "In",
       "region": "Region",
       "sources": "Sources",
-      "demoSources": "Illustrated demo corpus: the photographs carry their licences, but the text was written for the demonstration and has no source. Do not cite it; switch to the live graph for sourced records.",
       "noSource": "No source is recorded for this record yet.",
       "suggest": "Suggest a correction",
       "noOwnLocation": "No location of its own is recorded;",
@@ -954,7 +944,7 @@
     },
     "provenance": {
       "title": "Sources and review",
-      "intro1": "HeritageGraph is a platform by CAIR-Nepal for publishing cultural heritage data as linked open data. Records are modelled on the CIDOC-CRM ontology, extended with PROV-O for provenance.",
+      "intro1": "HeritageGraph is a platform by CAIR-Nepal for publishing cultural heritage data as linked open data. Records are modelled on the CIDOC-CRM ontology, extended with PROV‑O for provenance.",
       "intro2": "Published data is released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), unless a resource carries a more restrictive access tier.",
       "stepLabel": "Step",
       "steps": {

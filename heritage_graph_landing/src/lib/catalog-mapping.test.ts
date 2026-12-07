@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ApiRelation } from "@/lib/catalog-api";
 import { apiCard, apiImage, apiRecord, makeCard, makeRecord } from "@/test/fixtures";
 
-import { toCard, toMedia } from "./catalog-mapping";
+import { toCard, toMedia, toRecord } from "./catalog-mapping";
 
 type RelationOverrides = Omit<Partial<ApiRelation>, "target"> & { target?: Partial<ApiRelation["target"]> };
 
@@ -167,5 +167,38 @@ describe("toPeople and toTimeline", () => {
       relations: [{ ...person, target: { ...person.target, date: "200 BCE", date_label: "Born" } }],
     });
     expect(r.timeline[0].events.map((e) => e.date)).toEqual(["200 BCE", "300 CE"]);
+  });
+});
+
+describe("citations", () => {
+  const removed = {
+    ...apiRecord().sources[0],
+    status: "removed" as const,
+    removed_at: "2026-03-05T00:00:00Z",
+    removal_reason: "Withdrawn.",
+    url: "",
+  };
+
+  it("keeps a removed source, flagged, with when and why", () => {
+    const c = toRecord(apiRecord({ sources: [removed] })).citations[0];
+    expect(c).toMatchObject({ removed: true, removedAt: "2026-03-05T00:00:00Z", removalReason: "Withdrawn." });
+    expect(c.url).toBeUndefined();
+  });
+
+  it("maps author, year, kind and licence", () => {
+    const c = toRecord(
+      apiRecord({ sources: [{ ...apiRecord().sources[0], author: "A", year: "1990", licence: "CC BY 4.0" }] }),
+    ).citations[0];
+    expect(c).toMatchObject({ author: "A", year: "1990", licence: "CC BY 4.0", removed: false });
+  });
+
+  it("turns field provenance into readable rows and never drops an unknown field", () => {
+    const rows = toRecord(
+      apiRecord({ field_provenance: { labels: "Wikidata", some_new_field: "A survey" } }),
+    ).fieldProvenance;
+    expect(rows).toEqual([
+      { field: "labels", label: "Names and labels", note: "Wikidata" },
+      { field: "some_new_field", label: "Some new field", note: "A survey" },
+    ]);
   });
 });

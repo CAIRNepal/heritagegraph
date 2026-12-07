@@ -118,6 +118,29 @@ def public_records(request):
 
 
 @extend_schema(
+    operation_id="public_records_suggest",
+    summary="Ranked name suggestions for a search box",
+    parameters=[
+        OpenApiParameter("q", str, description=f"At least {cat.SUGGEST_MIN_CHARS} characters."),
+        OpenApiParameter("category", str, description="Limit to one category; omit for all."),
+        OpenApiParameter("limit", int, description=f"Default 6, maximum {cat.SUGGEST_MAX_LIMIT}."),
+    ],
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_suggest(request):
+    category = (request.GET.get("category") or "").strip()
+    if category and category not in cat.CATEGORIES:
+        return Response({"error": f"Unknown category '{category}'."}, status=400)
+    limit = _int(request, "limit", 6)
+    if limit is None:
+        return Response({"error": "limit must be an integer."}, status=400)
+    q = (request.GET.get("q") or "").strip()
+    return Response({"q": q, "results": cat.suggest(q, category, limit)})
+
+
+@extend_schema(
     operation_id="public_records_retrieve",
     summary="One public record, by Wikidata QID or local hg- reference",
 )

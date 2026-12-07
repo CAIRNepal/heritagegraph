@@ -18,7 +18,7 @@ export default function HomePage() {
           Discover the people, places, events and traditions that make up Nepal&apos;s heritage,
           connected through an open linked-data graph.
         </p>
-        <div className="mx-auto mt-8 max-w-3xl text-left md:mt-10">
+        <div data-hero-search className="mx-auto mt-8 max-w-3xl text-left md:mt-10">
           <SearchBox />
         </div>
       </section>

@@ -19,7 +19,6 @@ import { useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
 import { distanceKm, eraOf, roundAltitude, type AtlasPlace } from '@/lib/heritage-atlas/atlas-model';
 import { provenanceTier, wikidataIdIn } from '@/lib/heritage-museum/provenance-tier';
 import type { Lens } from '@/lib/heritage-museum/museum-state';
-import type { CollectionSource } from '@/lib/heritage-museum/use-heritage-collection';
 import { isCuratedResourceIri, resourceIriToDetailHref } from '@/lib/provenance';
 import { recordRef } from '@/lib/stories/build-story';
 import { cn } from '@/lib/utils';
@@ -57,7 +56,6 @@ interface RecordPanelProps {
   placeById: Map<string, AtlasPlace>;
   nearby: { place: AtlasPlace; km: number }[];
   altitude: number | null;
-  source: CollectionSource;
   lens: Lens;
   onLens: (lens: Lens) => void;
   onSelect: (node: GraphNode) => void;
@@ -165,7 +163,6 @@ export function RecordPanel({
   placeById,
   nearby,
   altitude,
-  source,
   lens,
   onLens,
   onSelect,
@@ -220,7 +217,7 @@ export function RecordPanel({
               </span>
             ) : null}
             <span className="block text-[11px] text-muted-foreground">
-              {[d, source === 'live' && p?.source ? tp('provSource', { value: p.source }) : null].filter(Boolean).join(' · ')}
+              {[d, p?.source ? tp('provSource', { value: p.source }) : null].filter(Boolean).join(' · ')}
             </span>
           </span>
         </button>
@@ -250,7 +247,7 @@ export function RecordPanel({
               </span>
               {y != null ? <span>{words.year(y)}</span> : null}
             </div>
-            {lede ? <p className="font-serif text-base leading-normal text-foreground">{lede}</p> : null}
+            {lede ? <p className="font-sans text-base leading-normal text-foreground">{lede}</p> : null}
           </div>
         </div>
       ) : null}
@@ -379,9 +376,7 @@ export function RecordPanel({
       ) : null}
 
       <Section id="rp-sources" title={tr('sources')}>
-        {source === 'demo' && !node.recordSource ? (
-          <p className="text-[13px] leading-relaxed">{tr('demoSources')}</p>
-        ) : node.recordSource ? (
+        {node.recordSource ? (
           <div className="grid gap-1 text-[13px]">
             <p className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{node.recordSource.name ?? (tier ? tp(`tier.${tier}`) : '')}</span>

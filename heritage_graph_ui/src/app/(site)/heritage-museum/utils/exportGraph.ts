@@ -12,7 +12,6 @@ import type { GraphData } from '../heritage-data';
 export function exportVisibleGraphPayload(
   graph: GraphData,
   meta: DatasetMeta | null,
-  dataSource: 'demo' | 'live',
 ): Record<string, unknown> {
   return {
     '@context': {
@@ -22,7 +21,7 @@ export function exportVisibleGraphPayload(
     type: 'heritagegraph:MuseumSubgraphExport',
     release: HERITAGEGRAPH_RELEASE,
     exportedAt: new Date().toISOString(),
-    dataSource,
+    dataSource: 'live',
     dataset: meta,
     nodes: graph.nodes.map((n) => ({
       id: n.id,

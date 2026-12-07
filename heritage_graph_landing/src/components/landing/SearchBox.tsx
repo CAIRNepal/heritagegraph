@@ -32,7 +32,7 @@ export function SearchBox() {
       />
       <button
         type="submit"
-        className="label-caps m-1.5 bg-foreground px-5 py-2.5 text-background hover:bg-primary-container hover:text-primary-foreground"
+        className="label-caps m-1.5 bg-foreground px-5 py-2.5 text-background hover:bg-primary-container hover:text-primary-fill-foreground"
       >
         Search
       </button>

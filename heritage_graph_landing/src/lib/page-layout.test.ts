@@ -9,7 +9,12 @@ function makeRecord(overrides: Partial<HeritageRecord> = {}): HeritageRecord {
   return { ...baseRecord(), period: "17th c.", origin: "Kathmandu", ...overrides };
 }
 
-const keys = (r: HeritageRecord) => buildPageLayout(r).sections.map((s) => s.key);
+// "sources" is always present (an unsourced record says so), so it is left out of the
+// "which optional sections appear" checks and tested on its own below.
+const keys = (r: HeritageRecord) =>
+  buildPageLayout(r)
+    .sections.map((s) => s.key)
+    .filter((k) => k !== "sources");
 
 describe("buildPageLayout sections", () => {
   it("renders no section for a record with no optional data (the hero carries the summary)", () => {
@@ -57,11 +62,28 @@ describe("buildPageLayout anchors", () => {
       { id: "stories", label: "Stories" },
       { id: "faq", label: "FAQ" },
       { id: "catalogue", label: "Details" },
+      { id: "sources", label: "Sources" },
     ]);
   });
 
   it("omits anchors for hidden sections", () => {
-    expect(buildPageLayout(makeRecord()).anchors).toEqual([]);
+    expect(buildPageLayout(makeRecord()).anchors).toEqual([{ id: "sources", label: "Sources" }]);
+  });
+
+  it("always has a Sources section, even for a record with no recorded source", () => {
+    const bare = makeRecord({ sources: [] });
+    expect(buildPageLayout(bare).sections.map((s) => s.key)).toContain("sources");
+  });
+
+  it("puts Sources after the catalogue and before news", () => {
+    const k = buildPageLayout(
+      makeRecord({
+        catalogue: [{ label: "ID", value: "1" }],
+        news: [{ title: "T", source: "S", url: "https://x.test" }],
+      }),
+    ).sections.map((s) => s.key);
+    expect(k.indexOf("catalogue")).toBeLessThan(k.indexOf("sources"));
+    expect(k.indexOf("sources")).toBeLessThan(k.indexOf("news"));
   });
 
   it("only points anchors at ids of rendered sections", () => {

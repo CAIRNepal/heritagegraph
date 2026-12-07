@@ -157,8 +157,7 @@ export default function ApiPage() {
   const schemaUrl = `${PUBLIC_API_URL}/schema/public/`;
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
-      <span className="label-caps text-accent">Developers</span>
-      <h1 className="text-display mt-2">Public API</h1>
+      <h1 className="text-display">Public API</h1>
       <p className="mt-6 max-w-[65ch] font-serif text-xl text-muted-foreground">
         A read-only JSON API over the published HeritageGraph archive. No key or sign-in is needed.
         Pending, rejected and unpublished records are not returned.

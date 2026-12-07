@@ -65,7 +65,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
     case "history":
       return frame(
         <>
-          <div className="space-y-4 font-serif text-lg">
+          <div className="space-y-4 font-sans text-lg">
             {record.essay?.paragraphs.map((p) => (
               <p key={p.slice(0, 32)} className="max-w-[65ch]">
                 {p}
@@ -119,7 +119,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
         </div>,
       );
     case "catalogue":
-      return frame(<Catalogue rows={record.catalogue} sources={record.sources} />);
+      return frame(<Catalogue rows={record.catalogue} />);
     case "conservation":
       return frame(
         <>

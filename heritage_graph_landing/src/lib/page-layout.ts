@@ -18,6 +18,7 @@ export type SectionKey =
   | "exhibition"
   | "faq"
   | "catalogue"
+  | "sources"
   | "conservation"
   | "news";
 
@@ -84,6 +85,8 @@ const DEFS: Record<SectionKey, SectionDef> = {
   exhibition: { key: "exhibition", title: "Featured exhibition", hasData: (r) => !!r.exhibition },
   faq: { key: "faq", title: "FAQ", anchor: "FAQ", hasData: (r) => r.faq.length > 0 },
   catalogue: { key: "catalogue", title: "Catalogue record", anchor: "Details", hasData: (r) => r.catalogue.length > 0 },
+  // Always present: a record with no recorded source says so, and a removed source stays visible.
+  sources: { key: "sources", title: "Sources and provenance", anchor: "Sources", hasData: () => true },
   conservation: {
     key: "conservation",
     title: "Physical and conservation data",
@@ -110,6 +113,7 @@ const DEFAULT_ORDER: SectionKey[] = [
   "exhibition",
   "faq",
   "catalogue",
+  "sources",
   "conservation",
   "news",
 ];

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import {
-  Inter,
-  Newsreader,
+  Jost,
+  Cormorant_Garamond,
   Geist_Mono,
   Noto_Sans_Devanagari,
   Noto_Serif_Devanagari,
@@ -12,22 +12,25 @@ import React from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 
-// Latin faces per DESIGN.md. The next/font variable classes sit on <html> (not
-// <body>) so :root in globals.css can resolve them. They define --font-inter / --font-newsreader, which
-// globals.css maps onto --font-sans / --font-serif.
-const inter = Inter({
-  variable: '--font-inter',
+// Latin faces from the brand sheet: Jost for interface and body text,
+// Cormorant Garamond (SemiBold for display) for headings and the wordmark.
+// The next/font variable classes sit on <html> (not <body>) so :root in
+// globals.css can resolve them. They define --font-jost / --font-cormorant,
+// which globals.css maps onto --font-sans / --font-serif.
+const jost = Jost({
+  variable: '--font-jost',
   subsets: ['latin'],
   display: 'swap',
 });
 
-const newsreader = Newsreader({
-  variable: '--font-newsreader',
+const cormorant = Cormorant_Garamond({
+  variable: '--font-cormorant',
   subsets: ['latin'],
+  weight: ['500', '600', '700'],
   display: 'swap',
 });
 
-// Devanagari. Neither Inter nor Newsreader ships a Devanagari subset, so every
+// Devanagari. Neither Jost nor Cormorant ships a Devanagari subset, so every
 // ne.json string previously rendered in whatever the OS happened to fall back
 // to — different on macOS, Windows and Android, and never the intended face.
 // These two are bound to --font-sans / --font-serif for `:root:lang(ne)` in
@@ -60,6 +63,13 @@ export const metadata: Metadata = {
   description:
     'HeritageGraph is a research initiative by CAIR-Nepal that uses AI and Knowledge Graphs to digitally preserve cultural heritage, history, art, and traditions—safeguarding shared identity for future generations.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
   appleWebApp: {
     capable: true,
     title: 'HeritageGraph',
@@ -77,7 +87,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}
+      className={`${jost.variable} ${cormorant.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}
       suppressHydrationWarning
     >
       <body

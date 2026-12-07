@@ -11,7 +11,7 @@ export function LandingHero() {
       <p className="mx-auto mt-6 max-w-[65ch] font-serif text-xl text-muted-foreground">
         {t('subtitle')}
       </p>
-      <div className="mx-auto mt-10 max-w-3xl text-left">
+      <div data-hero-search className="mx-auto mt-10 max-w-3xl text-left">
         <SearchBox />
       </div>
     </section>

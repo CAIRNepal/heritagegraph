@@ -5,13 +5,12 @@ import { useTranslations } from 'next-intl';
 import { IconX } from '@tabler/icons-react';
 
 import { Button } from '@/components/ui/button';
-import type { CollectionSource, LiveError } from '@/lib/heritage-museum/use-heritage-collection';
+import type { LiveError } from '@/lib/heritage-museum/use-heritage-collection';
 
 /** Below this many records the live graph is explained, not presented as complete. */
 export const SPARSE_LIVE_RECORDS = 20;
 
 interface CollectionNoticesProps {
-  source: CollectionSource;
   liveError: LiveError | null;
   liveLoading: boolean;
   /** Records currently shown from the live graph, when it has loaded. */
@@ -19,7 +18,6 @@ interface CollectionNoticesProps {
   /** Live records not drawn because their type has no museum NodeType. */
   unmappedCount?: number;
   onRetry: () => void;
-  onShowDemo: () => void;
   onDismiss: () => void;
 }
 
@@ -33,23 +31,21 @@ export function useCollectionErrorMessage() {
         ? t('errors.liveTimeout')
         : e === 'live'
           ? t('errors.liveLoad')
-          : e === 'demo'
-            ? t('errors.demoLoad')
-            : null;
+          : null;
 }
 
 /**
  * The notices above the collection: a live-graph load failure, with retry and
- * a way to the sample collection; a sparse live graph, said plainly rather
+ * a retry; a sparse live graph, said plainly rather
  * than shown as if it were the whole picture; and records the museum cannot
  * draw (no NodeType for their ontology class), counted instead of dropped.
  */
-export function CollectionNotices({ source, liveError, liveLoading, liveCount, unmappedCount = 0, onRetry, onShowDemo, onDismiss }: CollectionNoticesProps) {
+export function CollectionNotices({ liveError, liveLoading, liveCount, unmappedCount = 0, onRetry, onDismiss }: CollectionNoticesProps) {
   const t = useTranslations('heritageMuseum');
   const messageFor = useCollectionErrorMessage();
   const retryable = liveError === 'timeout' || liveError === 'live';
-  const sparse = source === 'live' && !liveLoading && !liveError && liveCount != null && liveCount < SPARSE_LIVE_RECORDS;
-  const hidden = source === 'live' && !liveError && unmappedCount > 0;
+  const sparse = !liveLoading && !liveError && liveCount != null && liveCount < SPARSE_LIVE_RECORDS;
+  const hidden = !liveError && unmappedCount > 0;
 
   return (
     <>
@@ -61,11 +57,6 @@ export function CollectionNotices({ source, liveError, liveLoading, liveCount, u
             {retryable ? (
               <Button onClick={onRetry} disabled={liveLoading} variant="outline" size="sm" className="h-7 text-xs" type="button">
                 {liveLoading ? t('errors.retrying') : t('errors.retry')}
-              </Button>
-            ) : null}
-            {source === 'live' ? (
-              <Button onClick={onShowDemo} variant="outline" size="sm" className="h-7 text-xs" type="button">
-                {t('errors.showDemo')}
               </Button>
             ) : null}
             <Button onClick={onDismiss} variant="ghost" size="icon" className="size-7" aria-label={t('errors.dismiss')} type="button">

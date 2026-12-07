@@ -87,6 +87,21 @@ for var in ("DB_NAME", "DB_USER", "DB_PASSWORD"):
 
 CACHES = build_caches_config()
 
+# Client IP for rate limits: Traefik is one trusted hop. Use 2 if Cloudflare (or
+# another proxy) also sits in front. Wrong value = shared or spoofable buckets.
+REST_FRAMEWORK["NUM_PROXIES"] = int(os.environ.get("NUM_PROXIES", "1"))  # noqa: F405
+
+# Throttle counters live in the cache. LocMem is per process, so with N gunicorn
+# workers every limit is silently N times higher. Say so loudly at startup.
+if not os.environ.get("REDIS_URL", "").strip():
+    import logging as _logging
+
+    _logging.getLogger("heritage_graph.throttling").warning(
+        "REDIS_URL is not set: rate limits are counted per worker process and "
+        "are effectively multiplied by the number of gunicorn workers. "
+        "Set REDIS_URL for shared, accurate limits."
+    )
+
 # --------------------------------------------------------------------
 # Authentication: Google OAuth (primary) + GitHub (placeholder)
 # --------------------------------------------------------------------

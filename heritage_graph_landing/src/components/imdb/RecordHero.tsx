@@ -51,13 +51,27 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
     value: record.type || record.ontology?.classLabel,
     note: record.ontology && record.type !== record.ontology.classLabel ? record.ontology.classLabel : undefined,
   });
-  if (record.citations.length) {
-    const names = [...new Set(record.citations.map((c) => c.name).filter(Boolean))];
+  {
+    const live = record.citations.filter((c) => !c.removed);
+    const removed = record.citations.length - live.length;
+    const names = [...new Set(live.map((c) => c.name).filter(Boolean))];
+    const label = record.citations.length === 0 ? "No source recorded" : live.length === 0 ? "Source removed" : names.join(", ") || "Cited";
+    const note =
+      removed > 0 && live.length > 0
+        ? `${removed} cited source${removed === 1 ? " has" : "s have"} been removed`
+        : record.wikidataId
+          ? `Item ${record.wikidataId}`
+          : undefined;
+    // Always shown, and always a way to the full trail: provenance is never tucked away.
     facts.push({
       icon: BookMarked,
       label: "Source",
-      value: names.join(", ") || "Cited",
-      note: record.wikidataId ? `Item ${record.wikidataId}` : undefined,
+      value: (
+        <a href="#sources" className="underline-offset-4 hover:underline">
+          {label}
+        </a>
+      ),
+      note,
     });
   }
 
@@ -130,7 +144,7 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
                   {record.nameNe}
                 </p>
               )}
-              {record.summary && <p className="max-w-[46ch] font-serif text-lg leading-relaxed opacity-90">{record.summary}</p>}
+              {record.summary && <p className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90">{record.summary}</p>}
             </div>
 
             {/* Hairlines between the cells come from a 1px gap over a rule-coloured ground. */}
@@ -157,7 +171,14 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
               </ul>
             )}
 
-            <ShareCite title={record.name} slug={record.slug} />
+            <ShareCite
+              title={record.name}
+              slug={record.slug}
+              identifier={record.wikidataId ?? record.slug}
+              updatedAt={record.updatedAt}
+              basedOn={[...new Set(record.citations.filter((c) => !c.removed).map((c) => c.name).filter(Boolean))]}
+              sourceRemoved={record.citations.some((c) => c.removed)}
+            />
           </div>
         </div>
       </div>

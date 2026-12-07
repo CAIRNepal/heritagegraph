@@ -114,7 +114,7 @@ function Lightbox({ items, name, start, onClose }: LightboxProps) {
       </button>
       <div className="w-full max-w-4xl">
         <MediaFigure item={item} name={name} size="full" fit="contain" className="aspect-auto h-[60vh]" hideCredit />
-        <p className="mt-3 font-serif text-lg">{item.caption}</p>
+        <p className="mt-3 font-sans text-lg">{item.caption}</p>
         <p className="text-sm opacity-80">
           Credit: {item.credit} · Licence:{" "}
           {item.licenceUrl ? (

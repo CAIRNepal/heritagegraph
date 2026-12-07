@@ -3,6 +3,7 @@ import { DocumentariesSection } from "@/components/imdb/sections/DocumentariesSe
 import { GallerySection } from "@/components/imdb/sections/GallerySection";
 import { PeopleSection } from "@/components/imdb/sections/PeopleSection";
 import { RecognitionStrip } from "@/components/imdb/sections/RecognitionStrip";
+import { SourcesSection } from "@/components/imdb/sections/SourcesSection";
 import { ThenAndNow } from "@/components/imdb/sections/ThenAndNow";
 import { TimelineSection } from "@/components/imdb/sections/TimelineSection";
 import { ViewerPlaceholders } from "@/components/imdb/sections/ViewerPlaceholders";
@@ -70,7 +71,7 @@ function SectionBody({ section, record }: SectionBodyProps) {
         : [];
       return (
         <SectionFrame section={section}>
-          <p className="max-w-[65ch] font-serif text-lg">{record.summary}</p>
+          <p className="max-w-[65ch] font-sans text-lg">{record.summary}</p>
           {visitRows.length > 0 && <Rows rows={visitRows} />}
         </SectionFrame>
       );
@@ -114,6 +115,12 @@ function SectionBody({ section, record }: SectionBodyProps) {
       return (
         <SectionFrame section={section}>
           {record.thenAndNow && <ThenAndNow data={record.thenAndNow} name={record.name} />}
+        </SectionFrame>
+      );
+    case "sources":
+      return (
+        <SectionFrame section={section}>
+          <SourcesSection record={record} />
         </SectionFrame>
       );
     case "people":

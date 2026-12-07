@@ -20,9 +20,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Menu } from 'lucide-react';
+import { ChevronRight, Menu } from 'lucide-react';
 
 import { BrandMark } from '@/components/brand-mark';
+import { HgIcon, type HgIconName } from '@/components/hg-icon';
+import { Wordmark } from '@/components/wordmark';
 import { LanguageToggle } from '@/components/language-switcher';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -31,33 +33,33 @@ import { cn } from '@/lib/utils';
 type Label = readonly ['nav' | 'siteFooter', string];
 
 /** The menu, in the footer's groups. Every destination is a route in this app. */
-const MENU_GROUPS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: Label; href: string }> }> = [
+const MENU_GROUPS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: Label; href: string; icon: HgIconName }> }> = [
   {
     title: 'explore',
     links: [
-      { label: ['nav', 'heritageMuseum'], href: '/heritage-museum' },
-      { label: ['nav', 'stories'], href: '/stories' },
-      { label: ['siteFooter', 'atlas'], href: '/atlas' },
-      { label: ['siteFooter', 'unesco'], href: '/unesco' },
-      { label: ['nav', 'knowledgeHub'], href: '/knowledge/entity' },
+      { label: ['nav', 'heritageMuseum'], href: '/heritage-museum', icon: 'artifact' },
+      { label: ['nav', 'stories'], href: '/stories', icon: 'manuscript' },
+      { label: ['siteFooter', 'atlas'], href: '/atlas', icon: 'map' },
+      { label: ['siteFooter', 'unesco'], href: '/unesco', icon: 'heritage-site' },
+      { label: ['nav', 'knowledgeHub'], href: '/knowledge/entity', icon: 'ontology' },
     ],
   },
   {
     title: 'contribute',
     links: [
-      { label: ['nav', 'contribute'], href: '/contribute' },
-      { label: ['nav', 'mySubmissions'], href: '/contribute/my-contributions' },
-      { label: ['nav', 'dashboard'], href: '/dashboard' },
-      { label: ['nav', 'contributors'], href: '/community/contributors' },
+      { label: ['nav', 'contribute'], href: '/contribute', icon: 'contribute' },
+      { label: ['nav', 'mySubmissions'], href: '/contribute/my-contributions', icon: 'upload' },
+      { label: ['nav', 'dashboard'], href: '/dashboard', icon: 'analytics' },
+      { label: ['nav', 'contributors'], href: '/community/contributors', icon: 'person' },
     ],
   },
   {
     title: 'about',
     links: [
-      { label: ['nav', 'about'], href: '/about' },
-      { label: ['nav', 'methods'], href: '/methods' },
-      { label: ['nav', 'team'], href: '/team' },
-      { label: ['nav', 'organizations'], href: '/community/organizations' },
+      { label: ['nav', 'about'], href: '/about', icon: 'help' },
+      { label: ['nav', 'methods'], href: '/methods', icon: 'provenance' },
+      { label: ['nav', 'team'], href: '/team', icon: 'community' },
+      { label: ['nav', 'organizations'], href: '/community/organizations', icon: 'rest-house' },
     ],
   },
 ];
@@ -87,18 +89,28 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
           <Menu className="size-4" aria-hidden="true" />
           <span className="label-caps hidden @[40rem]/header:inline">{t('menu')}</span>
         </SheetTrigger>
-        <SheetContent side="left" className="field-scope w-full max-w-sm gap-0 overflow-y-auto p-0">
-          <SheetTitle className="flex items-center gap-2.5 px-6 pt-6 pb-2">
-            <BrandMark className="h-9 w-auto" />
-            <span className="font-serif text-xl tracking-tight">HeritageGraph</span>
+        {/* Headings and destinations must never look alike: headings are small
+            tracked caps on a hairline; destinations are bordered rows with an
+            icon tile and a chevron. The panel is at most 22rem and leaves a strip
+            of the page visible on phones. */}
+        <SheetContent
+          side="left"
+          className="field-scope w-[min(22rem,calc(100vw-3rem))] gap-0 p-0 sm:max-w-none [&>button:last-child]:top-3 [&>button:last-child]:right-4 [&>button:last-child]:flex [&>button:last-child]:size-10 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:border [&>button:last-child]:border-border [&>button:last-child]:opacity-100 [&>button:last-child]:hover:border-foreground"
+        >
+          <SheetTitle className="flex h-16 shrink-0 items-center gap-2.5 border-b border-border pr-16 pl-4">
+            <BrandMark className="h-8 w-auto shrink-0" />
+            <Wordmark className="truncate text-xl" />
           </SheetTitle>
-          <nav aria-label={t('navigation')} className="flex flex-col gap-6 px-6 py-5">
+          <nav aria-label={t('navigation')} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
             {MENU_GROUPS.map((g) => (
-              <section key={g.title} aria-labelledby={`menu-${g.title}`}>
-                <h2 id={`menu-${g.title}`} className="label-caps mb-1.5 text-muted-foreground">
+              <section key={g.title} aria-labelledby={`menu-${g.title}`} className="pt-5">
+                <h2
+                  id={`menu-${g.title}`}
+                  className="label-caps mb-2.5 flex items-center gap-3 text-muted-foreground after:h-px after:flex-1 after:bg-border"
+                >
                   {tf(g.title)}
                 </h2>
-                <ul className="flex flex-col">
+                <ul className="flex flex-col gap-1.5">
                   {g.links.map((l) => {
                     const active = isActive(pathname, l.href);
                     return (
@@ -108,13 +120,25 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                           onClick={() => setOpen(false)}
                           aria-current={active ? 'page' : undefined}
                           className={cn(
-                            'flex min-h-10 items-center gap-2 text-sm underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                            active ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+                            'group flex min-h-11 items-center gap-3 border border-border bg-card px-2.5 text-sm font-medium text-foreground transition-colors',
+                            'hover:border-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                            active && 'border-primary bg-primary/5',
                           )}
                         >
-                          {/* The current page is marked with a filled square, not colour alone. */}
-                          <span aria-hidden className={cn('size-1.5 shrink-0', active ? 'bg-primary' : 'bg-transparent')} />
-                          {label(l.label)}
+                          <span
+                            aria-hidden
+                            className={cn(
+                              'flex size-7 shrink-0 items-center justify-center',
+                              active ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground',
+                            )}
+                          >
+                            <HgIcon name={l.icon} size={16} />
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">{label(l.label)}</span>
+                          <ChevronRight
+                            aria-hidden
+                            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                          />
                         </Link>
                       </li>
                     );
@@ -122,15 +146,20 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                 </ul>
               </section>
             ))}
-          </nav>
 
-          {/* Below lg the bar drops the language switch; it lives here instead,
-              as on the landing site. (The sheet is portalled out of the bar, so
-              this keys to the viewport, as the bar's own switch does.) */}
-          <section className="mx-6 grid justify-items-start gap-3 border-t border-border py-6 lg:hidden">
-            <h2 className="label-caps text-muted-foreground">{t('language')}</h2>
-            <LanguageToggle />
-          </section>
+            {/* Below lg the bar drops the language switch; it lives here instead,
+                as on the landing site. (The sheet is portalled out of the bar, so
+                this keys to the viewport, as the bar's own switch does.) */}
+            <section aria-labelledby="menu-language" className="grid justify-items-start pt-6 lg:hidden">
+              <h2
+                id="menu-language"
+                className="label-caps mb-2.5 flex w-full items-center gap-3 text-muted-foreground after:h-px after:flex-1 after:bg-border"
+              >
+                {t('language')}
+              </h2>
+              <LanguageToggle />
+            </section>
+          </nav>
         </SheetContent>
       </Sheet>
 
@@ -140,9 +169,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <BrandMark className="h-9 w-auto" />
-        <span className="hidden font-serif text-xl leading-none tracking-tight text-foreground @[30rem]/header:inline">
-          HeritageGraph
-        </span>
+        <Wordmark className="hidden text-2xl leading-none @[30rem]/header:inline" />
       </Link>
     </div>
   );

@@ -32,6 +32,56 @@ class SubmissionListSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class DatasetActivitySerializer(serializers.Serializer):
+    """One status change of a dataset submission, shaped like an Activity row.
+
+    The curator Activity page merges these with entity activities, so the keys
+    mirror ``ActivityItem`` (user, activity_type, comment, created_at, entity_*)
+    and add ``kind`` / ``submission_id`` so the page can link to the dataset.
+    ``user`` is null for system steps (validation, import).
+    """
+
+    def to_representation(self, event):
+        actor = event.actor
+        sub = event.submission
+        to = event.to_status
+        kind = {
+            "SUBMITTED": "submitted",
+            "VALIDATION_FAILED": "flagged",
+            "PENDING_REVIEW": "submitted",
+            "REJECTED": "rejected",
+            "APPROVED": "accepted",
+            "IMPORTED": "accepted",
+            "IMPORT_FAILED": "flagged",
+        }.get(to, "submitted")
+        return {
+            "activity_id": str(event.id),
+            "kind": "dataset",
+            "submission_id": str(sub.id),
+            "activity_type": kind,
+            "dataset_status": to,
+            "dataset_status_label": event.get_to_status_display(),
+            "from_status": event.from_status,
+            "comment": event.note or None,
+            "created_at": event.created_at,
+            "entity_name": sub.title,
+            "entity_category": "dataset",
+            "entity_status": sub.status,
+            "contributor": sub.contributor.username,
+            "user": (
+                {
+                    "id": actor.id,
+                    "username": actor.username,
+                    "email": "",
+                    "first_name": actor.first_name,
+                    "last_name": actor.last_name,
+                }
+                if actor
+                else None
+            ),
+        }
+
+
 class SubmissionDetailSerializer(SubmissionListSerializer):
     events = EventSerializer(many=True, read_only=True)
 

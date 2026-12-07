@@ -727,6 +727,7 @@ ROUTE_COVERAGE.update(
         "KnowledgeGraphGraphView": "exempt: RDF store; scope=all is staff-only",
         "public_records": "PublicCatalogLeakTest",
         "public_record": "PublicCatalogLeakTest",
+        "public_suggest": "PublicCatalogLeakTest",
         "AssistSuggestFieldView": "exempt: write-side authoring assist",
         "CidocRevertView": "exempt: write",
         "universal_search": "SearchAndDiscoveryTest",
@@ -796,6 +797,17 @@ class PublicCatalogLeakTest(AccessLayerFixture):
                 pk = self.hidden_deity[t].pk
                 resp = client.get(f"{API}/public/records/hg-deity-{pk}/")
                 self.assertEqual(resp.status_code, 404, f"{who} {t}")
+
+    def test_suggest_is_clean_and_never_offers_hidden_rows(self):
+        for who, client in self.strangers().items():
+            self.assert_clean(
+                client.get(f"{API}/public/suggest/", {"q": self.hub.name[:3]}), who
+            )
+            for t in HIDDEN_TIERS:
+                name = self.hidden_deity[t].name
+                resp = client.get(f"{API}/public/suggest/", {"q": name})
+                offered = [r["name"] for r in resp.json()["results"]]
+                self.assertNotIn(name, offered, f"{who} {t}")
 
 
 def _walk(patterns, prefix=""):

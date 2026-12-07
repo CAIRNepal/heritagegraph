@@ -159,7 +159,7 @@ export default function HowItWorksPage() {
           <h2 id="journey-title" className="font-serif text-3xl md:text-4xl">
             From what you know to a public record
           </h2>
-          <p className="mt-3 max-w-[65ch] font-serif text-lg text-muted-foreground">
+          <p className="mt-3 max-w-[65ch] font-sans text-lg text-muted-foreground">
             Follow one contribution from sign-in to publication. Pick any step to read it, or let it play.
           </p>
           <div className="mt-8">
@@ -171,7 +171,7 @@ export default function HowItWorksPage() {
           <h2 id="ways-title" className="font-serif text-3xl md:text-4xl">
             Seven ways to contribute
           </h2>
-          <p className="mt-3 max-w-[65ch] font-serif text-lg text-muted-foreground">
+          <p className="mt-3 max-w-[65ch] font-sans text-lg text-muted-foreground">
             Pick the one that fits what you have. All of them end in the same review, so the standard is the same
             whichever door you use.
           </p>
@@ -224,7 +224,7 @@ export default function HowItWorksPage() {
           <h2 id="reviewing-title" className="font-serif text-3xl md:text-4xl">
             How a reviewer checks a contribution
           </h2>
-          <p className="mt-3 max-w-[65ch] font-serif text-lg text-muted-foreground">
+          <p className="mt-3 max-w-[65ch] font-sans text-lg text-muted-foreground">
             Reviewers are the reason you can trust a record. They work from one queue and one workspace, and every
             decision is kept in the record&rsquo;s history.
           </p>
@@ -278,7 +278,7 @@ export default function HowItWorksPage() {
           <h2 id="roles-title" className="font-serif text-3xl md:text-4xl">
             Who can do what
           </h2>
-          <p className="mt-3 max-w-[65ch] font-serif text-lg text-muted-foreground">
+          <p className="mt-3 max-w-[65ch] font-sans text-lg text-muted-foreground">
             Seven roles, each adding trust and responsibility to the one before. You can ask for the first three.
             The rest are appointed.
           </p>
@@ -288,7 +288,7 @@ export default function HowItWorksPage() {
               return (
                 <li key={r.id} className="grid gap-4 border-b py-6 md:grid-cols-[14rem_1fr_16rem] md:gap-8">
                   <div className="flex items-start gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center bg-primary text-primary-foreground">
+                    <span className="flex size-10 shrink-0 items-center justify-center bg-primary-fill text-primary-fill-foreground">
                       <Icon aria-hidden className="size-5" />
                     </span>
                     <div>
@@ -326,7 +326,7 @@ export default function HowItWorksPage() {
           <h2 id="become-title" className="font-serif text-3xl md:text-4xl">
             Taking on more
           </h2>
-          <p className="mt-3 max-w-[65ch] font-serif text-lg text-muted-foreground">
+          <p className="mt-3 max-w-[65ch] font-sans text-lg text-muted-foreground">
             The three paths up, and what each one asks of you.
           </p>
           <div className="mt-8 grid gap-px border bg-border lg:grid-cols-3">
@@ -394,7 +394,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-wrap gap-3">
             <a
               href={`${APP_URL}/contribute`}
-              className="label-caps inline-flex h-11 items-center gap-2 bg-primary px-5 text-primary-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="label-caps inline-flex h-11 items-center gap-2 bg-primary-fill px-5 text-primary-fill-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <PenLine aria-hidden className="size-4" />
               Start contributing

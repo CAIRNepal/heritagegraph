@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { BrandMark } from "@/components/BrandMark";
+import { Wordmark } from "@/components/Wordmark";
 import { RecentlyViewed } from "@/components/footer/RecentlyViewed";
 import { APP_URL } from "@/lib/config";
 import { FOOTER_COLUMNS } from "@/lib/footer-links";
@@ -51,7 +52,7 @@ export function Footer() {
           <div className="flex flex-wrap gap-3">
             <a
               href={`${APP_URL}/contribute`}
-              className="label-caps inline-flex h-11 items-center bg-primary px-5 text-primary-foreground hover:bg-primary-container"
+              className="label-caps inline-flex h-11 items-center bg-primary-fill px-5 text-primary-fill-foreground hover:bg-primary-container"
             >
               Contribute
             </a>
@@ -68,7 +69,7 @@ export function Footer() {
           <div className="max-w-sm sm:col-span-2 lg:col-span-1">
             <Link href="/" aria-label="HeritageGraph home" className="inline-flex items-center gap-3">
               <BrandMark className="h-12 w-auto" />
-              <span className="font-serif text-2xl tracking-tight">HeritageGraph</span>
+              <Wordmark className="text-3xl" />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
               An open, sourced record of Nepal&rsquo;s cultural heritage: its places, people, festivals and

@@ -20,12 +20,12 @@ const check = (cond, msg) => {
 };
 
 const declared = [...layout.matchAll(/variable:\s*'(--[\w-]+)'/g)].map((m) => m[1]).sort();
-const expected = ['--font-devanagari', '--font-devanagari-serif', '--font-geist-mono', '--font-inter', '--font-newsreader'];
+const expected = ['--font-cormorant', '--font-devanagari', '--font-devanagari-serif', '--font-geist-mono', '--font-jost'];
 check(JSON.stringify(declared) === JSON.stringify(expected), `declares ${expected.join(', ')}`);
 
 const html = layout.match(/<html\s[\s\S]*?<body/)?.[0] ?? '';
 const body = layout.match(/<body\s[\s\S]*?<NextIntl/)?.[0] ?? '';
-for (const id of ['inter', 'newsreader', 'geistMono', 'notoSansDevanagari', 'notoSerifDevanagari']) {
+for (const id of ['jost', 'cormorant', 'geistMono', 'notoSansDevanagari', 'notoSerifDevanagari']) {
   check(html.includes(`\${${id}.variable}`), `${id}.variable is on <html>`);
 }
 check(!body.includes('.variable'), 'no font variable class on <body>');
@@ -34,8 +34,8 @@ const own = new Set(['--font-sans', '--font-serif', '--font-mono', ...declared])
 const refs = [...css.matchAll(/var\((--font-[\w-]+)/g)].map((m) => m[1]);
 check(refs.every((r) => own.has(r)), 'globals.css references only defined font variables');
 
-check(/--font-sans:\s*var\(--font-inter\),\s*ui-sans-serif,\s*system-ui,\s*sans-serif/.test(css), ':root --font-sans chain has real fallbacks');
-check(/--font-serif:\s*var\(--font-newsreader\),\s*ui-serif,\s*Georgia,\s*serif/.test(css), ':root --font-serif chain has real fallbacks');
+check(/--font-sans:\s*var\(--font-jost\),\s*ui-sans-serif,\s*system-ui,\s*sans-serif/.test(css), ':root --font-sans chain has real fallbacks');
+check(/--font-serif:\s*var\(--font-cormorant\),\s*ui-serif,\s*Georgia,\s*serif/.test(css), ':root --font-serif chain has real fallbacks');
 check(/:root:lang\(ne\)\s*\{/.test(css), 'Nepali rebinding is on :root:lang(ne)');
 check(!/body:lang\(ne\)/.test(css), 'no stale body:lang(ne) rule');
 process.exit(failed ? 1 : 0);

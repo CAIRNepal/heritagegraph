@@ -5,10 +5,12 @@ import { apiCard, apiRecord } from "@/test/fixtures";
 
 const fetchCatalogRecord = vi.fn();
 const fetchCatalogList = vi.fn();
+const fetchCatalogSuggest = vi.fn();
 vi.mock("@/lib/catalog-api", async (orig) => ({
   ...(await orig<typeof import("@/lib/catalog-api")>()),
   fetchCatalogRecord: (...a: unknown[]) => fetchCatalogRecord(...a),
   fetchCatalogList: (...a: unknown[]) => fetchCatalogList(...a),
+  fetchCatalogSuggest: (...a: unknown[]) => fetchCatalogSuggest(...a),
 }));
 
 import { apiRecordSource } from "./api-record-source";
@@ -28,6 +30,7 @@ const list = (results = [apiCard()], extra = {}) => ({
 beforeEach(() => {
   fetchCatalogRecord.mockReset();
   fetchCatalogList.mockReset();
+  fetchCatalogSuggest.mockReset();
 });
 
 describe("get", () => {
@@ -57,13 +60,14 @@ describe("get", () => {
 describe("search", () => {
   it("returns nothing, without a request, for fewer than two characters", async () => {
     expect(await apiRecordSource.search(" p ")).toEqual([]);
-    expect(fetchCatalogList).not.toHaveBeenCalled();
+    expect(fetchCatalogSuggest).not.toHaveBeenCalled();
   });
 
-  it("passes the trimmed query, category and limit", async () => {
-    fetchCatalogList.mockResolvedValue(list());
+  it("uses the dedicated suggest endpoint with the trimmed query, category and limit", async () => {
+    fetchCatalogSuggest.mockResolvedValue({ results: [apiCard()] });
     await apiRecordSource.search(" pashu ", { category: "monuments", limit: 4 });
-    expect(fetchCatalogList).toHaveBeenCalledWith({ q: "pashu", category: "monuments", pageSize: 4 });
+    expect(fetchCatalogSuggest).toHaveBeenCalledWith({ q: "pashu", category: "monuments", limit: 4 });
+    expect(fetchCatalogList).not.toHaveBeenCalled();
   });
 });
 

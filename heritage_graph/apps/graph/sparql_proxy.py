@@ -83,11 +83,10 @@ def _oxigraph_query_endpoint() -> str:
 
 
 def _client_ip(request) -> str:
-    """Caller IP, honouring the proxy header Traefik sets."""
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "") or "unknown"
+    """Caller IP, trusting only the proxies counted by NUM_PROXIES."""
+    from apps.heritage_data.client_ip import get_client_ip
+
+    return get_client_ip(request)
 
 
 def _sparql_rate_limited(request) -> bool:

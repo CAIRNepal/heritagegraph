@@ -177,7 +177,26 @@ REST_FRAMEWORK = {
         "dev_login": "20/hour",
         # Anonymous QR submissions (AllowAny POST) — per-IP abuse guard.
         "public_contribution": "20/hour",
+        # Live "is this username free?" lookups while typing.
+        "username_check": os.environ.get("THROTTLE_USERNAME_CHECK", "60/min"),
+        # Paid LLM calls (OpenRouter). Anonymous callers get the tighter budget.
+        "assistant_anon": os.environ.get("THROTTLE_ASSISTANT_ANON", "10/min"),
+        "assistant_anon_daily": os.environ.get(
+            "THROTTLE_ASSISTANT_ANON_DAILY", "50/day"
+        ),
+        "assistant_user": os.environ.get("THROTTLE_ASSISTANT_USER", "20/min"),
+        "assistant_user_daily": os.environ.get(
+            "THROTTLE_ASSISTANT_USER_DAILY", "200/day"
+        ),
+        # One bucket for everyone: caps the bill if many IPs are used at once.
+        "assistant_global_daily": os.environ.get(
+            "THROTTLE_ASSISTANT_GLOBAL_DAILY", "5000/day"
+        ),
     },
+    # Number of trusted proxies in front of Django, for client-IP detection
+    # (throttles, SPARQL proxy, audit log). 0 = trust no X-Forwarded-For.
+    # production.py defaults this to 1 (Traefik); set 2 behind Cloudflare too.
+    "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
 }
 
 # Shared secret the landing site's server sends as X-HeritageGraph-Server-Key

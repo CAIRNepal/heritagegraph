@@ -3,9 +3,19 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { HgIcon, type HgIconName } from '@/components/hg-icon';
 import { useLandingData } from '@/hooks/use-landing-data';
 import { fetchCategoryCounts, type CategoryCounts, type LoadState } from '@/lib/landing-api';
 import { LANDING_CATEGORIES, landingCategoryHref, landingViewAllHref } from '@/lib/landing-routes';
+
+const CATEGORY_ICON: Record<(typeof LANDING_CATEGORIES)[number], HgIconName> = {
+  monuments: 'temple',
+  festivals: 'festival',
+  deities: 'deity',
+  persons: 'person',
+  guthis: 'community',
+  rituals: 'ritual',
+};
 
 interface CategoryGridViewProps {
   state: LoadState<CategoryCounts>;
@@ -39,7 +49,10 @@ export function CategoryGridView({ state }: CategoryGridViewProps) {
                     href={landingCategoryHref(slug)}
                     className="flex h-full flex-col justify-between gap-6 p-5 hover:bg-muted md:p-6"
                   >
-                    <span className="label-caps text-muted-foreground">{t(`items.${slug}`)}</span>
+                    <span className="flex items-center gap-2.5 text-muted-foreground">
+                      <HgIcon name={CATEGORY_ICON[slug]} size={22} className="text-primary" />
+                      <span className="label-caps">{t(`items.${slug}`)}</span>
+                    </span>
                     <span className="font-serif text-4xl">
                       {(state.data[slug] ?? 0).toLocaleString('en-US')}
                     </span>

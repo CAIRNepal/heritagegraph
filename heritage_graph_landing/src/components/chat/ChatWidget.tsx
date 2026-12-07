@@ -80,7 +80,7 @@ export function ChatWidget() {
           type="button"
           aria-label="Open HeritageGraph assistant"
           onClick={() => setOpen(true)}
-          className="fixed bottom-4 right-4 z-50 inline-flex h-12 items-center gap-2 bg-primary px-4 text-primary-foreground shadow-lg hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="fixed bottom-4 right-4 z-50 inline-flex h-12 items-center gap-2 bg-primary-fill px-4 text-primary-fill-foreground shadow-lg hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <MessageCircle className="h-5 w-5" aria-hidden />
           <span className="label-caps">Ask</span>
@@ -93,7 +93,7 @@ export function ChatWidget() {
           onKeyDown={(e) => e.key === "Escape" && close()}
           className="fixed inset-x-0 bottom-0 z-50 flex h-[min(34rem,100dvh)] flex-col border bg-background text-foreground shadow-xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:max-h-[calc(100dvh-2rem)] sm:w-96"
         >
-          <header className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
+          <header className="flex items-center justify-between bg-primary-fill px-4 py-3 text-primary-fill-foreground">
             <h2 className="font-serif text-lg">HeritageGraph Assistant</h2>
             <button
               type="button"
@@ -112,7 +112,7 @@ export function ChatWidget() {
                 <div
                   className={
                     m.role === "user"
-                      ? "max-w-[85%] whitespace-pre-wrap bg-primary p-3 text-sm text-primary-foreground"
+                      ? "max-w-[85%] whitespace-pre-wrap bg-primary-fill p-3 text-sm text-primary-fill-foreground"
                       : "max-w-[85%] whitespace-pre-wrap border bg-surface-low p-3 text-sm"
                   }
                 >
@@ -178,7 +178,7 @@ export function ChatWidget() {
               type="submit"
               aria-label="Send message"
               disabled={loading || !input.trim()}
-              className="inline-flex h-10 w-10 items-center justify-center bg-primary text-primary-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+              className="inline-flex h-10 w-10 items-center justify-center bg-primary-fill text-primary-fill-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden />
             </button>

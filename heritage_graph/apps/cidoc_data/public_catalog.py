@@ -25,6 +25,7 @@ presentation categories.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass
 from typing import Any, Iterable
@@ -390,6 +391,74 @@ def search_q(kind: Kind, q: str) -> Q:
     return cond
 
 
+# ── search suggestions ───────────────────────────────────────────────────
+
+SUGGEST_MIN_CHARS = 2
+SUGGEST_MAX_CHARS = 80
+SUGGEST_MAX_LIMIT = 10
+SUGGEST_CACHE_SECONDS = 300
+
+
+def _suggest_rank(q: str):
+    """Relevance bucket per row: 0 exact, 1 name starts with q, 2 a word starts
+    with q, 3 q appears anywhere (or only in a Nepali/Newar label)."""
+    from django.db.models import Case, IntegerField, Value, When
+
+    return Case(
+        When(name__iexact=q, then=Value(0)),
+        When(name__istartswith=q, then=Value(1)),
+        When(name__icontains=" " + q, then=Value(2)),
+        default=Value(3),
+        output_field=IntegerField(),
+    )
+
+
+def suggest(q: str, category: str = "", limit: int = 6) -> list[dict[str, Any]]:
+    """Fast, ranked name suggestions for the search box.
+
+    Unlike the browse search this matches names (and Nepali labels) only, never
+    descriptions, runs one small query per kind with no counts, and ranks
+    prefix matches above substring matches. Results are cached per query.
+    """
+    from django.core.cache import cache
+
+    q = " ".join((q or "").split())[:SUGGEST_MAX_CHARS]
+    if len(q) < SUGGEST_MIN_CHARS:
+        return []
+    limit = min(max(1, limit), SUGGEST_MAX_LIMIT)
+    key = "suggest:v1:" + hashlib.md5(
+        f"{category}|{limit}|{q.casefold()}".encode()
+    ).hexdigest()
+    hit = cache.get(key)
+    if hit is not None:
+        return hit
+
+    ranked: list[tuple[tuple[int, str, str], dict[str, Any]]] = []
+    for kind in KINDS:
+        if category and kind.category != category:
+            continue
+        qs = (
+            published(kind)
+            .filter(
+                Q(name__icontains=q)
+                | Q(labels__ne__icontains=q)
+                | Q(labels__en__icontains=q)
+            )
+            .annotate(_rank=_suggest_rank(q))
+            .order_by("_rank", "name", "pk")[:limit]
+        )
+        objs = list(qs)
+        if not objs:
+            continue
+        for obj, row in zip(objs, cards(kind, objs)):
+            row.pop("summary", None)  # not shown in a suggestion
+            ranked.append(((obj._rank, row["name"].casefold(), row["id"]), row))
+    ranked.sort(key=lambda kr: kr[0])
+    results = [row for _, row in ranked[:limit]]
+    cache.set(key, results, SUGGEST_CACHE_SECONDS)
+    return results
+
+
 # ── relations ────────────────────────────────────────────────────────────
 
 
@@ -491,20 +560,59 @@ def relations_for(kind: Kind, obj: Any) -> list[dict[str, Any]]:
 # ── sources ──────────────────────────────────────────────────────────────
 
 
-def sources_for(obj: Any) -> list[dict[str, str]]:
-    out: list[dict[str, str]] = []
+def source_entry(src: Any) -> dict[str, Any]:
+    """One registered DataSource as the public API states it.
+
+    A removed source is still listed, with ``status: "removed"``, when and why,
+    and the citation it had: the trail of what this record once rested on is
+    kept. Its live link is withheld (the thing it pointed at was taken down).
+    """
+    removed = getattr(src, "removed_at", None)
+    iri = _text(getattr(src, "license_iri", ""))
+    return {
+        "kind": "registered",
+        "id": str(src.pk),
+        "name": _text(src.name),
+        "citation": _text(src.citation),
+        "url": "" if removed else _text(getattr(src, "url", "")),
+        "author": _text(getattr(src, "author", "")),
+        "year": _text(getattr(src, "publication_year", "")),
+        "source_type": _text(src.get_source_type_display()) if src.source_type else "",
+        "language": _text(getattr(src, "language", "")),
+        "licence": licence_label(iri) if iri else "",
+        "status": "removed" if removed else "active",
+        "removed_at": removed.isoformat() if removed else None,
+        "removal_reason": _text(getattr(src, "removal_reason", "")) if removed else "",
+    }
+
+
+def inline_source_entry(citation: str) -> dict[str, Any]:
+    """A citation written on the record itself, with no registered source behind it."""
+    return {
+        "kind": "inline",
+        "id": "",
+        "name": "",
+        "citation": citation,
+        "url": "",
+        "author": "",
+        "year": "",
+        "source_type": "",
+        "language": "",
+        "licence": "",
+        "status": "active",
+        "removed_at": None,
+        "removal_reason": "",
+    }
+
+
+def sources_for(obj: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     src = getattr(obj, "source", None)
     if src is not None:
-        out.append(
-            {
-                "name": _text(src.name),
-                "citation": _text(src.citation),
-                "url": _text(getattr(src, "url", "")),
-            }
-        )
+        out.append(source_entry(src))
     citation = _text(getattr(obj, "source_citation", ""))
     if citation and not any(s["citation"] == citation for s in out):
-        out.append({"name": "", "citation": citation, "url": ""})
+        out.append(inline_source_entry(citation))
     return out
 
 

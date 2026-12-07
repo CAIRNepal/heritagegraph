@@ -262,12 +262,43 @@ class CommentViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsAuthorOrStaff]
 
     def get_queryset(self):
-        submission_id = self.request.query_params.get("submission_id")
+        """Comments on records the caller may read, plus the caller's own.
+
+        Filters: ``?submission_id=<record>`` (legacy name), ``?user_id=<uuid>``
+        and ``?username=`` (a person's comments, for their profile). Without
+        the scoping, anyone could list every comment on the site, including
+        those on drafts and non-public projects.
+        """
+        from uuid import UUID
+
+        user = self.request.user
+        qs = Comments.objects.select_related("user", "submission").order_by("-created_at")
+        if not (user.is_authenticated and user.is_staff):
+            readable = scope_entities_for_user(
+                CulturalEntity.objects.all(), user
+            ).values("pk")
+            visible = Q(submission_id__in=readable)
+            if user.is_authenticated:
+                visible |= Q(user=user)
+            qs = qs.filter(visible)
+
+        params = self.request.query_params
+        submission_id = params.get("submission_id")
         if submission_id:
-            return Comments.objects.filter(entity_id=submission_id).order_by(
-                "-created_at"
-            )
-        return super().get_queryset()
+            try:
+                qs = qs.filter(submission_id=UUID(str(submission_id)))
+            except (ValueError, TypeError):
+                return qs.none()
+        user_id = (params.get("user_id") or "").strip()
+        if user_id:
+            try:
+                qs = qs.filter(user_id=UUID(user_id))
+            except (ValueError, TypeError):
+                return qs.none()
+        username = (params.get("username") or "").strip()
+        if username:
+            qs = qs.filter(user__username=username)
+        return qs
 
     def perform_create(self, serializer):
         submission_id = self.request.data.get("submission_id")

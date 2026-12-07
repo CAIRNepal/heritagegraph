@@ -14,20 +14,15 @@ import {
   sparqlForPublicSubgraph,
   copyToClipboard,
 } from '@/lib/provenance';
-import type { MuseumCorpusProvenance, MuseumDataSource } from './museum-types';
 
 interface MuseumMethodsPanelProps {
-  dataSource: MuseumDataSource;
   liveApiBase?: string | null;
-  provenance?: MuseumCorpusProvenance | null;
   datasetMeta?: DatasetMeta | null;
   onCopyCitation?: () => void;
 }
 
 export function MuseumMethodsPanel({
-  dataSource,
   liveApiBase,
-  provenance,
   datasetMeta,
   onCopyCitation,
 }: MuseumMethodsPanelProps) {
@@ -45,7 +40,7 @@ export function MuseumMethodsPanel({
   };
 
   const sparqlUrl =
-    liveApiBase && dataSource === 'live' ? publicSparqlEndpoint(liveApiBase) : null;
+    liveApiBase ? publicSparqlEndpoint(liveApiBase) : null;
 
   return (
     <div className="p-4 space-y-3 max-h-[min(70vh,32rem)] overflow-y-auto">
@@ -61,7 +56,7 @@ export function MuseumMethodsPanel({
           <dd className="font-mono text-foreground">{HERITAGEGRAPH_RELEASE}</dd>
           <dt className="text-muted-foreground">{t('scope')}</dt>
           <dd className="font-mono text-foreground">
-            {datasetMeta?.scope ?? (dataSource === 'live' ? 'reviewed' : 'demo')}
+            {datasetMeta?.scope ?? 'reviewed'}
           </dd>
           <dt className="text-muted-foreground">{t('license')}</dt>
           <dd className="text-foreground">{t('licenseValue')}</dd>
@@ -75,7 +70,7 @@ export function MuseumMethodsPanel({
           >
             {HERITAGEGRAPH_DOI ?? t('doiPending')}
           </dd>
-          {dataSource === 'live' && datasetMeta ? (
+          {datasetMeta ? (
             <>
               <dt className="text-muted-foreground">{t('graphPartition')}</dt>
               <dd className="font-mono text-[10px] text-foreground break-all">
@@ -117,36 +112,6 @@ export function MuseumMethodsPanel({
         </ul>
       </div>
 
-      {dataSource === 'demo' ? (
-        <div className="border border-border bg-muted/30 p-3 space-y-1.5">
-          <p className="text-xs font-semibold text-foreground">{t('demoWarningTitle')}</p>
-          <p className="text-xs text-muted-foreground">{t('demoWarningBody')}</p>
-          {provenance?.retrieved ? (
-            <p className="text-[11px] text-muted-foreground font-mono">
-              {t('demoFrozen', { date: provenance.retrieved })}
-            </p>
-          ) : null}
-          {provenance?.imageSource ? (
-            <p className="text-[11px] text-muted-foreground">
-              {t('demoImages', { source: provenance.imageSource })}
-            </p>
-          ) : null}
-          {provenance?.extension?.records ? (
-            <p className="text-[11px] text-muted-foreground">
-              {t('demoExtension', { count: provenance.extension.records })}
-            </p>
-          ) : null}
-          {/* Images carry a license and a retrieval date; the narrative text
-              carries neither. Say so, rather than letting the rigour of the
-              image credits imply the prose is sourced too. */}
-          {provenance?.textAuthorship === 'unrecorded' ? (
-            <p className="rounded border border-warning/50 bg-warning-soft p-2 text-[11px] leading-snug text-warning-on-soft">
-              {t('demoTextUnsourced')}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
       <div className="border border-border bg-muted/30 p-3 space-y-2">
         <p className="text-xs font-semibold text-foreground">{t('standards')}</p>
         <div className="flex flex-wrap gap-1">
@@ -158,7 +123,7 @@ export function MuseumMethodsPanel({
         </div>
       </div>
 
-      {dataSource === 'live' && sparqlUrl ? (
+      {sparqlUrl ? (
         <div className="border border-border bg-muted/30 p-3 space-y-2">
           <p className="text-xs font-semibold text-foreground">{t('reproducibility')}</p>
           <p className="text-xs text-muted-foreground">{t('sparqlNote')}</p>

@@ -15,7 +15,7 @@ export function ContributeCallout() {
           <h2 id="contribute-h" className="font-serif text-3xl">
             {t('title')}
           </h2>
-          <p className="mt-3 font-serif text-lg text-muted-foreground">{t('body')}</p>
+          <p className="mt-3 font-sans text-lg text-muted-foreground">{t('body')}</p>
         </div>
         <Link
           href="/contribute"

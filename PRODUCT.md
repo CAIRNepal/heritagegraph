@@ -40,7 +40,7 @@ Sourced, open linked-data records. Every fact, image credit and relation is read
 
 ## Brand Commitments
 
-Name: HeritageGraph, by CAIR-Nepal. Existing design tokens are recorded in `DESIGN.md` ("Editorial Cultural Archive"); the landing site deliberately swaps that file's maroon accents for neutral on-surface black (see `src/app/globals.css`).
+Name: HeritageGraph, by CAIR-Nepal. Both apps follow the HeritageGraph brand sheet: Heritage Crimson, Graph Teal and Temple Gold on Ivory (Night Teal in dark mode), Cormorant Garamond and Jost, and the ring-and-hub symbol with its two-tone wordmark. Tokens are recorded in `DESIGN.md`; the brand rules are in `docs/en/guides/brand-and-theme.md`.
 
 ## Evidence on Hand
 

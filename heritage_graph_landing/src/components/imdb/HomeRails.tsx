@@ -23,7 +23,7 @@ function Rail({ title, subtitle, items, href }: RailProps) {
             <Link href={`/heritage/${r.slug}`} className="group block">
               <Poster name={r.name} image={r.image} className="aspect-[3/4] w-full" />
               <div className="space-y-1 p-3">
-                <p className="line-clamp-2 font-serif text-base leading-5 group-hover:underline">{r.name}</p>
+                <p className="line-clamp-2 font-sans text-base leading-5 group-hover:underline">{r.name}</p>
                 {r.nameNe && (
                   <p lang="ne" className="text-xs text-muted-foreground">
                     {r.nameNe}
@@ -51,8 +51,8 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
         <div>
           <Link href={`/heritage/${record.slug}`} className="group block">
             <Poster name={record.name} image={record.image} size="medium" priority className="aspect-video w-full" />
-            <span className="label-caps mt-3 block opacity-80">Featured · {record.type}</span>
-            <h2 className="mt-1 text-3xl group-hover:underline md:text-4xl">{record.name}</h2>
+            <h2 className="mt-3 text-3xl group-hover:underline md:text-4xl">{record.name}</h2>
+            {record.type && <p className="mt-1 text-sm opacity-80">{record.type}</p>}
           </Link>
           {record.summary && <p className="mt-1 max-w-xl text-sm opacity-80">{record.summary}</p>}
           {record.image && (

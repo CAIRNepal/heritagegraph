@@ -53,7 +53,7 @@ interface JourneyProps {
 
 function StageLink({ href, children }: { href: string; children: React.ReactNode }) {
   const cls =
-    "label-caps inline-flex h-11 items-center gap-2 bg-primary px-5 text-primary-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2";
+    "label-caps inline-flex h-11 items-center gap-2 bg-primary-fill px-5 text-primary-fill-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2";
   return href.startsWith("/") ? (
     <Link href={href} className={cls}>
       {children}
@@ -244,7 +244,7 @@ export function Journey({ stages, label, marker }: JourneyProps) {
                   </span>
                   <h3 className="font-serif text-2xl leading-8 md:text-3xl md:leading-9">{st.title}</h3>
                 </div>
-                <p className="mt-4 max-w-[60ch] font-serif text-lg text-muted-foreground">{st.summary}</p>
+                <p className="mt-4 max-w-[60ch] font-sans text-lg text-muted-foreground">{st.summary}</p>
                 <ul className="mt-5 flex flex-col gap-3 border-t pt-5">
                   {st.steps.map((step, k) => (
                     <li

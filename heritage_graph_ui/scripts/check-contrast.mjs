@@ -43,7 +43,8 @@ const SEMANTIC_PAIRS = [
   ['accent-foreground', 'accent', TEXT],
   ['foreground', 'accent', TEXT],
   // Brand accent: filled buttons and accent-coloured text/links
-  ['primary-foreground', 'primary', TEXT],
+  ['primary-fill-foreground', 'primary-fill', TEXT],
+  ['primary-foreground', 'primary-fill', TEXT],
   ['primary', 'background', TEXT],
   ['primary', 'card', TEXT],
   ['primary', 'muted', TEXT],

@@ -1095,8 +1095,34 @@ class DataSource(models.Model):
         help_text="HeritageGraph PID: {RDF_RESOURCE_BASE_URI}/data_source/{uuid}",
     )
 
+    # Removal is recorded, not erased. Deleting a source would null the FK on every
+    # record that cites it (SET_NULL) and the citation would silently vanish from
+    # the public page. A removed source keeps its row; the catalog shows it as
+    # "removed", with the reason, so the provenance trail stays honest.
+    removed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Set when the source was taken down. Leave blank for a live source.",
+    )
+    removal_reason = models.TextField(
+        blank=True,
+        help_text="Why it was removed (shown publicly next to the preserved citation).",
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def is_removed(self) -> bool:
+        return self.removed_at is not None
+
+    def mark_removed(self, reason: str = "") -> None:
+        """Take the source down without losing the record of it."""
+        from django.utils import timezone
+
+        self.removed_at = timezone.now()
+        self.removal_reason = (reason or "").strip()
+        self.save(update_fields=["removed_at", "removal_reason", "updated_at"])
 
     class Meta:
         ordering = ["-created_at"]

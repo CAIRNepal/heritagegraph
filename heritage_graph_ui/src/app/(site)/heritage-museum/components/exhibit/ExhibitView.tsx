@@ -28,7 +28,6 @@ import { NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
 import { NodeGlyph } from '../../node-icons';
 import { useNarration } from '../../utils/useStoryPlayback';
 import { ImageAttribution } from '../ImageAttribution';
-import type { MuseumDataSource } from '../museum-types';
 import { heroImageOf, placeOf, sizedImage, useExhibitWords, yearOf, type Connection } from './exhibit-utils';
 
 // three.js; loaded only when someone opens a panorama.
@@ -37,7 +36,6 @@ const PanoramaViewer = dynamic(() => import('../xr/PanoramaViewer').then((m) => 
 interface ExhibitViewProps {
   node: GraphNode;
   connections: Connection[];
-  dataSource: MuseumDataSource;
   /** Live data only: pull this record's neighbours from the knowledge graph. */
   onExpand?: () => void;
   expanding?: boolean;
@@ -48,7 +46,7 @@ interface ExhibitViewProps {
  * (never cropped, nothing printed over it), then a label — name, kind, date,
  * place, why it matters — then what can be verified, then the story.
  */
-export function ExhibitView({ node, connections, dataSource, onExpand, expanding }: ExhibitViewProps) {
+export function ExhibitView({ node, connections, onExpand, expanding }: ExhibitViewProps) {
   const t = useTranslations('heritageMuseum');
   const tx = useTranslations('heritageMuseum.exhibit');
   const tp = useTranslations('heritageMuseum.panel');
@@ -168,7 +166,7 @@ export function ExhibitView({ node, connections, dataSource, onExpand, expanding
             {tp(`tier.${tier}`)}
           </p>
         ) : null}
-        {lede ? <p className="font-serif text-lg leading-normal text-foreground">{lede}</p> : null}
+        {lede ? <p className="font-sans text-lg leading-normal text-foreground">{lede}</p> : null}
 
         <div className="flex flex-wrap gap-2 pt-2">
           {storyHref ? (
@@ -237,9 +235,6 @@ export function ExhibitView({ node, connections, dataSource, onExpand, expanding
           <h3 id="exhibit-story" className="font-serif text-xl text-foreground">
             {tp('story')}
           </h3>
-          {dataSource === 'demo' ? (
-            <p className="justify-self-start bg-warning-soft px-2.5 py-0.5 text-xs text-warning-on-soft">{tp('sampleNarrative')}</p>
-          ) : null}
           <p className="text-base leading-[1.75] whitespace-pre-line text-foreground">{node.storyText}</p>
         </section>
       ) : null}

@@ -67,7 +67,7 @@ export function MapLens({ places, unlocated, selectedId, onSelect, linked, relie
   );
 
   return (
-    <section aria-label={t('mapAria', { count: places.length })} className="relative h-full min-h-[420px] bg-muted">
+    <section aria-label={t('mapAria', { count: places.length })} className="relative isolate h-full min-h-[420px] overflow-hidden bg-muted">
       <AtlasMap
         places={places}
         selectedId={selectedId}

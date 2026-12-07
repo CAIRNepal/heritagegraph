@@ -1,4 +1,9 @@
-import { CatalogNotFoundError, fetchCatalogList, fetchCatalogRecord } from "@/lib/catalog-api";
+import {
+  CatalogNotFoundError,
+  fetchCatalogList,
+  fetchCatalogRecord,
+  fetchCatalogSuggest,
+} from "@/lib/catalog-api";
 import { toCard, toRecord } from "@/lib/catalog-mapping";
 import { CATEGORIES_IN_ORDER, isRecordId, type HeritageCategory } from "@/lib/heritage-record";
 import type { BrowseResult, RecordSource } from "@/lib/record-source";
@@ -34,7 +39,7 @@ export const apiRecordSource: RecordSource = {
   async search(query, { category, limit = 6 } = {}) {
     const q = query.trim();
     if (q.length < MIN_QUERY) return [];
-    const data = await fetchCatalogList({ q, category, pageSize: limit });
+    const data = await fetchCatalogSuggest({ q, category, limit });
     return data.results.map(toCard);
   },
 

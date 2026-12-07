@@ -183,6 +183,24 @@ export interface SourceCitation {
   name: string;
   citation: string;
   url?: string;
+  /** "registered" sources are catalogued; "inline" ones are a line written on the record itself. */
+  kind?: "registered" | "inline";
+  author?: string;
+  year?: string;
+  sourceType?: string;
+  language?: string;
+  licence?: string;
+  /** Taken down. Still shown, with its reason, so the provenance trail is not silently shortened. */
+  removed?: boolean;
+  removedAt?: string;
+  removalReason?: string;
+}
+
+/** Where one field of the record (its labels, its images) came from, apart from the record's own source. */
+export interface FieldProvenance {
+  field: string;
+  label: string;
+  note: string;
 }
 
 export interface HeritageRecord extends RecordCard {
@@ -193,6 +211,8 @@ export interface HeritageRecord extends RecordCard {
   coordinates?: { lat: number; lng: number };
   /** Evidence trail: who says this, in what words. */
   citations: SourceCitation[];
+  /** Per-field provenance, e.g. "Names and labels: Wikidata Q123, retrieved ...". */
+  fieldProvenance?: FieldProvenance[];
   /** Licence statement for the record's data. */
   dataLicence?: string;
   updatedAt?: string;

@@ -21,7 +21,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         The collection is temporarily unavailable. Nothing is lost; please try again in a moment.
       </p>
       <div className="mt-8 flex gap-3">
-        <button type="button" onClick={reset} className="bg-primary px-4 py-2 text-sm text-primary-foreground">
+        <button type="button" onClick={reset} className="bg-primary-fill px-4 py-2 text-sm text-primary-fill-foreground">
           Try again
         </button>
         <Link href="/" className="border px-4 py-2 text-sm hover:bg-surface-low">

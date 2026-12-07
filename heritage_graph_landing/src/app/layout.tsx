@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Newsreader, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
+import { Cormorant_Garamond, Jost, Noto_Sans_Devanagari, Noto_Serif_Devanagari } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/header/Header";
@@ -7,8 +7,9 @@ import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { SITE_URL } from "@/lib/config";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader" });
+// Brand sheet faces: Jost for interface and body text, Cormorant Garamond (SemiBold) for display.
+const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-cormorant" });
 // Nepali names are shown beside English ones across the site; without these they fall back to
 // whatever Devanagari font the visitor's device happens to have (often none on Android/Linux).
 const devanagariSans = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari-sans", preload: false });
@@ -18,14 +19,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "HeritageGraph",
   description: "Explore Nepal's cultural heritage as open linked data.",
-  icons: { icon: "/logo.svg" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: { siteName: "HeritageGraph", type: "website", locale: "en" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1b1e" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f3ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c2b31" },
   ],
 };
 
@@ -35,7 +42,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable} ${devanagariSans.variable} ${devanagariSerif.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${jost.variable} ${cormorant.variable} ${devanagariSans.variable} ${devanagariSerif.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>
           <a

@@ -262,26 +262,3 @@ function buildGraphData(nodes: HeritageNode[]): GraphData {
 
   return { nodes: graphNodes, links };
 }
-
-// ── Public fetch (cached) ─────────────────────────────────────────────────────
-
-let _cache: GraphData | null = null;
-let _provenanceCache: CorpusProvenance | null = null;
-
-export async function fetchHeritageDemoData(): Promise<GraphData> {
-  if (_cache) return _cache;
-  const res = await fetch('/api/heritage-demo');
-  const raw = await res.json();
-  const nodes = parseJsonLd(raw);
-  _cache = buildGraphData(nodes);
-  _provenanceCache = (raw?._provenance ?? null) as CorpusProvenance | null;
-  return _cache;
-}
-
-export async function fetchHeritageDemoCorpus(): Promise<{
-  graph: GraphData;
-  provenance: CorpusProvenance | null;
-}> {
-  const graph = await fetchHeritageDemoData();
-  return { graph, provenance: _provenanceCache };
-}

@@ -46,7 +46,7 @@ export function TimelineSection({ eras }: TimelineSectionProps) {
             onClick={() => setActive(i)}
             className={cn(
               "label-caps border px-4 py-2",
-              i === active ? "bg-primary text-primary-foreground" : "hover:underline",
+              i === active ? "bg-primary-fill text-primary-fill-foreground" : "hover:underline",
             )}
           >
             {e.label}
@@ -61,7 +61,7 @@ export function TimelineSection({ eras }: TimelineSectionProps) {
       >
         {era.events.map((e) => (
           <li key={e.title} className="bg-background p-4">
-            <p className="font-serif text-lg">{e.title}</p>
+            <p className="font-sans text-lg">{e.title}</p>
             <p className="text-xs text-muted-foreground">{e.date}</p>
             <p className="mt-2 text-sm text-muted-foreground">{e.summary}</p>
           </li>

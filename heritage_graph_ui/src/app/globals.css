@@ -4,94 +4,107 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens: DESIGN.md "Editorial Cultural Archive" (light theme).
- * Parchment canvas, aged-plaster subdued surfaces, carbon text, cinnabar
- * primary used sparingly, stone hairline borders. Colours live only here.
+ * Design tokens: HeritageGraph brand sheet ("Crimson, Teal & Gold").
+ *   Heritage Crimson #9E2B25  primary actions, focus, selection ("Heritage")
+ *   Graph Teal       #0E3B43  ink, hero bands, the graph hub ("Graph")
+ *   Temple Gold      #C79A3B  accents and intangible heritage, never body text
+ *   Ivory            #F7F3EA  light ground
+ *   Night Teal       #0C2B31  dark ground; Crimson on dark #C4463B
+ * Neutrals are tinted from teal (text) and ivory (surfaces), never pure grey.
  * Mapping to shadcn names:
- *   background/foreground  surface / on-surface
- *   card, popover          surface-container-lowest (white panel on parchment)
- *   muted                  surface-container; muted-foreground on-surface-variant
- *   secondary              secondary-container
- *   accent                 surface-container-high. shadcn uses `accent` for
- *                          hover/selected fills, so it is a quiet surface, NOT
- *                          the cinnabar brand colour (that is --primary).
- *   primary                primary (cinnabar #791c14)
- *   destructive            error; border = outline-variant; input = outline
- *   sidebar                surface-container-low
+ *   background/foreground  ivory / night-teal ink
+ *   card, popover          warm white panel on ivory
+ *   muted                  deeper ivory; muted-foreground teal-grey
+ *   secondary              teal wash
+ *   accent                 quiet hover/selected fill (NOT the brand colour;
+ *                          shadcn uses `accent` for hover, so brand = --primary)
+ *   primary                Heritage Crimson
+ *   destructive            error red, kept apart from crimson by hue and by
+ *                          always pairing with an icon or message
+ *   sidebar                ivory, one step down from the page
  * Run `npm run check:contrast` after changing any value here.
  */
 :root {
-  /* Brand mark colours (logo.svg): pagoda gold and graph teal. Same in both themes. */
-  --brand-gold: #ca942f;
-  --brand-teal: #117686;
-  --background: #fbf8fc;
-  --foreground: #1b1b1e;
-  --card: #ffffff;
-  --card-foreground: #1b1b1e;
-  --popover: #ffffff;
-  --popover-foreground: #1b1b1e;
-  --primary: #791c14;
+  /* Brand mark colours (components/brand-mark.tsx, public/brand/*.svg). */
+  --brand-crimson: #9e2b25;
+  --brand-gold: #c79a3b;
+  --brand-teal: #0e3b43;
+  --brand-line: #0e3b43;
+  --brand-ivory: #f7f3ea;
+  --wordmark-graph: #0e3b43;
+  --background: #f7f3ea;
+  --foreground: #0c2b31;
+  --card: #fffdf8;
+  --card-foreground: #0c2b31;
+  --popover: #fffdf8;
+  --popover-foreground: #0c2b31;
+  --primary: #9e2b25;
   --primary-foreground: #ffffff;
-  /* Hero surfaces carry white text. Deep cinnabar to near-black oxblood. */
-  --hero-from: #2a0a07;
-  --hero-to: #791c14;
-  --hero-foreground: #ffffff;
-  --secondary: #e0dee9;
-  --secondary-foreground: #1b1b1e;
-  --muted: #f0edf1;
-  --muted-foreground: #57423f;
-  --accent: #e6e3e8;
-  --accent-foreground: #1b1b1e;
-  --destructive: #ba1a1a;
+  /* Filled crimson controls. Same as --primary on light; on dark the sheet's
+     Crimson on dark (see the .dark override of .bg-primary below). */
+  --primary-fill: #9e2b25;
+  --primary-fill-foreground: #ffffff;
+  /* Hero bands carry ivory text: Night Teal into Graph Teal. */
+  --hero-from: #0a2328;
+  --hero-to: #0e3b43;
+  --hero-foreground: #f7f3ea;
+  --secondary: #e3ebe9;
+  --secondary-foreground: #0e3b43;
+  --muted: #f0eadd;
+  --muted-foreground: #46585b;
+  --accent: #ebe3d3;
+  --accent-foreground: #0c2b31;
+  --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --border: #dec0bb;
-  --input: #8a716e;
-  --ring: #791c14;
-  --chart-1: #791c14;
-  --chart-2: #4a3c30;
-  --chart-3: #5e5e67;
-  --chart-4: #7a5b16;
-  --chart-5: #3f5f7a;
-  --sidebar: #f6f2f7;
-  --sidebar-foreground: #1b1b1e;
-  --sidebar-primary: #791c14;
+  --border: #ded4c1;
+  --input: #8a8272;
+  --ring: #9e2b25;
+  --chart-1: #9e2b25;
+  --chart-2: #0e3b43;
+  --chart-3: #9a7424;
+  --chart-4: #4f7f86;
+  --chart-5: #7a4a6e;
+  --sidebar: #f1ebdf;
+  --sidebar-foreground: #0c2b31;
+  --sidebar-primary: #9e2b25;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #dcd8df;
-  --sidebar-accent-foreground: #1b1b1e;
-  --sidebar-border: #dec0bb;
-  --sidebar-ring: #791c14;
+  --sidebar-accent: #ddd2bc;
+  --sidebar-accent-foreground: #0c2b31;
+  --sidebar-border: #ded4c1;
+  --sidebar-ring: #9e2b25;
   /* Glyph drawn on top of a graph node's own fill. Node fills come from the
      ontology palette and are the same in both themes, so this does not flip
      with the theme. */
-  --node-glyph: #f4f7f2;
+  --node-glyph: #f7f3ea;
   /* ── Status + ordinal tokens ──
-     Warning (ochre, from the tertiary family) is an advisory state, distinct
-     from --destructive (error) and --primary (cinnabar): "this narrative is
+     Warning (ochre, from the gold family) is an advisory state, distinct
+     from --destructive (error) and --primary (crimson): "this narrative is
      unverified" must read as a caveat. Success stays green and is far from the
-     cinnabar primary in hue. Medals are ordinal and always ship with a rank
+     crimson primary in hue. Medals are ordinal and always ship with a rank
      number, so colour is never the only channel. Text pairs >= 4.5:1, solid
      marks >= 3:1 against --card (enforced by check:contrast). */
-  --warning: #63480c;
-  --warning-soft: #f5decd;
+  --warning: #6b4e0e;
+  --warning-soft: #f4e4c3;
   --warning-on-soft: #4a3408;
-  --warning-strong: #63480c;
+  --warning-strong: #6b4e0e;
   --success: #2f6b1f;
   --success-foreground: #ffffff;
   --medal-gold: #8a6a1a;
   --medal-gold-soft: #f1e6c8;
   --medal-gold-on-soft: #5c440f;
-  --medal-silver: #6a6c74;
-  --medal-silver-soft: #e4e1e6;
-  --medal-silver-on-soft: #46464f;
+  --medal-silver: #66707a;
+  --medal-silver-soft: #e5e6e2;
+  --medal-silver-on-soft: #3f4a50;
   --medal-bronze: #8f6440;
-  --medal-bronze-soft: #f5decd;
+  --medal-bronze-soft: #f3dfcb;
   --medal-bronze-on-soft: #5f4020;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  /* Sharp geometry and flat elevation (DESIGN.md). Depth comes from 1px
-     hairlines, not shadows. `0 0 #0000` rather than `none` so Tailwind can
-     still compose it with ring utilities. rounded-full is unaffected. */
+  /* Sharp geometry and flat elevation (unchanged by the brand migration).
+     Depth comes from 1px hairlines, not shadows. `0 0 #0000` rather than
+     `none` so Tailwind can still compose it with ring utilities.
+     rounded-full is unaffected. */
   --radius: 0;
   --shadow-2xs: 0 0 #0000;
   --shadow-xs: 0 0 #0000;
@@ -104,65 +117,82 @@
   --spacing: 0.25rem;
 }
 
-/* Dark theme: derived from the same hues as the light palette (DESIGN.md).
-   Warm near-black canvas, cinnabar lifted to a pale tint (#ffb4a9) so it stays
-   legible on it, stone borders. `accent` is a quiet surface, as in light.
+/* Dark theme: Night Teal ground (#0C2B31), as the brand sheet defines.
+   Crimson is lifted for text, links and rings (#ee8478) so it holds 4.5:1 on
+   teal; filled controls use the sheet's Crimson on dark (#C4463B, --primary-fill)
+   under white text. `accent` is a quiet surface, as in light.
    Run `npm run check:contrast`: every pair is checked against AA here too. */
 .dark {
-  --background: #161312;
-  --foreground: #ece6e3;
-  --card: #1f1b1a;
-  --card-foreground: #ece6e3;
-  --popover: #272221;
-  --popover-foreground: #ece6e3;
-  --primary: #ffb4a9;
-  --primary-foreground: #410001;
-  --hero-from: #200806;
-  --hero-to: #791c14;
-  --hero-foreground: #ffffff;
-  --secondary: #2e2928;
-  --secondary-foreground: #ece6e3;
-  --muted: #262120;
-  --muted-foreground: #c9b9b5;
-  --accent: #3a3231;
-  --accent-foreground: #ece6e3;
+  --brand-crimson: #c4463b;
+  --brand-gold: #c79a3b;
+  --brand-teal: #16505a;
+  --brand-line: #8fb3b8;
+  --brand-ivory: #f7f3ea;
+  --wordmark-graph: #f7f3ea;
+  --background: #0c2b31;
+  --foreground: #f3eee3;
+  --card: #10343b;
+  --card-foreground: #f3eee3;
+  --popover: #143c44;
+  --popover-foreground: #f3eee3;
+  --primary: #ee8478;
+  /* White: in dark, bg-primary fills are drawn with --primary-fill (below). */
+  --primary-foreground: #ffffff;
+  --primary-fill: #c4463b;
+  --primary-fill-foreground: #ffffff;
+  --hero-from: #061a1e;
+  --hero-to: #0e3b43;
+  --hero-foreground: #f7f3ea;
+  --secondary: #17424a;
+  --secondary-foreground: #f3eee3;
+  --muted: #123a41;
+  --muted-foreground: #b9cbcc;
+  --accent: #21515b;
+  --accent-foreground: #f3eee3;
   --destructive: #ffb4ab;
   --destructive-foreground: #561e19;
-  --border: #4a3a37;
-  --input: #8f7a76;
-  --ring: #ffb4a9;
-  --chart-1: #ffb4a9;
-  --chart-2: #d8c3b2;
-  --chart-3: #b8b6c4;
-  --chart-4: #e0b84e;
-  --chart-5: #8fb4d0;
-  --sidebar: #1b1716;
-  --sidebar-foreground: #ece6e3;
-  --sidebar-primary: #ffb4a9;
-  --sidebar-primary-foreground: #410001;
-  --sidebar-accent: #3a3231;
-  --sidebar-accent-foreground: #ece6e3;
-  --sidebar-border: #4a3a37;
-  --sidebar-ring: #ffb4a9;
-  --node-glyph: #f4f7f2;
+  --border: #29535b;
+  --input: #6d9298;
+  --ring: #ee8478;
+  --chart-1: #ee8478;
+  --chart-2: #8fb3b8;
+  --chart-3: #d9b45a;
+  --chart-4: #b9cbcc;
+  --chart-5: #c58bb4;
+  --sidebar: #0a262b;
+  --sidebar-foreground: #f3eee3;
+  --sidebar-primary: #c4463b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #21515b;
+  --sidebar-accent-foreground: #f3eee3;
+  --sidebar-border: #29535b;
+  --sidebar-ring: #ee8478;
+  --node-glyph: #f7f3ea;
   --warning: #e6c27a;
-  --warning-soft: #3a2c14;
+  --warning-soft: #33300f;
   --warning-on-soft: #f2dcae;
   --warning-strong: #e6c27a;
   --success: #a8d68c;
   --success-foreground: #14260a;
   --medal-gold: #d9b45a;
-  --medal-gold-soft: #35290f;
+  --medal-gold-soft: #2f3a1f;
   --medal-gold-on-soft: #f0dcae;
-  --medal-silver: #b4b3bb;
-  --medal-silver-soft: #2c2b2f;
-  --medal-silver-on-soft: #dcdbe0;
+  --medal-silver: #b4bcc0;
+  --medal-silver-soft: #1f3f45;
+  --medal-silver-on-soft: #dfe5e6;
   --medal-bronze: #cf9a6c;
-  --medal-bronze-soft: #3a2617;
+  --medal-bronze-soft: #3a2f22;
   --medal-bronze-on-soft: #efd0b4;
 }
 
 @theme inline {
+  --color-brand-crimson: var(--brand-crimson);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-line: var(--brand-line);
+  --color-brand-ivory: var(--brand-ivory);
+  /* Wordmark: "Graph" is Graph Teal on light, ivory on dark (brand sheet). */
+  --color-wordmark-graph: var(--wordmark-graph);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -171,6 +201,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-fill: var(--primary-fill);
+  --color-primary-fill-foreground: var(--primary-fill-foreground);
   --color-hero-from: var(--hero-from);
   --color-hero-to: var(--hero-to);
   --color-hero-foreground: var(--hero-foreground);
@@ -243,8 +275,23 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* Browser surfaces carry the brand too: teal scrollbars, crimson caret. */
+    scrollbar-color: color-mix(in oklab, var(--brand-line) 35%, transparent) transparent;
+    accent-color: var(--primary);
+  }
   body {
     @apply bg-background text-foreground;
+    caret-color: var(--primary);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand-crimson) 24%, transparent);
+    color: inherit;
+  }
+  /* Cormorant Garamond is drawn fine; the brand sheet sets display text in its
+     SemiBold, which also keeps small serif headings legible. */
+  .font-serif {
+    font-weight: 600;
   }
 }
 
@@ -262,8 +309,8 @@
  * scripts/check-fonts.mjs verifies this against the built CSS.
  */
 :root:lang(ne) {
-  --font-sans: var(--font-devanagari), var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-devanagari), var(--font-jost), system-ui, sans-serif;
+  --font-serif: var(--font-devanagari-serif), var(--font-cormorant), Georgia, serif;
   /* Devanagari sits on a taller em box; a little more leading keeps matras
      and the shirorekha from clipping in tight UI rows. */
   line-height: 1.7;
@@ -272,16 +319,17 @@
 
 /*
  * Editorial utilities (DESIGN.md typography):
- *   label-caps       small uppercase label, 0.08em tracking, semibold. For
- *                    metadata, section eyebrows and table headers.
+ *   label-caps       small uppercase Jost label, 0.14em tracking, medium. For
+ *                    metadata and table headers.
  *   reading-column   ~65ch measure for long-form prose; centres itself.
  *   tabular-figures  fixed-width digits so numbers align in columns/counters.
  */
 @utility label-caps {
+  font-family: var(--font-sans);
   font-size: 0.6875rem;
   line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 /* Landing hero heading: serif display size, tighter tracking on desktop. */
@@ -563,5 +611,18 @@
   }
   .hairline-table tbody td {
     padding: 0.75rem;
+  }
+}
+
+/* Dark theme: --primary is the lifted crimson for text (text-primary is used
+   ~700 times), so crimson *fills* are redirected to --primary-fill here. This
+   keeps the shadcn primitives (Button, Badge) untouched. */
+@layer utilities {
+  .dark .bg-primary {
+    background-color: var(--primary-fill);
+  }
+  .dark .hover\:bg-primary\/90:hover,
+  .dark [a&]\:hover\:bg-primary\/90:hover {
+    background-color: color-mix(in oklab, var(--primary-fill) 90%, black);
   }
 }

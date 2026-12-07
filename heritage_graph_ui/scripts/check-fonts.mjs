@@ -4,7 +4,7 @@
  * base URL): fetches a rendered page, reads the stylesheets it links and
  * verifies that the font-family chain resolves for body, headings and
  * :lang(ne):
- *   - every next/font variable (--font-inter, ...) is defined by a class that
+ *   - every next/font variable (--font-jost, ...) is defined by a class that
  *     is on <html>, i.e. an ancestor of :root's own declarations' consumers;
  *   - :root maps --font-sans / --font-serif onto them with real fallbacks;
  *   - body uses font-sans and the Nepali rule rebinds the tokens on the root.
@@ -26,7 +26,7 @@ const hrefs = [...html.matchAll(/href="(\/_next\/static\/css\/[^"]+\.css)"/g)].m
 let css = '';
 for (const h of hrefs) css += (await (await fetch(base + h)).text()) + '\n';
 
-for (const v of ['--font-inter', '--font-newsreader', '--font-geist-mono', '--font-devanagari', '--font-devanagari-serif']) {
+for (const v of ['--font-jost', '--font-cormorant', '--font-geist-mono', '--font-devanagari', '--font-devanagari-serif']) {
   const rule = [...css.matchAll(/\.(__variable_[\w]+)\{([^}]*)\}/g)].find((m) => m[2].includes(`${v}:`));
   if (!rule) { fail(`${v} is not defined by any next/font class`); continue; }
   if (htmlClasses.includes(rule[1])) ok(`${v} defined by .${rule[1]} which is on <html>`);
@@ -34,12 +34,12 @@ for (const v of ['--font-inter', '--font-newsreader', '--font-geist-mono', '--fo
   if (bodyClasses.includes(rule[1])) fail(`${v} class is on <body> only-descendant scope`);
 }
 
-const root = css.match(/:root\{[^}]*\}/g)?.find((r) => r.includes('--font-sans:var(--font-inter)')) ?? '';
-/--font-sans:var\(--font-inter\),ui-sans-serif,system-ui,sans-serif/.test(root)
-  ? ok(':root --font-sans = var(--font-inter), ui-sans-serif, system-ui, sans-serif')
+const root = css.match(/:root\{[^}]*\}/g)?.find((r) => r.includes('--font-sans:var(--font-jost)')) ?? '';
+/--font-sans:var\(--font-jost\),ui-sans-serif,system-ui,sans-serif/.test(root)
+  ? ok(':root --font-sans = var(--font-jost), ui-sans-serif, system-ui, sans-serif')
   : fail(`:root --font-sans chain wrong: ${root.slice(0, 200)}`);
-/--font-serif:var\(--font-newsreader\),ui-serif,Georgia,serif/.test(root)
-  ? ok(':root --font-serif = var(--font-newsreader), ui-serif, Georgia, serif')
+/--font-serif:var\(--font-cormorant\),ui-serif,Georgia,serif/.test(root)
+  ? ok(':root --font-serif = var(--font-cormorant), ui-serif, Georgia, serif')
   : fail(':root --font-serif chain wrong');
 /--font-mono:var\(--font-geist-mono\)/.test(root) ? ok(':root --font-mono = var(--font-geist-mono), ...') : fail(':root --font-mono chain wrong');
 
@@ -49,7 +49,7 @@ const root = css.match(/:root\{[^}]*\}/g)?.find((r) => r.includes('--font-sans:v
 bodyClasses.includes('font-sans') ? ok('<body> carries font-sans') : fail('<body> is missing font-sans');
 
 const ne = css.match(/:root:lang\(ne\)\{[^}]*\}/)?.[0] ?? '';
-/--font-sans:var\(--font-devanagari\),var\(--font-inter\)/.test(ne) && /--font-serif:var\(--font-devanagari-serif\),var\(--font-newsreader\)/.test(ne)
+/--font-sans:var\(--font-devanagari\),var\(--font-jost\)/.test(ne) && /--font-serif:var\(--font-devanagari-serif\),var\(--font-cormorant\)/.test(ne)
   ? ok(':root:lang(ne) rebinds --font-sans/--font-serif to the Devanagari faces (specificity 0,2,0 > :root 0,1,0)')
   : fail(`:root:lang(ne) rule missing or wrong: ${ne}`);
 if (/body:lang\(ne\)/.test(css)) fail('stale body:lang(ne) rule still present');

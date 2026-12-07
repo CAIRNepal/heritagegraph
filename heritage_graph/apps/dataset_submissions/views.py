@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import mixins, permissions, status, viewsets
@@ -21,9 +22,10 @@ from .exceptions import (
     SubmissionValidationError,
     TransitionConflict,
 )
-from .models import DatasetSubmission, SubmissionStatus
-from .permissions import IsModerator, IsOwnerOrModerator
+from .models import DatasetSubmission, DatasetSubmissionEvent, SubmissionStatus
+from .permissions import IsModerator, IsOwnerOrModerator, is_moderator
 from .serializers import (
+    DatasetActivitySerializer,
     SubmissionCreateSerializer,
     SubmissionDetailSerializer,
     SubmissionListSerializer,
@@ -139,6 +141,39 @@ class DatasetSubmissionViewSet(
         response["Content-Disposition"] = f'attachment; filename="submission-{submission.id}.ttl"'
         response["X-Content-Type-Options"] = "nosniff"
         return response
+
+    @action(detail=False, methods=["get"])
+    def activity(self, request):
+        """Status changes of dataset submissions, newest first, for the Activity page.
+
+        Moderators see every submission's history; everyone else sees only the
+        history of their own submissions. ``?type=`` takes the Activity types
+        (submitted, accepted, rejected, flagged) and ``?username=`` filters by
+        the person who acted or uploaded.
+        """
+        qs = DatasetSubmissionEvent.objects.select_related("submission__contributor", "actor")
+        if not is_moderator(request.user):
+            qs = qs.filter(submission__contributor=request.user)
+        username = (request.query_params.get("username") or "").strip()
+        if username:
+            qs = qs.filter(
+                Q(actor__username=username) | Q(submission__contributor__username=username)
+            )
+        wanted = (request.query_params.get("type") or "").strip()
+        status_for = {
+            "submitted": [SubmissionStatus.SUBMITTED, SubmissionStatus.PENDING_REVIEW],
+            "accepted": [SubmissionStatus.APPROVED, SubmissionStatus.IMPORTED],
+            "rejected": [SubmissionStatus.REJECTED],
+            "flagged": [SubmissionStatus.VALIDATION_FAILED, SubmissionStatus.IMPORT_FAILED],
+        }
+        if wanted:
+            qs = qs.filter(to_status__in=status_for.get(wanted, []))
+        qs = qs.order_by("-created_at")
+        page = self.paginate_queryset(qs)
+        rows = DatasetActivitySerializer(page if page is not None else qs, many=True).data
+        if page is not None:
+            return self.get_paginated_response(rows)
+        return Response(rows)
 
     @action(detail=False, methods=["get"])
     def queue(self, request):

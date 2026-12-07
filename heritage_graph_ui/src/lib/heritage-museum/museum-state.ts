@@ -21,11 +21,8 @@ import { parseTemporalAnchor } from '@/lib/heritage-museum/temporal-parse';
 
 export const LENSES = ['exhibit', 'map'] as const;
 export type Lens = (typeof LENSES)[number];
-export type CollectionSourceParam = 'demo' | 'live';
 
 export interface MuseumState {
-  /** Null when the URL does not name one: the page picks its default. */
-  source: CollectionSourceParam | null;
   node: string | null;
   lens: Lens;
   kind: HgCategory | null;
@@ -34,7 +31,6 @@ export interface MuseumState {
 }
 
 export const DEFAULT_STATE: MuseumState = {
-  source: null,
   node: null,
   lens: 'exhibit',
   kind: null,
@@ -62,11 +58,9 @@ const isEra = (v: string | null): v is EraId => v != null && ERAS.some((e) => e.
 export function parseMuseumParams(params: URLSearchParams): MuseumState {
   const lensParam = params.get('lens');
   const view = params.get('view');
-  const source = params.get('source');
   const kind = params.get('kind');
   const era = params.get('era');
   return {
-    source: source === 'demo' || source === 'live' ? source : null,
     node: params.get('node') ?? params.get('selected') ?? null,
     lens: isLens(lensParam) ? lensParam : (view && LEGACY_VIEW[view]) || 'exhibit',
     kind: isKind(kind) ? kind : null,
@@ -78,7 +72,6 @@ export function parseMuseumParams(params: URLSearchParams): MuseumState {
 /** Query string for a state, leaving out what is already the default. */
 export function serializeMuseumParams(state: MuseumState): string {
   const p = new URLSearchParams();
-  if (state.source) p.set('source', state.source);
   if (state.node) p.set('node', state.node);
   if (state.lens !== DEFAULT_STATE.lens) p.set('lens', state.lens);
   if (state.kind) p.set('kind', state.kind);

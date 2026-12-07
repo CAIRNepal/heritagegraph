@@ -2,12 +2,14 @@ import type { ApiCard, ApiImage, ApiRecord, ApiRelation } from "@/lib/catalog-ap
 import {
   isHeritageCategory,
   type ConnectedPerson,
+  type FieldProvenance,
   type HeritageCategory,
   type HeritageRecord,
   type LabelledValue,
   type MediaItem,
   type RecordCard,
   type RecordRelation,
+  type SourceCitation,
   type ThemeTag,
   type TimelineEra,
   type TimelineEvent,
@@ -94,6 +96,43 @@ function yearOf(date: string): number | null {
   return /BCE?/i.test(date) ? -year : year;
 }
 
+export function toCitation(s: ApiRecord["sources"][number]): SourceCitation {
+  return {
+    name: s.name,
+    citation: s.citation,
+    url: s.url || undefined,
+    kind: s.kind,
+    author: s.author || undefined,
+    year: s.year || undefined,
+    sourceType: s.source_type || undefined,
+    language: s.language || undefined,
+    licence: s.licence || undefined,
+    removed: s.status === "removed",
+    removedAt: s.removed_at ?? undefined,
+    removalReason: s.removal_reason || undefined,
+  };
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  labels: "Names and labels",
+  media: "Images",
+  description: "Description",
+  coordinates: "Coordinates",
+  point: "Coordinates",
+  construction_date: "Date",
+};
+
+/** Per-field provenance as readable rows; unknown field keys are humanised, never dropped. */
+export function toFieldProvenance(raw: Record<string, string> | undefined): FieldProvenance[] {
+  return Object.entries(raw ?? {})
+    .filter(([, note]) => note)
+    .map(([field, note]) => ({
+      field,
+      label: FIELD_LABELS[field] ?? field.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase()),
+      note,
+    }));
+}
+
 /**
  * People connected to the record: related person records, each with the
  * relation as their role. Only accepted, published relations reach the API.
@@ -174,7 +213,8 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     },
     relations,
     coordinates: api.coordinates ?? undefined,
-    citations: api.sources.map((s) => ({ name: s.name, citation: s.citation, url: s.url || undefined })),
+    citations: api.sources.map(toCitation),
+    fieldProvenance: toFieldProvenance(api.field_provenance),
     dataLicence: api.license || undefined,
     updatedAt: api.updated_at ?? undefined,
     transliteration: "",

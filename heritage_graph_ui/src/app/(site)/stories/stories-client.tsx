@@ -120,7 +120,7 @@ export function StoriesClient() {
                       )}
                       <div className="flex flex-1 flex-col p-3">
                         <Eyebrow>{record.typeLabel}</Eyebrow>
-                        <p className="mt-1 font-serif text-lg leading-snug">{record.label}</p>
+                        <p className="mt-1 font-sans text-lg leading-snug">{record.label}</p>
                         {record.labelNe && <Nepali className="text-sm font-normal">{record.labelNe}</Nepali>}
                         <div className="mt-auto flex items-center justify-between border-t border-story-rule-soft pt-2 text-xs font-semibold">
                           <span className="text-story-accent">{t('stops', { count: stops })}</span>

@@ -104,13 +104,20 @@ type UserData = {
 
 type ActivityItem = {
   activity_id: string;
-  user: { username: string };
+  /** null for system steps of a dataset upload (validation, import). */
+  user: { username: string } | null;
   activity_type: string;
   comment: string | null;
   created_at: string;
   entity_id?: string;
   entity_name?: string | null;
+  /** 'dataset' for dataset-upload history (only the uploader and moderators see it). */
+  kind?: 'dataset';
+  submission_id?: string;
+  dataset_status_label?: string;
 };
+
+type TabKey = 'contributions' | 'reviews' | 'comments' | 'activity';
 
 type CulturalEntityListItem = {
   entity_id: string;
@@ -192,12 +199,24 @@ export default function UserProfilePage() {
   const [profileComments, setProfileComments] = useState<ProfileComment[]>([]);
   const [reviewDecisions, setReviewDecisions] = useState<ReviewProfileItem[]>([]);
   const [tabDataLoading, setTabDataLoading] = useState(false);
+  const [activityLoading, setActivityLoading] = useState(false);
+  /** Per-tab load failures: one failing endpoint must not blank the others. */
+  const [tabErrors, setTabErrors] = useState<Partial<Record<TabKey, string>>>({});
+  const [reloadKey, setReloadKey] = useState(0);
   const [updating, setUpdating] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [tab, setTab] = useState('contributions');
   const [resolvedSlug, setResolvedSlug] = useState<string>(slug);
   const imgRef = useRef<HTMLInputElement>(null);
+  // The tabs must be fetched as the signed-in viewer: anonymously the API only
+  // returns published records, so pending contributions, reviews and comments
+  // on unpublished records (and dataset history) all came back empty.
+  const accessToken = (session as { accessToken?: string } | null)?.accessToken;
+  const authHeaders = React.useMemo<HeadersInit>(
+    () => ({ Accept: 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }),
+    [accessToken],
+  );
   const profileAbortRef = useRef<AbortController | null>(null);
   const activityAbortRef = useRef<AbortController | null>(null);
   const tabDataAbortRef = useRef<AbortController | null>(null);
@@ -264,72 +283,82 @@ export default function UserProfilePage() {
     return () => profileAbortRef.current?.abort();
   }, [slug]);
 
-  // Fetch user activities
+  // Activity: record activity, plus dataset-upload history when the viewer may see it.
   useEffect(() => {
+    if (!user?.username) return;
+    activityAbortRef.current?.abort();
+    const controller = new AbortController();
+    activityAbortRef.current = controller;
+    const { signal } = controller;
     (async () => {
-      try {
-        if (!user?.username) return;
-        activityAbortRef.current?.abort();
-        const controller = new AbortController();
-        activityAbortRef.current = controller;
-        const sp = new URLSearchParams({
-          limit: "20",
-          username: user.username,
-        });
-        const data = await apiFetchJson<{ results?: ActivityItem[] }>(
-          `${API}/data/api/activities/?${sp.toString()}`,
-          { headers: { Accept: 'application/json' }, signal: controller.signal }
-        );
-        setActivities(data.results ?? []);
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') return;
-        /* non-critical */
-      }
+      setActivityLoading(true);
+      const sp = new URLSearchParams({ limit: '20', username: user.username });
+      const [records, datasets] = await Promise.allSettled([
+        apiFetchJson<{ results?: ActivityItem[] }>(`${API}/data/api/activities/?${sp}`, { headers: authHeaders, signal }),
+        accessToken
+          ? apiFetchJson<{ results?: ActivityItem[] }>(`${API}/api/v1/data/dataset-submissions/activity/?${sp}`, { headers: authHeaders, signal })
+          : Promise.resolve({ results: [] as ActivityItem[] }),
+      ]);
+      if (signal.aborted) return;
+      const rows = [
+        ...(records.status === 'fulfilled' ? records.value.results ?? [] : []),
+        ...(datasets.status === 'fulfilled' ? datasets.value.results ?? [] : []),
+      ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      setActivities(rows.slice(0, 30));
+      setTabErrors((prev) => ({
+        ...prev,
+        activity: records.status === 'rejected' ? getApiErrorMessage(records.reason, 'Activity could not be loaded.') : undefined,
+      }));
+      setActivityLoading(false);
     })();
-    return () => activityAbortRef.current?.abort();
-  }, [slug, user?.username]);
+    return () => controller.abort();
+  }, [slug, user?.username, authHeaders, accessToken, reloadKey]);
 
-  // Contributions, comments, and review decisions (profile detail tabs)
+  // Contributions, comments, and review decisions (profile detail tabs).
+  // allSettled: each tab shows its own data or its own error.
   useEffect(() => {
     if (!user?.user_id) return;
+    tabDataAbortRef.current?.abort();
+    const controller = new AbortController();
+    tabDataAbortRef.current = controller;
+    const { signal } = controller;
+    const uid = encodeURIComponent(user.user_id);
     (async () => {
       setTabDataLoading(true);
-      tabDataAbortRef.current?.abort();
-      const controller = new AbortController();
-      tabDataAbortRef.current = controller;
-      const { signal } = controller;
-      const q = (base: string) => `${base}&limit=20&offset=0`;
-      const uid = user.user_id!;
-      try {
-        const [cRes, comRes, revRes] = await Promise.all([
-          apiFetchJson<{ results?: CulturalEntityListItem[] }>(
-            q(`${API}/data/api/cultural-entities/?contributor=${encodeURIComponent(uid)}`),
-            { headers: { Accept: 'application/json' }, signal }
-          ),
-          apiFetchJson<{ results?: ProfileComment[] }>(
-            q(`${API}/data/api/comments/?user_id=${encodeURIComponent(uid)}`),
-            { headers: { Accept: 'application/json' }, signal }
-          ),
-          apiFetchJson<{ results?: ReviewProfileItem[] } | ReviewProfileItem[]>(
-            `${API}/data/api/review-decisions-profile/?reviewer=${encodeURIComponent(uid)}&limit=20&offset=0`,
-            { headers: { Accept: 'application/json' }, signal }
-          ),
-        ]);
-        setContributions(cRes.results ?? []);
-        setProfileComments(comRes.results ?? []);
-        if (Array.isArray(revRes)) {
-          setReviewDecisions(revRes);
-        } else {
-          setReviewDecisions(revRes.results ?? []);
-        }
-      } catch (e) {
-        if (e instanceof Error && e.name === 'AbortError') return;
-      } finally {
-        setTabDataLoading(false);
+      const [cRes, comRes, revRes] = await Promise.allSettled([
+        apiFetchJson<{ results?: CulturalEntityListItem[] }>(
+          `${API}/data/api/cultural-entities/?contributor=${uid}&limit=20&offset=0`,
+          { headers: authHeaders, signal },
+        ),
+        apiFetchJson<{ results?: ProfileComment[] }>(
+          `${API}/data/api/comments/?user_id=${uid}&limit=20&offset=0`,
+          { headers: authHeaders, signal },
+        ),
+        apiFetchJson<{ results?: ReviewProfileItem[] } | ReviewProfileItem[]>(
+          `${API}/data/api/review-decisions-profile/?reviewer=${uid}&limit=20&offset=0`,
+          { headers: authHeaders, signal },
+        ),
+      ]);
+      if (signal.aborted) return;
+      const err = (r: PromiseSettledResult<unknown>, what: string) =>
+        r.status === 'rejected' ? getApiErrorMessage(r.reason, `${what} could not be loaded.`) : undefined;
+      setContributions(cRes.status === 'fulfilled' ? cRes.value.results ?? [] : []);
+      setProfileComments(comRes.status === 'fulfilled' ? comRes.value.results ?? [] : []);
+      if (revRes.status === 'fulfilled') {
+        setReviewDecisions(Array.isArray(revRes.value) ? revRes.value : revRes.value.results ?? []);
+      } else {
+        setReviewDecisions([]);
       }
+      setTabErrors((prev) => ({
+        ...prev,
+        contributions: err(cRes, 'Contributions'),
+        comments: err(comRes, 'Comments'),
+        reviews: err(revRes, 'Reviews'),
+      }));
+      setTabDataLoading(false);
     })();
-    return () => tabDataAbortRef.current?.abort();
-  }, [user?.user_id]);
+    return () => controller.abort();
+  }, [user?.user_id, authHeaders, reloadKey]);
 
   const copyEmail = () => {
     if (user?.email) {
@@ -835,7 +864,7 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <EmptyTab label="contributions" />
+                      <TabState error={tabErrors.contributions} onRetry={() => setReloadKey((k) => k + 1)} label="contributions" />
                     )}
                   </TabsContent>
 
@@ -866,7 +895,7 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <EmptyTab label="reviews" />
+                      <TabState error={tabErrors.reviews} onRetry={() => setReloadKey((k) => k + 1)} label="reviews" />
                     )}
                   </TabsContent>
 
@@ -895,20 +924,33 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <EmptyTab label="comments" />
+                      <TabState error={tabErrors.comments} onRetry={() => setReloadKey((k) => k + 1)} label="comments" />
                     )}
                   </TabsContent>
 
                   <TabsContent value="activity">
-                    {activities.length > 0 ? (
+                    {activityLoading && activities.length === 0 ? (
+                      <div className="flex justify-center py-12">
+                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                      </div>
+                    ) : activities.length > 0 ? (
                       <div className="space-y-3">
                         {activities.map(a => (
                           <div key={a.activity_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <Badge variant="secondary" className="text-xs mt-0.5 shrink-0 max-w-[8rem] truncate" title={a.activity_type}>
-                              {ACTIVITY_TYPE_LABEL[a.activity_type] || a.activity_type}
+                              {a.kind === 'dataset'
+                                ? a.dataset_status_label ?? 'Dataset'
+                                : ACTIVITY_TYPE_LABEL[a.activity_type] || a.activity_type}
                             </Badge>
                             <div className="flex-1 min-w-0">
-                              {a.entity_id ? (
+                              {a.kind === 'dataset' && a.submission_id ? (
+                                <Link
+                                  href={isOwn ? `/contribute/dataset/${a.submission_id}` : `/moderation/${a.submission_id}`}
+                                  className="text-sm font-medium hover:underline"
+                                >
+                                  Dataset: {a.entity_name || 'Untitled dataset'}
+                                </Link>
+                              ) : a.entity_id ? (
                                 <Link
                                   href={`/knowledge/entity/view/${a.entity_id}`}
                                   className="text-sm font-medium hover:underline"
@@ -931,7 +973,7 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <EmptyTab label="activity" />
+                      <TabState error={tabErrors.activity} onRetry={() => setReloadKey((k) => k + 1)} label="activity" />
                     )}
                   </TabsContent>
                 </Tabs>
@@ -941,6 +983,19 @@ export default function UserProfilePage() {
         </div>
       </div>
     </>
+  );
+}
+
+/** A tab's empty state, or its load error with a retry (never an error shown as "nothing here"). */
+function TabState({ error, onRetry, label }: { error?: string; onRetry: () => void; label: string }) {
+  if (!error) return <EmptyTab label={label} />;
+  return (
+    <div role="alert" className="flex flex-col items-center gap-3 border border-destructive/40 px-4 py-10 text-center">
+      <p className="text-sm text-destructive">{error}</p>
+      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+        Try again
+      </Button>
+    </div>
   );
 }
 

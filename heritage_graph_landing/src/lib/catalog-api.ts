@@ -38,6 +38,26 @@ export interface ApiCard {
   image: ApiImage | null;
 }
 
+/**
+ * One source behind a record. `status: "removed"` means the source was taken down: it is still
+ * listed (with when and why) so the record's provenance trail stays visible, and it has no link.
+ */
+export interface ApiSource {
+  kind: "registered" | "inline";
+  id: string;
+  name: string;
+  citation: string;
+  url: string;
+  author: string;
+  year: string;
+  source_type: string;
+  language: string;
+  licence: string;
+  status: "active" | "removed";
+  removed_at: string | null;
+  removal_reason: string;
+}
+
 export interface ApiRelation {
   predicate: string;
   label: string;
@@ -64,7 +84,7 @@ export interface ApiRecord extends ApiCard {
   coordinates: { lat: number; lng: number } | null;
   media: ApiImage[];
   relations: ApiRelation[];
-  sources: { name: string; citation: string; url: string }[];
+  sources: ApiSource[];
   field_provenance: Record<string, string>;
   ontology: { class_label: string; class_iri: string; crm_label: string; crm_iri: string };
   external_ids: Record<string, string>;
@@ -115,6 +135,7 @@ const TIMEOUT_MS = Number(process.env.CATALOG_TIMEOUT_MS) || 8000;
 const RETRIES = 1;
 
 const BASE = "/api/v1/cidoc/public/records/";
+const SUGGEST = "/api/v1/cidoc/public/suggest/";
 
 /**
  * When the backend is reached over the internal network (plain http), Django with
@@ -177,6 +198,17 @@ export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
   if (p.page && p.page > 1) params.set("page", String(p.page));
   if (p.pageSize) params.set("page_size", String(p.pageSize));
   return request<ApiList>(BASE, params, "catalog list");
+}
+
+/**
+ * Ranked name suggestions for the search box. A dedicated endpoint: it matches names only,
+ * ranks prefix matches first and is cached by the backend, so it stays fast as the catalog grows.
+ */
+export function fetchCatalogSuggest(p: { q: string; category?: string; limit?: number }): Promise<{ results: ApiCard[] }> {
+  const params = new URLSearchParams({ q: p.q });
+  if (p.category) params.set("category", p.category);
+  if (p.limit) params.set("limit", String(p.limit));
+  return request<{ results: ApiCard[] }>(SUGGEST, params, "catalog suggestions");
 }
 
 export function fetchCatalogRecord(id: string): Promise<ApiRecord> {

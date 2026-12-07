@@ -7,11 +7,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { IconChevronLeft, IconChevronRight, IconLayoutSidebarLeftExpand, IconRoute, IconX } from '@tabler/icons-react';
 import { toast } from 'sonner';
 
+import Link from 'next/link';
+
+import { HgIcon } from '@/components/hg-icon';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
 import type { MapCommand } from '@/app/(site)/atlas/components/AtlasMap';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useResizableWidth } from '@/hooks/use-resizable-width';
 import { nearbyPlaces, placesOf, type AtlasPlace, type EraId } from '@/lib/heritage-atlas/atlas-model';
 import { useAtlasRelief } from '@/lib/heritage-atlas/use-atlas-relief';
 import { attachRelations, kgNeighborhoodToGraph } from '@/lib/heritage-museum/live-graph';
@@ -41,6 +45,7 @@ import { KeyboardHelp } from './components/museum/KeyboardHelp';
 import { LENS_PANEL_ID, LensTabs } from './components/museum/LensTabs';
 import { PeriodFilter } from './components/museum/PeriodFilter';
 import { RecordPanel } from './components/museum/RecordPanel';
+import { ResizeHandle } from './components/museum/ResizeHandle';
 import { exportVisibleGraphPayload } from './utils/exportGraph';
 
 /** The record panel sits beside the stage from this width; below it, under it. */
@@ -69,13 +74,15 @@ export function HeritageMindMapClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const bootstrappedRef = useRef(false);
+  const railW = useResizableWidth('hg-museum-rail-w', 304, 240, 520);
+  const panelW = useResizableWidth('hg-museum-panel-w', 336, 280, 640);
   const wide = useMediaQuery(WIDE_QUERY);
   const railColumn = useMediaQuery(RAIL_QUERY);
   const messageFor = useCollectionErrorMessage();
 
   const collection = useHeritageCollection();
-  const { source: dataSource, graph: fullGraph, loading, error, liveLoading, liveError, setLiveGraph, retryLive, datasetMeta } = collection;
-  const liveGraph = dataSource === 'live' ? fullGraph : null;
+  const { graph: fullGraph, loading, error, liveLoading, liveError, setLiveGraph, retryLive, datasetMeta } = collection;
+  const liveGraph = fullGraph;
   const { relief, altitudeAt } = useAtlasRelief();
 
   // ── View state (mirrored to the URL) ──────────────────────────────────────
@@ -92,13 +99,6 @@ export function HeritageMindMapClient() {
   const stageRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const switchSource = useCallback(() => {
-    if (collection.switchTo(dataSource === 'demo' ? 'live' : 'demo')) {
-      setSelectedId(null);
-      setTour(null);
-    }
-  }, [collection, dataSource]);
-
   // ── Bootstrap from the URL ─────────────────────────────────────────────────
   useEffect(() => {
     if (bootstrappedRef.current) return;
@@ -109,11 +109,7 @@ export function HeritageMindMapClient() {
     setKind(initial.kind);
     setEra(initial.era);
     setSearchQuery(initial.q);
-    // The live reviewed graph is the default (useHeritageCollection decides);
-    // a citable link may still pin either collection explicitly.
-    if (initial.source) collection.switchTo(initial.source);
-    // Runs once; the collection is stable enough for a one-shot read.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Runs once: the URL seeds the view, then the view drives the URL.
   }, [searchParams]);
 
   // ── The collection, as listed ──────────────────────────────────────────────
@@ -269,15 +265,15 @@ export function HeritageMindMapClient() {
   // ── State → URL, for citable links ─────────────────────────────────────────
   useEffect(() => {
     if (!bootstrappedRef.current || !selectedNode) return;
-    const query = serializeMuseumParams({ source: dataSource, node: selectedNode.id, lens, kind, era, q: searchQuery });
+    const query = serializeMuseumParams({ node: selectedNode.id, lens, kind, era, q: searchQuery });
     const target = `/heritage-museum?${query}`;
     if (target !== `/heritage-museum?${searchParams.toString()}`) router.replace(target, { scroll: false });
-  }, [dataSource, selectedNode, lens, kind, era, searchQuery, router, searchParams]);
+  }, [selectedNode, lens, kind, era, searchQuery, router, searchParams]);
 
   // ── Click-to-expand (live graph only) ─────────────────────────────────────
   const expandNode = useCallback(
     async (node: GraphNode) => {
-      if (dataSource !== 'live' || !API_BASE) return;
+      if (!API_BASE) return;
       setExpanding(true);
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -312,7 +308,7 @@ export function HeritageMindMapClient() {
         setExpanding(false);
       }
     },
-    [dataSource, session, liveGraph, setLiveGraph, t],
+    [session, liveGraph, setLiveGraph, t],
   );
 
   const handleExportJson = useCallback(() => {
@@ -320,14 +316,13 @@ export function HeritageMindMapClient() {
     const ids = new Set(visibleNodes.map((n) => n.id));
     const idOf = (x: string | GraphNode) => (typeof x === 'string' ? x : x.id);
     downloadJson(
-      `heritagegraph-museum-${dataSource}-${new Date().toISOString().slice(0, 10)}.json`,
+      `heritagegraph-museum-live-${new Date().toISOString().slice(0, 10)}.json`,
       exportVisibleGraphPayload(
         { nodes: visibleNodes, links: fullGraph.links.filter((l) => ids.has(idOf(l.source)) && ids.has(idOf(l.target))) },
         datasetMeta,
-        dataSource,
       ),
     );
-  }, [fullGraph, visibleNodes, datasetMeta, dataSource]);
+  }, [fullGraph, visibleNodes, datasetMeta]);
 
   const resetFilters = useCallback(() => {
     setSearchQuery('');
@@ -338,14 +333,10 @@ export function HeritageMindMapClient() {
   // ── Pieces ─────────────────────────────────────────────────────────────────
   const sourceControls = (summary: boolean, title?: React.ReactNode) => (
     <RailControls
-      dataSource={dataSource}
-      demoCount={collection.demoCount}
       liveLoading={liveLoading}
-      onSwitchSource={switchSource}
-      provenance={dataSource === 'demo' ? collection.demoProvenance : null}
-      liveApiBase={dataSource === 'live' ? API_BASE : null}
-      datasetMeta={dataSource === 'live' ? datasetMeta : null}
-      onExportJson={dataSource === 'live' ? handleExportJson : undefined}
+      liveApiBase={API_BASE}
+      datasetMeta={datasetMeta}
+      onExportJson={handleExportJson}
       showSummary={summary}
       title={title}
       className={title ? 'gap-3' : undefined}
@@ -386,7 +377,6 @@ export function HeritageMindMapClient() {
         placeById={placeById}
         nearby={nearby}
         altitude={selectedPlace ? altitudeAt(selectedPlace.lat, selectedPlace.lon) : null}
-        source={dataSource}
         lens={lens}
         onLens={setLens}
         onSelect={selectByUser}
@@ -413,15 +403,10 @@ export function HeritageMindMapClient() {
           <div className="grid max-w-md justify-items-center gap-3 p-8 text-center">
             <p className="text-sm font-medium">{t('errors.loadTitle')}</p>
             <p className="text-xs text-muted-foreground">{messageFor(error)}</p>
-            {dataSource === 'live' ? (
+            {liveError === 'timeout' || liveError === 'live' ? (
               <div className="flex flex-wrap justify-center gap-2 pt-1">
-                {liveError === 'timeout' || liveError === 'live' ? (
-                  <Button onClick={retryLive} disabled={liveLoading} variant="outline" size="sm" type="button">
-                    {liveLoading ? t('errors.retrying') : t('errors.retry')}
-                  </Button>
-                ) : null}
-                <Button onClick={switchSource} variant="outline" size="sm" type="button">
-                  {t('errors.showDemo')}
+                <Button onClick={retryLive} disabled={liveLoading} variant="outline" size="sm" type="button">
+                  {liveLoading ? t('errors.retrying') : t('errors.retry')}
                 </Button>
               </div>
             ) : null}
@@ -449,8 +434,7 @@ export function HeritageMindMapClient() {
         <ExhibitView
           node={selectedNode}
           connections={connections}
-          dataSource={dataSource}
-          onExpand={dataSource === 'live' ? () => void expandNode(selectedNode) : undefined}
+          onExpand={() => void expandNode(selectedNode)}
           expanding={expanding}
         />
       </div>
@@ -469,20 +453,45 @@ export function HeritageMindMapClient() {
         {selectedNode ? tl('announce', { label: selectedNode.label, lens: tl(lens), k: index + 1, n: visibleNodes.length }) : ''}
       </p>
       <CollectionNotices
-        source={dataSource}
         liveError={liveError}
         liveLoading={liveLoading}
         liveCount={liveGraph ? liveGraph.nodes.length : null}
         unmappedCount={collection.unmapped}
         onRetry={retryLive}
-        onShowDemo={switchSource}
         onDismiss={collection.dismissLiveError}
       />
 
       {/* No page bar: the title and the collection switch head the collection
           column, and the lens toolbar is the only row above the record. Two
           stacked bars cost ~120px before any content. */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_21rem]">
+      <div
+        style={{ '--rail-w': `${railW.width}px`, '--panel-w': `${panelW.width}px` } as React.CSSProperties}
+        className="relative grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[var(--rail-w)_minmax(0,1fr)] xl:grid-cols-[var(--rail-w)_minmax(0,1fr)_var(--panel-w)]"
+      >
+        {railColumn ? (
+          <ResizeHandle
+            edge="start"
+            value={railW.width}
+            min={240}
+            max={520}
+            onChange={railW.setWidth}
+            onReset={railW.reset}
+            label={tx('resizeRail')}
+            className="left-[var(--rail-w)]"
+          />
+        ) : null}
+        {wide && panel ? (
+          <ResizeHandle
+            edge="end"
+            value={panelW.width}
+            min={280}
+            max={640}
+            onChange={panelW.setWidth}
+            onReset={panelW.reset}
+            label={tx('resizePanel')}
+            className="right-[var(--panel-w)] translate-x-1/2"
+          />
+        ) : null}
         {railColumn ? (
           <aside aria-label={tx('browseCollection')} className="min-h-0 border-r border-border">
             {rail}
@@ -512,6 +521,12 @@ export function HeritageMindMapClient() {
             ) : null}
 
             <div className="ml-auto flex items-center gap-1">
+              <Button asChild variant="outline" size="sm" className="mr-1">
+                <Link href="/graphview" aria-label={tx('graphView')} title={tx('graphView')}>
+                  <HgIcon name="graph" size={16} />
+                  <span className="hidden lg:inline">{tx('graphView')}</span>
+                </Link>
+              </Button>
               <Button type="button" variant="ghost" size="icon" className="size-10 lg:size-8" onClick={pager.onPrev} disabled={!pager.onPrev} aria-label={tx('previousAria')}>
                 <IconChevronLeft className="size-4" aria-hidden />
               </Button>

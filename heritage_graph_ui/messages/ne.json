@@ -510,7 +510,6 @@
     "subtitle": "कथामार्फत नेपाली सम्पदा अन्वेषण गर्नुहोस्",
     "stats": "{nodes} नोड · {links} सम्बन्ध",
     "dataSource": {
-      "demo": "नमुना",
       "live": "लाइभ KG",
       "loading": "लोड हुँदैछ…",
       "label": "Which collection to show"
@@ -527,8 +526,6 @@
     "switchToXr": "कथामा जानुहोस्",
     "liveBadge": "Live graph",
     "graphCapped": "{total} मध्ये सबैभन्दा बढी जोडिएका {shown} वस्तु देखाइँदै — बाँकी हेर्न खोज्नुहोस् वा फिल्टर गर्नुहोस्।",
-    "demoBanner": "{count, plural, =0 {नमुना सङ्ग्रह: समीक्षा गरिएको सार्वजनिक ज्ञान ग्राफको मिति-अङ्कित प्रतिलिपि।} other {नमुना सङ्ग्रह: समीक्षा गरिएको सार्वजनिक ज्ञान ग्राफका # अभिलेखको मिति-अङ्कित प्रतिलिपि। हालका अभिलेखका लागि प्रत्यक्ष (Live) मा जानुहोस्।}}",
-    "demoBannerAction": "Switch to the live graph",
     "sparseLive": "The live graph has {count} entities — the corpus is still growing.",
     "sparseLiveContribute": "योगदान गर्नुहोस्",
     "unmappedLive": "{count, plural, one {# अभिलेख देखाइएको छैन: यसको प्रकार अझै सङ्ग्रहालयमा समावेश छैन।} other {# अभिलेख देखाइएका छैनन्: तिनका प्रकार अझै सङ्ग्रहालयमा समावेश छैनन्।}}",
@@ -543,7 +540,6 @@
       "buttonLabel": "स्रोत",
       "title": "स्रोत, विधि र प्रामाणिकता",
       "standards": "यो ग्राफले पालना गर्ने मानक",
-      "demoImages": "तस्बिर: {source}",
       "intro": "HeritageGraph publishes a CIDOC-CRM-aligned knowledge graph. Live mode shows entities that passed the publication gate (scope=reviewed: accepted, merged or published records), projected from the public Oxigraph partition. Records imported from Wikidata pass that gate as accepted by the importer and are marked as not yet reviewed.",
       "datasetIdentity": "डाटासेट परिचय",
       "release": "संस्करण",
@@ -565,17 +561,12 @@
       "liveStep2": "kg_publish / rdf_rebuild मार्फत graph/public मा RDF प्रक्षेपण",
       "liveStep3": "सङ्ग्रहालयले GET /api/v1/cidoc/kg/graph/?scope=reviewed पढ्छ",
       "liveStep4": "उपलब्ध हुँदा सम्बन्धहरूले HeritageAssertion प्रामाणिकता उद्धृत गर्छन्",
-      "demoWarningTitle": "डेमो मोड",
-      "demoWarningBody": "The frozen demo corpus is for reproducible illustrations. Cite the live graph, with each record's own source, for research.",
-      "demoFrozen": "स्थिर मिति: {date}",
       "reproducibility": "पुनरुत्पादनीयता",
       "sparqlNote": "सार्वजनिक पार्टिसनमा सिधै प्रश्न सोध्नुहोस्:",
       "copySparql": "नमुना SPARQL प्रतिलिपि गर्नुहोस्",
       "openSparql": "SPARQL एन्डपोइन्ट खोल्नुहोस्",
       "fullMethodsPage": "पूर्ण विधि दस्तावेज",
-      "doiPending": "अझै जम्मा गरिएको छैन",
-      "demoExtension": "सार्वजनिक ज्ञान ग्राफबाट लिइएका {count} अभिलेख पनि छन्। विकिडेटाबाट आयात गरिएका अभिलेख आयातकर्ताले स्वीकार गरेका हुन्, कुनै व्यक्तिले समीक्षा गरेका होइनन्। तिनमा स्रोत भएका विवरण मात्र छन्: नाम, उद्धृत वर्णन, इजाजतपत्रसहितका तस्बिर, आफ्नै निर्देशाङ्क, मिति र प्रकारसहितका सम्बन्ध, प्रत्येकको अभिलेख स्रोतसहित।",
-      "demoTextUnsourced": "छानिएका स्थलहरूको वर्णन, तथ्य र मितिको कुनै अभिलेखित स्रोत नभएकाले ती देखाइँदैनन्। तिनका तस्बिरको श्रेय दिइएको छ, र जाँच्न सकिने तथ्य विकिडेटा र विकिपिडियाबाट आउँछन्, प्रत्येक अभिलेखमा लिङ्कसहित।"
+      "doiPending": "अझै जम्मा गरिएको छैन"
     },
     "filters": {
       "regionLabel": "हेरिटेज फिल्टर",
@@ -621,15 +612,13 @@
       "footerHint": "पट्टी = सन्दर्भ काल · टुटेको घेरा = अनिश्चित मिति"
     },
     "errors": {
-      "demoLoad": "हेरिटेज डाटा लोड गर्न सकिएन।",
       "liveLoad": "हेरिटेजग्राफ API मा पुग्न सकिएन।",
       "loadTitle": "हेरिटेज डाटा लोड गर्न सकिएन",
       "retry": "पुनः प्रयास",
       "retrying": "पुनः प्रयास हुँदैछ…",
       "dismiss": "त्रुटि खारेज गर्नुहोस्",
       "liveUnavailable": "प्रत्यक्ष ज्ञान ग्राफ अहिले उपलब्ध छैन। चित्रसहितको सङ्ग्रह भने चल्छ।",
-      "liveTimeout": "प्रत्यक्ष ज्ञान ग्राफले जवाफ दिन धेरै समय लगाइरहेको छ। केही बेरपछि फेरि प्रयास गर्नुहोस्।",
-      "showDemo": "नमुना सङ्ग्रह देखाउनुहोस्"
+      "liveTimeout": "प्रत्यक्ष ज्ञान ग्राफले जवाफ दिन धेरै समय लगाइरहेको छ। केही बेरपछि फेरि प्रयास गर्नुहोस्।"
     },
     "empty": {
       "filtersTitle": "फिल्टरसँग मेल खाने नोड छैन",
@@ -732,7 +721,6 @@
       "provTemporal": "समय सीमा: {value}",
       "provDate": "अभिलेखित: {value}",
       "noNarrativeRecorded": "यस अभिलेखको कुनै विवरण राखिएको छैन।",
-      "sampleNarrative": "नमुना कथन — यस प्रदर्शन कोर्पसका लागि लेखिएको, स्रोतबाट लिइएको वा प्रमाणित होइन। उद्धृत नगर्नुहोस्।",
       "tier": {
         "imported": "Imported from Wikidata, not yet reviewed",
         "reviewed": "Community reviewed",
@@ -746,7 +734,7 @@
     "ontologyBadges": {
       "cidoc": "CIDOC-CRM",
       "hg": "hg:",
-      "prov": "PROV-O",
+      "prov": "PROV‑O",
       "jsonld": "JSON-LD"
     },
     "loadingGraph": "सम्पदा ग्राफ लोड हुँदै",
@@ -774,6 +762,9 @@
       "noMatches": "केही मिलेन।",
       "resetFilters": "खोज र छनोट हटाउनुहोस्",
       "browseCollection": "सङ्ग्रह हेर्नुहोस्",
+      "resizeRail": "सङ्ग्रह स्तम्भको चौडाइ बदल्नुहोस् (तीर कुञ्जी; Enter ले रिसेट)",
+      "resizePanel": "अभिलेख स्तम्भको चौडाइ बदल्नुहोस् (तीर कुञ्जी; Enter ले रिसेट)",
+      "graphView": "ग्राफ दृश्य",
       "closeCollection": "सङ्ग्रह बन्द गर्नुहोस्",
       "previous": "अघिल्लो",
       "next": "अर्को",
@@ -880,7 +871,6 @@
       "in": "In",
       "region": "Region",
       "sources": "Sources",
-      "demoSources": "Illustrated demo corpus: the photographs carry their licences, but the text was written for the demonstration and has no source. Do not cite it; switch to the live graph for sourced records.",
       "noSource": "No source is recorded for this record yet.",
       "suggest": "Suggest a correction",
       "noOwnLocation": "No location of its own is recorded;",
@@ -2001,7 +1991,7 @@
     },
     "provenance": {
       "title": "स्रोत र समीक्षा",
-      "intro1": "हेरिटेजग्राफ CAIR-नेपालको एउटा प्लेटफर्म हो, जसले सांस्कृतिक सम्पदाको डेटालाई खुला लिङ्क्ड डेटाका रूपमा प्रकाशित गर्छ। अभिलेखहरू CIDOC-CRM ओन्टोलोजीमा आधारित छन् र उत्पत्तिको जानकारीका लागि PROV-O ले विस्तार गरिएको छ।",
+      "intro1": "हेरिटेजग्राफ CAIR-नेपालको एउटा प्लेटफर्म हो, जसले सांस्कृतिक सम्पदाको डेटालाई खुला लिङ्क्ड डेटाका रूपमा प्रकाशित गर्छ। अभिलेखहरू CIDOC-CRM ओन्टोलोजीमा आधारित छन् र उत्पत्तिको जानकारीका लागि PROV‑O ले विस्तार गरिएको छ।",
       "intro2": "प्रकाशित डेटा क्रिएटिभ कमन्स एट्रिब्युसन ४.० इन्टरनेसनल इजाजतपत्र (CC BY 4.0) अन्तर्गत जारी गरिएको हुन्छ, कुनै स्रोतमा बढी प्रतिबन्धात्मक पहुँच तह उल्लेख गरिएको अवस्थामा बाहेक।",
       "stepLabel": "चरण",
       "steps": {

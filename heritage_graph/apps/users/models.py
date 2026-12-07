@@ -35,6 +35,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)
     created_at = models.DateTimeField(auto_now_add=True)
+    # False while the username is still the one generated from the email. The
+    # UI asks new users to choose (or keep) one; migration 0005 marks every
+    # pre-existing user True so they are never prompted.
+    username_chosen = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -44,7 +48,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     def _unique_username(self, base):
         username = base
         counter = 1
-        while User.objects.filter(username=username).exists():
+        while User.objects.filter(username__iexact=username).exists():
             username = f"{base}{counter}"
             counter += 1
         return username
