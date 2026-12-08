@@ -302,7 +302,8 @@ python scripts/eval_nl.py held-out      # uses the bundled data/held_out_cqs.csv
 On the platform graph, `scripts/eval_platform.py` asks 40 questions (and 25 held-out ones) through
 the server's own engine and scores them against gold answers computed from a snapshot of the
 platform's `kg/graph` API (`make mcp-eval`). Without an LLM it answers 20 of the 25 held-out
-questions correctly and invents no answer for questions the graph cannot answer. Method, every
+questions correctly; one of the five it should have declined got an invented answer, since
+fixed. Method, every
 run and what still fails: `eval/platform/README.md`.
 
 `blind-cq` removes the 32 CQ queries from the library and asks the 32 questions anyway. It scores

@@ -63,7 +63,8 @@ answer in the graph, and the server says so instead of guessing.
 
 Measured on the published graph with no LLM (questions answered by predefined
 queries, with names in the question filled in): **20 of 25 held-out questions
-correct**, and no invented answer to questions the graph cannot answer. Method,
+correct**. One of the five held-out questions the graph cannot answer got an
+invented answer (a list of all festivals); that has since been fixed. Method,
 every run and what still fails are in
 [`heritagegraph_mcp/eval/platform/README.md`](https://github.com/CAIRNepal/heritagegraph/blob/main/heritagegraph_mcp/eval/platform/README.md).
 The run with an LLM writing new queries has not been made yet.

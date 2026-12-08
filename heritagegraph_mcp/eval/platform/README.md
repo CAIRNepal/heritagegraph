@@ -70,8 +70,10 @@ The fixes the evaluation led to, each with a test:
 - **"Which places of worship are Catholic?"** "Catholic" does not match the
   label "Catholicism".
 
-None of the six main or five held-out questions the graph cannot answer got
-an invented answer in the final runs.
+In the fair held-out run, one of the five questions the graph cannot answer
+got an invented answer ("Which Guthi organises Ghode Jatra?" returned every
+festival). After the fix, none of the six main or five held-out ones did, but
+that later held-out run is no longer a fair measure.
 
 ## Not yet measured
 
