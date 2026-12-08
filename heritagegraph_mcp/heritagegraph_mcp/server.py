@@ -515,6 +515,28 @@ async def healthz(request):  # pragma: no cover - HTTP only
     return JSONResponse({"ok": True, "server": SERVER_NAME, "version": SERVER_VERSION})
 
 
+async def readiness() -> Dict[str, Any]:
+    """Can the server answer? One cheap ASK against the graph it serves."""
+    st = state()
+    try:
+        with anyio.fail_after(S.sparql_timeout_s):
+            res = await anyio.to_thread.run_sync(st.kg.query, "ASK { ?s ?p ?o }")
+        kg = {"ok": bool(res.get("boolean")), "backend": st.kg.name}
+        if not kg["ok"]:
+            kg["detail"] = "the graph is empty"
+    except (KGError, TimeoutError) as e:
+        kg = {"ok": False, "backend": st.kg.name, "detail": str(e)[:200] or "timed out"}
+    return {"ok": kg["ok"], "kg": kg,
+            "platform": {"api": S.platform_api_url or None, "error": st.records.error}}
+
+
+@mcp.custom_route("/readyz", methods=["GET"])
+async def readyz(request):  # pragma: no cover - HTTP only
+    from starlette.responses import JSONResponse
+    out = await readiness()
+    return JSONResponse(out, status_code=200 if out["ok"] else 503)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     state()  # load ontology + KG eagerly so the first call is fast and errors surface at start
