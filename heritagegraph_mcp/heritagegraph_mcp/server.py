@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional
 
 import anyio
 from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from .config import settings
 from .kg import KGError, make_backend, withheld_note
@@ -53,7 +54,20 @@ fits and otherwise writes a new SPARQL query from the ontology. Every answer inc
 SPARQL it ran. Use hg_search / hg_describe to inspect specific entities, hg_ontology to see
 what the model can express, and hg_sparql for hand-written queries."""
 
-mcp = FastMCP("heritagegraph", instructions=INSTRUCTIONS, host=S.host, port=S.port)
+def transport_security(s) -> Optional[TransportSecuritySettings]:
+    """Host/Origin checks for the MCP endpoint, from MCP_ALLOWED_HOSTS / _ORIGINS.
+
+    None leaves the SDK default: localhost only when bound to localhost, no
+    check when bound to 0.0.0.0, which is how the container runs."""
+    if not s.allowed_hosts:
+        return None
+    return TransportSecuritySettings(enable_dns_rebinding_protection=True,
+                                     allowed_hosts=list(s.allowed_hosts),
+                                     allowed_origins=list(s.allowed_origins))
+
+
+mcp = FastMCP("heritagegraph", instructions=INSTRUCTIONS, host=S.host, port=S.port,
+              transport_security=transport_security(S))
 
 
 # --------------------------------------------------------------------------- #

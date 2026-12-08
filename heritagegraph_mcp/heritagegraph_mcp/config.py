@@ -170,6 +170,13 @@ class Settings:
     # Comma-separated API keys. Empty = public read-only server.
     api_keys: List[str] = field(default_factory=lambda: _list("MCP_API_KEYS"))
     trusted_proxies: List[str] = field(default_factory=lambda: _list("MCP_TRUSTED_PROXIES"))
+    # Host headers the MCP endpoint answers (DNS-rebinding protection), e.g.
+    # "mcp.heritagegraph.xyz,127.0.0.1:*". Empty: only localhost when bound to
+    # localhost, anything when bound to 0.0.0.0 (the SDK's default).
+    allowed_hosts: List[str] = field(default_factory=lambda: _list("MCP_ALLOWED_HOSTS"))
+    # Browser Origins allowed to call the MCP endpoint. Requests without an
+    # Origin (desktop and CLI clients) always pass.
+    allowed_origins: List[str] = field(default_factory=lambda: _list("MCP_ALLOWED_ORIGINS"))
 
     # --- rate limiting ----------------------------------------------------------
     rl_enabled: bool = field(default_factory=lambda: _bool("MCP_RATELIMIT_ENABLED", True))
