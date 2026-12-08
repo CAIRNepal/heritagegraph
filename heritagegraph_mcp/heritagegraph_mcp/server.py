@@ -69,7 +69,48 @@ def transport_security(s) -> Optional[TransportSecuritySettings]:
                                      allowed_origins=list(s.allowed_origins))
 
 
-mcp = FastMCP("heritagegraph", instructions=INSTRUCTIONS, host=S.host, port=S.port,
+PLATFORM_INSTRUCTIONS = """HeritageGraph: the public knowledge graph of the HeritageGraph platform
+(CAIR-Nepal), about cultural heritage in Nepal. It holds {contents}.
+Most records were imported from Wikidata and have not yet been reviewed by a person; each
+answer says which, under "records" and "provenance_note", and links every record to its page
+on the site. Say so when you rely on unreviewed records, and cite the record pages.
+Start with hg_ask for any question in plain language; it reuses a predefined query when one
+fits and otherwise writes a new SPARQL query. Every answer includes the SPARQL it ran. Use
+hg_search / hg_describe to inspect specific entities, hg_qa_list to see the predefined
+questions, and hg_sparql for hand-written queries (they read the published graph only)."""
+
+# Plain names for the classes a graph profile counts.
+_CLASS_NAMES = {
+    "ArchitecturalStructure": "temples and other structures", "E53_Place": "places",
+    "Festival": "festivals", "Deity": "deities", "ReligiousTradition": "religious traditions",
+    "E21_Person": "people",
+}
+
+
+def build_instructions(s) -> str:
+    """The demo text for the bundled data; for a profiled graph (the platform),
+    a description of what that graph actually holds."""
+    import json
+    import re
+    if not s.graph_profile or s.graph_profile.lower() == "none":
+        return INSTRUCTIONS
+    try:
+        with open(s.graph_profile, encoding="utf-8") as f:
+            classes = json.load(f).get("classes") or {}
+    except (OSError, ValueError):
+        return INSTRUCTIONS
+    parts = []
+    for iri, n in sorted(classes.items(), key=lambda kv: -kv[1]):
+        local = re.split(r"[/#]", iri)[-1]
+        name = _CLASS_NAMES.get(local) or re.sub(r"(?<!^)(?=[A-Z])", " ", local).lower()
+        parts.append(f"{name} ({n})")
+    if not parts:
+        return INSTRUCTIONS
+    contents = ", ".join(parts[:-1]) + (" and " if len(parts) > 1 else "") + parts[-1]
+    return PLATFORM_INSTRUCTIONS.format(contents=contents)
+
+
+mcp = FastMCP("heritagegraph", instructions=build_instructions(S), host=S.host, port=S.port,
               transport_security=transport_security(S))
 
 
