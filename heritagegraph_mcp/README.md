@@ -125,6 +125,35 @@ There are three ways to add queries; none of them needs code changes:
   files in `data/` and release. On restart, the new terms are available to the generator and the
   guard, and `hg_status` reports the version.
 
+## Serving the HeritageGraph platform's graph
+
+The bundled ontology (1.1.0) and its 32 competency questions describe a rich
+event-based model: enshrinement events, tenures, custody transfers. The
+platform's public graph is simpler. Temples are `hg:ArchitecturalStructure`,
+placed with `crm:P55_has_current_location`, nested with `hg:located_in`, and
+linked to deities with `hg:dedicated_to`. Three things keep the server honest
+about that difference:
+
+- **The platform vocabulary** (`data/platform/HeritageGraph-platform.ttl`). It
+  is generated from the platform's LinkML schema with
+  `scripts/sync_platform_vocab.py` (`make mcp-vocab`), and loaded alongside the
+  release, so the guard accepts the live graph's own predicates.
+- **A graph profile** (`data/platform/graph-profile.json`, made with
+  `scripts/profile_graph.py`). It records which classes and predicates the
+  data uses and what each class's instances carry. With a profile, prompt lines
+  say how much data each term has, terms with data come first, the prompt gets
+  short notes on how the served data is modelled, and library queries the data
+  cannot answer are skipped. Against the platform only 6 of the 39 bundled
+  queries can return anything.
+- **The platform query pack** (`queries/platform.rq`): queries written in the
+  platform's terms, each tested on a sample of its public graph: temples
+  dedicated to a deity, what is recorded in a place and the places inside it,
+  traditions, Wikidata lookups, map points and dedication counts.
+
+`HG_GRAPH_PROFILE` defaults to the platform profile when `HG_KG_BACKEND=sparql`
+and to none for the bundled demo data. `hg_status` shows which ontologies and
+which profile are loaded, and `hg_qa_list` marks each query `fits_served_data`.
+
 ## Rate limiting and safety
 
 Rate limiting lives in `heritagegraph_mcp/ratelimit.py` and is applied to **every tool** by the
@@ -202,6 +231,6 @@ heritagegraph_mcp/
   ratelimit.py     token buckets, in-flight cap, daily LLM budget, caller identity
 data/              bundled ontology: HeritageGraph 1.1.0 TTL, SHACL, CQs, demonstrator ABox,
                    expected answers, held-out CQ sheet (CC BY 4.0, CAIR-Nepal)
-queries/           starter query pack
-scripts/           load_oxigraph.sh, eval_nl.py
+queries/           starter query pack; platform.rq for the platform's public graph
+scripts/           load_oxigraph.sh, eval_nl.py, sync_platform_vocab.py, profile_graph.py
 ```
