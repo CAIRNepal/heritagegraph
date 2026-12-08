@@ -410,7 +410,14 @@ class OntologyIndex:
             add(anchor)
         lines, used = [], 0
         order = {"class": 0, "object_property": 1, "datatype_property": 2, "individual": 3}
-        for iri in sorted(chosen, key=lambda i: (order.get(self.terms[i].kind, 9), chosen.index(i))):
+        # With a profile, everything the data uses comes before anything it does
+        # not, whatever the kind: an empty class must not crowd a used property
+        # out of the budget.
+        def rank(i: str):
+            unused = bool(self.profile) and self.terms[i].usage == 0
+            return (unused, order.get(self.terms[i].kind, 9), chosen.index(i))
+
+        for iri in sorted(chosen, key=rank):
             ln = self.terms[iri].line()
             if used + len(ln) + 1 > budget_chars:
                 break
