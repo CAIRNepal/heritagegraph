@@ -20,7 +20,9 @@ import re
 import requests
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +116,10 @@ def _sparql_rate_limited(request) -> bool:
     return current > limit
 
 
+# Read-only: queries go to Oxigraph's /query endpoint and change nothing, and the
+# same request already works as GET. Without the exemption every POST from a
+# SPARQL client is rejected by CsrfViewMiddleware.
+@method_decorator(csrf_exempt, name="dispatch")
 class CARESparqlProxyView(View):
     """
     Proxy at /sparql (and /api/v1/sparql) that filters CARE-sensitive triples
