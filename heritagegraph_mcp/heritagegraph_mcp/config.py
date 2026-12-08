@@ -137,6 +137,9 @@ class Settings:
     llm_model: str = field(default_factory=lambda: _env("HG_LLM_MODEL"))
     llm_api_key: str = field(default_factory=lambda: _env("HG_LLM_API_KEY"))
     llm_base_url: str = field(default_factory=lambda: _env("HG_LLM_BASE_URL"))
+    # OpenRouter attribution headers (optional): HTTP-Referer and X-Title.
+    llm_referer: str = field(default_factory=lambda: _env("HG_LLM_REFERER"))
+    llm_title: str = field(default_factory=lambda: _env("HG_LLM_TITLE", "HeritageGraph MCP"))
     llm_timeout_s: float = field(default_factory=lambda: _float("HG_LLM_TIMEOUT_S", 60.0))
     llm_max_tokens: int = field(default_factory=lambda: _int("HG_LLM_MAX_TOKENS", 1500))
     gen_max_attempts: int = field(default_factory=lambda: _int("HG_GEN_MAX_ATTEMPTS", 3))

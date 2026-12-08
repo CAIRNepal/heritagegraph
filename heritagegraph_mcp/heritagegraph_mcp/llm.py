@@ -3,6 +3,8 @@
     anthropic - Anthropic Messages API
     openai    - any OpenAI-compatible /chat/completions server: OpenAI, Ollama
                 (HG_LLM_BASE_URL=http://localhost:11434/v1), vLLM, LM Studio, ...
+    openrouter - OpenRouter (the key the platform's assistant uses); the model
+                must be named, e.g. HG_LLM_MODEL=anthropic/claude-haiku-4.5
     sampling  - MCP sampling: the server asks the *client's* model to complete
                 the prompt. No API key on the server; works with clients that
                 support sampling. Falls back to no-LLM mode where unsupported.
@@ -96,6 +98,30 @@ class OpenAICompatibleLLM:
             raise LLMUnavailable(f"LLM gave no answer: {str(detail)[:200]}") from e
 
 
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
+
+
+class OpenRouterLLM(OpenAICompatibleLLM):
+    """OpenRouter: OpenAI-compatible, plus its optional attribution headers.
+
+    The model must be named (e.g. anthropic/claude-haiku-4.5): OpenRouter has
+    no sensible default, and the bill depends on it."""
+
+    name = "openrouter"
+
+    def __init__(self, api_key: str, model: str, base_url: str = "", timeout_s: float = 60,
+                 referer: str = "", title: str = "", transport: Any = None):
+        if not api_key:
+            raise ValueError("HG_LLM_API_KEY is required for the openrouter provider")
+        if not model:
+            raise ValueError("HG_LLM_MODEL is required for the openrouter provider")
+        super().__init__(api_key, model, base_url or OPENROUTER_URL, timeout_s, transport)
+        if referer:
+            self._headers["http-referer"] = referer
+        if title:
+            self._headers["x-title"] = title
+
+
 class SamplingLLM:
     """Delegates to the connected MCP client's model via sampling/createMessage."""
 
@@ -121,6 +147,9 @@ def make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
     if p == "anthropic":
         return AnthropicLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
                             settings.llm_timeout_s)
+    if p == "openrouter":
+        return OpenRouterLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
+                             settings.llm_timeout_s, settings.llm_referer, settings.llm_title)
     if p in ("openai", "ollama", "vllm"):
         return OpenAICompatibleLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
                                    settings.llm_timeout_s)

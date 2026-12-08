@@ -74,3 +74,39 @@ def test_a_200_without_an_answer_is_unavailable(reply, detail):
 def test_a_200_that_is_not_json_is_unavailable():
     with pytest.raises(LLMUnavailable):
         run(_openai(lambda r: httpx.Response(200, text="<html>gateway</html>")).complete("s", "u"))
+
+
+def test_openrouter_sends_its_headers_to_its_api():
+    from heritagegraph_mcp.llm import OpenRouterLLM
+
+    def handler(request):
+        assert str(request.url) == "https://openrouter.ai/api/v1/chat/completions"
+        assert request.headers["authorization"] == "Bearer or-key"
+        assert request.headers["http-referer"] == "https://heritagegraph.xyz"
+        assert request.headers["x-title"] == "HeritageGraph MCP"
+        assert request.read() and b'"model":"anthropic/claude-haiku-4.5"' in request.read().replace(b" ", b"")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    llm = OpenRouterLLM("or-key", "anthropic/claude-haiku-4.5", referer="https://heritagegraph.xyz",
+                        title="HeritageGraph MCP", transport=httpx.MockTransport(handler))
+    assert run(llm.complete("s", "u")) == "ok"
+
+
+@pytest.mark.parametrize("key,model,missing", [("", "m", "HG_LLM_API_KEY"), ("k", "", "HG_LLM_MODEL")])
+def test_openrouter_needs_a_key_and_a_model(key, model, missing):
+    from heritagegraph_mcp.llm import OpenRouterLLM
+
+    with pytest.raises(ValueError, match=missing):
+        OpenRouterLLM(key, model)
+
+
+def test_make_llm_builds_openrouter(monkeypatch):
+    from heritagegraph_mcp.config import Settings
+    from heritagegraph_mcp.llm import OpenRouterLLM, make_llm
+
+    for k, v in {"HG_LLM_PROVIDER": "openrouter", "HG_LLM_API_KEY": "k", "HG_LLM_MODEL": "m",
+                 "HG_LLM_REFERER": "https://heritagegraph.xyz"}.items():
+        monkeypatch.setenv(k, v)
+    llm = make_llm(Settings())
+    assert isinstance(llm, OpenRouterLLM) and llm.url.startswith("https://openrouter.ai/")
+    assert llm._headers["http-referer"] == "https://heritagegraph.xyz"
