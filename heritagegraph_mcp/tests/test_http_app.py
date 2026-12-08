@@ -135,3 +135,26 @@ def test_not_ready_when_the_graph_is_empty(monkeypatch):
     with TestClient(app, base_url=BASE) as c:
         r = c.get("/readyz")
     assert r.status_code == 503 and r.json()["kg"]["detail"] == "the graph is empty"
+
+
+def test_metrics_are_off_without_a_token(monkeypatch):
+    from heritagegraph_mcp import server
+
+    app = _app(monkeypatch)
+    monkeypatch.setattr(server.S, "metrics_token", "")
+    with TestClient(app, base_url=BASE) as c:
+        assert c.get("/metrics").status_code == 404
+        assert c.get("/metrics", headers={"authorization": "Bearer "}).status_code == 404
+
+
+def test_metrics_need_the_token(monkeypatch):
+    from heritagegraph_mcp import server
+
+    app = _app(monkeypatch, keys=["key1"])
+    monkeypatch.setattr(server.S, "metrics_token", "scrape1")
+    with TestClient(app, base_url=BASE) as c:
+        assert c.get("/metrics").status_code == 404
+        assert c.get("/metrics", headers={"authorization": "Bearer key1"}).status_code == 404
+        r = c.get("/metrics", headers={"authorization": "Bearer scrape1"})
+    assert r.status_code == 200
+    assert "hg_mcp_tool_calls_total" in r.text and "hg_mcp_llm_daily_budget" in r.text
