@@ -1,0 +1,20 @@
+# Queries over the HeritageGraph platform's public graph, written in the terms
+# its data actually uses (see data/platform/graph-profile.json). Each one was
+# run against the platform's public graph before it was added.
+
+# id: structures_dedicated_to
+# question: Which temples or shrines are dedicated to a given deity?
+# keywords: temple, shrine, dedicated, deity, god, goddess, worshipped
+# notes: Resolve the deity's name to an IRI with find_entities first.
+# param: deity iri Deity IRI
+# param: limit int Max rows = 50
+# example: {"deity": "https://cair-nepal.org/heritagegraph/resource/deity/58"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?structure ?structureLabel ?placeLabel WHERE {
+  ?structure hg:dedicated_to {{deity}} .
+  OPTIONAL { ?structure rdfs:label ?structureLabel FILTER(LANGMATCHES(LANG(?structureLabel), "en")) }
+  OPTIONAL { ?structure crm:P55_has_current_location ?place .
+             ?place rdfs:label ?placeLabel FILTER(LANGMATCHES(LANG(?placeLabel), "en")) }
+} ORDER BY ?structureLabel LIMIT {{limit}}
