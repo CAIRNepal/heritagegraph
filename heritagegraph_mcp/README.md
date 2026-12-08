@@ -204,8 +204,9 @@ Client configuration: see `mcp.config.example.json`. For Claude Code:
 ## Tests and evaluation
 
 ```bash
-pytest -q          # 24 tests: guard, limiter, all 32 CQs, packs, learned store,
-                   # NL pipeline with a scripted LLM (hallucinated term -> repair), MCP tools in-memory
+pytest -q          # 106 tests: guard, limiter, all 32 CQs, packs, learned store,
+                   # NL pipeline with a scripted LLM (hallucinated term -> repair), MCP tools in-memory,
+                   # the platform vocabulary and profile, and the platform pack on a sample of its graph
 HG_LLM_PROVIDER=anthropic HG_LLM_API_KEY=... python scripts/eval_nl.py blind-cq
 python scripts/eval_nl.py held-out      # uses the bundled data/held_out_cqs.csv
 ```
