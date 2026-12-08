@@ -179,6 +179,10 @@ class Settings:
     allowed_origins: List[str] = field(default_factory=lambda: _list("MCP_ALLOWED_ORIGINS"))
     # Bearer token Prometheus sends to scrape /metrics. Empty: /metrics answers 404.
     metrics_token: str = field(default_factory=lambda: _env("MCP_METRICS_TOKEN"))
+    # --- logging ----------------------------------------------------------------
+    log_level: str = field(default_factory=lambda: _env("MCP_LOG_LEVEL", "INFO").upper())
+    # One JSON object per line, for a log collector; plain text otherwise.
+    log_json: bool = field(default_factory=lambda: _bool("MCP_LOG_JSON", False))
 
     # --- rate limiting ----------------------------------------------------------
     rl_enabled: bool = field(default_factory=lambda: _bool("MCP_RATELIMIT_ENABLED", True))

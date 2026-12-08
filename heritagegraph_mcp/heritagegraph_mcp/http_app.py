@@ -71,5 +71,8 @@ def build_app(mcp, settings) -> ASGIApp:
 def serve(mcp, settings) -> None:  # pragma: no cover - starts a server
     import uvicorn
 
+    # With JSON logs, leave uvicorn's loggers to the root handler so its lines
+    # come out as JSON too; otherwise keep uvicorn's own formatting.
     uvicorn.run(build_app(mcp, settings), host=settings.host, port=settings.port,
-                log_level="info", proxy_headers=False)
+                log_level=settings.log_level.lower(), proxy_headers=False,
+                log_config=None if settings.log_json else uvicorn.config.LOGGING_CONFIG)

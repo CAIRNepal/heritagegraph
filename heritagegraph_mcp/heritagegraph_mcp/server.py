@@ -573,7 +573,8 @@ async def metrics(request):  # pragma: no cover - HTTP only
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO)
+    from .logs import setup
+    setup(S.log_level, S.log_json)
     state()  # load ontology + KG eagerly so the first call is fast and errors surface at start
     if S.transport in ("http", "streamable-http"):
         from .http_app import serve
