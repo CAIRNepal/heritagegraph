@@ -171,6 +171,7 @@ Images (all multi-stage, non-root, with healthchecks):
 - **Backend** (`Dockerfile.backend`, Python 3.12 slim): `runtime-lean` is the active image. `ocr-worker` is a heavier, suspended target with Tesseract and PyTorch dependencies from `requirements-ocr.txt`.
 - **Curator app** (`heritage_graph_ui/Dockerfile`, Node 20 Alpine): build context is the repository root so `npm run build` can run the generators in `tools/` against `ontology/`. Output is the standalone server, user `nextjs`.
 - **Public site** (`heritage_graph_landing/Dockerfile`, Node 20 Alpine): standalone server. `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_APP_URL` are build arguments because they are inlined at build time.
+- **MCP server** (`heritagegraph_mcp/Dockerfile`, Python 3.12 slim, Dokploy only): the Model Context Protocol server AI assistants connect to, over streamable HTTP on port 8080. It reads `graph/public` through the backend's CARE SPARQL proxy, never Oxigraph, so it sees exactly what an anonymous visitor sees, and it looks up each record's provenance in `kg/graph`. It sends `SPARQL_SERVICE_KEY` for one throttle bucket of its own. Learned queries live on the `mcp-learned` volume.
 
 Persistent volumes: Postgres data, Oxigraph data, static files, media, private gallery media, and (Dokploy) the dataset bundle store and schema overlay. Gallery media and dataset originals must be private and survive deploys.
 
@@ -195,6 +196,10 @@ Defense in depth, outermost first: the proxy terminates TLS and applies security
 | Backend | Oxigraph | HTTP 7878 | SPARQL query and update |
 | Backend | OpenRouter | HTTPS | Assistant chat |
 | Backend | Anthropic | HTTPS | OCR vision (suspended) |
+| AI assistant | MCP server (Dokploy) | HTTPS | MCP over streamable HTTP, bearer API key |
+| MCP server | Backend | HTTP | SPARQL through the CARE proxy; record provenance from `kg/graph` |
+| MCP server | OpenRouter | HTTPS | Writing SPARQL for questions no predefined query answers |
+| Prometheus | MCP server | HTTP 8080 | `/metrics` (internal host only) |
 
 ## Design decisions
 
