@@ -194,3 +194,30 @@ class LanguageLabelTests(TestCase):
         self.assertEqual(
             _language_labels(row, row.name), (("Kumari Ghar", "@ne-Latn"), [])
         )
+
+
+@override_settings(RDF_SYNC_ENABLED=False)
+class WikidataDefaultLabelTests(TestCase):
+    """Wikidata's "mul" (default) label names a record that has no English one."""
+
+    def _run(self, labels):
+        snap = {
+            "_provenance": {"retrieved": "2026-12-08"},
+            "entities": {"Q11378": {**_ent("deity", "x"), "labels": labels}},
+            "media": {},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            json.dump(snap, fh)
+        run_import(Path(fh.name), seeds={})
+        return Deity.objects.get()
+
+    def test_default_label_names_a_record_without_an_english_one(self):
+        deity = self._run({"mul": "Shiva", "ne": "शिव"})
+        self.assertEqual(deity.name, "Shiva")
+        self.assertEqual(deity.labels, {"mul": "Shiva", "ne": "शिव"})
+
+    def test_english_label_still_wins(self):
+        self.assertEqual(self._run({"en": "Lord Shiva", "mul": "Shiva"}).name, "Lord Shiva")
+
+    def test_nepali_label_is_the_last_resort(self):
+        self.assertEqual(self._run({"ne": "शिव"}).name, "शिव")
