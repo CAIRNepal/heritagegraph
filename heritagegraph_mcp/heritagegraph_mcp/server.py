@@ -62,6 +62,11 @@ mcp = FastMCP("heritagegraph", instructions=INSTRUCTIONS, host=S.host, port=S.po
 class State:
     def __init__(self) -> None:
         self.ontology = OntologyIndex(S.ontology_files, S.shapes_file)
+        if S.graph_profile and S.graph_profile.lower() != "none":
+            try:
+                self.ontology.load_profile(S.graph_profile)
+            except OSError as e:
+                log.warning("graph profile not loaded (%s): %s", S.graph_profile, e)
         self.registry = build_registry(S.cq_file, S.query_packs)
         self.store = LearnedStore(S.learned_store)
         self.store.register_approved(self.registry)
