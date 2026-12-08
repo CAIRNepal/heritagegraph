@@ -75,12 +75,34 @@ got an invented answer ("Which Guthi organises Ghode Jatra?" returned every
 festival). After the fix, none of the six main or five held-out ones did, but
 that later held-out run is no longer a fair measure.
 
-## Not yet measured
+## With an LLM
 
-The runs above use no LLM: questions are answered by predefined queries,
-with parameters taken from the names in the question. With an LLM the
-server also writes new queries. To measure that (it calls the model about
-twice per question):
+The same questions with an LLM routing questions and writing new queries
+(`HG_NL_MODE=hybrid`). The held-out set was already used to fix the
+no-LLM path, so its LLM scores are not fair held-out estimates.
+
+| Run | Model | Held-out 25 | Main 40 | Invented answers | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `llm-qwen3.8-27b*` | Qwen 3.8 27B on Groq | 24 | 35 | 2 of 11 | 3 prompts over Groq's 8,000 tokens-a-minute limit fell back to no LLM |
+| `llm-local-qwen2.5-14b*` | Qwen 2.5 14B on Ollama, this machine | 24 | 35 | 0 of 11 | Ollama's default 4,096-token context; longer prompts are cut. About 42 s a question |
+
+What the LLM changes, compared with no LLM:
+
+- It helps where wording is the problem: "Catholic" found Catholicism, and
+  "Which deities belong to Buddhism?" got the deity-only query.
+- It can answer for the wrong entity. Both models routed "Which temples are
+  dedicated to Kali?" to Bhadrakali's temples, which the no-LLM path now
+  declines.
+- It can invent answers. On Groq, "Who founded Boudhanath?" and "Which
+  temples did Araniko design?" ran generated queries whose answer variable
+  was bound only inside `OPTIONAL` blocks, so they returned unrelated
+  records. The server checks that a generated query is safe and uses known
+  terms, not that its answer is tied to what was asked.
+- Totals do not move: the four deities with only Nepali names still fail.
+
+### Running it
+
+It calls the model about twice per question:
 
 ```bash
 HG_KG_BACKEND=sparql HG_SPARQL_ENDPOINT=http://127.0.0.1:8000/api/v1/sparql/ \
