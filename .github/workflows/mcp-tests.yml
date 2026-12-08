@@ -53,3 +53,38 @@ jobs:
 
       - name: Test
         run: pytest -q
+
+  image:
+    # Builds the image the Dokploy mcp service runs and checks it the way a
+    # client would: health, readiness, the key check and one tool call
+    # against the bundled demo data.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: docker build -t heritagegraph-mcp:ci heritagegraph_mcp
+      - name: Start
+        run: |
+          docker run -d --name mcp -p 8080:8080 \
+            -e MCP_API_KEYS=ci-key -e MCP_ALLOWED_HOSTS='127.0.0.1:*' \
+            heritagegraph-mcp:ci
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/healthz && exit 0; sleep 1; done
+          docker logs mcp; exit 1
+      - name: Smoke test
+        run: |
+          pip install "mcp>=1.25.0,<2" httpx
+          python heritagegraph_mcp/scripts/smoke_http.py http://127.0.0.1:8080 --key ci-key
+      - name: Runs as a non-root user
+        run: test "$(docker exec mcp id -u)" != "0"
+      - name: Container is healthy
+        run: |
+          for i in $(seq 1 20); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' mcp)" = healthy ] && exit 0; sleep 3
+          done
+          docker inspect -f '{{json .State.Health}}' mcp; exit 1
+      - name: Logs
+        if: always()
+        run: docker logs mcp || true
