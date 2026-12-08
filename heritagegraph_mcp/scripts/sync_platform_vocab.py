@@ -53,6 +53,18 @@ def _uri(sv, element) -> URIRef:
     return URIRef(sv.get_uri(element, expand=True))
 
 
+def mark_deprecated(g: Graph, sv, iri: URIRef, element) -> None:
+    """Deprecated terms stay declared (old data may use them) but are flagged,
+    so the guard warns and the generator never offers them."""
+    if not element.deprecated:
+        return
+    g.add((iri, OWL.deprecated, Literal(True)))
+    g.add((iri, RDFS.comment, Literal(_text(element.deprecated), lang="en")))
+    replacement = getattr(element, "deprecated_element_has_exact_replacement", None)
+    if replacement:
+        g.add((iri, DCT.isReplacedBy, URIRef(sv.expand_curie(str(replacement)))))
+
+
 def _text(value) -> str:
     return " ".join(str(value or "").split())
 
@@ -93,6 +105,7 @@ def add_classes(g: Graph, sv) -> None:
             if parent:
                 g.add((iri, RDFS.subClassOf, _uri(sv, sv.get_class(parent))))
         add_mappings(g, sv, iri, c)
+        mark_deprecated(g, sv, iri, c)
 
 
 def add_enums(g: Graph, sv) -> None:
@@ -166,6 +179,7 @@ def add_slots(g: Graph, sv) -> None:
             g.add((iri, RDFS.subPropertyOf, _uri(sv, sv.get_slot(slot.is_a))))
         if slot.inverse and slot.inverse in sv.all_slots():
             g.add((iri, OWL.inverseOf, _uri(sv, sv.get_slot(slot.inverse))))
+        mark_deprecated(g, sv, iri, slot)
 
 
 def build(sv) -> Graph:
