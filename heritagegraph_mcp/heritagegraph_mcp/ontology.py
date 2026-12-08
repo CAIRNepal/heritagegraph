@@ -104,6 +104,9 @@ class Term:
     shape_props: List[tuple] = field(default_factory=list)
     # Which loaded ontologies declare the term ("ontology", "platform-vocabulary").
     sources: List[str] = field(default_factory=list)
+    # From the graph profile: instances of a class / triples using a property.
+    # None when no profile is loaded, 0 when the data does not use the term.
+    usage: Optional[int] = None
 
     @property
     def curie(self) -> str:
@@ -146,7 +149,7 @@ class Term:
                 "replaced_by": [compact(r) for r in self.replaced_by],
                 "shape_properties": [{"path": compact(p), "value": compact(v) if v else None}
                                      for p, v in self.shape_props],
-                "declared_in": self.sources}
+                "declared_in": self.sources, "used_in_data": self.usage}
 
 
 def _clean(text: str) -> str:
@@ -198,6 +201,7 @@ class OntologyIndex:
                     self._declared_in[str(subj)].append(name)
             self.graph += part
         self.terms: Dict[str, Term] = {}
+        self.profile: Dict[str, object] = {}
         self.version = ""
         self._build()
         if shapes_path:
@@ -241,6 +245,27 @@ class OntologyIndex:
             props.sort()
             t.shape_props = [(p, v) for _, p, v in props]
         self.has_shapes = True
+
+    # -- graph profile ------------------------------------------------------
+    def load_profile(self, path: str) -> None:
+        """Attach what the served graph actually contains (scripts/profile_graph.py)."""
+        import json
+
+        with open(path, encoding="utf-8") as f:
+            self.profile = json.load(f)
+        classes = self.profile.get("classes", {})
+        predicates = self.profile.get("predicates", {})
+        for iri, t in self.terms.items():
+            if t.kind == "class":
+                t.usage = int(classes.get(iri, 0))
+            elif t.kind.endswith("property"):
+                t.usage = int(predicates.get(iri, 0))
+
+    def is_used(self, iri: str) -> bool:
+        """True when no profile is loaded (nothing to go on) or the data uses the term."""
+        if not self.profile:
+            return True
+        return iri in self.profile.get("classes", {}) or iri in self.profile.get("predicates", {})
 
     # -- construction --------------------------------------------------------
     def _build(self) -> None:
