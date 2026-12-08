@@ -83,7 +83,17 @@ class OpenAICompatibleLLM:
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": user}]}
         r = await _post(self.url, body, self._headers, self._timeout, self._transport)
-        return r.json()["choices"][0]["message"]["content"] or ""
+        try:
+            data = r.json()
+        except ValueError as e:
+            raise LLMUnavailable("LLM gave no answer: the reply was not JSON") from e
+        try:
+            return data["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError) as e:
+            # OpenRouter reports an upstream failure as 200 with {"error": ...}.
+            err = data.get("error") if isinstance(data, dict) else None
+            detail = (err.get("message") if isinstance(err, dict) else err) or "no choices in the reply"
+            raise LLMUnavailable(f"LLM gave no answer: {str(detail)[:200]}") from e
 
 
 class SamplingLLM:

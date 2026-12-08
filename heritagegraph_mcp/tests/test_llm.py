@@ -59,3 +59,18 @@ def test_connection_failures_are_unavailable(make):
 
     with pytest.raises(LLMUnavailable, match="ConnectError"):
         run(make(handler).complete("s", "u"))
+
+
+@pytest.mark.parametrize("reply,detail", [
+    ({"error": {"message": "Provider returned error", "code": 502}}, "Provider returned error"),
+    ({"choices": []}, "no choices"),
+    ({"choices": [{}]}, "no choices"),
+])
+def test_a_200_without_an_answer_is_unavailable(reply, detail):
+    with pytest.raises(LLMUnavailable, match=detail):
+        run(_openai(lambda r: httpx.Response(200, json=reply)).complete("s", "u"))
+
+
+def test_a_200_that_is_not_json_is_unavailable():
+    with pytest.raises(LLMUnavailable):
+        run(_openai(lambda r: httpx.Response(200, text="<html>gateway</html>")).complete("s", "u"))
