@@ -34,6 +34,7 @@ from .config import settings
 from .kg import KGError, make_backend, withheld_note
 from .learned import LearnedStore, register_one
 from .llm import make_llm
+from .logs import log_call
 from .metrics import METRICS, outcome_of
 from .nlq import NLQueryEngine, simplify_rows
 from .ontology import OntologyIndex, compact
@@ -156,7 +157,10 @@ def guarded(bucket: str, cost: float = 1.0, admin: bool = False):
         async def wrapper(*args, **kwargs):
             started = time.monotonic()
             result = await checked(*args, **kwargs)
-            METRICS.record(fn.__name__, outcome_of(result), time.monotonic() - started)
+            elapsed, outcome = time.monotonic() - started, outcome_of(result)
+            METRICS.record(fn.__name__, outcome, elapsed)
+            ctx = kwargs.get("ctx")
+            log_call(fn.__name__, outcome, elapsed, caller_key(_headers(ctx), _peer(ctx), S.trusted_proxies))
             return result
 
         async def checked(*args, **kwargs):
