@@ -337,7 +337,7 @@ async def hg_ontology(term: str = "", search: str = "", kind: str = "", limit: i
     if search:
         kinds = [kind] if kind else None
         return {"terms": [x.as_dict() for x in o.search(search, kinds, k=min(max(limit, 1), 50))]}
-    return {"version": o.version, "counts": o.stats(),
+    return {"version": o.version, "versions": o.versions, "counts": o.stats(),
             "top_classes": sorted(t.curie for t in o.terms.values()
                                   if t.kind == "class" and not t.deprecated and t.iri.startswith(
                                       "https://cair-nepal.org/heritagegraph/"))}
@@ -377,7 +377,8 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
     return {
         "server": SERVER_NAME, "version": SERVER_VERSION,
         "kg": {"backend": st.kg.name, "triples": n, "reasoning": getattr(st.kg, "reasoning", "store")},
-        "ontology": {"version": st.ontology.version, "shapes_loaded": st.ontology.has_shapes,
+        "ontology": {"version": st.ontology.version, "versions": st.ontology.versions,
+                     "shapes_loaded": st.ontology.has_shapes,
                      **st.ontology.stats()},
         "queries": st.registry.categories(),
         "nl": {"mode": S.nl_mode, "llm_provider": S.llm_provider or "none",
@@ -398,7 +399,8 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
 def ontology_overview() -> str:
     """Compact listing of HeritageGraph classes and their SHACL-declared properties."""
     o = state().ontology
-    lines = [f"HeritageGraph ontology {o.version}", ""]
+    loaded = ", ".join(f"{iri.rsplit('/', 1)[-1] or iri} {v}" for iri, v in o.versions.items())
+    lines = [f"HeritageGraph ontology {o.version} (loaded: {loaded})", ""]
     for t in sorted(o.terms.values(), key=lambda t: t.curie):
         if t.kind == "class" and not t.deprecated and t.iri.startswith("https://cair-nepal.org/heritagegraph/"):
             lines.append(t.line())
