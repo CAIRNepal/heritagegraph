@@ -28,10 +28,26 @@ class LLM(Protocol):
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str: ...
 
 
+async def _post(url: str, body: dict, headers: dict, timeout: float, transport: Any = None) -> httpx.Response:
+    """POST to a model API. Any failure to get an answer is LLMUnavailable, so
+    callers fall back to the no-LLM path instead of failing the tool call."""
+    try:
+        async with httpx.AsyncClient(timeout=timeout, transport=transport) as c:
+            r = await c.post(url, json=body, headers=headers)
+    except httpx.TimeoutException as e:
+        raise LLMUnavailable("LLM timed out") from e
+    except httpx.HTTPError as e:
+        raise LLMUnavailable(f"Could not reach the LLM: {e.__class__.__name__}") from e
+    if r.status_code >= 400:
+        raise LLMUnavailable(f"LLM error HTTP {r.status_code}: {r.text[:200]}")
+    return r
+
+
 class AnthropicLLM:
     name = "anthropic"
 
-    def __init__(self, api_key: str, model: str = "", base_url: str = "", timeout_s: float = 60):
+    def __init__(self, api_key: str, model: str = "", base_url: str = "", timeout_s: float = 60,
+                 transport: Any = None):
         if not api_key:
             raise ValueError("HG_LLM_API_KEY is required for the anthropic provider")
         self.model = model or "claude-sonnet-5-5"
@@ -39,14 +55,12 @@ class AnthropicLLM:
         self._headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01",
                          "content-type": "application/json"}
         self._timeout = timeout_s
+        self._transport = transport
 
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
         body = {"model": self.model, "max_tokens": max_tokens, "system": system,
                 "messages": [{"role": "user", "content": user}], "temperature": 0}
-        async with httpx.AsyncClient(timeout=self._timeout) as c:
-            r = await c.post(self.url, json=body, headers=self._headers)
-        if r.status_code >= 400:
-            raise LLMUnavailable(f"LLM error HTTP {r.status_code}: {r.text[:200]}")
+        r = await _post(self.url, body, self._headers, self._timeout, self._transport)
         data = r.json()
         return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
 
@@ -54,22 +68,21 @@ class AnthropicLLM:
 class OpenAICompatibleLLM:
     name = "openai"
 
-    def __init__(self, api_key: str = "", model: str = "", base_url: str = "", timeout_s: float = 60):
+    def __init__(self, api_key: str = "", model: str = "", base_url: str = "", timeout_s: float = 60,
+                 transport: Any = None):
         self.model = model or "gpt-4o-mini"
         self.url = (base_url or "https://api.openai.com/v1").rstrip("/") + "/chat/completions"
         self._headers = {"content-type": "application/json"}
         if api_key:
             self._headers["authorization"] = f"Bearer {api_key}"
         self._timeout = timeout_s
+        self._transport = transport
 
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
         body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0,
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": user}]}
-        async with httpx.AsyncClient(timeout=self._timeout) as c:
-            r = await c.post(self.url, json=body, headers=self._headers)
-        if r.status_code >= 400:
-            raise LLMUnavailable(f"LLM error HTTP {r.status_code}: {r.text[:200]}")
+        r = await _post(self.url, body, self._headers, self._timeout, self._transport)
         return r.json()["choices"][0]["message"]["content"] or ""
 
 
