@@ -245,10 +245,12 @@ class NLQueryEngine:
                 notes.append(f"no LLM configured; best lexical match {top_q.id} (score {top_s})")
                 return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
             return None, notes
+        def _param(p) -> str:
+            return f"{p.name}({p.type}{'' if p.required else ', optional'})"
+
         cands = "\n".join(
             f"- id={q.id} | {q.question}"
-            + (f" | params: {', '.join(f'{p.name}({p.type}{'' if p.required else ', optional'})' for p in q.params)}"
-               if q.params else "")
+            + (" | params: " + ", ".join(_param(p) for p in q.params) if q.params else "")
             for _, q in ranked)
         ents = "\n".join(f"- {e['label']} <{e['iri']}> {e['type']}" for e in entities) or "(none found)"
         raw = await self._llm(llm, ROUTE_SYSTEM,
