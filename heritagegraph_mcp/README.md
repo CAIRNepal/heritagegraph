@@ -55,7 +55,10 @@ flowchart LR
 2. **Route.** The question is ranked lexically against every query in the library. A near-verbatim
    match runs straight away with no LLM call. Otherwise the LLM sees the top candidates and picks one
    only if its results contain everything asked. It is told the library is a starting set and is
-   instructed **not** to force a match.
+   instructed **not** to force a match. With no LLM configured, a library query that needs an IRI
+   (a place, a deity) still runs when its parameter declares a class (`# range:`) and the question
+   names an entity of that class. The longest name written out in full wins ("Kathmandu District"
+   over "Kathmandu"), and the answer's notes say which entity was used and what else matched.
 3. **Generate** when nothing fits. The prompt is built from what the repo itself provides:
    - the slice of `HeritageGraph.ttl` relevant to the question (BM25 over labels, local names and
      definitions, expanded one hop along domain and range);
@@ -114,12 +117,15 @@ There are three ways to add queries; none of them needs code changes:
   # question: Which temples or structures enshrine a given deity?
   # keywords: shrine, enshrined, god, goddess
   # param: deity iri Deity IRI
+  # range: deity hg:Deity
   # param: limit int Max rows = 50
   PREFIX hg: <https://cair-nepal.org/heritagegraph/>
   SELECT ?structure WHERE { ?e hg:enshrinedDeity {{deity}} ; hg:enshrinedInStructure ?structure } LIMIT {{limit}}
   ```
 
-  Files in the `# CQn: question` format of `cq-abox-32.rq` also load.
+  A `# range:` line names the classes an `iri` parameter takes; `hg_ask` uses it to fill the
+  parameter from the question when there is no LLM. Files in the `# CQn: question` format of
+  `cq-abox-32.rq` also load.
 - **Learned queries.** These come from `hg_ask` (see step 6 above).
 - **Ontology updates.** The ontology is part of the codebase. To ship a new version, replace the
   files in `data/` and release. On restart, the new terms are available to the generator and the
@@ -153,6 +159,49 @@ about that difference:
 `HG_GRAPH_PROFILE` defaults to the platform profile when `HG_KG_BACKEND=sparql`
 and to none for the bundled demo data. `hg_status` shows which ontologies and
 which profile are loaded, and `hg_qa_list` marks each query `fits_served_data`.
+
+## Reading the live platform
+
+Point the server at the platform's CARE SPARQL proxy, never at Oxigraph
+directly:
+
+```bash
+HG_KG_BACKEND=sparql HG_SPARQL_ENDPOINT=https://<api-host>/api/v1/sparql/ python -m heritagegraph_mcp
+```
+
+- **One graph.** The platform publishes into the named graph
+  `https://cair-nepal.org/heritagegraph/graph/public`; its default graph is
+  empty. The server adds `FROM <graph/public>` to every query
+  (`HG_DEFAULT_GRAPH`, set by default with `HG_KG_BACKEND=sparql`), which also
+  hides every other graph, `GRAPH ?g` included. A query that brings its own
+  `FROM` or `FROM NAMED` is refused.
+- **Restricted records.** A record whose access tier is not `public` never
+  enters `graph/public` (`is_published_for_rdf` in
+  `heritage_graph/apps/cidoc_data/publication_policy.py`), so the server cannot
+  return it. The proxy reports the tiers it hides in `X-CARE-Tiers-Hidden`;
+  answers carry that as `withheld`, with a note.
+- **Record links and provenance.** Each record IRI in an answer gets its page on
+  the site (`HG_SITE_URL`, default `https://heritagegraph.xyz`) and a
+  provenance tier read from the platform's graph API
+  (`/api/v1/cidoc/kg/graph/?scope=reviewed`, cached for
+  `HG_RECORD_SOURCES_TTL_S` seconds). The tiers follow the site's own rule
+  (`provenance-tier.ts`): a Wikidata or DANAM import stays "Imported from
+  Wikidata, not yet reviewed" whatever its status, and answers that rely on
+  such records say so in `provenance_note`. `HG_PLATFORM_API_URL` defaults to
+  the origin of `HG_SPARQL_ENDPOINT`.
+- **Status.** `hg_status` reports the API, site, graph and how many records have
+  a known source, with the last error if the API could not be reached.
+
+To test the whole chain on a laptop, serve a copy of an Oxigraph store, run the
+platform against it, and run the end-to-end tests:
+
+```bash
+python scripts/serve_store.py --store /path/to/oxigraph_db-copy --port 7879
+cd ../heritage_graph && RDF_QUERY_URL=http://127.0.0.1:7879 python manage.py runserver 127.0.0.1:8000
+HG_E2E_ENDPOINT=http://127.0.0.1:8000/api/v1/sparql/ pytest tests/test_live_platform.py
+```
+
+`RDF_QUERY_URL` is the store's base URL; the proxy adds `/query` itself.
 
 ## Rate limiting and safety
 
@@ -204,9 +253,11 @@ Client configuration: see `mcp.config.example.json`. For Claude Code:
 ## Tests and evaluation
 
 ```bash
-pytest -q          # 106 tests: guard, limiter, all 32 CQs, packs, learned store,
+pytest -q          # 164 tests: guard, limiter, all 32 CQs, packs, learned store,
                    # NL pipeline with a scripted LLM (hallucinated term -> repair), MCP tools in-memory,
-                   # the platform vocabulary and profile, and the platform pack on a sample of its graph
+                   # the platform vocabulary and profile, the platform pack on a sample of its graph,
+                   # graph scoping, record links and tiers, withheld notes, parameter filling
+HG_E2E_ENDPOINT=http://127.0.0.1:8000/api/v1/sparql/ pytest tests/test_live_platform.py   # a running platform
 HG_LLM_PROVIDER=anthropic HG_LLM_API_KEY=... python scripts/eval_nl.py blind-cq
 python scripts/eval_nl.py held-out      # uses the bundled data/held_out_cqs.csv
 ```
