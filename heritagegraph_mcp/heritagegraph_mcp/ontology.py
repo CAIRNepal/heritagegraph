@@ -132,6 +132,14 @@ class Term:
             s = f"{c} [individual]"
             if self.parents:
                 s += " a " + compact(self.parents[0])
+        if self.usage is not None and self.kind != "individual":
+            # With a graph profile, say whether a query on this term can return anything.
+            s += f" [{self.usage} in the data]" if self.usage else " [not in the data]"
+        if self.kind == "class" and self.observed_props:
+            carried = ", ".join(
+                f"{compact(p)}->{compact(v) if v.startswith('http') else v}"
+                for p, v, _ in self.observed_props[:6])
+            s += f" carries {carried}"
         if self.definition:
             s += f" : {self.definition[:180]}"
         elif self.label:
