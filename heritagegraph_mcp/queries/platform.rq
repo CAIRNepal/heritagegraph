@@ -18,3 +18,22 @@ SELECT DISTINCT ?structure ?structureLabel ?placeLabel WHERE {
   OPTIONAL { ?structure crm:P55_has_current_location ?place .
              ?place rdfs:label ?placeLabel FILTER(LANGMATCHES(LANG(?placeLabel), "en")) }
 } ORDER BY ?structureLabel LIMIT {{limit}}
+
+# id: records_in_place
+# question: What heritage is recorded in a given place, including places inside it?
+# keywords: in, located, place, city, district, town, village, where, nearby
+# notes: Follows crm:P55_has_current_location to the record's place, then hg:located_in upwards,
+# notes: so asking about a district also finds temples in its towns.
+# param: place iri Place IRI
+# param: limit int Max rows = 100
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?record ?recordLabel ?type ?inPlaceLabel WHERE {
+  ?record crm:P55_has_current_location ?inPlace .
+  ?inPlace hg:located_in* {{place}} .
+  ?record a ?type .
+  OPTIONAL { ?record rdfs:label ?recordLabel FILTER(LANGMATCHES(LANG(?recordLabel), "en")) }
+  OPTIONAL { ?inPlace rdfs:label ?inPlaceLabel FILTER(LANGMATCHES(LANG(?inPlaceLabel), "en")) }
+} ORDER BY ?inPlaceLabel ?recordLabel LIMIT {{limit}}
