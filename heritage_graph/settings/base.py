@@ -207,6 +207,14 @@ LANDING_SERVER_KEY = os.environ.get("LANDING_SERVER_KEY", "")
 # reads its own limit. Every request there can scan the whole store.
 SPARQL_THROTTLE_RATE = os.environ.get("THROTTLE_SPARQL", "20/min")
 
+# Shared secret a trusted service (the MCP server) sends to the SPARQL proxy as
+# X-HeritageGraph-Server-Key. All its users arrive from one IP, so it gets one
+# bucket of its own at SPARQL_SERVICE_THROTTLE_RATE instead of the per-IP limit.
+# Separate from LANDING_SERVER_KEY so each key unlocks only its own budget.
+# Empty disables it. The CARE filter is the same as for any anonymous caller.
+SPARQL_SERVICE_KEY = os.environ.get("SPARQL_SERVICE_KEY", "")
+SPARQL_SERVICE_THROTTLE_RATE = os.environ.get("THROTTLE_SPARQL_SERVICE", "600/min")
+
 # Sessions: Redis-backed when REDIS_URL is set (see caching.py); DB fallback otherwise.
 _redis_url = os.environ.get("REDIS_URL", "").strip()
 if _redis_url:
