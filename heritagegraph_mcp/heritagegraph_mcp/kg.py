@@ -16,11 +16,61 @@ Both return results in one normalised shape:
 
 from __future__ import annotations
 
+import re
 import threading
 from typing import Any, Dict, List, Protocol
 
 import httpx
 from rdflib import BNode, Graph, Literal, URIRef
+
+_MASK = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|<[^<>\s]*>|#[^\n]*')
+
+
+def _masked(sparql: str) -> str:
+    """The query with strings, IRIs and comments blanked to spaces (same length),
+    so keywords and braces can be found without being fooled by their contents."""
+    return _MASK.sub(lambda m: " " * len(m.group(0)), sparql)
+
+
+def scope_to_graph(sparql: str, graph: str) -> str:
+    """Add ``FROM <graph>`` so the query reads only that named graph.
+
+    With a FROM clause and no FROM NAMED, the query's default graph is that
+    graph and no other graph is visible, not even through GRAPH <...>. The
+    clause goes after the query form and before the top-level WHERE (or the
+    group that starts the pattern), which is where SPARQL requires it.
+    """
+    if not graph:
+        return sparql
+    masked = _masked(sparql)
+    clause = f" FROM <{graph}> "
+    depth = 0
+    form = re.search(r"\b(SELECT|ASK|CONSTRUCT|DESCRIBE)\b", masked, re.IGNORECASE)
+    if form is None:
+        return sparql
+    i = form.end()
+    describe = form.group(1).upper() == "DESCRIBE"
+    construct = form.group(1).upper() == "CONSTRUCT"
+    template_done = not construct
+    while i < len(masked):
+        ch = masked[i]
+        if ch == "{":
+            if depth == 0 and template_done:
+                return sparql[:i] + clause + sparql[i:]
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0 and construct:
+                template_done = True
+        elif depth == 0 and re.match(r"WHERE\b", masked[i:i + 6], re.IGNORECASE) and \
+                (i == 0 or not masked[i - 1].isalnum()):
+            return sparql[:i] + clause + sparql[i:]
+        elif depth == 0 and describe and re.match(r"(ORDER|LIMIT|OFFSET|VALUES)\b", masked[i:i + 6],
+                                                   re.IGNORECASE) and not masked[i - 1].isalnum():
+            return sparql[:i] + clause + sparql[i:]
+        i += 1
+    # DESCRIBE <iri> with nothing after it.
+    return sparql.rstrip() + clause.rstrip() if describe else sparql
 
 
 class KGError(RuntimeError):
