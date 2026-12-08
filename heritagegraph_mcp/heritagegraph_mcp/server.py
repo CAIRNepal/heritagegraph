@@ -450,6 +450,7 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
                      **st.ontology.stats()},
         "platform": {"api": S.platform_api_url or None, "site": S.site_url or None,
                      "graph": S.default_graph or None, "record_sources": sources,
+                     "service_key": bool(S.platform_service_key),
                      "error": st.records.error},
         "graph_profile": ({k: st.ontology.profile.get(k) for k in ("graph", "profiled_on", "triples")}
                           if st.ontology.profile else None),

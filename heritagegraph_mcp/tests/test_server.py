@@ -22,6 +22,15 @@ def test_tools_listed_and_status():
     assert st["ontology"]["version"] == "1.1.0" and st["kg"]["triples"] > 1000
 
 
+def test_status_says_whether_a_service_key_is_set_but_never_shows_it(monkeypatch):
+    from heritagegraph_mcp import server
+
+    monkeypatch.setattr(server.S, "platform_service_key", "sekrit-123")
+    _, st = call("hg_status", {})
+    assert st["platform"]["service_key"] is True
+    assert "sekrit-123" not in json.dumps(st)
+
+
 def test_qa_run_and_search():
     _, r = call("hg_qa_run", {"query_id": "cq7"})
     assert r["row_count"] > 0 and r["rows"][0]
