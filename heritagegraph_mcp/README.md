@@ -282,8 +282,9 @@ queries; `hg_status` shows why the LLM is off (`nl.llm_error`).
 To check a deployment: `python scripts/smoke_http.py https://<mcp host> --key <key>`
 (or `make mcp-smoke`, or the manual **MCP smoke test** workflow).
 
-Client configuration: see `mcp.config.example.json`. For Claude Code:
-`claude mcp add heritagegraph -- python -m heritagegraph_mcp`.
+Client configuration: see `mcp.config.example.json`. For Claude Code, locally:
+`claude mcp add heritagegraph -- python -m heritagegraph_mcp`; the hosted server:
+`claude mcp add --transport http heritagegraph https://mcp.heritagegraph.xyz/mcp --header "Authorization: Bearer <key>"`.
 
 ## Tests and evaluation
 
