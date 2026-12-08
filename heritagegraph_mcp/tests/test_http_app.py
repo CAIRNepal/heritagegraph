@@ -64,3 +64,42 @@ def test_only_the_protected_path_and_below_are_guarded():
     mw = ApiKeyMiddleware(None, ["k"], protected=("/mcp/",))
     assert mw._guards("/mcp") and mw._guards("/mcp/x")
     assert not mw._guards("/mcpx") and not mw._guards("/healthz")
+
+
+def _secured_app(monkeypatch, hosts, origins=()):
+    from heritagegraph_mcp import server
+
+    monkeypatch.setattr(server.S, "api_keys", [])
+    monkeypatch.setattr(server.S, "admin_keys", [])
+    monkeypatch.setattr(server.S, "allowed_hosts", list(hosts))
+    monkeypatch.setattr(server.S, "allowed_origins", list(origins))
+    monkeypatch.setattr(server.mcp.settings, "transport_security", server.transport_security(server.S))
+    server.mcp._session_manager = None
+    return build_app(server.mcp, server.S)
+
+
+def test_no_allowed_hosts_keeps_the_sdk_default():
+    from heritagegraph_mcp.config import Settings
+    from heritagegraph_mcp.server import transport_security
+
+    assert transport_security(Settings()) is None
+
+
+def test_an_allowed_host_is_answered(monkeypatch):
+    app = _secured_app(monkeypatch, ["mcp.heritagegraph.xyz"])
+    with TestClient(app, base_url="https://mcp.heritagegraph.xyz") as c:
+        assert c.post("/mcp", json=INIT, headers=HEADERS).status_code == 200
+
+
+def test_another_host_is_refused(monkeypatch):
+    app = _secured_app(monkeypatch, ["mcp.heritagegraph.xyz"])
+    with TestClient(app, base_url="https://evil.example") as c:
+        assert c.post("/mcp", json=INIT, headers=HEADERS).status_code == 421
+
+
+def test_browser_origins_must_be_listed(monkeypatch):
+    app = _secured_app(monkeypatch, ["mcp.heritagegraph.xyz"], ["https://heritagegraph.xyz"])
+    with TestClient(app, base_url="https://mcp.heritagegraph.xyz") as c:
+        ok = c.post("/mcp", json=INIT, headers={**HEADERS, "origin": "https://heritagegraph.xyz"})
+        bad = c.post("/mcp", json=INIT, headers={**HEADERS, "origin": "https://evil.example"})
+    assert ok.status_code == 200 and bad.status_code == 403
