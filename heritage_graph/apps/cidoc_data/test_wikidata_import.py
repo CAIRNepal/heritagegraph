@@ -217,7 +217,8 @@ class WikidataDefaultLabelTests(TestCase):
         self.assertEqual(deity.labels, {"mul": "Shiva", "ne": "शिव"})
 
     def test_english_label_still_wins(self):
-        self.assertEqual(self._run({"en": "Lord Shiva", "mul": "Shiva"}).name, "Lord Shiva")
+        deity = self._run({"en": "Lord Shiva", "mul": "Shiva"})
+        self.assertEqual(deity.name, "Lord Shiva")
 
     def test_nepali_label_is_the_last_resort(self):
         self.assertEqual(self._run({"ne": "शिव"}).name, "शिव")
