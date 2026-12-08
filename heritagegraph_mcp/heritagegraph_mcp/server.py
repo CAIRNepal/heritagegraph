@@ -617,7 +617,8 @@ async def metrics(request):  # pragma: no cover - HTTP only
     from .http_app import key_ok
     auth = request.headers.get("authorization", "")
     token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-    if not S.metrics_token or not key_ok(token, [S.metrics_token]):
+    internal = request.headers.get("host", "") in S.metrics_hosts
+    if not internal and not (S.metrics_token and key_ok(token, [S.metrics_token])):
         return PlainTextResponse("Not Found", status_code=404)
     return PlainTextResponse(metrics_text(), media_type="text/plain; version=0.0.4")
 

@@ -182,6 +182,10 @@ class Settings:
     allowed_origins: List[str] = field(default_factory=lambda: _list("MCP_ALLOWED_ORIGINS"))
     # Bearer token Prometheus sends to scrape /metrics. Empty: /metrics answers 404.
     metrics_token: str = field(default_factory=lambda: _env("MCP_METRICS_TOKEN"))
+    # Host headers for which /metrics answers without the token: the internal
+    # service name Prometheus scrapes (e.g. "mcp:8080"). The public proxy routes
+    # by Host, so a request from outside never arrives with one of these.
+    metrics_hosts: List[str] = field(default_factory=lambda: _list("MCP_METRICS_HOSTS"))
     # --- logging ----------------------------------------------------------------
     log_level: str = field(default_factory=lambda: _env("MCP_LOG_LEVEL", "INFO").upper())
     # One JSON object per line, for a log collector; plain text otherwise.

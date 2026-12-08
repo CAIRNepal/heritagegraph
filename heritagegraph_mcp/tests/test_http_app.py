@@ -158,3 +158,14 @@ def test_metrics_need_the_token(monkeypatch):
         r = c.get("/metrics", headers={"authorization": "Bearer scrape1"})
     assert r.status_code == 200
     assert "hg_mcp_tool_calls_total" in r.text and "hg_mcp_llm_daily_budget" in r.text
+
+
+def test_metrics_answer_the_internal_host_without_a_token(monkeypatch):
+    from heritagegraph_mcp import server
+
+    monkeypatch.setattr(server.S, "metrics_token", "")
+    monkeypatch.setattr(server.S, "metrics_hosts", ["mcp:8080"])
+    with TestClient(_app(monkeypatch), base_url="http://mcp:8080") as c:
+        assert c.get("/metrics").status_code == 200
+    with TestClient(_app(monkeypatch), base_url="https://mcp.heritagegraph.xyz") as c:
+        assert c.get("/metrics").status_code == 404
