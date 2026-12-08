@@ -10,10 +10,20 @@ on:
     paths:
       - "heritagegraph_mcp/**"
       - ".github/workflows/mcp-tests.yml"
+      # The MCP vocabulary is generated from these; a change must regenerate it.
+      - "ontology/HeritageGraph.yaml"
+      - "tools/ui-classmap.yaml"
+      - "heritage_graph/apps/cidoc_data/wikidata_import.py"
+      - "heritage_graph/apps/cidoc_data/public_catalog.py"
   pull_request:
     paths:
       - "heritagegraph_mcp/**"
       - ".github/workflows/mcp-tests.yml"
+      # The MCP vocabulary is generated from these; a change must regenerate it.
+      - "ontology/HeritageGraph.yaml"
+      - "tools/ui-classmap.yaml"
+      - "heritage_graph/apps/cidoc_data/wikidata_import.py"
+      - "heritage_graph/apps/cidoc_data/public_catalog.py"
 
 jobs:
   mcp:
@@ -33,10 +43,13 @@ jobs:
           cache-dependency-path: heritagegraph_mcp/pyproject.toml
 
       - name: Install
-        run: pip install -e ".[dev,reasoning]" ruff
+        run: pip install -e ".[dev,reasoning,sync]" ruff
 
       - name: Lint
         run: ruff check .
+
+      - name: Platform vocabulary is current
+        run: python scripts/sync_platform_vocab.py --check
 
       - name: Test
         run: pytest -q
