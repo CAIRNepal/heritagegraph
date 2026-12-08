@@ -173,9 +173,14 @@ def _named(g: Graph, node) -> List[str]:
 
 
 class OntologyIndex:
-    def __init__(self, path: str, shapes_path: str = ""):
+    def __init__(self, path, shapes_path: str = ""):
+        """``path`` is one ontology file or a list of them. Several files are
+        merged into one index: the bundled HeritageGraph release and the
+        platform vocabulary generated from the live schema, for example."""
+        self.paths: List[str] = [path] if isinstance(path, str) else [p for p in path if p]
         self.graph = Graph()
-        self.graph.parse(path)
+        for p in self.paths:
+            self.graph.parse(p)
         self.terms: Dict[str, Term] = {}
         self.version = ""
         self._build()
