@@ -30,6 +30,7 @@ import anyio
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
+from . import __version__
 from .config import settings
 from .kg import KGError, make_backend, withheld_note
 from .learned import LearnedStore, register_one
@@ -45,7 +46,7 @@ from .sparql_guard import QueryRejected, SparqlGuard
 
 log = logging.getLogger("heritagegraph_mcp")
 SERVER_NAME = "org.cair-nepal/heritagegraph"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = __version__
 
 S = settings()
 
