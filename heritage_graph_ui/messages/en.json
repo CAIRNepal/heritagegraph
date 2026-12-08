@@ -1230,6 +1230,20 @@
       "heading": "LUX attribution",
       "body": "Yale University Art Gallery LUX data is used under its terms as a linked external authority. HeritageGraph stores stubs in <code>imported/lux</code> and links curated entities with <code>skos:exactMatch</code>; Yale IRIs are not served as an isolated dump in the museum view."
     },
+    "assistant": {
+      "heading": "Use it from an AI assistant",
+      "intro": "HeritageGraph runs a Model Context Protocol (MCP) server, so assistants such as Claude can answer questions from the published graph. Every answer includes the SPARQL query it ran and links each record to its page.",
+      "endpoint": "Endpoint",
+      "addClaude": "Add it to Claude Code",
+      "key": "API key",
+      "keyValue": "Send it as <code>Authorization: Bearer</code>. Ask the HeritageGraph team for one.",
+      "points": {
+        "reads": "<term>What it reads.</term> The published graph only, through the same access filter as the public SPARQL endpoint: records that are not public are never in it.",
+        "provenance": "<term>Provenance.</term> Answers say which records were imported from Wikidata and not yet reviewed by a person.",
+        "noGuess": "<term>No guessing.</term> When no predefined query fits and no language model is available, it says so instead of answering a different question.",
+        "evaluation": "<term>Measured.</term> Without a language model it answered 20 of 25 held-out questions correctly and gave no invented answer to questions the graph cannot answer (<code>heritagegraph_mcp/eval/platform</code>)."
+      }
+    },
     "cta": {
       "museum": "Open Heritage Museum (live)",
       "about": "About HeritageGraph"
