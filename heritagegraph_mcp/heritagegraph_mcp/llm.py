@@ -15,6 +15,7 @@ the caller (nlq.py) with a semaphore and the daily budget.
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any, Optional, Protocol
 
 import httpx
@@ -30,16 +31,38 @@ class LLM(Protocol):
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str: ...
 
 
-async def _post(url: str, body: dict, headers: dict, timeout: float, transport: Any = None) -> httpx.Response:
-    """POST to a model API. Any failure to get an answer is LLMUnavailable, so
-    callers fall back to the no-LLM path instead of failing the tool call."""
+def _retry_after(r: httpx.Response, attempt: int) -> float:
+    """Seconds to wait before retrying a 429: the server's Retry-After when it
+    gives one in seconds, else 2, 4, 8 ... seconds."""
     try:
-        async with httpx.AsyncClient(timeout=timeout, transport=transport) as c:
-            r = await c.post(url, json=body, headers=headers)
-    except httpx.TimeoutException as e:
-        raise LLMUnavailable("LLM timed out") from e
-    except httpx.HTTPError as e:
-        raise LLMUnavailable(f"Could not reach the LLM: {e.__class__.__name__}") from e
+        return max(0.0, float(r.headers.get("retry-after", "")))
+    except ValueError:
+        return float(2 ** (attempt + 1))
+
+
+async def _post(url: str, body: dict, headers: dict, timeout: float, transport: Any = None,
+                retries: int = 2, max_wait: float = 60.0, sleep=asyncio.sleep) -> httpx.Response:
+    """POST to a model API. Any failure to get an answer is LLMUnavailable, so
+    callers fall back to the no-LLM path instead of failing the tool call.
+
+    A 429 (rate limited) is retried up to ``retries`` times, waiting as long as
+    the server asks but never more than ``max_wait`` seconds: providers with a
+    per-minute token budget (Groq, OpenRouter's free tier) answer the next
+    request a few seconds later."""
+    for attempt in range(retries + 1):
+        try:
+            async with httpx.AsyncClient(timeout=timeout, transport=transport) as c:
+                r = await c.post(url, json=body, headers=headers)
+        except httpx.TimeoutException as e:
+            raise LLMUnavailable("LLM timed out") from e
+        except httpx.HTTPError as e:
+            raise LLMUnavailable(f"Could not reach the LLM: {e.__class__.__name__}") from e
+        if r.status_code == 429 and attempt < retries:
+            wait = _retry_after(r, attempt)
+            if wait <= max_wait:
+                await sleep(wait)
+                continue
+        break
     if r.status_code >= 400:
         raise LLMUnavailable(f"LLM error HTTP {r.status_code}: {r.text[:200]}")
     return r
@@ -58,11 +81,12 @@ class AnthropicLLM:
                          "content-type": "application/json"}
         self._timeout = timeout_s
         self._transport = transport
+        self.retries, self.max_wait = 2, 60.0   # rate-limit retries; make_llm sets them
 
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
         body = {"model": self.model, "max_tokens": max_tokens, "system": system,
                 "messages": [{"role": "user", "content": user}], "temperature": 0}
-        r = await _post(self.url, body, self._headers, self._timeout, self._transport)
+        r = await _post(self.url, body, self._headers, self._timeout, self._transport, self.retries, self.max_wait)
         data = r.json()
         return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
 
@@ -79,12 +103,13 @@ class OpenAICompatibleLLM:
             self._headers["authorization"] = f"Bearer {api_key}"
         self._timeout = timeout_s
         self._transport = transport
+        self.retries, self.max_wait = 2, 60.0   # rate-limit retries; make_llm sets them
 
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
         body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0,
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": user}]}
-        r = await _post(self.url, body, self._headers, self._timeout, self._transport)
+        r = await _post(self.url, body, self._headers, self._timeout, self._transport, self.retries, self.max_wait)
         try:
             data = r.json()
         except ValueError as e:
@@ -143,6 +168,13 @@ class SamplingLLM:
 
 
 def make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
+    llm = _make_llm(settings, session)
+    if llm is not None and hasattr(llm, "retries"):
+        llm.retries, llm.max_wait = settings.llm_retries, settings.llm_retry_max_wait_s
+    return llm
+
+
+def _make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
     p = settings.llm_provider
     if p == "anthropic":
         return AnthropicLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,

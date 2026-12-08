@@ -110,3 +110,62 @@ def test_make_llm_builds_openrouter(monkeypatch):
     llm = make_llm(Settings())
     assert isinstance(llm, OpenRouterLLM) and llm.url.startswith("https://openrouter.ai/")
     assert llm._headers["http-referer"] == "https://heritagegraph.xyz"
+
+
+# -- rate limits --------------------------------------------------------------------
+
+def _limited_then_ok(n_429, retry_after="1"):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) <= n_429:
+            return httpx.Response(429, headers={"retry-after": retry_after}, text="rate limited")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+    return handler, calls
+
+
+def test_a_rate_limit_is_waited_out_and_retried():
+    from heritagegraph_mcp.llm import _post
+
+    handler, calls = _limited_then_ok(2)
+    waits = []
+
+    async def sleep(s):
+        waits.append(s)
+
+    r = run(_post("https://llm.test/v1/chat/completions", {}, {}, 5, httpx.MockTransport(handler),
+                  retries=2, max_wait=60, sleep=sleep))
+    assert r.status_code == 200 and len(calls) == 3 and waits == [1.0, 1.0]
+
+
+def test_rate_limit_retries_run_out():
+    from heritagegraph_mcp.llm import _post
+
+    handler, calls = _limited_then_ok(5)
+
+    async def sleep(s):
+        pass
+
+    with pytest.raises(LLMUnavailable, match="HTTP 429"):
+        run(_post("https://llm.test/x", {}, {}, 5, httpx.MockTransport(handler), retries=2, sleep=sleep))
+    assert len(calls) == 3
+
+
+def test_a_wait_longer_than_allowed_is_not_waited():
+    from heritagegraph_mcp.llm import _post
+
+    handler, calls = _limited_then_ok(1, retry_after="3600")
+    with pytest.raises(LLMUnavailable, match="HTTP 429"):
+        run(_post("https://llm.test/x", {}, {}, 5, httpx.MockTransport(handler), retries=2, max_wait=60))
+    assert len(calls) == 1
+
+
+def test_make_llm_applies_the_retry_settings(monkeypatch):
+    from heritagegraph_mcp.config import Settings
+    from heritagegraph_mcp.llm import make_llm
+
+    for k, v in {"HG_LLM_PROVIDER": "openai", "HG_LLM_RETRIES": "5", "HG_LLM_RETRY_MAX_WAIT_S": "20"}.items():
+        monkeypatch.setenv(k, v)
+    llm = make_llm(Settings())
+    assert (llm.retries, llm.max_wait) == (5, 20.0)

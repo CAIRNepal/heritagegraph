@@ -140,6 +140,9 @@ class Settings:
     # OpenRouter attribution headers (optional): HTTP-Referer and X-Title.
     llm_referer: str = field(default_factory=lambda: _env("HG_LLM_REFERER"))
     llm_title: str = field(default_factory=lambda: _env("HG_LLM_TITLE", "HeritageGraph MCP"))
+    # Retries after a 429 from the model API, and the longest wait for one.
+    llm_retries: int = field(default_factory=lambda: _int("HG_LLM_RETRIES", 2))
+    llm_retry_max_wait_s: float = field(default_factory=lambda: _float("HG_LLM_RETRY_MAX_WAIT_S", 60.0))
     llm_timeout_s: float = field(default_factory=lambda: _float("HG_LLM_TIMEOUT_S", 60.0))
     llm_max_tokens: int = field(default_factory=lambda: _int("HG_LLM_MAX_TOKENS", 1500))
     gen_max_attempts: int = field(default_factory=lambda: _int("HG_GEN_MAX_ATTEMPTS", 3))
