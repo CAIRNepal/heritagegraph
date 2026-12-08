@@ -102,6 +102,8 @@ class Term:
     replaced_by: List[str] = field(default_factory=list)
     # From SHACL: (path, value class or datatype) actually used on instances of this class.
     shape_props: List[tuple] = field(default_factory=list)
+    # Which loaded ontologies declare the term ("ontology", "platform-vocabulary").
+    sources: List[str] = field(default_factory=list)
 
     @property
     def curie(self) -> str:
@@ -143,7 +145,8 @@ class Term:
                 "values": [compact(m) for m in self.members], "deprecated": self.deprecated,
                 "replaced_by": [compact(r) for r in self.replaced_by],
                 "shape_properties": [{"path": compact(p), "value": compact(v) if v else None}
-                                     for p, v in self.shape_props]}
+                                     for p, v in self.shape_props],
+                "declared_in": self.sources}
 
 
 def _clean(text: str) -> str:
@@ -182,11 +185,17 @@ class OntologyIndex:
         # Version of each loaded ontology, keyed by its IRI. ``version`` stays the
         # first file's (the HeritageGraph release); the rest are listed alongside.
         self.versions: Dict[str, str] = {}
+        self._declared_in: Dict[str, List[str]] = defaultdict(list)
         for p in self.paths:
             part = Graph()
             part.parse(p)
+            name = p.rsplit("/", 1)[-1]
             for ont in part.subjects(RDF.type, OWL.Ontology):
                 self.versions[str(ont)] = str(part.value(ont, OWL.versionInfo) or "")
+                name = str(ont).rstrip("/").rsplit("/", 1)[-1]
+            for subj in set(part.subjects(RDF.type, None)):
+                if isinstance(subj, URIRef):
+                    self._declared_in[str(subj)].append(name)
             self.graph += part
         self.terms: Dict[str, Term] = {}
         self.version = ""
@@ -265,6 +274,8 @@ class OntologyIndex:
                     and str(s) not in self.terms:
                 self.terms[str(s)] = Term(str(s), "individual", _en(g, s, RDFS.label),
                                           _en(g, s, SKOS.definition), [str(o)])
+        for t in self.terms.values():
+            t.sources = list(self._declared_in.get(t.iri, []))
         for t in self.terms.values():
             if t.kind == "individual":
                 for p in t.parents:
