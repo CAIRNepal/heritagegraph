@@ -195,3 +195,23 @@ def test_a_count_of_places_is_a_number(engine):
     out = ask(engine, "How many places are inside Kathmandu District?")
     (row,) = out["rows"]
     assert int(row["places"]) > 0
+
+
+def test_listing_first_moves_count_queries_down():
+    from heritagegraph_mcp.nlq import listing_first
+    from heritagegraph_mcp.qa_registry import QAQuery
+
+    cnt = QAQuery(id="cnt", category="c", question="q", sparql="SELECT (COUNT(?x) AS ?n) WHERE { ?x ?p ?o }")
+    lst = QAQuery(id="lst", category="c", question="q", sparql="SELECT ?x WHERE { ?x ?p ?o }")
+    assert [q.id for _, q in listing_first([(0.9, cnt), (0.8, lst)])] == ["lst", "cnt"]
+    assert [q.id for _, q in listing_first([(0.9, cnt), (0.4, lst)])] == ["cnt", "lst"]
+
+
+def test_which_towns_lists_the_towns(engine):
+    out = ask(engine, "Which towns are in Kathmandu District?")
+    assert out["source"] == "canned:places_within"
+
+
+def test_most_temples_still_gets_the_counts(engine):
+    out = ask(engine, "Which deities have the most temples?")
+    assert out["source"] == "canned:deities_with_temples"

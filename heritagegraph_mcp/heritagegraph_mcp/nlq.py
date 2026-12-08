@@ -81,6 +81,16 @@ def counting_first(ranked: List[Tuple[float, QAQuery]], within: float = 0.5) -> 
                                           -sq[0]))
 
 
+def listing_first(ranked: List[Tuple[float, QAQuery]], within: float = 0.8) -> List[Tuple[float, QAQuery]]:
+    """For a question that does not ask how many, let a listing query that
+    scores close to the best go ahead of counting ones: "Which towns are in X?"
+    wants the towns, not a number. "Which deities have the most temples?" still
+    gets its counts, as no list query comes close."""
+    best = ranked[0][0]
+    return sorted(ranked, key=lambda sq: (not (not _AGGREGATE.search(sq[1].sparql) and sq[0] >= within * best),
+                                          -sq[0]))
+
+
 def _spaced(text: str) -> str:
     """Lower-cased words padded with spaces, for whole-word containment tests."""
     return " " + " ".join(_WORD.findall(text.lower())) + " "
@@ -390,8 +400,7 @@ class NLQueryEngine:
             notes.append("skipped predefined queries the served data cannot answer: " + ", ".join(skipped[:5]))
         if not ranked:
             return None, notes
-        if _COUNT_INTENT.search(question):
-            ranked = counting_first(ranked)
+        ranked = counting_first(ranked) if _COUNT_INTENT.search(question) else listing_first(ranked)
         top_s, top_q = ranked[0]
         if top_s >= self.s.route_direct_threshold and not any(p.required for p in top_q.params):
             notes.append(f"matched predefined query {top_q.id} lexically (score {top_s})")
