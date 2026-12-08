@@ -179,8 +179,15 @@ class OntologyIndex:
         platform vocabulary generated from the live schema, for example."""
         self.paths: List[str] = [path] if isinstance(path, str) else [p for p in path if p]
         self.graph = Graph()
+        # Version of each loaded ontology, keyed by its IRI. ``version`` stays the
+        # first file's (the HeritageGraph release); the rest are listed alongside.
+        self.versions: Dict[str, str] = {}
         for p in self.paths:
-            self.graph.parse(p)
+            part = Graph()
+            part.parse(p)
+            for ont in part.subjects(RDF.type, OWL.Ontology):
+                self.versions[str(ont)] = str(part.value(ont, OWL.versionInfo) or "")
+            self.graph += part
         self.terms: Dict[str, Term] = {}
         self.version = ""
         self._build()
@@ -229,8 +236,7 @@ class OntologyIndex:
     # -- construction --------------------------------------------------------
     def _build(self) -> None:
         g = self.graph
-        for ont in g.subjects(RDF.type, OWL.Ontology):
-            self.version = str(g.value(ont, OWL.versionInfo) or "")
+        self.version = next(iter(self.versions.values()), "")
         for rdf_type, kind in _KIND.items():
             for s in g.subjects(RDF.type, rdf_type):
                 if not isinstance(s, URIRef) or str(s) in self.terms:
