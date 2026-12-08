@@ -32,6 +32,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -87,6 +88,17 @@ def score(category: str, gold: Any, result: Dict[str, Any], named: Iterable[str]
             "answer_size": len(got), "gold_size": len(gold)}
 
 
+_LLM_FAILURE = ("LLM routing unavailable", "LLM error", "LLM timed out", "Could not reach the LLM",
+                "LLM gave no answer", "budget")
+
+
+def llm_failed(result: Dict[str, Any]) -> bool:
+    """The LLM was asked and did not answer (rate limit, timeout, error), so the
+    question fell back to the no-LLM path: its score does not measure the LLM."""
+    text = " ".join([str(result.get("detail") or "")] + [str(n) for n in result.get("notes") or []])
+    return any(m in text for m in _LLM_FAILURE)
+
+
 def summarise(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     by: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for r in results:
@@ -95,6 +107,7 @@ def summarise(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     def block(rs: List[Dict[str, Any]]) -> Dict[str, Any]:
         lists = [r for r in rs if "precision" in r["score"]]
         out = {"questions": len(rs), "correct": sum(r["score"]["correct"] for r in rs),
+               "llm_failures": sum(1 for r in rs if r.get("llm_failed")),
                "answered": sum(1 for r in rs if r["ok"] and r["row_count"]),
                "sources": dict(sorted(_count(r["source"] or "none" for r in rs).items()))}
         if lists:
@@ -118,7 +131,9 @@ def markdown(label: str, meta: Dict[str, Any], summary: Dict[str, Any], results:
              f"- Run on {meta['date']} against `{meta['endpoint']}` ({meta['triples']} triples in "
              f"`{meta['graph']}`); gold from the snapshot taken {meta['snapshot_taken_on']}.",
              f"- LLM: {meta['llm']}. NL mode: {meta['nl_mode']}.",
-             f"- **{o['correct']} of {o['questions']} correct**; {o['answered']} answered with rows.", "",
+             f"- **{o['correct']} of {o['questions']} correct**; {o['answered']} answered with rows."
+             + (f" The LLM failed on {o['llm_failures']} question(s), which fell back to no LLM."
+                if o.get("llm_failures") else ""), "",
              "| Category | Questions | Correct | Answered | Mean precision | Mean recall | Sources |",
              "| --- | --- | --- | --- | --- | --- | --- |"]
     for c, b in summary["by_category"].items():
@@ -172,14 +187,17 @@ async def run(label: str, limit: int, only: Optional[str], questions: Path = EVA
                         "ok": bool(out.get("ok")), "source": out.get("source"),
                         "row_count": len(out.get("rows") or []), "score": sc,
                         "seconds": round(time.monotonic() - t0, 2), "sparql": out.get("sparql"),
-                        "detail": out.get("detail"), "notes": out.get("notes", [])})
+                        "detail": out.get("detail"), "notes": out.get("notes", []),
+                        "llm_failed": llm_failed(out)})
         print(f"{q['id']:7} {'ok ' if sc['correct'] else 'NO '} {out.get('source') or '-':32} {q['question']}")
     summary = summarise(results)
     meta = {"date": dt.date.today().isoformat(), "endpoint": server.S.sparql_endpoint or "local files",
             "graph": server.S.default_graph or "default graph",
             "triples": await anyio.to_thread.run_sync(st.kg.triple_count),
             "snapshot_taken_on": snap.get("taken_on"),
-            "llm": f"{server.S.llm_provider} {server.S.llm_model}".strip() if st.llm else "none",
+            "llm": (f"{server.S.llm_provider} {server.S.llm_model}"
+                    + (f" via {urlparse(server.S.llm_base_url).netloc}" if server.S.llm_base_url else "")
+                    ).strip() if st.llm else "none",
             "nl_mode": server.S.nl_mode}
     outdir = EVAL / "results"
     outdir.mkdir(parents=True, exist_ok=True)

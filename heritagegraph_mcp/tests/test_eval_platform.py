@@ -54,3 +54,14 @@ def test_summary_counts_by_category_and_source():
     assert s["overall"]["correct"] == 2 and s["overall"]["answered"] == 1
     assert s["by_category"]["a"]["mean_recall"] == 0.5
     assert s["by_category"]["a"]["sources"] == {"canned": 1, "none": 1}
+
+
+def test_llm_failures_are_flagged_and_counted():
+    from eval_platform import llm_failed
+
+    assert llm_failed({"notes": ["LLM routing unavailable (LLM error HTTP 429: ...); trying lexical match"]})
+    assert llm_failed({"ok": False, "detail": "LLM timed out"})
+    assert not llm_failed({"ok": True, "notes": ["query generated from the ontology in 1 attempt(s)"]})
+    rs = [{"category": "a", "ok": True, "row_count": 1, "source": "generated", "llm_failed": True,
+           "score": {"correct": True, "precision": 1.0, "recall": 1.0}}]
+    assert summarise(rs)["overall"]["llm_failures"] == 1
