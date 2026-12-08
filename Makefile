@@ -5,6 +5,7 @@
 # ================================================================
 
 .PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
+	mcp-test mcp-image mcp-smoke \
         crm-bridge crm-bridge-check skos-vocab skos-vocab-check \
         serializers serializers-check entityrefs entityrefs-check contribute-routes-check \
         registry-alignment registry-alignment-check \
@@ -77,6 +78,15 @@ mcp-vocab: ## Regenerate the MCP server's platform vocabulary from HeritageGraph
 
 mcp-vocab-check: ## CI: fail if the MCP server's platform vocabulary is out of date
 	$(GEN_PY) heritagegraph_mcp/scripts/sync_platform_vocab.py --check
+
+mcp-test: ## Run the MCP server's tests (needs heritagegraph_mcp/.venv with .[dev])
+	cd heritagegraph_mcp && .venv/bin/python -m pytest -q
+
+mcp-image: ## Build the MCP server image the Dokploy mcp service runs
+	docker build -t heritagegraph-mcp heritagegraph_mcp
+
+mcp-smoke: ## Smoke-test an MCP server: make mcp-smoke MCP_URL=https://... MCP_KEY=...
+	cd heritagegraph_mcp && .venv/bin/python scripts/smoke_http.py $(or $(MCP_URL),http://127.0.0.1:8080) $(if $(MCP_KEY),--key $(MCP_KEY))
 
 crm-bridge: ## Emit CIDOC-CRM alignment bridge + disjointness TBox (subClassOf/disjointWith)
 	$(GEN_PY) tools/emit_crm_bridge.py
