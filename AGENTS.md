@@ -34,7 +34,7 @@ Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigra
 | Regenerate from the ontology | `make generate`; verify with `make check` |
 | Rebuild the public graph | `make rdf-rebuild`, then `python manage.py kg_purge_orphans --apply` |
 | Docs site | `make docs-serve` |
-| MCP server | `make mcp-test`, `make mcp-image`, `make mcp-smoke MCP_URL=... MCP_KEY=...`; vocabulary from the ontology: `make mcp-vocab` |
+| MCP server | `make mcp-test`, `make mcp-image`, `make mcp-smoke MCP_URL=... MCP_KEY=...`, `make mcp-eval LABEL=...` (answers on the platform graph, `heritagegraph_mcp/eval/platform/`); vocabulary from the ontology: `make mcp-vocab` |
 
 CI runs backend tests (including a migration check), frontend type-check, lint and locale parity, `make check`, and a strict docs build.
 
@@ -83,7 +83,7 @@ Prefixes: `/data/`, `/cidoc/`, and the versioned `/api/v1/` mirror ([`VERSIONING
 
 ## Deployment
 
-Compose files: `docker-compose.yml` (local, Traefik), `.prod.yml`, `-coolify.yml`, `-dokploy.yml`. Services: `postgres`, `redis`, `oxigraph` (internal only), `backend`, `frontend`, `landing`, `traefik` (local and prod only), and in Coolify and Dokploy `kgmaintenance` plus monitoring; Dokploy adds `datasetvalidator` and `mcp` (the MCP server, port 8080: `/mcp`, `/healthz`, `/readyz`, `/metrics` for the internal scrape only). `NEXT_PUBLIC_*` values are inlined at build time, so changing them needs a rebuild. Runbooks: `documentation/deployment/`.
+Compose files: `docker-compose.yml` (local, Traefik), `.prod.yml`, `-coolify.yml`, `-dokploy.yml`. Services: `postgres`, `redis`, `oxigraph` (internal only), `backend`, `frontend`, `landing`, `traefik` (local and prod only), and in Coolify and Dokploy `kgmaintenance` plus monitoring; Dokploy adds `datasetvalidator` and `mcp` (the MCP server, port 8080: `/mcp`, `/healthz`, `/readyz`, `/metrics` for the internal scrape only). `NEXT_PUBLIC_MCP_URL` (frontend build argument) makes `/methods` show researchers how to connect to it. `NEXT_PUBLIC_*` values are inlined at build time, so changing them needs a rebuild. Runbooks: `documentation/deployment/`.
 
 The OCR pipeline is suspended (`OCR_ENABLED` is false and `ocr-worker` is not in the active compose files). See `documentation/pipelines/OCR.md`.
 
