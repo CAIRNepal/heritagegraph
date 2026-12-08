@@ -23,7 +23,7 @@ import functools
 import hmac
 import inspect
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import anyio
 from mcp.server.fastmcp import Context, FastMCP
@@ -198,6 +198,7 @@ async def _run(sparql: str, limit: int, offset: int = 0, forms=("SELECT", "ASK",
         out.update(vars=res["vars"], row_count=len(rows), rows=rows,
                    page={"limit": limit, "offset": offset,
                          "next_offset": offset + limit if len(rows) >= limit else None})
+        await anyio.to_thread.run_sync(annotate_records, out)
     else:
         tr = res["triples"][:limit]
         out.update(triple_count=len(res["triples"]),
@@ -230,7 +231,8 @@ async def hg_ask(question: str, limit: int = 0, allow_generation: bool = True,
         return _err(400, "Question must be 1-1000 characters.")
     st = state()
     llm = _llm_for(ctx)
-    return await st.engine.ask(question.strip(), llm, _limit(limit), allow_generation, summarize)
+    out = await st.engine.ask(question.strip(), llm, _limit(limit), allow_generation, summarize)
+    return await anyio.to_thread.run_sync(annotate_records, out)
 
 
 @mcp.tool()
@@ -330,6 +332,31 @@ def record_info(iri: str) -> Dict[str, Any]:
         info["tier"] = tier
         info["tier_label"] = TIER_LABELS.get(tier, tier)
     return info
+
+
+def annotate_records(out: Dict[str, Any], max_records: int = 50) -> Dict[str, Any]:
+    """Add each record in the rows' page and review tier, and say plainly how
+    many were imported without a person reviewing them."""
+    iris: List[str] = []
+    for row in out.get("rows") or []:
+        for v in row.values():
+            if isinstance(v, dict) and record_page_url(v.get("iri", ""), "x") and v["iri"] not in iris:
+                iris.append(v["iri"])
+    if not iris:
+        return out
+    records = {}
+    for iri in iris[:max_records]:
+        info = record_info(iri)
+        if info:
+            records[iri] = {k: info[k] for k in ("page", "tier", "tier_label") if k in info}
+    if records:
+        out["records"] = records
+        imported = sum(1 for r in records.values() if r.get("tier") == "imported")
+        if imported:
+            out["provenance_note"] = (
+                f"{imported} of {len(records)} records here were imported from Wikidata and have not been "
+                "reviewed by a person; say so when you rely on them.")
+    return out
 
 
 @mcp.tool()
