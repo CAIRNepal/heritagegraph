@@ -91,6 +91,13 @@ def _withheld(headers) -> Dict[str, Any]:
     return {"tiers_hidden": tiers, "count": count} if count else {}
 
 
+def withheld_note(withheld: Dict[str, Any]) -> str:
+    """One sentence for an answer: records in these tiers were left out."""
+    tiers = ", ".join(t.replace("_", " ") for t in withheld.get("tiers_hidden", [])) or "restricted"
+    return (f"The platform withheld records marked {tiers}; they are not in these results, "
+            "which does not mean they do not exist.")
+
+
 class KGError(RuntimeError):
     pass
 

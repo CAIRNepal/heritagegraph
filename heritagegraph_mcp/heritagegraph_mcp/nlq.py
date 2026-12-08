@@ -39,7 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import anyio
 
-from .kg import KGError
+from .kg import KGError, withheld_note
 from .learned import LearnedStore, register_one
 from .llm import LLM, LLMUnavailable
 from .ontology import PREFIXES, STOP, OntologyIndex, compact
@@ -491,6 +491,9 @@ class NLQueryEngine:
         }
         if boolean is not None:
             out["boolean"] = boolean
+        if result.get("withheld"):
+            out["withheld"] = result["withheld"]
+            notes.append(withheld_note(result["withheld"]))
         if gen_info:
             out["ontology_terms_used"] = gen_info.get("terms", [])
             out["generation_attempts"] = len(gen_info["attempts"])

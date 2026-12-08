@@ -29,7 +29,7 @@ import anyio
 from mcp.server.fastmcp import Context, FastMCP
 
 from .config import settings
-from .kg import KGError, make_backend
+from .kg import KGError, make_backend, withheld_note
 from .learned import LearnedStore, register_one
 from .llm import make_llm
 from .nlq import NLQueryEngine, simplify_rows
@@ -186,6 +186,8 @@ async def _run(sparql: str, limit: int, offset: int = 0, forms=("SELECT", "ASK",
     except KGError as e:
         return _err(502, str(e))
     out: Dict[str, Any] = {"sparql": q, "form": res["form"]}
+    if res.get("withheld"):
+        out["withheld"] = {**res["withheld"], "note": withheld_note(res["withheld"])}
     if res["form"] == "ASK":
         out["boolean"] = res["boolean"]
     elif res["form"] == "SELECT":
