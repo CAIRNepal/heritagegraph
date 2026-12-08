@@ -1,0 +1,27 @@
+# Smoke-test the deployed MCP server (run by hand after a deploy).
+#
+# Setup: repository variable MCP_URL (e.g. https://mcp.heritagegraph.xyz) and,
+# when the server requires keys, repository secret MCP_SMOKE_KEY holding one
+# of its MCP_API_KEYS.
+
+name: MCP smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Smoke test
+        env:
+          MCP_URL: ${{ vars.MCP_URL }}
+          MCP_SMOKE_KEY: ${{ secrets.MCP_SMOKE_KEY }}
+        run: |
+          if [ -z "${MCP_URL:-}" ]; then echo "Set the MCP_URL repository variable."; exit 1; fi
+          pip install "mcp>=1.25.0,<2" httpx
+          python heritagegraph_mcp/scripts/smoke_http.py "$MCP_URL" ${MCP_SMOKE_KEY:+--key "$MCP_SMOKE_KEY"}
