@@ -162,6 +162,10 @@ def add_slots(g: Graph, sv) -> None:
         rng = range_iri(sv, slot)
         if rng is not None:
             g.add((iri, SCHEMA_ORG.rangeIncludes, rng))
+        if slot.is_a and slot.is_a in sv.all_slots():
+            g.add((iri, RDFS.subPropertyOf, _uri(sv, sv.get_slot(slot.is_a))))
+        if slot.inverse and slot.inverse in sv.all_slots():
+            g.add((iri, OWL.inverseOf, _uri(sv, sv.get_slot(slot.inverse))))
 
 
 def build(sv) -> Graph:
