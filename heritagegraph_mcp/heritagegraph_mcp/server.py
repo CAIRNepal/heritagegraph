@@ -504,8 +504,11 @@ async def healthz(request):  # pragma: no cover - HTTP only
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     state()  # load ontology + KG eagerly so the first call is fast and errors surface at start
-    transport = "streamable-http" if S.transport in ("http", "streamable-http") else S.transport
-    mcp.run(transport=transport)
+    if S.transport in ("http", "streamable-http"):
+        from .http_app import serve
+        serve(mcp, S)
+        return
+    mcp.run(transport=S.transport)
 
 
 if __name__ == "__main__":
