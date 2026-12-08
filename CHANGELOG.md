@@ -7,6 +7,10 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
 ## [Unreleased]
 
 ### Added
+- **MCP server** (`heritagegraph_mcp/`, the `mcp` service on Dokploy): lets AI
+  assistants query the published graph through the CARE SPARQL proxy, with
+  record links and review status in every answer. A `SPARQL_SERVICE_KEY` gives
+  it one throttle bucket of its own at `THROTTLE_SPARQL_SERVICE`.
 - **Gold-standard evaluation runner** (`manage.py kg_evaluate`) — precision / recall / F1
   for type assignment, relationship triples, and external alignment against
   `evaluation/gold/`.
@@ -24,6 +28,8 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
   (non-contributable classes, kept out of the contribution forms).
 
 ### Fixed
+- The SPARQL proxy rejected every POST with 403 (CSRF); it is read-only and
+  now accepts POST as documented.
 - Embedded-store read coherence: reads reuse the process's read-write handle so
   freshly written edges/deletes are visible (dev/embedded only).
 - Cultural Entity contribution pipeline (serializer, projection, museum-renderable type).
