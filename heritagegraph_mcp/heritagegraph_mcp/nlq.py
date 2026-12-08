@@ -441,6 +441,10 @@ class NLQueryEngine:
                                          f"general {top_q.id} and took its parameters from names in the question")
                             notes += fnotes
                             return Plan(f"canned:{q.id}", q.render(params), q.id, params), notes
+                if top_s < self.s.route_nollm_min:
+                    notes.append(f"no LLM configured; the best match, {top_q.id}, is too weak "
+                                 f"(score {top_s} < {self.s.route_nollm_min}) to answer this question")
+                    return None, notes
                 notes.append(f"no LLM configured; best lexical match {top_q.id} (score {top_s})")
                 return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
             for s, q in ranked:

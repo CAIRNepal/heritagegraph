@@ -241,3 +241,9 @@ def test_devanagari_is_not_folded():
     from heritagegraph_mcp.nlq import _spaced
 
     assert _spaced("शिव") == " शिव " and _spaced("काठमाडौँ") == " काठमाडौँ "
+
+
+def test_a_weak_match_without_parameters_is_declined(engine):
+    out = ask(engine, "Which Guthi organises Ghode Jatra?")
+    assert not out["ok"]
+    assert any("too weak" in n for n in out["notes"])

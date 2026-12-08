@@ -148,6 +148,11 @@ class Settings:
     route_direct_threshold: float = field(default_factory=lambda: _float("HG_ROUTE_DIRECT_THRESHOLD", 0.72))
     # Lexical score below which a canned query is never considered.
     route_min_threshold: float = field(default_factory=lambda: _float("HG_ROUTE_MIN_THRESHOLD", 0.25))
+    # Without an LLM, the lexical score a query without parameters needs before
+    # its rows are given as the answer. Below it the question is declined: a
+    # weak word overlap ("Which Guthi organises Ghode Jatra?" -> all festivals)
+    # answers a different question.
+    route_nollm_min: float = field(default_factory=lambda: _float("HG_ROUTE_NOLLM_MIN", 0.4))
     plan_cache_size: int = field(default_factory=lambda: _int("HG_PLAN_CACHE_SIZE", 512))
     plan_cache_ttl_s: int = field(default_factory=lambda: _int("HG_PLAN_CACHE_TTL_S", 86400))
     # How hg_ask answers:
