@@ -9,6 +9,7 @@ import {
   HERITAGEGRAPH_PUBLIC_GRAPH,
   HERITAGEGRAPH_RELEASE,
   LICENSE_MATRIX,
+  mcpEndpoint,
 } from '@/lib/provenance';
 
 export async function generateMetadata() {
@@ -44,6 +45,8 @@ const MODEL_POINTS = ['schema', 'namedGraph', 'museumView', 'lux', 'twoLayer'] a
 
 const PIPELINE_STEPS = ['save', 'review', 'project', 'integrity', 'evaluate'] as const;
 
+const ASSISTANT_POINTS = ['reads', 'provenance', 'noGuess', 'evaluation'] as const;
+
 const LIMITATIONS = [
   'corpusSize',
   'temporal',
@@ -58,6 +61,7 @@ const LIMITATIONS = [
 
 export default async function MethodsPage() {
   const t = await getTranslations('methods');
+  const mcpUrl = mcpEndpoint();
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 md:px-6">
@@ -223,6 +227,29 @@ export default async function MethodsPage() {
           ))}
         </ul>
       </section>
+
+      {/* Shown only once an MCP server is deployed (NEXT_PUBLIC_MCP_URL). */}
+      {mcpUrl && (
+        <section className="space-y-3" id="ai-assistant">
+          <SectionHeading>{t('assistant.heading')}</SectionHeading>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t('assistant.intro')}</p>
+          <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-2 text-sm">
+            <dt className="text-muted-foreground">{t('assistant.endpoint')}</dt>
+            <dd className="break-all font-mono text-xs">{mcpUrl}</dd>
+            <dt className="text-muted-foreground">{t('assistant.key')}</dt>
+            <dd>{t.rich('assistant.keyValue', { code })}</dd>
+          </dl>
+          <p className="text-xs font-medium text-foreground">{t('assistant.addClaude')}</p>
+          <pre className="overflow-x-auto whitespace-pre-wrap border border-border bg-muted/40 p-3 text-xs">
+            {`claude mcp add --transport http heritagegraph ${mcpUrl} --header "Authorization: Bearer <key>"`}
+          </pre>
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+            {ASSISTANT_POINTS.map((point) => (
+              <li key={point}>{t.rich(`assistant.points.${point}`, { code, term })}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="space-y-3">
         <SectionHeading>{t('lux.heading')}</SectionHeading>
