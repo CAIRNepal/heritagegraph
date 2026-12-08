@@ -89,11 +89,39 @@ def predicate_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, i
     return {r["p"]: int(r["n"]) for r in rows if r.get("p")}
 
 
+RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+
+
+def class_usage(run: Callable[[str], Rows], graph: str = "") -> Dict[str, List[Dict[str, object]]]:
+    """For each class, the properties its instances carry and what is at the
+    other end: the object's class, a literal's datatype, or "iri" for an
+    untyped resource. The data-side counterpart of a SHACL node shape."""
+    pattern = "?s a ?c ; ?p ?o . OPTIONAL { ?o a ?oc }"
+    q = f"""SELECT ?c ?p ?oc ?dt (COUNT(*) AS ?n) WHERE {{
+      {scoped(pattern, graph)}
+      BIND(IF(isLiteral(?o), STR(DATATYPE(?o)), "") AS ?dt)
+    }} GROUP BY ?c ?p ?oc ?dt"""
+    usage: Dict[str, Dict[tuple, int]] = {}
+    for r in run(q):
+        if r.get("p") == RDF_TYPE or not r.get("c", "").startswith(("http://", "https://")):
+            continue
+        value = r.get("oc") or r.get("dt") or "iri"
+        key = (r["p"], value)
+        usage.setdefault(r["c"], {})
+        usage[r["c"]][key] = usage[r["c"]].get(key, 0) + int(r["n"])
+    return {
+        cls: [{"predicate": p, "value": v, "count": n}
+              for (p, v), n in sorted(rows.items(), key=lambda kv: (-kv[1], kv[0]))]
+        for cls, rows in usage.items()
+    }
+
+
 def profile(run: Callable[[str], Rows], graph: str = "") -> Dict[str, object]:
     return {
         "graph": graph or None,
         "classes": class_counts(run, graph),
         "predicates": predicate_counts(run, graph),
+        "class_usage": class_usage(run, graph),
     }
 
 
