@@ -137,3 +137,16 @@ def test_ask_without_llm_answers_a_deity_question(engine):
 def test_ask_without_llm_still_declines_when_no_name_resolves(engine):
     out = ask(engine, "Which temples are dedicated to Zorblax?")
     assert not out["ok"]
+
+
+def test_a_devanagari_name_is_found_whole(engine):
+    ents = asyncio.run(engine.link_entities("Which deity is शिव?"))
+    assert any(e["label"] == "शिव" for e in ents)
+
+
+def test_a_devanagari_label_counts_as_written_in_full(engine):
+    q = engine.reg.get("structures_dedicated_to")
+    ents = [ent("deity/46", "शिव", DEITY), ent("deity/99", "शिवशक्ति", DEITY)]
+    params, notes = engine.fill_params(q, "Which temples are dedicated to शिव?", ents)
+    assert params == {"deity": RES + "deity/46"}
+    assert not any("Other matches" in n for n in notes)

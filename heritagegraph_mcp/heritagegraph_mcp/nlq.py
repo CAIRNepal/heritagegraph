@@ -56,7 +56,12 @@ _LABEL_PROPS = "rdfs:label|skos:prefLabel"
 # helpers
 # --------------------------------------------------------------------------- #
 
-_WORD = re.compile(r"[^\W_]+")
+# Combining marks belong to the word they sit on. Python's \w leaves out the
+# Devanagari vowel signs, so "शिव" would split into "श" and "व" and never match
+# its own label. (The danda, U+0964-5, is punctuation and stays out.)
+_MARKS = "\u0300-\u036f\u0900-\u0963\u0966-\u097f"
+_WORD = re.compile(rf"(?:[^\W_]|[{_MARKS}])+")
+_NAME = re.compile(rf"[^\W\d_](?:[\w\-'{_MARKS}])+")
 
 
 def _spaced(text: str) -> str:
@@ -268,7 +273,7 @@ class NLQueryEngine:
 
     async def link_entities(self, question: str, k: int = 20) -> List[Dict[str, str]]:
         """Find KG entities whose labels match names in the question."""
-        words = re.findall(r"[^\W\d_][\w\-']+", question)   # unicode: Devanagari labels too
+        words = _NAME.findall(question)   # unicode: Devanagari labels too
         proper = [w for w in words if w[0].isupper() and w.lower() not in STOP]
         native = [w for w in words if not w.isascii()]
         cand = proper + native or [w for w in words if len(w) >= 5 and w.lower() not in STOP]
