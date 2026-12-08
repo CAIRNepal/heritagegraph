@@ -84,3 +84,20 @@ def test_an_unknown_or_ambiguous_subject_is_an_error():
 
 def test_named_entities_are_listed_so_they_can_be_left_out_of_answers():
     assert entities(G, {"fn": "count", "of": {"fn": "dedicated_to", "deity": "शिव"}}) == [R + "d/1"]
+
+
+def test_every_platform_question_has_a_gold_answer():
+    import json
+
+    root = Path(__file__).resolve().parents[1] / "eval" / "platform"
+    g = Graph.load(root / "kg-graph.json")
+    qs = json.loads((root / "questions.json").read_text(encoding="utf-8"))["questions"]
+    assert len({q["id"] for q in qs}) == len(qs)
+    for q in qs:
+        gold = resolve(g, q["gold"])   # raises on an unknown or ambiguous subject
+        if q["category"] == "decline":
+            assert gold == set(), q["id"]
+        elif q["category"] == "count":
+            assert isinstance(gold, int) and gold > 0, q["id"]
+        else:
+            assert gold, f"{q['id']}: empty gold answer"
