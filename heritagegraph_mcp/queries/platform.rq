@@ -66,3 +66,17 @@ SELECT DISTINCT ?record ?recordLabel ?type WHERE {
           a ?type .
   OPTIONAL { ?record rdfs:label ?recordLabel FILTER(LANGMATCHES(LANG(?recordLabel), "en")) }
 } ORDER BY ?type ?recordLabel LIMIT {{limit}}
+
+# id: record_for_wikidata_item
+# question: Which HeritageGraph record matches a given Wikidata item?
+# keywords: wikidata, qid, identifier, match, same as, external
+# notes: Give the full item IRI, e.g. http://www.wikidata.org/entity/Q4700324.
+# param: item iri Wikidata item IRI
+# example: {"item": "http://www.wikidata.org/entity/Q4700324"}
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?record ?recordLabel ?type WHERE {
+  ?record skos:exactMatch {{item}} ;
+          a ?type .
+  OPTIONAL { ?record rdfs:label ?recordLabel }
+} LIMIT 10
