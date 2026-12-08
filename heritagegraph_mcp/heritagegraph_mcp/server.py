@@ -545,6 +545,29 @@ async def readyz(request):  # pragma: no cover - HTTP only
     return JSONResponse(out, status_code=200 if out["ok"] else 503)
 
 
+def metrics_text() -> str:
+    st = state()
+    return METRICS.render({
+        "hg_mcp_llm_calls_today": ("LLM calls made today.", st.budget.used),
+        "hg_mcp_llm_daily_budget": ("LLM calls allowed per day.", st.budget.cap),
+        "hg_mcp_record_sources": ("Records with a known source from the platform.", len(st.records)),
+        "hg_mcp_platform_up": ("1 when the last read of the platform API worked.",
+                               0 if st.records.error else 1),
+    })
+
+
+@mcp.custom_route("/metrics", methods=["GET"])
+async def metrics(request):  # pragma: no cover - HTTP only
+    from starlette.responses import PlainTextResponse
+
+    from .http_app import key_ok
+    auth = request.headers.get("authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not S.metrics_token or not key_ok(token, [S.metrics_token]):
+        return PlainTextResponse("Not Found", status_code=404)
+    return PlainTextResponse(metrics_text(), media_type="text/plain; version=0.0.4")
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     state()  # load ontology + KG eagerly so the first call is fast and errors surface at start

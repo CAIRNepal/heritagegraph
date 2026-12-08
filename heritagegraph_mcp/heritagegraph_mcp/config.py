@@ -177,6 +177,8 @@ class Settings:
     # Browser Origins allowed to call the MCP endpoint. Requests without an
     # Origin (desktop and CLI clients) always pass.
     allowed_origins: List[str] = field(default_factory=lambda: _list("MCP_ALLOWED_ORIGINS"))
+    # Bearer token Prometheus sends to scrape /metrics. Empty: /metrics answers 404.
+    metrics_token: str = field(default_factory=lambda: _env("MCP_METRICS_TOKEN"))
 
     # --- rate limiting ----------------------------------------------------------
     rl_enabled: bool = field(default_factory=lambda: _bool("MCP_RATELIMIT_ENABLED", True))
