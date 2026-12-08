@@ -1,0 +1,20 @@
+# MCP server + Oxigraph triple store. Load data once with scripts/load_oxigraph.sh.
+services:
+  oxigraph:
+    image: ghcr.io/oxigraph/oxigraph:latest
+    command: serve --location /data --bind 0.0.0.0:7878
+    volumes: [oxigraph:/data]
+    ports: ["127.0.0.1:7878:7878"]
+  mcp:
+    build: .
+    env_file: .env
+    environment:
+      MCP_TRANSPORT: streamable-http
+      HG_KG_BACKEND: sparql
+      HG_SPARQL_ENDPOINT: http://oxigraph:7878/query
+    volumes: [learned:/var/lib/heritagegraph]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [oxigraph]
+volumes:
+  oxigraph:
+  learned:
