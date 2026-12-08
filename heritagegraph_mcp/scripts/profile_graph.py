@@ -83,8 +83,18 @@ def class_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, int]:
     return {r["c"]: int(r["n"]) for r in rows if r.get("c", "").startswith(("http://", "https://"))}
 
 
+def predicate_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, int]:
+    """Triples per predicate."""
+    rows = run(f"SELECT ?p (COUNT(*) AS ?n) WHERE {{ {scoped('?s ?p ?o', graph)} }} GROUP BY ?p")
+    return {r["p"]: int(r["n"]) for r in rows if r.get("p")}
+
+
 def profile(run: Callable[[str], Rows], graph: str = "") -> Dict[str, object]:
-    return {"graph": graph or None, "classes": class_counts(run, graph)}
+    return {
+        "graph": graph or None,
+        "classes": class_counts(run, graph),
+        "predicates": predicate_counts(run, graph),
+    }
 
 
 def main(argv=None) -> int:
