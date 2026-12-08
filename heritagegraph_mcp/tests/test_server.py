@@ -51,3 +51,12 @@ def test_ask_without_llm_routes_lexically():
 def test_ontology_term():
     _, r = call("hg_ontology", {"term": "Guthi"})
     assert r["curie"] == "hg:Guthi"
+
+
+def test_a_misconfigured_llm_does_not_stop_the_server(monkeypatch):
+    from heritagegraph_mcp import server
+
+    monkeypatch.setattr(server.S, "llm_provider", "openrouter")
+    monkeypatch.setattr(server.S, "llm_api_key", "")
+    st = server.State()
+    assert st.llm is None and "HG_LLM_API_KEY" in st.llm_error

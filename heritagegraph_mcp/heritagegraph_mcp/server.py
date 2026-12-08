@@ -143,7 +143,16 @@ class State:
         self.engine = NLQueryEngine(S, self.ontology, self.registry, self.guard, self.kg,
                                     self.budget, self.store)
         # Non-sampling providers are stateless: build once.
-        self.llm = make_llm(S) if S.llm_provider != "sampling" else None
+        self.llm = None
+        self.llm_error: Optional[str] = None
+        if S.llm_provider != "sampling":
+            try:
+                self.llm = make_llm(S)
+            except ValueError as e:
+                # A missing key or model must not stop the server: it still
+                # answers with predefined queries, and hg_status says why.
+                self.llm_error = str(e)
+                log.warning("LLM disabled: %s", e)
 
 
 _STATE: Optional[State] = None
@@ -523,7 +532,7 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
                           if st.ontology.profile else None),
         "queries": st.registry.categories(),
         "nl": {"mode": S.nl_mode, "llm_provider": S.llm_provider or "none",
-               "llm_model": getattr(st.llm, "model", None),
+               "llm_model": getattr(st.llm, "model", None), "llm_error": st.llm_error,
                "llm_calls_today": st.budget.used, "llm_daily_budget": st.budget.cap,
                "auto_learn": S.auto_learn},
         "rate_limits": {"window_s": S.rl_window_s, "read": S.rl_read, "sparql": S.rl_sparql,
