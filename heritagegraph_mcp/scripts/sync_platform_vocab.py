@@ -22,7 +22,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from rdflib import OWL, RDF, Graph, Literal, Namespace, URIRef
+from rdflib import OWL, RDF, RDFS, Graph, Literal, Namespace, URIRef
 
 PKG_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = PKG_ROOT.parent
@@ -31,6 +31,7 @@ OUT = PKG_ROOT / "data" / "platform" / "HeritageGraph-platform.ttl"
 
 HG = Namespace("https://cair-nepal.org/heritagegraph/")
 DCT = Namespace("http://purl.org/dc/terms/")
+SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 VOCAB_IRI = URIRef("https://cair-nepal.org/heritagegraph/platform-vocabulary")
 SOURCE_URL = "https://github.com/CAIRNepal/heritagegraph/blob/main/ontology/HeritageGraph.yaml"
 
@@ -46,16 +47,36 @@ def load_schema(path: Path):
     return SchemaView(str(path))
 
 
+def _uri(sv, element) -> URIRef:
+    return URIRef(sv.get_uri(element, expand=True))
+
+
+def _text(value) -> str:
+    return " ".join(str(value or "").split())
+
+
+def add_classes(g: Graph, sv) -> None:
+    """Every class at the IRI its instances are typed with."""
+    for c in sv.all_classes().values():
+        iri = _uri(sv, c)
+        g.add((iri, RDF.type, OWL.Class))
+        g.add((iri, RDFS.label, Literal(_text(c.title) or c.name, lang="en")))
+        if c.description:
+            g.add((iri, SKOS.definition, Literal(_text(c.description), lang="en")))
+
+
 def build(sv) -> Graph:
     g = Graph()
     g.bind("hg", HG)
     g.bind("owl", OWL)
     g.bind("dcterms", DCT)
+    g.bind("skos", SKOS)
     g.add((VOCAB_IRI, RDF.type, OWL.Ontology))
     g.add((VOCAB_IRI, OWL.versionInfo, Literal(str(sv.schema.version or ""))))
     g.add((VOCAB_IRI, DCT.source, URIRef(SOURCE_URL)))
     g.add((VOCAB_IRI, DCT.description, Literal(
         "The classes and properties the HeritageGraph platform publishes, at the IRIs its data uses.")))
+    add_classes(g, sv)
     return g
 
 
