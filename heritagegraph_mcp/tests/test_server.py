@@ -60,3 +60,13 @@ def test_a_misconfigured_llm_does_not_stop_the_server(monkeypatch):
     monkeypatch.setattr(server.S, "llm_api_key", "")
     st = server.State()
     assert st.llm is None and "HG_LLM_API_KEY" in st.llm_error
+
+
+def test_status_names_the_platform_vocabulary_version():
+    import re
+    from pathlib import Path
+
+    _, st = call("hg_status", {})
+    schema = Path(__file__).resolve().parents[2] / "ontology" / "HeritageGraph.yaml"
+    want = re.search(r"^version:\s*['\"]?([\d.]+)", schema.read_text(), re.M).group(1)
+    assert st["ontology"]["platform_vocabulary"] == want

@@ -49,6 +49,7 @@ SERVER_NAME = "org.cair-nepal/heritagegraph"
 SERVER_VERSION = __version__
 
 S = settings()
+PLATFORM_VOCABULARY = "https://cair-nepal.org/heritagegraph/platform-vocabulary"
 
 INSTRUCTIONS = """HeritageGraph: a knowledge graph of the living cultural heritage of Nepal's
 Kathmandu Valley (temples and other structures, rituals and festivals, deities, Guthi
@@ -528,6 +529,9 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
         "server": SERVER_NAME, "version": SERVER_VERSION,
         "kg": {"backend": st.kg.name, "triples": n, "reasoning": getattr(st.kg, "reasoning", "store")},
         "ontology": {"version": st.ontology.version, "versions": st.ontology.versions,
+                     # The schema the platform's graph is written in (ontology/HeritageGraph.yaml);
+                     # "version" is the first file loaded, the bundled release.
+                     "platform_vocabulary": st.ontology.versions.get(PLATFORM_VOCABULARY),
                      "shapes_loaded": st.ontology.has_shapes,
                      **st.ontology.stats()},
         "platform": {"api": S.platform_api_url or None, "site": S.site_url or None,
