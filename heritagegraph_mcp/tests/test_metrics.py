@@ -29,3 +29,14 @@ def test_render_counts_calls_and_time():
 def test_empty_metrics_still_render_the_headers():
     text = Metrics().render()
     assert "# TYPE hg_mcp_tool_calls_total counter" in text
+
+
+def test_tool_calls_are_counted():
+    from test_server import call
+
+    from heritagegraph_mcp.metrics import METRICS
+
+    before = METRICS.calls.get(("hg_status", "ok"), 0)
+    call("hg_status", {})
+    assert METRICS.calls[("hg_status", "ok")] == before + 1
+    assert METRICS.seconds["hg_status"] > 0

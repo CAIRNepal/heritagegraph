@@ -23,6 +23,7 @@ import functools
 import hmac
 import inspect
 import logging
+import time
 from typing import Any, Dict, List, Optional
 
 import anyio
@@ -33,6 +34,7 @@ from .config import settings
 from .kg import KGError, make_backend, withheld_note
 from .learned import LearnedStore, register_one
 from .llm import make_llm
+from .metrics import METRICS, outcome_of
 from .nlq import NLQueryEngine, simplify_rows
 from .ontology import OntologyIndex, compact
 from .platform import TIER_LABELS, RecordSources, provenance_tier, record_page_url
@@ -152,6 +154,12 @@ def guarded(bucket: str, cost: float = 1.0, admin: bool = False):
     def deco(fn):
         @functools.wraps(fn)
         async def wrapper(*args, **kwargs):
+            started = time.monotonic()
+            result = await checked(*args, **kwargs)
+            METRICS.record(fn.__name__, outcome_of(result), time.monotonic() - started)
+            return result
+
+        async def checked(*args, **kwargs):
             ctx: Optional[Context] = kwargs.get("ctx")
             remote = S.is_remote and _headers(ctx) != {}
             if remote:
