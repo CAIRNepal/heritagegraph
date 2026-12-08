@@ -95,6 +95,20 @@ def add_classes(g: Graph, sv) -> None:
         add_mappings(g, sv, iri, c)
 
 
+def range_iri(sv, slot) -> URIRef | None:
+    """The class, enumeration or datatype a slot's values have."""
+    rng = slot.range or sv.schema.default_range
+    if rng in sv.all_classes():
+        return _uri(sv, sv.get_class(rng))
+    if rng in sv.all_enums():
+        return _uri(sv, sv.get_enum(rng))
+    if rng in sv.all_types():
+        uri = sv.get_type(rng).uri
+        expanded = sv.expand_curie(uri) if uri else None
+        return URIRef(expanded) if expanded else None
+    return None
+
+
 def is_object_slot(sv, slot) -> bool:
     rng = slot.range or sv.schema.default_range
     return rng in sv.all_classes() or rng in sv.all_enums()
@@ -125,6 +139,9 @@ def add_slots(g: Graph, sv) -> None:
         for cls in sorted(users):
             if cls in sv.all_classes():
                 g.add((iri, SCHEMA_ORG.domainIncludes, _uri(sv, sv.get_class(cls))))
+        rng = range_iri(sv, slot)
+        if rng is not None:
+            g.add((iri, SCHEMA_ORG.rangeIncludes, rng))
 
 
 def build(sv) -> Graph:
