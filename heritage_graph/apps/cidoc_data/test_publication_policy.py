@@ -43,6 +43,17 @@ class PublicationPolicyTests(SimpleTestCase):
         self.assertTrue(is_published_for_rdf(_Stub("accepted")))
         self.assertTrue(is_published_for_rdf(_Stub("published")))
 
+    def test_non_public_tier_is_never_published(self):
+        # graph/public is read without any CARE filter (museum, record pages,
+        # LOD dumps, the MCP server), so the tier must keep a record out of it.
+        for tier in ("restricted", "community_only", "sensitive_indigenous"):
+            stub = _NamedStub("accepted")
+            stub.access_tier = tier
+            self.assertFalse(is_published_for_rdf(stub), tier)
+        stub = _NamedStub("accepted")
+        stub.access_tier = "public"
+        self.assertTrue(is_published_for_rdf(stub))
+
     def test_test_assertions_excluded(self):
         self.assertFalse(is_curated_assertion(_Stub(contributed_by="test-seed")))
         self.assertTrue(is_curated_assertion(_Stub(contributed_by="curator@example.com")))
