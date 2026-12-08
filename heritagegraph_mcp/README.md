@@ -289,10 +289,11 @@ Client configuration: see `mcp.config.example.json`. For Claude Code, locally:
 ## Tests and evaluation
 
 ```bash
-pytest -q          # 164 tests: guard, limiter, all 32 CQs, packs, learned store,
+pytest -q          # 229 tests: guard, limiter, all 32 CQs, packs, learned store,
                    # NL pipeline with a scripted LLM (hallucinated term -> repair), MCP tools in-memory,
                    # the platform vocabulary and profile, the platform pack on a sample of its graph,
-                   # graph scoping, record links and tiers, withheld notes, parameter filling
+                   # graph scoping, record links and tiers, withheld notes, parameter filling,
+                   # the hosted app (keys, hosts, readiness, metrics, rate limits over HTTP), LLM providers
 HG_E2E_ENDPOINT=http://127.0.0.1:8000/api/v1/sparql/ pytest tests/test_live_platform.py   # a running platform
 HG_LLM_PROVIDER=anthropic HG_LLM_API_KEY=... python scripts/eval_nl.py blind-cq
 python scripts/eval_nl.py held-out      # uses the bundled data/held_out_cqs.csv
