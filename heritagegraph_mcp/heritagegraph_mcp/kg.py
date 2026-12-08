@@ -73,6 +73,24 @@ def scope_to_graph(sparql: str, graph: str) -> str:
     return sparql.rstrip() + clause.rstrip() if describe else sparql
 
 
+def _withheld(headers) -> Dict[str, Any]:
+    """What the platform's CARE proxy says it filtered out of the answer.
+
+    X-CARE-Filtered counts the access tiers hidden from this caller and
+    X-CARE-Tiers-Hidden names them; records in those tiers never appear in
+    results, and the caller should be told rather than left to assume the
+    graph has none."""
+    raw = headers.get("x-care-filtered")
+    if raw is None:
+        return {}
+    tiers = [t for t in (headers.get("x-care-tiers-hidden") or "").split(",") if t]
+    try:
+        count = int(raw)
+    except ValueError:
+        count = len(tiers)
+    return {"tiers_hidden": tiers, "count": count} if count else {}
+
+
 class KGError(RuntimeError):
     pass
 
@@ -146,7 +164,7 @@ class SparqlEndpointBackend:
     name = "sparql-endpoint"
 
     def __init__(self, endpoint: str, timeout_s: float = 30.0, user: str = "", password: str = "",
-                 bearer: str = "", default_graph: str = ""):
+                 bearer: str = "", default_graph: str = "", transport: Any = None):
         if not endpoint:
             raise ValueError("HG_SPARQL_ENDPOINT is required for the sparql backend")
         self.endpoint = endpoint
@@ -157,7 +175,7 @@ class SparqlEndpointBackend:
             headers["Authorization"] = f"Bearer {bearer}"
         auth = (user, password) if user else None
         self._client = httpx.Client(timeout=httpx.Timeout(timeout_s, connect=10.0),
-                                    headers=headers, auth=auth)
+                                    headers=headers, auth=auth, transport=transport)
 
     def query(self, sparql: str) -> Dict[str, Any]:
         try:
@@ -170,6 +188,13 @@ class SparqlEndpointBackend:
             raise KGError(f"Could not reach the knowledge graph: {e.__class__.__name__}") from e
         if r.status_code >= 400:
             raise KGError(f"Endpoint returned HTTP {r.status_code}: {r.text[:300]}")
+        result = self._parse(r)
+        withheld = _withheld(r.headers)
+        if withheld:
+            result["withheld"] = withheld
+        return result
+
+    def _parse(self, r: httpx.Response) -> Dict[str, Any]:
         ctype = r.headers.get("content-type", "")
         if "json" in ctype:
             data = r.json()
