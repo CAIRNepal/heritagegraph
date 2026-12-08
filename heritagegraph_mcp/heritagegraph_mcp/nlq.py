@@ -287,7 +287,11 @@ class NLQueryEngine:
     async def route(self, question: str, llm: Optional[LLM], entities: List[Dict[str, str]]
                     ) -> Tuple[Optional[Plan], List[str]]:
         notes: List[str] = []
-        ranked = [(s, q) for s, q in self.reg.rank(question, 6) if s >= self.s.route_min_threshold]
+        ranked = [(s, q) for s, q in self.reg.rank(question, 12) if s >= self.s.route_min_threshold]
+        skipped = [q.id for _, q in ranked if not self.fits_data(q)]
+        ranked = [(s, q) for s, q in ranked if self.fits_data(q)][:6]
+        if skipped:
+            notes.append("skipped predefined queries the served data cannot answer: " + ", ".join(skipped[:5]))
         if not ranked:
             return None, notes
         top_s, top_q = ranked[0]
@@ -334,7 +338,7 @@ class NLQueryEngine:
     # -- 2. generation --------------------------------------------------------
     def _examples(self, question: str, n: int = 3) -> str:
         ex = [q for _, q in self.reg.rank(question, 16)
-              if q.category != "lookup" and not any(p.required for p in q.params)][:n]
+              if q.category != "lookup" and not any(p.required for p in q.params) and self.fits_data(q)][:n]
         return "\n\n".join(f"# Q: {q.question}\n{q.sparql}" for q in ex)
 
     def generation_prompt(self, question: str, entities: List[Dict[str, str]]) -> str:
