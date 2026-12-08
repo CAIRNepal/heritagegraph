@@ -37,3 +37,18 @@ SELECT DISTINCT ?record ?recordLabel ?type ?inPlaceLabel WHERE {
   OPTIONAL { ?record rdfs:label ?recordLabel FILTER(LANGMATCHES(LANG(?recordLabel), "en")) }
   OPTIONAL { ?inPlace rdfs:label ?inPlaceLabel FILTER(LANGMATCHES(LANG(?inPlaceLabel), "en")) }
 } ORDER BY ?inPlaceLabel ?recordLabel LIMIT {{limit}}
+
+# id: places_within
+# question: Which places are inside a given place?
+# keywords: within, inside, contains, towns, villages, municipalities, districts, part of
+# param: place iri Place IRI
+# param: limit int Max rows = 100
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?inner ?innerLabel ?directlyInLabel WHERE {
+  ?inner hg:located_in+ {{place}} ;
+         hg:located_in ?directlyIn .
+  OPTIONAL { ?inner rdfs:label ?innerLabel FILTER(LANGMATCHES(LANG(?innerLabel), "en")) }
+  OPTIONAL { ?directlyIn rdfs:label ?directlyInLabel FILTER(LANGMATCHES(LANG(?directlyInLabel), "en")) }
+} ORDER BY ?innerLabel LIMIT {{limit}}
