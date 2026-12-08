@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .ontology import tokenize
 
@@ -27,6 +27,27 @@ _PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 _ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _IRI_BAD = re.compile(r'[\x00-\x20<>"{}|^`\\]')
 PARAM_TYPES = ("iri", "string", "int")
+_PREFIX_DECL = re.compile(r"PREFIX\s+([A-Za-z][\w-]*)?:\s*<([^>]*)>", re.IGNORECASE)
+_FULL_IRI = re.compile(r"<(https?://[^>\s]+)>")
+_PNAME = re.compile(r"(?<![\w:<?$])([A-Za-z][\w-]*):([A-Za-z_][\w.\-]*[\w-]|[A-Za-z_])")
+
+
+def query_terms(sparql: str) -> Set[str]:
+    """Full IRIs a query mentions, from its <...> IRIs and its prefixed names.
+
+    Works on the query text, so a template whose {{placeholders}} are not yet
+    filled in can still be inspected. String literals are skipped."""
+    text = re.sub(r'"(?:[^"\\]|\\.)*"', '""', sparql)
+    prefixes = {(m.group(1) or ""): m.group(2) for m in _PREFIX_DECL.finditer(text)}
+    body = _PREFIX_DECL.sub("", text)
+    # Pull full IRIs out before dropping comments: an IRI can contain "#".
+    terms = {m.group(1) for m in _FULL_IRI.finditer(body)}
+    body = re.sub(r"#[^\n]*", "", _FULL_IRI.sub("<>", body))
+    for m in _PNAME.finditer(body):
+        ns = prefixes.get(m.group(1))
+        if ns:
+            terms.add(ns + m.group(2))
+    return terms
 
 
 @dataclass(frozen=True)
