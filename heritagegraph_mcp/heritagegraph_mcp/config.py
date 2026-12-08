@@ -71,6 +71,14 @@ class Settings:
         [_env("HG_ONTOLOGY_FILE")] if _env("HG_ONTOLOGY_FILE") else _list(
             "HG_ONTOLOGY_FILES",
             f"{_DATA / 'HeritageGraph.ttl'},{_DATA / 'platform' / 'HeritageGraph-platform.ttl'}")))
+    # What the served graph actually contains (scripts/profile_graph.py). Used
+    # to prefer terms that return rows and to skip library queries the data
+    # cannot answer. Defaults to the platform profile when serving a SPARQL
+    # endpoint (the platform); none for the bundled demo data. "none" disables.
+    graph_profile: str = field(default_factory=lambda: _env(
+        "HG_GRAPH_PROFILE",
+        str(_DATA / "platform" / "graph-profile.json") if _env("HG_KG_BACKEND", "local").lower() == "sparql"
+        else "none"))
     shapes_file: str = field(default_factory=lambda: _env("HG_SHAPES_FILE", str(_DATA / "HeritageGraph.shacl.ttl")))
     # Local backend only: materialise the OWL 2 RL closure at load ("owlrl") so
     # questions phrased in plain CIDOC-CRM / PROV-O terms also find HG data
