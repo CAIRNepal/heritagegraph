@@ -100,3 +100,15 @@ SELECT DISTINCT ?structure ?structureLabel ?wkt ?image WHERE {
   OPTIONAL { ?structure schema:image ?image }
   OPTIONAL { ?structure rdfs:label ?structureLabel FILTER(LANGMATCHES(LANG(?structureLabel), "en")) }
 } ORDER BY ?structureLabel LIMIT {{limit}}
+
+# id: deities_with_temples
+# question: Which deities have temples dedicated to them, and how many?
+# keywords: deities, gods, goddesses, how many, count, temples, dedicated, most
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# Some deities have only Nepali labels (Shiva is शिव), so fall back to any label.
+SELECT ?deity (SAMPLE(COALESCE(?en, ?any)) AS ?deityLabel) (COUNT(DISTINCT ?structure) AS ?temples) WHERE {
+  ?structure hg:dedicated_to ?deity .
+  OPTIONAL { ?deity rdfs:label ?en FILTER(LANGMATCHES(LANG(?en), "en")) }
+  OPTIONAL { ?deity rdfs:label ?any }
+} GROUP BY ?deity ORDER BY DESC(?temples) LIMIT 100
