@@ -86,12 +86,13 @@ def test_named_entities_are_listed_so_they_can_be_left_out_of_answers():
     assert entities(G, {"fn": "count", "of": {"fn": "dedicated_to", "deity": "शिव"}}) == [R + "d/1"]
 
 
-def test_every_platform_question_has_a_gold_answer():
+@pytest.mark.parametrize("name", ["questions.json", "questions-heldout.json"])
+def test_every_platform_question_has_a_gold_answer(name):
     import json
 
     root = Path(__file__).resolve().parents[1] / "eval" / "platform"
     g = Graph.load(root / "kg-graph.json")
-    qs = json.loads((root / "questions.json").read_text(encoding="utf-8"))["questions"]
+    qs = json.loads((root / name).read_text(encoding="utf-8"))["questions"]
     assert len({q["id"] for q in qs}) == len(qs)
     for q in qs:
         gold = resolve(g, q["gold"])   # raises on an unknown or ambiguous subject
