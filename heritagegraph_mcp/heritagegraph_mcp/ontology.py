@@ -107,6 +107,9 @@ class Term:
     # From the graph profile: instances of a class / triples using a property.
     # None when no profile is loaded, 0 when the data does not use the term.
     usage: Optional[int] = None
+    # From the graph profile: (property, value class or datatype, count) that
+    # instances of this class actually carry, most frequent first.
+    observed_props: List[tuple] = field(default_factory=list)
 
     @property
     def curie(self) -> str:
@@ -149,7 +152,9 @@ class Term:
                 "replaced_by": [compact(r) for r in self.replaced_by],
                 "shape_properties": [{"path": compact(p), "value": compact(v) if v else None}
                                      for p, v in self.shape_props],
-                "declared_in": self.sources, "used_in_data": self.usage}
+                "declared_in": self.sources, "used_in_data": self.usage,
+                "observed_properties": [{"path": compact(p), "value": compact(v) if v.startswith("http") else v,
+                                         "count": n} for p, v, n in self.observed_props]}
 
 
 def _clean(text: str) -> str:
@@ -255,9 +260,11 @@ class OntologyIndex:
             self.profile = json.load(f)
         classes = self.profile.get("classes", {})
         predicates = self.profile.get("predicates", {})
+        usage = self.profile.get("class_usage", {})
         for iri, t in self.terms.items():
             if t.kind == "class":
                 t.usage = int(classes.get(iri, 0))
+                t.observed_props = [(u["predicate"], u["value"], int(u["count"])) for u in usage.get(iri, [])]
             elif t.kind.endswith("property"):
                 t.usage = int(predicates.get(iri, 0))
 
