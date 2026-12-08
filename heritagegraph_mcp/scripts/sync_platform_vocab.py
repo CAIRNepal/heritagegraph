@@ -94,6 +94,28 @@ def add_classes(g: Graph, sv) -> None:
         add_mappings(g, sv, iri, c)
 
 
+def is_object_slot(sv, slot) -> bool:
+    rng = slot.range or sv.schema.default_range
+    return rng in sv.all_classes() or rng in sv.all_enums()
+
+
+def add_slots(g: Graph, sv) -> None:
+    """Every slot at the predicate IRI the platform publishes it with.
+
+    Slots that reuse a CIDOC-CRM, RDFS or other external property are left to
+    that standard: only IRIs in the HeritageGraph namespace are declared here.
+    """
+    for slot in sv.all_slots().values():
+        iri = _uri(sv, slot)
+        if not str(iri).startswith(str(HG)):
+            continue
+        kind = OWL.ObjectProperty if is_object_slot(sv, slot) else OWL.DatatypeProperty
+        g.add((iri, RDF.type, kind))
+        g.add((iri, RDFS.label, Literal(_text(slot.title) or readable(slot.name), lang="en")))
+        if slot.description:
+            g.add((iri, SKOS.definition, Literal(_text(slot.description), lang="en")))
+
+
 def build(sv) -> Graph:
     g = Graph()
     g.bind("hg", HG)
@@ -106,6 +128,7 @@ def build(sv) -> Graph:
     g.add((VOCAB_IRI, DCT.description, Literal(
         "The classes and properties the HeritageGraph platform publishes, at the IRIs its data uses.")))
     add_classes(g, sv)
+    add_slots(g, sv)
     return g
 
 
