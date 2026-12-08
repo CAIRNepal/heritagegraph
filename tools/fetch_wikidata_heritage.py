@@ -37,7 +37,9 @@ UA = {
     "User-Agent": "HeritageGraph-importer/1.0 (https://github.com/CAIRNepal/heritagegraph)"
 }
 
-LANGS = ["en", "ne", "new"]
+# "mul" is Wikidata's default label, used for every language without its own.
+# Many items now have it instead of an "en" label (Shiva, Q11378).
+LANGS = ["en", "mul", "ne", "new"]
 # Wikidata has Latin-script junk under "ne" ("gaijatra" on Pratap Malla).
 DEVANAGARI_LANGS = {"ne", "new"}
 DEVANAGARI = re.compile("[\u0900-\u097F]")
