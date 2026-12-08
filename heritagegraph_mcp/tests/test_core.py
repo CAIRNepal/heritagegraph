@@ -119,3 +119,14 @@ def test_caller_key_trusts_xff_only_from_proxy():
 def test_daily_budget():
     b = DailyBudget(2, clock=lambda: 0)
     assert b.take() and b.take() and not b.take()
+
+
+def test_daily_budget_use_resets_when_the_day_turns():
+    now = [0.0]
+    b = DailyBudget(5, clock=lambda: now[0])
+    b.take()
+    b.take()
+    assert b.used == 2
+    now[0] = 86400 + 1   # next UTC day, before any new call
+    assert b.used == 0
+    assert b.take() and b.used == 1

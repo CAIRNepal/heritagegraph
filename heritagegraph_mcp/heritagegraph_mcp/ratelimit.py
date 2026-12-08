@@ -145,7 +145,9 @@ class DailyBudget:
 
     @property
     def used(self) -> int:
-        return self._used
+        """Calls made today; 0 once the day has turned, before any new call."""
+        with self._lock:
+            return self._used if int(self._clock() // 86400) == self._day else 0
 
     @property
     def cap(self) -> int:
