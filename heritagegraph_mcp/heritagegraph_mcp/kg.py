@@ -92,10 +92,14 @@ def _withheld(headers) -> Dict[str, Any]:
 
 
 def withheld_note(withheld: Dict[str, Any]) -> str:
-    """One sentence for an answer: records in these tiers were left out."""
+    """One sentence for an answer about the access tiers the proxy hid.
+
+    The proxy reports the filters it applied, not how many records they
+    removed, so this says what is hidden from public queries without claiming
+    that anything was."""
     tiers = ", ".join(t.replace("_", " ") for t in withheld.get("tiers_hidden", [])) or "restricted"
-    return (f"The platform withheld records marked {tiers}; they are not in these results, "
-            "which does not mean they do not exist.")
+    return (f"Records marked {tiers} are hidden from public queries, so any such records "
+            "are not in these results.")
 
 
 class KGError(RuntimeError):

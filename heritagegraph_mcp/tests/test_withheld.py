@@ -52,4 +52,4 @@ def test_note_names_the_tiers():
 def test_hg_sparql_reports_withheld_records():
     r = _with_fake_kg(lambda: _call("hg_sparql", {"query": "SELECT ?s WHERE { ?s ?p ?o } LIMIT 1"}))
     assert r["withheld"]["tiers_hidden"] == WITHHELD["tiers_hidden"]
-    assert "withheld" in r["withheld"]["note"]
+    assert "hidden from public queries" in r["withheld"]["note"]
