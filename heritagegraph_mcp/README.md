@@ -151,10 +151,13 @@ about that difference:
   short notes on how the served data is modelled, and library queries the data
   cannot answer are skipped. Against the platform only 6 of the 39 bundled
   queries can return anything.
-- **The platform query pack** (`queries/platform.rq`): queries written in the
-  platform's terms, each tested on a sample of its public graph: temples
+- **The platform query pack** (`queries/platform.rq`, 15 queries): written in
+  the platform's terms, each tested on a sample of its public graph: temples
   dedicated to a deity, what is recorded in a place and the places inside it,
-  traditions, Wikidata lookups, map points and dedication counts.
+  the records and the deities of a tradition, lists of festivals, deities and
+  traditions, the parts of a festival, Wikidata lookups, map points, and counts
+  (by type, per deity, in a place). A `# range:` line on a parameter lets
+  `hg_ask` fill it from a name in the question when there is no LLM.
 
 `HG_GRAPH_PROFILE` defaults to the platform profile when `HG_KG_BACKEND=sparql`
 and to none for the bundled demo data. `hg_status` shows which ontologies and
