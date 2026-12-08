@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Callable, Dict, List
 
@@ -80,7 +81,7 @@ def scoped(pattern: str, graph: str) -> str:
 def class_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, int]:
     """Instances per class (rdf:type object)."""
     rows = run(f"SELECT ?c (COUNT(DISTINCT ?s) AS ?n) WHERE {{ {scoped('?s a ?c', graph)} }} GROUP BY ?c")
-    return {r["c"]: int(r["n"]) for r in rows if r.get("c", "").startswith(("http://", "https://"))}
+    return {r["c"]: int(r["n"]) for r in rows if is_vocabulary(r.get("c", ""))}
 
 
 def predicate_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, int]:
@@ -90,6 +91,15 @@ def predicate_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, i
 
 
 RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+# Instance IRIs never go in a profile: it describes vocabulary use, not records.
+INSTANCE_PREFIXES = (
+    "https://cair-nepal.org/heritagegraph/resource/",
+    "https://cair-nepal.org/heritagegraph/example/",
+)
+
+
+def is_vocabulary(iri: str) -> bool:
+    return iri.startswith(("http://", "https://")) and not iri.startswith(INSTANCE_PREFIXES)
 
 
 def class_usage(run: Callable[[str], Rows], graph: str = "") -> Dict[str, List[Dict[str, object]]]:
@@ -103,9 +113,9 @@ def class_usage(run: Callable[[str], Rows], graph: str = "") -> Dict[str, List[D
     }} GROUP BY ?c ?p ?oc ?dt"""
     usage: Dict[str, Dict[tuple, int]] = {}
     for r in run(q):
-        if r.get("p") == RDF_TYPE or not r.get("c", "").startswith(("http://", "https://")):
+        if r.get("p") == RDF_TYPE or not is_vocabulary(r.get("c", "")):
             continue
-        value = r.get("oc") or r.get("dt") or "iri"
+        value = r.get("oc") if r.get("oc") and is_vocabulary(r["oc"]) else (r.get("dt") or "iri")
         key = (r["p"], value)
         usage.setdefault(r["c"], {})
         usage[r["c"]][key] = usage[r["c"]].get(key, 0) + int(r["n"])
@@ -116,9 +126,16 @@ def class_usage(run: Callable[[str], Rows], graph: str = "") -> Dict[str, List[D
     }
 
 
+def triple_count(run: Callable[[str], Rows], graph: str = "") -> int:
+    rows = run(f"SELECT (COUNT(*) AS ?n) WHERE {{ {scoped('?s ?p ?o', graph)} }}")
+    return int(rows[0]["n"]) if rows else 0
+
+
 def profile(run: Callable[[str], Rows], graph: str = "") -> Dict[str, object]:
     return {
+        "profiled_on": date.today().isoformat(),
         "graph": graph or None,
+        "triples": triple_count(run, graph),
         "classes": class_counts(run, graph),
         "predicates": predicate_counts(run, graph),
         "class_usage": class_usage(run, graph),
