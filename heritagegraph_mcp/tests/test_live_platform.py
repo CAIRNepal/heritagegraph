@@ -47,7 +47,8 @@ def _calls(calls):
 @pytest.fixture(scope="module")
 def answers():
     return dict(zip(
-        ["status", "count", "other_graphs", "from", "describe", "ask_place", "ask_deity"],
+        ["status", "count", "other_graphs", "from", "describe", "ask_place", "ask_deity",
+         "ask_count", "ask_nepali", "ask_unanswerable"],
         _calls([
             ("hg_status", {}),
             ("hg_sparql", {"query": "SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }"}),
@@ -56,6 +57,9 @@ def answers():
             ("hg_describe", {"iri": RES + "structure/203"}),
             ("hg_ask", {"question": "Which places are inside Kathmandu District?"}),
             ("hg_ask", {"question": "Which temples are dedicated to Akash Bhairav?"}),
+            ("hg_ask", {"question": "How many places are inside Kathmandu District?"}),
+            ("hg_ask", {"question": "Which temples are dedicated to शिव?"}),
+            ("hg_ask", {"question": "Which Guthi organises Ghode Jatra?"}),
         ])))
 
 
@@ -90,3 +94,12 @@ def test_ask_answers_without_an_llm(answers):
     assert deity["ok"] and deity["params"] == {"deity": RES + "deity/54"}
     assert any(r["structure"]["iri"] == RES + "structure/203" for r in deity["rows"])
     assert deity["records"][RES + "structure/203"]["page"].endswith("/records/structure/203")
+
+
+def test_ask_counts_answers_nepali_names_and_declines(answers):
+    count = answers["ask_count"]
+    assert count["ok"] and count["source"] == "canned:count_places_within"
+    assert int(count["rows"][0]["places"]) > 0
+    nepali = answers["ask_nepali"]
+    assert nepali["ok"] and nepali["source"] == "canned:structures_dedicated_to" and nepali["rows"]
+    assert not answers["ask_unanswerable"]["ok"]
