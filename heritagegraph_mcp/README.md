@@ -212,15 +212,21 @@ Rate limiting lives in `heritagegraph_mcp/ratelimit.py` and is applied to **ever
 
 - **Token bucket per caller and bucket** (`read` 120, `sparql` 30, `nl` 15 per 60 s by default).
   A caller can burst, and the bucket refills smoothly, so there is no cliff at the window edge.
-  Callers are identified by a hashed API key, otherwise by client IP. `X-Forwarded-For` is trusted
-  only from `MCP_TRUSTED_PROXIES`, and only its rightmost entry is used. stdio counts as a single
-  local user and is exempt by default.
+  Callers are identified by a hashed API key when the token is one of the configured keys,
+  otherwise by client IP: a made-up bearer token does not get a bucket of its own.
+  `X-Forwarded-For` is trusted only from `MCP_TRUSTED_PROXIES`, and only its rightmost entry is
+  used. stdio counts as a single local user and is exempt by default.
 - **In-flight cap per caller** (4) and **LLM concurrency** (4). A **global daily LLM budget**
   bounds model spend. When the budget runs out, `hg_ask` falls back to lexical routing.
 - **Read-only by construction.** Only the SPARQL query grammar is parsed, so updates cannot parse.
   `SERVICE` is refused (no SSRF through federation). `LIMIT` is enforced and clamped, and endpoint
   calls have timeouts.
 - **Optional bearer API keys** (`MCP_API_KEYS`), with separate curator keys (`MCP_ADMIN_KEYS`).
+  When keys are set, `/mcp` answers 401 before any MCP traffic (`http_app.py`); the tools check
+  again, and only an admin key may call `hg_save_query`.
+- **Host and Origin allow-lists** (`MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`). In a container
+  the server binds to 0.0.0.0, where the SDK checks neither; with the list set, another Host gets
+  421 and an unlisted browser Origin gets 403.
 
 As in BrainKB, the limiter is per process. It is a first line of defence, not a replacement for a
 WAF or gateway on a public deployment.
