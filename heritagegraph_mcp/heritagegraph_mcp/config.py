@@ -64,7 +64,13 @@ class Settings:
         "HG_DATA_FILES", f"{_DATA / 'HeritageGraph.ttl'},{_DATA / 'kathmandu-mini-abox.ttl'}"))
 
     # --- ontology (always parsed locally; drives NL->SPARQL grounding) --------
-    ontology_file: str = field(default_factory=lambda: _env("HG_ONTOLOGY_FILE", str(_DATA / "HeritageGraph.ttl")))
+    # The bundled HeritageGraph release plus the platform vocabulary generated
+    # from the live schema (data/platform/, scripts/sync_platform_vocab.py).
+    # HG_ONTOLOGY_FILE, if set, replaces the list with that one file.
+    ontology_files: List[str] = field(default_factory=lambda: (
+        [_env("HG_ONTOLOGY_FILE")] if _env("HG_ONTOLOGY_FILE") else _list(
+            "HG_ONTOLOGY_FILES",
+            f"{_DATA / 'HeritageGraph.ttl'},{_DATA / 'platform' / 'HeritageGraph-platform.ttl'}")))
     shapes_file: str = field(default_factory=lambda: _env("HG_SHAPES_FILE", str(_DATA / "HeritageGraph.shacl.ttl")))
     # Local backend only: materialise the OWL 2 RL closure at load ("owlrl") so
     # questions phrased in plain CIDOC-CRM / PROV-O terms also find HG data

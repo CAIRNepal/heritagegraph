@@ -61,7 +61,7 @@ mcp = FastMCP("heritagegraph", instructions=INSTRUCTIONS, host=S.host, port=S.po
 
 class State:
     def __init__(self) -> None:
-        self.ontology = OntologyIndex(S.ontology_file, S.shapes_file)
+        self.ontology = OntologyIndex(S.ontology_files, S.shapes_file)
         self.registry = build_registry(S.cq_file, S.query_packs)
         self.store = LearnedStore(S.learned_store)
         self.store.register_approved(self.registry)

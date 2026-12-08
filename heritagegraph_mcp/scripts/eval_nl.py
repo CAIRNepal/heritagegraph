@@ -49,7 +49,7 @@ def short(v) -> str:
 
 
 def engine(s: Settings, with_cqs: bool):
-    onto = OntologyIndex(s.ontology_file, s.shapes_file)
+    onto = OntologyIndex(s.ontology_files, s.shapes_file)
     reg = build_registry(s.cq_file if with_cqs else "", s.query_packs)
     dep = {i: onto.terms[i].replaced_by for i in onto.deprecated}
     guard = SparqlGuard(onto.vocabulary, s.checked_namespaces, s.instance_prefixes, deprecated=dep)
