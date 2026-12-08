@@ -88,10 +88,20 @@ HG_LLM_PROVIDER=openrouter HG_LLM_API_KEY=... HG_LLM_MODEL=anthropic/claude-haik
   python scripts/eval_platform.py --label llm-<model> --questions eval/platform/questions-heldout.json
 ```
 
+## In the test suite
+
+`tests/test_platform_eval_regression.py` runs the 40 main questions with no
+LLM against `graph-public.nt.gz`, the published graph exported from the same
+store as the snapshot (`scripts/export_public_graph.py`). It needs no
+platform backend, gives the same 35 of 40 as the live run, and fails if a
+change scores lower. Raise `RECORDED` in it when a change scores higher.
+
 ## Reproducing
 
 1. Serve a copy of the platform store and run the backend against it
    (`heritagegraph_mcp/README.md`, "Reading the live platform").
 2. `python scripts/snapshot_platform_graph.py http://127.0.0.1:8000 eval/platform/kg-graph.json`
-   only if you mean to replace the snapshot; the gold answers change with it.
+   and `python scripts/export_public_graph.py http://127.0.0.1:8000/api/v1/sparql/ eval/platform/graph-public.nt.gz`,
+   only if you mean to replace both; the gold answers change with them, and
+   the two must come from the same store.
 3. `HG_KG_BACKEND=sparql HG_SPARQL_ENDPOINT=http://127.0.0.1:8000/api/v1/sparql/ HG_LLM_PROVIDER=none python scripts/eval_platform.py --label <name>`
