@@ -5,6 +5,7 @@ relations with no slot, with hg:<code>. Before data/platform/ existed, the guard
 rejected correct queries over the live graph (hg:dedicated_to, hg:located_in).
 """
 
+import json
 from pathlib import Path
 
 import pytest
@@ -16,27 +17,23 @@ D = Path(__file__).resolve().parents[1] / "data"
 HG = "https://cair-nepal.org/heritagegraph/"
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 
-# Predicates and classes in the platform's public graph (graph/public),
-# taken from the development store.
-LIVE_PREDICATES = [
-    HG + "located_in",
-    HG + "hasReligiousTradition",
-    HG + "dedicated_to",
-    HG + "is_component_of",
-    HG + "invokesDeity",
-    CRM + "P55_has_current_location",
-    CRM + "P3_has_note",
-    CRM + "P9i_forms_part_of",
-    CRM + "P7_took_place_at",
-]
-LIVE_CLASSES = [
-    HG + "ArchitecturalStructure",
-    HG + "Festival",
-    HG + "Deity",
-    HG + "ReligiousTradition",
-    CRM + "E53_Place",
-    CRM + "E21_Person",
-]
+PROFILE = json.loads((D / "platform" / "graph-profile.json").read_text())
+
+
+def _checked(iris):
+    """Terms in the namespaces the guard checks (others are standard vocabularies)."""
+    return sorted(i for i in iris if i.startswith((HG, CRM)))
+
+
+# Predicates and classes in the platform's public graph, from the committed
+# profile (scripts/profile_graph.py), so refreshing the profile refreshes the test.
+LIVE_PREDICATES = _checked(PROFILE["predicates"])
+LIVE_CLASSES = _checked(PROFILE["classes"])
+
+
+def test_profile_covers_the_known_live_relations():
+    for code in ("located_in", "dedicated_to", "hasReligiousTradition"):
+        assert HG + code in LIVE_PREDICATES
 
 
 @pytest.fixture(scope="module")
