@@ -58,6 +58,9 @@ class QAParam:
     default: Any = None
     minimum: Optional[int] = None
     maximum: Optional[int] = None
+    # For iri params: the classes (compact, e.g. "hg:Deity") a value must have.
+    # Lets the NL router fill the param from an entity named in the question.
+    range: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.type not in PARAM_TYPES:
@@ -133,7 +136,8 @@ class QAQuery:
             "id": self.id, "category": self.category, "question": self.question,
             "notes": self.notes, "example": self.example,
             "params": [{"name": p.name, "type": p.type, "description": p.description,
-                        "required": p.required, "default": p.default} for p in self.params],
+                        "required": p.required, "default": p.default,
+                        **({"range": list(p.range)} if p.range else {})} for p in self.params],
         }
         if with_sparql:
             d["sparql"] = self.sparql

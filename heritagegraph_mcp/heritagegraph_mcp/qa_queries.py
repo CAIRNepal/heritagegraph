@@ -10,7 +10,9 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from pathlib import Path
+from typing import Dict, Tuple
 
 from .qa_registry import QAParam, QAQuery, QARegistry
 
@@ -109,7 +111,7 @@ def register_lookups(reg: QARegistry) -> None:
 
 
 _BLOCK = re.compile(r"^# id:\s*([a-z][a-z0-9_]*)\s*$", re.M)
-_META = re.compile(r"^#\s*(question|notes|keywords|param|example):\s*(.+)$", re.M)
+_META = re.compile(r"^#\s*(question|notes|keywords|param|range|example):\s*(.+)$", re.M)
 
 
 def load_query_pack(reg: QARegistry, path: Path) -> int:
@@ -120,11 +122,13 @@ def load_query_pack(reg: QARegistry, path: Path) -> int:
         # notes: Optional guidance for the agent.
         # keywords: shrine, god
         # param: deity iri Deity IRI (from find_entities)
+        # range: deity hg:Deity
         # param: limit int Max rows = 50
         PREFIX hg: <https://cair-nepal.org/heritagegraph/>
         SELECT ... {{deity}} ... LIMIT {{limit}}
 
     A param line is `name type description [= default]`; no default = required.
+    A range line `name class [class ...]` gives the classes an iri param takes.
     Files using the `# CQn: question` format are also accepted."""
     text = path.read_text(encoding="utf-8")
     cat = re.sub(r"[^a-z0-9_]", "_", path.stem.lower()).strip("_") or "custom"
@@ -146,6 +150,7 @@ def load_query_pack(reg: QARegistry, path: Path) -> int:
         end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
         block = text[m.end():end]
         meta = {"question": "", "notes": "", "keywords": "", "params": [], "example": {}}
+        ranges: Dict[str, Tuple[str, ...]] = {}
         for k, v in _META.findall(block):
             v = v.strip()
             if k == "param":
@@ -159,14 +164,25 @@ def load_query_pack(reg: QARegistry, path: Path) -> int:
                 if dflt is not None and typ == "int":
                     dflt = int(dflt)
                 meta["params"].append(QAParam(name, typ, desc, dflt))
+            elif k == "range":
+                name, *classes = v.split()
+                if not classes:
+                    raise ValueError(f"{path.name}:{m.group(1)}: bad range line {v!r}")
+                ranges[name] = tuple(classes)
             elif k == "example":
                 import json as _json
                 meta["example"] = _json.loads(v)
             else:
                 meta[k] = v
+        names = {p.name for p in meta["params"]}
+        for name in ranges:
+            if name not in names:
+                raise ValueError(f"{path.name}:{m.group(1)}: range for unknown param {name!r}")
+        params = tuple(replace(p, range=ranges[p.name]) if p.name in ranges else p
+                       for p in meta["params"])
         sparql = "\n".join(ln for ln in block.splitlines() if not _META.match(ln)).strip()
         reg.register(QAQuery(id=m.group(1), category=cat, question=meta["question"] or m.group(1),
-                             sparql=sparql, params=tuple(meta["params"]), notes=meta["notes"],
+                             sparql=sparql, params=params, notes=meta["notes"],
                              example=meta["example"],
                              keywords=tuple(w.strip() for w in meta["keywords"].split(",") if w.strip())))
     return len(heads)

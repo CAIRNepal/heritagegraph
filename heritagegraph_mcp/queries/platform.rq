@@ -7,6 +7,7 @@
 # keywords: temple, shrine, dedicated, deity, god, goddess, worshipped
 # notes: Resolve the deity's name to an IRI with find_entities first.
 # param: deity iri Deity IRI
+# range: deity hg:Deity
 # param: limit int Max rows = 50
 # example: {"deity": "https://cair-nepal.org/heritagegraph/resource/deity/58"}
 PREFIX hg: <https://cair-nepal.org/heritagegraph/>
@@ -26,6 +27,7 @@ SELECT DISTINCT ?structure ?structureLabel ?placeLabel WHERE {
 # notes: Follows crm:P55_has_current_location to the record's place, then hg:located_in upwards,
 # notes: so asking about a district also finds temples in its towns.
 # param: place iri Place IRI
+# range: place crm:E53_Place
 # param: limit int Max rows = 100
 # example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
 PREFIX hg: <https://cair-nepal.org/heritagegraph/>
@@ -45,6 +47,7 @@ SELECT DISTINCT ?record ?recordLabel ?type ?inPlaceLabel WHERE {
 # question: Which places are inside a given place?
 # keywords: within, inside, contains, towns, villages, municipalities, districts, part of
 # param: place iri Place IRI
+# range: place crm:E53_Place
 # param: limit int Max rows = 100
 # example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
 PREFIX hg: <https://cair-nepal.org/heritagegraph/>
@@ -62,6 +65,7 @@ SELECT DISTINCT ?inner ?innerLabel ?directlyInLabel WHERE {
 # question: Which deities and places of worship belong to a given religious tradition?
 # keywords: tradition, religion, hindu, buddhist, jain, islam, faith, belong
 # param: tradition iri Religious tradition IRI
+# range: tradition hg:ReligiousTradition
 # param: limit int Max rows = 100
 # example: {"tradition": "https://cair-nepal.org/heritagegraph/resource/tradition/48"}
 PREFIX hg: <https://cair-nepal.org/heritagegraph/>
@@ -92,6 +96,7 @@ SELECT DISTINCT ?record ?recordLabel ?type WHERE {
 # keywords: map, coordinates, location, where, photo, picture, image, point
 # notes: Coordinates are WKT points ("POINT(lon lat)"); photographs are image URLs.
 # param: place iri Place IRI
+# range: place crm:E53_Place
 # param: limit int Max rows = 100
 # example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
 PREFIX hg: <https://cair-nepal.org/heritagegraph/>
