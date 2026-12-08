@@ -125,3 +125,91 @@ SELECT ?deity (SAMPLE(COALESCE(?en, ?any)) AS ?deityLabel) (COUNT(DISTINCT ?stru
   OPTIONAL { ?deity rdfs:label ?en }  # no English label: any language
   OPTIONAL { ?deity rdfs:label ?any }
 } GROUP BY ?deity ORDER BY DESC(?temples) LIMIT 100
+
+# id: festivals_recorded
+# question: Which festivals are recorded?
+# keywords: festivals, jatra, celebrations, list, all
+# param: limit int Max rows = 200
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?festival ?festivalLabel WHERE {
+  ?festival a hg:Festival .
+  OPTIONAL { ?festival rdfs:label ?festivalLabel FILTER(LANGMATCHES(LANG(?festivalLabel), "en")) }
+  OPTIONAL { ?festival rdfs:label ?festivalLabel }  # no English label: any language
+} ORDER BY ?festivalLabel LIMIT {{limit}}
+
+# id: deities_recorded
+# question: Which deities are recorded?
+# keywords: deities, gods, goddesses, list, all, know
+# param: limit int Max rows = 200
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?deity ?deityLabel WHERE {
+  ?deity a hg:Deity .
+  OPTIONAL { ?deity rdfs:label ?deityLabel FILTER(LANGMATCHES(LANG(?deityLabel), "en")) }
+  OPTIONAL { ?deity rdfs:label ?deityLabel }  # no English label: any language
+} ORDER BY ?deityLabel LIMIT {{limit}}
+
+# id: traditions_recorded
+# question: Which religious traditions are recorded?
+# keywords: traditions, religions, faiths, list, all
+# param: limit int Max rows = 200
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?tradition ?traditionLabel WHERE {
+  ?tradition a hg:ReligiousTradition .
+  OPTIONAL { ?tradition rdfs:label ?traditionLabel FILTER(LANGMATCHES(LANG(?traditionLabel), "en")) }
+  OPTIONAL { ?tradition rdfs:label ?traditionLabel }  # no English label: any language
+} ORDER BY ?traditionLabel LIMIT {{limit}}
+
+# id: festival_parts
+# question: Which festivals or days are part of a given festival?
+# keywords: part, parts, days, includes, within, made up of
+# notes: Follows crm:P9i_forms_part_of, e.g. the days of Tihar.
+# param: festival iri Festival IRI
+# range: festival hg:Festival
+# param: limit int Max rows = 100
+# example: {"festival": "https://cair-nepal.org/heritagegraph/resource/festival/38"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?part ?partLabel WHERE {
+  ?part crm:P9i_forms_part_of {{festival}} .
+  OPTIONAL { ?part rdfs:label ?partLabel FILTER(LANGMATCHES(LANG(?partLabel), "en")) }
+  OPTIONAL { ?part rdfs:label ?partLabel }  # no English label: any language
+} ORDER BY ?partLabel LIMIT {{limit}}
+
+# id: count_records_in_place
+# question: How many temples and other heritage records are located in a given place?
+# keywords: how many, number, count, temples, sites, located, district, city
+# notes: Counts records in the place and in every place inside it.
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT (COUNT(DISTINCT ?record) AS ?records) WHERE {
+  ?record crm:P55_has_current_location ?inPlace .
+  ?inPlace hg:located_in* {{place}} .
+}
+
+# id: count_places_within
+# question: How many places are inside a given place?
+# keywords: how many, number, count, places, towns, villages, within, inside
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT (COUNT(DISTINCT ?inner) AS ?places) WHERE {
+  ?inner hg:located_in+ {{place}} .
+}
+
+# id: counts_by_type
+# question: How many festivals, deities, temples, places and traditions are recorded?
+# keywords: how many, number, count, festivals, deities, temples, structures, places, traditions, recorded, total
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?type (COUNT(DISTINCT ?record) AS ?records) WHERE {
+  VALUES ?type { hg:ArchitecturalStructure hg:Festival hg:Deity hg:ReligiousTradition crm:E53_Place crm:E21_Person }
+  ?record a ?type .
+} GROUP BY ?type ORDER BY DESC(?records)
