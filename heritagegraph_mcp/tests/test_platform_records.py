@@ -1,8 +1,9 @@
 """Record pages and provenance tiers, as the HeritageGraph site shows them."""
 
+import httpx
 import pytest
 
-from heritagegraph_mcp.platform import provenance_tier, record_page_url
+from heritagegraph_mcp.platform import RecordSources, provenance_tier, record_page_url
 
 SITE = "https://heritagegraph.xyz"
 
@@ -46,3 +47,61 @@ def test_provenance_tier_matches_the_site(source, tier):
 def test_an_import_stays_imported_whatever_its_status():
     """Accepted by the importer is not reviewed by a person."""
     assert provenance_tier({"contributor": "wikidata_import", "status": "accepted"}) == "imported"
+
+
+# --- RecordSources against a mocked platform -------------------------------
+
+TEMPLE = "https://cair-nepal.org/heritagegraph/resource/structure/203"
+WIKIDATA_SOURCE = {"name": "Wikidata", "citation": "Wikidata Q4700324", "contributor": "wikidata_import",
+                   "status": "accepted"}
+
+
+def _platform(calls, fail=False):
+    def handler(request):
+        calls.append(str(request.url))
+        if fail:
+            return httpx.Response(503, text="down")
+        return httpx.Response(200, json={"nodes": [{"id": TEMPLE, "recordSource": WIKIDATA_SOURCE},
+                                                   {"id": "urn:no-source", "recordSource": None}]})
+    return httpx.MockTransport(handler)
+
+
+def test_sources_are_read_from_the_graph_api():
+    calls = []
+    rs = RecordSources("https://api.example.org/", transport=_platform(calls))
+    assert rs.source(TEMPLE) == WIKIDATA_SOURCE
+    assert rs.source("urn:no-source") is None
+    assert len(calls) == 1
+    assert calls[0].startswith("https://api.example.org/api/v1/cidoc/kg/graph/")
+    assert "scope=reviewed" in calls[0]
+
+
+def test_sources_are_cached_until_they_expire(monkeypatch):
+    calls = []
+    rs = RecordSources("https://api.example.org", ttl_s=60, transport=_platform(calls))
+    rs.source(TEMPLE)
+    rs.source(TEMPLE)
+    assert len(calls) == 1
+    import heritagegraph_mcp.platform as plat
+    real = plat.time.monotonic
+    monkeypatch.setattr(plat.time, "monotonic", lambda: real() + 120)
+    rs.source(TEMPLE)
+    assert len(calls) == 2
+
+
+def test_a_failing_platform_keeps_the_last_good_copy(monkeypatch):
+    calls = []
+    rs = RecordSources("https://api.example.org", ttl_s=60, transport=_platform(calls))
+    assert rs.source(TEMPLE) == WIKIDATA_SOURCE
+    rs._client = httpx.Client(transport=_platform(calls, fail=True))
+    import heritagegraph_mcp.platform as plat
+    real = plat.time.monotonic
+    monkeypatch.setattr(plat.time, "monotonic", lambda: real() + 120)
+    assert rs.source(TEMPLE) == WIKIDATA_SOURCE
+    assert rs.error and "503" in rs.error
+
+
+def test_no_platform_url_means_no_lookups():
+    calls = []
+    rs = RecordSources("", transport=_platform(calls))
+    assert rs.source(TEMPLE) is None and not calls
