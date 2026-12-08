@@ -12,7 +12,11 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
+import time
 from typing import Any, Dict, Optional
+
+import httpx
 
 log = logging.getLogger("heritagegraph_mcp")
 
@@ -51,3 +55,53 @@ def provenance_tier(source: Optional[Dict[str, Any]]) -> Optional[str]:
     if contributor and status in ("accepted", "merged"):
         return "reviewed"
     return "curated"
+
+
+class RecordSources:
+    """Each record's source and review status, read from the platform's graph API.
+
+    The API's reviewed scope is the same for every visitor and cached by the
+    platform; this keeps its own copy for ``ttl_s`` seconds. If the platform
+    cannot be reached, the last good copy is kept (or nothing, at first), so
+    answers lose their provenance line rather than failing.
+    """
+
+    def __init__(self, api_url: str, ttl_s: float = 600.0, timeout_s: float = 30.0, transport: Any = None):
+        self.api_url = (api_url or "").rstrip("/")
+        self.ttl_s = ttl_s
+        self._client = httpx.Client(timeout=timeout_s, transport=transport)
+        self._lock = threading.Lock()
+        self._sources: Dict[str, Optional[Dict[str, Any]]] = {}
+        self._fetched_at = 0.0
+        self.error: Optional[str] = None
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.api_url)
+
+    def _refresh(self) -> None:
+        url = f"{self.api_url}/api/v1/cidoc/kg/graph/"
+        try:
+            r = self._client.get(url, params={"scope": "reviewed", "include_lux": "none"})
+            r.raise_for_status()
+            nodes = r.json().get("nodes", [])
+        except (httpx.HTTPError, ValueError) as e:
+            self.error = f"{e.__class__.__name__}: {e}"[:200]
+            log.warning("record sources not refreshed from %s: %s", url, self.error)
+            self._fetched_at = time.monotonic()  # do not hammer a failing platform
+            return
+        self._sources = {n["id"]: n.get("recordSource") for n in nodes if n.get("id")}
+        self._fetched_at = time.monotonic()
+        self.error = None
+
+    def source(self, iri: str) -> Optional[Dict[str, Any]]:
+        """The record's source, or None when unknown (or the platform is not configured)."""
+        if not self.enabled:
+            return None
+        with self._lock:
+            if not self._fetched_at or time.monotonic() - self._fetched_at > self.ttl_s:
+                self._refresh()
+            return self._sources.get(iri)
+
+    def __len__(self) -> int:
+        return len(self._sources)
