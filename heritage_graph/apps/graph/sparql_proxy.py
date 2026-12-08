@@ -91,6 +91,25 @@ def _client_ip(request) -> str:
     return get_client_ip(request)
 
 
+def _is_sparql_service(request) -> bool:
+    """The request carries SPARQL_SERVICE_KEY (constant-time check).
+
+    Only the throttle bucket changes; the caller is still anonymous to the
+    CARE filter.
+    """
+    import hmac
+
+    from apps.heritage_data.throttles import TRUSTED_SERVER_HEADER
+
+    expected = (getattr(settings, "SPARQL_SERVICE_KEY", "") or "").strip()
+    supplied = (request.META.get(TRUSTED_SERVER_HEADER) or "").strip()
+    return bool(
+        expected
+        and supplied
+        and hmac.compare_digest(expected.encode(), supplied.encode())
+    )
+
+
 def _sparql_rate_limited(request) -> bool:
     """Fixed-window counter per IP. True when the caller is over the limit.
 
@@ -99,7 +118,12 @@ def _sparql_rate_limited(request) -> bool:
     """
     from django.core.cache import cache
 
-    rate = str(getattr(settings, "SPARQL_THROTTLE_RATE", "20/min"))
+    if _is_sparql_service(request):
+        rate = str(getattr(settings, "SPARQL_SERVICE_THROTTLE_RATE", "600/min"))
+        who = "service"
+    else:
+        rate = str(getattr(settings, "SPARQL_THROTTLE_RATE", "20/min"))
+        who = _client_ip(request)
     try:
         count, _, period = rate.partition("/")
         limit = int(count)
@@ -107,7 +131,7 @@ def _sparql_rate_limited(request) -> bool:
         return False
     window = {"sec": 1, "min": 60, "hour": 3600, "day": 86400}.get(period, 60)
 
-    key = f"sparql-throttle:{window}:{_client_ip(request)}"
+    key = f"sparql-throttle:{window}:{who}"
     try:
         current = cache.get_or_set(key, 0, window)
         current = cache.incr(key)
