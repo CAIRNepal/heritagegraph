@@ -446,5 +446,5 @@ class OntologyIndex:
 
     @staticmethod
     def prefix_block(names: Iterable[str] = ("hg", "crm", "crminf", "prov", "rdf", "rdfs", "owl",
-                                              "xsd", "skos")) -> str:
+                                              "xsd", "skos", "schema", "geo")) -> str:
         return "\n".join(f"PREFIX {n}: <{PREFIXES[n]}>" for n in names)
