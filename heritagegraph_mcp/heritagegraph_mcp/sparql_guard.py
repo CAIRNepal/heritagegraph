@@ -1,0 +1,194 @@
+"""Static checks applied to every SPARQL string before it reaches the KG.
+
+Used for caller-written queries (hg_sparql) and, more importantly, for
+LLM-generated ones, where the checks double as the feedback signal of the
+generate -> validate -> repair loop:
+
+* parses as a SPARQL 1.1 *query* (updates never parse here, so INSERT/DELETE/
+  LOAD/CLEAR/DROP are rejected by construction);
+* no SERVICE clauses (federation would turn the server into an SSRF proxy);
+* query form is allowed (generated queries: SELECT / ASK only);
+* every IRI in a checked namespace (hg:, crm: by default) is a term the
+  ontology actually declares - catches hallucinated classes/properties and
+  returns close matches so the model can repair itself;
+* a top-level LIMIT is enforced and clamped.
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+from dataclasses import dataclass, field
+from typing import Iterable, List, Optional, Set
+
+from rdflib import URIRef
+from rdflib.paths import AlternativePath, InvPath, MulPath, NegatedPath, SequencePath
+from rdflib.plugins.sparql.algebra import translateQuery
+from rdflib.plugins.sparql.parser import parseQuery
+
+_STR_OR_COMMENT = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:[^"\\\n]|\\.)*"|'
+                             r"'(?:[^'\\\n]|\\.)*'|<[^<>\s]*>|#[^\n]*")
+_SERVICE = re.compile(r"\bSERVICE\b", re.I)
+_LIMIT = re.compile(r"\bLIMIT\s+(\d+)", re.I)
+_OFFSET = re.compile(r"\bOFFSET\s+(\d+)", re.I)
+
+
+class QueryRejected(ValueError):
+    """The query failed a static check. `hints` help an LLM repair it."""
+
+    def __init__(self, message: str, hints: Optional[List[str]] = None):
+        super().__init__(message)
+        self.hints = hints or []
+
+
+@dataclass
+class CheckedQuery:
+    sparql: str
+    form: str                      # SELECT | ASK | CONSTRUCT | DESCRIBE
+    terms: Set[str] = field(default_factory=set)   # vocabulary IRIs used
+    warnings: List[str] = field(default_factory=list)
+
+
+def _strip_strings(q: str) -> str:
+    return _STR_OR_COMMENT.sub(" ", q)
+
+
+def _collect_iris(node, out: Set[str], seen: Set[int]) -> None:
+    if id(node) in seen:
+        return
+    if isinstance(node, URIRef):
+        out.add(str(node))
+        return
+    if isinstance(node, (str, bytes, int, float)) or node is None:
+        return
+    seen.add(id(node))
+    if isinstance(node, (SequencePath, AlternativePath)):
+        for a in node.args:
+            _collect_iris(a, out, seen)
+        return
+    if isinstance(node, (InvPath, NegatedPath)):
+        for a in getattr(node, "args", [getattr(node, "arg", None)]):
+            _collect_iris(a, out, seen)
+        return
+    if isinstance(node, MulPath):
+        _collect_iris(node.path, out, seen)
+        return
+    if isinstance(node, dict):
+        for v in node.values():
+            _collect_iris(v, out, seen)
+    elif isinstance(node, (list, tuple, set, frozenset)):
+        for v in node:
+            _collect_iris(v, out, seen)
+
+
+def _form(algebra) -> str:
+    name = getattr(algebra, "name", "")
+    return {"SelectQuery": "SELECT", "AskQuery": "ASK", "ConstructQuery": "CONSTRUCT",
+            "DescribeQuery": "DESCRIBE"}.get(name, name or "UNKNOWN")
+
+
+def _top_has_limit(q: str) -> Optional[re.Match]:
+    """LIMIT at the outermost level, i.e. after the last closing brace."""
+    body = _strip_strings(q)
+    tail = body[body.rfind("}") + 1:] if "}" in body else body
+    return _LIMIT.search(tail)
+
+
+def enforce_limit(q: str, limit: int, offset: int = 0) -> str:
+    q = q.rstrip().rstrip(";")
+    m = _top_has_limit(q)
+    if m:
+        if int(m.group(1)) > limit:
+            # rewrite the last LIMIT occurrence in the real text
+            idx = [x for x in _LIMIT.finditer(q)][-1]
+            q = q[:idx.start()] + f"LIMIT {limit}" + q[idx.end():]
+        return q
+    stripped = _strip_strings(q)
+    tail = stripped[stripped.rfind("}") + 1:]
+    if re.search(r"\bVALUES\b", tail, re.I):
+        # A trailing VALUES block must come after solution modifiers; wrap instead.
+        raise QueryRejected("Add an explicit LIMIT before the trailing VALUES clause.")
+    q = f"{q}\nLIMIT {limit}"
+    if offset and not _OFFSET.search(tail):
+        q += f"\nOFFSET {offset}"
+    return q
+
+
+class SparqlGuard:
+    def __init__(self, vocabulary: Set[str], checked_namespaces: Iterable[str],
+                 instance_prefixes: Iterable[str], max_chars: int = 20000,
+                 deprecated: Optional[dict] = None):
+        self.vocab = vocabulary
+        # deprecated IRI -> list of replacement IRIs (may be empty)
+        self.deprecated = deprecated or {}
+        self.checked = tuple(checked_namespaces)
+        self.instances = tuple(instance_prefixes)
+        self.max_chars = max_chars
+        # Index local names for suggestion lookup.
+        self._by_ns = {}
+        for iri in vocabulary:
+            for ns in self.checked:
+                if iri.startswith(ns) and iri not in self.deprecated:
+                    self._by_ns.setdefault(ns, []).append(iri[len(ns):])
+
+    def suggest(self, iri: str, n: int = 4) -> List[str]:
+        for ns in self.checked:
+            if iri.startswith(ns):
+                local = iri[len(ns):]
+                pool = self._by_ns.get(ns, [])
+                close = difflib.get_close_matches(local, pool, n=n, cutoff=0.5)
+                if not close:  # substring fallback (e.g. "enshrined" -> enshrinedDeity)
+                    low = local.lower()
+                    close = [p for p in pool if low[:6] and low[:6] in p.lower()][:n]
+                return [ns + c for c in close]
+        return []
+
+    def check(self, q: str, allowed_forms=("SELECT", "ASK", "CONSTRUCT", "DESCRIBE"),
+              limit: Optional[int] = None, offset: int = 0) -> CheckedQuery:
+        if not q or not q.strip():
+            raise QueryRejected("Empty query.")
+        if len(q) > self.max_chars:
+            raise QueryRejected(f"Query longer than {self.max_chars} characters.")
+        if _SERVICE.search(_strip_strings(q)):
+            raise QueryRejected("SERVICE (federated) queries are not allowed.")
+        try:
+            parsed = parseQuery(q)
+            algebra = translateQuery(parsed).algebra
+        except Exception as e:  # pyparsing / rdflib errors are heterogeneous
+            msg = str(e).split("\n")[0][:300]
+            raise QueryRejected(f"SPARQL syntax error: {msg}",
+                                ["Only read queries are allowed (SELECT/ASK/CONSTRUCT/DESCRIBE).",
+                                 "Declare every prefix you use."])
+        form = _form(algebra)
+        if form not in allowed_forms:
+            raise QueryRejected(f"{form} queries are not allowed here; use {'/'.join(allowed_forms)}.")
+
+        iris: Set[str] = set()
+        _collect_iris(algebra, iris, set())
+        terms, unknown = set(), []
+        for iri in iris:
+            if not iri.startswith(self.checked) or iri.startswith(self.instances):
+                continue
+            if iri in self.vocab:
+                terms.add(iri)
+            else:
+                unknown.append(iri)
+        if unknown:
+            hints = []
+            for u in sorted(unknown):
+                s = self.suggest(u)
+                hints.append(f"<{u}> is not declared in the ontology"
+                             + (f"; did you mean {', '.join('<'+x+'>' for x in s)}?" if s else "."))
+            raise QueryRejected(f"Unknown ontology term(s): {', '.join(sorted(unknown))}", hints)
+
+        dep = sorted(t for t in terms if t in self.deprecated)
+        if dep and "SELECT" in allowed_forms and allowed_forms == ("SELECT", "ASK"):
+            # Generated queries must not use deprecated terms (data rarely carries them).
+            hints = [f"<{d}> is deprecated" + (f"; use {', '.join('<'+r+'>' for r in self.deprecated[d])}"
+                                                 if self.deprecated[d] else "; avoid it") for d in dep]
+            raise QueryRejected(f"Deprecated ontology term(s): {', '.join(dep)}", hints)
+        warnings = [f"{d} is deprecated in the ontology" for d in dep]
+        out = q
+        if limit is not None and form == "SELECT":
+            out = enforce_limit(q, limit, offset)
+        return CheckedQuery(out, form, terms, warnings)
