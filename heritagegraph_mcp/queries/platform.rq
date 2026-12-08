@@ -80,3 +80,23 @@ SELECT DISTINCT ?record ?recordLabel ?type WHERE {
           a ?type .
   OPTIONAL { ?record rdfs:label ?recordLabel }
 } LIMIT 10
+
+# id: structures_on_map
+# question: Where are the temples and other structures in a given place, with photographs?
+# keywords: map, coordinates, location, where, photo, picture, image, point
+# notes: Coordinates are WKT points ("POINT(lon lat)"); photographs are image URLs.
+# param: place iri Place IRI
+# param: limit int Max rows = 100
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX schema: <http://schema.org/>
+SELECT DISTINCT ?structure ?structureLabel ?wkt ?image WHERE {
+  ?structure a hg:ArchitecturalStructure ;
+             crm:P55_has_current_location/hg:located_in* {{place}} ;
+             geo:asWKT ?wkt .
+  OPTIONAL { ?structure schema:image ?image }
+  OPTIONAL { ?structure rdfs:label ?structureLabel FILTER(LANGMATCHES(LANG(?structureLabel), "en")) }
+} ORDER BY ?structureLabel LIMIT {{limit}}
