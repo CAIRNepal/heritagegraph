@@ -135,6 +135,39 @@ Rules:
 - End with LIMIT.
 - Output ONLY the query in a ```sparql code block. If the ontology cannot express the question, output a ```sparql block containing only: # UNANSWERABLE: <reason>"""
 
+# Modelling notes for the served graph, each shown only when the graph profile
+# says the data uses every term it mentions, so the prompt never describes a
+# pattern the data does not have. (These describe the HeritageGraph platform's
+# public graph; the release's own patterns are in GEN_SYSTEM.)
+_HG = "https://cair-nepal.org/heritagegraph/"
+_CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+DATA_NOTES = [
+    ([_HG + "ArchitecturalStructure"],
+     "Temples, stupas, shrines and other buildings are typed hg:ArchitecturalStructure."),
+    ([_CRM + "P55_has_current_location", _HG + "located_in"],
+     "A structure links to its place with crm:P55_has_current_location; places nest with hg:located_in, "
+     "so use crm:P55_has_current_location/hg:located_in* to reach a city or district."),
+    ([_HG + "dedicated_to"], "A structure links to the deity it is dedicated to with hg:dedicated_to."),
+    ([_HG + "hasReligiousTradition"],
+     "Deities and structures link to their tradition (Hinduism, Buddhism) with hg:hasReligiousTradition."),
+    (["http://www.w3.org/2004/02/skos/core#exactMatch"],
+     "Records link to their Wikidata item with skos:exactMatch."),
+    ([_CRM + "P3_has_note"], "Short descriptions are in crm:P3_has_note and rdfs:comment."),
+    (["http://www.opengis.net/ont/geosparql#asWKT"], "Coordinates are WKT points in geo:asWKT."),
+    (["http://schema.org/image"], "Photographs are linked with schema:image."),
+]
+
+
+def data_notes(onto: OntologyIndex) -> str:
+    """The notes that hold for the served data (empty without a profile)."""
+    if not onto.profile:
+        return ""
+    lines = [note for terms, note in DATA_NOTES if all(onto.is_used(t) for t in terms)]
+    if lines:
+        lines.append("Terms marked [not in the data] have no instances here: a query that needs them returns nothing.")
+    return "\n".join(f"- {line}" for line in lines)
+
+
 ROUTE_SYSTEM = """You decide whether one of a few predefined SPARQL queries answers a user's question.
 The predefined queries are only a starting set; a new query will be written from the ontology whenever none fits, so do NOT force a match.
 Choose a candidate only if its results contain everything the question asks for (extra rows that can be filtered afterwards are fine). If the question asks for anything the candidate does not return (another attribute, a count, a different relation, a constraint the candidate cannot express), answer null.
@@ -286,8 +319,10 @@ class NLQueryEngine:
     def generation_prompt(self, question: str, entities: List[Dict[str, str]]) -> str:
         ctx = self.onto.context_for(question, self.s.ontology_context_chars)
         ents = "\n".join(f"- \"{e['label']}\" <{e['iri']}> {e['type']}" for e in entities) or "(none found)"
+        notes = data_notes(self.onto)
         return (f"PREFIXES:\n{OntologyIndex.prefix_block()}\n\n"
-                f"ONTOLOGY (relevant slice):\n{ctx}\n\n"
+                + (f"THIS GRAPH (how the served data is modelled):\n{notes}\n\n" if notes else "")
+                + f"ONTOLOGY (relevant slice):\n{ctx}\n\n"
                 f"EXAMPLE QUERIES over this graph:\n{self._examples(question)}\n\n"
                 f"KNOWN ENTITIES (matched by label):\n{ents}\n\n"
                 f"QUESTION: {question}")
