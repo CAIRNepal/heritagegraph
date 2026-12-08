@@ -163,3 +163,35 @@ def test_part_of_a_word_is_not_a_name(engine):
 def test_ask_does_not_answer_kali_with_bhadrakali(engine):
     out = ask(engine, "Which temples are dedicated to Kali?")
     assert not out["ok"] or RES + "deity/58" not in str(out.get("params"))
+
+
+# -- counting and listing -------------------------------------------------------
+
+def test_counting_first_moves_close_count_queries_up():
+    from heritagegraph_mcp.nlq import counting_first
+    from heritagegraph_mcp.qa_registry import QAQuery
+
+    lst = QAQuery(id="lst", category="c", question="q", sparql="SELECT ?x WHERE { ?x ?p ?o }")
+    cnt = QAQuery(id="cnt", category="c", question="q", sparql="SELECT (COUNT(?x) AS ?n) WHERE { ?x ?p ?o }")
+    far = QAQuery(id="far", category="c", question="q", sparql="SELECT (count (?x) AS ?n) WHERE { ?x ?p ?o }")
+    out = counting_first([(0.8, lst), (0.5, cnt), (0.2, far)])
+    assert [q.id for _, q in out] == ["cnt", "lst", "far"]
+
+
+@pytest.mark.parametrize("question,source", [
+    ("How many festivals are recorded?", "canned:counts_by_type"),
+    ("How many places are inside Kathmandu District?", "canned:count_places_within"),
+    ("How many temples are in Kathmandu District?", "canned:count_records_in_place"),
+    ("Which festivals are part of Tihar?", "canned:festival_parts"),
+    ("Which religious traditions are recorded?", "canned:traditions_recorded"),
+])
+def test_ask_without_llm_routes_counts_and_lists(engine, question, source):
+    out = ask(engine, question)
+    assert out["ok"] and out["source"] == source, out.get("notes")
+    assert out["rows"]
+
+
+def test_a_count_of_places_is_a_number(engine):
+    out = ask(engine, "How many places are inside Kathmandu District?")
+    (row,) = out["rows"]
+    assert int(row["places"]) > 0

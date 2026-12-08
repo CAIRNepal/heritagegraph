@@ -64,6 +64,23 @@ _WORD = re.compile(rf"(?:[^\W_]|[{_MARKS}])+")
 _NAME = re.compile(rf"[^\W\d_](?:[\w\-'{_MARKS}])+")
 
 
+# How close to the best lexical score a query must be to be preferred for
+# being more specific (its parameters filled from the question).
+_CLOSE = 0.9
+_COUNT_INTENT = re.compile(r"\b(how many|number of|count of|count the|how much)\b", re.I)
+_AGGREGATE = re.compile(r"\bCOUNT\s*\(", re.I)
+
+
+def counting_first(ranked: List[Tuple[float, QAQuery]], within: float = 0.5) -> List[Tuple[float, QAQuery]]:
+    """For a "how many" question, put queries that count ahead of ones that list.
+
+    Only queries scoring at least ``within`` of the best move up, so an
+    unrelated count never beats a relevant list."""
+    best = ranked[0][0]
+    return sorted(ranked, key=lambda sq: (not (_AGGREGATE.search(sq[1].sparql) and sq[0] >= within * best),
+                                          -sq[0]))
+
+
 def _spaced(text: str) -> str:
     """Lower-cased words padded with spaces, for whole-word containment tests."""
     return " " + " ".join(_WORD.findall(text.lower())) + " "
@@ -373,14 +390,28 @@ class NLQueryEngine:
             notes.append("skipped predefined queries the served data cannot answer: " + ", ".join(skipped[:5]))
         if not ranked:
             return None, notes
+        if _COUNT_INTENT.search(question):
+            ranked = counting_first(ranked)
         top_s, top_q = ranked[0]
         if top_s >= self.s.route_direct_threshold and not any(p.required for p in top_q.params):
             notes.append(f"matched predefined query {top_q.id} lexically (score {top_s})")
             return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
         if llm is None:
-            # Without an LLM only the best match is taken as is; lower matches
-            # count only when names in the question fill their parameters.
+            # Without an LLM a query without parameters is taken only when it is
+            # the best match. Lower matches count only when names in the question
+            # fill their parameters: a question about an unknown name is
+            # declined, not answered with a general list.
             if not any(p.required for p in top_q.params):
+                # A close match that names fill ("How many temples are in
+                # Kathmandu?") is more specific than a general one.
+                for s, q in ranked[1:]:
+                    if s >= _CLOSE * top_s and any(p.required for p in q.params):
+                        params, fnotes = self.fill_params(q, question, entities)
+                        if params is not None:
+                            notes.append(f"no LLM configured; matched {q.id} (score {s}) over the "
+                                         f"general {top_q.id} and took its parameters from names in the question")
+                            notes += fnotes
+                            return Plan(f"canned:{q.id}", q.render(params), q.id, params), notes
                 notes.append(f"no LLM configured; best lexical match {top_q.id} (score {top_s})")
                 return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
             for s, q in ranked:
