@@ -114,10 +114,23 @@ def enforce_limit(q: str, limit: int, offset: int = 0) -> str:
     return q
 
 
+def _dataset_clauses(parsed) -> list:
+    """The query's FROM / FROM NAMED clauses (rdflib parse tree)."""
+    value = parsed[1].get("datasetClause")
+    try:
+        items = list(value) if value is not None else []
+    except TypeError:
+        return []
+    return [d for d in items if hasattr(d, "get") and (d.get("default") is not None or d.get("named") is not None)]
+
+
 class SparqlGuard:
     def __init__(self, vocabulary: Set[str], checked_namespaces: Iterable[str],
                  instance_prefixes: Iterable[str], max_chars: int = 20000,
-                 deprecated: Optional[dict] = None):
+                 deprecated: Optional[dict] = None, forbid_dataset: bool = False):
+        # When the server pins the graph a query may read, a caller's own FROM /
+        # FROM NAMED could widen it again, so they are refused.
+        self.forbid_dataset = forbid_dataset
         self.vocab = vocabulary
         # deprecated IRI -> list of replacement IRIs (may be empty)
         self.deprecated = deprecated or {}
@@ -159,6 +172,10 @@ class SparqlGuard:
             raise QueryRejected(f"SPARQL syntax error: {msg}",
                                 ["Only read queries are allowed (SELECT/ASK/CONSTRUCT/DESCRIBE).",
                                  "Declare every prefix you use."])
+        if self.forbid_dataset and _dataset_clauses(parsed):
+            raise QueryRejected(
+                "FROM and FROM NAMED are set by the server: this endpoint reads one graph.",
+                ["Remove the FROM / FROM NAMED clauses; queries already read the published graph."])
         form = _form(algebra)
         if form not in allowed_forms:
             raise QueryRejected(f"{form} queries are not allowed here; use {'/'.join(allowed_forms)}.")
