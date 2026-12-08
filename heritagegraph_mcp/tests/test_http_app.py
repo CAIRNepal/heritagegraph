@@ -103,3 +103,35 @@ def test_browser_origins_must_be_listed(monkeypatch):
         ok = c.post("/mcp", json=INIT, headers={**HEADERS, "origin": "https://heritagegraph.xyz"})
         bad = c.post("/mcp", json=INIT, headers={**HEADERS, "origin": "https://evil.example"})
     assert ok.status_code == 200 and bad.status_code == 403
+
+
+def test_ready_when_the_graph_answers(monkeypatch):
+    app = _app(monkeypatch, keys=["key1"])
+    with TestClient(app, base_url=BASE) as c:
+        r = c.get("/readyz")
+    assert r.status_code == 200 and r.json()["kg"]["ok"] is True
+
+
+def test_not_ready_when_the_graph_fails(monkeypatch):
+    from heritagegraph_mcp import server
+    from heritagegraph_mcp.kg import KGError
+
+    def boom(q):
+        raise KGError("Could not reach the knowledge graph: ConnectError")
+
+    app = _app(monkeypatch)
+    monkeypatch.setattr(server.state().kg, "query", boom)
+    with TestClient(app, base_url=BASE) as c:
+        r = c.get("/readyz")
+    assert r.status_code == 503
+    assert r.json()["ok"] is False and "ConnectError" in r.json()["kg"]["detail"]
+
+
+def test_not_ready_when_the_graph_is_empty(monkeypatch):
+    from heritagegraph_mcp import server
+
+    app = _app(monkeypatch)
+    monkeypatch.setattr(server.state().kg, "query", lambda q: {"form": "ASK", "boolean": False})
+    with TestClient(app, base_url=BASE) as c:
+        r = c.get("/readyz")
+    assert r.status_code == 503 and r.json()["kg"]["detail"] == "the graph is empty"
