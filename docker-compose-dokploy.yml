@@ -390,6 +390,9 @@ services:
       # X-Forwarded-For gives each caller their own rate limit.
       MCP_TRUSTED_PROXIES: ${MCP_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
       MCP_METRICS_TOKEN: ${MCP_METRICS_TOKEN:-}
+      # Prometheus scrapes mcp:8080 on the internal network; that Host never
+      # arrives through Traefik, so it needs no token.
+      MCP_METRICS_HOSTS: mcp:8080
       # Natural-language questions that no predefined query answers are
       # written by an LLM through OpenRouter, the assistant's key. Without a
       # key the server still answers with predefined queries.
