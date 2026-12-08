@@ -105,3 +105,11 @@ def test_no_platform_url_means_no_lookups():
     calls = []
     rs = RecordSources("", transport=_platform(calls))
     assert rs.source(TEMPLE) is None and not calls
+
+
+def test_count_loads_the_sources_first():
+    calls = []
+    rs = RecordSources("https://api.example.org", transport=_platform(calls))
+    assert rs.count() == 2 and len(calls) == 1
+    assert rs.count() == 2 and len(calls) == 1
+    assert RecordSources("", transport=_platform(calls)).count() == 0 and len(calls) == 1

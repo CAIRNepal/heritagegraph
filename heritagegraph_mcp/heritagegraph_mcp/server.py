@@ -441,6 +441,7 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
     """Server status: KG backend and size, ontology version, query library, LLM, limits."""
     st = state()
     n = await anyio.to_thread.run_sync(st.kg.triple_count)
+    sources = await anyio.to_thread.run_sync(st.records.count)
     return {
         "server": SERVER_NAME, "version": SERVER_VERSION,
         "kg": {"backend": st.kg.name, "triples": n, "reasoning": getattr(st.kg, "reasoning", "store")},
@@ -448,7 +449,7 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
                      "shapes_loaded": st.ontology.has_shapes,
                      **st.ontology.stats()},
         "platform": {"api": S.platform_api_url or None, "site": S.site_url or None,
-                     "graph": S.default_graph or None, "record_sources": len(st.records),
+                     "graph": S.default_graph or None, "record_sources": sources,
                      "error": st.records.error},
         "graph_profile": ({k: st.ontology.profile.get(k) for k in ("graph", "profiled_on", "triples")}
                           if st.ontology.profile else None),

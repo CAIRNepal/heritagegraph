@@ -94,14 +94,26 @@ class RecordSources:
         self._fetched_at = time.monotonic()
         self.error = None
 
+    def _fresh(self) -> None:
+        # caller holds the lock
+        if not self._fetched_at or time.monotonic() - self._fetched_at > self.ttl_s:
+            self._refresh()
+
     def source(self, iri: str) -> Optional[Dict[str, Any]]:
         """The record's source, or None when unknown (or the platform is not configured)."""
         if not self.enabled:
             return None
         with self._lock:
-            if not self._fetched_at or time.monotonic() - self._fetched_at > self.ttl_s:
-                self._refresh()
+            self._fresh()
             return self._sources.get(iri)
+
+    def count(self) -> int:
+        """How many records have a known source, loading them first if stale."""
+        if not self.enabled:
+            return 0
+        with self._lock:
+            self._fresh()
+            return len(self._sources)
 
     def __len__(self) -> int:
         return len(self._sources)
