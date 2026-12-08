@@ -44,6 +44,14 @@ def _list(name: str, default: str = "") -> List[str]:
     return [x.strip() for x in _env(name, default).split(",") if x.strip()]
 
 
+def _platform_origin(endpoint: str) -> str:
+    """https://api.example.org for https://api.example.org/api/v1/sparql/ or .../sparql/."""
+    for marker in ("/api/v1/", "/sparql"):
+        if marker in endpoint:
+            return endpoint.split(marker, 1)[0]
+    return ""
+
+
 @dataclass
 class Settings:
     # --- transport -----------------------------------------------------------
@@ -70,6 +78,16 @@ class Settings:
     sparql_timeout_s: float = field(default_factory=lambda: _float("HG_SPARQL_TIMEOUT_S", 30.0))
     data_files: List[str] = field(default_factory=lambda: _list(
         "HG_DATA_FILES", f"{_DATA / 'HeritageGraph.ttl'},{_DATA / 'kathmandu-mini-abox.ttl'}"))
+
+    # --- the HeritageGraph platform (record provenance and pages) -------------
+    # Its API serves each record's source and review status. Defaults to the
+    # origin of HG_SPARQL_ENDPOINT when that is the platform's /api/v1/... or
+    # /sparql/ route; "" turns provenance lines off.
+    platform_api_url: str = field(default_factory=lambda: _env(
+        "HG_PLATFORM_API_URL", _platform_origin(_env("HG_SPARQL_ENDPOINT"))))
+    # The site whose /records/<segment>/<pk> pages answers link to.
+    site_url: str = field(default_factory=lambda: _env("HG_SITE_URL", "https://heritagegraph.xyz"))
+    record_sources_ttl_s: float = field(default_factory=lambda: _float("HG_RECORD_SOURCES_TTL_S", 600.0))
 
     # --- ontology (always parsed locally; drives NL->SPARQL grounding) --------
     # The bundled HeritageGraph release plus the platform vocabulary generated
