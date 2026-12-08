@@ -299,6 +299,12 @@ HG_LLM_PROVIDER=anthropic HG_LLM_API_KEY=... python scripts/eval_nl.py blind-cq
 python scripts/eval_nl.py held-out      # uses the bundled data/held_out_cqs.csv
 ```
 
+On the platform graph, `scripts/eval_platform.py` asks 40 questions (and 25 held-out ones) through
+the server's own engine and scores them against gold answers computed from a snapshot of the
+platform's `kg/graph` API (`make mcp-eval`). Without an LLM it answers 20 of the 25 held-out
+questions correctly and invents no answer for questions the graph cannot answer. Method, every
+run and what still fails: `eval/platform/README.md`.
+
 `blind-cq` removes the 32 CQ queries from the library and asks the 32 questions anyway. It scores
 the generated answers against `cq_expected.json`, which measures how well the server handles
 questions it has **no** predefined query for. `held-out` runs the external-expert questions
@@ -326,5 +332,7 @@ data/              bundled ontology: HeritageGraph 1.1.0 TTL, SHACL, CQs, demons
                    expected answers, held-out CQ sheet (CC BY 4.0, CAIR-Nepal)
 queries/           starter query pack; platform.rq for the platform's public graph
 scripts/           load_oxigraph.sh, eval_nl.py, sync_platform_vocab.py, profile_graph.py,
-                   serve_store.py (local SPARQL endpoint), smoke_http.py (deployment check)
+                   serve_store.py (local SPARQL endpoint), smoke_http.py (deployment check),
+                   eval_platform.py, platform_gold.py, snapshot_platform_graph.py (evaluation)
+eval/platform/     graph snapshot, questions, gold method and every evaluation run
 ```
