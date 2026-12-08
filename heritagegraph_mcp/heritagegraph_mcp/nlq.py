@@ -100,6 +100,18 @@ _ACCENTED = {"a": "aāáàâäã", "e": "eēéèêë", "i": "iīíìîï", "o": 
              "h": "hḥ", "c": "cç"}
 
 
+def without_names(question: str, entities: List[Dict[str, str]]) -> str:
+    """The question without the entity names written out in it, for matching
+    against the query library: "Name the temples of Akash Bhairav" is a
+    question about temples of someone, and the name's words only dilute that."""
+    text = _spaced(question)
+    for e in sorted(entities, key=lambda e: -len(e["label"])):
+        name = _spaced(e["label"])
+        if name.strip() and name in text:
+            text = text.replace(name, " ")
+    return " ".join(text.split()) or question
+
+
 def accent_pattern(word: str) -> str:
     """A regex for ``word`` that also matches it written with diacritics."""
     return "".join(f"[{_ACCENTED[c]}]" if c in _ACCENTED else re.escape(c) for c in _fold(word))
@@ -409,11 +421,26 @@ class NLQueryEngine:
             notes.append(f"{p.name} = {pick['label']} <{pick['iri']}>")
         return params, notes
 
+    def _more_specific(self, ranked, question: str, entities, notes: List[str]) -> Optional[Plan]:
+        """A query close to the best (general, parameterless) one whose
+        parameters names in the question fill, if there is one."""
+        top_s, top_q = ranked[0]
+        for s, q in ranked[1:]:
+            if s >= _CLOSE * top_s and any(p.required for p in q.params):
+                params, fnotes = self.fill_params(q, question, entities)
+                if params is not None:
+                    notes.append(f"matched {q.id} (score {s}) over the general {top_q.id} "
+                                 "and took its parameters from names in the question")
+                    notes.extend(fnotes)
+                    return Plan(f"canned:{q.id}", q.render(params), q.id, params)
+        return None
+
     # -- 1. routing -----------------------------------------------------------
     async def route(self, question: str, llm: Optional[LLM], entities: List[Dict[str, str]]
                     ) -> Tuple[Optional[Plan], List[str]]:
         notes: List[str] = []
-        ranked = [(s, q) for s, q in self.reg.rank(question, 12) if s >= self.s.route_min_threshold]
+        ranked = [(s, q) for s, q in self.reg.rank(without_names(question, entities), 12)
+                  if s >= self.s.route_min_threshold]
         skipped = [q.id for _, q in ranked if not self.fits_data(q)]
         ranked = [(s, q) for s, q in ranked if self.fits_data(q)][:6]
         if skipped:
@@ -422,6 +449,13 @@ class NLQueryEngine:
             return None, notes
         ranked = counting_first(ranked) if _COUNT_INTENT.search(question) else listing_first(ranked)
         top_s, top_q = ranked[0]
+        if not any(p.required for p in top_q.params):
+            # A close match that names fill ("How many temples are in
+            # Kathmandu?") is more specific than a general one, with or
+            # without an LLM to choose.
+            plan = self._more_specific(ranked, question, entities, notes)
+            if plan is not None:
+                return plan, notes
         if top_s >= self.s.route_direct_threshold and not any(p.required for p in top_q.params):
             notes.append(f"matched predefined query {top_q.id} lexically (score {top_s})")
             return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
@@ -431,16 +465,6 @@ class NLQueryEngine:
             # fill their parameters: a question about an unknown name is
             # declined, not answered with a general list.
             if not any(p.required for p in top_q.params):
-                # A close match that names fill ("How many temples are in
-                # Kathmandu?") is more specific than a general one.
-                for s, q in ranked[1:]:
-                    if s >= _CLOSE * top_s and any(p.required for p in q.params):
-                        params, fnotes = self.fill_params(q, question, entities)
-                        if params is not None:
-                            notes.append(f"no LLM configured; matched {q.id} (score {s}) over the "
-                                         f"general {top_q.id} and took its parameters from names in the question")
-                            notes += fnotes
-                            return Plan(f"canned:{q.id}", q.render(params), q.id, params), notes
                 if top_s < self.s.route_nollm_min:
                     notes.append(f"no LLM configured; the best match, {top_q.id}, is too weak "
                                  f"(score {top_s} < {self.s.route_nollm_min}) to answer this question")

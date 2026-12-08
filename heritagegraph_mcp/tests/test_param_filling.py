@@ -253,3 +253,18 @@ def test_deities_of_a_tradition_are_only_deities(engine):
     out = ask(engine, "Which deities are part of Hinduism?")
     assert out["ok"] and out["source"] == "canned:deities_of_tradition"
     assert out["rows"] and all("deity" in r for r in out["rows"])
+
+
+def test_names_are_left_out_of_query_matching():
+    from heritagegraph_mcp.nlq import without_names
+
+    ents = [ent("deity/54", "Akash Bhairav", DEITY), ent("location/157", "Kathmandu", PLACE)]
+    assert without_names("Name the temples of Akash Bhairav.", ents) == "name the temples of"
+    assert without_names("Which temples are in Kathmandu?", ents) == "which temples are in"
+    assert without_names("Kathmandu", ents) == "Kathmandu"   # nothing left: keep the question
+
+
+def test_a_short_question_with_a_long_name_still_routes(engine):
+    out = ask(engine, "Name the temples of Akash Bhairav.")
+    assert out["ok"] and out["source"] == "canned:structures_dedicated_to"
+    assert out["params"] == {"deity": RES + "deity/54"}
