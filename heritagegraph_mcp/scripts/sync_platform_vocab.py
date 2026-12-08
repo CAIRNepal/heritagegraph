@@ -19,6 +19,7 @@ Needs ``pip install -e "heritagegraph_mcp[sync]"`` (linkml-runtime).
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -55,12 +56,18 @@ def _text(value) -> str:
     return " ".join(str(value or "").split())
 
 
+def readable(name: str) -> str:
+    """ "ArchitecturalStructure" / "has_religious_tradition" -> words a question would use."""
+    words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name).replace("_", " ").split()
+    return " ".join([words[0]] + [w if w.isupper() else w.lower() for w in words[1:]]) if words else name
+
+
 def add_classes(g: Graph, sv) -> None:
     """Every class at the IRI its instances are typed with."""
     for c in sv.all_classes().values():
         iri = _uri(sv, c)
         g.add((iri, RDF.type, OWL.Class))
-        g.add((iri, RDFS.label, Literal(_text(c.title) or c.name, lang="en")))
+        g.add((iri, RDFS.label, Literal(_text(c.title) or readable(c.name), lang="en")))
         if c.description:
             g.add((iri, SKOS.definition, Literal(_text(c.description), lang="en")))
 
