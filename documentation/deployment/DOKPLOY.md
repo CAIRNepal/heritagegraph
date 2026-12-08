@@ -310,6 +310,11 @@ Code and settings: [`heritagegraph_mcp/`](https://github.com/CAIRNepal/heritageg
    backend. The **MCP smoke test** workflow runs the same script from GitHub
    (repository variable `MCP_URL`, secret `MCP_SMOKE_KEY`).
 
+5. **Tell researchers.** Set `NEXT_PUBLIC_MCP_URL=https://mcp.<your domain>/mcp`
+   and rebuild the `frontend` image (the value is baked in at build time).
+   `/methods` then shows the endpoint and how to add it to Claude Code; while
+   it is empty, the section stays hidden.
+
 Prometheus scrapes the service as `mcp:8080` (job `mcp`): calls per tool and
 outcome, LLM use against the budget, and whether the platform API answered.
 `/metrics` is not served on the public host.
