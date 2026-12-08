@@ -62,6 +62,24 @@ def readable(name: str) -> str:
     return " ".join([words[0]] + [w if w.isupper() else w.lower() for w in words[1:]]) if words else name
 
 
+MAPPINGS = {
+    "exact_mappings": SKOS.exactMatch,
+    "close_mappings": SKOS.closeMatch,
+    "broad_mappings": SKOS.broadMatch,
+    "narrow_mappings": SKOS.narrowMatch,
+    "related_mappings": SKOS.relatedMatch,
+}
+
+
+def add_mappings(g: Graph, sv, iri: URIRef, element) -> None:
+    """The schema's alignments (CIDOC-CRM, Wikidata, schema.org) as SKOS matches."""
+    for attr, pred in MAPPINGS.items():
+        for curie in getattr(element, attr, None) or []:
+            target = sv.expand_curie(str(curie))
+            if target and target.startswith(("http://", "https://")):
+                g.add((iri, pred, URIRef(target)))
+
+
 def add_classes(g: Graph, sv) -> None:
     """Every class at the IRI its instances are typed with."""
     for c in sv.all_classes().values():
@@ -73,6 +91,7 @@ def add_classes(g: Graph, sv) -> None:
         for parent in [c.is_a, *(c.mixins or [])]:
             if parent:
                 g.add((iri, RDFS.subClassOf, _uri(sv, sv.get_class(parent))))
+        add_mappings(g, sv, iri, c)
 
 
 def build(sv) -> Graph:
