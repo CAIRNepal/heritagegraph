@@ -46,7 +46,7 @@ from .llm import LLM, LLMUnavailable
 from .ontology import PREFIXES, STOP, OntologyIndex, compact
 from .qa_registry import QAQuery, QARegistry, query_terms
 from .ratelimit import DailyBudget
-from .sparql_guard import QueryRejected, SparqlGuard
+from .sparql_guard import QueryRejected, SparqlGuard, answer_problems
 
 _CODE = re.compile(r"```(?:sparql|SPARQL)?\s*([\s\S]*?)```")
 _JSON = re.compile(r"\{[\s\S]*\}")
@@ -98,6 +98,21 @@ def listing_first(ranked: List[Tuple[float, QAQuery]], within: float = 0.8) -> L
 _ACCENTED = {"a": "aāáàâäã", "e": "eēéèêë", "i": "iīíìîï", "o": "oōóòôö", "u": "uūúùûü",
              "n": "nñṅṇ", "s": "sśṣ", "t": "tṭ", "d": "dḍ", "r": "rṛṝ", "l": "lḷ", "m": "mṃ",
              "h": "hḥ", "c": "cç"}
+
+
+def named_in(question: str, entities: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """The linked entities whose full name is written in the question."""
+    text = _spaced(question)
+    return [e for e in entities if _spaced(e["label"]).strip() and _spaced(e["label"]) in text]
+
+
+def name_fits(question: str, label: str) -> bool:
+    """The question names this label: in full, or by a whole word of it
+    ("Bhairav" fits "Akash Bhairav"; "Kali" does not fit "Bhadrakali")."""
+    text, name = _spaced(question), _spaced(label)
+    if name.strip() and name in text:
+        return True
+    return any(f" {w} " in name for w in text.split() if len(w) >= 3 and w not in STOP)
 
 
 def without_names(question: str, entities: List[Dict[str, str]]) -> str:
@@ -505,6 +520,19 @@ class NLQueryEngine:
             return None, notes
         params = {k: v for k, v in (choice.get("params") or {}).items()
                   if k in {p.name for p in q.params} and v not in (None, "")}
+        # The model's choice of entity gets the same check as the lexical path:
+        # it must be one the question names ("Kali" is not Bhadrakali).
+        by_iri = {e["iri"]: e for e in entities}
+        for p in q.params:
+            if p.type != "iri" or p.name not in params:
+                continue
+            iri = str(params[p.name]).strip("<>")
+            e = by_iri.get(iri)
+            if e is None or not name_fits(question, e["label"]):
+                label = e["label"] if e else iri
+                notes.append(f"LLM chose {q.id} with {p.name} = {label}, which the question does not name; "
+                             "not using it")
+                return None, notes
         try:
             sparql = q.render(params)
         except ValueError as e:
@@ -553,6 +581,13 @@ class NLQueryEngine:
                 feedback = (f"\n\nYOUR PREVIOUS QUERY:\n```sparql\n{sparql}\n```\nwas rejected: {e}\n"
                             + "\n".join(e.hints) + "\nFix it and output the corrected query only.")
                 continue
+            problems = answer_problems(checked.sparql, named_in(question, entities))
+            if problems:
+                att["error"] = " ".join(problems)
+                feedback = (f"\n\nYOUR PREVIOUS QUERY:\n```sparql\n{sparql}\n```\nwas rejected: "
+                            + " ".join(problems) + "\nFix it and output the corrected query only. If the "
+                            "ontology cannot express the question, reply UNANSWERABLE: <reason>.")
+                continue
             if not execute:
                 return {"ok": True, "sparql": checked.sparql, "terms": sorted(compact(t) for t in checked.terms),
                         "attempts": attempts}
@@ -569,8 +604,10 @@ class NLQueryEngine:
                 empty_retry_used = True
                 feedback = (f"\n\nYOUR PREVIOUS QUERY:\n```sparql\n{sparql}\n```\nran but returned 0 rows. "
                             "It may be too strict: check property directions against the ONTOLOGY, use "
-                            "rdfs:subClassOf* for types, make non-essential patterns OPTIONAL, match names "
-                            "by label. Output a corrected query only.")
+                            "rdfs:subClassOf* for types, make non-essential details (such as labels) "
+                            "OPTIONAL but keep the answer and the entities the question names in the "
+                            "required part, match names by label. If the graph cannot hold the answer, "
+                            "reply UNANSWERABLE: <reason>. Otherwise output a corrected query only.")
                 continue
             return {"ok": True, "sparql": checked.sparql, "result": res,
                     "terms": sorted(compact(t) for t in checked.terms), "attempts": attempts}

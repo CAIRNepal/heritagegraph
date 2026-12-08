@@ -19,7 +19,7 @@ from __future__ import annotations
 import difflib
 import re
 from dataclasses import dataclass, field
-from typing import Iterable, List, Optional, Set
+from typing import Dict, Iterable, List, Optional, Set
 
 from rdflib import URIRef
 from rdflib.paths import AlternativePath, InvPath, MulPath, NegatedPath, SequencePath
@@ -209,3 +209,106 @@ class SparqlGuard:
         if limit is not None and form == "SELECT":
             out = enforce_limit(q, limit, offset)
         return CheckedQuery(out, form, terms, warnings)
+
+
+# --------------------------------------------------------------------------- #
+# Is the answer tied to the question?
+# --------------------------------------------------------------------------- #
+
+def _required(node, out_vars: Set[str], out_terms: Set[str]) -> None:
+    """Variables and constants that every result must match: everything except
+    the optional side of OPTIONAL (LeftJoin.p2) and the subtracted side of MINUS."""
+    from rdflib import Literal, URIRef, Variable
+
+    name = getattr(node, "name", None)
+    if name is None:
+        return
+    if name == "LeftJoin":
+        _required(node.p1, out_vars, out_terms)
+        return
+    if name == "Minus":
+        _required(node.p1, out_vars, out_terms)
+        return
+    if name == "BGP":
+        for triple in node.triples:
+            for t in triple:
+                if isinstance(t, Variable):
+                    out_vars.add(str(t))
+                elif isinstance(t, (URIRef, Literal)):
+                    out_terms.add(str(t))
+        return
+    if name == "ToMultiSet" or name == "values":      # VALUES
+        res = node.get("res") if name == "values" else None
+        if name == "ToMultiSet":
+            _required(node.p, out_vars, out_terms)
+            return
+        for row in res or ():
+            for k, v in row.items():
+                out_vars.add(str(k))
+                if v is not None:
+                    out_terms.add(str(v))
+        return
+    if name == "Extend":                              # BIND(... AS ?v)
+        out_vars.add(str(node.var))
+    if name == "Filter":
+        _constants(node.expr, out_terms)
+    if name in ("AggregateJoin", "Group"):
+        # Aggregates (COUNT ...) are answers computed from the required part.
+        for a in node.get("A") or ():
+            if getattr(a, "res", None) is not None:
+                out_vars.add(str(a.res))
+    for key in ("p", "p1", "p2"):
+        if key in node and node[key] is not None:
+            _required(node[key], out_vars, out_terms)
+
+
+def _constants(expr, out_terms: Set[str]) -> None:
+    from rdflib import Literal, URIRef
+    if isinstance(expr, (URIRef, Literal)):
+        out_terms.add(str(expr))
+        return
+    if isinstance(expr, dict):
+        for v in expr.values():
+            _constants(v, out_terms)
+    elif isinstance(expr, (list, tuple)):
+        for v in expr:
+            _constants(v, out_terms)
+
+
+def answer_problems(sparql: str, named: Optional[List[Dict[str, str]]] = None) -> List[str]:
+    """Why a SELECT query's answer may not be about the question, or [].
+
+    * No projected variable is bound outside OPTIONAL: every row matches, and
+      the query returns whatever exists ("Who founded Boudhanath?" -> 10
+      unrelated temples).
+    * An entity the question names (``named``: iri and label) appears only
+      inside OPTIONAL: the answer ignores it ("Which temples did Araniko
+      design?" -> 100 temples).
+    """
+    from rdflib.plugins.sparql import prepareQuery
+
+    try:
+        query = prepareQuery(sparql)
+    except Exception:
+        return []   # the guard reports parse errors
+    alg = query.algebra
+    if alg.name != "SelectQuery":
+        return []
+    projected = [str(v) for v in (alg.get("PV") or [])]
+    req_vars: Set[str] = set()
+    req_terms: Set[str] = set()
+    _required(alg.p, req_vars, req_terms)
+    problems = []
+    if projected and not any(v in req_vars for v in projected):
+        problems.append(
+            "None of the answer variables (" + ", ".join("?" + v for v in projected) + ") is bound "
+            "outside OPTIONAL, so every row matches and the result is not about the question. Bind "
+            "the answer in the required part of the query; use OPTIONAL only for extra details "
+            "such as labels.")
+    folded = {t.lower() for t in req_terms}
+    for e in named or ():
+        if e["iri"] not in req_terms and not any(e["label"].lower() in t for t in folded):
+            problems.append(
+                f"The question is about {e['label']} <{e['iri']}>, but the query uses it only inside "
+                "OPTIONAL (or not at all), so the answer ignores it. Use it in the required part.")
+    return problems
