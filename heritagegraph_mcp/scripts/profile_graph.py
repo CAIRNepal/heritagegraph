@@ -77,8 +77,14 @@ def scoped(pattern: str, graph: str) -> str:
     return f"GRAPH <{graph}> {{ {pattern} }}" if graph else pattern
 
 
+def class_counts(run: Callable[[str], Rows], graph: str = "") -> Dict[str, int]:
+    """Instances per class (rdf:type object)."""
+    rows = run(f"SELECT ?c (COUNT(DISTINCT ?s) AS ?n) WHERE {{ {scoped('?s a ?c', graph)} }} GROUP BY ?c")
+    return {r["c"]: int(r["n"]) for r in rows if r.get("c", "").startswith(("http://", "https://"))}
+
+
 def profile(run: Callable[[str], Rows], graph: str = "") -> Dict[str, object]:
-    return {"graph": graph or None}
+    return {"graph": graph or None, "classes": class_counts(run, graph)}
 
 
 def main(argv=None) -> int:
