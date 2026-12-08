@@ -19,6 +19,7 @@ Needs ``pip install -e "heritagegraph_mcp[sync]"`` (linkml-runtime).
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import sys
 from pathlib import Path
@@ -28,6 +29,9 @@ from rdflib import OWL, RDF, RDFS, Graph, Literal, Namespace, URIRef
 PKG_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = PKG_ROOT.parent
 SCHEMA = REPO_ROOT / "ontology" / "HeritageGraph.yaml"
+WIKIDATA_IMPORT = REPO_ROOT / "heritage_graph" / "apps" / "cidoc_data" / "wikidata_import.py"
+PUBLIC_CATALOG = REPO_ROOT / "heritage_graph" / "apps" / "cidoc_data" / "public_catalog.py"
+CLASSMAP = REPO_ROOT / "tools" / "ui-classmap.yaml"
 OUT = PKG_ROOT / "data" / "platform" / "HeritageGraph-platform.ttl"
 
 HG = Namespace("https://cair-nepal.org/heritagegraph/")
@@ -182,6 +186,79 @@ def add_slots(g: Graph, sv) -> None:
         mark_deprecated(g, sv, iri, slot)
 
 
+def _module_constant(path: Path, name: str):
+    """A literal constant from a platform module, read without importing it
+    (importing would need Django and a configured database)."""
+    tree = ast.parse(path.read_text())
+    for node in tree.body:
+        target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
+        if isinstance(target, ast.Name) and target.id == name and node.value is not None:
+            return ast.literal_eval(node.value)
+    raise KeyError(f"{name} not found in {path}")
+
+
+def _class_for_key(sv, classmap: dict) -> dict:
+    """Registry key (structure, deity, ...) -> the class's IRI."""
+    out = {}
+    for row in classmap.get("classes", []):
+        cls = row.get("linkml")
+        if row.get("key") and cls in sv.all_classes():
+            out[row["key"]] = _uri(sv, sv.get_class(cls))
+    return out
+
+
+def add_relation_codes(g: Graph, sv, repo_root: Path = REPO_ROOT) -> None:
+    """Relation codes the platform publishes as hg:<code>.
+
+    The platform resolves a relation code to its ontology slot's slot_uri when
+    the registry knows the slot, to the CIDOC-CRM namespace for P-codes, and
+    otherwise to hg:<code> (heritage_graph/apps/graph/kg_engine/uris.py,
+    relationship_predicate_uri). Codes with no slot (located_in, dedicated_to)
+    always take the last form, and a slot the registry misses can too
+    (is_component_of), so every code the platform uses is declared here. Codes
+    and labels come from the Wikidata import rules and the public catalogue.
+    """
+    import yaml
+
+    rules = _module_constant(repo_root / WIKIDATA_IMPORT.relative_to(REPO_ROOT), "EDGE_RULES")
+    labels = _module_constant(repo_root / PUBLIC_CATALOG.relative_to(REPO_ROOT), "PREDICATE_LABELS")
+    classmap = yaml.safe_load((repo_root / CLASSMAP.relative_to(REPO_ROOT)).read_text())
+    by_key = _class_for_key(sv, classmap)
+
+    ends: dict = {}
+    for (subject_key, _wd_property, object_key), code in rules.items():
+        ends.setdefault(code, (set(), set()))
+        if subject_key in by_key:
+            ends[code][0].add(by_key[subject_key])
+        if object_key in by_key:
+            ends[code][1].add(by_key[object_key])
+    for code in labels:
+        ends.setdefault(code, (set(), set()))
+
+    for code in sorted(ends):
+        if re.match(r"^P\d+i?_", code):
+            continue  # published in the CIDOC-CRM namespace
+        iri = HG[code]
+        if (iri, RDF.type, None) in g:
+            continue  # already declared as a slot_uri
+        g.add((iri, RDF.type, OWL.ObjectProperty))
+        subject_label = labels.get(code, (readable(code),))[0]
+        g.add((iri, RDFS.label, Literal(subject_label, lang="en")))
+        slot_iri = _uri(sv, sv.get_slot(code)) if code in sv.all_slots() else None
+        if slot_iri is not None and slot_iri != iri:
+            g.add((iri, OWL.equivalentProperty, slot_iri))
+            note = (f"The platform's relation code for the {code} slot; data may use it or "
+                    f"{slot_iri}, so query both.")
+        else:
+            note = "A relation code the platform publishes as-is; it has no slot of its own in the schema."
+        g.add((iri, SKOS.note, Literal(note, lang="en")))
+        domains, ranges = ends[code]
+        for d in sorted(domains):
+            g.add((iri, SCHEMA_ORG.domainIncludes, d))
+        for r in sorted(ranges):
+            g.add((iri, SCHEMA_ORG.rangeIncludes, r))
+
+
 def build(sv) -> Graph:
     g = Graph()
     g.bind("hg", HG)
@@ -197,6 +274,7 @@ def build(sv) -> Graph:
     add_classes(g, sv)
     add_slots(g, sv)
     add_enums(g, sv)
+    add_relation_codes(g, sv)
     return g
 
 
