@@ -1,0 +1,106 @@
+"""Model providers for routing, SPARQL generation and answer synthesis.
+
+    anthropic - Anthropic Messages API
+    openai    - any OpenAI-compatible /chat/completions server: OpenAI, Ollama
+                (HG_LLM_BASE_URL=http://localhost:11434/v1), vLLM, LM Studio, ...
+    sampling  - MCP sampling: the server asks the *client's* model to complete
+                the prompt. No API key on the server; works with clients that
+                support sampling. Falls back to no-LLM mode where unsupported.
+
+All providers are async and stateless; concurrency and spend are bounded by
+the caller (nlq.py) with a semaphore and the daily budget.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Optional, Protocol
+
+import httpx
+
+
+class LLMUnavailable(RuntimeError):
+    pass
+
+
+class LLM(Protocol):
+    name: str
+
+    async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str: ...
+
+
+class AnthropicLLM:
+    name = "anthropic"
+
+    def __init__(self, api_key: str, model: str = "", base_url: str = "", timeout_s: float = 60):
+        if not api_key:
+            raise ValueError("HG_LLM_API_KEY is required for the anthropic provider")
+        self.model = model or "claude-sonnet-5-5"
+        self.url = (base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages"
+        self._headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01",
+                         "content-type": "application/json"}
+        self._timeout = timeout_s
+
+    async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
+        body = {"model": self.model, "max_tokens": max_tokens, "system": system,
+                "messages": [{"role": "user", "content": user}], "temperature": 0}
+        async with httpx.AsyncClient(timeout=self._timeout) as c:
+            r = await c.post(self.url, json=body, headers=self._headers)
+        if r.status_code >= 400:
+            raise LLMUnavailable(f"LLM error HTTP {r.status_code}: {r.text[:200]}")
+        data = r.json()
+        return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+
+
+class OpenAICompatibleLLM:
+    name = "openai"
+
+    def __init__(self, api_key: str = "", model: str = "", base_url: str = "", timeout_s: float = 60):
+        self.model = model or "gpt-4o-mini"
+        self.url = (base_url or "https://api.openai.com/v1").rstrip("/") + "/chat/completions"
+        self._headers = {"content-type": "application/json"}
+        if api_key:
+            self._headers["authorization"] = f"Bearer {api_key}"
+        self._timeout = timeout_s
+
+    async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
+        body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0,
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": user}]}
+        async with httpx.AsyncClient(timeout=self._timeout) as c:
+            r = await c.post(self.url, json=body, headers=self._headers)
+        if r.status_code >= 400:
+            raise LLMUnavailable(f"LLM error HTTP {r.status_code}: {r.text[:200]}")
+        return r.json()["choices"][0]["message"]["content"] or ""
+
+
+class SamplingLLM:
+    """Delegates to the connected MCP client's model via sampling/createMessage."""
+
+    name = "sampling"
+
+    def __init__(self, session: Any):
+        self._session = session
+
+    async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
+        from mcp.types import SamplingMessage, TextContent
+        try:
+            res = await self._session.create_message(
+                messages=[SamplingMessage(role="user", content=TextContent(type="text", text=user))],
+                system_prompt=system, max_tokens=max_tokens, temperature=0)
+        except Exception as e:  # client lacks sampling, or user declined
+            raise LLMUnavailable(f"MCP client did not complete the sampling request: {e}") from e
+        content = getattr(res, "content", None)
+        return getattr(content, "text", "") or ""
+
+
+def make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
+    p = settings.llm_provider
+    if p == "anthropic":
+        return AnthropicLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
+                            settings.llm_timeout_s)
+    if p in ("openai", "ollama", "vllm"):
+        return OpenAICompatibleLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
+                                   settings.llm_timeout_s)
+    if p == "sampling":
+        return SamplingLLM(session) if session is not None else None
+    return None
