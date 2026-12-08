@@ -72,7 +72,8 @@ class State:
         self.store.register_approved(self.registry)
         deprecated = {i: self.ontology.terms[i].replaced_by for i in self.ontology.deprecated}
         self.guard = SparqlGuard(self.ontology.vocabulary, S.checked_namespaces,
-                                 S.instance_prefixes, S.max_query_chars, deprecated)
+                                 S.instance_prefixes, S.max_query_chars, deprecated,
+                                 forbid_dataset=bool(S.default_graph))
         self.kg = make_backend(S)
         self.budget = DailyBudget(S.rl_llm_daily)
         self.limiter = TokenBucketLimiter(
