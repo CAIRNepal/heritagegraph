@@ -628,6 +628,26 @@ async def metrics(request):  # pragma: no cover - HTTP only
     return PlainTextResponse(metrics_text(), media_type="text/plain; version=0.0.4")
 
 
+def startup_report(s) -> List[str]:
+    """What the server will do, for the log at start. Counts keys, never shows them.
+    Lines starting with "warning:" point at a risky hosted set-up."""
+    lines = [f"transport={s.transport} backend={s.kg_backend} graph={s.default_graph or 'default'}",
+             f"llm={s.llm_provider} model={s.llm_model or '-'} nl_mode={s.nl_mode} "
+             f"daily_budget={s.rl_llm_daily} auto_learn={s.auto_learn}",
+             f"api_keys={len(s.api_keys)} admin_keys={len(s.admin_keys)} "
+             f"allowed_hosts={','.join(s.allowed_hosts) or '-'} platform_service_key={bool(s.platform_service_key)}"]
+    if s.is_remote:
+        if not s.api_keys:
+            lines.append("warning: no MCP_API_KEYS: anyone who can reach /mcp may call the tools")
+        if not s.allowed_hosts and s.host not in ("127.0.0.1", "localhost", "::1"):
+            lines.append("warning: no MCP_ALLOWED_HOSTS: any Host header is answered")
+        if not s.trusted_proxies:
+            lines.append("warning: no MCP_TRUSTED_PROXIES: behind a proxy, every caller shares its IP's limits")
+    if s.kg_backend == "sparql" and s.platform_api_url and not s.platform_service_key:
+        lines.append("warning: no HG_PLATFORM_SERVICE_KEY: all queries share the platform's per-IP SPARQL limit")
+    return lines
+
+
 def warm_record_sources(st: "State"):
     """Fetch record sources in the background, so the first answer that links
     records does not wait up to the API timeout for them. Returns the thread."""
@@ -642,6 +662,8 @@ def warm_record_sources(st: "State"):
 def main() -> None:
     from .logs import setup
     setup(S.log_level, S.log_json)
+    for line in startup_report(S):
+        (log.warning if line.startswith("warning:") else log.info)(line)
     st = state()  # load ontology + KG eagerly so the first call is fast and errors surface at start
     warm_record_sources(st)
     if S.transport in ("http", "streamable-http"):
