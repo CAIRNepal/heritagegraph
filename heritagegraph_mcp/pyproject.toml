@@ -10,7 +10,7 @@ dependencies = ["mcp>=1.25.0,<2", "rdflib>=7,<8", "httpx>=0.27,<1", "anyio>=4,<5
 reasoning = ["owlrl>=7"]
 # Regenerating data/platform/ from the platform's LinkML schema (scripts/sync_platform_vocab.py).
 sync = ["linkml-runtime>=1.7,<2"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pyoxigraph>=0.4,<0.6"]  # pyoxigraph: the engine the platform runs, for scoping tests
 
 [project.scripts]
 heritagegraph-mcp = "heritagegraph_mcp.server:main"
