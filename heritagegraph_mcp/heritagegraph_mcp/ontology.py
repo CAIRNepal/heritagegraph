@@ -61,6 +61,7 @@ _KIND = {
 
 
 def tokenize(text: str) -> List[str]:
+    text = re.sub(r"(?i)\bheritagegraph\b", " ", text)       # the system's own name: no signal
     text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)          # camelCase
     text = re.sub(r"^[A-Z]\d+[a-z]?_", "", text)              # E53_ / P55_ CRM codes
     toks = re.findall(r"[a-zA-Z][a-zA-Z]+", text.lower())
