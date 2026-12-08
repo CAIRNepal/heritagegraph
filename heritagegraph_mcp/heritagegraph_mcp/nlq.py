@@ -33,6 +33,7 @@ import asyncio
 import json
 import re
 import time
+import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -91,9 +92,28 @@ def listing_first(ranked: List[Tuple[float, QAQuery]], within: float = 0.8) -> L
                                           -sq[0]))
 
 
+# Romanised Sanskrit and Nepali names carry diacritics ("Theravāda",
+# "Avalokiteśvara") that people rarely type. Each plain letter also matches its
+# accented forms when labels are searched.
+_ACCENTED = {"a": "aāáàâäã", "e": "eēéèêë", "i": "iīíìîï", "o": "oōóòôö", "u": "uūúùûü",
+             "n": "nñṅṇ", "s": "sśṣ", "t": "tṭ", "d": "dḍ", "r": "rṛṝ", "l": "lḷ", "m": "mṃ",
+             "h": "hḥ", "c": "cç"}
+
+
+def accent_pattern(word: str) -> str:
+    """A regex for ``word`` that also matches it written with diacritics."""
+    return "".join(f"[{_ACCENTED[c]}]" if c in _ACCENTED else re.escape(c) for c in _fold(word))
+
+
+def _fold(text: str) -> str:
+    """Lower case without Latin diacritics. Devanagari is left as it is."""
+    text = unicodedata.normalize("NFKD", text.lower())
+    return unicodedata.normalize("NFC", "".join(c for c in text if not "\u0300" <= c <= "\u036f"))
+
+
 def _spaced(text: str) -> str:
-    """Lower-cased words padded with spaces, for whole-word containment tests."""
-    return " " + " ".join(_WORD.findall(text.lower())) + " "
+    """Folded words padded with spaces, for whole-word containment tests."""
+    return " " + " ".join(_WORD.findall(_fold(text))) + " "
 
 
 def _expand(curie: str) -> str:
@@ -307,7 +327,7 @@ class NLQueryEngine:
         cand = list(dict.fromkeys(w.lower() for w in cand))[:6]
         if not cand:
             return []
-        pattern = "|".join(re.escape(w) for w in cand).replace("\\", "\\\\")
+        pattern = "|".join(accent_pattern(w) for w in cand).replace("\\", "\\\\")
         q = (f"PREFIX rdfs: <{PREFIXES['rdfs']}> PREFIX skos: <{PREFIXES['skos']}>\n"
              f"SELECT DISTINCT ?e ?label ?type WHERE {{ ?e {_LABEL_PROPS} ?label . "
              f"FILTER(isIRI(?e) && REGEX(STR(?label), \"{pattern}\", \"i\")) "

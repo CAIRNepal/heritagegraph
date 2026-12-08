@@ -215,3 +215,29 @@ def test_which_towns_lists_the_towns(engine):
 def test_most_temples_still_gets_the_counts(engine):
     out = ask(engine, "Which deities have the most temples?")
     assert out["source"] == "canned:deities_with_temples"
+
+
+# -- diacritics -------------------------------------------------------------------
+
+@pytest.mark.parametrize("typed,label", [("theravada", "Theravāda"), ("avalokitesvara", "Avalokiteśvara"),
+                                         ("manjusri", "Mañjuśrī"), ("pashupati", "Pashupati")])
+def test_a_name_typed_without_diacritics_matches_its_label(typed, label):
+    import re
+
+    from heritagegraph_mcp.nlq import accent_pattern
+
+    assert re.search(accent_pattern(typed), label, re.I)
+
+
+def test_a_label_with_diacritics_counts_as_written_in_full(engine):
+    q = engine.reg.get("records_of_tradition")
+    ents = [ent("tradition/53", "Theravāda", HG + "ReligiousTradition")]
+    params, notes = engine.fill_params(q, "Which temples follow Theravada?", ents)
+    assert params == {"tradition": RES + "tradition/53"}
+    assert not any("Other matches" in n for n in notes)
+
+
+def test_devanagari_is_not_folded():
+    from heritagegraph_mcp.nlq import _spaced
+
+    assert _spaced("शिव") == " शिव " and _spaced("काठमाडौँ") == " काठमाडौँ "
