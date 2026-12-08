@@ -5,7 +5,7 @@
 # ================================================================
 
 .PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
-	mcp-test mcp-image mcp-smoke \
+	mcp-test mcp-image mcp-smoke mcp-eval \
         crm-bridge crm-bridge-check skos-vocab skos-vocab-check \
         serializers serializers-check entityrefs entityrefs-check contribute-routes-check \
         registry-alignment registry-alignment-check \
@@ -84,6 +84,10 @@ mcp-test: ## Run the MCP server's tests (needs heritagegraph_mcp/.venv with .[de
 
 mcp-image: ## Build the MCP server image the Dokploy mcp service runs
 	docker build -t heritagegraph-mcp heritagegraph_mcp
+
+mcp-eval: ## Evaluate hg_ask on the platform graph: make mcp-eval LABEL=name [MCP_SPARQL=http://127.0.0.1:8000/api/v1/sparql/]
+	cd heritagegraph_mcp && HG_KG_BACKEND=sparql HG_SPARQL_ENDPOINT=$(or $(MCP_SPARQL),http://127.0.0.1:8000/api/v1/sparql/) \
+		.venv/bin/python scripts/eval_platform.py --label $(or $(LABEL),run)
 
 mcp-smoke: ## Smoke-test an MCP server: make mcp-smoke MCP_URL=https://... MCP_KEY=...
 	cd heritagegraph_mcp && .venv/bin/python scripts/smoke_http.py $(or $(MCP_URL),http://127.0.0.1:8080) $(if $(MCP_KEY),--key $(MCP_KEY))
