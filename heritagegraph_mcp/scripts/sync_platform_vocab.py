@@ -95,6 +95,26 @@ def add_classes(g: Graph, sv) -> None:
         add_mappings(g, sv, iri, c)
 
 
+def add_enums(g: Graph, sv) -> None:
+    """Enumerations as classes, their permissible values as named individuals."""
+    for enum in sv.all_enums().values():
+        iri = _uri(sv, enum)
+        g.add((iri, RDF.type, OWL.Class))
+        g.add((iri, RDFS.label, Literal(_text(enum.title) or readable(enum.name), lang="en")))
+        if enum.description:
+            g.add((iri, SKOS.definition, Literal(_text(enum.description), lang="en")))
+        for text, pv in (enum.permissible_values or {}).items():
+            meaning = sv.expand_curie(str(pv.meaning)) if pv.meaning else None
+            if not meaning or not meaning.startswith(("http://", "https://")):
+                continue
+            member = URIRef(meaning)
+            g.add((member, RDF.type, OWL.NamedIndividual))
+            g.add((member, RDF.type, iri))
+            g.add((member, RDFS.label, Literal(readable(str(text)), lang="en")))
+            if pv.description:
+                g.add((member, SKOS.definition, Literal(_text(pv.description), lang="en")))
+
+
 def range_iri(sv, slot) -> URIRef | None:
     """The class, enumeration or datatype a slot's values have."""
     rng = slot.range or sv.schema.default_range
@@ -158,6 +178,7 @@ def build(sv) -> Graph:
         "The classes and properties the HeritageGraph platform publishes, at the IRIs its data uses.")))
     add_classes(g, sv)
     add_slots(g, sv)
+    add_enums(g, sv)
     return g
 
 
