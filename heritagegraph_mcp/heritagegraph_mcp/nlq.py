@@ -43,7 +43,7 @@ from .kg import KGError
 from .learned import LearnedStore, register_one
 from .llm import LLM, LLMUnavailable
 from .ontology import PREFIXES, STOP, OntologyIndex, compact
-from .qa_registry import QARegistry
+from .qa_registry import QAQuery, QARegistry, query_terms
 from .ratelimit import DailyBudget
 from .sparql_guard import QueryRejected, SparqlGuard
 
@@ -194,6 +194,27 @@ class NLQueryEngine:
         self.budget = budget
         self.cache = _TTLCache(settings.plan_cache_size, settings.plan_cache_ttl_s)
         self._sem: Optional[asyncio.Semaphore] = None
+        self._fits: Dict[str, bool] = {}
+
+    # -- does a library query fit the served data? ----------------------------
+    def missing_terms(self, q: QAQuery) -> List[str]:
+        """Classes and properties the query needs that the served data never uses.
+
+        Empty without a graph profile. Enumeration values and unknown IRIs are
+        not judged: the profile records classes and predicates only."""
+        if not self.onto.profile:
+            return []
+        out = []
+        for iri in sorted(query_terms(q.sparql)):
+            t = self.onto.terms.get(iri)
+            if t is not None and t.kind != "individual" and not self.onto.is_used(iri):
+                out.append(iri)
+        return out
+
+    def fits_data(self, q: QAQuery) -> bool:
+        if q.id not in self._fits:
+            self._fits[q.id] = not self.missing_terms(q)
+        return self._fits[q.id]
 
     # -- infrastructure -------------------------------------------------------
     async def _llm(self, llm: LLM, system: str, user: str, max_tokens: Optional[int] = None) -> str:
