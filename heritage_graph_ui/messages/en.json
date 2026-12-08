@@ -1231,17 +1231,94 @@
       "body": "Yale University Art Gallery LUX data is used under its terms as a linked external authority. HeritageGraph stores stubs in <code>imported/lux</code> and links curated entities with <code>skos:exactMatch</code>; Yale IRIs are not served as an isolated dump in the museum view."
     },
     "assistant": {
-      "heading": "Use it from an AI assistant",
-      "intro": "HeritageGraph runs a Model Context Protocol (MCP) server, so assistants such as Claude can answer questions from the published graph. Every answer includes the SPARQL query it ran and links each record to its page.",
-      "endpoint": "Endpoint",
-      "addClaude": "Add it to Claude Code",
-      "key": "API key",
-      "keyValue": "Send it as <code>Authorization: Bearer</code>. Ask the HeritageGraph team for one.",
-      "points": {
-        "reads": "<term>What it reads.</term> The published graph only, through the same access filter as the public SPARQL endpoint: records that are not public are never in it.",
-        "provenance": "<term>Provenance.</term> Answers say which records were imported from Wikidata and not yet reviewed by a person.",
-        "noGuess": "<term>No guessing.</term> When no predefined query fits and no language model is available, it says so instead of answering a different question.",
-        "evaluation": "<term>Measured.</term> Without a language model it answered 20 of 25 held-out questions correctly, and it is built to decline questions the graph cannot answer rather than guess (<code>heritagegraph_mcp/eval/platform</code>)."
+      "heading": "Use HeritageGraph from an AI assistant",
+      "intro": "HeritageGraph runs a Model Context Protocol (MCP) server. Connect it to an assistant such as Claude, Cursor or VS Code and ask about Nepal's heritage in plain language: the assistant answers from the published knowledge graph and shows the SPARQL query behind each answer.",
+      "server": {
+        "heading": "Server",
+        "url": "Server URL",
+        "transport": "Transport",
+        "transportValue": "Streamable HTTP",
+        "auth": "Authentication",
+        "authValue": "API key, sent as <code>Authorization: Bearer YOUR_API_KEY</code>",
+        "access": "Access",
+        "accessValue": "Read-only. Published, public records only.",
+        "requestKey": "Request a key",
+        "requestKeyValue": "Write to <link>info@cair-nepal.org</link> with your name, your institution and what you plan to use it for."
+      },
+      "connect": {
+        "heading": "Connect your client",
+        "intro": "Replace YOUR_API_KEY with your key.",
+        "tabs": {
+          "claudeCode": "Claude Code",
+          "claudeDesktop": "Claude Desktop",
+          "cursor": "Cursor",
+          "vscode": "VS Code",
+          "other": "Other clients"
+        },
+        "claudeCode": "Run in a terminal:",
+        "claudeDesktop": "Add to <code>claude_desktop_config.json</code> (Settings, Developer, Edit config), then restart Claude. Needs Node.js for <code>npx</code>.",
+        "cursor": "Add to <code>~/.cursor/mcp.json</code>:",
+        "vscode": "Add to <code>.vscode/mcp.json</code> in your workspace:",
+        "other": "Any MCP client that supports streamable HTTP can connect: give it the server URL and send the key in the <code>Authorization</code> header.",
+        "copy": "Copy",
+        "copied": "Copied"
+      },
+      "examples": {
+        "heading": "Try asking",
+        "items": {
+          "dedication": "Which temples are dedicated to Bhadrakali?",
+          "place": "What heritage is recorded in Lalitpur?",
+          "count": "How many places are inside Kathmandu District?",
+          "festival": "Which festivals are part of Tihar?",
+          "tradition": "Which places of worship belong to Islam?"
+        }
+      },
+      "tools": {
+        "heading": "Tools",
+        "tool": "Tool",
+        "does": "What it does",
+        "list": {
+          "hg_ask": "Answers a question in plain language. Uses a predefined query when one fits; otherwise writes a new one from the ontology and checks it before running it.",
+          "hg_search": "Finds records by name, in any language.",
+          "hg_describe": "Everything the graph states about one record, with its page and source.",
+          "hg_qa_list": "Lists the predefined questions.",
+          "hg_qa_run": "Runs a predefined question with your parameters.",
+          "hg_sparql": "Runs your own read-only SPARQL query on the published graph.",
+          "hg_generate_sparql": "Writes a SPARQL query for a question without running it.",
+          "hg_ontology": "Looks up classes and properties in the HeritageGraph ontology.",
+          "hg_learned_queries": "Lists queries the server wrote that wait for a curator's review.",
+          "hg_status": "Shows what the server is connected to and its limits.",
+          "hg_save_query": "Curators only: adds a query to the library or approves a waiting one."
+        },
+        "also": "The server also offers two resources, an ontology overview and the query catalogue, and a prompt, <code>explore_heritage</code>, that walks through one topic."
+      },
+      "answers": {
+        "heading": "What every answer includes",
+        "points": {
+          "sparql": "<term>The SPARQL query</term> that produced it, so you can check it or run it again.",
+          "records": "<term>A link to each record's page</term> on this site.",
+          "review": "<term>Review status.</term> Most records were imported from Wikidata and have not been reviewed by a person; answers say so.",
+          "hidden": "<term>No restricted records.</term> Records that are not public never enter the published graph, so they never appear in an answer.",
+          "notes": "<term>How the question was read</term>, including which record a name was taken to mean."
+        }
+      },
+      "limits": {
+        "heading": "Limits",
+        "points": {
+          "rate": "By default, per key and minute: 120 lookups, 30 SPARQL queries and 15 plain-language questions. A refused call says when to try again.",
+          "rows": "At most 500 rows per answer.",
+          "llm": "Questions that need a newly written query use a language model within a daily budget. When the budget is used up, only predefined queries answer."
+        }
+      },
+      "accuracy": {
+        "heading": "How accurate it is",
+        "points": {
+          "measured": "<term>Tested.</term> On the published graph, with questions whose answers are known: without a language model, 20 of 25 questions the server had not been tuned on were answered correctly.",
+          "llm": "<term>Check written queries.</term> A query written by a language model can be wrong; in testing, some returned records unrelated to the question. Read the SPARQL before relying on such an answer.",
+          "names": "<term>Names.</term> Some deities are named only in Nepali in the graph (शिव, विष्णु), so a question in English may not find them.",
+          "scope": "<term>Scope.</term> The graph holds temples and other structures, places, festivals, deities and religious traditions. Questions about anything else, such as who built a temple, have no answer in it.",
+          "details": "Method and every test run: <code>heritagegraph_mcp/eval/platform</code>."
+        }
       }
     },
     "cta": {
