@@ -1,0 +1,139 @@
+"""Without an LLM, hg_ask fills a query's IRI parameters from names in the question."""
+
+import asyncio
+from pathlib import Path
+
+import pytest
+
+from heritagegraph_mcp.config import Settings
+from heritagegraph_mcp.kg import LocalGraphBackend
+from heritagegraph_mcp.nlq import NLQueryEngine
+from heritagegraph_mcp.ontology import OntologyIndex
+from heritagegraph_mcp.qa_queries import load_query_pack
+from heritagegraph_mcp.qa_registry import QARegistry
+from heritagegraph_mcp.ratelimit import DailyBudget
+from heritagegraph_mcp.sparql_guard import SparqlGuard
+
+ROOT = Path(__file__).resolve().parents[1]
+D = ROOT / "data"
+HG = "https://cair-nepal.org/heritagegraph/"
+CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+RES = HG + "resource/"
+PLACE = CRM + "E53_Place"
+DEITY = HG + "Deity"
+
+
+def _registry():
+    reg = QARegistry()
+    load_query_pack(reg, ROOT / "queries" / "platform.rq")
+    return reg
+
+
+@pytest.fixture(scope="module")
+def engine():
+    onto = OntologyIndex([str(D / "HeritageGraph.ttl"), str(D / "platform" / "HeritageGraph-platform.ttl")])
+    onto.load_profile(str(D / "platform" / "graph-profile.json"))
+    guard = SparqlGuard(onto.vocabulary, [HG, CRM], [RES])
+    kg = LocalGraphBackend([str(ROOT / "tests" / "fixtures" / "platform-sample.ttl")])
+    return NLQueryEngine(Settings(), onto, _registry(), guard, kg, DailyBudget(10))
+
+
+def ent(n, label, *types):
+    return {"iri": RES + n, "label": label, "type": "", "types": list(types)}
+
+
+# -- the pack declares ranges ---------------------------------------------------
+
+def test_platform_pack_declares_a_range_for_each_named_iri_param():
+    reg = _registry()
+    q = reg.get("structures_dedicated_to")
+    (deity,) = [p for p in q.params if p.name == "deity"]
+    assert deity.range == ("hg:Deity",)
+    assert reg.get("places_within").describe()["params"][0]["range"] == ["crm:E53_Place"]
+    # a Wikidata item is not a graph entity: nothing to fill it from
+    (item,) = [p for p in reg.get("record_for_wikidata_item").params if p.name == "item"]
+    assert item.range == ()
+
+
+def test_range_for_an_unknown_param_is_rejected(tmp_path):
+    pack = tmp_path / "bad.rq"
+    pack.write_text("# id: q1\n# param: place iri Place\n# range: town crm:E53_Place\n"
+                    "SELECT ?s WHERE { ?s ?p {{place}} }\n")
+    with pytest.raises(ValueError, match="unknown param 'town'"):
+        load_query_pack(QARegistry(), pack)
+
+
+def test_range_line_needs_a_class(tmp_path):
+    pack = tmp_path / "bad.rq"
+    pack.write_text("# id: q1\n# param: place iri Place\n# range: place\n"
+                    "SELECT ?s WHERE { ?s ?p {{place}} }\n")
+    with pytest.raises(ValueError, match="bad range line"):
+        load_query_pack(QARegistry(), pack)
+
+
+# -- choosing the entity ----------------------------------------------------------
+
+def test_the_longest_name_written_in_the_question_wins(engine):
+    q = engine.reg.get("places_within")
+    ents = [ent("location/157", "Kathmandu", PLACE), ent("location/195", "Kathmandu District", PLACE)]
+    params, notes = engine.fill_params(q, "Which places are inside Kathmandu District?", ents)
+    assert params == {"place": RES + "location/195"}
+    assert not any("Other matches" in n for n in notes)
+
+
+def test_entities_of_another_class_are_ignored(engine):
+    q = engine.reg.get("places_within")
+    ents = [ent("structure/1", "Kathmandu", HG + "ArchitecturalStructure"),
+            ent("location/157", "Kathmandu", PLACE)]
+    params, _ = engine.fill_params(q, "Which places are inside Kathmandu?", ents)
+    assert params == {"place": RES + "location/157"}
+
+
+def test_a_partial_name_is_used_but_the_alternatives_are_named(engine):
+    q = engine.reg.get("structures_dedicated_to")
+    ents = [ent("deity/54", "Akash Bhairav", DEITY), ent("deity/99", "Kal Bhairav", DEITY)]
+    params, notes = engine.fill_params(q, "Which temples are dedicated to Bhairav?", ents)
+    assert params == {"deity": RES + "deity/54"}
+    assert any("Other matches: Kal Bhairav" in n for n in notes)
+
+
+def test_no_entity_of_the_right_class_means_no_fill(engine):
+    q = engine.reg.get("structures_dedicated_to")
+    params, notes = engine.fill_params(q, "Which temples are in Kathmandu?",
+                                       [ent("location/157", "Kathmandu", PLACE)])
+    assert params is None and notes == []
+
+
+def test_a_param_without_a_range_is_never_guessed(engine):
+    q = engine.reg.get("record_for_wikidata_item")
+    params, _ = engine.fill_params(q, "Which record matches Kathmandu?",
+                                   [ent("location/157", "Kathmandu", PLACE)])
+    assert params is None
+
+
+# -- end to end on a sample of the platform graph ------------------------------------
+
+def ask(engine, question):
+    engine.cache = type(engine.cache)(64, 60)   # each test routes afresh
+    return asyncio.run(engine.ask(question, None, 50, synthesize=False))
+
+
+def test_ask_without_llm_answers_a_place_question(engine):
+    out = ask(engine, "Which places are inside Kathmandu District?")
+    assert out["ok"], out
+    assert out["source"] == "canned:places_within"
+    assert out["params"] == {"place": RES + "location/195"}
+    assert {r["inner"]["label"] for r in out["rows"]} >= {"Kathmandu"}
+
+
+def test_ask_without_llm_answers_a_deity_question(engine):
+    out = ask(engine, "Which temples are dedicated to Akash Bhairav?")
+    assert out["ok"], out
+    assert out["source"] == "canned:structures_dedicated_to"
+    assert out["params"] == {"deity": RES + "deity/54"}
+    assert out["rows"]
+
+
+def test_ask_without_llm_still_declines_when_no_name_resolves(engine):
+    out = ask(engine, "Which temples are dedicated to Zorblax?")
+    assert not out["ok"]

@@ -56,6 +56,19 @@ _LABEL_PROPS = "rdfs:label|skos:prefLabel"
 # helpers
 # --------------------------------------------------------------------------- #
 
+_WORD = re.compile(r"[^\W_]+")
+
+
+def _spaced(text: str) -> str:
+    """Lower-cased words padded with spaces, for whole-word containment tests."""
+    return " " + " ".join(_WORD.findall(text.lower())) + " "
+
+
+def _expand(curie: str) -> str:
+    prefix, _, local = curie.partition(":")
+    return PREFIXES[prefix] + local if prefix in PREFIXES and not curie.startswith("<") else curie.strip("<>")
+
+
 def _norm(q: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", q.lower()))
 
@@ -276,12 +289,66 @@ class NLQueryEngine:
             iri = r["e"]["value"]
             if iri in self.onto.terms:   # schema terms are not entities
                 continue
-            e = seen.setdefault(iri, {"iri": iri, "label": r["label"]["value"], "type": ""})
+            e = seen.setdefault(iri, {"iri": iri, "label": r["label"]["value"], "type": "", "types": []})
             t = r.get("type", {}).get("value", "")
+            if t and t not in e["types"]:
+                e["types"].append(t)
             if t and t.startswith(PREFIXES["hg"]) or (t and not e["type"]):
                 e["type"] = compact(t)
-        # Shorter labels are usually the exact name ("Taleju" over "Taleju Bell ...").
-        return sorted(seen.values(), key=lambda e: len(e["label"]))[:k]
+        # Labels written out in full in the question come first, longest first
+        # ("Kathmandu District" before "Kathmandu"); after them shorter labels,
+        # which are usually the exact name ("Taleju" over "Taleju Bell ...").
+        text = _spaced(question)
+        return sorted(seen.values(), key=lambda e: (
+            _spaced(e["label"]) not in text,
+            -len(e["label"]) if _spaced(e["label"]) in text else len(e["label"])))[:k]
+
+    def _classes(self, types: List[str]) -> set:
+        """The given classes and every named superclass the ontology knows."""
+        seen: set = set()
+        stack = list(types)
+        while stack:
+            c = stack.pop()
+            if c not in seen:
+                seen.add(c)
+                t = self.onto.terms.get(c)
+                stack.extend(t.parents if t else ())
+        return seen
+
+    def fill_params(self, q: QAQuery, question: str, entities: List[Dict[str, str]]
+                    ) -> Tuple[Optional[Dict[str, str]], List[str]]:
+        """Fill q's required iri params from entities named in the question.
+
+        Only params with a declared range are filled, and only from entities of
+        that class. A label written out in full in the question wins (the longest
+        one, so "Kathmandu District" beats "Kathmandu"); otherwise the shortest
+        matching label is used and the alternatives are named in a note."""
+        text = _spaced(question)
+        params: Dict[str, str] = {}
+        notes: List[str] = []
+        for p in q.params:
+            if not p.required:
+                continue
+            if p.type != "iri" or not p.range:
+                return None, []
+            want = {_expand(c) for c in p.range}
+            fits = [e for e in entities if e["iri"] not in params.values()
+                    and want & self._classes(e.get("types") or [])]
+            if not fits:
+                return None, []
+            named = [e for e in fits if _spaced(e["label"]) in text]
+            if named:
+                pick = max(named, key=lambda e: len(e["label"]))
+            else:
+                pick = fits[0]
+                if len(fits) > 1:
+                    others = ", ".join(e["label"] for e in fits[1:6])
+                    notes.append(f"{p.name}: the question names no {p.range[0]} exactly; used "
+                                 f"{pick['label']} <{pick['iri']}>. Other matches: {others}. "
+                                 "Ask again with the full name to choose another.")
+            params[p.name] = pick["iri"]
+            notes.append(f"{p.name} = {pick['label']} <{pick['iri']}>")
+        return params, notes
 
     # -- 1. routing -----------------------------------------------------------
     async def route(self, question: str, llm: Optional[LLM], entities: List[Dict[str, str]]
@@ -299,9 +366,20 @@ class NLQueryEngine:
             notes.append(f"matched predefined query {top_q.id} lexically (score {top_s})")
             return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
         if llm is None:
+            # Without an LLM only the best match is taken as is; lower matches
+            # count only when names in the question fill their parameters.
             if not any(p.required for p in top_q.params):
                 notes.append(f"no LLM configured; best lexical match {top_q.id} (score {top_s})")
                 return Plan(f"canned:{top_q.id}", top_q.render({}), top_q.id), notes
+            for s, q in ranked:
+                if not any(p.required for p in q.params):
+                    continue
+                params, fnotes = self.fill_params(q, question, entities)
+                if params is not None:
+                    notes.append(f"no LLM configured; matched {q.id} (score {s}) and took its "
+                                 "parameters from names in the question")
+                    notes += fnotes
+                    return Plan(f"canned:{q.id}", q.render(params), q.id, params), notes
             return None, notes
         def _param(p) -> str:
             return f"{p.name}({p.type}{'' if p.required else ', optional'})"
