@@ -143,6 +143,16 @@ export function publicSparqlEndpoint(apiBase: string): string {
   return `${apiBase.replace(/\/$/, '')}/cidoc/sparql/`;
 }
 
+/**
+ * The hosted MCP server AI assistants connect to, when one is deployed
+ * (NEXT_PUBLIC_MCP_URL, e.g. https://mcp.heritagegraph.xyz/mcp). Null when it
+ * is not set, so pages say nothing about a server that does not exist.
+ */
+export function mcpEndpoint(): string | null {
+  const env = process.env.NEXT_PUBLIC_MCP_URL?.trim();
+  return env ? env : null;
+}
+
 export function downloadJson(filename: string, payload: unknown): void {
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: 'application/json',
