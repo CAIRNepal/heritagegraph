@@ -345,6 +345,13 @@ class NLQueryEngine:
             if named:
                 pick = max(named, key=lambda e: len(e["label"]))
             else:
+                # A part of the name will do only as a whole word of the label:
+                # "Bhairav" finds "Akash Bhairav", but "Kali" must not find
+                # "Bhadrakali" and answer for the wrong goddess.
+                words = [w for w in text.split() if len(w) >= 3 and w not in STOP]
+                fits = [e for e in fits if any(f" {w} " in _spaced(e["label"]) for w in words)]
+                if not fits:
+                    return None, []
                 pick = fits[0]
                 if len(fits) > 1:
                     others = ", ".join(e["label"] for e in fits[1:6])

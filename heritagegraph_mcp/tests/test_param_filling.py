@@ -150,3 +150,16 @@ def test_a_devanagari_label_counts_as_written_in_full(engine):
     params, notes = engine.fill_params(q, "Which temples are dedicated to शिव?", ents)
     assert params == {"deity": RES + "deity/46"}
     assert not any("Other matches" in n for n in notes)
+
+
+def test_part_of_a_word_is_not_a_name(engine):
+    # "Kali" is inside "Bhadrakali" but is not that goddess: decline rather than answer for her.
+    q = engine.reg.get("structures_dedicated_to")
+    params, _ = engine.fill_params(q, "Which temples are dedicated to Kali?",
+                                   [ent("deity/58", "Bhadrakali", DEITY)])
+    assert params is None
+
+
+def test_ask_does_not_answer_kali_with_bhadrakali(engine):
+    out = ask(engine, "Which temples are dedicated to Kali?")
+    assert not out["ok"] or RES + "deity/58" not in str(out.get("params"))
