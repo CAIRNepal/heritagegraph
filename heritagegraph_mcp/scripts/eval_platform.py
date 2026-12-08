@@ -143,7 +143,7 @@ def markdown(label: str, meta: Dict[str, Any], summary: Dict[str, Any], results:
 # running
 # --------------------------------------------------------------------------- #
 
-async def run(label: str, limit: int, only: Optional[str]) -> int:
+async def run(label: str, limit: int, only: Optional[str], questions: Path = EVAL / "questions.json") -> int:
     import datetime as dt
 
     import anyio
@@ -152,7 +152,7 @@ async def run(label: str, limit: int, only: Optional[str]) -> int:
 
     st = server.State()
     graph = Graph.load(EVAL / "kg-graph.json")
-    doc = json.loads((EVAL / "questions.json").read_text(encoding="utf-8"))
+    doc = json.loads(Path(questions).read_text(encoding="utf-8"))
     snap = json.loads((EVAL / "kg-graph.json").read_text(encoding="utf-8"))
     results = []
     for q in doc["questions"]:
@@ -198,8 +198,10 @@ def main(argv=None) -> int:
     ap.add_argument("--label", required=True, help="name of this run, e.g. no-llm")
     ap.add_argument("--limit", type=int, default=500, help="row limit per question")
     ap.add_argument("--only", help="run only questions whose id starts with this")
+    ap.add_argument("--questions", type=Path, default=EVAL / "questions.json",
+                    help="question file (default eval/platform/questions.json)")
     args = ap.parse_args(argv)
-    return asyncio.run(run(args.label, args.limit, args.only))
+    return asyncio.run(run(args.label, args.limit, args.only, args.questions))
 
 
 if __name__ == "__main__":
