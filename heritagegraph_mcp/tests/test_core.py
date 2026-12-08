@@ -112,7 +112,7 @@ def test_caller_key_trusts_xff_only_from_proxy():
     h = {"x-forwarded-for": "6.6.6.6, 1.2.3.4"}
     assert caller_key(h, "9.9.9.9", ["10.0.0.0/8"]) == "ip:9.9.9.9"
     assert caller_key(h, "10.0.1.5", ["10.0.0.0/8"]) == "ip:1.2.3.4"
-    assert caller_key({"authorization": "Bearer abc"}, "9.9.9.9", []).startswith("key:")
+    assert caller_key({"authorization": "Bearer abc"}, "9.9.9.9", [], keys=["abc"]).startswith("key:")
     assert caller_key({}, None, []) == "local"
 
 
@@ -130,3 +130,13 @@ def test_daily_budget_use_resets_when_the_day_turns():
     now[0] = 86400 + 1   # next UTC day, before any new call
     assert b.used == 0
     assert b.take() and b.used == 1
+
+
+def test_a_made_up_bearer_token_does_not_get_its_own_bucket():
+    # A public server has no keys; a fresh token per call must not reset the limit.
+    for tok in ("a", "b", "c"):
+        assert caller_key({"authorization": f"Bearer {tok}"}, "9.9.9.9", []) == "ip:9.9.9.9"
+    assert caller_key({"authorization": "Bearer wrong"}, "9.9.9.9", [], keys=["abc"]) == "ip:9.9.9.9"
+    a = caller_key({"authorization": "Bearer abc"}, "9.9.9.9", [], keys=["abc", "def"])
+    b = caller_key({"authorization": "Bearer def"}, "9.9.9.9", [], keys=["abc", "def"])
+    assert a.startswith("key:") and b.startswith("key:") and a != b and "abc" not in a

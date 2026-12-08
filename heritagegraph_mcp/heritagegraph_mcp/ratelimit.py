@@ -20,6 +20,7 @@ a replacement for an edge proxy / WAF in front of a public deployment.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import ipaddress
 import threading
 import time
@@ -169,18 +170,21 @@ def _nets(entries: Iterable[str]):
 
 
 def caller_key(headers: Dict[str, str], peer: Optional[str], trusted_proxies: List[str],
-               session_id: Optional[str] = None) -> str:
+               session_id: Optional[str] = None, keys: Optional[Iterable[str]] = None) -> str:
     """Whom to count a call against.
 
-    * An API key / bearer token, hashed (many users behind one NAT stay apart).
+    * A configured API key (``keys``), hashed: many users behind one NAT stay
+      apart. Any other bearer token is ignored, or a caller on a public server
+      could send a new made-up token each time and never be limited.
     * Else the client IP. X-Forwarded-For is believed only from a configured
       proxy, and only its RIGHTMOST entry (what that proxy observed) - the
       leftmost entry is caller-chosen and trivially spoofed.
     * Else the MCP session, else "local" (stdio: the single local user).
     """
     authz = headers.get("authorization", "")
-    if authz.lower().startswith("bearer ") and len(authz) > 7:
-        return "key:" + hashlib.sha256(authz[7:].strip().encode()).hexdigest()[:16]
+    token = authz[7:].strip() if authz.lower().startswith("bearer ") else ""
+    if token and keys and any(hmac.compare_digest(token.encode(), k.encode()) for k in keys if k):
+        return "key:" + hashlib.sha256(token.encode()).hexdigest()[:16]
     if peer:
         trusted = False
         try:

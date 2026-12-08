@@ -194,6 +194,10 @@ def _key_ok(token: str, keys) -> bool:
     return bool(token) and any(hmac.compare_digest(token, k) for k in keys)
 
 
+def _all_keys() -> List[str]:
+    return list(S.api_keys) + list(S.admin_keys)
+
+
 def _err(status: int, detail: str, **extra: Any) -> Dict[str, Any]:
     return {"error": True, "status_code": status, "detail": detail, **extra}
 
@@ -210,7 +214,8 @@ def guarded(bucket: str, cost: float = 1.0, admin: bool = False):
             elapsed, outcome = time.monotonic() - started, outcome_of(result)
             METRICS.record(fn.__name__, outcome, elapsed)
             ctx = kwargs.get("ctx")
-            log_call(fn.__name__, outcome, elapsed, caller_key(_headers(ctx), _peer(ctx), S.trusted_proxies))
+            log_call(fn.__name__, outcome, elapsed,
+                     caller_key(_headers(ctx), _peer(ctx), S.trusted_proxies, keys=_all_keys()))
             return result
 
         async def checked(*args, **kwargs):
@@ -223,7 +228,7 @@ def guarded(bucket: str, cost: float = 1.0, admin: bool = False):
                 if admin and not _key_ok(tok, S.admin_keys):
                     return _err(403, "This tool needs a curator (admin) key.")
             sess = str(id(ctx.session)) if ctx is not None else None
-            who = caller_key(_headers(ctx), _peer(ctx), S.trusted_proxies, sess if remote else None)
+            who = caller_key(_headers(ctx), _peer(ctx), S.trusted_proxies, sess if remote else None, _all_keys())
             exempt = who == "local" and S.rl_exempt_local
             if S.rl_enabled and not exempt:
                 d = state().limiter.check(who, bucket, cost)
