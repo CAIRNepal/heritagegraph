@@ -62,8 +62,8 @@ SELECT DISTINCT ?inner ?innerLabel ?directlyInLabel WHERE {
 } ORDER BY ?innerLabel LIMIT {{limit}}
 
 # id: records_of_tradition
-# question: Which deities and places of worship belong to a given religious tradition?
-# keywords: tradition, religion, hindu, buddhist, jain, islam, faith, belong, associated, related
+# question: What belongs to a given religious tradition: its temples and its deities?
+# keywords: tradition, religion, faith, belong, associated, related, temples, places of worship
 # param: tradition iri Religious tradition IRI
 # range: tradition hg:ReligiousTradition
 # param: limit int Max rows = 100
@@ -213,3 +213,19 @@ SELECT ?type (COUNT(DISTINCT ?record) AS ?records) WHERE {
   VALUES ?type { hg:ArchitecturalStructure hg:Festival hg:Deity hg:ReligiousTradition crm:E53_Place crm:E21_Person }
   ?record a ?type .
 } GROUP BY ?type ORDER BY DESC(?records)
+
+# id: deities_of_tradition
+# question: Which deities are part of a given religious tradition?
+# keywords: deities, gods, goddesses, religion, worshipped
+# param: tradition iri Religious tradition IRI
+# range: tradition hg:ReligiousTradition
+# param: limit int Max rows = 100
+# example: {"tradition": "https://cair-nepal.org/heritagegraph/resource/tradition/48"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?deity ?deityLabel WHERE {
+  ?deity hg:hasReligiousTradition {{tradition}} ;
+         a hg:Deity .
+  OPTIONAL { ?deity rdfs:label ?deityLabel FILTER(LANGMATCHES(LANG(?deityLabel), "en")) }
+  OPTIONAL { ?deity rdfs:label ?deityLabel }  # no English label: any language
+} ORDER BY ?deityLabel LIMIT {{limit}}

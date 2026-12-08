@@ -247,3 +247,9 @@ def test_a_weak_match_without_parameters_is_declined(engine):
     out = ask(engine, "Which Guthi organises Ghode Jatra?")
     assert not out["ok"]
     assert any("too weak" in n for n in out["notes"])
+
+
+def test_deities_of_a_tradition_are_only_deities(engine):
+    out = ask(engine, "Which deities are part of Hinduism?")
+    assert out["ok"] and out["source"] == "canned:deities_of_tradition"
+    assert out["rows"] and all("deity" in r for r in out["rows"])
