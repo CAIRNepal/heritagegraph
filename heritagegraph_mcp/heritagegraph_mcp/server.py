@@ -34,6 +34,7 @@ from .learned import LearnedStore, register_one
 from .llm import make_llm
 from .nlq import NLQueryEngine, simplify_rows
 from .ontology import OntologyIndex, compact
+from .platform import TIER_LABELS, RecordSources, provenance_tier, record_page_url
 from .qa_queries import build_registry
 from .ratelimit import DailyBudget, InflightTracker, TokenBucketLimiter, caller_key
 from .sparql_guard import QueryRejected, SparqlGuard
@@ -75,6 +76,7 @@ class State:
                                  S.instance_prefixes, S.max_query_chars, deprecated,
                                  forbid_dataset=bool(S.default_graph))
         self.kg = make_backend(S)
+        self.records = RecordSources(S.platform_api_url, S.record_sources_ttl_s, S.sparql_timeout_s)
         self.budget = DailyBudget(S.rl_llm_daily)
         self.limiter = TokenBucketLimiter(
             {"read": S.rl_read, "sparql": S.rl_sparql, "nl": S.rl_nl, "curate": S.rl_sparql},
@@ -314,6 +316,22 @@ async def hg_search(text: str, limit: int = 25, ctx: Context = None) -> Dict[str
     return await _run(q.render({"text": text.strip(), "limit": min(max(1, limit), 200)}), 200)
 
 
+def record_info(iri: str) -> Dict[str, Any]:
+    """The record's page on the site and where its content came from, as far as known."""
+    st = state()
+    info: Dict[str, Any] = {}
+    page = record_page_url(iri, S.site_url)
+    if page:
+        info["page"] = page
+    source = st.records.source(iri)
+    if source:
+        tier = provenance_tier(source)
+        info["source"] = {k: v for k, v in source.items() if v}
+        info["tier"] = tier
+        info["tier_label"] = TIER_LABELS.get(tier, tier)
+    return info
+
+
 @mcp.tool()
 @guarded("read")
 async def hg_describe(iri: str, include_incoming: bool = True, ctx: Context = None) -> Dict[str, Any]:
@@ -330,6 +348,9 @@ async def hg_describe(iri: str, include_incoming: bool = True, ctx: Context = No
     if not out.get("error"):
         out["iri"] = iri
         out.pop("page", None)
+        record = await anyio.to_thread.run_sync(record_info, iri)
+        if record:
+            out["record"] = record
     return out
 
 
