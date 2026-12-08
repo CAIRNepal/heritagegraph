@@ -371,6 +371,9 @@ class OntologyIndex:
     def context_for(self, question: str, budget_chars: int = 9000) -> str:
         """Ontology slice for an LLM prompt: top hits plus one hop along domain/range."""
         hits = self.search(question, k=30)
+        if self.profile:
+            # Terms the data uses first: a query built on them can return rows.
+            hits.sort(key=lambda t: t.usage == 0)
         chosen: List[str] = []
         seen: Set[str] = set()
 
@@ -382,7 +385,12 @@ class OntologyIndex:
         for t in hits:
             add(t.iri)
             if t.kind == "class":
-                if t.shape_props:  # SHACL-grounded: properties really used on this class
+                if t.observed_props:  # profile-grounded: what instances carry in the served data
+                    for p, v, _ in t.observed_props[:10]:
+                        add(p)
+                        if v.startswith("http"):
+                            add(v)
+                elif t.shape_props:  # SHACL-grounded: properties really used on this class
                     for p, v in t.shape_props[:10]:
                         add(p)
                 else:
