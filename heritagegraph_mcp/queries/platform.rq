@@ -52,3 +52,17 @@ SELECT DISTINCT ?inner ?innerLabel ?directlyInLabel WHERE {
   OPTIONAL { ?inner rdfs:label ?innerLabel FILTER(LANGMATCHES(LANG(?innerLabel), "en")) }
   OPTIONAL { ?directlyIn rdfs:label ?directlyInLabel FILTER(LANGMATCHES(LANG(?directlyInLabel), "en")) }
 } ORDER BY ?innerLabel LIMIT {{limit}}
+
+# id: records_of_tradition
+# question: Which deities and places of worship belong to a given religious tradition?
+# keywords: tradition, religion, hindu, buddhist, jain, islam, faith, belong
+# param: tradition iri Religious tradition IRI
+# param: limit int Max rows = 100
+# example: {"tradition": "https://cair-nepal.org/heritagegraph/resource/tradition/48"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?record ?recordLabel ?type WHERE {
+  ?record hg:hasReligiousTradition {{tradition}} ;
+          a ?type .
+  OPTIONAL { ?record rdfs:label ?recordLabel FILTER(LANGMATCHES(LANG(?recordLabel), "en")) }
+} ORDER BY ?type ?recordLabel LIMIT {{limit}}
