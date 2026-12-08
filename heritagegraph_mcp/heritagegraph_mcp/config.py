@@ -59,6 +59,14 @@ class Settings:
     sparql_user: str = field(default_factory=lambda: _env("HG_SPARQL_USER"))
     sparql_password: str = field(default_factory=lambda: _env("HG_SPARQL_PASSWORD"))
     sparql_bearer: str = field(default_factory=lambda: _env("HG_SPARQL_BEARER"))
+    # Named graph every query is confined to (FROM <graph>). The platform keeps
+    # its published data in graph/public; its default graph is empty, and its
+    # other graphs (provenance, inferred, schema) are not for public queries.
+    # Defaults to graph/public with HG_KG_BACKEND=sparql; "" disables.
+    default_graph: str = field(default_factory=lambda: _env(
+        "HG_DEFAULT_GRAPH",
+        "https://cair-nepal.org/heritagegraph/graph/public" if _env("HG_KG_BACKEND", "local").lower() == "sparql"
+        else ""))
     sparql_timeout_s: float = field(default_factory=lambda: _float("HG_SPARQL_TIMEOUT_S", 30.0))
     data_files: List[str] = field(default_factory=lambda: _list(
         "HG_DATA_FILES", f"{_DATA / 'HeritageGraph.ttl'},{_DATA / 'kathmandu-mini-abox.ttl'}"))

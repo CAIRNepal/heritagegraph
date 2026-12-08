@@ -146,10 +146,12 @@ class SparqlEndpointBackend:
     name = "sparql-endpoint"
 
     def __init__(self, endpoint: str, timeout_s: float = 30.0, user: str = "", password: str = "",
-                 bearer: str = ""):
+                 bearer: str = "", default_graph: str = ""):
         if not endpoint:
             raise ValueError("HG_SPARQL_ENDPOINT is required for the sparql backend")
         self.endpoint = endpoint
+        # Every query is confined to this graph (see scope_to_graph).
+        self.default_graph = default_graph
         headers = {"Accept": "application/sparql-results+json, application/n-triples;q=0.9"}
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
@@ -159,6 +161,7 @@ class SparqlEndpointBackend:
 
     def query(self, sparql: str) -> Dict[str, Any]:
         try:
+            sparql = scope_to_graph(sparql, self.default_graph)
             r = self._client.post(self.endpoint, content=sparql.encode("utf-8"),
                                   headers={"Content-Type": "application/sparql-query"})
         except httpx.TimeoutException as e:
@@ -202,5 +205,5 @@ def make_backend(settings) -> KGBackend:
     if settings.kg_backend == "sparql":
         return SparqlEndpointBackend(settings.sparql_endpoint, settings.sparql_timeout_s,
                                      settings.sparql_user, settings.sparql_password,
-                                     settings.sparql_bearer)
+                                     settings.sparql_bearer, settings.default_graph)
     return LocalGraphBackend(settings.data_files, settings.reasoning)
