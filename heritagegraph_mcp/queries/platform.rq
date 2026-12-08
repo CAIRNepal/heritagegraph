@@ -23,7 +23,7 @@ SELECT DISTINCT ?structure ?structureLabel ?placeLabel WHERE {
 
 # id: records_in_place
 # question: What heritage is recorded in a given place, including places inside it?
-# keywords: in, located, place, city, district, town, village, where, nearby
+# keywords: located, place, city, district, town, temples, sites, monuments
 # notes: Follows crm:P55_has_current_location to the record's place, then hg:located_in upwards,
 # notes: so asking about a district also finds temples in its towns.
 # param: place iri Place IRI
@@ -92,7 +92,7 @@ SELECT DISTINCT ?record ?recordLabel ?type WHERE {
 } LIMIT 10
 
 # id: structures_on_map
-# question: Where are the temples and other structures in a given place, with photographs?
+# question: Where on a map are the structures in a given place, with photographs?
 # keywords: map, coordinates, location, where, photo, picture, image, point
 # notes: Coordinates are WKT points ("POINT(lon lat)"); photographs are image URLs.
 # param: place iri Place IRI
