@@ -100,6 +100,13 @@ What the LLM changes, compared with no LLM:
   terms, not that its answer is tied to what was asked.
 - Totals do not move: the four deities with only Nepali names still fail.
 
+Fixed after these runs, not yet re-measured with an LLM: generated queries
+whose answer is not tied to the question (answer variables only inside
+`OPTIONAL`, or a named entity used only there) are sent back for repair,
+and the LLM's choice of entity must be a name the question contains. Run on
+the generated queries above, the check rejects both invented answers and
+none of the correct ones.
+
 ### Running it
 
 It calls the model about twice per question:
