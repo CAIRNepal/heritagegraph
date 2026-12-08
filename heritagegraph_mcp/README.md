@@ -247,11 +247,40 @@ HG_LLM_PROVIDER=sampling python -m heritagegraph_mcp   # use the connected clien
 # answer CRM/PROV-only phrasings too (cq-inference.rq style): OWL 2 RL closure on load
 HG_REASONING=owlrl python -m heritagegraph_mcp
 
-# hosted: MCP over streamable HTTP + Oxigraph
-cp .env.example .env && docker compose up -d
+# generation through OpenRouter (the key the platform's assistant uses)
+HG_LLM_PROVIDER=openrouter HG_LLM_API_KEY=sk-or-... HG_LLM_MODEL=anthropic/claude-haiku-4.5 python -m heritagegraph_mcp
+
+# local HTTP with its own Oxigraph and the demo data (development only)
+docker compose up -d
 scripts/load_oxigraph.sh data/HeritageGraph.ttl data/kathmandu-mini-abox.ttl your-data.ttl
 # -> http://127.0.0.1:8080/mcp , health at /healthz
 ```
+
+## Hosting beside the platform
+
+Production runs as the `mcp` service in `docker-compose-dokploy.yml` at the
+repository root (deploy steps: `documentation/deployment/DOKPLOY.md`). It reads
+`graph/public` through the backend's CARE proxy at
+`http://backend:8000/api/v1/sparql/`, never Oxigraph, and sends
+`HG_PLATFORM_SERVICE_KEY` (the platform's `SPARQL_SERVICE_KEY`) so its queries
+share one platform throttle bucket instead of the per-IP limit of 20 a minute.
+
+| Path | What it answers |
+| --- | --- |
+| `/mcp` | The MCP endpoint (streamable HTTP). 401 without a valid key when `MCP_API_KEYS` is set. |
+| `/healthz` | 200 while the process runs. The container health check. |
+| `/readyz` | 200 when one `ASK` against the graph works, else 503 with the reason. |
+| `/metrics` | Prometheus counters: calls per tool and outcome, time per tool, LLM use and budget, whether the platform API answered. Only with `MCP_METRICS_TOKEN` as a bearer token, or for a Host in `MCP_METRICS_HOSTS` (the internal `mcp:8080` Prometheus scrapes). Otherwise 404. |
+
+Each tool call is logged as one line: tool, outcome, time and a short hash of
+the caller (`MCP_LOG_JSON=true` for JSON lines). Questions, queries, keys and
+results are not logged.
+
+Without an LLM key the server still starts and answers with predefined
+queries; `hg_status` shows why the LLM is off (`nl.llm_error`).
+
+To check a deployment: `python scripts/smoke_http.py https://<mcp host> --key <key>`
+(or `make mcp-smoke`, or the manual **MCP smoke test** workflow).
 
 Client configuration: see `mcp.config.example.json`. For Claude Code:
 `claude mcp add heritagegraph -- python -m heritagegraph_mcp`.
