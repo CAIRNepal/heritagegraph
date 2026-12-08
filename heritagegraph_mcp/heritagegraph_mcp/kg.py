@@ -171,11 +171,15 @@ class LocalGraphBackend:
         return len(self.graph)
 
 
+# The platform's SPARQL proxy reads its service key from this header.
+SERVICE_KEY_HEADER = "X-HeritageGraph-Server-Key"
+
+
 class SparqlEndpointBackend:
     name = "sparql-endpoint"
 
     def __init__(self, endpoint: str, timeout_s: float = 30.0, user: str = "", password: str = "",
-                 bearer: str = "", default_graph: str = "", transport: Any = None):
+                 bearer: str = "", default_graph: str = "", transport: Any = None, service_key: str = ""):
         if not endpoint:
             raise ValueError("HG_SPARQL_ENDPOINT is required for the sparql backend")
         self.endpoint = endpoint
@@ -184,6 +188,8 @@ class SparqlEndpointBackend:
         headers = {"Accept": "application/sparql-results+json, application/n-triples;q=0.9"}
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        if service_key:
+            headers[SERVICE_KEY_HEADER] = service_key
         auth = (user, password) if user else None
         self._client = httpx.Client(timeout=httpx.Timeout(timeout_s, connect=10.0),
                                     headers=headers, auth=auth, transport=transport)
@@ -241,5 +247,6 @@ def make_backend(settings) -> KGBackend:
     if settings.kg_backend == "sparql":
         return SparqlEndpointBackend(settings.sparql_endpoint, settings.sparql_timeout_s,
                                      settings.sparql_user, settings.sparql_password,
-                                     settings.sparql_bearer, settings.default_graph)
+                                     settings.sparql_bearer, settings.default_graph,
+                                     service_key=settings.platform_service_key)
     return LocalGraphBackend(settings.data_files, settings.reasoning)

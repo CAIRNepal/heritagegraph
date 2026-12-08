@@ -67,6 +67,10 @@ class Settings:
     sparql_user: str = field(default_factory=lambda: _env("HG_SPARQL_USER"))
     sparql_password: str = field(default_factory=lambda: _env("HG_SPARQL_PASSWORD"))
     sparql_bearer: str = field(default_factory=lambda: _env("HG_SPARQL_BEARER"))
+    # The platform's SPARQL_SERVICE_KEY, sent as X-HeritageGraph-Server-Key so all
+    # of this server's queries share one platform throttle bucket instead of
+    # the per-IP limit. Never logged or shown in hg_status.
+    platform_service_key: str = field(default_factory=lambda: _env("HG_PLATFORM_SERVICE_KEY"))
     # Named graph every query is confined to (FROM <graph>). The platform keeps
     # its published data in graph/public; its default graph is empty, and its
     # other graphs (provenance, inferred, schema) are not for public queries.

@@ -71,3 +71,27 @@ def test_ask_answers_are_parsed():
 def test_endpoint_errors_become_kg_errors():
     with pytest.raises(KGError, match="HTTP 429"):
         _backend(lambda r: httpx.Response(429, text="Rate limit exceeded")).query("SELECT * WHERE { ?s ?p ?o }")
+
+
+def test_the_service_key_is_sent_when_set():
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("x-heritagegraph-server-key"))
+        return _select_response(request)
+
+    SparqlEndpointBackend("http://platform.test/sparql/", default_graph=G, service_key="k1",
+                          transport=httpx.MockTransport(handler)).query("SELECT ?s WHERE { ?s ?p ?o }")
+    _backend(handler).query("SELECT ?s WHERE { ?s ?p ?o }")
+    assert seen == ["k1", None]
+
+
+def test_make_backend_passes_the_service_key(monkeypatch):
+    from heritagegraph_mcp.config import Settings
+    from heritagegraph_mcp.kg import make_backend
+
+    monkeypatch.setenv("HG_KG_BACKEND", "sparql")
+    monkeypatch.setenv("HG_SPARQL_ENDPOINT", "http://platform.test/sparql/")
+    monkeypatch.setenv("HG_PLATFORM_SERVICE_KEY", "k2")
+    kg = make_backend(Settings())
+    assert kg._client.headers["x-heritagegraph-server-key"] == "k2"
