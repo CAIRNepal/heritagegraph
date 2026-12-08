@@ -70,6 +70,9 @@ def add_classes(g: Graph, sv) -> None:
         g.add((iri, RDFS.label, Literal(_text(c.title) or readable(c.name), lang="en")))
         if c.description:
             g.add((iri, SKOS.definition, Literal(_text(c.description), lang="en")))
+        for parent in [c.is_a, *(c.mixins or [])]:
+            if parent:
+                g.add((iri, RDFS.subClassOf, _uri(sv, sv.get_class(parent))))
 
 
 def build(sv) -> Graph:
