@@ -33,6 +33,7 @@ OUT = PKG_ROOT / "data" / "platform" / "HeritageGraph-platform.ttl"
 HG = Namespace("https://cair-nepal.org/heritagegraph/")
 DCT = Namespace("http://purl.org/dc/terms/")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
+SCHEMA_ORG = Namespace("http://schema.org/")
 VOCAB_IRI = URIRef("https://cair-nepal.org/heritagegraph/platform-vocabulary")
 SOURCE_URL = "https://github.com/CAIRNepal/heritagegraph/blob/main/ontology/HeritageGraph.yaml"
 
@@ -114,6 +115,16 @@ def add_slots(g: Graph, sv) -> None:
         g.add((iri, RDFS.label, Literal(_text(slot.title) or readable(slot.name), lang="en")))
         if slot.description:
             g.add((iri, SKOS.definition, Literal(_text(slot.description), lang="en")))
+        # The classes that carry the slot. domainIncludes, not rdfs:domain: a
+        # slot shared by several classes must not make every user one of them.
+        users = {slot.domain} if slot.domain else set()
+        users |= {
+            c.name for c in sv.all_classes().values()
+            if slot.name in (c.slots or []) or slot.name in (c.attributes or {})
+        }
+        for cls in sorted(users):
+            if cls in sv.all_classes():
+                g.add((iri, SCHEMA_ORG.domainIncludes, _uri(sv, sv.get_class(cls))))
 
 
 def build(sv) -> Graph:
@@ -122,6 +133,7 @@ def build(sv) -> Graph:
     g.bind("owl", OWL)
     g.bind("dcterms", DCT)
     g.bind("skos", SKOS)
+    g.bind("schema", SCHEMA_ORG, override=True, replace=True)
     g.add((VOCAB_IRI, RDF.type, OWL.Ontology))
     g.add((VOCAB_IRI, OWL.versionInfo, Literal(str(sv.schema.version or ""))))
     g.add((VOCAB_IRI, DCT.source, URIRef(SOURCE_URL)))
