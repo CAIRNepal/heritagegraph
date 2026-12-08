@@ -1,0 +1,42 @@
+name: MCP server tests
+
+# Lints and tests the HeritageGraph MCP package on the oldest and newest
+# Python it supports. It is a separate package from the Django backend, with
+# its own dependencies, so it gets its own job.
+
+on:
+  push:
+    branches: [v1, main, hg-mcp]
+    paths:
+      - "heritagegraph_mcp/**"
+      - ".github/workflows/mcp-tests.yml"
+  pull_request:
+    paths:
+      - "heritagegraph_mcp/**"
+      - ".github/workflows/mcp-tests.yml"
+
+jobs:
+  mcp:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: heritagegraph_mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: heritagegraph_mcp/pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev,reasoning]" ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Test
+        run: pytest -q

@@ -112,7 +112,9 @@ class Settings:
     # Extra predefined query packs: comma-separated .rq files or directories.
     query_packs: List[str] = field(default_factory=lambda: _list("HG_QUERY_PACKS", str(_PKG_ROOT / "queries")))
     # JSONL store of generated + curated queries (the growing query library).
-    learned_store: str = field(default_factory=lambda: _env("HG_LEARNED_STORE", str(_PKG_ROOT / "state" / "learned_queries.jsonl")))
+    learned_store: str = field(
+        default_factory=lambda: _env("HG_LEARNED_STORE", str(_PKG_ROOT / "state" / "learned_queries.jsonl"))
+    )
     # true: a generated query that returns rows is immediately reusable by the
     # router. false (default): it is stored as pending until a curator approves
     # it with hg_save_query.

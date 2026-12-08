@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 
 from heritagegraph_mcp.kg import LocalGraphBackend
-from heritagegraph_mcp.learned import LearnedStore, register_one
+from heritagegraph_mcp.learned import LearnedStore
 from heritagegraph_mcp.ontology import OntologyIndex
-from heritagegraph_mcp.qa_queries import build_registry, load_query_pack
+from heritagegraph_mcp.qa_queries import build_registry
 from heritagegraph_mcp.ratelimit import DailyBudget, TokenBucketLimiter, caller_key
 from heritagegraph_mcp.sparql_guard import QueryRejected, SparqlGuard
 

@@ -43,7 +43,7 @@ from .kg import KGError
 from .learned import LearnedStore, register_one
 from .llm import LLM, LLMUnavailable
 from .ontology import PREFIXES, STOP, OntologyIndex, compact
-from .qa_registry import QAQuery, QARegistry
+from .qa_registry import QARegistry
 from .ratelimit import DailyBudget
 from .sparql_guard import QueryRejected, SparqlGuard
 
