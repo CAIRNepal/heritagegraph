@@ -51,3 +51,18 @@ def test_required_parameters_have_an_example(qid):
     for p in q.params:
         if p.required:
             assert p.name in (q.example or {}), f"{qid}: no example for {p.name}"
+
+
+@pytest.fixture(scope="module")
+def sample_kg():
+    from heritagegraph_mcp.kg import LocalGraphBackend
+
+    return LocalGraphBackend([str(ROOT / "tests" / "fixtures" / "platform-sample.ttl")])
+
+
+@pytest.mark.parametrize("qid", IDS)
+def test_query_returns_rows_on_platform_data(sample_kg, qid):
+    """Run on a sample of the platform's public graph, each query finds something."""
+    q = REG.get(qid)
+    result = sample_kg.query(q.render(q.example or {}))
+    assert result.get("rows"), f"{qid} returned no rows"

@@ -1,0 +1,244 @@
+# A sample of the HeritageGraph platform's public graph (graph/public): a few temples,
+# their deities, traditions and place chains. Records imported from Wikidata (CC0).
+# Used to run queries/platform.rq in tests.
+
+@prefix res: <https://cair-nepal.org/heritagegraph/resource/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix hg: <https://cair-nepal.org/heritagegraph/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix schema: <http://schema.org/> .
+res:deity\/46 rdfs:comment "Hindu deity" ;
+	a hg:Deity ;
+	crm:P3_has_note "Hindu deity" ;
+	hg:hasReligiousTradition res:tradition\/56 , res:tradition\/52 , res:tradition\/48 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q11378> ;
+	schema:image "https://upload.wikimedia.org/wikipedia/commons/6/6c/Shiva_meditating_Rishikesh.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "शिव"@ne , "शिव"@new .
+res:deity\/54 rdfs:comment "aspect of the Hindu deity Bhairava" ;
+	a hg:Deity ;
+	crm:P3_has_note "aspect of the Hindu deity Bhairava" ;
+	hg:hasReligiousTradition res:tradition\/48 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q106766696> ;
+	rdfs:label "Akash Bhairav"@en , "आकाश भैरव"@ne .
+res:deity\/58 rdfs:comment "warrior avatar of Adishakti" ;
+	a hg:Deity ;
+	crm:P3_has_note "warrior avatar of Adishakti" ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q3350517> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Goddess_Bhadrakali_Worshipped_by_the_Gods-_from_a_tantric_Devi_series_-_Google_Art_Project.jpg/1920px-Goddess_Bhadrakali_Worshipped_by_the_Gods-_from_a_tantric_Devi_series_-_Google_Art_Project.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Bhadrakali"@en , "भद्रकाली"@ne , "भद्रकाली"@new .
+res:location\/103 rdfs:comment "municipality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.33333333333333 27.75)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q20809741> ;
+	rdfs:label "Tokha"@en , "टोखा नगरपालिका"@ne .
+res:location\/104 rdfs:comment "municipality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.256667 27.7325)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q20809745> ;
+	rdfs:label "Nagarjun Municipality"@en , "नागार्जुन नगरपालिका"@ne .
+res:location\/105 rdfs:comment "municipality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.25 27.68333333)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q20809754> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Machhagaon0094.JPG/1920px-Machhagaon0094.JPG"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Chandragiri Municipality"@en , "चन्द्रागिरी नगरपालिका"@ne .
+res:location\/106 rdfs:comment "municipality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.4 27.73333333)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q20809757> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Gokarna-08-Tempel-2007-gje.jpg/1920px-Gokarna-08-Tempel-2007-gje.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Gokarneshwor"@en , "गोकर्णेश्वर नगरपालिका"@ne .
+res:location\/109 rdfs:comment "municipality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 , res:location\/200 ;
+	geo:asWKT "POINT(85.36194444444445 27.775833333333335)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q2385194> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Budanilkantha_town_and_Shivapuri_hills.jpg/1920px-Budanilkantha_town_and_Shivapuri_hills.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Budhanilkantha"@en , "बूढानीलकण्ठ"@ne , "बुद्धनीलकण्ठ"@new .
+res:location\/114 a crm:E53_Place ;
+	hg:located_in res:location\/198 ;
+	geo:asWKT "POINT(85.5 27.7)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q25104015> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Bhaktapur_Durbar_Premises.jpg/1920px-Bhaktapur_Durbar_Premises.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Bagmati Province"@en , "बागमती प्रदेश"@ne .
+res:location\/115 a crm:E53_Place ;
+	hg:located_in res:location\/198 ;
+	geo:asWKT "POINT(83.99138889 28.20944444)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q25104016> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Aerial_view_of_the_Annapurna_massif_-_Nepal_-_panoramio.jpg/1920px-Aerial_view_of_the_Annapurna_massif_-_Nepal_-_panoramio.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Gandaki Province"@en , "गण्डकी प्रदेश"@ne .
+res:location\/133 a crm:E53_Place ;
+	hg:located_in res:location\/115 ;
+	geo:asWKT "POINT(84.0 28.333333333333)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q28436> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Terrace_farms_in_Kaski%2C_with_mountains_in_the_background.jpg/1920px-Terrace_farms_in_Kaski%2C_with_mountains_in_the_background.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Kaski District"@en , "कास्की जिल्ला"@ne , "कास्की जिल्ला"@new .
+res:location\/144 rdfs:comment "former administrative region of Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/198 ;
+	geo:asWKT "POINT(85.333333333333 27.7)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q28579> ;
+	rdfs:label "Central Development Region"@en , "मध्यमाञ्चल विकास क्षेत्र"@ne , "मध्यमाञ्चल विकास क्षेत्र"@new .
+res:location\/156 rdfs:comment "village in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.2905341 27.6660502)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q2964225> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Chobhar-Terrassenlandschaft-20-2007-gje.jpg/1920px-Chobhar-Terrassenlandschaft-20-2007-gje.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Chobhar"@en , "चोभार"@ne .
+res:location\/157 a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.32 27.71)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q3037> ;
+	schema:image "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kathmandu_Avion_01.JPG"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Kathmandu"@en , "काठमाडौँ"@ne , "येँ जिल्ला"@new .
+res:location\/167 a crm:E53_Place ;
+	hg:located_in res:location\/105 ;
+	geo:asWKT "POINT(85.25 27.7)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q3414921> ;
+	schema:image "https://upload.wikimedia.org/wikipedia/commons/4/40/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A8%E0%A4%BF%E0%A4%A7%E0%A4%BF%E0%A4%AA%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%A3_%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%B5%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B0_%E0%A4%AC%E0%A4%B2%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A5%81.JPG"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Balambu"@en , "बलम्बु"@new .
+res:location\/168 rdfs:comment "municipality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.2672456 27.608909)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q3415703> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/2009-03_Dakshinkali_02.jpg/1920px-2009-03_Dakshinkali_02.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Dakshinkali"@en , "दक्षिणकाली"@ne , "दक्षिणकाली"@new .
+res:location\/169 rdfs:comment "village in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.38 27.72)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q3417726> ;
+	rdfs:label "Jorpati"@en , "जोरपाटी"@ne , "जोरपाटी"@new .
+res:location\/171 rdfs:comment "human settlement in Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	geo:asWKT "POINT(85.233333333333 27.666666666667)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q3421452> ;
+	rdfs:label "Matatirtha"@en , "मातातीर्थ"@ne , "मातातीर्थ"@new .
+res:location\/178 rdfs:comment "human settlement in Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/168 , res:location\/81 ;
+	geo:asWKT "POINT(85.26666667 27.6)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q4345800> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Pharping-36-Landschaft-2007-gje.jpg/1920px-Pharping-36-Landschaft-2007-gje.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Pharping"@en , "फर्पिङ"@ne .
+res:location\/187 rdfs:comment "village in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/104 ;
+	geo:asWKT "POINT(85.266666666667 27.733333333333)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q5986059> ;
+	rdfs:label "Ichangu Narayan"@en , "इचंगुनारायण"@ne , "इचंगुनारायण"@new .
+res:location\/189 rdfs:comment "metropolitan city of Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/133 ;
+	geo:asWKT "POINT(83.985277777778 28.209722222222)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q6640> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Pokhara1.JPG/1920px-Pokhara1.JPG"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Pokhara"@en , "पोखरा"@ne , "पोखरा गाविस, रुकुम जिल्ला"@new .
+res:location\/194 rdfs:comment "large grass-covered ground in Kathmandu, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/157 ;
+	geo:asWKT "POINT(85.3152 27.702)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q7852888> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Tundikhel_in_2014.jpg/1920px-Tundikhel_in_2014.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Tundikhel"@en , "टुँडिखेल"@ne .
+res:location\/195 a crm:E53_Place ;
+	hg:located_in res:location\/114 ;
+	geo:asWKT "POINT(85.333333333333 27.7)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q797472> ;
+	rdfs:label "Kathmandu District"@en , "काठमाडौं जिल्ला"@ne , "येँ जिल्ला"@new .
+res:location\/198 rdfs:comment "country in South Asia" ;
+	a crm:E53_Place ;
+	geo:asWKT "POINT(84.0 28.0)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q837> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Satellite_image_of_Nepal_in_October_2002.jpg/1920px-Satellite_image_of_Nepal_in_October_2002.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Nepal"@en , "नेपाल"@ne , "नेपाः"@new .
+res:location\/200 rdfs:comment "former administrative zone of Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/144 ;
+	geo:asWKT "POINT(85.416666666667 28.0)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q9046> ;
+	rdfs:label "Bagmati Zone"@en , "बागमती अञ्चल"@ne , "बागमती अञ्चल"@new .
+res:location\/203 rdfs:comment "neighbourhood of Pokhara, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/189 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q97353845> ;
+	rdfs:label "Kundahar"@en .
+res:location\/93 rdfs:comment "locality in Kathmandu District, Nepal" ;
+	a crm:E53_Place ;
+	hg:located_in res:location\/195 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q16960589> ;
+	schema:image "https://upload.wikimedia.org/wikipedia/commons/9/9a/Dhumbarahi.png"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Dhumbarahi"@en , "धुमबाराही"@ne .
+res:structure\/106 rdfs:comment "Hindu temple in Budhanilkantha, Kathmandu District, Nepal" ;
+	a hg:ArchitecturalStructure ;
+	crm:P3_has_note "Hindu temple in Budhanilkantha, Kathmandu District, Nepal" ;
+	crm:P55_has_current_location res:location\/109 ;
+	hg:dedicated_to res:deity\/58 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q110529174> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Bhadrakali_Mai_Temple_Bhangal_Budhanilkantha_Kathmandu_Nepal_Rajesh_Dhungana_%2821%29.jpg/1920px-Bhadrakali_Mai_Temple_Bhangal_Budhanilkantha_Kathmandu_Nepal_Rajesh_Dhungana_%2821%29.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Bhadrakali Mai Temple"@en .
+res:structure\/153 rdfs:comment "temple in Nepal" ;
+	a hg:ArchitecturalStructure ;
+	crm:P3_has_note "temple in Nepal" ;
+	crm:P55_has_current_location res:location\/156 ;
+	geo:asWKT "POINT(85.2913 27.6657)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q16058104> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Chobhar-Adinath_Lokeshwar-04-2007-gje.jpg/1920px-Chobhar-Adinath_Lokeshwar-04-2007-gje.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Adinath Lokeshwar"@en .
+res:structure\/159 rdfs:comment "Buddhist monastery in Balambu, Nepal" ;
+	a hg:ArchitecturalStructure ;
+	crm:P3_has_note "Buddhist monastery in Balambu, Nepal" ;
+	crm:P55_has_current_location res:location\/167 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q17009660> ;
+	schema:image "https://upload.wikimedia.org/wikipedia/commons/1/1f/Balambu_bihar_kathmandu.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Pranidhipurna Mahavihar"@en .
+res:structure\/203 rdfs:comment "Temple at Indra chowk in Kathmandu" ;
+	a hg:ArchitecturalStructure ;
+	crm:P3_has_note "Temple at Indra chowk in Kathmandu" ;
+	crm:P55_has_current_location res:location\/157 ;
+	hg:dedicated_to res:deity\/54 ;
+	hg:hasReligiousTradition res:tradition\/48 ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q4700324> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Kathmandu-Indra_Chowk-Akash_Bhairab-06-2007-gje.jpg/1920px-Kathmandu-Indra_Chowk-Akash_Bhairab-06-2007-gje.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Akash Bhairav (temple)"@en , "आकाशभैरव"@ne .
+res:structure\/272 rdfs:comment "Hindu temple near Tundikhel, in Kathmandu, Nepal" ;
+	a hg:ArchitecturalStructure ;
+	crm:P3_has_note "Hindu temple near Tundikhel, in Kathmandu, Nepal" ;
+	crm:P55_has_current_location res:location\/157 ;
+	hg:dedicated_to res:deity\/58 ;
+	geo:asWKT "POINT(85.3168 27.6993)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q85746836> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Bhadrakali_Temple.JPG/1920px-Bhadrakali_Temple.JPG"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Bhadrakali Temple"@en , "भद्रकाली मन्दिर"@ne .
+res:structure\/279 rdfs:comment "Hindu temple in Pokhara, Nepal" ;
+	a hg:ArchitecturalStructure ;
+	crm:P3_has_note "Hindu temple in Pokhara, Nepal" ;
+	crm:P55_has_current_location res:location\/203 ;
+	hg:dedicated_to res:deity\/58 ;
+	geo:asWKT "POINT(84.00708333333333 28.2125)"^^geo:wktLiteral ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q97357162> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Bhadrakali_Temple%2CPokhara.JPG/1920px-Bhadrakali_Temple%2CPokhara.JPG"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Bhadrakali Temple"@en .
+res:tradition\/48 rdfs:comment "religion widely practiced in the Indian subcontinent" ;
+	a hg:ReligiousTradition ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q9089> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/A_Hindu_wedding_ritual_in_progress_b.jpg/1920px-A_Hindu_wedding_ritual_in_progress_b.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Hinduism"@en , "हिन्दू धर्म"@ne , "हिन्दू धर्म"@new .
+res:tradition\/52 rdfs:comment "major tradition of Hinduism that reveres Shiva as the Supreme Being" ;
+	a hg:ReligiousTradition ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q234953> ;
+	schema:image "https://upload.wikimedia.org/wikipedia/commons/2/29/A_havan_ceremony_on_the_banks_of_Ganges%2C_Muni_ki_Reti%2C_Rishikesh.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Shaivism"@en , "शैव सम्प्रदाय"@ne , "शैव सम्प्रदाय"@new .
+res:tradition\/56 a hg:ReligiousTradition ;
+	skos:exactMatch <http://www.wikidata.org/entity/Q9232> ;
+	schema:image "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Shravanbelgola_Gomateshvara_feet_prayer1.jpg/1920px-Shravanbelgola_Gomateshvara_feet_prayer1.jpg"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+	rdfs:label "Jainism"@en , "जैन धर्म"@ne , "जैन धर्म"@new .
