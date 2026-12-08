@@ -456,6 +456,9 @@ services:
         GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-build-placeholder}
         GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-build-placeholder}
         NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL: ${NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL:-false}
+        # Set to the mcp domain's /mcp URL once that service is reachable; /methods
+        # then shows how to use it. Empty keeps the section hidden.
+        NEXT_PUBLIC_MCP_URL: ${NEXT_PUBLIC_MCP_URL:-}
     restart: always
     environment:
       NODE_ENV: production
