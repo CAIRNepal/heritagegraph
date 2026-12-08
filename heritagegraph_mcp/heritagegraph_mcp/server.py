@@ -252,10 +252,21 @@ async def hg_qa_list(category: str = "", search: str = "", ctx: Context = None) 
     """List predefined queries. No arguments: the categories (competency questions, lookups,
     query packs, learned). With category and/or search words: the matching queries and their
     parameters. Predefined queries are a starting set; hg_ask goes beyond them."""
-    reg = state().registry
+    st = state()
+    reg = st.registry
     if not category and not search:
         return {"categories": reg.categories()}
-    return {"queries": reg.list(category, search)}
+    rows = reg.list(category, search)
+    if st.ontology.profile:
+        # Say up front which queries can return anything on the served data.
+        for row in rows:
+            q = reg.get(row.get("id", ""))
+            if q is not None:
+                missing = st.engine.missing_terms(q)
+                row["fits_served_data"] = not missing
+                if missing:
+                    row["missing_in_data"] = [compact(m) for m in missing]
+    return {"queries": rows}
 
 
 @mcp.tool()
