@@ -385,6 +385,8 @@ async def hg_status(ctx: Context = None) -> Dict[str, Any]:
         "ontology": {"version": st.ontology.version, "versions": st.ontology.versions,
                      "shapes_loaded": st.ontology.has_shapes,
                      **st.ontology.stats()},
+        "graph_profile": ({k: st.ontology.profile.get(k) for k in ("graph", "profiled_on", "triples")}
+                          if st.ontology.profile else None),
         "queries": st.registry.categories(),
         "nl": {"mode": S.nl_mode, "llm_provider": S.llm_provider or "none",
                "llm_model": getattr(st.llm, "model", None),
