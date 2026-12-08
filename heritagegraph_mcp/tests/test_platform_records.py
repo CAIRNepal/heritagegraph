@@ -113,3 +113,22 @@ def test_count_loads_the_sources_first():
     assert rs.count() == 2 and len(calls) == 1
     assert rs.count() == 2 and len(calls) == 1
     assert RecordSources("", transport=_platform(calls)).count() == 0 and len(calls) == 1
+
+
+def test_record_sources_are_fetched_in_the_background_at_start(monkeypatch):
+    from heritagegraph_mcp import server
+
+    calls = []
+    st = server.state()
+    monkeypatch.setattr(st, "records", RecordSources("https://api.example.org", transport=_platform(calls)))
+    t = server.warm_record_sources(st)
+    t.join(5)
+    assert len(calls) == 1 and len(st.records) == 2
+
+
+def test_nothing_is_fetched_without_a_platform(monkeypatch):
+    from heritagegraph_mcp import server
+
+    st = server.state()
+    monkeypatch.setattr(st, "records", RecordSources(""))
+    assert server.warm_record_sources(st) is None

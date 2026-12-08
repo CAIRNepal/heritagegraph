@@ -628,10 +628,22 @@ async def metrics(request):  # pragma: no cover - HTTP only
     return PlainTextResponse(metrics_text(), media_type="text/plain; version=0.0.4")
 
 
+def warm_record_sources(st: "State"):
+    """Fetch record sources in the background, so the first answer that links
+    records does not wait up to the API timeout for them. Returns the thread."""
+    import threading
+    if not st.records.enabled:
+        return None
+    t = threading.Thread(target=st.records.count, name="record-sources", daemon=True)
+    t.start()
+    return t
+
+
 def main() -> None:
     from .logs import setup
     setup(S.log_level, S.log_json)
-    state()  # load ontology + KG eagerly so the first call is fast and errors surface at start
+    st = state()  # load ontology + KG eagerly so the first call is fast and errors surface at start
+    warm_record_sources(st)
     if S.transport in ("http", "streamable-http"):
         from .http_app import serve
         serve(mcp, S)
