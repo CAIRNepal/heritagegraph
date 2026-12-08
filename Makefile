@@ -4,7 +4,7 @@
 # Run `make` or `make help` to see all commands.
 # ================================================================
 
-.PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check \
+.PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
         crm-bridge crm-bridge-check skos-vocab skos-vocab-check \
         serializers serializers-check entityrefs entityrefs-check contribute-routes-check \
         registry-alignment registry-alignment-check \
@@ -71,6 +71,12 @@ owl-ttl: ## Regenerate ontology/HeritageGraph.ttl (OWL TBox) from HeritageGraph.
 
 owl-ttl-check: ## CI: fail if the OWL TBox TTL is out of date
 	$(GEN_PY) tools/emit_owl_ttl.py --check
+
+mcp-vocab: ## Regenerate the MCP server's platform vocabulary from HeritageGraph.yaml
+	$(GEN_PY) heritagegraph_mcp/scripts/sync_platform_vocab.py
+
+mcp-vocab-check: ## CI: fail if the MCP server's platform vocabulary is out of date
+	$(GEN_PY) heritagegraph_mcp/scripts/sync_platform_vocab.py --check
 
 crm-bridge: ## Emit CIDOC-CRM alignment bridge + disjointness TBox (subClassOf/disjointWith)
 	$(GEN_PY) tools/emit_crm_bridge.py
@@ -160,7 +166,7 @@ schema-diff: ## Compare two ontology YAML files: OLD=ontology/HeritageGraph.yaml
 generate: ontology viz-config shacl owl-ttl crm-bridge skos-vocab serializers entityrefs schema-rebuild registry-alignment ## Full pipeline from ontology/HeritageGraph.yaml
 	@echo "==> Full ontology pipeline complete (registry, viz, SHACL, CRM bridge, SKOS, serializers, entityrefs, DB snapshot, alignment report)"
 
-check: ontology-check shacl-check owl-ttl-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
+check: ontology-check shacl-check owl-ttl-check mcp-vocab-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
 	@echo "==> All ontology pipeline checks passed"
 
 # ================================================================
