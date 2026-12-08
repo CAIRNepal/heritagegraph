@@ -307,7 +307,11 @@ questions it has **no** predefined query for. `held-out` runs the external-exper
 
 ```text
 heritagegraph_mcp/
-  server.py        MCP tools, resources, auth and rate-limit gate
+  server.py        MCP tools, resources, auth and rate-limit gate, /readyz and /metrics
+  http_app.py      hosted app: API key check before /mcp, uvicorn start-up
+  platform.py      record pages and provenance tiers from the platform's graph API
+  metrics.py       Prometheus counters (no query text or caller identity)
+  logs.py          one log line per tool call, JSON logs
   nlq.py           route -> generate -> validate -> repair -> answer -> learn
   ontology.py      ontology + SHACL index, BM25 retrieval, prompt slices
   sparql_guard.py  read-only, vocabulary and deprecation checks, LIMIT enforcement
@@ -315,10 +319,11 @@ heritagegraph_mcp/
   qa_queries.py    CQ loader, lookups, .rq pack loader
   learned.py       learned/curated query store
   kg.py            rdflib and SPARQL-endpoint backends
-  llm.py           Anthropic, OpenAI-compatible, MCP sampling
+  llm.py           Anthropic, OpenAI-compatible, OpenRouter, MCP sampling
   ratelimit.py     token buckets, in-flight cap, daily LLM budget, caller identity
 data/              bundled ontology: HeritageGraph 1.1.0 TTL, SHACL, CQs, demonstrator ABox,
                    expected answers, held-out CQ sheet (CC BY 4.0, CAIR-Nepal)
 queries/           starter query pack; platform.rq for the platform's public graph
-scripts/           load_oxigraph.sh, eval_nl.py, sync_platform_vocab.py, profile_graph.py
+scripts/           load_oxigraph.sh, eval_nl.py, sync_platform_vocab.py, profile_graph.py,
+                   serve_store.py (local SPARQL endpoint), smoke_http.py (deployment check)
 ```
