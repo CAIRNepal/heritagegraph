@@ -40,7 +40,7 @@ import {
 } from "@/components/contribute/source-prompt";
 
 import type { OntologyClass, OntologyField } from "@/lib/ontology/types";
-import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
+import { apiFetchJson, getApiErrorMessage, isApiError } from "@/lib/api-client";
 import { EntitySearch, type SearchResult } from "@/components/contribute/entity-search";
 import { DuplicateContributionAlert } from "@/components/contribute/duplicate-contribution-alert";
 import { Switch } from "@/components/ui/switch";
@@ -136,6 +136,24 @@ function buildFieldConstraintHint(field: OntologyField): string | null {
     if (lo != null) return `At least ${lo} characters`;
   }
   return null;
+}
+
+/**
+ * Placeholder for a relation whose range has no record type to pick from. The
+ * value is free text, so say what kind of text: a date for a TimeSpan, not a
+ * name ("Born" used to suggest "Name, as written in your source").
+ */
+function freeTextRelationPlaceholder(field: OntologyField): string {
+  switch (field.relationTo) {
+    case "TimeSpan":
+      return "A date or period, as written in your source (e.g. 1934, BS 1990, 17th century)";
+    case "Material":
+      return field.multivalued ? "Materials, separated by commas" : "Material, e.g. brick, wood, bronze";
+    case "Technique":
+      return field.multivalued ? "Techniques, separated by commas" : "Technique, e.g. lost-wax casting";
+    default:
+      return field.multivalued ? "Names, separated by commas" : "Name, as written in your source";
+  }
 }
 
 function FieldRenderer({
@@ -565,7 +583,7 @@ function FieldRenderer({
               id={id}
               value={typeof value === "string" ? value : ""}
               onChange={(e) => onChange(field.key, e.target.value)}
-              placeholder={field.multivalued ? "Names, separated by commas" : "Name, as written in your source"}
+              placeholder={freeTextRelationPlaceholder(field)}
               disabled={disabled}
               className={errorRing}
             />
@@ -1863,6 +1881,22 @@ export default function OntologyForm({
 
       setTimeout(() => router.push(postSubmitPath), 1500);
     } catch (err) {
+      // Put field-level validation errors from the server on the matching
+      // inputs and close the confirmation, so the contributor sees what to
+      // fix. Re-throwing here escaped the dialog as an unhandled rejection.
+      const fieldKeys = new Set(ontologyClass.fields.map((f) => f.key));
+      const serverFieldErrors: Record<string, string> = {};
+      if (isApiError(err) && err.body && typeof err.body === "object") {
+        for (const [key, value] of Object.entries(err.body as Record<string, unknown>)) {
+          if (!fieldKeys.has(key)) continue;
+          const message = Array.isArray(value) ? value.join(" ") : String(value);
+          if (message.trim()) serverFieldErrors[key] = message;
+        }
+      }
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFieldErrors((prev) => ({ ...prev, ...serverFieldErrors }));
+        setSubmitConfirmOpen(false);
+      }
       toast.error(
         getApiErrorMessage(
           err,
@@ -1871,7 +1905,6 @@ export default function OntologyForm({
             : "Could not submit this form. Please try again."
         )
       );
-      throw err;
     } finally {
       setIsSubmitting(false);
     }
