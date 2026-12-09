@@ -25,6 +25,17 @@ interface LoginRedirectPageClientProps {
 }
 
 /** Same-origin path only; avoid open redirects and loops back to this page. */
+/** Map the error code from the dev-credentials provider to what the user should do. */
+export function devSignInErrorMessage(code: string): string {
+  if (code === 'DevLoginThrottled') {
+    return 'Too many sign-in attempts. Wait a few minutes, then try again.';
+  }
+  if (code === 'DevLoginNotAllowed') {
+    return 'This email is not allowed for dev sign-in on this server.';
+  }
+  return 'Dev sign-in failed. Ensure DEBUG=True and HERITAGEGRAPH_DEV_AUTH=true on the backend.';
+}
+
 function safeCallbackUrl(raw: string | null): string {
   if (!raw) return '/';
   const path = raw.trim();
@@ -109,9 +120,7 @@ export default function LoginRedirectPageClient({
         redirect: false,
       });
       if (result?.error) {
-        setLocalError(
-          'Dev sign-in failed. Ensure DEBUG=True and HERITAGEGRAPH_DEV_AUTH=true on the backend.',
-        );
+        setLocalError(devSignInErrorMessage(result.error));
         return;
       }
       if (result?.url) {

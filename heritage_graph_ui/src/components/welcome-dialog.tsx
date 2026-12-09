@@ -61,7 +61,14 @@ export function WelcomeDialog() {
   // Onboarding still fires on any other route a first-time visitor lands on.
   // NOTE: the /preview/* clause is temporary — those routes exist only for
   // Phase 2 review and are removed once a direction is chosen.
-  const suppressed = pathname === '/' || pathname.startsWith('/preview/');
+  // A visitor on /contribute has already chosen what to do. Its own first-run
+  // steps (choose a username, agree to the contributor terms) are what matter
+  // there; stacking this general tour on top of them blocks the form.
+  const suppressed =
+    pathname === '/' ||
+    pathname.startsWith('/preview/') ||
+    pathname === '/contribute' ||
+    pathname.startsWith('/contribute/');
   // Never offer "open the page you are on": on /heritage-museum that step was
   // the focused primary action and did nothing.
   const steps = STEPS.filter((s) => s.href !== pathname);
