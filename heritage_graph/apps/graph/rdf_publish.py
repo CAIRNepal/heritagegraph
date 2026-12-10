@@ -53,5 +53,5 @@ def default_shapes_path() -> Path:
     env_path = getattr(settings, "HERITAGEGRAPH_SHACL_SHAPES_PATH", "") or ""
     if env_path:
         return Path(env_path)
-    base = Path(settings.BASE_DIR).parent
+    base = Path(settings.BASE_DIR)
     return base / "ontology" / "shapes" / "generated-heritagegraph-minimal-shacl.ttl"
