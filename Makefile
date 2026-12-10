@@ -4,7 +4,8 @@
 # Run `make` or `make help` to see all commands.
 # ================================================================
 
-.PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check \
+.PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
+	mcp-test mcp-image mcp-smoke mcp-eval \
         crm-bridge crm-bridge-check skos-vocab skos-vocab-check \
         serializers serializers-check entityrefs entityrefs-check contribute-routes-check \
         registry-alignment registry-alignment-check \
@@ -71,6 +72,25 @@ owl-ttl: ## Regenerate ontology/HeritageGraph.ttl (OWL TBox) from HeritageGraph.
 
 owl-ttl-check: ## CI: fail if the OWL TBox TTL is out of date
 	$(GEN_PY) tools/emit_owl_ttl.py --check
+
+mcp-vocab: ## Regenerate the MCP server's platform vocabulary from HeritageGraph.yaml
+	$(GEN_PY) heritagegraph_mcp/scripts/sync_platform_vocab.py
+
+mcp-vocab-check: ## CI: fail if the MCP server's platform vocabulary is out of date
+	$(GEN_PY) heritagegraph_mcp/scripts/sync_platform_vocab.py --check
+
+mcp-test: ## Run the MCP server's tests (needs heritagegraph_mcp/.venv with .[dev])
+	cd heritagegraph_mcp && .venv/bin/python -m pytest -q
+
+mcp-image: ## Build the MCP server image the Dokploy mcp service runs
+	docker build -t heritagegraph-mcp heritagegraph_mcp
+
+mcp-eval: ## Evaluate hg_ask on the platform graph: make mcp-eval LABEL=name [MCP_SPARQL=http://127.0.0.1:8000/api/v1/sparql/]
+	cd heritagegraph_mcp && HG_KG_BACKEND=sparql HG_SPARQL_ENDPOINT=$(or $(MCP_SPARQL),http://127.0.0.1:8000/api/v1/sparql/) \
+		.venv/bin/python scripts/eval_platform.py --label $(or $(LABEL),run)
+
+mcp-smoke: ## Smoke-test an MCP server: make mcp-smoke MCP_URL=https://... MCP_KEY=...
+	cd heritagegraph_mcp && .venv/bin/python scripts/smoke_http.py $(or $(MCP_URL),http://127.0.0.1:8080) $(if $(MCP_KEY),--key $(MCP_KEY))
 
 crm-bridge: ## Emit CIDOC-CRM alignment bridge + disjointness TBox (subClassOf/disjointWith)
 	$(GEN_PY) tools/emit_crm_bridge.py
@@ -160,7 +180,7 @@ schema-diff: ## Compare two ontology YAML files: OLD=ontology/HeritageGraph.yaml
 generate: ontology viz-config shacl owl-ttl crm-bridge skos-vocab serializers entityrefs schema-rebuild registry-alignment ## Full pipeline from ontology/HeritageGraph.yaml
 	@echo "==> Full ontology pipeline complete (registry, viz, SHACL, CRM bridge, SKOS, serializers, entityrefs, DB snapshot, alignment report)"
 
-check: ontology-check shacl-check owl-ttl-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
+check: ontology-check shacl-check owl-ttl-check mcp-vocab-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
 	@echo "==> All ontology pipeline checks passed"
 
 # ================================================================

@@ -1,0 +1,592 @@
+{
+  "CQ1": {
+    "question": "Which architectural structures were built during a time period using an architectural style?",
+    "vars": [
+      "structure",
+      "style",
+      "place",
+      "from",
+      "to"
+    ],
+    "expected": [
+      [
+        "Kasthamandap",
+        "ArchitecturalStyle#Pagoda",
+        "KathmanduDurbarSquare",
+        "0600-01-01T00:00:00",
+        "1200-12-31T23:59:59"
+      ],
+      [
+        "TalejuTemple",
+        "ArchitecturalStyle#Pagoda",
+        "KathmanduDurbarSquare",
+        "1564-01-01T00:00:00",
+        "1564-12-31T23:59:59"
+      ]
+    ]
+  },
+  "CQ2": {
+    "question": "Which architectural elements are components of structures used in a given ritual?",
+    "vars": [
+      "element",
+      "structure",
+      "ritual"
+    ],
+    "expected": [
+      [
+        "Pinnacle_KM",
+        "Kasthamandap",
+        "IndraJatra"
+      ]
+    ]
+  },
+  "CQ3": {
+    "question": "Which iconographic objects depict a deity, and where are they currently located?",
+    "vars": [
+      "object",
+      "deity",
+      "place"
+    ],
+    "expected": [
+      [
+        "Murti_Taleju",
+        "Taleju",
+        "KathmanduDurbarSquare"
+      ]
+    ]
+  },
+  "CQ4": {
+    "question": "Which heritage structures are associated with historical events, and over what time-spans?",
+    "vars": [
+      "event",
+      "structure",
+      "timespan"
+    ],
+    "expected": [
+      [
+        "Earthquake2015",
+        "Kasthamandap",
+        "TS_2015"
+      ]
+    ]
+  },
+  "CQ5": {
+    "question": "Which architectural structures within a geographical area belong to a particular typology?",
+    "vars": [
+      "area",
+      "typology",
+      "structure"
+    ],
+    "expected": [
+      [
+        "KathmanduDurbarSquare",
+        "Sattal",
+        "Kasthamandap"
+      ],
+      [
+        "KathmanduDurbarSquare",
+        "Temple",
+        "TalejuTemple"
+      ]
+    ]
+  },
+  "CQ6": {
+    "question": "Which heritage shares a common architectural style?",
+    "vars": [
+      "a",
+      "b",
+      "style"
+    ],
+    "expected": [
+      [
+        "BhavanishankarMandira",
+        "JogeshvaraMandira",
+        "ArchitecturalStyle#Pagoda"
+      ],
+      [
+        "BhavanishankarMandira",
+        "Kasthamandap",
+        "ArchitecturalStyle#Pagoda"
+      ],
+      [
+        "BhavanishankarMandira",
+        "TalejuTemple",
+        "ArchitecturalStyle#Pagoda"
+      ],
+      [
+        "JogeshvaraMandira",
+        "Kasthamandap",
+        "ArchitecturalStyle#Pagoda"
+      ],
+      [
+        "JogeshvaraMandira",
+        "TalejuTemple",
+        "ArchitecturalStyle#Pagoda"
+      ],
+      [
+        "Kasthamandap",
+        "TalejuTemple",
+        "ArchitecturalStyle#Pagoda"
+      ]
+    ]
+  },
+  "CQ7": {
+    "question": "Which sacred structures in a place are associated with which deities?",
+    "vars": [
+      "enshrinement",
+      "deity",
+      "structure",
+      "place"
+    ],
+    "expected": [
+      [
+        "Ensh_Taleju",
+        "Taleju",
+        "TalejuTemple",
+        "KathmanduDurbarSquare"
+      ]
+    ]
+  },
+  "CQ8": {
+    "question": "Among sacred structures that conduct daily Nitya Puja, which are assessed as damaged/endangered?",
+    "vars": [
+      "temple",
+      "state",
+      "conditionType"
+    ],
+    "expected": [
+      [
+        "Kasthamandap",
+        "CS_Ruined",
+        "ConditionType#Ruined"
+      ]
+    ]
+  },
+  "CQ9": {
+    "question": "Which caste groups have hereditary roles in rituals critical for a festival?",
+    "vars": [
+      "group",
+      "role",
+      "ritual",
+      "festival"
+    ],
+    "expected": [
+      [
+        "Manandhars",
+        "responsible, through the Manandhar Sangh, for the rituals of the yosin (lingo) pole of Indra Jatra",
+        "YosinErection",
+        "IndraJatra"
+      ]
+    ]
+  },
+  "CQ10": {
+    "question": "Which ritual objects are associated with rituals, and who is responsible for their use?",
+    "vars": [
+      "object",
+      "ritual",
+      "actor"
+    ],
+    "expected": []
+  },
+  "CQ11": {
+    "question": "Which rituals are associated with which sites, invoke which deities, with what recurrence?",
+    "vars": [
+      "ritual",
+      "place",
+      "deity",
+      "pattern"
+    ],
+    "expected": [
+      [
+        "IndraJatra",
+        "KathmanduDurbarSquare",
+        "Indra",
+        "annual"
+      ]
+    ]
+  },
+  "CQ12": {
+    "question": "What is the sequence of ritual events, and which actors are responsible for each step?",
+    "vars": [
+      "first",
+      "second",
+      "actor"
+    ],
+    "expected": [
+      [
+        "YosinErection",
+        "KumariProcession",
+        "ChansaSayamis"
+      ],
+      [
+        "YosinErection",
+        "KumariProcession",
+        "Manandhars"
+      ]
+    ]
+  },
+  "CQ13": {
+    "question": "Which rituals move sacred presences between sites, and what routes are traversed?",
+    "vars": [
+      "ritual",
+      "start",
+      "end",
+      "route"
+    ],
+    "expected": [
+      [
+        "BungadyahProcession",
+        "Pulchowk",
+        "Jawalakhel",
+        "Pulchowk through Gabahal, Mangal Bazar, Hakha, Sundhara, Chakrabahil and Lagankhel to Jawalakhel (ordinary-year chariot route)"
+      ]
+    ]
+  },
+  "CQ14": {
+    "question": "How do crises trigger extraordinary rituals outside the normal calendar?",
+    "vars": [
+      "crisis",
+      "ritual",
+      "pattern"
+    ],
+    "expected": [
+      [
+        "Earthquake2015",
+        "ShantiSwastiPuja",
+        "extraordinary (crisis-triggered)"
+      ]
+    ]
+  },
+  "CQ15": {
+    "question": "What materials and techniques are used in key ritual events?",
+    "vars": [
+      "ritual",
+      "material",
+      "technique"
+    ],
+    "expected": [
+      [
+        "BungadyahProcession",
+        "SalWood",
+        "ChariotConstruction"
+      ]
+    ]
+  },
+  "CQ16": {
+    "question": "What hereditary ritual obligations do groups hold, for which festival, under which Guthi's mandate, and how do they pass on?",
+    "vars": [
+      "group",
+      "duty",
+      "festival",
+      "guthi",
+      "rule"
+    ],
+    "expected": [
+      [
+        "Barahis",
+        "search for, carve and assemble the wooden parts of the Bungadyah (Rato Machhindranath) chariot each year; rebuild it from scratch every 12 years, when it is built at Bungamati",
+        "BungadyahJatra",
+        "GuthiSansthan",
+        "hereditary within the Barahi (Newar carpenter) community"
+      ]
+    ]
+  },
+  "CQ17": {
+    "question": "Which rituals have source-attested assertions about them (such as documented transformations), and which sources attest them?",
+    "vars": [
+      "assertion",
+      "ritual",
+      "value",
+      "source"
+    ],
+    "expected": [
+      [
+        "Assert_RouteChange",
+        "BungadyahProcession",
+        "Illustrative only: a route change after the 1934 earthquake (no source)",
+        "Src_Illustrative"
+      ]
+    ]
+  },
+  "CQ18": {
+    "question": "Which structures carry source-attested assertions about their history (such as conflicting build dates)?",
+    "vars": [
+      "structure",
+      "assertion",
+      "source"
+    ],
+    "expected": [
+      [
+        "Kasthamandap",
+        "Assert_BuildA",
+        "Src_Slusser"
+      ],
+      [
+        "Kasthamandap",
+        "Assert_BuildB",
+        "Src_Durham_Kasthamandap"
+      ]
+    ]
+  },
+  "CQ19": {
+    "question": "Which organisation held custody of a heritage structure when a given event took place there, and over which custody period?",
+    "vars": [
+      "event",
+      "structure",
+      "holder",
+      "period"
+    ],
+    "expected": [
+      [
+        "ShuvarambhaPuja2018",
+        "Kasthamandap",
+        "KRC",
+        "CP_Kasthamandap_KRC"
+      ]
+    ]
+  },
+  "CQ20": {
+    "question": "Which structures were commissioned by a specific patron?",
+    "vars": [
+      "production",
+      "patron",
+      "structure"
+    ],
+    "expected": [
+      [
+        "Prod_TalejuTemple",
+        "KingMahendraMalla",
+        "TalejuTemple"
+      ]
+    ]
+  },
+  "CQ21": {
+    "question": "Which endowments sustain which sites, rituals or sacred offices, which Guthi or state body holds them, and through which founding or nationalisation events?",
+    "vars": [
+      "endowment",
+      "sustained",
+      "holder",
+      "event",
+      "type"
+    ],
+    "expected": [
+      [
+        "Endow_Bhavanishankar",
+        "BhavanishankarRituals",
+        "BhavanishankarGuthi",
+        "EE_Bhavanishankar_Founding",
+        "EndowmentEventType#Founding"
+      ],
+      [
+        "Endow_GuthiSansthan",
+        "BungadyahJatra",
+        "GuthiSansthan",
+        "EE_Nationalisation_1964",
+        "EndowmentEventType#Nationalisation"
+      ],
+      [
+        "Endow_GuthiSansthan",
+        "RoyalKumariRole",
+        "GuthiSansthan",
+        "EE_Nationalisation_1964",
+        "EndowmentEventType#Nationalisation"
+      ],
+      [
+        "Endow_Jogeshvara",
+        "JogeshvaraMandira",
+        "JogeshvaraGuthi",
+        "EE_Jogeshvara_Founding",
+        "EndowmentEventType#Founding"
+      ]
+    ]
+  },
+  "CQ22": {
+    "question": "Which festivals bring together multiple groups around a shared syncretic deity?",
+    "vars": [
+      "festival",
+      "deity",
+      "group1",
+      "group2"
+    ],
+    "expected": [
+      [
+        "BungadyahJatra",
+        "Bungadyah",
+        "Barahis",
+        "Yewals"
+      ]
+    ]
+  },
+  "CQ23": {
+    "question": "Which places or structures function as shared or contested sites for multiple traditions?",
+    "vars": [
+      "structure",
+      "tradition1",
+      "tradition2"
+    ],
+    "expected": [
+      [
+        "BungamatiTemple",
+        "Buddhist",
+        "Hindu"
+      ]
+    ]
+  },
+  "CQ24": {
+    "question": "Which rituals at Hindu temples and Buddhist monuments invoke the same syncretic deity?",
+    "vars": [
+      "ritualAtTemple",
+      "ritualAtStupa",
+      "deityA",
+      "deityB"
+    ],
+    "expected": []
+  },
+  "CQ25": {
+    "question": "How do syncretic deities link traditions, and what evidence supports these links?",
+    "vars": [
+      "syn",
+      "deityA",
+      "deityB",
+      "source"
+    ],
+    "expected": [
+      [
+        "Syn_Karunamaya",
+        "Bungadyah",
+        "Avalokitesvara",
+        "Src_Alsop_BungaDya"
+      ],
+      [
+        "Syn_Karunamaya",
+        "Bungadyah",
+        "Avalokitesvara",
+        "Src_Locke1980"
+      ],
+      [
+        "Syn_Matsyendranath",
+        "Bungadyah",
+        "Matsyendranath",
+        "Src_Alsop_BungaDya"
+      ]
+    ]
+  },
+  "CQ26": {
+    "question": "Which person served as Kumari, for which period, at which residence?",
+    "vars": [
+      "tenure",
+      "person",
+      "residence",
+      "timespan"
+    ],
+    "expected": [
+      [
+        "Tenure_2017",
+        "RoyalKumariHolder_2017",
+        "KumariGhar",
+        "TS_Tenure2017"
+      ],
+      [
+        "Tenure_2025",
+        "RoyalKumariHolder_2025",
+        "KumariGhar",
+        "TS_Tenure2025"
+      ]
+    ]
+  },
+  "CQ27": {
+    "question": "For a given Kumari, which deity is believed present, in which religious traditions?",
+    "vars": [
+      "tenure",
+      "deity",
+      "tradition"
+    ],
+    "expected": [
+      [
+        "Tenure_2017",
+        "Taleju",
+        "Hindu"
+      ],
+      [
+        "Tenure_2025",
+        "Taleju",
+        "Hindu"
+      ]
+    ]
+  },
+  "CQ28": {
+    "question": "How does the Kumari institution embody Hindu-Buddhist syncretism in a place and period?",
+    "vars": [
+      "tenure",
+      "deity",
+      "syn",
+      "residence",
+      "timespan"
+    ],
+    "expected": []
+  },
+  "CQ29": {
+    "question": "What daily rituals does a Kumari perform at her residence, with what temporal pattern?",
+    "vars": [
+      "tenure",
+      "ritual",
+      "residence",
+      "pattern"
+    ],
+    "expected": [
+      [
+        "Tenure_2017",
+        "KumariNityaPuja",
+        "KumariGhar",
+        "daily"
+      ]
+    ]
+  },
+  "CQ30": {
+    "question": "In which processions does a given Kumari participate, and in what sequence?",
+    "vars": [
+      "tenure",
+      "person",
+      "ritual",
+      "neighbour"
+    ],
+    "expected": [
+      [
+        "Tenure_2017",
+        "RoyalKumariHolder_2017",
+        "KumariProcession",
+        "YosinErection"
+      ]
+    ]
+  },
+  "CQ31": {
+    "question": "Which institution bears responsibility for a given Kumari during her tenure?",
+    "vars": [
+      "tenure",
+      "institution"
+    ],
+    "expected": [
+      [
+        "Tenure_2017",
+        "GuthiSansthan"
+      ]
+    ]
+  },
+  "CQ32": {
+    "question": "When and why did an individual stop being Kumari, and what event terminated the status?",
+    "vars": [
+      "retirement",
+      "tenure",
+      "timespan",
+      "reason"
+    ],
+    "expected": [
+      [
+        "Ret_2025",
+        "Tenure_2017",
+        "TS_Ret2025",
+        "The successor was installed on 30 September 2025."
+      ]
+    ]
+  }
+}

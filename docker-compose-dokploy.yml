@@ -198,6 +198,11 @@ services:
       # Writable LinkML overlay for published schema extension proposals (spec 006).
       # Lives on a named volume so approved extensions survive a redeploy.
       HERITAGEGRAPH_SCHEMA_EXTENSION_PATH: ${HERITAGEGRAPH_SCHEMA_EXTENSION_PATH:-/app/schema-overlay/extensions.yaml}
+      # The MCP server's shared secret (same value as HG_PLATFORM_SERVICE_KEY on
+      # `mcp`): its SPARQL queries get one bucket at THROTTLE_SPARQL_SERVICE
+      # instead of the per-IP THROTTLE_SPARQL. Empty disables it.
+      SPARQL_SERVICE_KEY: ${SPARQL_SERVICE_KEY:-}
+      THROTTLE_SPARQL_SERVICE: ${THROTTLE_SPARQL_SERVICE:-600/min}
       # Dataset (.ttl) uploads of at least this size are stored at once and checked
       # by the `datasetvalidator` service instead of inside the request (checking an
       # 18 MB file takes minutes; the request budget is DATASET_PARSE_TIMEOUT_SECONDS).
@@ -356,6 +361,80 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # ---------------------------------------------------------------
+  # MCP server (heritagegraph_mcp/): lets AI assistants query the public
+  # graph. It reads graph/public through the backend's CARE SPARQL proxy,
+  # never Oxigraph directly, so it sees exactly what anonymous visitors see.
+  # Domain in Dokploy: mcp host -> mcp : 8080 (clients connect to /mcp).
+  # Set MCP_API_KEYS to require a key; empty serves read-only to anyone.
+  # ---------------------------------------------------------------
+  mcp:
+    build:
+      context: ./heritagegraph_mcp
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      MCP_TRANSPORT: streamable-http
+      HG_KG_BACKEND: sparql
+      HG_SPARQL_ENDPOINT: http://backend:8000/api/v1/sparql/
+      HG_PLATFORM_API_URL: http://backend:8000
+      HG_PLATFORM_SERVICE_KEY: ${SPARQL_SERVICE_KEY:-}
+      # Record pages that answers link to (the dashboard app).
+      HG_SITE_URL: ${MCP_SITE_URL:-https://heritagegraph.xyz}
+      MCP_API_KEYS: ${MCP_API_KEYS:-}
+      MCP_ADMIN_KEYS: ${MCP_ADMIN_KEYS:-}
+      # The public hostname(s) of the mcp domain; other Host headers get 421.
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-mcp.heritagegraph.xyz}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+      # Traefik reaches the container over a private Docker network; its
+      # X-Forwarded-For gives each caller their own rate limit.
+      MCP_TRUSTED_PROXIES: ${MCP_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      MCP_METRICS_TOKEN: ${MCP_METRICS_TOKEN:-}
+      # Prometheus scrapes mcp:8080 on the internal network; that Host never
+      # arrives through Traefik, so it needs no token.
+      MCP_METRICS_HOSTS: mcp:8080
+      # Natural-language questions that no predefined query answers are
+      # written by an LLM through OpenRouter, the assistant's key. Without a
+      # key the server still answers with predefined queries.
+      HG_NL_MODE: ${MCP_NL_MODE:-hybrid}
+      HG_LLM_PROVIDER: ${MCP_LLM_PROVIDER:-openrouter}
+      HG_LLM_API_KEY: ${OPENROUTER_API_KEY:-}
+      HG_LLM_MODEL: ${MCP_LLM_MODEL:-${OPENROUTER_MODEL_STANDARD:-anthropic/claude-3-5-haiku-20241022}}
+      HG_LLM_REFERER: ${OPENROUTER_HTTP_REFERER:-}
+      HG_LLM_TITLE: HeritageGraph MCP
+      MCP_LLM_DAILY_BUDGET: ${MCP_LLM_DAILY_BUDGET:-500}
+      # Generated queries wait for a curator (hg_save_query with an admin key).
+      HG_AUTO_LEARN: "false"
+      MCP_LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - mcp-learned:/var/lib/heritagegraph
+    networks:
+      - internal
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+          cpus: "0.5"
+        reservations:
+          memory: 128M
+          cpus: "0.1"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   # ocr-worker — SUSPENDED (future functionality). The OCR / document-to-graph
   # pipeline is paused and removed from the active stack; full definition is in
   # git history. To revive: restore this service and set OCR_ENABLED=true.
@@ -377,6 +456,9 @@ services:
         GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-build-placeholder}
         GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-build-placeholder}
         NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL: ${NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL:-false}
+        # Set to the mcp domain's /mcp URL once that service is reachable; /methods
+        # then shows how to use it. Empty keeps the section hidden.
+        NEXT_PUBLIC_MCP_URL: ${NEXT_PUBLIC_MCP_URL:-}
     restart: always
     environment:
       NODE_ENV: production
@@ -569,6 +651,8 @@ volumes:
   backend-bundles:
     driver: local
   oxigraph-data:
+    driver: local
+  mcp-learned:
     driver: local
   prometheus-data:
     driver: local

@@ -18,6 +18,7 @@ Only incremental feature and minor changes are allowed. Theme, brand, structure 
 | `ontology/`, `tools/` | LinkML schema (`HeritageGraph.yaml`, v1.2.0) and the generators and registry inputs built from it |
 | `documentation/`, `docs/`, `specs/` | Guides (index in [`DOCS.md`](DOCS.md)), design notes and ADRs, feature specs 001 to 007 |
 | `tests/`, `infra/`, `evaluation/` | E2E runners, proxy and DB config, gold data for `kg_evaluate` |
+| `heritagegraph_mcp/` | MCP server for AI assistants (Python 3.10+, its own `pyproject.toml` and venv, not in the Django requirements). Reads `graph/public` through the CARE SPARQL proxy. Guide: `heritagegraph_mcp/README.md` |
 
 Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigraph; Redis is the cache and optional Celery broker.
 
@@ -34,6 +35,7 @@ Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigra
 | Rebuild the public graph | `make rdf-rebuild`, then `python manage.py kg_purge_orphans --apply` |
 | Link records to DBpedia | `python manage.py reconcile_dbpedia` (dry run), then `--apply` |
 | Docs site | `make docs-serve` |
+| MCP server | `make mcp-test`, `make mcp-image`, `make mcp-smoke MCP_URL=... MCP_KEY=...`, `make mcp-eval LABEL=...` (answers on the platform graph, `heritagegraph_mcp/eval/platform/`); vocabulary from the ontology: `make mcp-vocab` |
 
 CI runs backend tests (including a migration check), frontend type-check, lint and locale parity, `make check`, and a strict docs build.
 
@@ -70,6 +72,7 @@ Prefixes: `/data/`, `/cidoc/`, and the versioned `/api/v1/` mirror ([`VERSIONING
 - **Contribution and review (`/data/`):** `cultural-entities/`, `contribution-queue/`, `revisions/`, `review-queue/`, `api/review-workspace/<uuid>/`, `review-flags/`, `reviewer-roles/`, proposals (`schema-extension-`, `entity-`, `relationship-proposals/`), `projects/`. Details: `documentation/contribution/CONTRIBUTION_FLOW.md`.
 - **Dataset submissions (`/api/v1/data/dataset-submissions/`):** upload one Turtle file, validate, moderator approves, import to its own named graph, sync to the catalog. Guides in `documentation/contribution/DATASET_*`. Deploy notes: `BUNDLE_STORAGE_ROOT` must be a private persistent volume; run `setup_roles`; the `datasetvalidator` service handles large uploads; projection needs `RDF_SYNC_ENABLED`.
 - **Gated media:** `GET /api/v1/data/gallery-media/<id>/file/` is the only way to read gallery files (media tier AND parent visibility, else 404). Files stay in private storage.
+- **SPARQL:** `/sparql/` and `/api/v1/sparql/` (GET or POST, CARE-filtered, `THROTTLE_SPARQL` per IP). A request with `SPARQL_SERVICE_KEY` in `X-HeritageGraph-Server-Key` (the MCP server) uses one bucket at `THROTTLE_SPARQL_SERVICE` instead.
 - **Assistant:** `POST /api/v1/assistant/chat/` (public, rate-limited, OpenRouter via `OPENROUTER_API_KEY`). Log tier and model only, never prompts.
 - **Retired:** `POST /data/api/form-submit/` and project `bundle-upload/` return 410.
 
@@ -83,7 +86,7 @@ Prefixes: `/data/`, `/cidoc/`, and the versioned `/api/v1/` mirror ([`VERSIONING
 
 ## Deployment
 
-Compose files: `docker-compose.yml` (local, Traefik), `.prod.yml`, `-coolify.yml`, `-dokploy.yml`. Services: `postgres`, `redis`, `oxigraph` (internal only), `backend`, `frontend`, `landing`, `traefik` (local and prod only), and in Coolify and Dokploy `kgmaintenance` plus monitoring; Dokploy adds `datasetvalidator`. `NEXT_PUBLIC_*` values are inlined at build time, so changing them needs a rebuild. Runbooks: `documentation/deployment/`.
+Compose files: `docker-compose.yml` (local, Traefik), `.prod.yml`, `-coolify.yml`, `-dokploy.yml`. Services: `postgres`, `redis`, `oxigraph` (internal only), `backend`, `frontend`, `landing`, `traefik` (local and prod only), and in Coolify and Dokploy `kgmaintenance` plus monitoring; Dokploy adds `datasetvalidator` and `mcp` (the MCP server, port 8080: `/mcp`, `/healthz`, `/readyz`, `/metrics` for the internal scrape only). `NEXT_PUBLIC_MCP_URL` (frontend build argument) makes `/methods` show researchers how to connect to it. `NEXT_PUBLIC_*` values are inlined at build time, so changing them needs a rebuild. Runbooks: `documentation/deployment/`.
 
 The OCR pipeline is suspended (`OCR_ENABLED` is false and `ocr-worker` is not in the active compose files). See `documentation/pipelines/OCR.md`.
 

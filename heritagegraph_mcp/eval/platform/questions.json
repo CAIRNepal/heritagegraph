@@ -1,0 +1,389 @@
+{
+ "about": "Questions for evaluating the MCP server on the platform's published graph. Written before any were run. Gold answers are computed from kg-graph.json by scripts/platform_gold.py; decline questions ask for facts the graph does not hold, so the right answer is no rows.",
+ "snapshot": "kg-graph.json",
+ "questions": [
+  {
+   "id": "ded-01",
+   "category": "dedication",
+   "question": "Which temples are dedicated to Bhadrakali?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "Bhadrakali"
+   }
+  },
+  {
+   "id": "ded-02",
+   "category": "dedication",
+   "question": "Which temples are dedicated to Akash Bhairav?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "Akash Bhairav"
+   }
+  },
+  {
+   "id": "ded-03",
+   "category": "dedication",
+   "question": "Which temple is dedicated to Pashupati?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "Pashupati"
+   }
+  },
+  {
+   "id": "ded-04",
+   "category": "dedication",
+   "question": "Which temples are dedicated to Shiva?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "शिव"
+   }
+  },
+  {
+   "id": "ded-05",
+   "category": "dedication",
+   "question": "Which temples are dedicated to Vishnu?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "विष्णु"
+   }
+  },
+  {
+   "id": "ded-06",
+   "category": "dedication",
+   "question": "Which temples are dedicated to Kali?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "काली"
+   }
+  },
+  {
+   "id": "ded-07",
+   "category": "dedication",
+   "question": "Which temples are dedicated to शिव?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "शिव"
+   }
+  },
+  {
+   "id": "ded-08",
+   "category": "dedication",
+   "question": "Where is Bhadrakali worshipped?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "Bhadrakali"
+   }
+  },
+  {
+   "id": "ded-09",
+   "category": "dedication",
+   "question": "List the shrines of Chamunda.",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "चामुण्डा"
+   }
+  },
+  {
+   "id": "pla-01",
+   "category": "places_within",
+   "question": "Which places are inside Kathmandu District?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Kathmandu District"
+   }
+  },
+  {
+   "id": "pla-02",
+   "category": "places_within",
+   "question": "Which places are in Syangja District?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Syangja District"
+   }
+  },
+  {
+   "id": "pla-03",
+   "category": "places_within",
+   "question": "What places are part of Lumbini Province?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Lumbini Province"
+   }
+  },
+  {
+   "id": "pla-04",
+   "category": "places_within",
+   "question": "Which towns are in the Kathmandu Valley?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Kathmandu Valley"
+   }
+  },
+  {
+   "id": "pla-05",
+   "category": "places_within",
+   "question": "Which places are in Saptari District?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Saptari District"
+   }
+  },
+  {
+   "id": "rec-01",
+   "category": "records_in",
+   "question": "What heritage is recorded in Kathmandu?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Kathmandu"
+   }
+  },
+  {
+   "id": "rec-02",
+   "category": "records_in",
+   "question": "Which temples are in Lalitpur?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Lalitpur"
+   }
+  },
+  {
+   "id": "rec-03",
+   "category": "records_in",
+   "question": "What temples are in Palpa District?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Palpa District"
+   }
+  },
+  {
+   "id": "rec-04",
+   "category": "records_in",
+   "question": "Which temples are in Bhaktapur?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Bhaktapur"
+   }
+  },
+  {
+   "id": "rec-05",
+   "category": "records_in",
+   "question": "What heritage sites are in Mustang District?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Mustang District"
+   }
+  },
+  {
+   "id": "rec-06",
+   "category": "records_in",
+   "question": "Show me the temples in the Kathmandu Valley.",
+   "gold": {
+    "fn": "records_in",
+    "place": "Kathmandu Valley"
+   }
+  },
+  {
+   "id": "rec-07",
+   "category": "records_in",
+   "question": "What is recorded in Saptari District?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Saptari District"
+   }
+  },
+  {
+   "id": "tra-01",
+   "category": "tradition",
+   "question": "Which temples and deities belong to Hinduism?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Hinduism",
+    "kinds": [
+     "structure",
+     "deity"
+    ]
+   }
+  },
+  {
+   "id": "tra-02",
+   "category": "tradition",
+   "question": "Which places of worship belong to Islam?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Islam",
+    "kinds": [
+     "structure"
+    ]
+   }
+  },
+  {
+   "id": "tra-03",
+   "category": "tradition",
+   "question": "Which deities belong to Buddhism?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Buddhism",
+    "kinds": [
+     "deity"
+    ]
+   }
+  },
+  {
+   "id": "tra-04",
+   "category": "tradition",
+   "question": "What is associated with Jainism?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Jainism",
+    "kinds": [
+     "structure",
+     "deity"
+    ]
+   }
+  },
+  {
+   "id": "typ-01",
+   "category": "types",
+   "question": "Which festivals are recorded?",
+   "gold": {
+    "fn": "all_of",
+    "kind": "festival"
+   }
+  },
+  {
+   "id": "typ-02",
+   "category": "types",
+   "question": "Which deities does HeritageGraph know about?",
+   "gold": {
+    "fn": "all_of",
+    "kind": "deity"
+   }
+  },
+  {
+   "id": "typ-03",
+   "category": "types",
+   "question": "Which religious traditions are recorded?",
+   "gold": {
+    "fn": "all_of",
+    "kind": "tradition"
+   }
+  },
+  {
+   "id": "typ-04",
+   "category": "types",
+   "question": "Which festivals are part of Tihar?",
+   "gold": {
+    "fn": "parts_of",
+    "whole": "Tihar"
+   }
+  },
+  {
+   "id": "cnt-01",
+   "category": "count",
+   "question": "How many festivals are recorded?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "all_of",
+     "kind": "festival"
+    }
+   }
+  },
+  {
+   "id": "cnt-02",
+   "category": "count",
+   "question": "How many temples are dedicated to Bhadrakali?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "dedicated_to",
+     "deity": "Bhadrakali"
+    }
+   }
+  },
+  {
+   "id": "cnt-03",
+   "category": "count",
+   "question": "How many places are inside Kathmandu District?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "places_within",
+     "place": "Kathmandu District"
+    }
+   }
+  },
+  {
+   "id": "cnt-04",
+   "category": "count",
+   "question": "How many temples are in Kathmandu?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "records_in",
+     "place": "Kathmandu"
+    }
+   }
+  },
+  {
+   "id": "cnt-05",
+   "category": "count",
+   "question": "How many temples are dedicated to Shiva?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "dedicated_to",
+     "deity": "शिव"
+    }
+   }
+  },
+  {
+   "id": "dec-01",
+   "category": "decline",
+   "question": "Who commissioned the Pashupatinath Temple?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "dec-02",
+   "category": "decline",
+   "question": "Which Guthi maintains the Changu Narayan Temple?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "dec-03",
+   "category": "decline",
+   "question": "What is the height of Dharahara?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "dec-04",
+   "category": "decline",
+   "question": "Which temples did Araniko design?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "dec-05",
+   "category": "decline",
+   "question": "Which rituals are performed during Dashain?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "dec-06",
+   "category": "decline",
+   "question": "Who is the current Kumari?",
+   "gold": {
+    "fn": "none"
+   }
+  }
+ ]
+}

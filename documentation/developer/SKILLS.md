@@ -389,6 +389,22 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 
 ---
 
+## AI assistant access
+
+### MCP server — Working
+
+| Layer | Files |
+|-------|-------|
+| Server and tools | `heritagegraph_mcp/heritagegraph_mcp/server.py` (`hg_ask`, `hg_sparql`, `hg_search`, `hg_describe`, `hg_qa_*`, `hg_status` and more) |
+| Hosted app | `heritagegraph_mcp/heritagegraph_mcp/http_app.py`: `/mcp` (API keys checked before any MCP traffic), `/healthz`, `/readyz`, `/metrics` |
+| Graph access | `kg.py`: queries confined to `graph/public` and sent through the CARE proxy (`/api/v1/sparql/`) with `SPARQL_SERVICE_KEY` |
+| Provenance | `platform.py`: record pages and review tiers from `GET /api/v1/cidoc/kg/graph/?scope=reviewed` |
+| Vocabulary | `scripts/sync_platform_vocab.py` (`make mcp-vocab`), generated from `ontology/HeritageGraph.yaml` |
+| Deploy | `mcp` service in `docker-compose-dokploy.yml`; guide in `documentation/deployment/DOKPLOY.md` |
+| Tests | `make mcp-test`; image smoke test in `.github/workflows/mcp-tests.yml` |
+
+---
+
 ## Data Import
 
 ### CSV Import Command — Working
