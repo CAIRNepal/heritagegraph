@@ -192,7 +192,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
       <footer className="border-t border-border bg-background px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <div className="flex items-center gap-2.5">
-            <BrandMark className="h-6 w-auto" />
+            <BrandMark compact className="h-6 w-auto" />
             <p className="text-xs text-muted-foreground">{t('licence', { year })}</p>
           </div>
           <nav aria-label={t('legal')} className="flex items-center gap-4">

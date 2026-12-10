@@ -97,7 +97,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
           className="field-scope w-[min(22rem,calc(100vw-3rem))] gap-0 p-0 sm:max-w-none [&>button:last-child]:top-3 [&>button:last-child]:right-4 [&>button:last-child]:flex [&>button:last-child]:size-10 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:border [&>button:last-child]:border-border [&>button:last-child]:opacity-100 [&>button:last-child]:hover:border-foreground"
         >
           <SheetTitle className="flex h-16 shrink-0 items-center gap-2.5 border-b border-border pr-16 pl-4">
-            <BrandMark className="h-8 w-auto shrink-0" />
+            <BrandMark compact className="h-8 w-auto shrink-0" />
             <Wordmark className="truncate text-xl" />
           </SheetTitle>
           <nav aria-label={t('navigation')} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
@@ -161,7 +161,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         onPointerEnter={(e) => replayBrandMotion(e.currentTarget)}
         onFocus={(e) => replayBrandMotion(e.currentTarget)}
       >
-        <BrandMark animated className="h-9 w-auto" />
+        <BrandMark animated compact className="h-10 w-auto" />
         <Wordmark className="hidden text-2xl leading-none @[30rem]/header:inline" />
       </Link>
     </div>
