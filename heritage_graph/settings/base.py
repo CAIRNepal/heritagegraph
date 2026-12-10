@@ -188,6 +188,10 @@ REST_FRAMEWORK = {
         "assistant_user_daily": os.environ.get(
             "THROTTLE_ASSISTANT_USER_DAILY", "200/day"
         ),
+        # One bucket per /24 (IPv4) or /64 (IPv6) for chat requests.
+        "assistant_subnet_daily": os.environ.get(
+            "THROTTLE_ASSISTANT_SUBNET_DAILY", "150/day"
+        ),
         # One bucket for everyone: caps the bill if many IPs are used at once.
         "assistant_global_daily": os.environ.get(
             "THROTTLE_ASSISTANT_GLOBAL_DAILY", "5000/day"
@@ -546,3 +550,7 @@ DATASET_ALLOWED_LICENCES = [
 CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
     os.environ.get("CONTRIBUTION_BUNDLE_RETENTION_DAYS", "90")
 )
+
+# Assistant counters must be shared across gunicorn workers. When true (set in
+# production.py) the assistant refuses requests unless the cache is Redis.
+ASSISTANT_REQUIRE_SHARED_CACHE = False

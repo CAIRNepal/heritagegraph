@@ -1,10 +1,12 @@
 import { create } from 'zustand';
+import { resetAssistantSession, type NavigateAction } from '@/lib/chat/assistantClient';
 
 export interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  navigationPath?: string;
+  /** Pages the assistant suggests; the visitor chooses whether to open one. */
+  actions?: NavigateAction[];
   timestamp: Date;
 }
 
@@ -17,6 +19,8 @@ interface ChatStore {
   close: () => void;
   addMessage: (msg: Omit<Message, 'id' | 'timestamp'>) => void;
   setLoading: (v: boolean) => void;
+  /** Start a new conversation: clears the thread and the server session. */
+  clearMessages: () => void;
   reset: () => void;
 }
 
@@ -73,7 +77,13 @@ export const useChatStore = create<ChatStore>((set) => ({
 
   setLoading: (v) => set({ isLoading: v }),
 
+  clearMessages: () => {
+    resetAssistantSession();
+    set({ messages: [], isLoading: false });
+  },
+
   reset: () => {
+    resetAssistantSession();
     persistOpen(false);
     set({ isOpen: false, messages: [], isLoading: false });
   },

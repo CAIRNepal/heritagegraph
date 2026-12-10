@@ -1,14 +1,11 @@
 import { PUBLIC_API_URL } from "@/lib/config";
 
-const CHAT_URL = `${PUBLIC_API_URL}/api/v1/assistant/chat/`;
+const BASE = `${PUBLIC_API_URL}/api/v1/assistant`;
+const SESSION_HEADER = "X-HG-Chat-Session";
 const TIMEOUT_MS = 60_000;
 
-export const CHAT_MAX_USER_CHARS = 4000;
-
-export interface ChatTurn {
-  role: "user" | "assistant";
-  content: string;
-}
+/** Mirrors the server limit in apps/assistant/serializers.py. */
+export const CHAT_MAX_USER_CHARS = 1000;
 
 export interface AssistantSource {
   id: string;
@@ -23,57 +20,143 @@ export interface AssistantReply {
 }
 
 /** Thrown with a message that is safe to show the visitor. */
-export class AssistantError extends Error {}
+export class AssistantError extends Error {
+  /** True when the server wants a Turnstile check before the next message. */
+  readonly captcha: boolean;
+  /** True when the assistant is switched off. */
+  readonly off: boolean;
 
-export async function askAssistant(
-  messages: ChatTurn[],
-  signal?: AbortSignal,
-): Promise<AssistantReply> {
+  constructor(message: string, flags: { captcha?: boolean; off?: boolean } = {}) {
+    super(message);
+    this.captcha = flags.captcha ?? false;
+    this.off = flags.off ?? false;
+  }
+}
+
+// In memory only: a reload starts a fresh conversation, like the message list.
+let sessionToken: string | null = null;
+
+export function resetAssistantSession(): void {
+  sessionToken = null;
+}
+
+type Body = { code?: string; detail?: unknown; session?: unknown } & Record<string, unknown>;
+
+async function send(
+  path: string,
+  init: RequestInit,
+  signal: AbortSignal,
+): Promise<{ status: number; body: Body }> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init.headers as Record<string, string>) },
+      signal,
+    });
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new AssistantError("Could not reach the assistant. Check your connection and try again.");
+  }
+  let body: Body = {};
+  try {
+    body = (await res.json()) as Body;
+  } catch {
+    /* non-JSON body */
+  }
+  return { status: res.status, body };
+}
+
+function toError(status: number, body: Body): AssistantError {
+  const detail = typeof body.detail === "string" ? body.detail : null;
+  if (status === 428) return new AssistantError("Please complete the check to continue.", { captcha: true });
+  if (status === 503) return new AssistantError(detail ?? "The assistant is switched off for now.", { off: true });
+  if (status === 429) {
+    return new AssistantError(detail ?? "Too many messages. Please wait a moment and try again.");
+  }
+  if (status === 400 || status === 413 || status === 415) {
+    return new AssistantError("The assistant could not process that message. Please rephrase it.");
+  }
+  return new AssistantError("The assistant is temporarily unavailable. Please try again.");
+}
+
+async function ensureSession(signal: AbortSignal): Promise<string> {
+  if (sessionToken) return sessionToken;
+  const { status, body } = await send("/session/", { method: "POST", body: "{}" }, signal);
+  if (status !== 201 || typeof body.session !== "string") throw toError(status, body);
+  sessionToken = body.session;
+  return sessionToken;
+}
+
+function withTimeout(outer: AbortSignal | undefined, ms: number) {
   // AbortSignal.any / .timeout are missing on older browsers (Safari < 17.4),
   // so combine the caller's signal and the timeout by hand.
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const onCallerAbort = () => controller.abort();
-  if (signal?.aborted) controller.abort();
-  else signal?.addEventListener("abort", onCallerAbort, { once: true });
-  const cleanup = () => {
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", onCallerAbort);
+  const timer = setTimeout(() => controller.abort(), ms);
+  const onOuter = () => controller.abort();
+  if (outer?.aborted) controller.abort();
+  else outer?.addEventListener("abort", onOuter, { once: true });
+  return {
+    signal: controller.signal,
+    done: () => {
+      clearTimeout(timer);
+      outer?.removeEventListener("abort", onOuter);
+    },
   };
-  let res: Response;
+}
+
+/** Sends one new message; the server keeps the conversation. */
+export async function askAssistant(message: string, outer?: AbortSignal): Promise<AssistantReply> {
+  const { signal, done } = withTimeout(outer, TIMEOUT_MS);
   try {
-    res = await fetch(CHAT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages }),
-      signal: controller.signal,
-    });
-  } catch (err) {
-    cleanup();
-    if (signal?.aborted) throw err;
-    throw new AssistantError("Could not reach the assistant. Check your connection and try again.");
-  }
-  let body: unknown = null;
-  try {
-    body = await res.json();
-  } catch {
-    /* non-JSON body */
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const token = await ensureSession(signal);
+      const { status, body } = await send(
+        "/chat/",
+        { method: "POST", headers: { [SESSION_HEADER]: token }, body: JSON.stringify({ message }) },
+        signal,
+      );
+      if (status === 401 && body.code === "session_required" && attempt === 0) {
+        sessionToken = null; // expired on the server: start over once
+        continue;
+      }
+      if (status !== 200) throw toError(status, body);
+      const content = (body.message as { content?: string } | undefined)?.content;
+      if (!content) throw new AssistantError("The assistant returned an empty reply. Please try again.");
+      return { content, sources: Array.isArray(body.sources) ? (body.sources as AssistantSource[]) : [] };
+    }
+    throw new AssistantError("The assistant is temporarily unavailable. Please try again.");
   } finally {
-    cleanup();
+    done();
   }
-  const data = (body ?? {}) as {
-    detail?: string;
-    message?: { content?: string };
-    sources?: AssistantSource[];
-  };
-  if (!res.ok) {
-    throw new AssistantError(
-      typeof data.detail === "string" && res.status !== 400
-        ? data.detail
-        : "The assistant could not process that message. Please try again.",
+}
+
+/** Passes the Turnstile token to the server; true when the check passed. */
+export async function verifyAssistantCaptcha(token: string): Promise<boolean> {
+  const { signal, done } = withTimeout(undefined, 20_000);
+  try {
+    const session = await ensureSession(signal);
+    const { status } = await send(
+      "/session/verify/",
+      { method: "POST", headers: { [SESSION_HEADER]: session }, body: JSON.stringify({ token }) },
+      signal,
     );
+    return status === 200;
+  } finally {
+    done();
   }
-  const content = data.message?.content;
-  if (!content) throw new AssistantError("The assistant returned an empty reply. Please try again.");
-  return { content, sources: Array.isArray(data.sources) ? data.sources : [] };
+}
+
+/** Whether the assistant is on; fails open so a blip does not hide it. */
+export async function getAssistantStatus(): Promise<{ enabled: boolean; message: string }> {
+  const { signal, done } = withTimeout(undefined, 8_000);
+  try {
+    const { status, body } = await send("/status/", { method: "GET" }, signal);
+    if (status !== 200) return { enabled: true, message: "" };
+    return { enabled: body.enabled !== false, message: typeof body.message === "string" ? body.message : "" };
+  } catch {
+    return { enabled: true, message: "" };
+  } finally {
+    done();
+  }
 }

@@ -4,4 +4,7 @@ from . import views
 
 urlpatterns = [
     path("chat/", views.chat_completion, name="assistant-chat"),
+    path("session/", views.create_session, name="assistant-session"),
+    path("session/verify/", views.verify_captcha, name="assistant-verify"),
+    path("status/", views.assistant_status, name="assistant-status"),
 ]
