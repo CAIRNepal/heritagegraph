@@ -18,8 +18,8 @@ import { Github, Mail } from 'lucide-react';
 import { IconPencilPlus } from '@tabler/icons-react';
 
 import AuthButtons from '@/components/AuthButtons';
+import { BrandLockup } from '@/components/brand-lockup';
 import { BrandMark } from '@/components/brand-mark';
-import { Wordmark } from '@/components/wordmark';
 import { CommandMenuTrigger } from '@/components/command-menu';
 import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -221,8 +221,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
               aria-label={tNav('home')}
               className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <BrandMark className="h-12 w-auto" />
-              <Wordmark className="text-3xl" />
+              <BrandLockup tagline={t('brandTagline')} />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
               {t('tagline')}

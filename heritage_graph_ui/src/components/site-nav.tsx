@@ -23,6 +23,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronRight, Menu } from 'lucide-react';
 
 import { BrandMark } from '@/components/brand-mark';
+import { replayBrandMotion } from '@/lib/brand-motion';
 import { HgIcon, type HgIconName } from '@/components/hg-icon';
 import { Wordmark } from '@/components/wordmark';
 import { LanguageToggle } from '@/components/language-switcher';
@@ -167,8 +168,10 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         href="/"
         aria-label={t('home')}
         className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        onPointerEnter={(e) => replayBrandMotion(e.currentTarget)}
+        onFocus={(e) => replayBrandMotion(e.currentTarget)}
       >
-        <BrandMark className="h-9 w-auto" />
+        <BrandMark animated className="h-9 w-auto" />
         <Wordmark className="hidden text-2xl leading-none @[30rem]/header:inline" />
       </Link>
     </div>
