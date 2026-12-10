@@ -8,6 +8,7 @@ from apps.graph.views import (
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from .dbpedia_views import dbpedia_candidates, dbpedia_link
 from .public_catalog_views import public_record, public_records, public_suggest
 from .views import *
 
@@ -138,4 +139,6 @@ urlpatterns = [
     path("public/records/", public_records, name="public-records"),
     path("public/suggest/", public_suggest, name="public-suggest"),
     path("public/records/<str:ref>/", public_record, name="public-record"),
+    path("dbpedia/candidates/", dbpedia_candidates, name="dbpedia-candidates"),
+    path("dbpedia/link/", dbpedia_link, name="dbpedia-link"),
 ]

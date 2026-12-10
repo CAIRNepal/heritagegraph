@@ -168,7 +168,7 @@ export function TitlePage({ record, picks, nearby = [] }: TitlePageProps) {
           ))}
 
           <VisitorsAlsoExplored picks={picks} />
-          <HelpImprove name={record.name} />
+          <HelpImprove name={record.name} recordRef={record.ref} />
         </div>
 
         <RecordSidebar record={record} />

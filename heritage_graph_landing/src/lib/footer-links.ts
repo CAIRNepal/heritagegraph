@@ -25,13 +25,13 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Festivals", href: exploreHref("festivals") },
       { label: "Deities", href: exploreHref("deities") },
       { label: "People", href: exploreHref("persons") },
-      { label: "Atlas", href: app("/atlas") },
+      { label: "Heritage Museum", href: app("/atlas") },
+      { label: "Stories (Experimental)", href: app("/stories") },
     ],
   },
   {
     title: "Learn",
     links: [
-      { label: "Stories", href: app("/stories") },
       { label: "Methods", href: app("/methods") },
       { label: "How it works", href: "/how-it-works" },
       { label: "Open data API", href: "/api" },

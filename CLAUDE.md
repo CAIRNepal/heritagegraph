@@ -153,7 +153,7 @@ export function MyComponent({ title, onAction }: MyComponentProps) {
 
 - Named exports; `interface` for props; destructure props in the signature.
 - Prefer server components. Add `"use client"` only when needed.
-- All user-visible strings come from `messages/en.json` and `messages/ne.json` through next-intl, not literals.
+- All user-visible strings come from `messages/en.json` through next-intl, not literals. **Nepali is paused:** Do not add any Nepali content or Nepali-facing feature for now: no new `ne.json` strings or keys, no new Nepali labels or translations, and no language switch or English-to-Nepali control in any UI. Keep the existing Nepali content as it is: do not remove or rewrite it, and leave `ne.json` and Nepali fields in the data untouched. Add new strings to `en.json` only. `check:locales` will report the missing `ne.json` keys; that is expected, so say so in the pull request instead of adding Nepali text.
 
 ### Styling
 

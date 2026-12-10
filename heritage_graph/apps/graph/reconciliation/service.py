@@ -1,8 +1,10 @@
 """
 Suggest external authority alignments for EntityCluster rows.
 
-v1: Wikidata label search + GeoNames for places. Reviewer accepts via cluster
-``external_identifiers`` update (existing API).
+v1: Wikidata label search + GeoNames for places, and DBpedia by label. A reviewer
+accepts via a cluster ``external_identifiers`` update (existing API); for DBpedia
+the curator link endpoint also fills the record's image and labels
+(``apps.cidoc_data.dbpedia_enrichment``).
 """
 
 from __future__ import annotations
@@ -158,6 +160,26 @@ def suggest_wikidata(label: str, *, language: str = "en", limit: int = 5) -> lis
     return out
 
 
+def suggest_dbpedia(
+    label: str, *, limit: int = 5, client: Any = None
+) -> list[dict[str, Any]]:
+    """DBpedia candidates by label: iri, label, description, score, thumbnail.
+
+    Fails soft like the other suggesters: DBpedia being down means no DBpedia
+    suggestions, not an error for the whole lookup.
+    """
+    from apps.graph.reconciliation.dbpedia import DbpediaClient, DbpediaUnavailable
+
+    q = _normalize_label(label)
+    if not q:
+        return []
+    try:
+        return (client or DbpediaClient(timeout=20)).search(q, limit=limit)
+    except DbpediaUnavailable as exc:
+        logger.warning("DBpedia search failed: %s", exc)
+        return []
+
+
 def suggest_geonames(
     label: str, *, username: str = "heritagegraph", limit: int = 5
 ) -> list[dict[str, Any]]:
@@ -246,6 +268,7 @@ def suggest_for_cluster(
     """Combined suggestions ranked by simple heuristics."""
     candidates: list[dict[str, Any]] = []
     candidates.extend(suggest_wikidata(canonical_label, limit=limit))
+    candidates.extend(suggest_dbpedia(canonical_label, limit=limit))
     if type_scope in {"location", "place"}:
         candidates.extend(suggest_geonames(canonical_label, limit=limit))
     # Dedupe by IRI

@@ -43,6 +43,8 @@ import type { OntologyClass, OntologyField } from "@/lib/ontology/types";
 import { apiFetchJson, getApiErrorMessage, isApiError } from "@/lib/api-client";
 import { EntitySearch, type SearchResult } from "@/components/contribute/entity-search";
 import { DuplicateContributionAlert } from "@/components/contribute/duplicate-contribution-alert";
+import { ContributeIntentNote } from "@/components/contribute/contribute-intent-note";
+import { intentFieldKey, parseContributeIntent } from "@/lib/contribute-intent";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getPublicApiUrl } from "@/lib/api-base";
@@ -1674,6 +1676,24 @@ export default function OntologyForm({
     ]
   );
 
+  // `?intent=` from the public record page ("Add a date", "Add a source", ...):
+  // once the record has loaded, jump to the field that intent is about.
+  const contributeIntent = parseContributeIntent(searchParams.get("intent"));
+  const intentTargetKey = useMemo(
+    () =>
+      contributeIntent
+        ? intentFieldKey(contributeIntent, visibleSortedFields.map((f) => f.key))
+        : null,
+    [contributeIntent, visibleSortedFields]
+  );
+  const intentJumped = useRef(false);
+  useEffect(() => {
+    if (!intentTargetKey || intentJumped.current) return;
+    if (isEditMode && editLoad !== "ok") return;
+    intentJumped.current = true;
+    focusFirstErroredField([intentTargetKey]);
+  }, [intentTargetKey, isEditMode, editLoad, focusFirstErroredField]);
+
   const sectionLabelForField = useCallback(
     (fieldKey: string): string | null => {
       for (const section of sections) {
@@ -2036,6 +2056,16 @@ export default function OntologyForm({
     : description ||
       `Fill in what you know. Empty fields are fine — reviewers will check before publishing.`;
 
+  const intentNote = contributeIntent ? (
+    <ContributeIntentNote
+      intent={contributeIntent}
+      targetFieldKey={intentTargetKey}
+      onJump={(key) => focusFirstErroredField([key])}
+    />
+  ) : null;
+  const intentTargetClass =
+    "outline outline-1 outline-offset-8 outline-primary/60";
+
   const duplicateLabel = inferRootLabel(ontologyClass, formData);
   const accessToken = (session as { accessToken?: string } | null)?.accessToken;
   const duplicateAlert = !isEditMode ? (
@@ -2140,6 +2170,7 @@ export default function OntologyForm({
         </div>
 
         {duplicateAlert}
+        {intentNote}
 
         <details className="border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
           <summary className="cursor-pointer text-xs font-semibold text-primary dark:text-primary">
@@ -2190,8 +2221,12 @@ export default function OntologyForm({
           </CardHeader>
           <CardContent className="space-y-4">
             {visibleSortedFields.map((field) => (
-              <FieldRenderer
+              <div
                 key={field.key}
+                data-field-key={field.key}
+                className={cn("scroll-mt-24", field.key === intentTargetKey && intentTargetClass)}
+              >
+              <FieldRenderer
                 field={field}
                 value={formData[field.key]}
                 onChange={updateField}
@@ -2208,6 +2243,7 @@ export default function OntologyForm({
                 getFullFormRelationHref={getFullFormRelationHref}
                 apiBaseUrl={baseUrl}
               />
+              </div>
             ))}
             {visibleSortedFields.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -2298,6 +2334,7 @@ export default function OntologyForm({
       </div>
 
       {duplicateAlert}
+        {intentNote}
 
       {/* Mobile preview — sits at the top of the form, collapsible. */}
       <details className="border border-primary/30 bg-primary/10 px-3 py-2 lg:hidden">
@@ -2391,7 +2428,7 @@ export default function OntologyForm({
                 <div
                   key={field.key}
                   data-field-key={field.key}
-                  className="scroll-mt-24"
+                  className={cn("scroll-mt-24", field.key === intentTargetKey && intentTargetClass)}
                 >
                   <FieldRenderer
                     field={field}

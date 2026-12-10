@@ -14,7 +14,6 @@ import { APP_URL } from "@/lib/config";
 import { isTypingTarget } from "@/lib/header-search";
 import { focusHeroSearch, useHeroSearchInView } from "@/lib/use-hero-search-in-view";
 
-import { LanguageToggle } from "./LanguageToggle";
 import { MobileSearchSheet } from "./MobileSearchSheet";
 import { SavedLink } from "./SavedLink";
 
@@ -79,10 +78,6 @@ export function Header() {
             <Search className="size-4" aria-hidden />
           </button>
           <SavedLink />
-          {/* Below lg the language choice lives in the menu drawer, so the bar keeps room for the mark. */}
-          <div className="hidden lg:block">
-            <LanguageToggle />
-          </div>
           <ThemeToggle />
           {/* The curator app is a separate site: open it in its own tab so the archive stays open. */}
           <a

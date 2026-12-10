@@ -8,6 +8,8 @@ export interface MenuLink {
   label: string;
   href: string;
   icon: HgIconName;
+  /** Shown with an "Experimental" tag: the page is not finished. */
+  experimental?: boolean;
 }
 
 export interface MenuGroup {
@@ -24,7 +26,8 @@ export const MENU_GROUPS: MenuGroup[] = [
     links: [
       { label: "Browse all records", href: exploreHref(), icon: "search" },
       { label: "My Collection", href: "/saved", icon: "artifact" },
-      { label: "Atlas", href: `${APP_URL}/atlas`, icon: "map" },
+      { label: "Heritage Museum", href: `${APP_URL}/atlas`, icon: "map" },
+      { label: "Stories", href: `${APP_URL}/stories`, icon: "manuscript", experimental: true },
       { label: "Knowledge graph", href: `${APP_URL}/knowledge/entity`, icon: "graph" },
     ],
   },
@@ -36,7 +39,6 @@ export const MENU_GROUPS: MenuGroup[] = [
   {
     title: "Learn",
     links: [
-      { label: "Stories", href: `${APP_URL}/stories`, icon: "manuscript" },
       { label: "Methods", href: `${APP_URL}/methods`, icon: "provenance" },
       { label: "How it works", href: "/how-it-works", icon: "help" },
       { label: "Open data API", href: "/api", icon: "datasets" },

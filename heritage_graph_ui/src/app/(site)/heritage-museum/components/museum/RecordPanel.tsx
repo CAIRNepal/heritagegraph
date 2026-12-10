@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   IconArrowRight,
-  IconBook2,
   IconChevronDown,
   IconChevronUp,
   IconExternalLink,
@@ -19,8 +18,7 @@ import { useAtlasWords } from '@/app/(site)/atlas/components/atlas-words';
 import { distanceKm, eraOf, roundAltitude, type AtlasPlace } from '@/lib/heritage-atlas/atlas-model';
 import { provenanceTier, wikidataIdIn } from '@/lib/heritage-museum/provenance-tier';
 import type { Lens } from '@/lib/heritage-museum/museum-state';
-import { isCuratedResourceIri, resourceIriToDetailHref } from '@/lib/provenance';
-import { recordRef } from '@/lib/stories/build-story';
+import { resourceIriToDetailHref } from '@/lib/provenance';
 import { cn } from '@/lib/utils';
 
 import { NODE_TYPE_CONFIG, type GraphNode } from '../../heritage-data';
@@ -183,8 +181,6 @@ export function RecordPanel({
   const here = connections.filter((x) => x.direction === 'in' && HERE_PREDICATES.has(x.predicate));
   const rest = connections.filter((x) => !here.includes(x));
   const linkedLocated = connections.some((x) => placeById.has(x.other.id));
-  const ref = isCuratedResourceIri(node.id) ? recordRef(node.id) : null;
-  const storyHref = ref && connections.length >= 2 ? `/stories/${ref.segment}/${ref.pk}` : null;
   const detailHref = resourceIriToDetailHref(node.id);
   const lede = node.significance || node.description;
   const tier = provenanceTier(node.recordSource);
@@ -258,14 +254,6 @@ export function RecordPanel({
             <IconPhoto className="size-3.5" aria-hidden />
             {tr('openExhibit')}
           </Button>
-          {storyHref ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={storyHref}>
-                <IconBook2 className="size-3.5" aria-hidden />
-                {tr('readStory')}
-              </Link>
-            </Button>
-          ) : null}
           {detailHref ? (
             <Button asChild variant="outline" size="sm">
               <Link href={detailHref}>

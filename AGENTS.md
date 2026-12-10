@@ -32,6 +32,7 @@ Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigra
 | Curator app checks | `cd heritage_graph_ui && npx tsc --noEmit && npx eslint src && npm test && npm run check:locales` (also `check:contrast`, `check:design`, `check:fonts`) |
 | Regenerate from the ontology | `make generate`; verify with `make check` |
 | Rebuild the public graph | `make rdf-rebuild`, then `python manage.py kg_purge_orphans --apply` |
+| Link records to DBpedia | `python manage.py reconcile_dbpedia` (dry run), then `--apply` |
 | Docs site | `make docs-serve` |
 
 CI runs backend tests (including a migration check), frontend type-check, lint and locale parity, `make check`, and a strict docs build.
@@ -48,6 +49,7 @@ CI runs backend tests (including a migration check), frontend type-check, lint a
 8. **Never render UNESCO status from graph literals.** `node.unescoStatus` and "World Heritage Site" in `rdfs:comment` mislabel zones, Nyatapola and Bhaktapur. Use `src/lib/unesco/status.ts`.
 9. **Published records are never edited in place.** An edit stages a `Revision`; accepted content stays live. Status changes go through the transition guards (`canonical_status.py`, `dataset_submissions/transitions.py`). RDF projection runs in `transaction.on_commit`.
 10. **Keep docs current.** Update this file for any new app, model, route or env var.
+11. **Nepali is paused.** Do not add any Nepali content or Nepali-facing feature for now: no new `ne.json` strings or keys, no new Nepali labels or translations, and no language switch or English-to-Nepali control in any UI. Keep the existing Nepali content as it is: do not remove or rewrite it, and leave `ne.json` and Nepali fields in the data untouched. Add new strings to `en.json` only. `check:locales` will report the missing `ne.json` keys; that is expected, so say so in the pull request instead of adding Nepali text.
 
 Frontend rules (tokens, fonts, shadcn, API calls, i18n) are in [`CLAUDE.md`](CLAUDE.md) and [`DESIGN.md`](DESIGN.md).
 
@@ -64,6 +66,7 @@ Prefixes: `/data/`, `/cidoc/`, and the versioned `/api/v1/` mirror ([`VERSIONING
 
 - **CIDOC records:** one viewset per type in `tools/ui-classmap.yaml` (registry in `documentation/ontology/ONTOLOGY.md`). `GET /api/v1/cidoc/schema/registry/` serves the registry. Writes need staff or the row's contributor. `GET /cidoc/<type>/<id>/page/` is the public entity page.
 - **Public read (anonymous, published only):** `/cidoc/public/records/[<ref>/]`, `discovery/`, `featured/`, `related/`, `search/`, `kg/graph/` (`scope=all` is staff-only), `kg/neighborhood/`. Contract tests: `test_public_api_contract.py`. The public site sends `X-HeritageGraph-Server-Key` (`LANDING_SERVER_KEY`) for its own throttle scope.
+- **DBpedia reconciliation (curators only):** `GET /cidoc/dbpedia/candidates/?ref=hg-<kind>-<pk>` lists scored name matches; `POST /cidoc/dbpedia/link/` (`{ref, resource}`) links one after re-reading it from DBpedia. `reconcile_dbpedia` links published records that already have a Wikidata item through `owl:sameAs`; a name match alone is never written. A link fills only empty fields (a licence-checked Commons image, Devanagari labels) and cites each one in `field_sources`; DBpedia text is CC BY-SA and is not copied. Code: `apps/graph/reconciliation/dbpedia.py` (client), `apps/cidoc_data/dbpedia_enrichment.py`, `dbpedia_views.py`; tests: `test_dbpedia.py`. The public record exposes the links as `external_ids.dbpedia` and `external_ids.wikipedia`.
 - **Contribution and review (`/data/`):** `cultural-entities/`, `contribution-queue/`, `revisions/`, `review-queue/`, `api/review-workspace/<uuid>/`, `review-flags/`, `reviewer-roles/`, proposals (`schema-extension-`, `entity-`, `relationship-proposals/`), `projects/`. Details: `documentation/contribution/CONTRIBUTION_FLOW.md`.
 - **Dataset submissions (`/api/v1/data/dataset-submissions/`):** upload one Turtle file, validate, moderator approves, import to its own named graph, sync to the catalog. Guides in `documentation/contribution/DATASET_*`. Deploy notes: `BUNDLE_STORAGE_ROOT` must be a private persistent volume; run `setup_roles`; the `datasetvalidator` service handles large uploads; projection needs `RDF_SYNC_ENABLED`.
 - **Gated media:** `GET /api/v1/data/gallery-media/<id>/file/` is the only way to read gallery files (media tier AND parent visibility, else 404). Files stay in private storage.

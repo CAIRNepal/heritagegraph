@@ -12,7 +12,6 @@ import {
   IconBuildingMonument,
   IconSearch,
   IconPlus,
-  IconBook2,
 } from '@tabler/icons-react';
 
 import {
@@ -33,13 +32,6 @@ const STEPS = [
     body: 'Every record as an exhibit, on a map of Nepal, on a timeline and through its connections, with its sources.',
     href: '/heritage-museum',
     cta: 'Open Museum',
-  },
-  {
-    icon: IconBook2,
-    title: 'Read a story',
-    body: 'Follow one record through the knowledge graph, one question at a time.',
-    href: '/stories',
-    cta: 'Stories',
   },
   {
     icon: IconPlus,

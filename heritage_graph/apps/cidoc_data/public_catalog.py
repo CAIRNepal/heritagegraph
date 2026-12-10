@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 from apps.cidoc_data.list_visibility import published_metadata_q
+from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
     Deity,
@@ -279,6 +280,20 @@ def qids_for(model: type, pks: Iterable[Any]) -> dict[str, str]:
         if QID_RE.match(qid):
             out.setdefault(object_id, qid)
     return out
+
+
+def dbpedia_resource_for(obj: Any) -> str:
+    """The DBpedia resource IRI a record is linked to, or ``""``."""
+    return (
+        LodExternalIdentity.objects.filter(
+            content_type=_content_type(type(obj)),
+            object_id=str(obj.pk),
+            external_iri__startswith=RESOURCE_PREFIX,
+        )
+        .values_list("external_iri", flat=True)
+        .first()
+        or ""
+    )
 
 
 def public_id(kind: Kind, pk: Any, qid: str | None) -> str:
@@ -688,6 +703,10 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
     external = {}
     if qid:
         external["wikidata"] = f"https://www.wikidata.org/wiki/{qid}"
+    dbpedia = dbpedia_resource_for(obj)
+    if dbpedia:
+        external["dbpedia"] = dbpedia
+        external["wikipedia"] = wikipedia_url(dbpedia)
     return {
         **base,
         "labels": labels,

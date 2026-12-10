@@ -21,7 +21,6 @@ import AuthButtons from '@/components/AuthButtons';
 import { BrandLockup } from '@/components/brand-lockup';
 import { BrandMark } from '@/components/brand-mark';
 import { CommandMenuTrigger } from '@/components/command-menu';
-import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { useHeroSearchInView } from '@/hooks/use-hero-search-in-view';
@@ -71,8 +70,6 @@ export function HeaderControls() {
           <CommandMenuTrigger variant="icon" />
         </div>
         {authed ? <NotificationBell /> : null}
-        {/* Below lg the language switch lives in the menu, as on the landing site. */}
-        <LanguageToggle className="hidden lg:inline-flex" />
         <ThemeToggle />
         <SiteCta />
         {authed ? <AuthButtons /> : null}
@@ -122,9 +119,8 @@ const FOOTER_COLUMNS = [
     key: 'explore',
     links: [
       { label: ['nav', 'heritageMuseum'], href: '/heritage-museum' },
-      { label: ['nav', 'stories'], href: '/stories' },
+      { label: ['nav', 'stories'], href: '/stories', experimental: true },
       { label: ['siteFooter', 'atlas'], href: '/atlas' },
-      { label: ['siteFooter', 'unesco'], href: '/unesco' },
     ],
   },
   {
@@ -249,6 +245,11 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
                   <li key={l.href}>
                     <Link href={l.href} className={footerLinkCls}>
                       {label(l.label)}
+                      {'experimental' in l && l.experimental ? (
+                        <span className="label-caps ml-2 border border-border px-1.5 py-0.5 text-[0.625rem] text-muted-foreground">
+                          {tNav('experimental')}
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                 ))}

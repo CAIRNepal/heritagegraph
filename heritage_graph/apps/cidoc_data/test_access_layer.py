@@ -728,6 +728,8 @@ ROUTE_COVERAGE.update(
         "public_records": "PublicCatalogLeakTest",
         "public_record": "PublicCatalogLeakTest",
         "public_suggest": "PublicCatalogLeakTest",
+        "dbpedia_candidates": "exempt: curators only (test_dbpedia: anonymous and ordinary user are refused)",
+        "dbpedia_link": "exempt: write; curators only (test_dbpedia)",
         "AssistSuggestFieldView": "exempt: write-side authoring assist",
         "CidocRevertView": "exempt: write",
         "universal_search": "SearchAndDiscoveryTest",

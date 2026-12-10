@@ -26,7 +26,6 @@ import { BrandMark } from '@/components/brand-mark';
 import { replayBrandMotion } from '@/lib/brand-motion';
 import { HgIcon, type HgIconName } from '@/components/hg-icon';
 import { Wordmark } from '@/components/wordmark';
-import { LanguageToggle } from '@/components/language-switcher';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -34,14 +33,13 @@ import { cn } from '@/lib/utils';
 type Label = readonly ['nav' | 'siteFooter', string];
 
 /** The menu, in the footer's groups. Every destination is a route in this app. */
-const MENU_GROUPS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: Label; href: string; icon: HgIconName }> }> = [
+const MENU_GROUPS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: Label; href: string; icon: HgIconName; experimental?: boolean }> }> = [
   {
     title: 'explore',
     links: [
       { label: ['nav', 'heritageMuseum'], href: '/heritage-museum', icon: 'artifact' },
-      { label: ['nav', 'stories'], href: '/stories', icon: 'manuscript' },
+      { label: ['nav', 'stories'], href: '/stories', icon: 'manuscript', experimental: true },
       { label: ['siteFooter', 'atlas'], href: '/atlas', icon: 'map' },
-      { label: ['siteFooter', 'unesco'], href: '/unesco', icon: 'heritage-site' },
       { label: ['nav', 'knowledgeHub'], href: '/knowledge/entity', icon: 'ontology' },
     ],
   },
@@ -136,6 +134,11 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                             <HgIcon name={l.icon} size={16} />
                           </span>
                           <span className="min-w-0 flex-1 truncate">{label(l.label)}</span>
+                          {l.experimental ? (
+                            <span className="label-caps shrink-0 border border-border px-1.5 py-0.5 text-[0.625rem] text-muted-foreground">
+                              {t('experimental')}
+                            </span>
+                          ) : null}
                           <ChevronRight
                             aria-hidden
                             className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -147,19 +150,6 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                 </ul>
               </section>
             ))}
-
-            {/* Below lg the bar drops the language switch; it lives here instead,
-                as on the landing site. (The sheet is portalled out of the bar, so
-                this keys to the viewport, as the bar's own switch does.) */}
-            <section aria-labelledby="menu-language" className="grid justify-items-start pt-6 lg:hidden">
-              <h2
-                id="menu-language"
-                className="label-caps mb-2.5 flex w-full items-center gap-3 text-muted-foreground after:h-px after:flex-1 after:bg-border"
-              >
-                {t('language')}
-              </h2>
-              <LanguageToggle />
-            </section>
           </nav>
         </SheetContent>
       </Sheet>

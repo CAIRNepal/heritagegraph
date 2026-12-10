@@ -122,6 +122,17 @@ Guided contributor paths and the LinkML-driven **`OntologyForm`** share the **sc
 | RDF sidecar (optional) | `heritage_graph/settings/base.py` → `RDF_SYNC_ENABLED`, `RDF_ENDPOINT_URL`, `OXIGRAPH_STORE_PATH`; **`cidoc_data/rdf_signals.py`**, **`cidoc_data/rdf_entity_projection.py`** |
 | SHACL (generated) | `tools/emit_minimal_shacl.py` → `ontology/shapes/generated-heritagegraph-minimal-shacl.ttl` |
 
+### DBpedia Reconciliation — Working
+
+| Layer | Files |
+|-------|-------|
+| Client | `graph/reconciliation/dbpedia.py` (exact `owl:sameAs` by Wikidata item, one resource, scored name search, Commons licence lookup) |
+| Linking | `cidoc_data/dbpedia_enrichment.py`: identifier on the identity cluster, empty image and label fields filled with per-field provenance |
+| Batch | `manage.py reconcile_dbpedia [--apply] [--kind] [--limit] [--candidates REF]` |
+| Curator API | `GET /cidoc/dbpedia/candidates/`, `POST /cidoc/dbpedia/link/` (`IsPrivilegedCurator`) |
+| Public | `external_ids.dbpedia` and `external_ids.wikipedia` on `/cidoc/public/records/<ref>/`; shown in the landing record's "About this record" |
+| Tests | `cidoc_data/test_dbpedia.py` (no network) |
+
 ### Cross-Model Search — Working
 
 | Layer | Files |

@@ -1,6 +1,7 @@
 import { CircleCheck, CircleDashed, FileJson, Plus } from "lucide-react";
 
-import { APP_URL, PUBLIC_API_URL } from "@/lib/config";
+import { PUBLIC_API_URL } from "@/lib/config";
+import { contributeHref, HOLDING_INTENT } from "@/lib/contribute-links";
 import type { HeritageRecord } from "@/lib/heritage-record";
 import { holdings } from "@/lib/record-insights";
 import { cn } from "@/lib/utils";
@@ -72,7 +73,7 @@ function Holdings({ record }: RecordSidebarProps) {
               </span>
             ) : (
               <a
-                href={`${APP_URL}/contribute`}
+                href={contributeHref(record.ref, HOLDING_INTENT[h.key] ?? "edit")}
                 className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent underline-offset-4 hover:underline"
               >
                 <Plus className="size-3.5" aria-hidden />
@@ -116,6 +117,20 @@ export function RecordSidebar({ record }: RecordSidebarProps) {
           className="underline underline-offset-2 hover:decoration-2"
         >
           {record.wikidataId}
+        </a>
+      ),
+    });
+  }
+  for (const [label, href, text] of [
+    ["DBpedia", record.dbpediaUrl, record.dbpediaUrl?.split("/").pop()],
+    ["Wikipedia", record.wikipediaUrl, record.wikipediaUrl?.split("/").pop()],
+  ] as const) {
+    if (!href || !text) continue;
+    rows.push({
+      label,
+      value: (
+        <a href={href} rel="noopener noreferrer" className="underline underline-offset-2 hover:decoration-2">
+          {decodeURIComponent(text).replace(/_/g, " ")}
         </a>
       ),
     });

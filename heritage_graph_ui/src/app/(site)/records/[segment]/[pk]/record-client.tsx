@@ -9,7 +9,7 @@ import { StoryFigure } from '@/components/story/story-figure';
 import { StoryMap } from '@/components/story/story-map';
 import { useStoryGraph } from '@/hooks/use-story-graph';
 import { provenanceTier, wikidataIdIn } from '@/lib/heritage-museum/provenance-tier';
-import { buildStory, findRecordId, recordHref, storyHref } from '@/lib/stories/build-story';
+import { buildStory, findRecordId, recordHref } from '@/lib/stories/build-story';
 
 interface RecordClientProps {
   segment: string;
@@ -46,9 +46,6 @@ export function RecordClient({ segment, pk }: RecordClientProps) {
     <StoryShell>
       <div className="border-b border-story-rule">
         <StoryContainer className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-xs font-semibold">
-          <Link href="/stories" className="text-story-accent underline underline-offset-4">
-            ← {t('allStories')}
-          </Link>
           <span className="tracking-[0.14em] uppercase">{t('yourPath')}</span>
           <span className="text-story-accent">{focus.label}</span>
         </StoryContainer>
@@ -79,17 +76,6 @@ export function RecordClient({ segment, pk }: RecordClientProps) {
           <div className="hidden bg-story-panel md:block md:border-l md:border-story-rule" />
         )}
       </div>
-
-      {stops.length >= 2 && (
-        <Link href={storyHref(focus)} className="block bg-story-accent text-story-accent-ink hover:brightness-110">
-          <StoryContainer className="flex flex-wrap items-center justify-between gap-3 py-5">
-            <span className="text-[11px] font-bold tracking-[0.14em] uppercase">{t('everyRecord')}</span>
-            <span className="text-xl font-serif font-medium tracking-[-0.01em] md:text-3xl">
-              {t('readStoryOf', { label: focus.label })} →
-            </span>
-          </StoryContainer>
-        </Link>
-      )}
 
       <StoryContainer className="py-14">
         <Eyebrow ne={t('worldNe')}>{t('worldEyebrow')}</Eyebrow>

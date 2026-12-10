@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Poster } from "@/components/imdb/Poster";
-import { APP_URL } from "@/lib/config";
+import { contributeHref } from "@/lib/contribute-links";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
 
@@ -172,21 +172,27 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
 
 interface HelpImproveProps {
   name: string;
+  /** The record's own `hg-<kind>-<pk>` reference; links open this record in the app. */
+  recordRef?: string;
 }
 
-/** Always shown: contributing happens in the main app. */
-export function HelpImprove({ name }: HelpImproveProps) {
-  const actions = ["Suggest an edit", "Add a source", "Report an issue"];
+/** Always shown: contributing happens in the main app, on this record's own form. */
+export function HelpImprove({ name, recordRef }: HelpImproveProps) {
+  const actions = [
+    { label: "Suggest an edit", intent: "edit" },
+    { label: "Add a source", intent: "sources" },
+    { label: "Report an issue", intent: "report" },
+  ] as const;
   return (
     <SectionFrame id="improve" title="Help improve this record">
       <p className="text-sm text-muted-foreground">
         Know something about {name} that is missing or wrong?
       </p>
       <ul className="flex flex-wrap gap-3">
-        {actions.map((label) => (
+        {actions.map(({ label, intent }) => (
           <li key={label}>
             <a
-              href={`${APP_URL}/contribute`}
+              href={contributeHref(recordRef, intent)}
               className="inline-block border px-4 py-2 text-sm hover:underline"
             >
               {label}

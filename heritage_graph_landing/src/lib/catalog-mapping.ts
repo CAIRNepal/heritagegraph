@@ -204,7 +204,10 @@ export function toRecord(api: ApiRecord): HeritageRecord {
 
   return {
     ...card,
+    ref: api.ref,
     wikidataId: api.wikidata_id ?? undefined,
+    dbpediaUrl: api.external_ids?.dbpedia || undefined,
+    wikipediaUrl: api.external_ids?.wikipedia || undefined,
     ontology: {
       classLabel: api.ontology.class_label,
       classIri: api.ontology.class_iri,

@@ -188,13 +188,22 @@ def _resolve(iri: str) -> Any | None:
 
 
 def _ensure_exact_match(
-    instance: Any, label: str, iri: str, source: DataSource
+    instance: Any,
+    label: str,
+    iri: str,
+    source: DataSource,
+    *,
+    scheme: str = "wikidata",
+    authority: str = "Wikidata",
+    contributor: str = CONTRIBUTOR,
 ) -> None:
     """skos:exactMatch through the record's identity cluster (the DANAM pattern).
 
     A curated record may already sit in a cluster (bootstrap_identity_clusters);
-    the Wikidata IRI joins that cluster, because projection emits no exactMatch
-    for a record in two clusters.
+    the IRI joins that cluster, because projection emits no exactMatch for a
+    record in two clusters. ``scheme`` is the key in the cluster's
+    ``external_identifiers`` ("wikidata", "dbpedia"), so one record can carry
+    several authorities side by side.
     """
     from apps.cidoc_data import identity_services
 
@@ -206,8 +215,8 @@ def _ensure_exact_match(
     if len(cluster_ids) == 1:
         cluster = EntityCluster.objects.get(pk=cluster_ids[0])
         ids = dict(cluster.external_identifiers or {})
-        if ids.get("wikidata") != iri:
-            ids["wikidata"] = iri
+        if ids.get(scheme) != iri:
+            ids[scheme] = iri
             cluster.external_identifiers = ids
             cluster.save(update_fields=["external_identifiers", "updated_at"])
         return
@@ -226,29 +235,29 @@ def _ensure_exact_match(
     if existing:
         cluster = existing.entity_cluster
         ids = dict(cluster.external_identifiers or {})
-        if ids.get("wikidata") != iri:
-            ids["wikidata"] = iri
+        if ids.get(scheme) != iri:
+            ids[scheme] = iri
             cluster.external_identifiers = ids
             cluster.save(update_fields=["external_identifiers", "updated_at"])
         return
     cluster = EntityCluster.objects.create(
         canonical_label=label[:500] or str(instance.pk),
         type_scope=ct.model,
-        external_identifiers={"wikidata": iri},
-        note="Wikidata import singleton cluster",
+        external_identifiers={scheme: iri},
+        note=f"{authority} import singleton cluster",
     )
     ha = HeritageAssertion(
         content_type=ct,
         object_id=instance.pk,
         asserted_property=IDENTITY_SAME_REFERENT_PROPERTY,
         asserted_value="",
-        assertion_content="Wikidata import singleton membership",
+        assertion_content=f"{authority} import singleton membership",
         entity_cluster=cluster,
         source=source,
-        source_citation=f"Wikidata item {iri.rsplit('/', 1)[-1]}.",
+        source_citation=f"{authority} item {iri.rsplit('/', 1)[-1]}.",
         reconciliation_status="accepted",
         confidence="certain",
-        contributed_by=CONTRIBUTOR,
+        contributed_by=contributor,
     )
     ha.full_clean()
     ha.save()
