@@ -32,7 +32,7 @@ HG = RDF_PREFIXES["heritageGraph"]
 CRM_FAMILY = tuple(
     RDF_PREFIXES[k] for k in ("crm", "crminf", "crmsci", "crmdig") if k in RDF_PREFIXES
 )
-_REPO_ROOT = Path(settings.BASE_DIR).parent
+_REPO_ROOT = Path(settings.BASE_DIR)
 _ONTOLOGY = _REPO_ROOT / "ontology"
 
 
