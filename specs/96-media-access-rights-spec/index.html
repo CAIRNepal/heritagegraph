@@ -1,0 +1,4070 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for contributors, developers, API users, partners, and AI integrations">
+      
+      
+        <meta name="author" content="CAIR-Nepal">
+      
+      
+        <link rel="canonical" href="https://cairnepal.github.io/heritagegraph/specs/96-media-access-rights-spec/">
+      
+      
+        <link rel="prev" href="../102-pilot-readiness/">
+      
+      
+        <link rel="next" href="../museum-demo-corpus-investigation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Media access rights (#96) - HeritageGraph Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/typography.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#spec-for-96-authorised-media-delivery-access-rights-licensing-url-security-revocation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="HeritageGraph Documentation" class="md-header__button md-logo" aria-label="HeritageGraph Documentation" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HeritageGraph Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Media access rights (#96)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/CAIRNepal/heritagegraph" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    heritagegraph
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../FEATURE_WALKTHROUGH/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contribution/FORMS/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../knowledge-graph/RDF_ENGINE/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Knowledge graph
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../auth/AUTH/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Platform
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../deployment/DEPLOYMENT/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Deployment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer/CONVENTIONS/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Developing
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../design/contribution-workflow/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../102-pilot-readiness/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Specs and decisions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../research/ETHICS_AND_CONSENT/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="HeritageGraph Documentation" class="md-nav__button md-logo" aria-label="HeritageGraph Documentation" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="logo">
+
+    </a>
+    HeritageGraph Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/CAIRNepal/heritagegraph" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    heritagegraph
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Overview
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FEATURE_WALKTHROUGH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TROUBLESHOOTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/FORMS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/CONTRIBUTION_FLOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/PLATFORM_WORKFLOWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/KNOWLEDGE_PAGES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_UPLOAD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset upload
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_MODERATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset moderation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_SUBMISSION_MAPPING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset to catalog mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_PILOT_NOTES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset pilot notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/citations-and-provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citations and provenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/username-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usernames
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge graph
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Knowledge graph
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge-graph/RDF_ENGINE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RDF engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge-graph/PIPELINE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../graph/SPARQL_FEDERATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPARQL federation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/ONTOLOGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ontology and registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/REGISTRY_MODEL_ALIGNMENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry and model alignment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/UPSTREAM_PROPOSALS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upstream proposals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Platform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH_ROLES_DEVELOPER_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roles and permissions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding an OAuth provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/VERSIONING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/chatbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chatbot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rate-limiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rate limiting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How search works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/forms-and-ontology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the form system works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/search-suggestions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search suggestions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/SEARCH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/CACHING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../i18n/TRANSLATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipelines/OCR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OCR pipeline (suspended)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/DEPLOYMENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/DOKPLOY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dokploy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/deploy_on_coolify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coolify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/LANDING_SITE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public landing site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/CONVENTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/DEV_WORKFLOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dev workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/SKILLS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/SEARCH_SERVICE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/developers/yaml-schema-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    YAML schema workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/TESTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/brand-and-theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brand and theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/icons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Icons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/DOCS_SITE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing to the docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TECHNICAL_DEBT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical debt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/CONTRIBUTION_UI_REPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution UI report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/PIPELINE_AUDIT_2026-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline audit (June 2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/contribution-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/implementation-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/yaml-driven-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    YAML-driven schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/backend-schema-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backend schema registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/landing-ui-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Landing UI audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../design/wireframes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wireframes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8_6" id="__nav_8_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Wireframes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/00-system-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/01-identity-auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity and auth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/02-project-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/03-ingest-datasource/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingest and data sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/04-contribute-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute and assert
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/05-validation-reconciliation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/06-merge-request-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Merge request review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/07-lod-publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LOD publication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/08-maintenance-supersession/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintenance and supersession
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/wireframes/09-feature-specs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature specs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specs and decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specs and decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../102-pilot-readiness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilot readiness (#102)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Media access rights (#96)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Media access rights (#96)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-exists-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What exists today
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. What exists today">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-storage-and-upload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Storage and upload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Serving
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-urls-handed-out-to-clients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 URLs handed out to clients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-access-vocabulary-already-available-to-reuse-not-duplicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Access vocabulary already available (to reuse, not duplicate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-gaps-security-relevant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Gaps (security-relevant)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-principles-fixed-by-the-approved-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Principles (fixed by the approved decisions)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-data-model-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Data model (proposal)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-eligibility-to-be-publicly-served" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Eligibility to be publicly served
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-delivery-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Delivery design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-revocation-unpublish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Revocation (unpublish)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-rights-and-licensing-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Rights and licensing workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-test-plan-for-implementation-after-approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Test plan (for implementation, after approval)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-open-decisions-need-approval-before-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Open decisions (need approval before implementation)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-proposed-slicing-after-approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Proposed slicing (after approval)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11a-review-decisions-received-and-the-13-questions-for-explicit-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11a. Review decisions received, and the 13 questions for explicit resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../museum-demo-corpus-investigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Museum demo corpus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0001-two-read-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR 0001: two read contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/ETHICS_AND_CONSENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ethics and consent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/NATURE_KG_RIGOR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge graph rigor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/DANAM_CORPUS_INTEGRATION_REPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Danam corpus integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-exists-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What exists today
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. What exists today">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-storage-and-upload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Storage and upload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Serving
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-urls-handed-out-to-clients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 URLs handed out to clients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-access-vocabulary-already-available-to-reuse-not-duplicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Access vocabulary already available (to reuse, not duplicate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-gaps-security-relevant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Gaps (security-relevant)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-principles-fixed-by-the-approved-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Principles (fixed by the approved decisions)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-data-model-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Data model (proposal)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-eligibility-to-be-publicly-served" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Eligibility to be publicly served
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-delivery-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Delivery design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-revocation-unpublish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Revocation (unpublish)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-rights-and-licensing-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Rights and licensing workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-test-plan-for-implementation-after-approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Test plan (for implementation, after approval)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-open-decisions-need-approval-before-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Open decisions (need approval before implementation)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-proposed-slicing-after-approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Proposed slicing (after approval)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11a-review-decisions-received-and-the-13-questions-for-explicit-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11a. Review decisions received, and the 13 questions for explicit resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/CAIRNepal/heritagegraph/edit/main/documentation/specs/96-media-access-rights-spec.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="spec-for-96-authorised-media-delivery-access-rights-licensing-url-security-revocation">Spec for #96: authorised media delivery (access, rights, licensing, URL security, revocation)<a class="headerlink" href="#spec-for-96-authorised-media-delivery-access-rights-licensing-url-security-revocation" title="Permanent link">&para;</a></h1>
+<p>Status: <strong>DRAFT for approval. Nothing here is implemented.</strong> Part of #92. Depends on #94 (record visibility) and #95 (anonymous-endpoint hardening; PRs #104, #105, #107, #108).</p>
+<p>Every statement about the current code is tagged:
+- <strong>[V]</strong> verified by reading the code on the #95 stack (<code>feat/95-3-data-source-tiers</code>, which includes #94).
+- <strong>[NV]</strong> not verified (inferred, or lives outside the repository).</p>
+<h2 id="1-what-exists-today">1. What exists today<a class="headerlink" href="#1-what-exists-today" title="Permanent link">&para;</a></h2>
+<h3 id="11-storage-and-upload">1.1 Storage and upload<a class="headerlink" href="#11-storage-and-upload" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Three file-bearing models: <code>Media.file</code> (<code>upload_to="heritage_media/"</code>), <code>DataSource.uploaded_file</code> (<code>sources/%Y/%m/</code>), and <code>Organization.logo</code> / <code>UserProfile.profile_image</code>. [V]</li>
+<li><code>Media</code> is linked to exactly one of Submission, CulturalEntity or an ingestion contributor (<code>clean()</code>). It has <code>media_type</code>, <code>file</code>, <code>description</code>, <code>ocr_deferred</code> and <strong>no rights, licence, visibility or access-tier field</strong>. [V]</li>
+<li>Project uploads (<code>ProjectAssetViewSet.upload</code>) create a <code>Media</code> linked to the uploader and a <code>ProjectAsset</code> row. Validation: size limit, extension allow-list (jpg, jpeg, png, webp, pdf, mp3, mp4), content sniff via <code>python-magic</code> with a byte-signature fallback, and an extension/content mismatch check. [V]</li>
+<li>File names are Django's default storage names under the <code>upload_to</code> prefix (original basename, collisions suffixed with random characters); there is no UUID/unguessable path. [V for <code>upload_to</code>; NV for the exact on-disk name, which depends on Django's default storage behaviour]</li>
+<li>Rights today: the upload form accepts <code>copyright_note</code>, <code>source_institution</code>, <code>collection_name</code>; they are stored <strong>only</strong> in <code>UploadedDocument.provenance</code> and <strong>only when <code>run_ocr</code> is true and the file is a document</strong>. For plain image uploads the rights note is discarded. [V]</li>
+<li><code>Project.license</code> exists with choices CC BY, CC BY-SA, CC BY-NC, CC0, ODbL; it is a project-level data licence, not a media licence. [V]</li>
+<li>Record-level sourced images: <code>MetaData.media</code> JSON list <code>[{url, file, descriptionUrl, license, licenseUrl, artist, source, retrieved}]</code> populated by authority imports (Wikidata/Commons). This is the only place per-image licence data exists. [V]</li>
+</ul>
+<h3 id="12-serving">1.2 Serving<a class="headerlink" href="#12-serving" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Production sets <code>MEDIA_ROOT = BASE_DIR/"media"</code> and <code>MEDIA_URL="/media/"</code>. [V]</li>
+<li><strong>No route in <code>urls.py</code> serves <code>/media/</code>, and no <code>static(...)</code>/<code>serve</code> helper is used; WhiteNoise serves only static files.</strong> [V by grep of urls.py and settings.] How <code>/media/...</code> is actually reachable in staging/production (a reverse-proxy rule, a volume mounted behind another server, or not at all) is <strong>not defined in this repository</strong>: Traefik config and compose files mount the <code>backend-media</code> volume but contain no media routing. [V that the config has none; NV for what the deployed environment does]</li>
+<li>If <code>/media/</code> is served by a proxy or file server straight from the volume, <strong>there is no authorisation at all</strong>: anyone with the URL can fetch the file, regardless of record visibility, publication status or tier. [NV, but follows from the above; must be confirmed against the deployed setup before relying on any of this spec]</li>
+<li>The only authenticated file endpoint found: <code>UploadedDocumentViewSet.asset</code> streams the file with <code>FileResponse</code> after <code>get_queryset()</code> scoping (authenticated; staff or the contributor of the linked submission/entity). [V] It serves with <code>inline</code> disposition and a <code>mimetypes.guess_type</code> content type, no <code>nosniff</code>. [V]</li>
+<li>Chunked uploads write under <code>MEDIA_ROOT/chunk_uploads/&lt;uuid&gt;/&lt;filename&gt;</code>. [V]</li>
+</ul>
+<h3 id="13-urls-handed-out-to-clients">1.3 URLs handed out to clients<a class="headerlink" href="#13-urls-handed-out-to-clients" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>ProjectAssetSerializer.media_url</code> returns <code>file.url</code> (absolute) to anyone who can read the project assets. [V] The project asset list is scoped by project view permission. [V]</li>
+<li><code>DataSource</code> serialises <code>uploaded_file</code> and the inline <code>iiif_manifest</code> (JSON) and <code>iiif_manifest_url</code>. After #95 slice 3, anonymous callers see only public-tier sources; the manifest endpoint uses the same queryset. [V]</li>
+<li>The generated IIIF manifest embeds the file URL of the upload. [V: <code>tasks.generate_iiif_manifest</code> builds from <code>iiif_manifest_url</code> or the stored file URL; line ~50]</li>
+<li><strong>RDF projection</strong>: <code>museum_media.representation_triples_for_instance</code> emits <code>schema:image</code> triples (up to 8 per resource) containing absolute <code>/media/...</code> URLs of every <code>Media</code> row linked to the entity via revisions, <strong>with no check of the record's visibility, the media's own state, or any licence</strong>. Credit is hard-coded as "HeritageGraph contributor upload / See record provenance". [V]</li>
+<li><code>_cidoc_upload_media_index()</code> is <code>@lru_cache(maxsize=1)</code>: a process-wide, never-invalidated index of media rows. A new, deleted or unpublished upload is not reflected until the process restarts. [V]</li>
+<li>Frozen demo corpus (<code>heritage-demo*.json</code>) supplies Wikimedia URLs by label match as a fallback image source. Out of scope here (decided in #95 item C) except that the fallback must not mask a revoked upload. [V]</li>
+<li>Frontend <code>resolveMediaSrc</code> rewrites <code>/media/...</code> to <code>NEXT_PUBLIC_API_URL + path</code>; <code>next.config.ts</code> allow-lists that host/path for <code>next/image</code>, which <strong>caches optimised copies</strong>. [V]</li>
+</ul>
+<h3 id="14-access-vocabulary-already-available-to-reuse-not-duplicate">1.4 Access vocabulary already available (to reuse, not duplicate)<a class="headerlink" href="#14-access-vocabulary-already-available-to-reuse-not-duplicate" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Record visibility (<code>private</code>/<code>restricted</code>/<code>public</code>), <code>access_tier</code> (<code>public</code>, <code>org_only</code>, <code>community_only</code>, <code>sensitive_indigenous</code>), <code>status</code>, and the central <code>publication_policy</code> / <code>list_visibility.published_metadata_q</code>. [V]</li>
+<li><code>public_scope.is_privileged</code>, <code>wrapper_record_public_q</code>, <code>scope_entities_for_user</code>. [V]</li>
+<li><code>VisibilityAuditEvent</code> for visibility changes. [V]</li>
+<li>CARE labels (<code>care_labels</code>) and <code>care_validation</code> on records and DataSource. [V]</li>
+</ul>
+<h2 id="2-gaps-security-relevant">2. Gaps (security-relevant)<a class="headerlink" href="#2-gaps-security-relevant" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Direct <code>/media/</code> URLs are potentially unauthenticated [NV, high impact]. Unpublishing a record changes the API but not the file URL.</li>
+<li>Anonymous RDF/SPARQL/export surfaces can publish media URLs of unpublished records. [V]</li>
+<li><code>Media</code> has no visibility, rights or licence; rights notes are dropped for non-OCR uploads. [V]</li>
+<li>File names are guessable (original basename) and never rotate. [NV for exact on-disk name]</li>
+<li><code>lru_cache</code> media index never invalidates. [V]</li>
+<li>Browser/proxy/<code>next/image</code> caches can retain a revoked file. [V for the <code>next/image</code> allow-list; NV for the proxy/CDN]</li>
+<li>Serving headers: no <code>nosniff</code>, <code>inline</code> disposition of user-supplied PDF/media on the API origin. [V for <code>asset</code>; NV for the proxy path]</li>
+</ol>
+<h2 id="3-principles-fixed-by-the-approved-decisions">3. Principles (fixed by the approved decisions)<a class="headerlink" href="#3-principles-fixed-by-the-approved-decisions" title="Permanent link">&para;</a></h2>
+<ol>
+<li>New media is <strong>private by default</strong>.</li>
+<li>Public media requires <strong>all</strong> of: (a) its owning record is publicly visible under the central policy, (b) the file itself is marked public, (c) rights/licence checks pass.</li>
+<li>Backend is the authority; the UI never decides.</li>
+<li>Reuse existing mechanisms (central publication policy, <code>access_tier</code>, <code>VisibilityAuditEvent</code>, reviewer roles). No parallel ACL.</li>
+<li>Project/org membership grants nothing yet (same temporary policy as #94).</li>
+<li>Unpublishing revokes media access immediately on every surface, and the caching implications are documented.</li>
+<li>Human rights review; no machine-derived licence is trusted.</li>
+</ol>
+<h2 id="4-data-model-proposal">4. Data model (proposal)<a class="headerlink" href="#4-data-model-proposal" title="Permanent link">&para;</a></h2>
+<p>Add to <code>Media</code> (one migration, all with safe defaults):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>visibility</code></td>
+<td><code>private</code> / <code>public</code></td>
+<td><code>private</code></td>
+<td>Only two values for media. <code>restricted</code> is represented by the owning record's tier, not by a media state.</td>
+</tr>
+<tr>
+<td><code>rights_status</code></td>
+<td>enum: <code>unknown</code>, <code>owned_by_contributor</code>, <code>permission_granted</code>, <code>public_domain</code>, <code>licensed</code>, <code>restricted</code></td>
+<td><code>unknown</code></td>
+<td>Contributor declares; reviewer verifies.</td>
+</tr>
+<tr>
+<td><code>licence</code></td>
+<td>choice (reuse <code>Project.LICENSE_CHOICES</code> values plus <code>PD-mark</code>, <code>all-rights-reserved</code>) and optional <code>licence_url</code></td>
+<td>blank</td>
+<td>SPDX-style identifiers, same vocabulary as <code>Project.license</code>.</td>
+</tr>
+<tr>
+<td><code>rights_holder</code>, <code>attribution_text</code>, <code>source_institution</code>, <code>collection_name</code></td>
+<td>text</td>
+<td>blank</td>
+<td>Replaces the rights-in-OCR-provenance-JSON workaround.</td>
+</tr>
+<tr>
+<td><code>rights_verified_by</code>, <code>rights_verified_at</code></td>
+<td>FK user, datetime</td>
+<td>null</td>
+<td>Set by a reviewer.</td>
+</tr>
+<tr>
+<td><code>media_token</code></td>
+<td>UUID</td>
+<td>random</td>
+<td>Unguessable public identifier; storage path is never exposed.</td>
+</tr>
+</tbody>
+</table>
+<p>Backfill: every existing <code>Media</code> row becomes <code>private</code>, <code>rights_status=unknown</code>. Any existing <code>copyright_note</code> held in <code>UploadedDocument.provenance</code> is copied into <code>rights_holder</code>/<code>attribution_text</code> text for the reviewer to confirm, but <strong>does not</strong> make a file public. No fabricated rights metadata. Reverse migration drops the new fields (data loss limited to the new columns; files untouched).</p>
+<p>Audit: media visibility/rights changes write the existing <code>VisibilityAuditEvent</code> pattern (new <code>target</code> kind or a sibling table; to be decided at implementation).</p>
+<h2 id="5-eligibility-to-be-publicly-served">5. Eligibility to be publicly served<a class="headerlink" href="#5-eligibility-to-be-publicly-served" title="Permanent link">&para;</a></h2>
+<p>A file is served to an anonymous caller only if <strong>all</strong> hold:
+1. <code>Media.visibility == public</code>.
+2. Its linked record is public under the central policy: for <code>cultural_entity</code> links, <code>wrapper_record_public_q</code>; for the typed record, <code>published_metadata_q()</code> (visibility public, published status, tier public). For <code>submission</code>/ingestion-linked media (not tied to a published record): never public.
+3. <code>rights_status</code> is <code>public_domain</code>, <code>licensed</code> with a recognised licence, or <code>owned_by_contributor</code>/<code>permission_granted</code> <strong>and verified by a reviewer</strong> (<code>rights_verified_at</code> set).
+4. Not <code>restricted</code> rights status; <code>sensitive_indigenous</code>/<code>community_only</code>/<code>org_only</code> tier on the owning record or DataSource blocks public serving, consistent with record rules.
+5. For DataSource files: the DataSource itself is <code>access_tier=public</code> (already enforced for listing in #95 slice 3) <strong>and</strong> the file has a verified rights status (same fields on the DataSource file, or shared via a common abstraction; decision Q5).</p>
+<p>Only reviewers/staff (existing <code>is_privileged</code>) set <code>visibility=public</code> and verify rights, with audit. Owners may keep media private or request review. Accepting a record does not publish its media.</p>
+<p>Private media is served only to its uploader, the owner of the record, and reviewers/staff. Project members get nothing (temporary policy).</p>
+<h2 id="6-delivery-design">6. Delivery design<a class="headerlink" href="#6-delivery-design" title="Permanent link">&para;</a></h2>
+<p><strong>Single authorised endpoint</strong>: <code>GET /media/&lt;media_token&gt;/</code> (name TBD), implemented as a DRF/Django view that:
+1. Looks up by <code>media_token</code> (never by path); unknown, private-to-caller or ineligible → <strong>404</strong> (not 403, to avoid an existence oracle).
+2. Evaluates section 5 for the caller on every request.
+3. Streams via <code>FileResponse</code>, or hands off with <code>X-Accel-Redirect</code>/<code>X-Sendfile</code> to an <strong>internal-only</strong> location (decision Q3).
+4. Sets <code>Content-Type</code> from the sniffed type stored at upload (not from the file name), <code>X-Content-Type-Options: nosniff</code>, <code>Content-Disposition</code> <code>attachment</code> for PDFs/audio/video unless an inline allow-list is approved, <code>Content-Security-Policy: sandbox</code>, and <code>Referrer-Policy: no-referrer</code>.
+5. Cache headers: anonymous public: <code>Cache-Control: public, max-age=&lt;short&gt;</code>, with <code>ETag</code>; authenticated/private: <code>Cache-Control: private, no-store</code>; every response carries <code>Vary: Authorization, Cookie</code>.
+6. Logs access (media token, caller class, outcome) for the revocation audit.</p>
+<p><strong>Storage paths</strong> are never returned. The raw <code>MEDIA_ROOT</code> must not be web-served: the deployment must remove any proxy rule or static route exposing <code>/media/</code> and the <code>backend-media</code> volume to the public web. [NV: must be inspected on staging/production; this is a hard prerequisite]</p>
+<p><strong>Serializers</strong>: replace every <code>file.url</code> exposure (<code>ProjectAssetSerializer.media_url</code>, DataSource <code>uploaded_file</code>, <code>museum_media._absolute_media_url</code>) with the authorised endpoint URL, emitted only when the caller is eligible. Anonymous serialisers omit the URL for ineligible files.</p>
+<p><strong>Signed, expiring URLs</strong> (optional, Q4): for private files a reviewer or owner views in the UI, issue short-lived signed URLs (Django <code>signing</code>, TTL of a few minutes) so that <code>next/image</code> and <code>&lt;audio&gt;</code> can load them without cookies. Signed URLs must not be cacheable by shared caches and must not be embeddable in RDF/exports.</p>
+<p><strong>Existing endpoint</strong>: <code>UploadedDocumentViewSet.asset</code> is brought under the same headers and eligibility helper (no second code path).</p>
+<p><strong>IIIF</strong>: the manifest embeds the authorised URL only for public eligible files; for others the manifest endpoint 404s for non-owners (already true for non-public DataSource tiers) and the stored manifest never embeds a raw <code>/media/</code> path. Existing stored manifests are regenerated (they currently embed raw URLs; [V]).</p>
+<p><strong>Upload hardening</strong> (extend <code>validate_project_asset_file</code>, no new framework): store the sniffed MIME; reject SVG/HTML/polyglots (already excluded by the extension list [V]); strip EXIF GPS from public images (Q6); randomised storage names (<code>&lt;uuid&gt;.&lt;ext&gt;</code>), keeping the original name only as metadata.</p>
+<h2 id="7-revocation-unpublish">7. Revocation (unpublish)<a class="headerlink" href="#7-revocation-unpublish" title="Permanent link">&para;</a></h2>
+<p>Triggers: record unpublished or made private (the #94 <code>set-visibility</code> action), access tier raised, media set private, rights status changed to <code>restricted</code>/<code>unknown</code>, record or media deleted.</p>
+<p>Required effects, all synchronous within the triggering request:
+1. <strong>Authorised endpoint</strong> denies immediately (eligibility is evaluated per request).
+2. <strong>RDF/SPARQL/exports</strong> stop emitting <code>schema:image</code>/media URLs for the record. This reuses the unpublish revocation of #95 slice 5 and the exports filter of slice 6; <code>museum_media</code> gets an eligibility filter and its <code>lru_cache</code> index is removed or invalidated on any <code>Media</code>/visibility change (currently never invalidated [V]).
+3. <strong>Token rotation on revoke</strong> (recommended): setting a file private regenerates <code>media_token</code>, so previously shared public URLs stop working even if later republished and a cached copy of a URL can't be revalidated.
+4. <strong>Caches</strong>:
+   - Django: no response cache found [V], so nothing to purge.
+   - Browser/shared caches: public responses use a short <code>max-age</code> (proposal 5 minutes) and <code>ETag</code>; residual exposure window = that TTL for clients that already hold the file. Accepted residual risk, to be approved (Q7). A file already downloaded by a third party cannot be recalled.
+   - <code>next/image</code> optimiser cache: either <code>images.unoptimized</code> for media, a short <code>minimumCacheTTL</code>, or serve media through a Next route that re-checks (Q8). [V that it caches; NV for retention length in deployment]
+   - CDN/proxy: none in the repo [V]; if one is introduced, a purge hook on revoke is required.
+   - Oxigraph and generated dumps/deposits: media URLs inside previously generated dumps persist (same residual as #95 slices 5/6); URLs become dead via token rotation.
+5. <strong>Audit event</strong> recording who revoked what and why.
+6. Reverse (republish) never silently re-enables media: files need an explicit public decision again (default after revoke: private).</p>
+<h2 id="8-rights-and-licensing-workflow">8. Rights and licensing workflow<a class="headerlink" href="#8-rights-and-licensing-workflow" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Contributor uploads: media is private; the form asks for rights status, rights holder, licence and attribution (required to request publication; optional to store privately).</li>
+<li>Contributor/owner requests publication of a file; the request surfaces in the existing reviewer queue (reuse, no new queue).</li>
+<li>Reviewer verifies rights and sets <code>visibility=public</code> (audited). The review workspace's <code>publication</code> block gains a media section analogous to the record one (listing blockers: rights unknown, unverified, tier restricts, record not public).</li>
+<li>Public display always shows attribution and licence; the RDF emits licence (<code>dcterms:license</code>) and rights holder alongside <code>schema:image</code> where public.</li>
+<li>Authority-imported images (<code>MetaData.media</code> JSON, with licence) are treated as public-eligible only if their <code>license</code> is recognised, otherwise withheld from anonymous surfaces. Hot-linked external URLs are returned as is (we do not proxy them); Q9.</li>
+<li>AI/OCR: OCR text derived from a file never makes the file public, and never inherits rights.</li>
+</ol>
+<h2 id="9-test-plan-for-implementation-after-approval">9. Test plan (for implementation, after approval)<a class="headerlink" href="#9-test-plan-for-implementation-after-approval" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Authorisation matrix on the media endpoint: anonymous, member, owner/uploader, contributor, reviewer, staff × (private/public file, public/private/unpublished record, each tier, each rights status) → 200/404.</li>
+<li>Unpublish revokes: file 404 immediately; token rotated; <code>schema:image</code> absent from RDF/SPARQL/exports; manifest 404/clean; project/serializer URLs omitted.</li>
+<li>Raw path access: static/proxy config test or deployment check that <code>/media/</code> is not directly served.</li>
+<li>Headers: <code>nosniff</code>, disposition, <code>Vary</code>, cache-control per class.</li>
+<li>Upload: private default, rights fields stored for non-OCR uploads, randomised names, rejection cases.</li>
+<li>Migration: backfill to private, reversible, no file touched.</li>
+<li>Mutation checks as in #95 (remove each safeguard, confirm a test fails).</li>
+<li><code>lru_cache</code> index regression: unpublish after the index was built still removes the URL.</li>
+</ul>
+<h2 id="10-out-of-scope">10. Out of scope<a class="headerlink" href="#10-out-of-scope" title="Permanent link">&para;</a></h2>
+<p>Field/claim-level media visibility; watermarking; per-user sharing links beyond signed URLs; CDN introduction; bulk legal review of legacy files (human task); the frozen demo corpus (#95 item C); OCR accuracy.</p>
+<h2 id="11-open-decisions-need-approval-before-implementation">11. Open decisions (need approval before implementation)<a class="headerlink" href="#11-open-decisions-need-approval-before-implementation" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Q1 (prerequisite, factual):</strong> How is <code>/media/</code> served in staging and production today (proxy rule, volume mount, other)? If it is publicly served, closing it is a deployment change needing authorisation; until then no media-visibility guarantee holds.</li>
+<li><strong>Q2:</strong> Media state: two values (<code>private</code>/<code>public</code>) plus rights status as proposed, or reuse the full record visibility enum?</li>
+<li><strong>Q3:</strong> Delivery: Django <code>FileResponse</code> streaming (simple, heavier) vs <code>X-Accel-Redirect</code> behind an internal proxy location (needs infra support).</li>
+<li><strong>Q4:</strong> Signed expiring URLs for private viewing: include in the first slice, or later?</li>
+<li><strong>Q5:</strong> DataSource files: same rights fields on <code>DataSource</code>, or share through a common abstraction with <code>Media</code>?</li>
+<li><strong>Q6:</strong> Strip EXIF/GPS from public images by default (recommended: yes)?</li>
+<li><strong>Q7:</strong> Accept a short public cache window (proposal 5 minutes) as the residual revocation delay, or use no shared caching for media at all (<code>no-store</code>, higher load)?</li>
+<li><strong>Q8:</strong> <code>next/image</code> for media: bypass the optimiser, short TTL, or proxy through a re-checking route?</li>
+<li><strong>Q9:</strong> Externally hosted authority images (Wikimedia): link directly (can't be revoked by us) or never show them on anonymous surfaces unless the licence is recognised?</li>
+<li><strong>Q10:</strong> Which rights statuses count as "reviewer-verifiable" for publication; is <code>owned_by_contributor</code> enough with reviewer verification, or must there be documentary evidence?</li>
+<li><strong>Q11:</strong> Legacy media: all become private until a human reviews them (recommended), or may reviewers bulk-publish a vetted subset?</li>
+<li><strong>Q12:</strong> Token rotation on every revoke (recommended) vs only on rights restriction.</li>
+<li><strong>Q13:</strong> Sensitive-tier records' media: never publicly served, never signed-URL'd to non-curators (recommended).</li>
+</ol>
+<h2 id="12-proposed-slicing-after-approval">12. Proposed slicing (after approval)<a class="headerlink" href="#12-proposed-slicing-after-approval" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Verify and, if needed, close direct <code>/media/</code> exposure (deployment, Q1).</li>
+<li>Model fields + backfill + review-workspace media blockers (private by default).</li>
+<li>Authorised endpoint + headers + serializer URL replacement.</li>
+<li>RDF/SPARQL/export media filters + <code>lru_cache</code> removal (aligned with #95 slices 5 and 6).</li>
+<li>Revocation: token rotation, audit, cache notes.</li>
+<li>Upload hardening and rights capture UI.</li>
+</ol>
+<h2 id="11a-review-decisions-received-and-the-13-questions-for-explicit-resolution">11a. Review decisions received, and the 13 questions for explicit resolution<a class="headerlink" href="#11a-review-decisions-received-and-the-13-questions-for-explicit-resolution" title="Permanent link">&para;</a></h2>
+<p><strong>Principles already approved by the owner (not open any more):</strong>
+- Production <code>/media/</code> must not be directly public; prefer private object storage or a non-public filesystem volume.
+- Access passes through an authorisation-aware endpoint; streaming or short-lived signed URLs are acceptable after authorisation.
+- New uploads default to private.
+- Publishing media needs an eligible public record <strong>and</strong> compatible rights.
+- Unpublishing or restricting a record blocks subsequent media access.
+- Internal provenance is preserved. AI-generated metadata stays unverified until human review.
+- No implementation starts until each question below is explicitly resolved.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Proposed answer (awaiting explicit approval)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>How is <code>/media/</code> served in staging and production today?</td>
+<td>Factual; an operator must confirm. Whatever the answer, close any direct public exposure first (deployment change, needs authorisation).</td>
+<td><strong>Open: needs operator input</strong></td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>Media states</td>
+<td>Two values (<code>private</code>/<code>public</code>) plus a rights status; effective public access also requires the record to be published.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>Delivery</td>
+<td>Django streaming first (no infra change); revisit <code>X-Accel-Redirect</code> if load requires.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>Signed URLs</td>
+<td>Later slice; slice 3 ships authorised streaming only.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>DataSource files</td>
+<td>Share one rights/visibility abstraction with <code>Media</code>; DataSource tiers (#108) already gate listing.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>EXIF/GPS</td>
+<td>Strip from public renditions by default.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>Revocation delay</td>
+<td>No shared caching: <code>Cache-Control: private, no-store</code> for non-public, short <code>max-age</code> only for public media that is still eligible.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td><code>next/image</code></td>
+<td>Bypass the optimiser for media, or proxy through a re-checking route.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q9</td>
+<td>External authority images</td>
+<td>Never shown on anonymous surfaces unless the licence is recognised.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q10</td>
+<td>Reviewer-verifiable rights</td>
+<td>Contributor-owned plus reviewer verification; third-party works need a documented licence.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>Legacy media</td>
+<td>All private until a human reviews them; no bulk publish without an audited reviewer action.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q12</td>
+<td>Token rotation</td>
+<td>Rotate on every revoke.</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Q13</td>
+<td>Sensitive tier</td>
+<td>Never served publicly, never given to non-curators.</td>
+<td>Proposed</td>
+</tr>
+</tbody>
+</table>
+<p>Only Q1 is a factual unknown; the rest await an explicit yes/no or an alternative.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../102-pilot-readiness/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Pilot readiness (#102)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Pilot readiness (#102)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../museum-demo-corpus-investigation/" class="md-footer__link md-footer__link--next" aria-label="Next: Museum demo corpus">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Museum demo corpus
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

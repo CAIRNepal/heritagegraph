@@ -1,0 +1,5278 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for contributors, developers, API users, partners, and AI integrations">
+      
+      
+        <meta name="author" content="CAIR-Nepal">
+      
+      
+        <link rel="canonical" href="https://cairnepal.github.io/heritagegraph/design/implementation-plan/">
+      
+      
+        <link rel="prev" href="../contribution-workflow/">
+      
+      
+        <link rel="next" href="../yaml-driven-schema/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Implementation plan - HeritageGraph Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/typography.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#heritagegraph-grounded-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="HeritageGraph Documentation" class="md-header__button md-logo" aria-label="HeritageGraph Documentation" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HeritageGraph Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Implementation plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/CAIRNepal/heritagegraph" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    heritagegraph
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../FEATURE_WALKTHROUGH/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contribution/FORMS/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../knowledge-graph/RDF_ENGINE/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Knowledge graph
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../auth/AUTH/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Platform
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../deployment/DEPLOYMENT/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Deployment
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer/CONVENTIONS/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Developing
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../contribution-workflow/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../specs/102-pilot-readiness/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Specs and decisions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../research/ETHICS_AND_CONSENT/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="HeritageGraph Documentation" class="md-nav__button md-logo" aria-label="HeritageGraph Documentation" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="logo">
+
+    </a>
+    HeritageGraph Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/CAIRNepal/heritagegraph" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    heritagegraph
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Overview
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FEATURE_WALKTHROUGH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TROUBLESHOOTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/FORMS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/CONTRIBUTION_FLOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/PLATFORM_WORKFLOWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/KNOWLEDGE_PAGES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_UPLOAD_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset upload
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_MODERATION_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset moderation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_SUBMISSION_MAPPING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset to catalog mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/DATASET_PILOT_NOTES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset pilot notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/citations-and-provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citations and provenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/username-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usernames
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge graph
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Knowledge graph
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge-graph/RDF_ENGINE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RDF engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../knowledge-graph/PIPELINE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingestion pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../graph/SPARQL_FEDERATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPARQL federation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/ONTOLOGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ontology and registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/REGISTRY_MODEL_ALIGNMENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry and model alignment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ontology/UPSTREAM_PROPOSALS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upstream proposals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Platform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH_ROLES_DEVELOPER_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roles and permissions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../auth/AUTH_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding an OAuth provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/VERSIONING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/chatbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chatbot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rate-limiting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rate limiting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How search works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/forms-and-ontology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the form system works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/search-suggestions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search suggestions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/SEARCH/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../performance/CACHING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../i18n/TRANSLATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipelines/OCR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OCR pipeline (suspended)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/DEPLOYMENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/DOKPLOY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dokploy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/deploy_on_coolify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coolify
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/LANDING_SITE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public landing site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/CONVENTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/DEV_WORKFLOW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dev workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/SKILLS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/SEARCH_SERVICE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/developers/yaml-schema-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    YAML schema workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/TESTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/brand-and-theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brand and theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/icons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Icons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/DOCS_SITE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing to the docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TECHNICAL_DEBT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical debt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/CONTRIBUTION_UI_REPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution UI report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/PIPELINE_AUDIT_2026-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline audit (June 2026)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contribution-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribution workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation plan
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-read-this-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to read this document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-already-exists-baseline-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What already exists (baseline audit)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-0-identity-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Identity &amp; Roles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 0 — Identity &amp; Roles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#0-a-orcid-linking-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0-A ORCID Linking [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#0-b-role-enforcement-hardening-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0-B Role enforcement hardening [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-project-creation-pid-minting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Project Creation &amp; PID Minting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 1 — Project Creation &amp; PID Minting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-a-project-pid-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1-A Project PID [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1-b-project-named-graph-isolation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1-B Project named graph isolation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-heterogeneous-ingest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Heterogeneous Ingest
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 2 — Heterogeneous Ingest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-a-datasource-type-classification-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2-A DataSource type classification [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-b-care-tk-label-enforcement-at-ingest-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2-B CARE / TK label enforcement at ingest [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-c-iiif-manifest-generation-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2-C IIIF manifest generation [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-model-assert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Model &amp; Assert
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 3 — Model &amp; Assert">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3-a-event-materialisation-on-form-submit-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3-A Event materialisation on form submit [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-b-multi-calendar-timespan-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3-B Multi-calendar TimeSpan [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-4-validation-reasoning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Validation &amp; Reasoning
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 4 — Validation &amp; Reasoning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-a-shacl-validation-on-submission-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4-A SHACL validation on submission [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-b-dl-reasoning-alciq-d-consistency-check-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4-B DL reasoning (ALCIQ-D consistency check) [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-c-pid-uniqueness-check-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4-C PID uniqueness check [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-5-reconciliation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Reconciliation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 5 — Reconciliation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#5-a-wikidata-getty-reconciliation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5-A Wikidata / Getty reconciliation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-b-duplicate-detection-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5-B Duplicate detection [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-6-preview-git-like-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Preview (Git-like history)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 6 — Preview (Git-like history)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#6-a-assertion-history-view-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6-A Assertion history view [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-7-merge-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 7 — Merge Request
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 7 — Merge Request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7-a-mergerequest-model-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7-A MergeRequest model [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-b-pre-flight-conflict-diff-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7-B Pre-flight conflict diff [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-c-mergerequest-frontend-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7-C MergeRequest frontend [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-8-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 8 — Review
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 8 — Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#8-a-rdf-star-diff-view-for-reviewers-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8-A RDF-star diff view for reviewers [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-b-verification-activity-recording-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8-B Verification activity recording [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-9-merge-pid-minting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 9 — Merge &amp; PID Minting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 9 — Merge &amp; PID Minting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#9-a-merge-execution-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9-A Merge execution [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-10-lod-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 10 — LOD Publication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 10 — LOD Publication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#10-a-nanopublication-export-management-command-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10-A Nanopublication export management command [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-b-void-dcat-regeneration-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10-B VoID / DCAT regeneration [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-c-skos-vocabulary-generation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10-C SKOS vocabulary generation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-11-access-discovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 11 — Access &amp; Discovery
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 11 — Access &amp; Discovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-a-dereferenceable-uris-content-negotiation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-A Dereferenceable URIs / content negotiation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-b-care-enforcement-at-sparql-query-time-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-B CARE enforcement at SPARQL query time [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-c-schemaorg-json-ld-sitemaps-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-C schema.org JSON-LD + sitemaps [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-d-datacite-doi-minting-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-D DataCite DOI minting [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-12-maintenance-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 12 — Maintenance Loop
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 12 — Maintenance Loop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#12-a-supersession-nanopub-retraction-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12-A Supersession (nanopub retraction) [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-b-re-reconciliation-celery-beat-task-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12-B Re-reconciliation Celery beat task [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#milestones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestones
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Milestones">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#milestone-1-provenance-hardening-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 1 — Provenance Hardening (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-2-contribution-loop-closure-23-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 2 — Contribution Loop Closure (2–3 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-3-review-merge-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 3 — Review &amp; Merge (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-4-lod-pipeline-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 4 — LOD Pipeline (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-5-discovery-access-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 5 — Discovery &amp; Access (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-6-maintenance-evaluation-1-week" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 6 — Maintenance &amp; Evaluation (1 week)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-critical-evaluation-hooks-non-negotiable-before-npj-hs-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paper-critical evaluation hooks (non-negotiable before npj HS submission)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tech-reference-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tech reference card
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../yaml-driven-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    YAML-driven schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backend-schema-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backend schema registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../landing-ui-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Landing UI audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../wireframes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wireframes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8_6" id="__nav_8_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Wireframes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/00-system-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/01-identity-auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity and auth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/02-project-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/03-ingest-datasource/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingest and data sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/04-contribute-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute and assert
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/05-validation-reconciliation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/06-merge-request-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Merge request review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/07-lod-publication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LOD publication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/08-maintenance-supersession/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintenance and supersession
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wireframes/09-feature-specs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature specs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specs and decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specs and decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/102-pilot-readiness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilot readiness (#102)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/96-media-access-rights-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Media access rights (#96)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/museum-demo-corpus-investigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Museum demo corpus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0001-two-read-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR 0001: two read contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/ETHICS_AND_CONSENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ethics and consent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/NATURE_KG_RIGOR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge graph rigor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research/DANAM_CORPUS_INTEGRATION_REPORT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Danam corpus integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-read-this-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to read this document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-already-exists-baseline-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What already exists (baseline audit)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-0-identity-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0 — Identity &amp; Roles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 0 — Identity &amp; Roles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#0-a-orcid-linking-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0-A ORCID Linking [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#0-b-role-enforcement-hardening-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0-B Role enforcement hardening [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-project-creation-pid-minting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Project Creation &amp; PID Minting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 1 — Project Creation &amp; PID Minting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-a-project-pid-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1-A Project PID [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1-b-project-named-graph-isolation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1-B Project named graph isolation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-heterogeneous-ingest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — Heterogeneous Ingest
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 2 — Heterogeneous Ingest">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-a-datasource-type-classification-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2-A DataSource type classification [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-b-care-tk-label-enforcement-at-ingest-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2-B CARE / TK label enforcement at ingest [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-c-iiif-manifest-generation-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2-C IIIF manifest generation [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-model-assert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Model &amp; Assert
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 3 — Model &amp; Assert">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3-a-event-materialisation-on-form-submit-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3-A Event materialisation on form submit [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-b-multi-calendar-timespan-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3-B Multi-calendar TimeSpan [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-4-validation-reasoning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Validation &amp; Reasoning
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 4 — Validation &amp; Reasoning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-a-shacl-validation-on-submission-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4-A SHACL validation on submission [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-b-dl-reasoning-alciq-d-consistency-check-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4-B DL reasoning (ALCIQ-D consistency check) [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-c-pid-uniqueness-check-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4-C PID uniqueness check [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-5-reconciliation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Reconciliation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 5 — Reconciliation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#5-a-wikidata-getty-reconciliation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5-A Wikidata / Getty reconciliation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-b-duplicate-detection-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5-B Duplicate detection [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-6-preview-git-like-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 6 — Preview (Git-like history)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 6 — Preview (Git-like history)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#6-a-assertion-history-view-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6-A Assertion history view [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-7-merge-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 7 — Merge Request
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 7 — Merge Request">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7-a-mergerequest-model-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7-A MergeRequest model [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-b-pre-flight-conflict-diff-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7-B Pre-flight conflict diff [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-c-mergerequest-frontend-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7-C MergeRequest frontend [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-8-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 8 — Review
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 8 — Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#8-a-rdf-star-diff-view-for-reviewers-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8-A RDF-star diff view for reviewers [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-b-verification-activity-recording-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8-B Verification activity recording [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-9-merge-pid-minting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 9 — Merge &amp; PID Minting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 9 — Merge &amp; PID Minting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#9-a-merge-execution-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9-A Merge execution [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-10-lod-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 10 — LOD Publication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 10 — LOD Publication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#10-a-nanopublication-export-management-command-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10-A Nanopublication export management command [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-b-void-dcat-regeneration-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10-B VoID / DCAT regeneration [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-c-skos-vocabulary-generation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10-C SKOS vocabulary generation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-11-access-discovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 11 — Access &amp; Discovery
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 11 — Access &amp; Discovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-a-dereferenceable-uris-content-negotiation-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-A Dereferenceable URIs / content negotiation [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-b-care-enforcement-at-sparql-query-time-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-B CARE enforcement at SPARQL query time [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-c-schemaorg-json-ld-sitemaps-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-C schema.org JSON-LD + sitemaps [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-d-datacite-doi-minting-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11-D DataCite DOI minting [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-12-maintenance-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 12 — Maintenance Loop
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 12 — Maintenance Loop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#12-a-supersession-nanopub-retraction-partial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12-A Supersession (nanopub retraction) [PARTIAL]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-b-re-reconciliation-celery-beat-task-todo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12-B Re-reconciliation Celery beat task [TODO]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#milestones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestones
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Milestones">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#milestone-1-provenance-hardening-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 1 — Provenance Hardening (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-2-contribution-loop-closure-23-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 2 — Contribution Loop Closure (2–3 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-3-review-merge-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 3 — Review &amp; Merge (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-4-lod-pipeline-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 4 — LOD Pipeline (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-5-discovery-access-12-weeks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 5 — Discovery &amp; Access (1–2 weeks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milestone-6-maintenance-evaluation-1-week" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone 6 — Maintenance &amp; Evaluation (1 week)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-critical-evaluation-hooks-non-negotiable-before-npj-hs-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paper-critical evaluation hooks (non-negotiable before npj HS submission)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tech-reference-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tech reference card
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/CAIRNepal/heritagegraph/edit/main/documentation/design/implementation-plan.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="heritagegraph-grounded-implementation-plan">HeritageGraph — Grounded Implementation Plan<a class="headerlink" href="#heritagegraph-grounded-implementation-plan" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Derived from <code>docs/en/plan.md</code> (the end-to-end LOD workflow spec) and the actual repo state as of 2026-06-15.
+Branch: <code>v1</code></p>
+</blockquote>
+<hr />
+<h2 id="how-to-read-this-document">How to read this document<a class="headerlink" href="#how-to-read-this-document" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status tags:</strong> <code>[DONE]</code> = code exists · <code>[PARTIAL]</code> = scaffolded but incomplete · <code>[TODO]</code> = not yet built</li>
+<li>Each milestone lists the <strong>exact files to create or modify</strong>, the <strong>Django/Next.js feature to use</strong>, and a <strong>verification step</strong>.</li>
+<li>Phases match the 12-phase map in <code>plan.md</code>.</li>
+</ul>
+<hr />
+<h2 id="what-already-exists-baseline-audit">What already exists (baseline audit)<a class="headerlink" href="#what-already-exists-baseline-audit" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google OAuth / NextAuth auth</td>
+<td><code>[DONE]</code></td>
+<td><code>heritage_graph_ui/src/lib/auth.ts</code>, <code>apps/users/</code></td>
+</tr>
+<tr>
+<td>CIDOC-CRM entity models (Temple, Deity, Guthi, etc.)</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/cidoc_data/models.py</code></td>
+</tr>
+<tr>
+<td><code>HeritageAssertion</code> model with source/author/time</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/cidoc_data/models.py:1068</code></td>
+</tr>
+<tr>
+<td><code>DataSource</code> model</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/cidoc_data/models.py:868</code></td>
+</tr>
+<tr>
+<td><code>Project</code> / <code>ProjectMembership</code> / <code>ProjectAsset</code> / <code>ProjectSnapshot</code> models</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/heritage_data/models.py:2105–2390</code></td>
+</tr>
+<tr>
+<td>CARE validation logic</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/cidoc_data/care_validation.py</code></td>
+</tr>
+<tr>
+<td>Nanopublication TriG export</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/graph/kg_engine/nanopub_export.py</code></td>
+</tr>
+<tr>
+<td>RDF-star export</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/graph/kg_engine/rdfstar_export.py</code></td>
+</tr>
+<tr>
+<td>SKOS vocabulary TTL</td>
+<td><code>[DONE]</code></td>
+<td><code>ontology/lod/skos-vocabularies.ttl</code></td>
+</tr>
+<tr>
+<td>VoID + DCAT TTL</td>
+<td><code>[DONE]</code></td>
+<td><code>ontology/lod/void-dataset.ttl</code></td>
+</tr>
+<tr>
+<td>SHACL shapes</td>
+<td><code>[DONE]</code></td>
+<td><code>ontology/shapes/generated-heritagegraph-minimal-shacl.ttl</code></td>
+</tr>
+<tr>
+<td>Reconciliation service skeleton</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/graph/reconciliation/service.py</code></td>
+</tr>
+<tr>
+<td>RDF sync outbox</td>
+<td><code>[DONE]</code></td>
+<td><code>apps/graph/models.py</code> (RDFSyncOutbox)</td>
+</tr>
+<tr>
+<td>Contribute forms (frontend)</td>
+<td><code>[DONE]</code></td>
+<td><code>heritage_graph_ui/src/app/(dashboard)/contribute/</code></td>
+</tr>
+<tr>
+<td>Review / curation pages (frontend)</td>
+<td><code>[DONE]</code></td>
+<td><code>heritage_graph_ui/src/app/(dashboard)/review/</code>, <code>curation/</code></td>
+</tr>
+<tr>
+<td>ORCID linking</td>
+<td><code>[TODO]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Project-scoped named graphs (contributor isolation)</td>
+<td><code>[PARTIAL]</code></td>
+<td><code>apps/graph/kg_engine/partitions.py</code></td>
+</tr>
+<tr>
+<td>Formal MergeRequest model + workflow</td>
+<td><code>[TODO]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>DL reasoning (HermiT/Pellet) integration</td>
+<td><code>[TODO]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>CARE enforcement at SPARQL query time</td>
+<td><code>[TODO]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Dereferenceable URIs / content negotiation</td>
+<td><code>[PARTIAL]</code></td>
+<td><code>apps/graph/lod_views.py</code></td>
+</tr>
+<tr>
+<td>DataCite DOI minting</td>
+<td><code>[TODO]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>schema.org + sitemaps</td>
+<td><code>[TODO]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Supersession chain (nanopub retraction)</td>
+<td><code>[PARTIAL]</code></td>
+<td><code>supersedes_assertion</code> field on HeritageAssertion</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="phase-0-identity-roles">Phase 0 — Identity &amp; Roles<a class="headerlink" href="#phase-0-identity-roles" title="Permanent link">&para;</a></h2>
+<h3 id="0-a-orcid-linking-todo">0-A ORCID Linking <code>[TODO]</code><a class="headerlink" href="#0-a-orcid-linking-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Add OAuth2 ORCID flow so <code>was_attributed_to_agent</code> resolves to a globally-unique researcher identity.</p>
+<p><strong>Files to create/modify:</strong>
+- <code>heritage_graph/apps/users/models.py</code> — add <code>orcid_id = models.CharField(max_length=64, blank=True)</code> to <code>UserProfile</code>
+- <code>heritage_graph/apps/users/views.py</code> — add <code>orcid_connect</code> and <code>orcid_callback</code> views
+- <code>heritage_graph/apps/users/urls.py</code> — wire <code>/api/users/orcid/connect/</code> and <code>/api/users/orcid/callback/</code>
+- <code>heritage_graph/settings/base.py</code> — add <code>ORCID_CLIENT_ID</code>, <code>ORCID_CLIENT_SECRET</code>, <code>ORCID_REDIRECT_URI</code> from env
+- <code>heritage_graph_ui/src/app/(dashboard)/account/page.tsx</code> — add "Connect ORCID" button; call <code>/api/users/orcid/connect/</code></p>
+<p><strong>Django feature:</strong> Standard <code>requests</code>-based OAuth2 code-exchange (no extra library needed). Store <code>orcid_id</code> on <code>UserProfile</code>.</p>
+<p><strong>Verification:</strong> After linking, <code>UserProfile.orcid_id</code> is non-empty; a HeritageAssertion created by that user has <code>was_attributed_to_agent</code> = ORCID URI.</p>
+<hr />
+<h3 id="0-b-role-enforcement-hardening-partial">0-B Role enforcement hardening <code>[PARTIAL]</code><a class="headerlink" href="#0-b-role-enforcement-hardening-partial" title="Permanent link">&para;</a></h3>
+<p><code>ReviewerRole</code> and <code>Reviewers</code> group exist. Ensure <strong>a contributor cannot approve their own MergeRequest</strong> (enforced in Phase 7-B below).</p>
+<hr />
+<h2 id="phase-1-project-creation-pid-minting">Phase 1 — Project Creation &amp; PID Minting<a class="headerlink" href="#phase-1-project-creation-pid-minting" title="Permanent link">&para;</a></h2>
+<h3 id="1-a-project-pid-todo">1-A Project PID <code>[TODO]</code><a class="headerlink" href="#1-a-project-pid-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> On <code>Project</code> creation, mint <code>cair-nepal.org/heritagegraph/project/{uuid}</code> and store it.</p>
+<p><strong>Files to modify:</strong>
+- <code>heritage_graph/apps/heritage_data/models.py:2105</code> (<code>Project</code>) — add <code>pid = models.URLField(max_length=512, blank=True)</code> and <code>prov_activity_uri = models.URLField(blank=True)</code>
+- <code>heritage_graph/apps/heritage_data/signals.py</code> (create if absent) — <code>post_save</code> signal that calls <code>apps/graph/kg_engine/uris.py</code> to mint the PID and writes a <code>ProjectCreationActivity</code> triple to the graph outbox
+- <code>heritage_graph/apps/heritage_data/apps.py</code> — import signal in <code>ready()</code></p>
+<p><strong>Django feature:</strong> <code>post_save</code> signal + <code>RDFSyncOutbox</code> INSERT_NT operation.</p>
+<p><strong>Verification:</strong> <code>Project.objects.get(pk=…).pid</code> is non-empty after creation; <code>rdf_drain_outbox</code> management command succeeds.</p>
+<hr />
+<h3 id="1-b-project-named-graph-isolation-partial">1-B Project named graph isolation <code>[PARTIAL]</code><a class="headerlink" href="#1-b-project-named-graph-isolation-partial" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Each Project must write assertions to its own named graph <code>…/project/{uuid}/graph</code>, isolated from the main graph.</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/graph/kg_engine/partitions.py</code> — add <code>PROJECT = "project"</code> partition variant; <code>ProjectPartition.uri(project_id)</code> returns <code>f"{RDF_RESOURCE_BASE_URI}/project/{project_id}/graph"</code>
+- <code>apps/cidoc_data/models.py</code> (<code>HeritageAssertion</code>) — add <code>project = models.ForeignKey("heritage_data.Project", null=True, blank=True, on_delete=models.SET_NULL)</code> and <code>named_graph = models.URLField(blank=True)</code> (auto-set from project on save)
+- <code>apps/graph/kg_engine/assertion_projection.py</code> — pass <code>named_graph</code> to SPARQL INSERT</p>
+<p><strong>Verification:</strong> After creating an assertion attached to a project, the triple appears under the project's named graph in Oxigraph (<code>SELECT * WHERE { GRAPH &lt;…/project/{id}/graph&gt; { ?s ?p ?o } }</code>).</p>
+<hr />
+<h2 id="phase-2-heterogeneous-ingest">Phase 2 — Heterogeneous Ingest<a class="headerlink" href="#phase-2-heterogeneous-ingest" title="Permanent link">&para;</a></h2>
+<h3 id="2-a-datasource-type-classification-partial">2-A DataSource type classification <code>[PARTIAL]</code><a class="headerlink" href="#2-a-datasource-type-classification-partial" title="Permanent link">&para;</a></h3>
+<p><code>DataSource</code> model exists but lacks <code>datacite_*</code> fields and typed subclasses.</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/cidoc_data/models.py</code> (<code>DataSource</code>, line 868) — add:
+  <div class="highlight"><pre><span></span><code><span class="n">SOURCE_TYPE_CHOICES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"field_survey"</span><span class="p">,</span> <span class="s2">"FieldSurveyDataset"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"oral_history"</span><span class="p">,</span> <span class="s2">"OralHistoryRecording"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"archival"</span><span class="p">,</span> <span class="s2">"ArchivalRecord"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"image"</span><span class="p">,</span> <span class="s2">"ImageDataset"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"pdf"</span><span class="p">,</span> <span class="s2">"PDFDocument"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">source_type</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="n">SOURCE_TYPE_CHOICES</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"field_survey"</span><span class="p">)</span>
+<span class="n">datacite_identifier</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">URLField</span><span class="p">(</span><span class="n">blank</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">datacite_creator</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">datacite_publisher</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"CAIR-Nepal"</span><span class="p">)</span>
+<span class="n">datacite_resource_type</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+- <code>apps/cidoc_data/migrations/</code> — generate migration: <code>python manage.py makemigrations cidoc_data</code>
+- Frontend: <code>heritage_graph_ui/src/app/(dashboard)/contribute/data-source/page.tsx</code> — add <code>source_type</code> dropdown and DataCite metadata fields</p>
+<p><strong>Verification:</strong> POST to <code>/api/cidoc/data-sources/</code> with <code>source_type=oral_history</code> returns 201 and the type is stored.</p>
+<hr />
+<h3 id="2-b-care-tk-label-enforcement-at-ingest-partial">2-B CARE / TK label enforcement at ingest <code>[PARTIAL]</code><a class="headerlink" href="#2-b-care-tk-label-enforcement-at-ingest-partial" title="Permanent link">&para;</a></h3>
+<p><code>care_validation.py</code> exists. Wire it as a DRF permission on <code>DataSource</code> and <code>HeritageAssertion</code> write endpoints.</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/cidoc_data/permissions.py</code> — add <code>CAREAccessPermission(BasePermission)</code> that reads <code>access_tier</code> from the object and compares to <code>request.user</code> groups
+- <code>apps/cidoc_data/views.py</code> — add <code>permission_classes = [..., CAREAccessPermission]</code> to <code>DataSourceViewSet</code> and <code>HeritageAssertionViewSet</code></p>
+<hr />
+<h3 id="2-c-iiif-manifest-generation-todo">2-C IIIF manifest generation <code>[TODO]</code><a class="headerlink" href="#2-c-iiif-manifest-generation-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> When an image DataSource is uploaded, generate a IIIF Presentation v3 manifest.</p>
+<p><strong>Files to create:</strong>
+- <code>apps/document_processing/iiif.py</code> — <code>generate_manifest(data_source) -&gt; dict</code> using Cantaloupe or static manifest pattern
+- <code>apps/document_processing/signals.py</code> — extend existing signal to call <code>generate_manifest</code> for <code>source_type=image</code></p>
+<p><strong>Django feature:</strong> <code>post_save</code> signal; store manifest as JSON in <code>DataSource.iiif_manifest = models.JSONField(null=True)</code> (add field to model).</p>
+<hr />
+<h2 id="phase-3-model-assert">Phase 3 — Model &amp; Assert<a class="headerlink" href="#phase-3-model-assert" title="Permanent link">&para;</a></h2>
+<h3 id="3-a-event-materialisation-on-form-submit-partial">3-A Event materialisation on form submit <code>[PARTIAL]</code><a class="headerlink" href="#3-a-event-materialisation-on-form-submit-partial" title="Permanent link">&para;</a></h3>
+<p>Assertion capture works; the event layer (<code>Production</code>, <code>Enshrinement</code>, <code>Consecration</code>) is in the schema but not auto-materialised on every field save.</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/cidoc_data/rdf_signals.py</code> — in <code>on_assertion_saved</code>, detect <code>asserted_property</code> values that map to event predicates (<code>was_produced_by_event</code>, <code>enshrined_deity</code>, etc.) and INSERT the event node triple in the same named graph
+- <code>apps/graph/kg_engine/engine.py</code> — add <code>materialise_event_node(assertion, event_class)</code> helper</p>
+<p><strong>Tool:</strong> Use the existing <code>RDFSyncOutbox</code> INSERT_NT operation; do not write directly to Oxigraph in the signal.</p>
+<hr />
+<h3 id="3-b-multi-calendar-timespan-todo">3-B Multi-calendar TimeSpan <code>[TODO]</code><a class="headerlink" href="#3-b-multi-calendar-timespan-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Store dates with <code>calendar_system</code> (Bikram Sambat, Nepal Sambat, Gregorian) and <code>date_precision</code>.</p>
+<p><strong>Files to create:</strong>
+- <code>apps/cidoc_data/timespan.py</code> — <code>TimeSpan</code> dataclass + <code>to_rdf(graph, subject_uri)</code> that emits <code>crm:E52_Time-Span</code> with <code>calendar_system</code> and <code>date_precision</code> literals
+- <code>apps/cidoc_data/models.py</code> — add <code>calendar_system</code> and <code>date_precision</code> to <code>HeritageAssertion</code></p>
+<p><strong>Frontend:</strong> <code>heritage_graph_ui/src/components/CalendarDatePicker.tsx</code> — dropdown for calendar system + year/precision inputs; used in any contribute form with a date field.</p>
+<hr />
+<h2 id="phase-4-validation-reasoning">Phase 4 — Validation &amp; Reasoning<a class="headerlink" href="#phase-4-validation-reasoning" title="Permanent link">&para;</a></h2>
+<h3 id="4-a-shacl-validation-on-submission-todo">4-A SHACL validation on submission <code>[TODO]</code><a class="headerlink" href="#4-a-shacl-validation-on-submission-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Run SHACL shapes (<code>ontology/shapes/generated-heritagegraph-minimal-shacl.ttl</code>) against a project graph before a MergeRequest can be opened.</p>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/shacl_validate.py</code> — <code>validate_project_graph(project_id) -&gt; ValidationReport</code> using <code>pyshacl</code> library
+- <code>apps/graph/management/commands/shacl_validate.py</code> — <code>python manage.py shacl_validate --project &lt;id&gt;</code></p>
+<p><strong>Django feature:</strong> <code>pyshacl</code> (add to <code>requirements.txt</code>). Call from MergeRequest <code>pre_save</code> signal to block opening if violations &gt; 0.</p>
+<p><strong>Verification:</strong> <code>python manage.py shacl_validate --project &lt;test-id&gt;</code> exits 0 on a valid graph, non-zero on a shape violation.</p>
+<hr />
+<h3 id="4-b-dl-reasoning-alciq-d-consistency-check-todo">4-B DL reasoning (ALCIQ-D consistency check) <code>[TODO]</code><a class="headerlink" href="#4-b-dl-reasoning-alciq-d-consistency-check-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Run HermiT or Pellet via a subprocess or REST call to catch disjointness violations before merge.</p>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/reasoning.py</code> — <code>check_consistency(named_graph_uri) -&gt; bool</code> — serialize graph to OWL/XML, call <code>hermit.jar</code> via <code>subprocess.run</code>, parse result
+- <code>apps/graph/management/commands/reason_check.py</code> — CLI wrapper</p>
+<p><strong>Tool:</strong> <code>hermit.jar</code> (add to <code>infra/</code> or as a Docker sidecar). Pass the project graph export as input.</p>
+<p><strong>Verification:</strong> <code>python manage.py reason_check --project &lt;id&gt;</code> returns <code>CONSISTENT</code> on valid data, <code>INCONSISTENT</code> on a Temple+WaterStructure disjointness violation (write a unit test in <code>apps/graph/test_reasoning.py</code>).</p>
+<hr />
+<h3 id="4-c-pid-uniqueness-check-todo">4-C PID uniqueness check <code>[TODO]</code><a class="headerlink" href="#4-c-pid-uniqueness-check-todo" title="Permanent link">&para;</a></h3>
+<p>Add to <code>apps/cidoc_data/views.py</code> in <code>HeritageAssertionViewSet.create()</code>: before saving, SPARQL-query Oxigraph to verify the subject URI does not already exist in the main graph with a conflicting type. Return HTTP 409 if collision detected.</p>
+<hr />
+<h2 id="phase-5-reconciliation">Phase 5 — Reconciliation<a class="headerlink" href="#phase-5-reconciliation" title="Permanent link">&para;</a></h2>
+<h3 id="5-a-wikidata-getty-reconciliation-partial">5-A Wikidata / Getty reconciliation <code>[PARTIAL]</code><a class="headerlink" href="#5-a-wikidata-getty-reconciliation-partial" title="Permanent link">&para;</a></h3>
+<p><code>apps/graph/reconciliation/service.py</code> exists.</p>
+<p><strong>What's missing:</strong>
+- Bulk reconciliation endpoint called on entity save
+- Storing results as <code>skos:exactMatch</code> / <code>skos:closeMatch</code> on the entity in the named graph</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/graph/reconciliation/service.py</code> — add <code>reconcile_entity(entity_uri, label, entity_type) -&gt; list[Match]</code> using Getty AAT SPARQL and Wikidata entity search API
+- <code>apps/cidoc_data/rdf_signals.py</code> — call <code>reconcile_entity()</code> async via Celery task (<code>heritage_graph/celery_app.py</code> already exists) after assertion save; write matches to <code>RDFSyncOutbox</code>
+- <code>apps/graph/tasks.py</code> (create) — <code>@shared_task def reconcile_async(entity_uri, label, entity_type)</code></p>
+<p><strong>Tool:</strong> Celery (<code>celery_app.py</code> exists), <code>requests</code> for Getty/Wikidata APIs.</p>
+<hr />
+<h3 id="5-b-duplicate-detection-todo">5-B Duplicate detection <code>[TODO]</code><a class="headerlink" href="#5-b-duplicate-detection-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/cidoc_data/duplicate_detection.py</code> — <code>find_duplicates(entity_uri, label) -&gt; list[str]</code> — SPARQL query against main graph for <code>skos:prefLabel</code> or <code>rdfs:label</code> similarity
+- Called from <code>HeritageAssertionViewSet.create()</code> to warn (not block) when a near-duplicate exists</p>
+<hr />
+<h2 id="phase-6-preview-git-like-history">Phase 6 — Preview (Git-like history)<a class="headerlink" href="#phase-6-preview-git-like-history" title="Permanent link">&para;</a></h2>
+<h3 id="6-a-assertion-history-view-todo">6-A Assertion history view <code>[TODO]</code><a class="headerlink" href="#6-a-assertion-history-view-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Show a timeline of <code>HeritageAssertion</code> records for a project as "commits."</p>
+<p><strong>Frontend files to create:</strong>
+- <code>heritage_graph_ui/src/app/(dashboard)/contribute/projects/[slug]/history/page.tsx</code> — list assertions ordered by <code>generated_at_time</code> with author, property, value columns
+- <code>heritage_graph_ui/src/app/(dashboard)/contribute/projects/[slug]/history/page.tsx</code> — "Rollback to this assertion" button (calls new API endpoint below)</p>
+<p><strong>Backend:</strong>
+- <code>apps/heritage_data/views.py</code> — add <code>@action(detail=True) def assertion_history(self, request, pk=None)</code> on <code>ProjectViewSet</code>; returns paginated <code>HeritageAssertion</code> filtered by project</p>
+<hr />
+<h2 id="phase-7-merge-request">Phase 7 — Merge Request<a class="headerlink" href="#phase-7-merge-request" title="Permanent link">&para;</a></h2>
+<h3 id="7-a-mergerequest-model-todo">7-A MergeRequest model <code>[TODO]</code><a class="headerlink" href="#7-a-mergerequest-model-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Formal model tracking the lifecycle of a merge request from a project graph into the main graph.</p>
+<p><strong>Files to create/modify:</strong>
+- <code>apps/heritage_data/models.py</code> — add:
+  <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MergeRequest</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">STATUS</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"pending"</span><span class="p">,</span><span class="s2">"Pending"</span><span class="p">),(</span><span class="s2">"changes_requested"</span><span class="p">,</span><span class="s2">"Changes Requested"</span><span class="p">),(</span><span class="s2">"approved"</span><span class="p">,</span><span class="s2">"Approved"</span><span class="p">),(</span><span class="s2">"rejected"</span><span class="p">,</span><span class="s2">"Rejected"</span><span class="p">),(</span><span class="s2">"merged"</span><span class="p">,</span><span class="s2">"Merged"</span><span class="p">)]</span>
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">UUIDField</span><span class="p">(</span><span class="n">primary_key</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">,</span> <span class="n">editable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="n">Project</span><span class="p">,</span> <span class="n">on_delete</span><span class="o">=</span><span class="n">models</span><span class="o">.</span><span class="n">PROTECT</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s2">"merge_requests"</span><span class="p">)</span>
+    <span class="n">opened_by</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">ForeignKey</span><span class="p">(</span><span class="n">User</span><span class="p">,</span> <span class="n">on_delete</span><span class="o">=</span><span class="n">models</span><span class="o">.</span><span class="n">PROTECT</span><span class="p">,</span> <span class="n">related_name</span><span class="o">=</span><span class="s2">"opened_merge_requests"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="n">STATUS</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"pending"</span><span class="p">)</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">TextField</span><span class="p">()</span>
+    <span class="n">justification</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">TextField</span><span class="p">(</span><span class="n">blank</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">conflict_diff</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">JSONField</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="n">merge_activity_uri</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">URLField</span><span class="p">(</span><span class="n">blank</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">created_at</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">DateTimeField</span><span class="p">(</span><span class="n">auto_now_add</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">updated_at</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">DateTimeField</span><span class="p">(</span><span class="n">auto_now</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+        <span class="n">db_table</span> <span class="o">=</span> <span class="s2">"heritage_merge_request"</span>
+        <span class="n">ordering</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"-created_at"</span><span class="p">]</span>
+</code></pre></div>
+- <code>apps/heritage_data/serializers.py</code> — <code>MergeRequestSerializer</code>
+- <code>apps/heritage_data/views.py</code> — <code>MergeRequestViewSet(ModelViewSet)</code> with custom <code>@action(detail=True) def approve/reject/request_changes</code>
+- <code>apps/heritage_data/urls.py</code> — register <code>router.register(r"merge-requests", MergeRequestViewSet)</code>
+- <code>apps/heritage_data/permissions.py</code> — <code>CannotApproveOwnMergeRequest(BasePermission)</code> — rejects if <code>request.user == merge_request.opened_by</code>
+- Migration: <code>python manage.py makemigrations heritage_data</code></p>
+<hr />
+<h3 id="7-b-pre-flight-conflict-diff-todo">7-B Pre-flight conflict diff <code>[TODO]</code><a class="headerlink" href="#7-b-pre-flight-conflict-diff-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/conflict_diff.py</code> — <code>compute_diff(project_graph_uri, main_graph_uri) -&gt; dict</code> — SPARQL <code>SELECT</code> for triples in project graph not in main graph and vice versa
+- Called in <code>MergeRequestViewSet.create()</code> to populate <code>conflict_diff</code> before saving</p>
+<hr />
+<h3 id="7-c-mergerequest-frontend-todo">7-C MergeRequest frontend <code>[TODO]</code><a class="headerlink" href="#7-c-mergerequest-frontend-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>heritage_graph_ui/src/app/(dashboard)/contribute/projects/[slug]/merge-request/page.tsx</code> — form with summary, justification; shows conflict diff table; "Open MergeRequest" button
+- Add navigation link in <code>src/components/dashboard/app-sidebar.tsx</code></p>
+<hr />
+<h2 id="phase-8-review">Phase 8 — Review<a class="headerlink" href="#phase-8-review" title="Permanent link">&para;</a></h2>
+<h3 id="8-a-rdf-star-diff-view-for-reviewers-todo">8-A RDF-star diff view for reviewers <code>[TODO]</code><a class="headerlink" href="#8-a-rdf-star-diff-view-for-reviewers-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/views.py</code> — add <code>/api/graph/merge-requests/{id}/rdf-diff/</code> endpoint: renders conflict_diff as RDF-star annotated triples (confidence, source)
+- <code>heritage_graph_ui/src/app/(dashboard)/review/[id]/page.tsx</code> — display diff with color-coded add/remove rows and source/confidence columns</p>
+<h3 id="8-b-verification-activity-recording-todo">8-B Verification activity recording <code>[TODO]</code><a class="headerlink" href="#8-b-verification-activity-recording-todo" title="Permanent link">&para;</a></h3>
+<p>When a reviewer approves, record a <code>Verification</code> triple:
+- <code>apps/heritage_data/views.py</code> in <code>MergeRequestViewSet.approve()</code> — write <code>hg:VerificationActivity</code> triple to outbox with <code>prov:wasAssociatedWith reviewer_uri</code>, <code>hg:verification_method</code>, <code>prov:atTime</code></p>
+<hr />
+<h2 id="phase-9-merge-pid-minting">Phase 9 — Merge &amp; PID Minting<a class="headerlink" href="#phase-9-merge-pid-minting" title="Permanent link">&para;</a></h2>
+<h3 id="9-a-merge-execution-todo">9-A Merge execution <code>[TODO]</code><a class="headerlink" href="#9-a-merge-execution-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/merge.py</code> — <code>execute_merge(merge_request_id)</code>:
+  1. SPARQL <code>INSERT</code> all triples from <code>project/{id}/graph</code> into <code>main</code> graph
+  2. Mint global PIDs for new entities (call <code>kg_engine/uris.py</code>)
+  3. Write <code>MergeActivity</code> triple (prov provenance chain) to outbox
+  4. Freeze project snapshot: create <code>ProjectSnapshot</code> record + export project graph TTL to <code>media/snapshots/{project_id}.ttl</code>
+  5. Update <code>MergeRequest.status = "merged"</code>, save <code>merge_activity_uri</code>
+- <code>apps/heritage_data/views.py</code> — <code>MergeRequestViewSet.approve()</code> triggers <code>execute_merge()</code> after permission check</p>
+<hr />
+<h2 id="phase-10-lod-publication">Phase 10 — LOD Publication<a class="headerlink" href="#phase-10-lod-publication" title="Permanent link">&para;</a></h2>
+<h3 id="10-a-nanopublication-export-management-command-partial">10-A Nanopublication export management command <code>[PARTIAL]</code><a class="headerlink" href="#10-a-nanopublication-export-management-command-partial" title="Permanent link">&para;</a></h3>
+<p><code>apps/graph/management/commands/kg_export_nanopubs.py</code> exists.</p>
+<p><strong>What's missing:</strong> Auto-run after every merge. Add a <code>post_save</code> signal on <code>ProjectSnapshot</code> that enqueues a Celery task:
+- <code>apps/graph/tasks.py</code> — <code>@shared_task def export_nanopubs_for_merge(merge_request_id)</code></p>
+<hr />
+<h3 id="10-b-void-dcat-regeneration-partial">10-B VoID / DCAT regeneration <code>[PARTIAL]</code><a class="headerlink" href="#10-b-void-dcat-regeneration-partial" title="Permanent link">&para;</a></h3>
+<p><code>ontology/lod/void-dataset.ttl</code> is static. It must be regenerated with live triple counts after each merge.</p>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/kg_engine/void_generator.py</code> — <code>generate_void_dcat() -&gt; str</code> — SPARQL <code>SELECT (COUNT(*) AS ?triples)</code> + template rendering to TTL
+- <code>apps/graph/management/commands/regen_void.py</code> — <code>python manage.py regen_void</code> writes to <code>ontology/lod/void-dataset.ttl</code>
+- Called from Celery task <code>export_nanopubs_for_merge</code> after nanopub export</p>
+<hr />
+<h3 id="10-c-skos-vocabulary-generation-partial">10-C SKOS vocabulary generation <code>[PARTIAL]</code><a class="headerlink" href="#10-c-skos-vocabulary-generation-partial" title="Permanent link">&para;</a></h3>
+<p><code>ontology/lod/skos-vocabularies.ttl</code> exists (static). Add a generator that reads <code>HeritageGraph.yaml</code> enums and regenerates it:
+- <code>tools/generate_skos.py</code> — reads <code>ontology/HeritageGraph.yaml</code>, emits <code>skos:ConceptScheme</code> per enum with <code>skos:exactMatch</code>/<code>broadMatch</code> from <code>exact_mappings</code>/<code>broad_mappings</code> fields
+- Add to <code>Makefile</code> as <code>make skos</code> target</p>
+<hr />
+<h2 id="phase-11-access-discovery">Phase 11 — Access &amp; Discovery<a class="headerlink" href="#phase-11-access-discovery" title="Permanent link">&para;</a></h2>
+<h3 id="11-a-dereferenceable-uris-content-negotiation-partial">11-A Dereferenceable URIs / content negotiation <code>[PARTIAL]</code><a class="headerlink" href="#11-a-dereferenceable-uris-content-negotiation-partial" title="Permanent link">&para;</a></h3>
+<p><code>apps/graph/lod_views.py</code> exists.</p>
+<p><strong>What's missing:</strong> Content negotiation on <code>Accept</code> header to return TTL vs JSON-LD vs HTML.</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/graph/lod_views.py</code> — in the entity detail view, inspect <code>request.META.get("HTTP_ACCEPT")</code> and return:
+  - <code>text/turtle</code> → serialize with <code>rdflib</code> from Oxigraph DESCRIBE query
+  - <code>application/ld+json</code> → JSON-LD via <code>rdflib.plugin</code>
+  - <code>text/html</code> → redirect to frontend entity page</p>
+<hr />
+<h3 id="11-b-care-enforcement-at-sparql-query-time-todo">11-B CARE enforcement at SPARQL query time <code>[TODO]</code><a class="headerlink" href="#11-b-care-enforcement-at-sparql-query-time-todo" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Requests to the SPARQL endpoint must not return <code>access_tier=sensitive_indigenous</code> or <code>community_only</code> triples for unauthenticated/unauthorized callers.</p>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/sparql_proxy.py</code> — <code>ProxySPARQLView</code> that:
+  1. Parses the SPARQL query
+  2. Injects <code>FILTER NOT EXISTS { ?s hg:access_tier "sensitive_indigenous" }</code> clauses for anonymous requests
+  3. Forwards to Oxigraph HTTP endpoint
+- <code>heritage_graph/urls.py</code> — replace direct Oxigraph proxy route with <code>ProxySPARQLView</code></p>
+<p><strong>Tool:</strong> <code>SPARQLWrapper</code> or raw <code>requests</code> to forward to <code>http://oxigraph:7878/query</code>.</p>
+<hr />
+<h3 id="11-c-schemaorg-json-ld-sitemaps-todo">11-C schema.org JSON-LD + sitemaps <code>[TODO]</code><a class="headerlink" href="#11-c-schemaorg-json-ld-sitemaps-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/schema_org.py</code> — <code>entity_to_schema_org(entity_uri) -&gt; dict</code> — maps CIDOC-CRM types to <code>schema:Place</code>, <code>schema:Event</code>, <code>schema:Person</code> etc.
+- <code>apps/graph/views.py</code> — <code>SitemapView</code> at <code>/sitemap.xml</code> — paginated list of all public entity URIs
+- Frontend: embed <code>&lt;script type="application/ld+json"&gt;</code> in entity HTML pages (<code>heritage_graph_ui/src/app/(dashboard)/knowledge/[domain]/[id]/page.tsx</code>)</p>
+<hr />
+<h3 id="11-d-datacite-doi-minting-todo">11-D DataCite DOI minting <code>[TODO]</code><a class="headerlink" href="#11-d-datacite-doi-minting-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/datacite.py</code> — <code>mint_doi(project_snapshot) -&gt; str</code> — POST to DataCite REST API (<code>api.datacite.org/dois</code>) with title, creator, publisher, resourceType from project metadata
+- Called from <code>execute_merge()</code> (Phase 9-A) after freeze
+- Store DOI in <code>ProjectSnapshot.doi = models.CharField(max_length=64, blank=True)</code></p>
+<p><strong>Tool:</strong> <code>requests</code> + DataCite API key from <code>os.environ.get("DATACITE_API_KEY")</code>.</p>
+<hr />
+<h2 id="phase-12-maintenance-loop">Phase 12 — Maintenance Loop<a class="headerlink" href="#phase-12-maintenance-loop" title="Permanent link">&para;</a></h2>
+<h3 id="12-a-supersession-nanopub-retraction-partial">12-A Supersession (nanopub retraction) <code>[PARTIAL]</code><a class="headerlink" href="#12-a-supersession-nanopub-retraction-partial" title="Permanent link">&para;</a></h3>
+<p><code>HeritageAssertion.supersedes_assertion</code> FK exists. Wire the retraction nanopub:</p>
+<p><strong>Files to modify:</strong>
+- <code>apps/graph/kg_engine/nanopub_export.py</code> — <code>nanopub_retraction_trig(old_assertion, new_assertion)</code> — emits <code>npx:supersedes</code> triple in pubinfo graph
+- Call from <code>apps/cidoc_data/rdf_signals.py</code> when <code>supersedes_assertion</code> is set on save</p>
+<hr />
+<h3 id="12-b-re-reconciliation-celery-beat-task-todo">12-B Re-reconciliation Celery beat task <code>[TODO]</code><a class="headerlink" href="#12-b-re-reconciliation-celery-beat-task-todo" title="Permanent link">&para;</a></h3>
+<p><strong>Files to create:</strong>
+- <code>apps/graph/tasks.py</code> — <code>@shared_task def rereconcile_all_entities()</code> — iterates all entities, re-checks <code>skos:exactMatch</code> links via Getty/Wikidata, flags stale ones in a <code>ReconciledLink.is_stale</code> boolean field
+- <code>heritage_graph/settings/base.py</code> — add to <code>CELERY_BEAT_SCHEDULE</code>:
+  <div class="highlight"><pre><span></span><code><span class="s2">"rereconcile-weekly"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"task"</span><span class="p">:</span> <span class="s2">"apps.graph.tasks.rereconcile_all_entities"</span><span class="p">,</span>
+    <span class="s2">"schedule"</span><span class="p">:</span> <span class="n">crontab</span><span class="p">(</span><span class="n">day_of_week</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">hour</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<hr />
+<h2 id="milestones">Milestones<a class="headerlink" href="#milestones" title="Permanent link">&para;</a></h2>
+<h3 id="milestone-1-provenance-hardening-12-weeks">Milestone 1 — Provenance Hardening (1–2 weeks)<a class="headerlink" href="#milestone-1-provenance-hardening-12-weeks" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 0-A: ORCID linking (backend + frontend button)</li>
+<li>[ ] 1-A: Project PID minting on creation</li>
+<li>[ ] 1-B: Project named graph isolation wired to assertions</li>
+<li>[ ] 2-A: DataSource type classification + DataCite fields</li>
+</ul>
+<h3 id="milestone-2-contribution-loop-closure-23-weeks">Milestone 2 — Contribution Loop Closure (2–3 weeks)<a class="headerlink" href="#milestone-2-contribution-loop-closure-23-weeks" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 3-B: Multi-calendar TimeSpan (backend dataclass + frontend picker)</li>
+<li>[ ] 7-A: MergeRequest model + ViewSet + permissions</li>
+<li>[ ] 7-B: Pre-flight conflict diff</li>
+<li>[ ] 7-C: MergeRequest frontend page</li>
+<li>[ ] 4-A: SHACL validation gating MergeRequest open</li>
+</ul>
+<h3 id="milestone-3-review-merge-12-weeks">Milestone 3 — Review &amp; Merge (1–2 weeks)<a class="headerlink" href="#milestone-3-review-merge-12-weeks" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 8-A: RDF-star diff view for reviewers</li>
+<li>[ ] 8-B: Verification activity recording</li>
+<li>[ ] 9-A: Merge execution (triples → main graph + PID mint + snapshot freeze)</li>
+<li>[ ] 4-B: DL reasoning consistency check (optional gate on merge)</li>
+</ul>
+<h3 id="milestone-4-lod-pipeline-12-weeks">Milestone 4 — LOD Pipeline (1–2 weeks)<a class="headerlink" href="#milestone-4-lod-pipeline-12-weeks" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 10-A: Auto-nanopub export after merge (Celery task)</li>
+<li>[ ] 10-B: VoID/DCAT regeneration after merge</li>
+<li>[ ] 10-C: SKOS vocabulary generator (<code>make skos</code>)</li>
+<li>[ ] 12-A: Supersession retraction nanopub</li>
+</ul>
+<h3 id="milestone-5-discovery-access-12-weeks">Milestone 5 — Discovery &amp; Access (1–2 weeks)<a class="headerlink" href="#milestone-5-discovery-access-12-weeks" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 11-A: Content negotiation on dereferenceable URIs</li>
+<li>[ ] 11-B: CARE-aware SPARQL proxy</li>
+<li>[ ] 11-C: schema.org JSON-LD + sitemaps</li>
+<li>[ ] 11-D: DataCite DOI minting</li>
+</ul>
+<h3 id="milestone-6-maintenance-evaluation-1-week">Milestone 6 — Maintenance &amp; Evaluation (1 week)<a class="headerlink" href="#milestone-6-maintenance-evaluation-1-week" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 12-B: Weekly re-reconciliation Celery beat task</li>
+<li>[ ] 5-A: Bulk reconciliation wired to entity save</li>
+<li>[ ] 5-B: Duplicate detection warning on assertion create</li>
+<li>[ ] 6-A: Assertion history view (project "commit log")</li>
+</ul>
+<hr />
+<h2 id="paper-critical-evaluation-hooks-non-negotiable-before-npj-hs-submission">Paper-critical evaluation hooks (non-negotiable before npj HS submission)<a class="headerlink" href="#paper-critical-evaluation-hooks-non-negotiable-before-npj-hs-submission" title="Permanent link">&para;</a></h2>
+<p>These are separate from the feature milestones but must be tracked alongside them.</p>
+<table>
+<thead>
+<tr>
+<th>Eval</th>
+<th>Script location</th>
+<th>Data needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SHACL conformance rate per shape</td>
+<td><code>evaluation/shacl_conformance.py</code></td>
+<td>Run <code>shacl_validate</code> over all project graphs</td>
+</tr>
+<tr>
+<td>Getty AAT/TGN alignment F1</td>
+<td><code>evaluation/alignment_f1.py</code></td>
+<td>200-entity adjudicated gold set in <code>evaluation/gold/</code></td>
+</tr>
+<tr>
+<td>Reasoner novelty rate</td>
+<td><code>evaluation/reasoner_novelty.py</code></td>
+<td>HermiT output vs RDFS closure</td>
+</tr>
+<tr>
+<td>Cohen's κ on review decisions</td>
+<td><code>evaluation/reviewer_kappa.py</code></td>
+<td>50–100 real MergeRequest decisions (requires Milestone 2 first)</td>
+</tr>
+</tbody>
+</table>
+<p>Pre-register methodology in <code>evaluation/PROTOCOL.md</code> before running any eval.</p>
+<hr />
+<h2 id="tech-reference-card">Tech reference card<a class="headerlink" href="#tech-reference-card" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Background jobs (reconciliation, nanopub export)</td>
+<td>Celery (<code>heritage_graph/celery_app.py</code>)</td>
+</tr>
+<tr>
+<td>RDF graph queries</td>
+<td><code>apps/graph/kg_engine/store.py</code> (Oxigraph HTTP)</td>
+</tr>
+<tr>
+<td>SHACL validation</td>
+<td><code>pyshacl</code> (add to <code>requirements.txt</code>)</td>
+</tr>
+<tr>
+<td>DL reasoning</td>
+<td><code>hermit.jar</code> via <code>subprocess.run</code> or <code>owlready2</code></td>
+</tr>
+<tr>
+<td>SPARQL federation</td>
+<td><code>SPARQLWrapper</code></td>
+</tr>
+<tr>
+<td>DataCite DOI</td>
+<td><code>requests</code> + <code>DATACITE_API_KEY</code> env var</td>
+</tr>
+<tr>
+<td>ORCID OAuth</td>
+<td><code>requests</code> (manual code exchange)</td>
+</tr>
+<tr>
+<td>Content negotiation</td>
+<td><code>rdflib</code> for serialization</td>
+</tr>
+<tr>
+<td>Frontend data fetching</td>
+<td><code>useSession()</code> + <code>fetch(NEXT_PUBLIC_API_URL, {Authorization: Bearer})</code></td>
+</tr>
+<tr>
+<td>New shadcn components</td>
+<td><code>npx shadcn@latest add &lt;component&gt;</code></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../contribution-workflow/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Contribution workflow">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Contribution workflow
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../yaml-driven-schema/" class="md-footer__link md-footer__link--next" aria-label="Next: YAML-driven schema">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                YAML-driven schema
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

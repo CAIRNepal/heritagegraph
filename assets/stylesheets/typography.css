@@ -1,0 +1,232 @@
+/* HeritageGraph docs typography — the brand faces from DESIGN.md.
+   Cormorant Garamond SemiBold: page titles and h1–h3 only (Serif Threshold Rule).
+   Jost: body, navigation and labels. Geist Mono: code.
+   Fonts are self-hosted variable WOFF2 (latin + latin-ext); theme.font is off in
+   mkdocs.yml so Material does not also pull Roboto from Google. */
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("../fonts/cormorant-garamond-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("../fonts/cormorant-garamond-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/jost-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Jost";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/jost-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Jost";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/jost-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Jost";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/jost-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("../fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("../fonts/geist-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --md-text-font: "Jost";
+  --md-code-font: "Geist Mono";
+  --hg-display-font: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+}
+
+/* ---- Reading body ---------------------------------------------------- */
+
+.md-typeset {
+  font-size: 0.85rem;          /* 17px: Jost's small x-height needs it */
+  line-height: 1.65;
+  font-kerning: normal;
+}
+
+.md-typeset p,
+.md-typeset li {
+  text-wrap: pretty;
+}
+
+/* Keep running prose in a readable measure; tables and code keep full width. */
+.md-typeset > p,
+.md-typeset > ul,
+.md-typeset > ol,
+.md-typeset > blockquote,
+.md-typeset > .admonition,
+.md-typeset > details {
+  max-width: 72ch;
+}
+
+.md-typeset strong,
+.md-typeset b {
+  font-weight: 600;
+}
+
+/* ---- Headings -------------------------------------------------------- */
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--hg-display-font);
+  font-weight: 600;
+  text-wrap: balance;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h1 {
+  font-size: 2.5em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 1em;
+}
+
+.md-typeset h2 {
+  font-size: 1.85em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 2em 0 0.6em;
+}
+
+.md-typeset h3 {
+  font-size: 1.4em;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 1.8em 0 0.5em;
+}
+
+/* Below the serif threshold: Jost carries h4–h6. */
+.md-typeset h4,
+.md-typeset h5,
+.md-typeset h6 {
+  font-family: var(--md-text-font-family);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.md-typeset h4 {
+  font-size: 1.05em;
+  margin: 1.6em 0 0.4em;
+}
+
+.md-typeset h5,
+.md-typeset h6 {
+  font-size: 0.9em;
+  text-transform: none;
+  color: var(--md-default-fg-color--light);
+}
+
+/* ---- Code, tables, numbers ------------------------------------------ */
+
+.md-typeset code,
+.md-typeset kbd,
+.md-typeset pre {
+  font-variant-ligatures: none;
+}
+
+.md-typeset code {
+  font-size: 0.84em;
+}
+
+.md-typeset table:not([class]) {
+  font-size: 0.8rem;          /* 16px, not Material's 12.8px */
+  line-height: 1.5;
+}
+
+.md-typeset table:not([class]) th {
+  font-weight: 600;
+}
+
+.md-typeset table:not([class]) td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Chrome ---------------------------------------------------------- */
+
+/* Site name in the header is the wordmark. */
+.md-header__title .md-header__topic:first-child .md-ellipsis {
+  font-family: var(--hg-display-font);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.md-nav {
+  font-size: 0.75rem;          /* 15px, up from Material's 14px */
+  line-height: 1.45;
+}
+
+.md-nav__title {
+  font-weight: 600;
+}
+
+.md-tabs__link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  opacity: 1;
+}
+
+.md-footer-meta,
+.md-footer__title {
+  font-size: 0.7rem;
+}
+
+/* Code inside a serif heading: quieter than the heading, not a bold slab. */
+.md-typeset h1 code,
+.md-typeset h2 code,
+.md-typeset h3 code {
+  font-size: 0.6em;
+  font-weight: 400;
+  vertical-align: 0.15em;
+}
+
+@media screen and (max-width: 76.234375em) {
+  .md-header__title .md-header__topic:first-child .md-ellipsis {
+    font-size: 1rem;
+  }
+}
