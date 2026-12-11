@@ -38,7 +38,7 @@ export function toSuggestions(records: RecordCard[], language: RecordLanguage): 
       slug: r.slug,
       primary: ne ? r.nameNe : r.name,
       // The other-language name when we have one; otherwise the record's own name is enough.
-      secondary: ne ? r.name : r.nameNe,
+      secondary: r.matchedLabel ? `Also known as ${r.matchedLabel}` : ne ? r.name : r.nameNe,
       type: r.type,
       location: r.location,
       href: `/heritage/${r.slug}`,

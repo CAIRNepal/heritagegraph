@@ -92,3 +92,13 @@ describe("trapTabTarget", () => {
     expect(trapTabTarget({ index: -1, count: 0, shift: false })).toBeNull();
   });
 });
+
+describe("toSuggestions with a matched alias", () => {
+  it("says which alias matched instead of repeating the Nepali name", () => {
+    const rec = makeCard({ matched_label: "Pashupati Nath" });
+    expect(toSuggestions([rec], "en")[0].secondary).toBe("Also known as Pashupati Nath");
+  });
+  it("is unchanged when the name itself matched", () => {
+    expect(toSuggestions([makeCard({ matched_label: "" })], "en")[0].secondary).toBe("पशुपतिनाथ मन्दिर");
+  });
+});

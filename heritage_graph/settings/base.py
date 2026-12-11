@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "apps.heritage_data",
     "apps.dataset_submissions",
     "apps.cidoc_data",
+    "apps.search",
     "apps.document_processing",
     "apps.assistant",
     "apps.graph",
@@ -554,3 +555,14 @@ CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
 # Assistant counters must be shared across gunicorn workers. When true (set in
 # production.py) the assistant refuses requests unless the cache is Redis.
 ASSISTANT_REQUIRE_SHARED_CACHE = False
+
+
+# Search (apps/search). Keyword search needs nothing here. Semantic search also
+# needs PostgreSQL with pgvector and OPENROUTER_API_KEY.
+SEARCH_SEMANTIC_ENABLED = os.environ.get("SEARCH_SEMANTIC_ENABLED", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+SEARCH_EMBEDDING_MODEL = os.environ.get("SEARCH_EMBEDDING_MODEL", "baai/bge-m3")
+SEARCH_EMBEDDING_DIMENSIONS = int(os.environ.get("SEARCH_EMBEDDING_DIMENSIONS", "1024"))

@@ -403,6 +403,13 @@ def search_q(kind: Kind, q: str) -> Q:
         cond |= Q(**{f"{field}__icontains": q})
     # Labels hold Nepali / Newar names, so a Devanagari query matches them.
     cond |= Q(labels__icontains=q)
+    # The search index adds typo tolerance and alias matching. It only ever
+    # holds published records, and callers apply ``published`` on top.
+    from apps.search import services
+
+    ids = services.matching_ids(kind.key, q)
+    if ids:
+        cond |= Q(pk__in=ids)
     return cond
 
 
@@ -431,16 +438,57 @@ def _suggest_rank(q: str):
 def suggest(q: str, category: str = "", limit: int = 6) -> list[dict[str, Any]]:
     """Fast, ranked name suggestions for the search box.
 
-    Unlike the browse search this matches names (and Nepali labels) only, never
-    descriptions, runs one small query per kind with no counts, and ranks
-    prefix matches above substring matches. Results are cached per query.
+    Matches names, aliases and Nepali/Newar labels (never descriptions), ranks
+    exact then prefix then word-start then fuzzy, and caches per query. Uses the
+    search index (``apps.search``) once it has been built; until then it falls
+    back to a plain substring query on names.
     """
+    from apps.search import services, versioning
     from django.core.cache import cache
 
     q = " ".join((q or "").split())[:SUGGEST_MAX_CHARS]
     if len(q) < SUGGEST_MIN_CHARS:
         return []
     limit = min(max(1, limit), SUGGEST_MAX_LIMIT)
+    if not services.index_ready():
+        return _suggest_substring(q, category, limit)
+    key = "suggest:v2:" + hashlib.md5(
+        f"{versioning.current()}|{category}|{limit}|{q.casefold()}".encode()
+    ).hexdigest()
+    hit = cache.get(key)
+    if hit is not None:
+        return hit
+    results = _cards_for_matches(services.suggest_matches(q, category, limit))
+    cache.set(key, results, SUGGEST_CACHE_SECONDS)
+    return results
+
+
+def _cards_for_matches(matches) -> list[dict[str, Any]]:
+    """Cards for search matches, in match order, published records only."""
+    by_kind: dict[str, list[str]] = {}
+    for m in matches:
+        by_kind.setdefault(m.kind, []).append(m.object_id)
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for kind_key, ids in by_kind.items():
+        kind = KIND_BY_KEY[kind_key]
+        objs = list(published(kind).filter(pk__in=ids))
+        for obj, row in zip(objs, cards(kind, objs)):
+            row.pop("summary", None)  # not shown in a suggestion
+            rows[(kind_key, str(obj.pk))] = row
+    out = []
+    for m in matches:
+        row = rows.get((m.kind, m.object_id))
+        if row is None:
+            continue
+        # Say which alias matched when it is not the record's own name.
+        row["matched_label"] = "" if m.label.casefold() == row["name"].casefold() else m.label
+        out.append(row)
+    return out
+
+
+def _suggest_substring(q: str, category: str, limit: int) -> list[dict[str, Any]]:
+    from django.core.cache import cache
+
     key = "suggest:v1:" + hashlib.md5(
         f"{category}|{limit}|{q.casefold()}".encode()
     ).hexdigest()

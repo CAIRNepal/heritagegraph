@@ -1528,6 +1528,9 @@ def universal_search(request):
         },
     }
 
+    from apps.cidoc_data.public_catalog import KIND_BY_MODEL as catalog_kinds
+    from apps.search import services as search_services
+
     results = {}
 
     for key, cfg in search_map.items():
@@ -1539,6 +1542,13 @@ def universal_search(request):
         q_filter = Q()
         for field in fields:
             q_filter |= Q(**{f"{field}__icontains": q})
+        # Typos and aliases for the catalog kinds, from the search index. The
+        # ids are published records only; visibility is still applied below.
+        indexed_kind = catalog_kinds.get(model)
+        if indexed_kind is not None:
+            ids = search_services.matching_ids(indexed_kind.key, q)
+            if ids:
+                q_filter |= Q(pk__in=ids)
 
         queryset = apply_cidoc_retrieve_visibility(
             model.objects.filter(q_filter), request

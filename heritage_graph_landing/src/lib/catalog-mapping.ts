@@ -58,6 +58,7 @@ export function toCard(api: ApiCard): RecordCard {
     category: category(api.category),
     name: api.name,
     nameNe: api.name_ne,
+    matchedLabel: api.matched_label || undefined,
     summary: api.summary,
     type: api.type ? humanize(api.type) : api.class_label,
     location: api.location,

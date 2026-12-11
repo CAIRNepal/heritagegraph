@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from apps.cidoc_data import public_catalog as cat
+from apps.search import services as search_services
+from apps.search.dates import PERIOD_BY_KEY
 from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
@@ -42,6 +44,10 @@ def _order(qs, sort: str):
         OpenApiParameter("category", str, description="One of " + ", ".join(cat.CATEGORIES) + "; omit for all."),
         OpenApiParameter("q", str, description="Text search across names (including Nepali labels) and descriptions."),
         OpenApiParameter("has_image", bool, description="Only records with a credited image."),
+        OpenApiParameter("place", str, description="Only records at this place (a value from the facets)."),
+        OpenApiParameter("type", str, description="Only records of this type (a value from the facets)."),
+        OpenApiParameter("period", str, description="before-1000, 1000-1500, 1500-1768, 1768-1950 or after-1950."),
+        OpenApiParameter("facets", bool, description="Include facet counts for the current search."),
         OpenApiParameter("sort", str, description="name (default) or recent."),
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description=f"Default {DEFAULT_PAGE_SIZE}, maximum {MAX_PAGE_SIZE}."),
@@ -56,6 +62,14 @@ def public_records(request):
     sort = (request.GET.get("sort") or "name").strip()
     has_image = (request.GET.get("has_image") or "").lower() in ("1", "true", "yes")
 
+    place = (request.GET.get("place") or "").strip()
+    type_ = (request.GET.get("type") or "").strip()
+    period = (request.GET.get("period") or "").strip()
+    want_facets = (request.GET.get("facets") or "").lower() in ("1", "true", "yes")
+    if period and period not in PERIOD_BY_KEY:
+        return Response({"error": f"Unknown period '{period}'."}, status=400)
+    faceted = bool(place or type_ or period)
+
     if category and category not in cat.CATEGORIES:
         return Response({"error": f"Unknown category '{category}'."}, status=400)
     if sort not in SORTS:
@@ -69,10 +83,22 @@ def public_records(request):
     if page * size > MAX_WINDOW:
         return Response({"error": "Page is too deep; narrow the search."}, status=400)
 
+    conditions: dict[object, object] = {}
+
     def queryset(kind):
         qs = cat.published(kind)
         if q:
-            qs = qs.filter(cat.search_q(kind, q)).distinct()
+            # Built once per kind: the search index lookup behind it is not free.
+            if kind.key not in conditions:
+                conditions[kind.key] = cat.search_q(kind, q)
+            qs = qs.filter(conditions[kind.key]).distinct()
+        if faceted:
+            # Facet filters come from the search index (published rows only).
+            if ("facet", kind.key) not in conditions:
+                conditions[("facet", kind.key)] = search_services.filter_ids(
+                    kind.key, place=place, type_=type_, period=period
+                )
+            qs = qs.filter(pk__in=conditions[("facet", kind.key)])
         if has_image:
             qs = qs.exclude(media=[])
         return qs
@@ -103,18 +129,22 @@ def public_records(request):
     rows = [row for _, row in keyed]
     results = rows[(page - 1) * size : window]
 
-    return Response(
-        {
-            "q": q,
-            "category": category,
-            "counts": counts,
-            "total": total,
-            "page": page,
-            "page_size": size,
-            "total_pages": max(1, -(-total // size)),
-            "results": results,
-        }
-    )
+    payload = {
+        "q": q,
+        "category": category,
+        "counts": counts,
+        "total": total,
+        "page": page,
+        "page_size": size,
+        "total_pages": max(1, -(-total // size)),
+        "results": results,
+    }
+    if want_facets:
+        # Additive: only present when asked for, so existing clients see no change.
+        payload["facets"] = search_services.facets_for(
+            q, category=category, place=place, type_=type_, period=period
+        )
+    return Response(payload)
 
 
 @extend_schema(
@@ -131,6 +161,14 @@ def public_records(request):
 @_cache
 def public_suggest(request):
     category = (request.GET.get("category") or "").strip()
+    place = (request.GET.get("place") or "").strip()
+    type_ = (request.GET.get("type") or "").strip()
+    period = (request.GET.get("period") or "").strip()
+    want_facets = (request.GET.get("facets") or "").lower() in ("1", "true", "yes")
+    if period and period not in PERIOD_BY_KEY:
+        return Response({"error": f"Unknown period '{period}'."}, status=400)
+    faceted = bool(place or type_ or period)
+
     if category and category not in cat.CATEGORIES:
         return Response({"error": f"Unknown category '{category}'."}, status=400)
     limit = _int(request, "limit", 6)

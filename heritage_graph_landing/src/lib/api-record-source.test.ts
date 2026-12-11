@@ -104,3 +104,34 @@ describe("cards", () => {
     expect(await apiRecordSource.cards(ids)).toHaveLength(12);
   });
 });
+
+describe("browse facets", () => {
+  it("asks for facets, passes the filters and maps the counts", async () => {
+    fetchCatalogList.mockResolvedValue(
+      list([apiCard()], {
+        facets: {
+          kind: [{ kind: "structure", count: 3 }],
+          place: [{ place: "Kathmandu", count: 3 }],
+          type: [{ type: "temple", count: 2 }],
+          period: [
+            { period: "before-1000", count: 0 },
+            { period: "1500-1768", count: 2 },
+          ],
+        },
+      }),
+    );
+    const r = await apiRecordSource.browse({ q: "temple", place: "Kathmandu", period: "1500-1768" });
+    expect(fetchCatalogList).toHaveBeenCalledWith(
+      expect.objectContaining({ place: "Kathmandu", period: "1500-1768", facets: true }),
+    );
+    expect(r.facets.place).toEqual([{ value: "Kathmandu", count: 3 }]);
+    expect(r.facets.type).toEqual([{ value: "temple", count: 2 }]);
+    // empty buckets are dropped: they would be dead links
+    expect(r.facets.period).toEqual([{ value: "1500-1768", count: 2 }]);
+  });
+
+  it("returns empty facets when the backend sends none", async () => {
+    fetchCatalogList.mockResolvedValue(list([apiCard()]));
+    expect((await apiRecordSource.browse()).facets).toEqual({ place: [], type: [], period: [] });
+  });
+});

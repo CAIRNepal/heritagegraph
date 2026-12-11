@@ -37,3 +37,25 @@ describe("buildExploreHref", () => {
     expect(buildExploreHref({ page: 2 })).toBe("/explore?page=2");
   });
 });
+
+describe("facet parameters", () => {
+  it("accepts a place, a type and a known period", () => {
+    expect(parseExploreParams({ place: " Patan ", type: "stupa", period: "1500-1768" })).toMatchObject({
+      place: "Patan",
+      type: "stupa",
+      period: "1500-1768",
+    });
+  });
+
+  it("drops an unknown period and bounds long values", () => {
+    expect(parseExploreParams({ period: "medieval" }).period).toBeUndefined();
+    expect(parseExploreParams({ place: "x".repeat(500) }).place).toHaveLength(100);
+  });
+
+  it("round-trips through the URL and resets paging when callers ask", () => {
+    const href = buildExploreHref({ q: "temple", place: "Patan", type: "stupa", period: "1768-1950", page: 1 });
+    expect(href).toBe("/explore?q=temple&place=Patan&type=stupa&period=1768-1950");
+    const sp = Object.fromEntries(new URL(href, "http://x").searchParams);
+    expect(parseExploreParams(sp)).toMatchObject({ q: "temple", place: "Patan", type: "stupa", period: "1768-1950" });
+  });
+});

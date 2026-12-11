@@ -149,6 +149,8 @@ export interface RecordCard {
   category: HeritageCategory;
   name: string;
   nameNe: string;
+  /** The alias that matched a search, when it differs from the name. */
+  matchedLabel?: string;
   summary: string;
   /** Short kind label, e.g. "Temple" or "Festival". */
   type: string;

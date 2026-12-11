@@ -36,6 +36,8 @@ export interface ApiCard {
   type: string;
   location: string;
   image: ApiImage | null;
+  /** The alias or label that matched a suggestion, when it is not the record's own name. */
+  matched_label?: string;
 }
 
 /**
@@ -103,7 +105,19 @@ export interface ApiList {
   page_size: number;
   total_pages: number;
   results: ApiCard[];
+  /** Present when the request asked for `facets`. */
+  facets?: ApiFacets;
 }
+
+export interface ApiFacets {
+  kind: { kind: string; count: number }[];
+  place: { place: string; count: number }[];
+  type: { type: string; count: number }[];
+  period: { period: string; count: number }[];
+}
+
+export const PERIOD_KEYS = ["before-1000", "1000-1500", "1500-1768", "1768-1950", "after-1950"] as const;
+export type PeriodKey = (typeof PERIOD_KEYS)[number];
 
 export interface ListParams {
   category?: string;
@@ -112,6 +126,11 @@ export interface ListParams {
   sort?: "name" | "recent";
   page?: number;
   pageSize?: number;
+  place?: string;
+  type?: string;
+  period?: PeriodKey;
+  /** Ask for facet counts for this search. */
+  facets?: boolean;
 }
 
 export class CatalogNotFoundError extends Error {
@@ -197,6 +216,10 @@ export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
   if (p.sort) params.set("sort", p.sort);
   if (p.page && p.page > 1) params.set("page", String(p.page));
   if (p.pageSize) params.set("page_size", String(p.pageSize));
+  if (p.place) params.set("place", p.place);
+  if (p.type) params.set("type", p.type);
+  if (p.period) params.set("period", p.period);
+  if (p.facets) params.set("facets", "1");
   return request<ApiList>(BASE, params, "catalog list");
 }
 

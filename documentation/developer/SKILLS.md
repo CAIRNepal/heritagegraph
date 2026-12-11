@@ -133,6 +133,17 @@ Guided contributor paths and the LinkML-driven **`OntologyForm`** share the **sc
 | Public | `external_ids.dbpedia` and `external_ids.wikipedia` on `/cidoc/public/records/<ref>/`; shown in the landing record's "About this record" |
 | Tests | `cidoc_data/test_dbpedia.py` (no network) |
 
+### Search Service (typo-tolerant suggest, facets, retrieval) — Working
+
+| Layer | Files |
+|-------|-------|
+| Service | `apps/search/services.py` (`suggest_matches`, `search`, `retrieve`, `vocabulary`) |
+| Index | `apps/search/indexing.py`, `signals.py`, `manage.py search_reindex` |
+| API | `GET /api/v1/search/`, `/search/vocabulary/`, `POST /search/click/`; browse filters on `/cidoc/public/records/` |
+| AI | assistant retrieval, `mcp_server.py`, optional pgvector (`semantic.py`) |
+| Tests | `apps.search`, golden set in `apps/search/fixtures/` |
+| Reference | `documentation/developer/SEARCH_SERVICE.md` |
+
 ### Cross-Model Search — Working
 
 | Layer | Files |

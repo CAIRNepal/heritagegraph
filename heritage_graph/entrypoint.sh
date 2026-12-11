@@ -92,6 +92,14 @@ else
     exit 1
 fi
 
+# Build the search index on first start. Later saves keep it current through
+# signals; `manage.py search_reindex` rebuilds it after bulk or SQL edits.
+if python manage.py search_reindex --if-empty; then
+    log_info "Search index ready."
+else
+    log_warn "Search index build failed; search falls back to substring matching."
+fi
+
 # ================================================================
 # Collect static files (production only)
 # ================================================================

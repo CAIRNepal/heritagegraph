@@ -1,0 +1,18 @@
+[
+  {"q": "Pashupatinath", "expect": ["Pashupatinath Temple"], "max_rank": 1, "group": "exact"},
+  {"q": "pashupatinath temple", "expect": ["Pashupatinath Temple"], "max_rank": 1, "group": "exact"},
+  {"q": "Swayambhunath", "expect": ["Swayambhunath Stupa"], "max_rank": 1, "group": "prefix"},
+  {"q": "Bhaktapur", "expect": ["Bhaktapur Durbar Square"], "max_rank": 2, "group": "prefix"},
+  {"q": "Swoyambhu", "expect": ["Swayambhunath Stupa"], "max_rank": 3, "group": "variant"},
+  {"q": "Pashupathinath", "expect": ["Pashupatinath Temple"], "max_rank": 3, "group": "typo"},
+  {"q": "Bhaktpur Durbar", "expect": ["Bhaktapur Durbar Square"], "max_rank": 3, "group": "typo"},
+  {"q": "Patan Durbar", "expect": ["Pāṭan Durbar Square"], "max_rank": 1, "group": "accent"},
+  {"q": "patan", "expect": ["Pāṭan Durbar Square"], "max_rank": 2, "group": "accent"},
+  {"q": "Prithivi Narayan Shah", "expect": ["Prithvi Narayan Shah"], "max_rank": 1, "group": "alias"},
+  {"q": "Lord of Animals", "expect": ["Pashupati"], "max_rank": 3, "group": "alias"},
+  {"q": "Kathmandu temple", "expect": ["Pashupatinath Temple"], "max_rank": 3, "group": "place"},
+  {"q": "stupa", "expect": ["Swayambhunath Stupa", "Boudhanath Stupa"], "max_rank": 3, "group": "type"},
+  {"q": "chariot festival", "expect": ["Indra Jatra"], "max_rank": 2, "group": "description"},
+  {"q": "इन्द्रजात्रा", "expect": ["Indra Jatra"], "max_rank": 1, "group": "devanagari"},
+  {"q": "\"durbar square\" -bhaktapur", "expect": ["Pāṭan Durbar Square"], "max_rank": 1, "group": "operators"}
+]

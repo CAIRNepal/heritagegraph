@@ -1,3 +1,4 @@
+import type { PeriodKey } from "./catalog-api";
 import type { HeritageCategory, HeritageRecord, RecordCard } from "./heritage-record";
 
 export interface ListOptions {
@@ -13,6 +14,9 @@ export interface BrowseParams {
   page?: number;
   pageSize?: number;
   sort?: "name" | "recent";
+  place?: string;
+  type?: string;
+  period?: PeriodKey;
 }
 
 export interface BrowseResult {
@@ -22,6 +26,14 @@ export interface BrowseResult {
   totalPages: number;
   /** Result count per category for the current query, for the category tabs. */
   counts: Record<HeritageCategory, number>;
+  /** Facet counts for the current search: place, type and period. */
+  facets: BrowseFacets;
+}
+
+export interface BrowseFacets {
+  place: { value: string; count: number }[];
+  type: { value: string; count: number }[];
+  period: { value: PeriodKey; count: number }[];
 }
 
 /**
