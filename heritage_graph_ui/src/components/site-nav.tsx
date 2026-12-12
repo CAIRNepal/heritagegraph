@@ -41,6 +41,7 @@ const PRIMARY = [
   { key: 'heritageMuseum', href: '/heritage-museum' },
   { key: 'stories', href: '/stories' },
   { key: 'contribute', href: '/contribute' },
+  { key: 'survey', href: '/survey' },
   { key: 'dashboard', href: '/dashboard' },
 ] as const;
 
