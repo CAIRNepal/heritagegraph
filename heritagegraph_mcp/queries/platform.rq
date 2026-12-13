@@ -1,0 +1,231 @@
+# Queries over the HeritageGraph platform's public graph, written in the terms
+# its data actually uses (see data/platform/graph-profile.json). Each one was
+# run against the platform's public graph before it was added.
+
+# id: structures_dedicated_to
+# question: Which temples or shrines are dedicated to a given deity?
+# keywords: temple, shrine, dedicated, deity, god, goddess, worshipped
+# notes: Resolve the deity's name to an IRI with find_entities first.
+# param: deity iri Deity IRI
+# range: deity hg:Deity
+# param: limit int Max rows = 50
+# example: {"deity": "https://cair-nepal.org/heritagegraph/resource/deity/58"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?structure ?structureLabel ?placeLabel WHERE {
+  ?structure hg:dedicated_to {{deity}} .
+  OPTIONAL { ?structure rdfs:label ?structureLabel FILTER(LANGMATCHES(LANG(?structureLabel), "en")) }
+  OPTIONAL { ?structure rdfs:label ?structureLabel }  # no English label: any language
+  OPTIONAL { ?structure crm:P55_has_current_location ?place .
+             ?place rdfs:label ?placeLabel FILTER(LANGMATCHES(LANG(?placeLabel), "en")) }
+} ORDER BY ?structureLabel LIMIT {{limit}}
+
+# id: records_in_place
+# question: What heritage is recorded in a given place, including places inside it?
+# keywords: located, place, city, district, town, temples, sites, monuments
+# notes: Follows crm:P55_has_current_location to the record's place, then hg:located_in upwards,
+# notes: so asking about a district also finds temples in its towns.
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# param: limit int Max rows = 100
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?record ?recordLabel ?type ?inPlaceLabel WHERE {
+  ?record crm:P55_has_current_location ?inPlace .
+  ?inPlace hg:located_in* {{place}} .
+  ?record a ?type .
+  OPTIONAL { ?record rdfs:label ?recordLabel FILTER(LANGMATCHES(LANG(?recordLabel), "en")) }
+  OPTIONAL { ?record rdfs:label ?recordLabel }  # no English label: any language
+  OPTIONAL { ?inPlace rdfs:label ?inPlaceLabel FILTER(LANGMATCHES(LANG(?inPlaceLabel), "en")) }
+  OPTIONAL { ?inPlace rdfs:label ?inPlaceLabel }  # no English label: any language
+} ORDER BY ?inPlaceLabel ?recordLabel LIMIT {{limit}}
+
+# id: places_within
+# question: Which places are inside a given place?
+# keywords: within, inside, contains, towns, villages, municipalities, districts, part of
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# param: limit int Max rows = 100
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?inner ?innerLabel ?directlyInLabel WHERE {
+  ?inner hg:located_in+ {{place}} ;
+         hg:located_in ?directlyIn .
+  OPTIONAL { ?inner rdfs:label ?innerLabel FILTER(LANGMATCHES(LANG(?innerLabel), "en")) }
+  OPTIONAL { ?inner rdfs:label ?innerLabel }  # no English label: any language
+  OPTIONAL { ?directlyIn rdfs:label ?directlyInLabel FILTER(LANGMATCHES(LANG(?directlyInLabel), "en")) }
+  OPTIONAL { ?directlyIn rdfs:label ?directlyInLabel }  # no English label: any language
+} ORDER BY ?innerLabel LIMIT {{limit}}
+
+# id: records_of_tradition
+# question: What belongs to a given religious tradition: its temples and its deities?
+# keywords: tradition, religion, faith, belong, associated, related, temples, places of worship
+# param: tradition iri Religious tradition IRI
+# range: tradition hg:ReligiousTradition
+# param: limit int Max rows = 100
+# example: {"tradition": "https://cair-nepal.org/heritagegraph/resource/tradition/48"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?record ?recordLabel ?type WHERE {
+  ?record hg:hasReligiousTradition {{tradition}} ;
+          a ?type .
+  OPTIONAL { ?record rdfs:label ?recordLabel FILTER(LANGMATCHES(LANG(?recordLabel), "en")) }
+  OPTIONAL { ?record rdfs:label ?recordLabel }  # no English label: any language
+} ORDER BY ?type ?recordLabel LIMIT {{limit}}
+
+# id: record_for_wikidata_item
+# question: Which record matches a given Wikidata item?
+# keywords: wikidata, qid, identifier, match, same as, external
+# notes: Give the full item IRI, e.g. http://www.wikidata.org/entity/Q4700324.
+# param: item iri Wikidata item IRI
+# example: {"item": "http://www.wikidata.org/entity/Q4700324"}
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?record ?recordLabel ?type WHERE {
+  ?record skos:exactMatch {{item}} ;
+          a ?type .
+  OPTIONAL { ?record rdfs:label ?recordLabel }
+} LIMIT 10
+
+# id: structures_on_map
+# question: Where on a map are the structures in a given place, with photographs?
+# keywords: map, coordinates, location, where, photo, picture, image, point
+# notes: Coordinates are WKT points ("POINT(lon lat)"); photographs are image URLs.
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# param: limit int Max rows = 100
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX schema: <http://schema.org/>
+SELECT DISTINCT ?structure ?structureLabel ?wkt ?image WHERE {
+  ?structure a hg:ArchitecturalStructure ;
+             crm:P55_has_current_location/hg:located_in* {{place}} ;
+             geo:asWKT ?wkt .
+  OPTIONAL { ?structure schema:image ?image }
+  OPTIONAL { ?structure rdfs:label ?structureLabel FILTER(LANGMATCHES(LANG(?structureLabel), "en")) }
+  OPTIONAL { ?structure rdfs:label ?structureLabel }  # no English label: any language
+} ORDER BY ?structureLabel LIMIT {{limit}}
+
+# id: deities_with_temples
+# question: Which deities have temples dedicated to them, and how many?
+# keywords: deities, gods, goddesses, how many, count, temples, dedicated, most
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# Some deities have only Nepali labels (Shiva is शिव), so fall back to any label.
+SELECT ?deity (SAMPLE(COALESCE(?en, ?any)) AS ?deityLabel) (COUNT(DISTINCT ?structure) AS ?temples) WHERE {
+  ?structure hg:dedicated_to ?deity .
+  OPTIONAL { ?deity rdfs:label ?en FILTER(LANGMATCHES(LANG(?en), "en")) }
+  OPTIONAL { ?deity rdfs:label ?en }  # no English label: any language
+  OPTIONAL { ?deity rdfs:label ?any }
+} GROUP BY ?deity ORDER BY DESC(?temples) LIMIT 100
+
+# id: festivals_recorded
+# question: Which festivals are recorded?
+# keywords: festivals, jatra, celebrations, list, all
+# param: limit int Max rows = 200
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?festival ?festivalLabel WHERE {
+  ?festival a hg:Festival .
+  OPTIONAL { ?festival rdfs:label ?festivalLabel FILTER(LANGMATCHES(LANG(?festivalLabel), "en")) }
+  OPTIONAL { ?festival rdfs:label ?festivalLabel }  # no English label: any language
+} ORDER BY ?festivalLabel LIMIT {{limit}}
+
+# id: deities_recorded
+# question: Which deities are recorded?
+# keywords: deities, gods, goddesses, list, all, know
+# param: limit int Max rows = 200
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?deity ?deityLabel WHERE {
+  ?deity a hg:Deity .
+  OPTIONAL { ?deity rdfs:label ?deityLabel FILTER(LANGMATCHES(LANG(?deityLabel), "en")) }
+  OPTIONAL { ?deity rdfs:label ?deityLabel }  # no English label: any language
+} ORDER BY ?deityLabel LIMIT {{limit}}
+
+# id: traditions_recorded
+# question: Which religious traditions are recorded?
+# keywords: traditions, religions, faiths, list, all
+# param: limit int Max rows = 200
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?tradition ?traditionLabel WHERE {
+  ?tradition a hg:ReligiousTradition .
+  OPTIONAL { ?tradition rdfs:label ?traditionLabel FILTER(LANGMATCHES(LANG(?traditionLabel), "en")) }
+  OPTIONAL { ?tradition rdfs:label ?traditionLabel }  # no English label: any language
+} ORDER BY ?traditionLabel LIMIT {{limit}}
+
+# id: festival_parts
+# question: Which festivals or days are part of a given festival?
+# keywords: part, parts, days, includes, within, made up of
+# notes: Follows crm:P9i_forms_part_of, e.g. the days of Tihar.
+# param: festival iri Festival IRI
+# range: festival hg:Festival
+# param: limit int Max rows = 100
+# example: {"festival": "https://cair-nepal.org/heritagegraph/resource/festival/38"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?part ?partLabel WHERE {
+  ?part crm:P9i_forms_part_of {{festival}} .
+  OPTIONAL { ?part rdfs:label ?partLabel FILTER(LANGMATCHES(LANG(?partLabel), "en")) }
+  OPTIONAL { ?part rdfs:label ?partLabel }  # no English label: any language
+} ORDER BY ?partLabel LIMIT {{limit}}
+
+# id: count_records_in_place
+# question: How many temples and other heritage records are located in a given place?
+# keywords: how many, number, count, temples, sites, located, district, city
+# notes: Counts records in the place and in every place inside it.
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT (COUNT(DISTINCT ?record) AS ?records) WHERE {
+  ?record crm:P55_has_current_location ?inPlace .
+  ?inPlace hg:located_in* {{place}} .
+}
+
+# id: count_places_within
+# question: How many places are inside a given place?
+# keywords: how many, number, count, places, towns, villages, within, inside
+# param: place iri Place IRI
+# range: place crm:E53_Place
+# example: {"place": "https://cair-nepal.org/heritagegraph/resource/location/195"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT (COUNT(DISTINCT ?inner) AS ?places) WHERE {
+  ?inner hg:located_in+ {{place}} .
+}
+
+# id: counts_by_type
+# question: How many festivals, deities, temples, places and traditions are recorded?
+# keywords: how many, number, count, festivals, deities, temples, structures, places, traditions, recorded, total
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?type (COUNT(DISTINCT ?record) AS ?records) WHERE {
+  VALUES ?type { hg:ArchitecturalStructure hg:Festival hg:Deity hg:ReligiousTradition crm:E53_Place crm:E21_Person }
+  ?record a ?type .
+} GROUP BY ?type ORDER BY DESC(?records)
+
+# id: deities_of_tradition
+# question: Which deities are part of a given religious tradition?
+# keywords: deities, gods, goddesses, religion, worshipped
+# param: tradition iri Religious tradition IRI
+# range: tradition hg:ReligiousTradition
+# param: limit int Max rows = 100
+# example: {"tradition": "https://cair-nepal.org/heritagegraph/resource/tradition/48"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?deity ?deityLabel WHERE {
+  ?deity hg:hasReligiousTradition {{tradition}} ;
+         a hg:Deity .
+  OPTIONAL { ?deity rdfs:label ?deityLabel FILTER(LANGMATCHES(LANG(?deityLabel), "en")) }
+  OPTIONAL { ?deity rdfs:label ?deityLabel }  # no English label: any language
+} ORDER BY ?deityLabel LIMIT {{limit}}

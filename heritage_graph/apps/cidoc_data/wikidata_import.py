@@ -141,8 +141,12 @@ def _point(ent: dict) -> str:
 
 
 def _name(ent: dict) -> str:
+    # Wikidata now keeps many items' default name under "mul" (Shiva, Q11378,
+    # has mul "Shiva" and no "en"); without it such a record was named only in
+    # Nepali and an English search found nothing.
     labels = ent.get("labels") or {}
-    return (labels.get("en") or labels.get("ne") or "").strip()[:200]
+    name = labels.get("en") or labels.get("mul") or labels.get("ne") or ""
+    return name.strip()[:200]
 
 
 def ensure_data_source(retrieved: str) -> DataSource:

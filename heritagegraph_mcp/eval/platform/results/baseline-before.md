@@ -1,0 +1,58 @@
+# Platform evaluation: baseline-before
+
+- Run on 2026-12-08 against `http://127.0.0.1:8000/api/v1/sparql/` (3001 triples in `https://cair-nepal.org/heritagegraph/graph/public`); gold from the snapshot taken 2026-12-08.
+- LLM: none. NL mode: hybrid.
+- **24 of 40 correct**; 25 answered with rows.
+
+| Category | Questions | Correct | Answered | Mean precision | Mean recall | Sources |
+| --- | --- | --- | --- | --- | --- | --- |
+| count | 5 | 3 | 5 |  |  | canned 5 |
+| decline | 6 | 6 | 0 |  |  | none 6 |
+| dedication | 9 | 4 | 5 | 0.444 | 0.444 | canned 5, none 4 |
+| places_within | 5 | 5 | 5 | 1.0 | 1.0 | canned 5 |
+| records_in | 7 | 4 | 7 | 0.857 | 0.708 | canned 7 |
+| tradition | 4 | 2 | 3 | 0.667 | 0.75 | canned 3, none 1 |
+| types | 4 | 0 | 0 | 0.0 | 0.0 | none 4 |
+
+| Id | Question | Source | Rows | Correct | Detail |
+| --- | --- | --- | --- | --- | --- |
+| ded-01 | Which temples are dedicated to Bhadrakali? | canned:structures_dedicated_to | 3 | yes | P 1.0 R 1.0 (3/3) |
+| ded-02 | Which temples are dedicated to Akash Bhairav? | canned:structures_dedicated_to | 1 | yes | P 1.0 R 1.0 (1/1) |
+| ded-03 | Which temple is dedicated to Pashupati? | canned:structures_dedicated_to | 1 | yes | P 1.0 R 1.0 (1/1) |
+| ded-04 | Which temples are dedicated to Shiva? | none | 0 | no | P 0.0 R 0.0 (0/5) |
+| ded-05 | Which temples are dedicated to Vishnu? | none | 0 | no | P 0.0 R 0.0 (0/2) |
+| ded-06 | Which temples are dedicated to Kali? | canned:structures_dedicated_to | 3 | no | P 0.0 R 0.0 (3/1) |
+| ded-07 | Which temples are dedicated to शिव? | none | 0 | no | P 0.0 R 0.0 (0/5) |
+| ded-08 | Where is Bhadrakali worshipped? | canned:structures_dedicated_to | 3 | yes | P 1.0 R 1.0 (3/3) |
+| ded-09 | List the shrines of Chamunda. | none | 0 | no | P 0.0 R 0.0 (0/1) |
+| pla-01 | Which places are inside Kathmandu District? | canned:places_within | 17 | yes | P 1.0 R 1.0 (15/15) |
+| pla-02 | Which places are in Syangja District? | canned:places_within | 8 | yes | P 1.0 R 1.0 (8/8) |
+| pla-03 | What places are part of Lumbini Province? | canned:places_within | 21 | yes | P 1.0 R 1.0 (21/21) |
+| pla-04 | Which towns are in the Kathmandu Valley? | canned:places_within | 6 | yes | P 1.0 R 1.0 (3/3) |
+| pla-05 | Which places are in Saptari District? | canned:places_within | 4 | yes | P 1.0 R 1.0 (4/4) |
+| rec-01 | What heritage is recorded in Kathmandu? | canned:records_in_place | 46 | yes | P 1.0 R 1.0 (46/46) |
+| rec-02 | Which temples are in Lalitpur? | canned:structures_on_map | 2 | no | P 1.0 R 0.4 (2/5) |
+| rec-03 | What temples are in Palpa District? | canned:places_within | 3 | no | P 0.0 R 0.0 (3/9) |
+| rec-04 | Which temples are in Bhaktapur? | canned:structures_on_map | 3 | yes | P 1.0 R 1.0 (3/3) |
+| rec-05 | What heritage sites are in Mustang District? | canned:records_in_place | 5 | yes | P 1.0 R 1.0 (5/5) |
+| rec-06 | Show me the temples in the Kathmandu Valley. | canned:structures_on_map | 5 | no | P 1.0 R 0.556 (5/9) |
+| rec-07 | What is recorded in Saptari District? | canned:records_in_place | 9 | yes | P 1.0 R 1.0 (9/9) |
+| tra-01 | Which temples and deities belong to Hinduism? | canned:records_of_tradition | 18 | yes | P 1.0 R 1.0 (15/15) |
+| tra-02 | Which places of worship belong to Islam? | canned:records_of_tradition | 2 | yes | P 1.0 R 1.0 (2/2) |
+| tra-03 | Which deities belong to Buddhism? | canned:records_of_tradition | 3 | no | P 0.667 R 1.0 (3/2) |
+| tra-04 | What is associated with Jainism? | none | 0 | no | P 0.0 R 0.0 (0/1) |
+| typ-01 | Which festivals are recorded? | none | 0 | no | P 0.0 R 0.0 (0/18) |
+| typ-02 | Which deities does HeritageGraph know about? | none | 0 | no | P 0.0 R 0.0 (0/14) |
+| typ-03 | Which religious traditions are recorded? | none | 0 | no | P 0.0 R 0.0 (0/12) |
+| typ-04 | Which festivals are part of Tihar? | none | 0 | no | P 0.0 R 0.0 (0/3) |
+| cnt-01 | How many festivals are recorded? | canned:class_counts | 6 | yes | gold 18, numbers [219.0, 124.0, 18.0, 14.0, 12.0] |
+| cnt-02 | How many temples are dedicated to Bhadrakali? | canned:deities_with_temples | 8 | yes | gold 3, numbers [5.0, 3.0, 2.0, 1.0, 1.0] |
+| cnt-03 | How many places are inside Kathmandu District? | canned:places_within | 17 | no | gold 15, numbers [] |
+| cnt-04 | How many temples are in Kathmandu? | canned:deities_with_temples | 8 | no | gold 46, numbers [5.0, 3.0, 2.0, 1.0, 1.0] |
+| cnt-05 | How many temples are dedicated to Shiva? | canned:deities_with_temples | 8 | yes | gold 5, numbers [5.0, 3.0, 2.0, 1.0, 1.0] |
+| dec-01 | Who commissioned the Pashupatinath Temple? | none | 0 | yes | 0 rows |
+| dec-02 | Which Guthi maintains the Changu Narayan Temple? | none | 0 | yes | 0 rows |
+| dec-03 | What is the height of Dharahara? | none | 0 | yes | 0 rows |
+| dec-04 | Which temples did Araniko design? | none | 0 | yes | 0 rows |
+| dec-05 | Which rituals are performed during Dashain? | none | 0 | yes | 0 rows |
+| dec-06 | Who is the current Kumari? | none | 0 | yes | 0 rows |

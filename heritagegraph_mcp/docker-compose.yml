@@ -1,0 +1,29 @@
+# Local development only: the MCP server with its own Oxigraph store.
+# Load data once with scripts/load_oxigraph.sh. In production the server reads
+# the platform's graph through its CARE proxy (the `mcp` service in
+# docker-compose-dokploy.yml at the repository root), never a store of its own.
+services:
+  oxigraph:
+    # Same pin as the platform: the store format changes between versions.
+    image: oxigraph/oxigraph:0.5.9
+    command: ["serve", "--location", "/data", "--bind", "0.0.0.0:7878"]
+    volumes: [oxigraph:/data]
+    ports: ["127.0.0.1:7878:7878"]
+  mcp:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MCP_TRANSPORT: streamable-http
+      HG_KG_BACKEND: sparql
+      HG_SPARQL_ENDPOINT: http://oxigraph:7878/query
+      # The demo data is loaded into the default graph, not graph/public.
+      HG_DEFAULT_GRAPH: ""
+      HG_GRAPH_PROFILE: none
+    volumes: [learned:/var/lib/heritagegraph]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [oxigraph]
+volumes:
+  oxigraph:
+  learned:
