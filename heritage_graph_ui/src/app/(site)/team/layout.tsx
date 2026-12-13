@@ -12,34 +12,28 @@ import type { Metadata } from 'next';
 /* ── Canonical team data — kept in sync with page.tsx ── */
 const teamData = [
   {
-    name: 'Dr. Tek Raj Chhetri',
-    jobTitle: 'Project Lead | Researcher in AI and Digital Heritage',
-    url: 'http://www.cair-nepal.org/team/members/tek-raj-chhetri/',
-    image: '/cair-logo/tekraj.jpeg',
-  },
-  {
-    name: 'Dr. Semih Yumusak',
-    jobTitle: 'Advisor | Semantic Web and Knowledge Graph Expert',
-    url: 'http://www.cair-nepal.org/team/members/dr-semih-yumusak/',
-    image: '/cair-logo/semih.jpeg',
-  },
-  {
     name: 'Nabin Oli',
-    jobTitle: 'Machine Learning Researcher | Data & Graph Modeling',
+    jobTitle: 'Lead Developer and Researcher',
     url: 'http://www.cair-nepal.org/team/members/nabin-oli/',
     image: '/cair-logo/nabin.jpeg',
   },
   {
     name: 'Niraj Karki',
-    jobTitle: 'Software Engineer | Backend & Infrastructure',
+    jobTitle: 'Co-Lead Developer and Researcher',
     url: 'http://www.cair-nepal.org/team/members/niraj-karki/',
     image: '/cair-logo/niraj.jpeg',
   },
   {
-    name: 'Anu Sapkota',
-    jobTitle: 'Researcher | Cultural Heritage & Knowledge Systems',
-    url: 'http://www.cair-nepal.org/team/members/anu-sapkota/',
-    image: '/cair-logo/anu_sapkota.jpeg',
+    name: 'Dr. Semih Yumusak',
+    jobTitle: 'Researcher | Contributed to development and code review',
+    url: 'http://www.cair-nepal.org/team/members/dr-semih-yumusak/',
+    image: '/cair-logo/semih.jpeg',
+  },
+  {
+    name: 'Dr. Tek Raj Chhetri',
+    jobTitle: 'Supervisor',
+    url: 'http://www.cair-nepal.org/team/members/tek-raj-chhetri/',
+    image: '/cair-logo/tekraj.jpeg',
   },
 ];
 
@@ -60,7 +54,6 @@ export const metadata: Metadata = {
     'Semih Yumusak',
     'Nabin Oli',
     'Niraj Karki',
-    'Anu Sapkota',
   ],
   openGraph: {
     title: 'Our Team — HeritageGraph',

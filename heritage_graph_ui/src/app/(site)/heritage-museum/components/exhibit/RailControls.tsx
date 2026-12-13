@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { IconDownload, IconInfoCircle, IconLoader2, IconTopologyStar3 } from '@tabler/icons-react';
+import { IconDownload, IconInfoCircle, IconLoader2 } from '@tabler/icons-react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,7 @@ interface RailControlsProps {
   className?: string;
 }
 
-/** Which collection this is (the live, reviewed graph) and where its sources are. */
+/** Where the collection's sources are, and the JSON export. */
 export function RailControls({
   liveLoading,
   liveApiBase,
@@ -80,11 +80,6 @@ export function RailControls({
           {links}
         </div>
       ) : null}
-      {/* Which collection is showing is the first thing a reader must know. */}
-      <p className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-card px-3 py-1 text-[12.5px] font-medium text-foreground">
-        <IconTopologyStar3 className="size-3.5" aria-hidden />
-        {t('dataSource.live')}
-      </p>
       {showSummary ? <p className="leading-snug">{t('exhibit.liveSourceLine')}</p> : null}
       {title ? null : links}
     </div>

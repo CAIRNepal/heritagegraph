@@ -65,6 +65,13 @@ def is_privileged_curator(user) -> bool:
     return user.groups.filter(name__in=["Reviewers", "Moderators"]).exists()
 
 
+class IsPrivilegedCurator(permissions.BasePermission):
+    """Staff, superusers, active reviewers and moderators."""
+
+    def has_permission(self, request, view):
+        return is_privileged_curator(request.user)
+
+
 class DataSourceOwnerOrPrivileged(permissions.BasePermission):
     """
     Object-level: only the uploader (``contributed_by``) or a privileged curator

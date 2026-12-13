@@ -149,6 +149,8 @@ export interface RecordCard {
   category: HeritageCategory;
   name: string;
   nameNe: string;
+  /** The alias that matched a search, when it differs from the name. */
+  matchedLabel?: string;
   summary: string;
   /** Short kind label, e.g. "Temple" or "Festival". */
   type: string;
@@ -204,8 +206,13 @@ export interface FieldProvenance {
 }
 
 export interface HeritageRecord extends RecordCard {
+  /** The record's own row, `hg-<kind>-<pk>`, even when the URL id is a QID. Drives contribute links. */
+  ref?: string;
   /** The Wikidata item, when the record is linked to one. */
   wikidataId?: string;
+  /** The DBpedia resource and its English Wikipedia article, when a curator or the importer linked them. */
+  dbpediaUrl?: string;
+  wikipediaUrl?: string;
   ontology?: RecordOntology;
   relations: RecordRelation[];
   coordinates?: { lat: number; lng: number };

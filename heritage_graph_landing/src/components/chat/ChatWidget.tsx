@@ -6,13 +6,19 @@ import {
   AssistantError,
   CHAT_MAX_USER_CHARS,
   askAssistant,
+  getAssistantStatus,
+  verifyAssistantCaptcha,
   type AssistantSource,
-  type ChatTurn,
 } from "@/lib/assistant-client";
+import { TurnstileChallenge } from "./TurnstileChallenge";
 
-interface Entry extends ChatTurn {
+interface Entry {
+  role: "user" | "assistant";
+  content: string;
   sources?: AssistantSource[];
 }
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 const GREETING =
   "Namaste. Ask me about Nepal's monuments, festivals, deities, people, guthis or rituals.";
@@ -23,6 +29,9 @@ export function ChatWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offMessage, setOffMessage] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState(false);
+  const [challengeError, setChallengeError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -38,6 +47,13 @@ export function ChatWidget() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  useEffect(() => {
+    if (!open) return;
+    void getAssistantStatus().then((s) => {
+      if (!s.enabled) setOffMessage(s.message || "The assistant is switched off for now.");
+    });
+  }, [open]);
+
   function close() {
     setOpen(false);
     // Launcher mounts after state flush.
@@ -50,11 +66,17 @@ export function ChatWidget() {
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const turns = history.map(({ role, content }) => ({ role, content }));
-      const reply = await askAssistant(turns, controller.signal);
+      // The server keeps the conversation; only the new message is sent.
+      const reply = await askAssistant(history[history.length - 1].content, controller.signal);
       setEntries([...history, { role: "assistant", ...reply }]);
     } catch (err) {
       if (controller.signal.aborted) return;
+      if (err instanceof AssistantError && err.captcha) {
+        setChallengeError(null);
+        setChallenge(true);
+        return;
+      }
+      if (err instanceof AssistantError && err.off) setOffMessage(err.message);
       setError(err instanceof AssistantError ? err.message : "Something went wrong. Please try again.");
     } finally {
       if (abortRef.current === controller) setLoading(false);
@@ -63,11 +85,26 @@ export function ChatWidget() {
 
   function submit() {
     const text = input.trim();
-    if (!text || loading) return;
+    if (!text || loading || offMessage || challenge) return;
     const next: Entry[] = [...entries, { role: "user", content: text }];
     setEntries(next);
     setInput("");
     void send(next);
+  }
+
+  async function onToken(token: string) {
+    let ok = false;
+    try {
+      ok = await verifyAssistantCaptcha(token);
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      setChallengeError("The check did not pass. Please try again.");
+      return;
+    }
+    setChallenge(false);
+    void send(entries);
   }
 
   const lastIsUser = entries.length > 0 && entries[entries.length - 1].role === "user";
@@ -132,10 +169,39 @@ export function ChatWidget() {
                 Thinking...
               </p>
             )}
-            {error && (
+            {challenge && (
+              <div role="group" aria-label="One quick check" className="space-y-2 border p-3 text-sm">
+                <p className="font-medium">One quick check</p>
+                <p className="text-muted-foreground">
+                  Please complete this check to continue; your message will be sent afterwards.
+                </p>
+                {TURNSTILE_SITE_KEY ? (
+                  <TurnstileChallenge
+                    siteKey={TURNSTILE_SITE_KEY}
+                    onToken={(t) => void onToken(t)}
+                    onError={() => setChallengeError("The check could not be loaded. Please try again later.")}
+                  />
+                ) : (
+                  <p role="alert" className="text-error">
+                    The check could not be loaded. Please try again later.
+                  </p>
+                )}
+                {challengeError && (
+                  <p role="alert" className="text-error">
+                    {challengeError}
+                  </p>
+                )}
+              </div>
+            )}
+            {offMessage && (
+              <p role="status" className="border p-3 text-sm text-muted-foreground">
+                {offMessage}
+              </p>
+            )}
+            {error && !offMessage && (
               <div role="alert" className="border border-error p-3 text-sm text-error">
                 <p>{error}</p>
-                {lastIsUser && (
+                {lastIsUser && !challenge && (
                   <button
                     type="button"
                     onClick={() => void send(entries)}
@@ -164,6 +230,7 @@ export function ChatWidget() {
               rows={2}
               value={input}
               maxLength={CHAT_MAX_USER_CHARS}
+              disabled={!!offMessage || challenge}
               placeholder="Ask about Nepal's heritage"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -177,7 +244,7 @@ export function ChatWidget() {
             <button
               type="submit"
               aria-label="Send message"
-              disabled={loading || !input.trim()}
+              disabled={loading || !input.trim() || !!offMessage || challenge}
               className="inline-flex h-10 w-10 items-center justify-center bg-primary-fill text-primary-fill-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden />

@@ -1,18 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import type { Message } from '@/lib/chat/useChatStore';
 import { cn } from '@/lib/utils';
-
-function friendlyName(path: string) {
-  const cleaned = path.replace(/^\//, '').split('?')[0];
-  if (!cleaned) return 'Home';
-  return cleaned
-    .split('/')
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(' / ');
-}
 
 function ParsedContent({ content }: { content: string }) {
   const router = useRouter();
@@ -42,6 +34,8 @@ function ParsedContent({ content }: { content: string }) {
 
 export function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user';
+  const t = useTranslations('chat');
+  const router = useRouter();
 
   return (
     <div className={cn('flex flex-col', isUser ? 'items-end' : 'items-start')}>
@@ -56,12 +50,17 @@ export function ChatMessage({ message }: { message: Message }) {
         <ParsedContent content={message.content} />
       </div>
 
-      {message.navigationPath && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted px-2 py-1 w-fit mt-1">
-          <ArrowRight size={10} />
-          Navigated to {friendlyName(message.navigationPath)}
-        </div>
-      )}
+      {message.actions?.map((action) => (
+        <button
+          key={action.route_id}
+          type="button"
+          onClick={() => router.push(action.path)}
+          className="mt-1 flex w-fit items-center gap-1.5 border border-border bg-card px-2 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <ArrowRight size={10} aria-hidden />
+          {t('openPage', { label: action.label })}
+        </button>
+      ))}
     </div>
   );
 }

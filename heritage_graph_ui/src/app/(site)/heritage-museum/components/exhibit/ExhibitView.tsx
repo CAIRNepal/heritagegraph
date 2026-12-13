@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-  IconBook2,
   IconExternalLink,
   IconPlayerPause,
   IconPlayerPlay,
@@ -20,7 +19,6 @@ import { EntityRecordPanel } from '@/components/records/EntityRecordPanel';
 import { isEquirectangular } from '@/lib/heritage-museum/panorama-support';
 import { isCuratedResourceIri, resourceIriToDetailHref } from '@/lib/provenance';
 import { provenanceTier } from '@/lib/heritage-museum/provenance-tier';
-import { recordRef } from '@/lib/stories/build-story';
 import { unescoStatementForLabel } from '@/lib/unesco/status';
 import { cn } from '@/lib/utils';
 
@@ -52,7 +50,6 @@ export function ExhibitView({ node, connections, onExpand, expanding }: ExhibitV
   const tp = useTranslations('heritageMuseum.panel');
   const tGloss = useTranslations('entityRecord.typeGloss');
   const tUnesco = useTranslations('unescoEntry');
-  const tr = useTranslations('heritageMuseum.record');
   const words = useExhibitWords();
   const cfg = NODE_TYPE_CONFIG[node.nodeType];
   const image = heroImageOf(node);
@@ -61,8 +58,6 @@ export function ExhibitView({ node, connections, onExpand, expanding }: ExhibitV
   const place = placeOf(connections);
   const unesco = unescoStatementForLabel(node.label);
   const detailHref = resourceIriToDetailHref(node.id);
-  const ref = isCuratedResourceIri(node.id) ? recordRef(node.id) : null;
-  const storyHref = ref && connections.length >= 2 ? `/stories/${ref.segment}/${ref.pk}` : null;
   // What the record rests on, not merely which graph it came from: most live
   // records are Wikidata imports, and "reviewed" would overstate them.
   const tier = isCuratedResourceIri(node.id) ? provenanceTier(node.recordSource) : null;
@@ -169,14 +164,6 @@ export function ExhibitView({ node, connections, onExpand, expanding }: ExhibitV
         {lede ? <p className="font-sans text-lg leading-normal text-foreground">{lede}</p> : null}
 
         <div className="flex flex-wrap gap-2 pt-2">
-          {storyHref ? (
-            <Button asChild size="sm">
-              <Link href={storyHref}>
-                <IconBook2 className="size-3.5" aria-hidden />
-                {tr('readStory')}
-              </Link>
-            </Button>
-          ) : null}
           {narration.supported && node.storyText?.trim() ? (
             narration.state === 'idle' ? (
               <Button type="button" variant="outline" size="sm" onClick={narration.play} title={t('media.narrate')}>

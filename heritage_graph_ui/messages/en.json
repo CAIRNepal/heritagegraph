@@ -59,6 +59,13 @@
     "heritageAtlas": "Heritage Atlas",
     "heritageMuseum": "Heritage Museum",
     "stories": "Stories",
+    "experimental": "Experimental",
+    "storiesSoon": {
+      "eyebrow": "Experimental",
+      "title": "Stories",
+      "body": "Stories that follow one record through the knowledge graph are being prepared. Check back soon.",
+      "cta": "Explore the Heritage Museum"
+    },
     "contribute": "Contribute",
     "progression": "Progression",
     "leaderboard": "Leaderboard",
@@ -498,6 +505,30 @@
       "sat": "Sat"
     }
   },
+  "chat": {
+    "title": "HeritageGraph Assistant",
+    "subtitle": "Ask or navigate",
+    "open": "Open chat",
+    "close": "Close chat",
+    "newConversation": "New conversation",
+    "empty": "Ask about Nepali cultural heritage, or navigate HeritageGraph.",
+    "placeholder": "Ask something...",
+    "send": "Send message",
+    "tooLong": "Please keep messages to {max} characters or less.",
+    "noResponse": "No response.",
+    "openPage": "Open {label}",
+    "remaining": "{count} messages left in this conversation",
+    "off": "The assistant is switched off for now.",
+    "captchaTitle": "One quick check",
+    "captchaBody": "Please complete this check to continue, then send your message again.",
+    "captchaUnavailable": "The check could not be loaded. Please try again later.",
+    "captchaFailed": "The check did not pass. Please try again.",
+    "sessionLimit": "You have reached the message limit for now. Start a new conversation or try again in a moment.",
+    "busy": "The assistant is busy. Please try again in a few moments.",
+    "invalid": "The assistant could not process that message. Please rephrase it.",
+    "network": "Could not reach the assistant. Check your connection and try again.",
+    "unavailable": "The assistant is temporarily unavailable. Please try again."
+  },
   "language": {
     "switchTo": "Switch language",
     "english": "English",
@@ -510,7 +541,6 @@
     "subtitle": "Explore Nepalese heritage through stories",
     "stats": "{nodes} nodes · {links} relations",
     "dataSource": {
-      "live": "Live graph",
       "loading": "Loading…",
       "label": "Which collection to show"
     },
@@ -2224,12 +2254,13 @@
     "system": "the system"
   },
   "siteFooter": {
+    "brandTagline": "Connecting people, culture, and history",
     "tagline": "An open, sourced record of Nepal’s cultural heritage: its places, people, festivals and traditions.",
     "projectOf": "A project of",
     "explore": "Explore",
     "contribute": "Take part",
     "about": "About",
-    "atlas": "Heritage Atlas",
+    "atlas": "Heritage Museum",
     "unesco": "UNESCO sites",
     "services": "Services",
     "privacy": "Privacy",
@@ -2245,5 +2276,40 @@
     "status": "Preparing your workspace",
     "initiative": "An initiative of <org>CAIR-Nepal</org>",
     "standard": "Linked open data on CIDOC-CRM"
+  },
+  "contributeIntent": {
+    "jump": "Go to the field",
+    "edit": {
+      "title": "Suggest an edit",
+      "body": "Change what is wrong or missing, then save. Reviewers check every change before it goes live, and the published record stays as it is until then."
+    },
+    "photo": {
+      "title": "Add photographs",
+      "body": "This form has no photo upload yet. In the description, link to each image (for example on Wikimedia Commons) with its author and licence, and a reviewer will attach it to the record."
+    },
+    "nepali": {
+      "title": "Add the name in Nepali",
+      "body": "There is no separate field for the Nepali name yet. Write it in Devanagari at the start of the description, for example “नेपाली नाम: …”, and a reviewer will add it to the record's names."
+    },
+    "date": {
+      "title": "Add a date",
+      "body": "Say when it was built, founded or first recorded. An approximate date or a century is fine; add the source that gives it."
+    },
+    "history": {
+      "title": "Add history and description",
+      "body": "Write what you know in your own words in the description below, and say where it comes from so reviewers can check it."
+    },
+    "place": {
+      "title": "Add the location",
+      "body": "Mark the place on the map, or choose the place it belongs to."
+    },
+    "sources": {
+      "title": "Add a source",
+      "body": "Link the book, document, survey or website this record relies on."
+    },
+    "report": {
+      "title": "Report an issue",
+      "body": "Describe what is wrong at the start of the description, beginning with “Issue:”, and correct it if you can. Reviewers read your note before anything changes."
+    }
   }
 }

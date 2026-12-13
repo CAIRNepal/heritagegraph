@@ -18,10 +18,9 @@ import { Github, Mail } from 'lucide-react';
 import { IconPencilPlus } from '@tabler/icons-react';
 
 import AuthButtons from '@/components/AuthButtons';
+import { BrandLockup } from '@/components/brand-lockup';
 import { BrandMark } from '@/components/brand-mark';
-import { Wordmark } from '@/components/wordmark';
 import { CommandMenuTrigger } from '@/components/command-menu';
-import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { useHeroSearchInView } from '@/hooks/use-hero-search-in-view';
@@ -71,8 +70,6 @@ export function HeaderControls() {
           <CommandMenuTrigger variant="icon" />
         </div>
         {authed ? <NotificationBell /> : null}
-        {/* Below lg the language switch lives in the menu, as on the landing site. */}
-        <LanguageToggle className="hidden lg:inline-flex" />
         <ThemeToggle />
         <SiteCta />
         {authed ? <AuthButtons /> : null}
@@ -122,9 +119,8 @@ const FOOTER_COLUMNS = [
     key: 'explore',
     links: [
       { label: ['nav', 'heritageMuseum'], href: '/heritage-museum' },
-      { label: ['nav', 'stories'], href: '/stories' },
+      { label: ['nav', 'stories'], href: '/stories', experimental: true },
       { label: ['siteFooter', 'atlas'], href: '/atlas' },
-      { label: ['siteFooter', 'unesco'], href: '/unesco' },
     ],
   },
   {
@@ -196,7 +192,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
       <footer className="border-t border-border bg-background px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <div className="flex items-center gap-2.5">
-            <BrandMark className="h-6 w-auto" />
+            <BrandMark compact className="h-6 w-auto" />
             <p className="text-xs text-muted-foreground">{t('licence', { year })}</p>
           </div>
           <nav aria-label={t('legal')} className="flex items-center gap-4">
@@ -221,8 +217,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
               aria-label={tNav('home')}
               className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <BrandMark className="h-12 w-auto" />
-              <Wordmark className="text-3xl" />
+              <BrandLockup tagline={t('brandTagline')} />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
               {t('tagline')}
@@ -250,6 +245,11 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
                   <li key={l.href}>
                     <Link href={l.href} className={footerLinkCls}>
                       {label(l.label)}
+                      {'experimental' in l && l.experimental ? (
+                        <span className="label-caps ml-2 border border-border px-1.5 py-0.5 text-[0.625rem] text-muted-foreground">
+                          {tNav('experimental')}
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                 ))}

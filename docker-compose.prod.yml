@@ -94,6 +94,13 @@ services:
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.middlewares=rate-limit-auth@file"
+      # The assistant path gets its own, tighter edge limit (higher priority).
+      - "traefik.http.routers.backend-assistant.rule=(Host(`api.${DOMAIN:-example.com}`) || Host(`backend.${DOMAIN:-example.com}`)) && PathPrefix(`/api/v1/assistant/`)"
+      - "traefik.http.routers.backend-assistant.priority=100"
+      - "traefik.http.routers.backend-assistant.entrypoints=websecure"
+      - "traefik.http.routers.backend-assistant.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.backend-assistant.middlewares=rate-limit-assistant@file"
+      - "traefik.http.routers.backend-assistant.service=backend"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
       - "traefik.http.services.backend.loadbalancer.healthcheck.path=/health/"
       - "traefik.http.services.backend.loadbalancer.healthcheck.interval=10s"
@@ -120,6 +127,7 @@ services:
         NEXT_PUBLIC_APP_URL: https://${DOMAIN:-example.com}
         NEXT_PUBLIC_DEV_AUTH: ${HERITAGEGRAPH_DEV_AUTH:-false}
         NEXT_PUBLIC_APP_ENV: ${APP_ENV:-production}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
     environment:
       NEXT_PUBLIC_API_URL: https://api.${DOMAIN:-example.com}
       NEXTAUTH_URL: https://${DOMAIN:-example.com}
@@ -148,6 +156,9 @@ services:
   # ---------------------------------------------------------------
   landing:
     restart: always
+    build:
+      args:
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
     environment:
       SITE_URL: https://landing.${DOMAIN:-example.com}
     labels:

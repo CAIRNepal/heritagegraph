@@ -33,6 +33,8 @@ def _get_client():
         base_url=OPENROUTER_BASE_URL,
         api_key=_read_openrouter_key(),
         default_headers=default_headers or None,
+        timeout=20.0,
+        max_retries=1,
     )
 
 
@@ -43,9 +45,12 @@ def openrouter_chat_completion(
     user_assistant_messages: list[dict[str, str]],
     max_tokens: int = 1_200,
     temperature: float = 0.25,
-) -> str:
+) -> tuple[str, dict]:
     """
-    Call OpenRouter (OpenAI-compatible) chat.completions. Returns assistant text only.
+    Call OpenRouter (OpenAI-compatible) chat.completions.
+
+    Returns the assistant text and a usage dict (tokens and, when OpenRouter
+    reports it, the cost in USD) for spend tracking.
     """
     if not model or not model.strip():
         msg = "OpenRouter model id is empty (check tier env vars)."
@@ -60,10 +65,15 @@ def openrouter_chat_completion(
         max_tokens=max_tokens,
         temperature=temperature,
         messages=messages,
+        extra_body={"usage": {"include": True}},
     )
     choice = out.choices[0] if out.choices else None
     text = (choice.message.content or "").strip() if choice and choice.message else ""
     if not text:
         msg = "The model returned an empty response."
         raise RuntimeError(msg)
-    return text
+    usage = getattr(out, "usage", None)
+    return text, {
+        "total_tokens": int(getattr(usage, "total_tokens", 0) or 0),
+        "cost": getattr(usage, "cost", None),
+    }

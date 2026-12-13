@@ -35,29 +35,33 @@ const teamMembers: Array<{
   githubLogins?: string[];
 }> = [
   {
-    name: 'Dr. Tek Raj Chhetri',
-    role: 'Project Lead | Researcher in AI and Digital Heritage',
-    image: '/cair-logo/tekraj.jpeg',
-    profileUrl: 'http://www.cair-nepal.org/team/members/tek-raj-chhetri/',
-    githubLogins: ['tekrajchhetri'],
-  },
-  { name: 'Dr. Semih Yumusak', role: 'Advisor | Semantic Web and Knowledge Graph Expert', image: '/cair-logo/semih.jpeg', profileUrl: 'http://www.cair-nepal.org/team/members/dr-semih-yumusak/' },
-  {
     name: 'Nabin Oli',
-    role: 'Machine Learning Researcher | Data & Graph Modeling',
+    role: 'Lead Developer and Researcher',
     image: '/cair-logo/nabin.jpeg',
     profileUrl: 'http://www.cair-nepal.org/team/members/nabin-oli/',
     githubLogins: ['nabin2004'],
   },
   {
     name: 'Niraj Karki',
-    role: 'Software Engineer | Backend & Infrastructure',
+    role: 'Co-Lead Developer and Researcher',
     image: '/cair-logo/niraj.jpeg',
     profileUrl: 'http://www.cair-nepal.org/team/members/niraj-karki/',
     githubLogin: 'nirajkarki',
     githubLogins: ['nirajkark'],
   },
-  { name: 'Anu Sapkota', role: 'Researcher | Cultural Heritage & Knowledge Systems', image: '/cair-logo/anu_sapkota.jpeg', profileUrl: 'http://www.cair-nepal.org/team/members/anu-sapkota/' },
+  {
+    name: 'Dr. Semih Yumusak',
+    role: 'Researcher | Contributed to development and code review',
+    image: '/cair-logo/semih.jpeg',
+    profileUrl: 'http://www.cair-nepal.org/team/members/dr-semih-yumusak/',
+  },
+  {
+    name: 'Dr. Tek Raj Chhetri',
+    role: 'Supervisor',
+    image: '/cair-logo/tekraj.jpeg',
+    profileUrl: 'http://www.cair-nepal.org/team/members/tek-raj-chhetri/',
+    githubLogins: ['tekrajchhetri'],
+  },
 ];
 
 interface GitHubContributor {

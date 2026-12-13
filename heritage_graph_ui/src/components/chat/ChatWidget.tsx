@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { MessageCircle } from 'lucide-react';
 import { useChatStore } from '@/lib/chat/useChatStore';
 import { useChatContext } from '@/providers/ChatContextProvider';
 import { ChatPanel } from './ChatPanel';
 
 export function ChatWidget() {
+  const t = useTranslations('chat');
   const { surface, currentPath } = useChatContext();
   const { isOpen, toggle } = useChatStore();
   const [launcherVisible, setLauncherVisible] = useState(false);
@@ -64,7 +66,7 @@ export function ChatWidget() {
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             onClick={toggle}
             className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center"
-            aria-label="Open chat"
+            aria-label={t('open')}
           >
             <MessageCircle size={20} />
             {/* Green dot */}

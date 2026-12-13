@@ -1,14 +1,19 @@
+import { PERIOD_KEYS, type PeriodKey } from "./catalog-api";
 import { isHeritageCategory, type HeritageCategory } from "./heritage-record";
 
 export interface ExploreParams {
   category?: HeritageCategory;
   q: string;
   page: number;
+  place?: string;
+  type?: string;
+  period?: PeriodKey;
 }
 
 const MAX_Q = 80;
 // The backend refuses windows deeper than 600 rows; stay well inside it.
 const MAX_PAGE = 25;
+const MAX_FACET = 100;
 
 function first(v: string | string[] | undefined): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
@@ -22,13 +27,27 @@ export function parseExploreParams(raw: Record<string, string | string[] | undef
     category: isHeritageCategory(category) ? category : undefined,
     q: first(raw.q).trim().slice(0, MAX_Q),
     page: Number.isFinite(page) ? Math.min(Math.max(1, page), MAX_PAGE) : 1,
+    place: first(raw.place).trim().slice(0, MAX_FACET) || undefined,
+    type: first(raw.type).trim().slice(0, MAX_FACET) || undefined,
+    period: (PERIOD_KEYS as readonly string[]).includes(first(raw.period)) ? (first(raw.period) as PeriodKey) : undefined,
   };
 }
+
+export const PERIOD_LABELS: Record<PeriodKey, string> = {
+  "before-1000": "Before 1000",
+  "1000-1500": "1000 to 1500",
+  "1500-1768": "1500 to 1768",
+  "1768-1950": "1768 to 1950",
+  "after-1950": "After 1950",
+};
 
 export function buildExploreHref(p: Partial<ExploreParams>): string {
   const sp = new URLSearchParams();
   if (p.q) sp.set("q", p.q);
   if (p.category) sp.set("category", p.category);
+  if (p.place) sp.set("place", p.place);
+  if (p.type) sp.set("type", p.type);
+  if (p.period) sp.set("period", p.period);
   if (p.page && p.page > 1) sp.set("page", String(p.page));
   const qs = sp.toString();
   return qs ? `/explore?${qs}` : "/explore";

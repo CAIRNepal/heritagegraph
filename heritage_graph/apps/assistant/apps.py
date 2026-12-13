@@ -6,3 +6,6 @@ class AssistantConfig(AppConfig):
     name = "apps.assistant"
     label = "assistant"
     verbose_name = "Grounded assistant"
+
+    def ready(self):
+        from apps.assistant import checks  # noqa: F401

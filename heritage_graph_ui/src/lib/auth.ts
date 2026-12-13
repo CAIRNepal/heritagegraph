@@ -81,6 +81,11 @@ if (isDevAuthEnabled()) {
         });
 
         if (!response.ok) {
+          // NextAuth reports a thrown error's message as `result.error`; a
+          // bare `null` becomes the generic "CredentialsSignin" and the login
+          // page cannot tell a throttle from a misconfigured backend.
+          if (response.status === 429) throw new Error('DevLoginThrottled');
+          if (response.status === 403) throw new Error('DevLoginNotAllowed');
           return null;
         }
 

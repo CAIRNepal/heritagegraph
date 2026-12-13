@@ -8,7 +8,6 @@ import { ChevronRight, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { HgIcon } from "@/components/hg-icon";
 import { Wordmark } from "@/components/Wordmark";
-import { LanguageToggle } from "@/components/header/LanguageToggle";
 import { trapTabTarget } from "@/lib/header-search";
 import { MENU_GROUPS, type MenuLink } from "@/lib/menu-groups";
 import { cn } from "@/lib/utils";
@@ -139,17 +138,6 @@ export function MenuDrawer() {
                   </ul>
                 </section>
               ))}
-
-              {/* The header hides the language choice below lg; it lives here instead. */}
-              <section aria-labelledby={`${id}-names`} className="pt-6 lg:hidden">
-                <h2
-                  id={`${id}-names`}
-                  className="label-caps mb-2.5 flex items-center gap-3 text-[0.6875rem] text-muted-foreground after:h-px after:flex-1 after:bg-border"
-                >
-                  Record names
-                </h2>
-                <LanguageToggle />
-              </section>
             </nav>
           </div>
         </div>
@@ -187,6 +175,11 @@ function MenuRow({ link, compact, current, onNavigate }: MenuRowProps) {
         <HgIcon name={link.icon} size={16} />
       </span>
       <span className="min-w-0 flex-1 truncate">{link.label}</span>
+      {link.experimental && (
+        <span className="label-caps shrink-0 border border-border px-1.5 py-0.5 text-[0.625rem] text-muted-foreground">
+          Experimental
+        </span>
+      )}
       {!compact && (
         <ChevronRight
           aria-hidden

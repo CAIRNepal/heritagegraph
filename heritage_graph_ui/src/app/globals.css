@@ -707,3 +707,88 @@ html[data-hg-splash='seen'] .hg-splash {
     transform: translateX(2.625rem);
   }
 }
+
+/* Brand mark motion (BrandMark `animated`, replayed by lib/brand-motion).
+ * 0 to 1.2s: the six nodes orbit the hub once while each counter-turns, so its
+ * pictogram stays upright; the pole spokes fade out of the way and back.
+ * From 1.15s: each node swells in turn, clockwise from the monument, so its
+ * pictogram can be read at header size. Ends at about 4.2s and never loops.
+ * Transform and opacity only on a handful of SVG groups. */
+.hg-mark-orbit {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+.hg-mark-node,
+.hg-mark-pop,
+.hg-mark-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hg-mark-play .hg-mark-orbit {
+  animation: hg-mark-orbit 1200ms cubic-bezier(0.45, 0, 0.15, 1) backwards;
+}
+.hg-mark-play .hg-mark-node {
+  animation: hg-mark-counter 1200ms cubic-bezier(0.45, 0, 0.15, 1) backwards;
+}
+.hg-mark-play .hg-mark-star {
+  animation: hg-mark-star 1200ms cubic-bezier(0.45, 0, 0.15, 1) backwards;
+}
+.hg-mark-play .hg-mark-poles {
+  animation: hg-mark-poles 1200ms ease-in-out backwards;
+}
+.hg-mark-play .hg-mark-pop {
+  animation: hg-mark-pop 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(1150ms + var(--hg-i, 0) * 450ms) backwards;
+}
+@keyframes hg-mark-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hg-mark-counter {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes hg-mark-star {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes hg-mark-poles {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  18%,
+  82% {
+    opacity: 0;
+  }
+}
+@keyframes hg-mark-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  28%,
+  72% {
+    transform: scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-mark-play .hg-mark-orbit,
+  .hg-mark-play .hg-mark-node,
+  .hg-mark-play .hg-mark-star,
+  .hg-mark-play .hg-mark-poles,
+  .hg-mark-play .hg-mark-pop {
+    animation: none;
+  }
+}

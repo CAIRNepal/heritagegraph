@@ -157,7 +157,7 @@ Depth comes from tone and 1px hairlines, never from shadows. Neutrals are tinted
 - Ivory ground in light mode, Night Teal ground in dark mode. Dark mode is designed as its own palette, not an inversion.
 - Cormorant Garamond SemiBold for headings and display, Jost for prose and interface text, tracked uppercase labels on controls.
 - Square, hairline, flat: no corner radius and no shadows in either app.
-- A brand symbol that drops its pictograms at small sizes.
+- A brand symbol drawn without its pictograms (use `detailed={false}` only for a deliberate plain mark).
 
 ## Colors
 
@@ -281,7 +281,7 @@ Confident and flat. Text is set in tracked capitals and states change through fi
 
 ### Brand Symbol and Wordmark
 - The symbol is a ring holding a Graph Teal hub with a gold star, three crimson nodes on the left and three gold nodes on the right. Its colours come from the `--brand-*` tokens, so it follows the theme.
-- **Size rule:** below 64px the symbol is drawn without pictograms. This is the default, with heavier 2.6 strokes and solid gold nodes. At 64px and above it uses the `detailed` drawing: fine strokes, gold nodes outlined on the page colour, and pictograms in the nodes. Below 32px (the browser tab) use favicon.svg.
+- **Drawing rule:** the symbol is drawn with its pictograms at every size (the `detailed` drawing, now the default): fine strokes, gold nodes outlined on the page colour, and pictograms in the nodes. `detailed={false}` gives the plain mark with heavier 2.6 strokes and solid gold nodes. Below 32px (the browser tab) use favicon.svg. Where there is room (the footer) use `BrandLockup`: symbol, gold rule, wordmark and the tagline "Connecting people, culture, and history".
 - Fixed-colour SVGs for use outside the apps live in `public/brand/` (horizontal logo light and dark, symbol, simplified symbol, wordmark).
 
 ### Browser Surfaces
@@ -296,7 +296,8 @@ Confident and flat. Text is set in tracked capitals and states change through fi
 - **Do** use Temple Gold only for marks, small chips and progress rules.
 - **Do** set h1 to h3, display and text-xl-and-up decks in Cormorant Garamond at 600, prose at text-lg and below in Jost, and button, chip and table header text as tracked capitals (0.14em, weight 500).
 - **Do** keep every corner square and separate surfaces with 1px hairlines and stepped ivory tones.
-- **Do** use BrandMark without `detailed` below 64px, `detailed` at 64px and above, and favicon.svg below 32px.
+- **Do** use BrandMark as is (detailed) and favicon.svg below 32px; use BrandLockup in the footer.
+- **Do** put `animated` on the header mark only (one per page). It orbits once and spotlights each node, plays on load and on hover or focus of the logo link via `replayBrandMotion`, never loops, and is off under reduced motion.
 - **Do** take every colour from the theme tokens in globals.css and run `npm run check:contrast` in the curator app after changing a value.
 
 ### Don't:
@@ -307,5 +308,5 @@ Confident and flat. Text is set in tracked capitals and states change through fi
 - **Don't** round corners; the only curve is `rounded-full`.
 - **Don't** use pure black, pure grey or untinted white surfaces; neutrals are teal or ivory.
 - **Don't** set Cormorant Garamond below SemiBold, or use it for running prose at text-lg and below.
-- **Don't** draw the symbol's pictograms below 64px.
+- **Don't** hand-draw a lockup; use BrandLockup.
 - **Don't** let Error stand in for crimson, or show it without an icon or message.

@@ -72,6 +72,7 @@ urlpatterns = [
     path("api/v1/cidoc/", include("apps.cidoc_data.urls")),
     path("api/v1/graph/", include("apps.graph.urls")),
     path("api/v1/assistant/", include("apps.assistant.urls")),
+    path("api/v1/search/", include("apps.search.urls")),
 
     # Authentication: Google is the only public login. Logout stays public-API.
     path("auth/logout/", LogoutView.as_view(), name="logout"),

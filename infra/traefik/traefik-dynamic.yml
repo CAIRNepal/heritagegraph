@@ -34,7 +34,7 @@ http:
         stsSeconds: 63072000
         stsIncludeSubdomains: true
         stsPreload: true
-        contentSecurityPolicy: "default-src 'self'; connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com"
+        contentSecurityPolicy: "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com https://challenges.cloudflare.com"
 
     security-headers:
       headers:
@@ -52,6 +52,16 @@ http:
       rateLimit:
         average: 30
         burst: 20
+        period: 1m
+
+    # The AI assistant costs money per call: drop floods at the edge, before
+    # they reach gunicorn. Counted per client IP. Behind Cloudflare as well as
+    # Traefik (NUM_PROXIES=2) add `ipStrategy: {depth: 1}` so the real visitor
+    # is counted, not the Cloudflare address.
+    rate-limit-assistant:
+      rateLimit:
+        average: 30
+        burst: 10
         period: 1m
 
     # Compression middleware

@@ -61,7 +61,7 @@ const NAVIGATE: Entry[] = [
   { label: 'Graph Visualization', href: '/graphview', icon: IconGraph, keywords: 'knowledge graph network' },
   { label: 'Map of Nepal', href: '/heritage-museum?lens=map', icon: IconWorld, keywords: 'atlas map globe geography places where' },
   { label: 'Heritage Museum', href: '/heritage-museum', icon: IconBuildingMonument, keywords: 'explore exhibit timeline connections live kg panorama' },
-  { label: 'Stories', href: '/stories', icon: IconBuildingMonument, keywords: 'story narrative read follow' },
+  { label: 'Stories (Experimental)', href: '/stories', icon: IconBuildingMonument, keywords: 'story narrative read follow' },
   { label: 'Leaderboard', href: '/leaderboard', icon: IconTrophy, keywords: 'ranking contributors' },
   { label: 'Progression', href: '/progression', icon: IconMedal, keywords: 'badges achievements' },
   { label: 'Contributors', href: '/community/contributors', icon: IconUsers, keywords: 'community people' },

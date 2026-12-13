@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 
 import { BrandMark } from "@/components/BrandMark";
+import { replayBrandMotion } from "@/lib/brand-motion";
 import { Wordmark } from "@/components/Wordmark";
 import { MenuDrawer } from "@/components/MenuDrawer";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -13,7 +14,6 @@ import { APP_URL } from "@/lib/config";
 import { isTypingTarget } from "@/lib/header-search";
 import { focusHeroSearch, useHeroSearchInView } from "@/lib/use-hero-search-in-view";
 
-import { LanguageToggle } from "./LanguageToggle";
 import { MobileSearchSheet } from "./MobileSearchSheet";
 import { SavedLink } from "./SavedLink";
 
@@ -53,8 +53,10 @@ export function Header() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           aria-label="HeritageGraph home"
+          onPointerEnter={(e) => replayBrandMotion(e.currentTarget)}
+          onFocus={(e) => replayBrandMotion(e.currentTarget)}
         >
-          <BrandMark className="h-9 w-auto" />
+          <BrandMark animated className="h-9 w-auto" />
           <Wordmark className="hidden text-2xl leading-none sm:inline" />
         </Link>
         {/* Fades out (and leaves the tab order) while the page's own search is visible; the space stays so nothing shifts. */}
@@ -76,10 +78,6 @@ export function Header() {
             <Search className="size-4" aria-hidden />
           </button>
           <SavedLink />
-          {/* Below lg the language choice lives in the menu drawer, so the bar keeps room for the mark. */}
-          <div className="hidden lg:block">
-            <LanguageToggle />
-          </div>
           <ThemeToggle />
           {/* The curator app is a separate site: open it in its own tab so the archive stays open. */}
           <a

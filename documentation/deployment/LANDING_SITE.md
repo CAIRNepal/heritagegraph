@@ -72,6 +72,16 @@ python manage.py import_wikidata_heritage          # then rebuilds the RDF store
 
 On Windows set `PYTHONUTF8=1` (the importer reads files without an explicit encoding). Records imported this way are `accepted` and `public`, so they appear immediately.
 
+To link those records to DBpedia and Wikipedia and fill missing images and Nepali labels:
+
+```
+python manage.py reconcile_dbpedia                 # dry run: prints what would change
+python manage.py reconcile_dbpedia --apply         # writes, then rebuilds the RDF store
+python manage.py reconcile_dbpedia --candidates hg-structure-761   # fuzzy matches, never written
+```
+
+Only published records that already have a Wikidata item are matched, through DBpedia's `owl:sameAs`; an item with two DBpedia resources is skipped. A link adds the DBpedia identifier, a Commons image whose licence resolves, and Devanagari labels the record lacks. It never replaces an existing name, text, image or label. DBpedia's public endpoint is slow (10 to 20 seconds a query) and goes down for maintenance; the command then stops with "unavailable" and writes nothing, so re-run it later.
+
 ## Failure behaviour (by design)
 
 - **Backend down:** record and explore pages show an error or "unavailable" state; the home page keeps its search and shows an inline notice; suggestions fail silently and Enter still searches. A failed read is never cached, and never shown as "not found": only a real 404 from the backend produces a 404 page.

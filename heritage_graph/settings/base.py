@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "apps.heritage_data",
     "apps.dataset_submissions",
     "apps.cidoc_data",
+    "apps.search",
     "apps.document_processing",
     "apps.assistant",
     "apps.graph",
@@ -187,6 +188,10 @@ REST_FRAMEWORK = {
         "assistant_user": os.environ.get("THROTTLE_ASSISTANT_USER", "20/min"),
         "assistant_user_daily": os.environ.get(
             "THROTTLE_ASSISTANT_USER_DAILY", "200/day"
+        ),
+        # One bucket per /24 (IPv4) or /64 (IPv6) for chat requests.
+        "assistant_subnet_daily": os.environ.get(
+            "THROTTLE_ASSISTANT_SUBNET_DAILY", "150/day"
         ),
         # One bucket for everyone: caps the bill if many IPs are used at once.
         "assistant_global_daily": os.environ.get(
@@ -554,3 +559,18 @@ DATASET_ALLOWED_LICENCES = [
 CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
     os.environ.get("CONTRIBUTION_BUNDLE_RETENTION_DAYS", "90")
 )
+
+# Assistant counters must be shared across gunicorn workers. When true (set in
+# production.py) the assistant refuses requests unless the cache is Redis.
+ASSISTANT_REQUIRE_SHARED_CACHE = False
+
+
+# Search (apps/search). Keyword search needs nothing here. Semantic search also
+# needs PostgreSQL with pgvector and OPENROUTER_API_KEY.
+SEARCH_SEMANTIC_ENABLED = os.environ.get("SEARCH_SEMANTIC_ENABLED", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+SEARCH_EMBEDDING_MODEL = os.environ.get("SEARCH_EMBEDDING_MODEL", "baai/bge-m3")
+SEARCH_EMBEDDING_DIMENSIONS = int(os.environ.get("SEARCH_EMBEDDING_DIMENSIONS", "1024"))

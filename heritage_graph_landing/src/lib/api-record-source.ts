@@ -1,4 +1,6 @@
 import {
+  type ApiFacets,
+  type PeriodKey,
   CatalogNotFoundError,
   fetchCatalogList,
   fetchCatalogRecord,
@@ -6,7 +8,7 @@ import {
 } from "@/lib/catalog-api";
 import { toCard, toRecord } from "@/lib/catalog-mapping";
 import { CATEGORIES_IN_ORDER, isRecordId, type HeritageCategory } from "@/lib/heritage-record";
-import type { BrowseResult, RecordSource } from "@/lib/record-source";
+import type { BrowseFacets, BrowseResult, RecordSource } from "@/lib/record-source";
 
 const MIN_QUERY = 2;
 const MAX_CARDS = 12;
@@ -16,6 +18,15 @@ function counts(raw: Record<string, number>): Record<HeritageCategory, number> {
     HeritageCategory,
     number
   >;
+}
+
+function toFacets(raw: ApiFacets | undefined): BrowseFacets {
+  return {
+    place: (raw?.place ?? []).map((f) => ({ value: f.place, count: f.count })),
+    type: (raw?.type ?? []).map((f) => ({ value: f.type, count: f.count })),
+    // Only buckets that hold something are worth a link.
+    period: (raw?.period ?? []).filter((f) => f.count > 0).map((f) => ({ value: f.period as PeriodKey, count: f.count })),
+  };
 }
 
 /** The live implementation: every call goes to the backend's public catalog. */
@@ -43,14 +54,25 @@ export const apiRecordSource: RecordSource = {
     return data.results.map(toCard);
   },
 
-  async browse({ category, q, page = 1, pageSize = 24, sort = "name" } = {}): Promise<BrowseResult> {
-    const data = await fetchCatalogList({ category, q: q?.trim() || undefined, page, pageSize, sort });
+  async browse({ category, q, page = 1, pageSize = 24, sort = "name", place, type, period } = {}): Promise<BrowseResult> {
+    const data = await fetchCatalogList({
+      category,
+      q: q?.trim() || undefined,
+      page,
+      pageSize,
+      sort,
+      place,
+      type,
+      period,
+      facets: true,
+    });
     return {
       items: data.results.map(toCard),
       total: data.total,
       page: data.page,
       totalPages: data.total_pages,
       counts: counts(data.counts),
+      facets: toFacets(data.facets),
     };
   },
 

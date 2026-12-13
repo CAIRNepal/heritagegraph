@@ -14,6 +14,12 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
   are measured on the published graph (`heritagegraph_mcp/eval/platform/`).
 - **Methods page:** a section on using HeritageGraph from an AI assistant,
   shown once `NEXT_PUBLIC_MCP_URL` is set. Docs: "AI assistants (MCP server)".
+- **Assistant abuse controls**: chat sessions with server-held history, strict request
+  validation, per-IP, per-subnet and per-session limits, a suspicion-only Turnstile
+  check, spend tracking with an automatic and manual kill switch
+  (`manage.py assistant_switch`), and a Traefik edge limit. Suggested pages now come
+  from a server-side route registry and need a click. Plan:
+  `specs/008-storytelling-assistant/README.md`.
 - **Gold-standard evaluation runner** (`manage.py kg_evaluate`) — precision / recall / F1
   for type assignment, relationship triples, and external alignment against
   `evaluation/gold/`.

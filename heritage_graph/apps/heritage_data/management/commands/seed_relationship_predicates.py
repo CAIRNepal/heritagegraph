@@ -20,7 +20,7 @@ from django.core.management.base import BaseCommand
 
 def _ontology_object_properties() -> list[tuple[str, str, str]]:
     """Return (code, label, description) for every entity-range slot in the schema."""
-    root = Path(settings.BASE_DIR).parent
+    root = Path(settings.BASE_DIR)
     schema = yaml.safe_load(
         (root / "ontology" / "HeritageGraph.yaml").read_text(encoding="utf-8")
     )

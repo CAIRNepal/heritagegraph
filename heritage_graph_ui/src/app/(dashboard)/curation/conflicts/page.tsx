@@ -88,7 +88,7 @@ export default function ConflictsPage() {
               </p>
             </div>
             <div className="mt-4">
-              <Button onClick={fetchConflicts} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2">
+              <Button onClick={fetchConflicts} variant="outline" className="bg-transparent border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2">
                 <RefreshCw className="h-4 w-4" /> Refresh
               </Button>
             </div>

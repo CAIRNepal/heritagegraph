@@ -249,13 +249,73 @@ class LocationSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
         return ret
 
 
-class EventSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
+class NoteAsDescriptionMixin:
+    """Accept the contribute form's `note` slot as the record's `description`.
+
+    `Event` and `Tradition` have a required `description` column and no `note`
+    column, while the registry form collects `note` ("published with the record
+    as its description"). The form never sent `description`, so every
+    submission failed with "description: This field is required", and a note
+    that did arrive was silently dropped. `note` is a write alias that lands in
+    `description`; `description` stays accepted for existing clients.
+    """
+
+    def get_fields(self):
+        fields = super().get_fields()
+        fields["note"] = serializers.CharField(
+            required=False, allow_blank=True, write_only=True
+        )
+        fields["description"].required = False
+        fields["description"].allow_blank = True
+        return fields
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        description = (
+            attrs.get("description")
+            or attrs.get("note")
+            or getattr(self.instance, "description", "")
+            or ""
+        )
+        attrs["description"] = description
+        attrs["note"] = description
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop("note", None)
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        validated_data.pop("note", None)
+        return super().update(instance, validated_data)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["note"] = instance.description
+        return data
+
+
+class EventSerializer(
+    NoteAsDescriptionMixin, CulturalEntityLinkMixin, serializers.ModelSerializer
+):
     start_date = EDTFSerializerField(required=False, allow_blank=True)
     end_date = EDTFSerializerField(required=False, allow_blank=True)
 
     class Meta:
         model = Event
         fields = "__all__"
+
+    def to_internal_value(self, data):
+        # The contribute form ("Add Historical event") does not collect the
+        # required `type` and `recurrence` columns. Default them before field
+        # validation, as StructureSerializer does; reviewers can correct them.
+        mutable = data.copy() if hasattr(data, "copy") else dict(data)
+        if self.instance is None:
+            if not mutable.get("type"):
+                mutable["type"] = "historical"
+            if not mutable.get("recurrence"):
+                mutable["recurrence"] = "one_time"
+        return super().to_internal_value(mutable)
 
 
 class HistoricalPeriodSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
@@ -264,7 +324,9 @@ class HistoricalPeriodSerializer(CulturalEntityLinkMixin, serializers.ModelSeria
         fields = "__all__"
 
 
-class TraditionSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
+class TraditionSerializer(
+    NoteAsDescriptionMixin, CulturalEntityLinkMixin, serializers.ModelSerializer
+):
     class Meta:
         model = Tradition
         fields = "__all__"

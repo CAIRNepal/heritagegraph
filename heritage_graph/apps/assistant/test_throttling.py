@@ -18,7 +18,7 @@ from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory
 
 URL = "/api/v1/assistant/chat/"
-BODY = {"messages": [{"role": "user", "content": "hi"}]}
+BODY = {"message": "hi"}
 
 RATES = {
     "assistant_anon": "2/min",
@@ -95,11 +95,28 @@ class AssistantThrottleTests(TestCase):
         ]
         self.assertEqual(results, [True] * 5 + [False])
 
-    def test_endpoint_returns_429_with_retry_after(self):
-        # setUp already lowered the rates; the first two calls use up the budget.
+    @mock.patch("apps.assistant.views.run_assistant_turn")
+    def test_endpoint_returns_429_with_retry_after(self, run):
+        from apps.assistant.services.chat_completion import AssistantTurnResult
+
+        run.return_value = AssistantTurnResult("ok", None, [])
         self.client.raise_request_exception = False
-        for _ in range(2):
-            self.client.post(URL, BODY, content_type="application/json")
-        response = self.client.post(URL, BODY, content_type="application/json")
+        session = self.client.post(
+            "/api/v1/assistant/session/", {}, content_type="application/json"
+        ).json()["session"]
+        # setUp already lowered the rates; the first two calls use up the budget.
+        for i in range(2):
+            self.client.post(
+                URL,
+                {"message": f"hi {i}"},
+                content_type="application/json",
+                HTTP_X_HG_CHAT_SESSION=session,
+            )
+        response = self.client.post(
+            URL,
+            {"message": "hi again"},
+            content_type="application/json",
+            HTTP_X_HG_CHAT_SESSION=session,
+        )
         self.assertEqual(response.status_code, 429)
         self.assertIn("Retry-After", response.headers)

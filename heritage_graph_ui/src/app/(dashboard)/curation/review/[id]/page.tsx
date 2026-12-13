@@ -535,9 +535,32 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
 // =====================================================================
 // MIDDLE PANEL — Submission
 // =====================================================================
+/** Bookkeeping columns every revision snapshot carries; not what the contributor wrote. */
+const INTERNAL_REVISION_KEYS = new Set([
+  'id',
+  'cultural_entity_id',
+  'contributor',
+  'status',
+  'created_at',
+  'updated_at',
+]);
+
+function isEmptySubmittedValue(value: unknown): boolean {
+  if (value === null || value === undefined) return true;
+  if (typeof value === 'string') return value.trim() === '';
+  if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === 'object') return Object.keys(value as object).length === 0;
+  return false;
+}
+
 function SubmissionPanel({ workspace, revisionData, latestRevision }: {
   workspace: ReviewWorkspaceData; revisionData: Record<string, unknown>; latestRevision: Revision | undefined;
 }) {
+  const visibleEntries = Object.entries(revisionData).filter(
+    ([key]) => !key.startsWith('_') && !INTERNAL_REVISION_KEYS.has(key)
+  );
+  const submittedEntries = visibleEntries.filter(([, value]) => !isEmptySubmittedValue(value));
+  const emptyFieldCount = visibleEntries.length - submittedEntries.length;
   return (
     <ScrollArea className="h-[calc(100vh-280px)]">
       <div className="space-y-4 pr-2">
@@ -573,12 +596,17 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
               <Label className="text-xs text-primary dark:text-primary mb-2 block">Form Data (Revision #{latestRevision?.revision_number || '—'})</Label>
               {Object.keys(revisionData).length > 0 ? (
                 <div className="space-y-2">
-                  {Object.entries(revisionData).filter(([key]) => !key.startsWith('_')).map(([key, value]) => (
+                  {submittedEntries.map(([key, value]) => (
                     <div key={key} className="grid grid-cols-3 gap-2 py-1 border-b border-primary/30 last:border-0">
                       <span className="text-xs font-medium text-primary dark:text-primary col-span-1 break-words">{key.replace(/_/g, ' ')}</span>
-                      <span className="text-sm col-span-2 break-words text-primary dark:text-primary">{typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value || '—')}</span>
+                      <span className="text-sm col-span-2 break-words text-primary dark:text-primary">{typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)}</span>
                     </div>
                   ))}
+                  {emptyFieldCount > 0 ? (
+                    <p className="text-xs text-muted-foreground pt-1">
+                      {emptyFieldCount} {emptyFieldCount === 1 ? 'field' : 'fields'} left empty by the contributor
+                    </p>
+                  ) : null}
                 </div>
               ) : <p className="text-sm text-primary dark:text-primary">No form data available</p>}
             </div>

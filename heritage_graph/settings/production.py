@@ -215,3 +215,7 @@ for _origin in (o.strip() for o in _csrf_extra.split(",")):
 # Private storage for uploaded contribution bundles. Must stay OUTSIDE MEDIA_ROOT
 # and is never served by a public URL.
 BUNDLE_STORAGE_ROOT = os.environ.get("BUNDLE_STORAGE_ROOT", str(BASE_DIR / "private_bundles"))
+
+# The assistant costs money per call, so it fails closed without Redis instead of
+# counting limits per worker (unlike the SPARQL proxy, which fails open).
+ASSISTANT_REQUIRE_SHARED_CACHE = True

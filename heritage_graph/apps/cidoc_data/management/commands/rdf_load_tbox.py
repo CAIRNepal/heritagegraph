@@ -27,7 +27,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        repo_root = Path(settings.BASE_DIR).parent
+        repo_root = Path(settings.BASE_DIR)
         ontology_path = Path(
             options["ontology_path"] or repo_root / "ontology" / "HeritageGraph.ttl"
         )
