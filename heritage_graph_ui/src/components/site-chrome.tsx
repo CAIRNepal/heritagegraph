@@ -19,7 +19,7 @@ import { IconPencilPlus } from '@tabler/icons-react';
 
 import AuthButtons from '@/components/AuthButtons';
 import { BrandMark } from '@/components/brand-mark';
-import { Wordmark } from '@/components/wordmark';
+import { BrandLockup } from '@/components/brand-lockup';
 import { CommandMenuTrigger } from '@/components/command-menu';
 import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -196,7 +196,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
       <footer className="border-t border-border bg-background px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <div className="flex items-center gap-2.5">
-            <BrandMark className="h-6 w-auto" />
+            <BrandMark compact className="h-6 w-auto" />
             <p className="text-xs text-muted-foreground">{t('licence', { year })}</p>
           </div>
           <nav aria-label={t('legal')} className="flex items-center gap-4">
@@ -221,8 +221,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
               aria-label={tNav('home')}
               className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <BrandMark className="h-12 w-auto" />
-              <Wordmark className="text-3xl" />
+              <BrandLockup tagline={t('brandTagline')} />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
               {t('tagline')}

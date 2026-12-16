@@ -1,7 +1,6 @@
 import Link from "next/link";
 
-import { BrandMark } from "@/components/BrandMark";
-import { Wordmark } from "@/components/Wordmark";
+import { BrandLockup } from "@/components/BrandLockup";
 import { RecentlyViewed } from "@/components/footer/RecentlyViewed";
 import { APP_URL } from "@/lib/config";
 import { FOOTER_COLUMNS } from "@/lib/footer-links";
@@ -68,8 +67,7 @@ export function Footer() {
         <div className="grid gap-x-10 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
           <div className="max-w-sm sm:col-span-2 lg:col-span-1">
             <Link href="/" aria-label="HeritageGraph home" className="inline-flex items-center gap-3">
-              <BrandMark className="h-12 w-auto" />
-              <Wordmark className="text-3xl" />
+              <BrandLockup tagline="Connecting people, culture, and history" />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
               An open, sourced record of Nepal&rsquo;s cultural heritage: its places, people, festivals and
