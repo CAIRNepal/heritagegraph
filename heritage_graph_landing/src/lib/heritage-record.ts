@@ -205,6 +205,27 @@ export interface FieldProvenance {
   note: string;
 }
 
+/** One published state of a record. A citation names one, so it keeps meaning the same thing. */
+export interface RecordVersion {
+  number: number;
+  publishedAt: string;
+  summary: string;
+  photoCount: number;
+}
+
+/** The version a page shows, and the newest one that exists. */
+export interface ShownVersion extends RecordVersion {
+  latest: number;
+  isLatest: boolean;
+}
+
+/** A photograph a curator withdrew (consent revoked, wrong subject); shown as a notice, never as an image. */
+export interface WithdrawnPhoto {
+  id: string;
+  withdrawnAt: string;
+  reason: string;
+}
+
 export interface HeritageRecord extends RecordCard {
   /** The record's own row, `hg-<kind>-<pk>`, even when the URL id is a QID. Drives contribute links. */
   ref?: string;
@@ -213,6 +234,11 @@ export interface HeritageRecord extends RecordCard {
   /** The DBpedia resource and its English Wikipedia article, when a curator or the importer linked them. */
   dbpediaUrl?: string;
   wikipediaUrl?: string;
+  /** The local hg-<kind>-<pk> reference, even when the slug is a QID: the curator app addresses records by it. */
+  ref?: string;
+  /** Absent when the backend has no version history for the record yet. */
+  version?: ShownVersion;
+  withdrawnMedia: WithdrawnPhoto[];
   ontology?: RecordOntology;
   relations: RecordRelation[];
   coordinates?: { lat: number; lng: number };

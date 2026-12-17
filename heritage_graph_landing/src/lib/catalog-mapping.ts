@@ -1,4 +1,5 @@
-import type { ApiCard, ApiImage, ApiRecord, ApiRelation } from "@/lib/catalog-api";
+import type { ApiCard, ApiImage, ApiRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
+import { PUBLIC_API_URL } from "@/lib/config";
 import {
   isHeritageCategory,
   type ConnectedPerson,
@@ -9,6 +10,7 @@ import {
   type MediaItem,
   type RecordCard,
   type RecordRelation,
+  type RecordVersion,
   type SourceCitation,
   type ThemeTag,
   type TimelineEra,
@@ -34,19 +36,28 @@ function humanize(value: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** Photos uploaded to HeritageGraph come as paths on the API host; the browser needs its public address. */
+function hostedUrl(img: ApiImage, url: string): string;
+function hostedUrl(img: ApiImage, url: string | undefined): string | undefined;
+function hostedUrl(img: ApiImage, url: string | undefined): string | undefined {
+  if (!url || !img.hosted || !url.startsWith("/")) return url;
+  return `${PUBLIC_API_URL}${url}`;
+}
+
 export function toMedia(img: ApiImage, name: string, index: number): MediaItem {
   const credit = [img.artist, img.source].filter(Boolean).join(" · ") || "Wikimedia Commons";
+  // An uploaded photo carries its own description; an imported one only has the record's name.
+  const fallbackAlt = index === 0 ? name : `${name}, image ${index + 1}`;
   return {
-    id: img.file || `${index}`,
+    id: img.media_id ? `photo-${img.media_id}` : img.file || `${index}`,
     kind: "image",
-    // The record name is the only per-image description we hold, so it is the honest caption and alt.
-    caption: name,
-    alt: index === 0 ? name : `${name}, image ${index + 1}`,
+    caption: img.caption || name,
+    alt: img.alt || fallbackAlt,
     credit,
     licence: img.license || "Licence not stated",
-    thumbSrc: img.thumb_url,
-    mediumSrc: img.medium_url,
-    src: img.url,
+    thumbSrc: hostedUrl(img, img.thumb_url),
+    mediumSrc: hostedUrl(img, img.medium_url),
+    src: hostedUrl(img, img.url),
     sourceUrl: img.description_url || undefined,
     licenceUrl: img.license_url || undefined,
   };
@@ -182,6 +193,10 @@ export function toTimeline(api: ApiRecord): TimelineEra[] {
   return [{ label: "Recorded dates", events }];
 }
 
+export function toVersion(v: ApiVersion): RecordVersion {
+  return { number: v.number, publishedAt: v.published_at, summary: v.summary, photoCount: v.photo_count };
+}
+
 export function toRecord(api: ApiRecord): HeritageRecord {
   const card = toCard(api);
   const relations = api.relations.filter((r) => r.target.name).map(toRelation);
@@ -209,6 +224,15 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     wikidataId: api.wikidata_id ?? undefined,
     dbpediaUrl: api.external_ids?.dbpedia || undefined,
     wikipediaUrl: api.external_ids?.wikipedia || undefined,
+    ref: api.ref,
+    version: api.version
+      ? { ...toVersion(api.version), latest: api.version.latest, isLatest: api.version.is_latest }
+      : undefined,
+    withdrawnMedia: (api.withdrawn_media ?? []).map((w) => ({
+      id: `photo-${w.media_id}`,
+      withdrawnAt: w.withdrawn_at,
+      reason: w.reason,
+    })),
     ontology: {
       classLabel: api.ontology.class_label,
       classIri: api.ontology.class_iri,

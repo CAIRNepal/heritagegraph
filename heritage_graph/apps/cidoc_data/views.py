@@ -13,6 +13,7 @@ from rest_framework import status as drf_status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.exceptions import ValidationError as DRFValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -170,6 +171,22 @@ class ContributionFlowMixin:
         data = serializer.validated_data
         for name in _WORKFLOW_ONLY_FIELDS:
             data.pop(name, None)
+        if "media" in data:
+            # Photo references are added by the photos endpoint; an ordinary
+            # edit may keep, reorder or drop them but not point at a photo of
+            # another record. A new record has no photos of its own yet.
+            from apps.heritage_data.record_photos import foreign_refs, ref_media_id
+
+            items = data["media"] or []
+            bad = (
+                foreign_refs(instance, items)
+                if instance is not None
+                else [i for i in (ref_media_id(x) for x in items) if i is not None]
+            )
+            if bad:
+                raise DRFValidationError(
+                    {"media": f"Photos {bad} do not belong to this record."}
+                )
         if instance is None or IsReviewerOrAdmin().has_permission(self.request, self):
             return
         errors = {}
@@ -214,6 +231,130 @@ class ContributionFlowMixin:
         entity = self.get_object()
         return Response(build_entity_page(entity, request))
 
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="photos",
+        parser_classes=[MultiPartParser, FormParser],
+    )
+    def photos(self, request, pk=None):
+        """Propose photographs for a published record (multipart, field ``file``).
+
+        Each file needs a licence, credit, consent basis and alt text, sent
+        once for all files or once per file. The photos are stored, and a
+        change adding them to the record's ``media`` list goes to review; the
+        public sees them only after a reviewer accepts, as a new published
+        version. See ``apps.heritage_data.record_photos``.
+        """
+        from django.db import transaction
+
+        from apps.heritage_data.contributor_terms import require_accepted
+        from apps.heritage_data.models import Activity
+        from apps.heritage_data.record_photos import (
+            CHANGE_MARKER,
+            MAX_FILES_PER_REQUEST,
+            PhotoRejected,
+            check_image,
+            create_photo,
+            parse_meta,
+            photo_ref,
+            photo_review_entry,
+        )
+
+        require_accepted(request.user)
+        instance = self.get_object()
+        if not is_published_for_rdf(instance):
+            return Response(
+                {
+                    "detail": "Photos can be proposed for published records. "
+                    "Add them to a draft by editing it before review.",
+                    "code": "record_not_published",
+                },
+                status=drf_status.HTTP_409_CONFLICT,
+            )
+        files = request.FILES.getlist("file")
+        if not files:
+            return Response(
+                {"file": "Attach at least one photograph."},
+                status=drf_status.HTTP_400_BAD_REQUEST,
+            )
+        if len(files) > MAX_FILES_PER_REQUEST:
+            return Response(
+                {"file": f"Send at most {MAX_FILES_PER_REQUEST} photographs at a time."},
+                status=drf_status.HTTP_400_BAD_REQUEST,
+            )
+        entity = self._find_cultural_entity_for_instance(instance)
+        if entity is not None and entity.status in ("pending_review", "pending_revision"):
+            # Staging another change would replace the proposal under review.
+            return Response(
+                {
+                    "detail": "This record already has a change waiting for review. "
+                    "Add photos after it is decided.",
+                    "code": "change_pending",
+                },
+                status=drf_status.HTTP_409_CONFLICT,
+            )
+        try:
+            metas = parse_meta(request.data, len(files))
+            images = [check_image(f) for f in files]
+        except PhotoRejected as exc:
+            return Response(exc.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+
+        serializer = self.get_serializer(instance)
+        with transaction.atomic():
+            proposed = coerce_for_jsonschema(dict(serializer.to_representation(instance)))
+            entity, revision = self._append_wrapper_revision(
+                instance, proposed, entity=entity
+            )
+            created = [
+                create_photo(record=instance, entity=entity, image=img, meta=meta, user=request.user)
+                for img, meta in zip(images, metas)
+            ]
+            proposed["media"] = list(instance.media or []) + [photo_ref(m) for m in created]
+            proposed["_change"] = CHANGE_MARKER
+            # What the reviewer must judge, alongside the image itself; not a
+            # record field, so accepting never writes it to the record.
+            proposed["_photos"] = [photo_review_entry(m) for m in created]
+            noun = "photograph" if len(created) == 1 else "photographs"
+            proposed["_change_summary"] = f"Added {len(created)} {noun}"
+            revision.data = {**revision.data, **proposed}
+            revision.save(update_fields=["data"])
+            entity.status = "pending_review"
+            entity.current_revision = revision
+            entity.save(update_fields=["status", "current_revision"])
+            entity_name = proposed.get("name") or proposed.get("title") or entity.name
+            Activity.objects.create(
+                entity=entity,
+                user=request.user,
+                activity_type="submitted",
+                comment=(
+                    f'Proposed {len(created)} {noun} for published record "{entity_name}" '
+                    f"(revision {revision.revision_number})"
+                ),
+            )
+        try:
+            self._notify_review_resubmission(entity, instance, entity_name)
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                "Failed to notify reviewers of proposed photos for %s pk=%s",
+                instance.__class__.__name__,
+                instance.pk,
+            )
+        return Response(
+            {
+                "status": "pending_review",
+                "entity_id": str(entity.entity_id),
+                "revision_number": revision.revision_number,
+                "photos": [
+                    {"media_id": m.pk, "sha256": m.sha256, "width": m.width, "height": m.height}
+                    for m in created
+                ],
+            },
+            status=drf_status.HTTP_202_ACCEPTED,
+        )
+
     def finalize_response(self, request, response, *args, **kwargs):
         response = super().finalize_response(request, response, *args, **kwargs)
         if getattr(self, "action", None) == "page":
@@ -231,7 +372,7 @@ class ContributionFlowMixin:
                 permissions.IsAuthenticated(),
                 CidocObjectEditPermission(),
             ]
-        if self.action == "create":
+        if self.action in ("create", "photos"):
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
 

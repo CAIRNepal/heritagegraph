@@ -60,9 +60,11 @@ export default async function HeritageRecordPage({ params }: PageProps) {
   if (record.slug !== slug) permanentRedirect(`/heritage/${record.slug}`);
 
   const place = placeOf(record);
-  const [more, samePlace] = await Promise.all([
+  const [more, samePlace, versions] = await Promise.all([
     recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
     place ? recordSource.search(place, { limit: 6 }).catch(() => []) : Promise.resolve([]),
+    // The history list is a convenience; its failure must not take the page down.
+    record.version ? recordSource.versions(record.slug).catch(() => []) : Promise.resolve([]),
   ]);
   const nearby = samePlace.filter((r) => r.slug !== record.slug).slice(0, 4);
   const near = new Set(nearby.map((r) => r.slug));
@@ -73,7 +75,7 @@ export default async function HeritageRecordPage({ params }: PageProps) {
       {recordJsonLd(record, SITE_URL).map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />
       ))}
-      <TitlePage record={record} picks={picks} nearby={nearby} />
+      <TitlePage record={record} picks={picks} nearby={nearby} versions={versions} />
     </>
   );
 }

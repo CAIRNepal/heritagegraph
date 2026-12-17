@@ -68,7 +68,7 @@ export function WhereSection({ record, nearby }: WhereSectionProps) {
                 {nearby.map((r) => (
                   <li key={r.slug}>
                     <Link href={`/heritage/${r.slug}`} className="group flex items-center gap-3 p-2 hover:bg-surface-low">
-                      <Poster name={r.name} image={r.image} alt="" className="size-14 shrink-0 [&_span]:text-lg" />
+                      <Poster name={r.name} image={r.image} category={r.category} alt="" className="size-14 shrink-0 [&_span]:text-lg" />
                       <span className="min-w-0">
                         <span className="block truncate font-serif leading-snug group-hover:underline">{r.name}</span>
                         <span className="block text-xs text-muted-foreground">{r.type}</span>

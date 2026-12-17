@@ -21,6 +21,11 @@ export interface CitationSource {
   basedOn?: string[];
   /** True when a source the record cited has since been removed; the citation says so. */
   sourceRemoved?: boolean;
+  /**
+   * The published version being cited. With it, `url` should be that version's permanent
+   * address, so a reader who follows the citation later sees the same facts and photographs.
+   */
+  version?: number;
 }
 
 const MONTHS = [
@@ -46,11 +51,19 @@ function bibtexEscape(value: string): string {
   return value.replace(/[{}\\]/g, (c) => `\\${c}`);
 }
 
+/** " [Record hg-deity-4, version 3]", " [Version 3]", " [Record Q42]" or "". */
+function recordTag(s: CitationSource): string {
+  const parts = [s.identifier ? `Record ${s.identifier}` : "", s.version ? `version ${s.version}` : ""].filter(Boolean);
+  if (parts.length === 0) return "";
+  const text = parts.join(", ");
+  return ` [${text.charAt(0).toUpperCase()}${text.slice(1)}]`;
+}
+
 export function formatCitation(style: CitationStyle, s: CitationSource): string {
   const d = s.accessed.getUTCDate();
   const m = s.accessed.getUTCMonth();
   const y = s.accessed.getUTCFullYear();
-  const id = s.identifier ? ` [Record ${s.identifier}]` : "";
+  const id = recordTag(s);
   const note = provenanceNote(s);
   const tail = note ? ` ${note}` : "";
   switch (style) {
@@ -61,9 +74,11 @@ export function formatCitation(style: CitationStyle, s: CitationSource): string 
     case "chicago":
       return `${s.publisher}. "${s.title}${id}." ${s.year}. Accessed ${MONTHS[m]} ${d}, ${y}. ${s.url}.${tail}`;
     case "bibtex": {
-      const key = `heritagegraph_${(s.identifier ?? s.title).replace(/[^A-Za-z0-9]+/g, "_")}`;
+      const base = `heritagegraph_${(s.identifier ?? s.title).replace(/[^A-Za-z0-9]+/g, "_")}`;
+      // Two versions of one record are two works to a reference manager.
+      const key = s.version ? `${base}_v${s.version}` : base;
       const accessed = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const noteText = [s.identifier ? `Record ${s.identifier}.` : "", `Accessed ${accessed}.`, note]
+      const noteText = [s.identifier ? `Record ${s.identifier}.` : "", s.version ? `Version ${s.version}.` : "", `Accessed ${accessed}.`, note]
         .filter(Boolean)
         .join(" ");
       return [
@@ -71,6 +86,7 @@ export function formatCitation(style: CitationStyle, s: CitationSource): string 
         `  title = {${bibtexEscape(s.title)}},`,
         `  author = {{${bibtexEscape(s.publisher)}}},`,
         `  year = {${s.year}},`,
+        ...(s.version ? [`  version = {${s.version}},`] : []),
         `  howpublished = {\\url{${s.url}}},`,
         `  note = {${bibtexEscape(noteText)}}`,
         "}",

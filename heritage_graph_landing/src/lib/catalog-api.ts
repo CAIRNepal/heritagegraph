@@ -20,6 +20,36 @@ export interface ApiImage {
   license_url: string;
   artist: string;
   source: string;
+  /** A photograph uploaded to HeritageGraph: url, thumb_url and medium_url are paths on the API host. */
+  hosted?: boolean;
+  media_id?: number;
+  /** SHA-256 of the original file, so a cited version can prove which image it showed. */
+  sha256?: string;
+  caption?: string;
+  alt?: string;
+  width?: number | null;
+  height?: number | null;
+}
+
+/** A photograph the record (or the cited version of it) showed until a curator withdrew it. */
+export interface ApiWithdrawnMedia {
+  media_id: number;
+  withdrawn_at: string;
+  reason: string;
+}
+
+/** One published state of a record; citations point at these. */
+export interface ApiVersion {
+  number: number;
+  published_at: string;
+  summary: string;
+  photo_count: number;
+}
+
+/** The version a record payload shows, and the newest one. */
+export interface ApiVersionInfo extends ApiVersion {
+  latest: number;
+  is_latest: boolean;
 }
 
 export interface ApiCard {
@@ -94,6 +124,9 @@ export interface ApiRecord extends ApiCard {
   access_tier: string;
   updated_at: string | null;
   canonical: boolean;
+  /** Absent from backends older than version history. */
+  withdrawn_media?: ApiWithdrawnMedia[];
+  version?: ApiVersionInfo | null;
 }
 
 export interface ApiList {
@@ -234,6 +267,18 @@ export function fetchCatalogSuggest(p: { q: string; category?: string; limit?: n
   return request<{ results: ApiCard[] }>(SUGGEST, params, "catalog suggestions");
 }
 
-export function fetchCatalogRecord(id: string): Promise<ApiRecord> {
-  return request<ApiRecord>(`${BASE}${encodeURIComponent(id)}/`, new URLSearchParams(), id);
+export function fetchCatalogRecord(id: string, version?: number): Promise<ApiRecord> {
+  const path = version
+    ? `${BASE}${encodeURIComponent(id)}/versions/${version}/`
+    : `${BASE}${encodeURIComponent(id)}/`;
+  return request<ApiRecord>(path, new URLSearchParams(), version ? `${id} version ${version}` : id);
+}
+
+/** Every published version of a record, newest first. */
+export function fetchCatalogVersions(id: string): Promise<{ id: string; versions: ApiVersion[] }> {
+  return request<{ id: string; versions: ApiVersion[] }>(
+    `${BASE}${encodeURIComponent(id)}/versions/`,
+    new URLSearchParams(),
+    `${id} versions`,
+  );
 }

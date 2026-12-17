@@ -1,11 +1,15 @@
+import { HgIcon } from "@/components/hg-icon";
 import { PosterImage } from "@/components/imdb/PosterImage";
-import type { MediaItem } from "@/lib/heritage-record";
+import { CATEGORY_ICON } from "@/lib/category-icons";
+import type { HeritageCategory, MediaItem } from "@/lib/heritage-record";
 import { cn } from "@/lib/utils";
 
 interface PosterProps {
   name: string;
-  /** A real image, when the record has one. Without it a neutral tile with initials is shown. */
+  /** A real image, when the record has one. Without it the tile shows the record's name. */
   image?: MediaItem;
+  /** Picks the icon on the no-image tile; a generic heritage-site icon otherwise. */
+  category?: HeritageCategory;
   /** Which rendition to load: cards use "thumb", heroes and lightboxes "medium" or "full". */
   size?: "thumb" | "medium" | "full";
   alt?: string;
@@ -22,32 +26,37 @@ function source(image: MediaItem, size: NonNullable<PosterProps["size"]>): strin
   return image.thumbSrc ?? image.mediumSrc ?? image.src;
 }
 
-/** First letters of the first two words, by grapheme so Devanagari conjuncts and emoji are not split. */
-export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean).slice(0, 2);
-  const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter() : undefined;
-  return words
-    .map((w) => (segmenter ? (segmenter.segment(w)[Symbol.iterator]().next().value?.segment ?? "") : Array.from(w)[0] ?? ""))
-    .join("");
-}
-
-/** An image tile. Falls back to initials on a plain tile when there is no image or it fails to load. */
-export function Poster({ name, image, size = "thumb", alt, className, priority, fit = "cover" }: PosterProps) {
-  const url = image ? source(image, size) : undefined;
-  const initialsTile = (
-    <div
-      role="img"
-      aria-label={alt ?? name}
-      className={cn(
-        "relative flex items-center justify-center overflow-hidden bg-surface-high text-muted-foreground",
-        className,
-      )}
-    >
-      <span aria-hidden className="font-serif text-4xl opacity-70">
-        {initialsOf(name)}
-      </span>
+/**
+ * What stands in for a missing photograph: the category icon and the record's
+ * name, sized to the tile through a container query. Below 6rem wide only the
+ * icon is drawn, because every small thumbnail already has the name beside it.
+ */
+function NameTile({ name, category }: { name: string; category?: HeritageCategory }) {
+  return (
+    // The outer box is the query container; container units (cqi) only resolve
+    // against an ancestor, so padding and gap live on the inner box.
+    <div data-slot="name-tile" className="@container absolute inset-0">
+      <div className="flex size-full flex-col items-center justify-center gap-[6cqi] p-[8cqi] text-center">
+        <HgIcon
+          name={category ? CATEGORY_ICON[category] : "heritage-site"}
+          size="1em"
+          className="shrink-0 text-[clamp(1rem,22cqi,2.5rem)] text-muted-foreground"
+        />
+        <span
+          data-slot="name-tile-name"
+          className="hidden max-w-full font-serif font-semibold leading-tight text-foreground/85 [overflow-wrap:anywhere] [text-wrap:balance] @min-[6rem]:line-clamp-3 text-[clamp(0.8125rem,9cqi,1.75rem)]"
+        >
+          {name}
+        </span>
+      </div>
     </div>
   );
+}
+
+/** An image tile. Shows the record's name on a plain tile when there is no image or it fails to load. */
+export function Poster({ name, image, category, size = "thumb", alt, className, priority, fit = "cover" }: PosterProps) {
+  const url = image ? source(image, size) : undefined;
+  const label = alt ?? name;
   if (image && url) {
     return (
       <div className={cn("relative overflow-hidden bg-surface-high", className)}>
@@ -57,19 +66,17 @@ export function Poster({ name, image, size = "thumb", alt, className, priority, 
           eager={priority}
           fit={fit}
           fallback={
-            <div
-              role="img"
-              aria-label={alt ?? name}
-              className="absolute inset-0 flex items-center justify-center text-muted-foreground"
-            >
-              <span aria-hidden className="font-serif text-4xl opacity-70">
-                {initialsOf(name)}
-              </span>
+            <div role="img" aria-label={label} className="absolute inset-0">
+              <NameTile name={name} category={category} />
             </div>
           }
         />
       </div>
     );
   }
-  return initialsTile;
+  return (
+    <div role="img" aria-label={label} className={cn("relative overflow-hidden bg-surface-high", className)}>
+      <NameTile name={name} category={category} />
+    </div>
+  );
 }

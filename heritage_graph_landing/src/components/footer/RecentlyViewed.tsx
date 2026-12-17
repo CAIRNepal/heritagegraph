@@ -50,7 +50,7 @@ export function RecentlyViewed() {
         {resolved.map((r) => (
           <li key={r.slug} className="w-28 shrink-0">
             <Link href={`/heritage/${r.slug}`} className="group block" aria-label={r.name}>
-              <Poster name={r.name} image={r.image} className="aspect-[3/4] w-full" />
+              <Poster name={r.name} image={r.image} category={r.category} className="aspect-[3/4] w-full" />
               <span className="mt-1 block truncate text-xs group-hover:underline">{r.name}</span>
             </Link>
           </li>

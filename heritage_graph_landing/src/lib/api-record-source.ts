@@ -5,8 +5,9 @@ import {
   fetchCatalogList,
   fetchCatalogRecord,
   fetchCatalogSuggest,
+  fetchCatalogVersions,
 } from "@/lib/catalog-api";
-import { toCard, toRecord } from "@/lib/catalog-mapping";
+import { toCard, toRecord, toVersion } from "@/lib/catalog-mapping";
 import { CATEGORIES_IN_ORDER, isRecordId, type HeritageCategory } from "@/lib/heritage-record";
 import type { BrowseFacets, BrowseResult, RecordSource } from "@/lib/record-source";
 
@@ -31,13 +32,24 @@ function toFacets(raw: ApiFacets | undefined): BrowseFacets {
 
 /** The live implementation: every call goes to the backend's public catalog. */
 export const apiRecordSource: RecordSource = {
-  async get(id) {
-    // Malformed ids never reach the backend.
+  async get(id, version) {
+    // Malformed ids and versions never reach the backend.
     if (!isRecordId(id)) return undefined;
+    if (version !== undefined && !(Number.isInteger(version) && version > 0)) return undefined;
     try {
-      return toRecord(await fetchCatalogRecord(id));
+      return toRecord(await fetchCatalogRecord(id, version));
     } catch (e) {
       if (e instanceof CatalogNotFoundError) return undefined;
+      throw e;
+    }
+  },
+
+  async versions(id) {
+    if (!isRecordId(id)) return [];
+    try {
+      return (await fetchCatalogVersions(id)).versions.map(toVersion);
+    } catch (e) {
+      if (e instanceof CatalogNotFoundError) return [];
       throw e;
     }
   },

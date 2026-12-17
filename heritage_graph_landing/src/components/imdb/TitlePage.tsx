@@ -16,7 +16,7 @@ import {
 } from "@/components/imdb/sections/ContextSection";
 import { SectionFrame as Frame } from "@/components/imdb/sections/SectionFrame";
 import { WhereSection } from "@/components/imdb/sections/WhereSection";
-import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
+import type { HeritageRecord, RecordCard, RecordVersion } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
 import { placeOf } from "@/lib/record-insights";
@@ -139,9 +139,11 @@ interface TitlePageProps {
   picks: RecordCard[];
   /** Other records for the same place, for "Where it is". */
   nearby?: RecordCard[];
+  /** Published versions, newest first. */
+  versions?: RecordVersion[];
 }
 
-export function TitlePage({ record, picks, nearby = [] }: TitlePageProps) {
+export function TitlePage({ record, picks, nearby = [], versions = [] }: TitlePageProps) {
   const layout = buildPageLayout(record);
   const hasWhere = Boolean(record.coordinates || placeOf(record));
   // "Where it is" follows the overview (when there is one) and leads otherwise.
@@ -154,7 +156,7 @@ export function TitlePage({ record, picks, nearby = [] }: TitlePageProps) {
 
   return (
     <article>
-      <RecordHero record={record} layout={layout} />
+      <RecordHero record={record} layout={layout} versions={versions} />
       {anchors.length > 0 && <SubNav anchors={anchors} />}
 
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">

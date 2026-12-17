@@ -159,7 +159,7 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
         {picks.slice(0, 3).map((r) => (
           <li key={r.slug}>
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
-              <Poster name={r.name} image={r.image} className="aspect-video w-full" />
+              <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
               <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>
               <p className="px-3 pb-3 text-xs text-muted-foreground">{r.type}</p>
             </Link>

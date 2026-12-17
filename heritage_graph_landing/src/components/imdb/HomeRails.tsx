@@ -21,7 +21,7 @@ function Rail({ title, subtitle, items, href }: RailProps) {
         {items.map((r) => (
           <li key={r.slug} className="w-36 shrink-0 snap-start border bg-surface-low sm:w-40 md:w-48">
             <Link href={`/heritage/${r.slug}`} className="group block">
-              <Poster name={r.name} image={r.image} className="aspect-[3/4] w-full" />
+              <Poster name={r.name} image={r.image} category={r.category} className="aspect-[3/4] w-full" />
               <div className="space-y-1 p-3">
                 <p className="line-clamp-2 font-sans text-base leading-5 group-hover:underline">{r.name}</p>
                 {r.nameNe && (
@@ -50,7 +50,7 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
       <div className="mx-auto grid max-w-7xl gap-6 px-5 py-6 md:grid-cols-[1fr_320px] md:px-8 md:py-8">
         <div>
           <Link href={`/heritage/${record.slug}`} className="group block">
-            <Poster name={record.name} image={record.image} size="medium" priority className="aspect-video w-full" />
+            <Poster name={record.name} image={record.image} category={record.category} size="medium" priority className="aspect-video w-full" />
             <h2 className="mt-3 text-3xl group-hover:underline md:text-4xl">{record.name}</h2>
             {record.type && <p className="mt-1 text-sm opacity-80">{record.type}</p>}
           </Link>
@@ -67,7 +67,7 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
             {upNext.map((r) => (
               <li key={r.slug}>
                 <Link href={`/heritage/${r.slug}`} className="group flex gap-3">
-                  <Poster name={r.name} image={r.image} className="h-24 w-16 shrink-0" />
+                  <Poster name={r.name} image={r.image} category={r.category} className="h-24 w-16 shrink-0" />
                   <span className="min-w-0">
                     <span className="block font-serif text-lg leading-5 group-hover:underline">{r.name}</span>
                     <span className="line-clamp-2 text-xs opacity-70">{r.summary || r.type}</span>

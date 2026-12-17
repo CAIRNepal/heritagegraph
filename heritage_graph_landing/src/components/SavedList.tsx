@@ -60,7 +60,7 @@ export function SavedList() {
       {state.cards.map((r) => (
         <li key={r.slug} className="border bg-surface-low">
           <Link href={`/heritage/${r.slug}`} className="group flex gap-4 p-3 hover:bg-surface-high">
-            <Poster name={r.name} image={r.image} className="size-20 shrink-0" />
+            <Poster name={r.name} image={r.image} category={r.category} className="size-20 shrink-0" />
             <span className="min-w-0">
               <span className="label-caps text-muted-foreground">{r.type}</span>
               <span className="block font-serif text-lg leading-5 group-hover:underline">{r.name}</span>

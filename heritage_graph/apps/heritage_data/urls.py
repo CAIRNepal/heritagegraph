@@ -2,7 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from . import views
-from .gallery_views import GalleryMediaFileView
+from .gallery_views import GalleryMediaFileView, RecordPhotoWithdrawView
 from .i18n_views import convert_date, locale_info
 
 # Create router
@@ -362,5 +362,10 @@ urlpatterns = [
         "gallery-media/<int:pk>/derivatives/<str:name>/",
         GalleryMediaFileView.as_view(),
         name="gallery-media-derivative",
+    ),
+    path(
+        "gallery-media/<int:pk>/withdraw/",
+        RecordPhotoWithdrawView.as_view(),
+        name="gallery-media-withdraw",
     ),
 ]

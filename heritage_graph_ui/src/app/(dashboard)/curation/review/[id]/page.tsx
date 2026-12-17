@@ -25,6 +25,7 @@ import { useUserRoles } from '@/hooks/use-user-roles';
 import { AccessDenied } from '@/components/access-denied';
 import { apiFetch, apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
+import { ProposedPhotos } from '@/components/curation/proposed-photos';
 
 interface UserInfo { id: number; username: string; email: string; first_name: string; last_name: string; }
 interface Revision { revision_id: string; revision_number: number; data: Record<string, unknown>; created_by: UserInfo; created_at: string; }
@@ -591,6 +592,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
               </div>
             ) : null}
             {workspace.proposal ? <ProposalSummary proposal={workspace.proposal} /> : null}
+            <ProposedPhotos revisionData={revisionData} />
             <Separator className="bg-primary/10" />
             <div>
               <Label className="text-xs text-primary dark:text-primary mb-2 block">Form Data (Revision #{latestRevision?.revision_number || '—'})</Label>

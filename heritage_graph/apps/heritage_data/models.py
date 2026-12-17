@@ -8,6 +8,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
+from django.utils import timezone
 
 from apps.heritage_data.gallery_media import gallery_storage
 
@@ -220,23 +221,51 @@ def accept_contribution(self, editor, comment=None):
 
         cidoc = _resolve_linked_cidoc_instance(self)
         if cidoc is not None:
+            from apps.cidoc_data.publication_policy import is_published_for_rdf
             from apps.cidoc_data.registry_slots import (
                 apply_revision_extras,
                 require_evidence,
             )
 
+            from .record_versions import (
+                ensure_initial_version,
+                record_published_version,
+            )
+
+            was_published = is_published_for_rdf(cidoc)
+            if was_published:
+                # A record published before version history existed: its
+                # current state becomes version 1, so this accept is version 2
+                # and a citation of the old state still resolves.
+                ensure_initial_version(cidoc)
+            photo_change = isinstance(data, dict) and data.get("_change") == "photos"
             # The CIDOC row may still hold the previously accepted values
             # (published edits are staged in revisions, not written in place).
             if isinstance(data, dict):
                 _apply_revision_data_to_cidoc(cidoc, data)
-            # Nothing is published without saying where it came from.
-            require_evidence(cidoc)
+            # Nothing is published without saying where it came from. A change
+            # that only adds photographs to a record already published leaves
+            # its facts as they were; each photo carries its own credit.
+            if not (photo_change and was_published):
+                require_evidence(cidoc)
             cidoc.status = "accepted"
             cidoc.save()
             if isinstance(data, dict):
                 apply_revision_extras(
                     cidoc, data, contributor=self.contributor, reviewer=editor
                 )
+            record_published_version(
+                cidoc,
+                entity=self,
+                revision=reviewed_revision,
+                editor=editor,
+                summary=(
+                    (data or {}).get("_change_summary")
+                    if isinstance(data, dict)
+                    else ""
+                )
+                or ("Photographs added" if photo_change else "Accepted after review"),
+            )
 
         # Log the activity
         Activity.objects.create(
@@ -477,6 +506,74 @@ class Revision(models.Model):
 
     def __str__(self):
         return f"Revision {self.revision_number} for {self.entity.name}"
+
+
+class PublishedVersion(models.Model):
+    """One published state of a CIDOC record: what a citation of "version N" means.
+
+    Revisions number every proposal, including rejected ones, so their numbers
+    have gaps and say nothing to a reader. A published version is created each
+    time a review is accepted (see ``record_versions.record_published_version``)
+    and is numbered 1, 2, 3 ... per record. ``snapshot`` is the record's own
+    columns as published and ``media`` the exact image list it showed, so an
+    older version renders the same facts and photographs it had when cited.
+    Rows are never edited after creation.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    record_content_type = models.ForeignKey(
+        ContentType, on_delete=models.CASCADE, related_name="+"
+    )
+    record_object_id = models.PositiveIntegerField()
+    record = GenericForeignKey("record_content_type", "record_object_id")
+    number = models.PositiveIntegerField()
+    entity = models.ForeignKey(
+        CulturalEntity,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="published_versions",
+        help_text="Review wrapper that published this version; null for backfilled imports.",
+    )
+    revision = models.ForeignKey(
+        Revision,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="published_versions",
+        help_text="The accepted revision; null for versions backfilled from the live row.",
+    )
+    snapshot = models.JSONField(
+        default=dict, help_text="The record's columns as published (JSON-safe)."
+    )
+    media = models.JSONField(
+        default=list, help_text="The record's image list as published, in display order."
+    )
+    change_summary = models.CharField(max_length=255, blank=True, default="")
+    published_at = models.DateTimeField(default=timezone.now)
+    published_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "published_versions"
+        ordering = ["record_content_type", "record_object_id", "-number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["record_content_type", "record_object_id", "number"],
+                name="published_version_unique_number",
+            )
+        ]
+        indexes = [models.Index(fields=["record_content_type", "record_object_id"])]
+
+    def __str__(self):
+        return f"Version {self.number} of {self.record_content_type.model} {self.record_object_id}"
 
 class Activity(models.Model):
     ACTIVITY_TYPES = [
@@ -948,6 +1045,81 @@ class Media(models.Model):
         default=False,
         help_text="When true, OCR is not auto-queued on upload; use project start-ocr or OCR upload.",
     )
+
+    # ── Record photographs ────────────────────────────────────────────────
+    # A photograph of a published record (see ``record_photos``). The file is
+    # never replaced: a new photo is a new row. Which photos a record shows is
+    # decided by its published versions, not by this row, so a citation of an
+    # older version keeps showing exactly the photos it had.
+    record_content_type = models.ForeignKey(
+        ContentType,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="ContentType of the published CIDOC record this photo depicts.",
+    )
+    record_object_id = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        help_text="Primary key of the published CIDOC record this photo depicts.",
+    )
+    record = GenericForeignKey("record_content_type", "record_object_id")
+    sha256 = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="Checksum of the original file, so a cited version can prove which image it showed.",
+    )
+    license = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="Licence IRI (e.g. https://creativecommons.org/licenses/by-sa/4.0/).",
+    )
+    credit = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="Photographer or rights holder, as it must appear in the credit line.",
+    )
+    caption = models.TextField(blank=True, default="")
+    alt_text = models.CharField(max_length=500, blank=True, default="")
+    consent_basis = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        help_text="Why the photo may be published: own_work, licensed, public_domain or community_consent.",
+    )
+    width = models.PositiveIntegerField(null=True, blank=True)
+    height = models.PositiveIntegerField(null=True, blank=True)
+    uploaded_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_record_photos",
+    )
+    withdrawn_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When set, the photo is hidden in every version of the record.",
+    )
+    withdrawn_reason = models.TextField(blank=True, default="")
+    withdrawn_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="withdrawn_record_photos",
+    )
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def is_record_photo(self) -> bool:
+        return self.record_object_id is not None
 
     def __str__(self):
         return f"{self.media_type}: {self.file.name}"

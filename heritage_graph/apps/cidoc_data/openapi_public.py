@@ -20,6 +20,8 @@ PUBLIC_FUNCTION_PATHS = frozenset(
         "related",
         "public/records",
         "public/records/{ref}",
+        "public/records/{ref}/versions",
+        "public/records/{ref}/versions/{number}",
     )
 )
 CATEGORY_KEYS = ["monuments", "festivals", "deities", "persons", "guthis", "rituals"]

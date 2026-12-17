@@ -107,6 +107,12 @@ def media_is_visible(media, user_or_request) -> bool:
     if is_staff_viewer(user_or_request):
         return True
     user = _user(user_or_request)
+    if media.is_record_photo:
+        # Record photographs follow their record's published versions, not the
+        # wrapper's contributor (see ``record_photos.photo_is_visible``).
+        from .record_photos import photo_is_visible
+
+        return photo_is_visible(media, user, user_or_request)
     if _is_owner(media, user):
         return True
     return media.access_tier == PUBLIC_TIER and _parent_visible(media, user_or_request)

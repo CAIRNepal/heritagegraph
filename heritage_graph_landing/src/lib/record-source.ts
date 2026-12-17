@@ -1,5 +1,5 @@
 import type { PeriodKey } from "./catalog-api";
-import type { HeritageCategory, HeritageRecord, RecordCard } from "./heritage-record";
+import type { HeritageCategory, HeritageRecord, RecordCard, RecordVersion } from "./heritage-record";
 
 export interface ListOptions {
   category?: HeritageCategory;
@@ -44,7 +44,10 @@ export interface BrowseFacets {
  * state instead of a false "not found".
  */
 export interface RecordSource {
-  get(id: string): Promise<HeritageRecord | undefined>;
+  /** With `version`, the record as published in that version (undefined when it does not exist). */
+  get(id: string, version?: number): Promise<HeritageRecord | undefined>;
+  /** Published versions, newest first; empty when the record has none or does not exist. */
+  versions(id: string): Promise<RecordVersion[]>;
   /** Stable order (by name), never by score. */
   list(options?: ListOptions): Promise<RecordCard[]>;
   /** Empty for queries under two characters. */

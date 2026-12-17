@@ -57,4 +57,38 @@ describe("formatCitation", () => {
   it("escapes braces in BibTeX values", () => {
     expect(formatCitation("bibtex", { ...source, title: "A {B}" })).toContain("A \\{B\\}");
   });
+
+  describe("versions", () => {
+    const cited: CitationSource = {
+      ...source,
+      identifier: "hg-monument-12",
+      url: "https://heritagegraph.org/heritage/hg-monument-12/v/3",
+      version: 3,
+    };
+
+    it("names the version next to the record in every style", () => {
+      for (const style of ["apa", "mla", "chicago"] as const) {
+        const text = formatCitation(style, cited);
+        expect(text).toContain("[Record hg-monument-12, version 3]");
+        expect(text).toContain("https://heritagegraph.org/heritage/hg-monument-12/v/3");
+      }
+    });
+
+    it("gives each version its own BibTeX key and a version field", () => {
+      const bib = formatCitation("bibtex", cited);
+      expect(bib).toContain("@misc{heritagegraph_hg_monument_12_v3,");
+      expect(bib).toContain("  version = {3},");
+      expect(bib).toContain("Version 3.");
+      expect(formatCitation("bibtex", { ...cited, version: 4 })).toContain("@misc{heritagegraph_hg_monument_12_v4,");
+    });
+
+    it("cites a version even without an identifier", () => {
+      expect(formatCitation("apa", { ...source, version: 2 })).toContain("Kasthamandap [Version 2].");
+    });
+
+    it("is unchanged for records without version history", () => {
+      expect(formatCitation("apa", { ...cited, version: undefined })).toContain("[Record hg-monument-12]");
+      expect(formatCitation("bibtex", { ...cited, version: undefined })).not.toContain("version =");
+    });
+  });
 });

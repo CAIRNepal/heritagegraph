@@ -74,7 +74,8 @@ Older clients that read only `name`, `citation`, `url` keep working: those keys 
 **Cite this** (`ShareCite.tsx`, `lib/cite.ts`)
 
 - Formats: APA, MLA, Chicago, BibTeX.
-- Cites the record's permanent address (origin and path, no query string or `#fragment`), its **identifier** (Wikidata QID or local reference), and the **revision year** (from `updated_at`, not today's date). Access date is today.
+- Cites the **published version** on screen: its permanent address (`/heritage/<id>/v/<n>`), the record's **identifier** (Wikidata QID or local reference) with the version number (`[Record Q42, version 3]`), and the year that version was published. BibTeX adds a `version` field and a key per version. Access date is today. See [Photographs and versions](../contribution/RECORD_PHOTOS_AND_VERSIONS.md).
+- A record the backend has no version for yet is cited as before: the page's own address and the revision year (from `updated_at`).
 - Credits the evidence: `Data from: <active source names>.`, and `A source this record once cited has since been removed.` when that applies.
 - Existing output is unchanged when none of the new inputs are given (covered by tests).
 

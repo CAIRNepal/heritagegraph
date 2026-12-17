@@ -194,3 +194,47 @@ def public_record(request, ref: str):
     # Alias references (a QID asked for as hg-… or the reverse) point at the canonical id.
     payload["canonical"] = payload["id"] == ref
     return Response(payload)
+
+
+@extend_schema(
+    operation_id="public_record_versions",
+    summary="Published versions of one record, newest first",
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_record_versions(request, ref: str):
+    found = cat.resolve(ref)
+    if found is None:
+        return Response({"error": "Record not found."}, status=404)
+    kind, obj = found
+    qid = cat.qids_for(kind.model, [obj.pk]).get(str(obj.pk))
+    return Response({"id": cat.public_id(kind, obj.pk, qid), "versions": cat.versions(obj)})
+
+
+@extend_schema(
+    operation_id="public_record_version",
+    summary="One record as it was published in a given version",
+    description=(
+        "The record's own fields and photographs as of that version, so a "
+        "citation of the version keeps resolving to what was cited. Links to "
+        "other records and assertions are read as they are now. Photographs "
+        "withdrawn since are listed under withdrawn_media, never shown."
+    ),
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_record_version(request, ref: str, number: int):
+    from apps.heritage_data.record_versions import instance_at_version, version_of
+
+    found = cat.resolve(ref)
+    if found is None:
+        return Response({"error": "Record not found."}, status=404)
+    kind, obj = found
+    version = version_of(obj, number)
+    if version is None:
+        return Response({"error": f"Version {number} of this record does not exist."}, status=404)
+    payload = cat.record(kind, instance_at_version(obj, version))
+    payload["canonical"] = payload["id"] == ref
+    return Response(payload)

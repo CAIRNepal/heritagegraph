@@ -326,10 +326,81 @@ def resolve(ref: str) -> tuple[Kind, Any] | None:
 # ── media ────────────────────────────────────────────────────────────────
 
 
+GALLERY_PATH = "/api/v1/data/gallery-media/{pk}/derivatives/{name}/"
+
+
+def _record_photos(obj: Any) -> dict[int, Any]:
+    """Uploaded photos referenced by ``obj.media`` that really belong to ``obj``."""
+    from apps.heritage_data.models import Media
+    from apps.heritage_data.record_photos import ref_media_id
+
+    ids = [i for i in (ref_media_id(m) for m in getattr(obj, "media", None) or []) if i is not None]
+    if not ids:
+        return {}
+    ct = ContentType.objects.get_for_model(type(obj), for_concrete_model=True)
+    rows = Media.objects.filter(pk__in=ids, record_content_type=ct, record_object_id=obj.pk)
+    return {m.pk: m for m in rows}
+
+
+def _uploaded_item(media: Any) -> dict[str, Any]:
+    from apps.heritage_data.record_photos import LICENSES, rendition_name
+
+    def path(width: int) -> str:
+        return GALLERY_PATH.format(pk=media.pk, name=rendition_name(width))
+
+    return {
+        # Paths on the API host, not absolute URLs: this API is read both
+        # directly and through the landing site's internal address.
+        "url": path(1600),
+        "thumb_url": path(500),
+        "medium_url": path(960),
+        "hosted": True,
+        "media_id": media.pk,
+        "sha256": media.sha256,
+        "file": "",
+        "description_url": "",
+        "license": LICENSES.get(media.license, media.license),
+        "license_url": media.license,
+        "artist": media.credit,
+        "source": "HeritageGraph contributor",
+        "caption": media.caption,
+        "alt": media.alt_text,
+        "width": media.width,
+        "height": media.height,
+    }
+
+
+def withdrawn_media(obj: Any) -> list[dict[str, Any]]:
+    """Photos this record (or this version of it) showed that were since withdrawn."""
+    out = []
+    for media in _record_photos(obj).values():
+        if media.withdrawn_at is None:
+            continue
+        out.append(
+            {
+                "media_id": media.pk,
+                "withdrawn_at": media.withdrawn_at.isoformat(),
+                "reason": media.withdrawn_reason,
+            }
+        )
+    return sorted(out, key=lambda m: m["media_id"])
+
+
 def media_items(obj: Any) -> list[dict[str, Any]]:
+    from apps.heritage_data.record_photos import ref_media_id
+
+    photos = _record_photos(obj)
     out = []
     for m in getattr(obj, "media", None) or []:
         if not isinstance(m, dict):
+            continue
+        media_id = ref_media_id(m)
+        if media_id is not None:
+            media = photos.get(media_id)
+            # Not this record's, withdrawn, or not public: never listed.
+            if media is None or media.withdrawn_at is not None or media.access_tier != "public":
+                continue
+            out.append(_uploaded_item(media))
             continue
         url = _text(m.get("url"))
         if not re.match(r"^https://", url):
@@ -743,6 +814,45 @@ def licence_text(obj: Any) -> str:
     return f"Record data: {licence_label(iri)} ({_text(src.datacite_publisher) or _text(src.name)}). Images carry their own licences."
 
 
+def _version_entry(version: Any) -> dict[str, Any]:
+    from apps.heritage_data.record_photos import ref_media_id
+
+    return {
+        "number": version.number,
+        "published_at": version.published_at.isoformat(),
+        "summary": version.change_summary,
+        "photo_count": sum(
+            1 for m in version.media or [] if ref_media_id(m) is not None or (isinstance(m, dict) and m.get("url"))
+        ),
+    }
+
+
+def version_info(obj: Any) -> dict[str, Any] | None:
+    """The version a record payload shows, and how many versions exist.
+
+    ``obj`` is either the live row (its latest version) or a copy made by
+    ``record_versions.instance_at_version``. ``None`` when no version has been
+    recorded yet (a published record awaiting the backfill).
+    """
+    from apps.heritage_data.record_versions import latest_version
+
+    latest = latest_version(obj)
+    if latest is None:
+        return None
+    shown = getattr(obj, "_published_version", None) or latest
+    return {
+        **_version_entry(shown),
+        "latest": latest.number,
+        "is_latest": shown.number == latest.number,
+    }
+
+
+def versions(obj: Any) -> list[dict[str, Any]]:
+    from apps.heritage_data.record_versions import versions_of
+
+    return [_version_entry(v) for v in versions_of(obj)]
+
+
 def record(kind: Kind, obj: Any) -> dict[str, Any]:
     qid = qids_for(kind.model, [obj.pk]).get(str(obj.pk))
     base = card(kind, obj, qid)
@@ -775,4 +885,6 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
         "license": licence_text(obj),
         "access_tier": _text(getattr(obj, "access_tier", "")),
         "updated_at": updated.isoformat() if updated else None,
+        "withdrawn_media": withdrawn_media(obj),
+        "version": version_info(obj),
     }

@@ -16,12 +16,16 @@ interface ShareCiteProps {
   basedOn?: string[];
   /** A source the record once cited has been removed. */
   sourceRemoved?: boolean;
+  /** The published version on screen; the citation names it. */
+  version?: number;
+  /** That version's permanent path (e.g. /heritage/hg-deity-4/v/3); the citation links there. */
+  citePath?: string;
 }
 
 const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:underline";
 
 /** Share (Web Share API, copy-link fallback) and Cite this (APA, MLA, Chicago). */
-export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceRemoved }: ShareCiteProps) {
+export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceRemoved, version, citePath }: ShareCiteProps) {
   const [status, setStatus] = useState("");
   const [citeOpen, setCiteOpen] = useState(false);
   const [style, setStyle] = useState<CitationStyle>("apa");
@@ -56,7 +60,10 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
     return formatCitation(style, {
       title,
       publisher: "HeritageGraph",
-      url: permalink(),
+      // A citation names a version and links to its permanent address, so it keeps resolving to
+      // the facts and photographs that were cited even after the record changes.
+      url: citePath && typeof window !== "undefined" ? `${window.location.origin}${citePath}` : permalink(),
+      version,
       year: revised && !Number.isNaN(revised.getTime()) ? revised.getUTCFullYear() : new Date().getFullYear(),
       accessed: new Date(),
       identifier,

@@ -266,6 +266,19 @@ A three-persona review workflow for expert-reviewed heritage claims with conflic
 | Backend view | `heritage_data/views.py` → `VersionListView` |
 | Frontend page | `heritage_graph_ui/src/app/(dashboard)/versionviewer/` |
 
+### Record Photographs and Published Versions — Working
+
+Photos of published records go through review; each accepted change becomes a numbered published version that citations name. Guide: `documentation/contribution/RECORD_PHOTOS_AND_VERSIONS.md`.
+
+| Layer | Files |
+|-------|-------|
+| Backend models | `heritage_data/models.py` → `Media` (photo fields), `PublishedVersion` |
+| Backend services | `heritage_data/record_photos.py`, `heritage_data/record_versions.py` |
+| Backend endpoints | `cidoc_data/views.py` → `ContributionFlowMixin.photos`; `cidoc_data/public_catalog_views.py` → `public_record_versions`, `public_record_version`; `heritage_data/gallery_views.py` → `RecordPhotoWithdrawView` |
+| Curator app | `src/app/(dashboard)/contribute/photos/`, `src/components/curation/proposed-photos.tsx` |
+| Landing site | `src/app/heritage/[slug]/v/[version]/`, `components/imdb/RecordVersion.tsx`, `lib/cite.ts` |
+| Tests | `heritage_data/test_record_photos.py`, landing `cite.test.ts` and `Poster.test.tsx`, curator `lib/__tests__/record-photos.test.ts` |
+
 ---
 
 ## Gamification & Community

@@ -1,15 +1,24 @@
 import Link from "next/link";
-import { BookMarked, CalendarDays, Images, Landmark, MapPin } from "lucide-react";
+import { BookMarked, CalendarDays, ImagePlus, Images, Landmark, MapPin } from "lucide-react";
 
 import { Poster } from "@/components/imdb/Poster";
+import { OlderVersionNotice, VersionHistory, versionHref } from "@/components/imdb/RecordVersion";
 import { ShareCite } from "@/components/imdb/ShareCite";
-import type { HeritageRecord } from "@/lib/heritage-record";
+import { APP_URL } from "@/lib/config";
+import type { HeritageRecord, RecordVersion } from "@/lib/heritage-record";
 import type { PageLayout } from "@/lib/page-layout";
 import { fromKathmandu, placeOf, yearsAgo } from "@/lib/record-insights";
 
 interface RecordHeroProps {
   record: HeritageRecord;
   layout: PageLayout;
+  /** Every published version, newest first, for the history list. */
+  versions?: RecordVersion[];
+}
+
+/** The curator app's form for proposing photographs of a published record. */
+export function addPhotoHref(ref: string): string {
+  return `${APP_URL}/contribute/photos?record=${encodeURIComponent(ref)}`;
 }
 
 interface Fact {
@@ -26,12 +35,16 @@ interface Fact {
  * that is from Kathmandu), so a record with one line of description still
  * answers what, when, where and on whose word in the first screen.
  */
-export function RecordHero({ record, layout }: RecordHeroProps) {
+export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   const lead = record.media[0];
   const hasImage = Boolean(lead?.thumbSrc || lead?.mediumSrc || lead?.src);
   const photos = record.media.filter((m) => m.kind === "image").length;
   const place = placeOf(record);
   const periodLabel = layout.facts.find((f) => f.value === record.period)?.label ?? "Date";
+  const version = record.version;
+  // Photos are proposed against the record as it is now, never against an old version.
+  const canAddPhoto = Boolean(record.ref) && (!version || version.isLatest);
+  const withdrawn = record.withdrawnMedia;
 
   const facts: Fact[] = [];
   if (record.period) {
@@ -78,6 +91,7 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
   return (
     <header className="bg-hero text-hero-foreground">
       <div className="mx-auto max-w-7xl px-5 pt-6 pb-10 md:px-8 md:pb-12">
+        {version && !version.isLatest && <OlderVersionNotice slug={record.slug} version={version} />}
         <nav aria-label="Breadcrumb" className="mb-6 text-sm opacity-80">
           <ol className="flex flex-wrap gap-x-2">
             {layout.breadcrumb.map((b, i) => (
@@ -108,7 +122,25 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
                 className="aspect-[4/3] max-h-[34rem] w-full bg-black/25"
               />
             ) : (
-              <Poster name={record.name} className="aspect-[4/3] w-full" />
+              <Poster name={record.name} category={record.category} className="aspect-[4/3] w-full" />
+            )}
+            {!hasImage && canAddPhoto && (
+              <figcaption className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm opacity-85">
+                <span>No photograph of this record yet.</span>
+                <a
+                  href={addPhotoHref(record.ref!)}
+                  className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                >
+                  <ImagePlus className="size-4" aria-hidden />
+                  Add a photograph
+                </a>
+              </figcaption>
+            )}
+            {withdrawn.length > 0 && (
+              <p role="note" className="mt-2 text-xs opacity-75">
+                {withdrawn.length === 1 ? "A photograph was" : `${withdrawn.length} photographs were`} withdrawn from
+                this record: {[...new Set(withdrawn.map((w) => w.reason).filter(Boolean))].join("; ") || "no reason given"}.
+              </p>
             )}
             {hasImage && (
               <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs opacity-75">
@@ -171,14 +203,19 @@ export function RecordHero({ record, layout }: RecordHeroProps) {
               </ul>
             )}
 
-            <ShareCite
-              title={record.name}
-              slug={record.slug}
-              identifier={record.wikidataId ?? record.slug}
-              updatedAt={record.updatedAt}
-              basedOn={[...new Set(record.citations.filter((c) => !c.removed).map((c) => c.name).filter(Boolean))]}
-              sourceRemoved={record.citations.some((c) => c.removed)}
-            />
+            <div className="space-y-3">
+              <ShareCite
+                title={record.name}
+                slug={record.slug}
+                identifier={record.wikidataId ?? record.slug}
+                updatedAt={version?.publishedAt ?? record.updatedAt}
+                version={version?.number}
+                citePath={version ? versionHref(record.slug, version.number) : undefined}
+                basedOn={[...new Set(record.citations.filter((c) => !c.removed).map((c) => c.name).filter(Boolean))]}
+                sourceRemoved={record.citations.some((c) => c.removed)}
+              />
+              {version && <VersionHistory slug={record.slug} shown={version} versions={versions} />}
+            </div>
           </div>
         </div>
       </div>

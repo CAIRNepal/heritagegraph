@@ -181,7 +181,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             {result.items.map((r) => (
               <li key={r.slug} className="border bg-surface-low">
                 <Link href={`/heritage/${r.slug}`} className="group flex h-full gap-4 p-3 hover:bg-surface-high">
-                  <Poster name={r.name} image={r.image} className="size-24 shrink-0" />
+                  <Poster name={r.name} image={r.image} category={r.category} className="size-24 shrink-0" />
                   <span className="min-w-0">
                     <span className="label-caps text-muted-foreground">{r.type}</span>
                     <span className="mt-1 block font-serif text-xl leading-6 group-hover:underline">{r.name}</span>

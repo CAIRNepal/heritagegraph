@@ -1526,6 +1526,81 @@
       "last": "Go to last page"
     }
   },
+  "contributePhotos": {
+    "title": "Add photographs",
+    "intro": "Photographs help people recognise a place, a deity or a ritual. Each one is reviewed before it is published, and it appears on the record as a new version, so earlier citations keep showing what they cited.",
+    "record": {
+      "label": "Record",
+      "photos": "{count, plural, =0 {no photographs yet} one {# photograph} other {# photographs}}",
+      "version": "version {number}",
+      "howItWorks": "Your photographs go to a reviewer first. Nothing is public until they are accepted. Phones store your location inside photos; the public copies are re-encoded without it."
+    },
+    "files": {
+      "title": "Photographs",
+      "choose": "Choose photographs",
+      "hint": "JPEG, PNG or WebP, up to 20 MB each, at most {max} at a time.",
+      "remove": "Remove",
+      "alt": "What the photograph shows",
+      "altHint": "Required. Read aloud to people who cannot see the image, e.g. \"The temple's three-tiered roof from the courtyard\".",
+      "caption": "Caption (optional)"
+    },
+    "rights": {
+      "title": "Credit and permission",
+      "credit": "Photographer or rights holder",
+      "creditHint": "Required. Shown under every photograph, exactly as you write it here.",
+      "license": "Licence",
+      "licenseHint": "Anyone may reuse the photograph under this licence, with credit.",
+      "consent": "Why may this photograph be published?",
+      "consentOptions": {
+        "own_work": "I took this photograph",
+        "licensed": "The photographer agreed to the licence above",
+        "public_domain": "It is in the public domain",
+        "community_consent": "The community or custodians agreed to its publication"
+      }
+    },
+    "submit": {
+      "label": "{count, plural, =0 {Send for review} one {Send # photograph for review} other {Send # photographs for review}}",
+      "sending": "Sending…"
+    },
+    "sent": {
+      "title": "Sent for review",
+      "body": "{count, plural, one {Your photograph is} other {Your # photographs are}} waiting for a reviewer (revision {revision}). Once accepted, {count, plural, one {it appears} other {they appear}} on the record as a new version.",
+      "track": "Track it in My contributions",
+      "another": "Add more photographs"
+    },
+    "errors": {
+      "noRecord": "This page needs a record to add photographs to.",
+      "findRecord": "Find a record",
+      "noFiles": "Choose at least one photograph.",
+      "type": "This file is not a JPEG, PNG or WebP image.",
+      "size": "This file is larger than 20 MB.",
+      "consent": "Choose why the photograph may be published.",
+      "fix": "Some details are missing. Check the highlighted fields.",
+      "pending": "This record already has a change waiting for review. Add photographs after it is decided.",
+      "notPublished": "Photographs can be added to published records only. Add them to a draft by editing it.",
+      "generic": "The photographs could not be sent. Please try again."
+    }
+  },
+  "reviewPhotos": {
+    "title": "{count, plural, one {Proposed photograph} other {# proposed photographs}}",
+    "checklist": "Check that each photo shows this record, that the credit and licence are right, and that publishing it respects the people and place shown. Accepting publishes the photos as a new version of the record.",
+    "credit": "Credit",
+    "license": "Licence",
+    "consent": "Permission",
+    "alt": "Description",
+    "caption": "Caption",
+    "access": "Access tier",
+    "size": "Size",
+    "checksum": "SHA-256",
+    "loading": "Loading…",
+    "unavailable": "Image unavailable",
+    "consentOptions": {
+      "own_work": "Contributor took it",
+      "licensed": "Licensed by the photographer",
+      "public_domain": "Public domain",
+      "community_consent": "Community or custodians agreed"
+    }
+  },
   "contributeHub": {
     "addNew": "Add something new",
     "browseByKind": "Browse by kind",
