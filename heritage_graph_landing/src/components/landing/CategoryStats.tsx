@@ -1,0 +1,61 @@
+import Link from "next/link";
+
+import { HgIcon } from "@/components/hg-icon";
+import { CatalogUnavailableError } from "@/lib/catalog-api";
+import { CATEGORY_ICON } from "@/lib/category-icons";
+import { CATEGORIES, exploreHref } from "@/lib/config";
+import type { HeritageCategory } from "@/lib/heritage-record";
+import { recordSource } from "@/lib/record-source-instance";
+
+interface CategoryStatsViewProps {
+  /** Undefined while loading (placeholder bars); null when the catalog is unavailable (links only). */
+  counts?: Record<HeritageCategory, number> | null;
+}
+
+/** One hairline band of the six categories: icon, label and published record count, each a way into Explore. */
+export function CategoryStatsView({ counts }: CategoryStatsViewProps) {
+  return (
+    <section aria-labelledby="category-stats-h" className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
+      <h2 id="category-stats-h" className="sr-only">
+        Records by category
+      </h2>
+      <ul className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 lg:grid-cols-6" aria-busy={counts === undefined}>
+        {CATEGORIES.map(({ slug, label }) => {
+          const n = counts?.[slug as HeritageCategory];
+          return (
+            <li key={slug} className="bg-background">
+              <Link
+                href={exploreHref(slug)}
+                className="group flex h-full flex-col gap-5 p-5 transition-colors hover:bg-surface-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary md:p-6"
+              >
+                <span className="flex items-center gap-2.5 text-muted-foreground group-hover:text-foreground">
+                  <HgIcon name={CATEGORY_ICON[slug as HeritageCategory]} size={22} className="shrink-0 text-primary" />
+                  <span className="label-caps">{label}</span>
+                </span>
+                {counts ? (
+                  <span className="font-serif text-4xl tabular-nums leading-none">
+                    {(n ?? 0).toLocaleString("en-US")}
+                    <span className="sr-only"> records</span>
+                  </span>
+                ) : counts === undefined ? (
+                  <span aria-hidden className="block h-9 w-16 bg-surface-high" />
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Reads the per-category totals from the catalog. In an outage the band keeps its links and drops the numbers. */
+export async function CategoryStats() {
+  try {
+    const { counts } = await recordSource.browse({ pageSize: 1 });
+    return <CategoryStatsView counts={counts} />;
+  } catch (e) {
+    if (e instanceof CatalogUnavailableError) return <CategoryStatsView counts={null} />;
+    throw e;
+  }
+}

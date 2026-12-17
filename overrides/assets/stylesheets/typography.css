@@ -73,6 +73,17 @@
   --md-text-font: "Jost";
   --md-code-font: "Geist Mono";
   --hg-display-font: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  /* Ivory header with Graph Teal ink, as in the app shell, so the brand symbol
+     sits on the colour it is drawn for. */
+  --md-primary-fg-color: #f7f3ea;
+  --md-primary-fg-color--light: #efe9db;
+  --md-primary-fg-color--dark: #e6dfcd;
+  --md-primary-bg-color: #0e3b43;
+  --md-primary-bg-color--light: #1a5560;
+  /* Links and the active nav item derive from the primary colour by default,
+     which is now ivory, so name them: crimson acts. */
+  --md-typeset-a-color: #9e2b25;
+  --md-accent-fg-color: #7c1f1a;
 }
 
 /* ---- Reading body ---------------------------------------------------- */
@@ -183,12 +194,57 @@
 
 /* ---- Chrome ---------------------------------------------------------- */
 
-/* Site name in the header is the wordmark. */
-.md-header__title .md-header__topic:first-child .md-ellipsis {
-  font-family: var(--hg-display-font);
-  font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
+/* Horizontal logo in the header already carries the wordmark, so the site-name
+   topic is dropped; the page-title topic still appears on scroll. */
+.md-header__button.md-logo {
+  padding: 0.2rem 0.4rem;
+}
+
+.md-header__button.md-logo img {
+  height: 2.1rem;
+  width: auto;
+}
+
+.md-header__title .md-header__topic:first-child {
+  display: none;
+}
+
+/* Branding page */
+.hg-brand-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: #f7f3ea;
+  border: 1px solid #ded4c1;
+}
+
+.hg-brand-tile--dark {
+  background: #0e3b43;
+  border-color: #0e3b43;
+}
+
+.hg-brand-tile--flush {
+  padding: 0.75rem;
+}
+
+.hg-brand-tile img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.hg-swatch {
+  display: inline-block;
+  width: 2.5rem;
+  height: 1.5rem;
+  border: 1px solid rgba(14, 59, 67, 0.25);
+  vertical-align: middle;
+}
+
+.md-header {
+  border-bottom: 1px solid rgba(14, 59, 67, 0.15);
+  box-shadow: none;
 }
 
 .md-nav {
@@ -223,10 +279,4 @@
   font-size: 0.6em;
   font-weight: 400;
   vertical-align: 0.15em;
-}
-
-@media screen and (max-width: 76.234375em) {
-  .md-header__title .md-header__topic:first-child .md-ellipsis {
-    font-size: 1rem;
-  }
 }
