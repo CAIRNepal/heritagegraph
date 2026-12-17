@@ -354,26 +354,35 @@
   stroke: var(--ink);
   stroke-opacity: 0.4;
   stroke-width: 1px;
+}
 .ink-detail {
   stroke: var(--background);
   stroke-opacity: 0;
+  stroke-width: 1px;
   transition: stroke-opacity 0.8s ease-out;
+}
 [data-ink-mode="webgl"] .ink-fill,
 [data-ink-mode="canvas2d"] .ink-fill {
   display: none;
+}
 [data-ink-mode="static"] .ink-fill {
   fill-opacity: 1;
+}
 [data-ink-mode="static"] .ink-detail,
 .ink-figure[data-state="complete"] .ink-detail,
 .ink-figure[data-state="revealed"] .ink-detail {
   stroke-opacity: 0.5;
+}
 @media (prefers-reduced-motion: reduce) {
   .ink-detail {
     transition: none;
   }
+}
 @keyframes ink-drift {
   to {
     transform: translateY(var(--drift, 0));
+  }
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .ink-mist {
@@ -381,3 +390,5 @@
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
+  }
+}
