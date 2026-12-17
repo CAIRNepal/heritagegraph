@@ -224,7 +224,6 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     wikidataId: api.wikidata_id ?? undefined,
     dbpediaUrl: api.external_ids?.dbpedia || undefined,
     wikipediaUrl: api.external_ids?.wikipedia || undefined,
-    ref: api.ref,
     version: api.version
       ? { ...toVersion(api.version), latest: api.version.latest, isLatest: api.version.is_latest }
       : undefined,
