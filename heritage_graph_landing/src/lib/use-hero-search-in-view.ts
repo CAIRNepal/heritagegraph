@@ -24,16 +24,42 @@ export function useHeroSearchInView(): boolean {
   const [inView, setInView] = useState(() => HERO_PATHS.has(pathname));
 
   useEffect(() => {
-    const el = document.querySelector(HERO_SELECTOR);
-    if (!el || typeof IntersectionObserver === "undefined") {
+    if (typeof IntersectionObserver === "undefined") {
       setInView(false);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      rootMargin: `-${HEADER_HEIGHT_PX}px 0px 0px 0px`,
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
+    let intersection: IntersectionObserver | null = null;
+    let mutation: MutationObserver | null = null;
+
+    function watch(el: Element) {
+      intersection = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+        rootMargin: `-${HEADER_HEIGHT_PX}px 0px 0px 0px`,
+      });
+      intersection.observe(el);
+    }
+
+    const el = document.querySelector(HERO_SELECTOR);
+    if (el) {
+      watch(el);
+    } else if (HERO_PATHS.has(pathname)) {
+      // Arriving client-side (the logo from another page): the route has changed but the page's
+      // hero has not rendered yet. Keep the header search hidden and wait for it to mount.
+      setInView(true);
+      mutation = new MutationObserver(() => {
+        const late = document.querySelector(HERO_SELECTOR);
+        if (!late) return;
+        mutation?.disconnect();
+        mutation = null;
+        watch(late);
+      });
+      mutation.observe(document.body, { childList: true, subtree: true });
+    } else {
+      setInView(false);
+    }
+    return () => {
+      intersection?.disconnect();
+      mutation?.disconnect();
+    };
   }, [pathname]);
 
   return inView;
