@@ -1899,6 +1899,24 @@ export default function OntologyForm({
         }
       }
 
+      // No explicit destination and no resume flow: land on the receipt, a
+      // lasting page for this submission, not the browse list. CIDOC endpoints
+      // return the review wrapper's id as `cultural_entity_id`; the entity
+      // endpoint returns it as `entity_id`.
+      const wrapper = created as {
+        cultural_entity_id?: string;
+        entity_id?: string;
+      } | null;
+      const wrapperId = String(
+        wrapper?.cultural_entity_id ?? wrapper?.entity_id ?? "",
+      ).trim();
+      if (!redirectTo && wrapperId !== "") {
+        router.push(
+          `/contribute/my-contributions/entity/${encodeURIComponent(wrapperId)}?submitted=1`,
+        );
+        return;
+      }
+
       setTimeout(() => router.push(postSubmitPath), 1500);
     } catch (err) {
       // Put field-level validation errors from the server on the matching

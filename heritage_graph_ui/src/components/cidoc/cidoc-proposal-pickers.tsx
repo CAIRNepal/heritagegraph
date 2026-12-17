@@ -27,6 +27,8 @@ interface CidocEntityPickerProps {
   /** Text shown on the trigger when a row is chosen (relationship subject/object). */
   selectionSummary?: string | null;
   disabled?: boolean;
+  /** Extra classes for the trigger button, e.g. to fill its container. */
+  triggerClassName?: string;
   onSelect: (id: number, label: string) => void;
 }
 
@@ -36,6 +38,7 @@ export function CidocEntityPicker({
   placeholder = "Search entity…",
   selectionSummary,
   disabled,
+  triggerClassName,
   onSelect,
 }: CidocEntityPickerProps) {
   const [open, setOpen] = useState(false);
@@ -110,7 +113,8 @@ export function CidocEntityPicker({
           disabled={disabled}
           className={cn(
             "h-9 min-w-[220px] max-w-full justify-between font-normal",
-            !selectionSummary && "text-muted-foreground"
+            !selectionSummary && "text-muted-foreground",
+            triggerClassName
           )}
         >
           <span className="truncate text-left">
@@ -171,6 +175,8 @@ interface DataSourcePickerProps {
   selectionSummary?: string | null;
   disabled?: boolean;
   allowClear?: boolean;
+  /** Extra classes for the trigger button, e.g. to fill its container. */
+  triggerClassName?: string;
   onSelect: (uuid: string, label: string) => void;
   onClear?: () => void;
 }
@@ -181,6 +187,7 @@ export function DataSourcePicker({
   selectionSummary,
   disabled,
   allowClear,
+  triggerClassName,
   onSelect,
   onClear,
 }: DataSourcePickerProps) {
@@ -256,7 +263,8 @@ export function DataSourcePicker({
             disabled={disabled}
             className={cn(
               "h-9 min-w-[220px] max-w-full justify-between font-normal",
-              !selectionSummary && "text-muted-foreground"
+              !selectionSummary && "text-muted-foreground",
+              triggerClassName
             )}
           >
             <span className="truncate text-left">
@@ -363,11 +371,17 @@ export function DataSourceAddPicker({
   disabled,
   excludeIds,
   onAdd,
+  triggerLabel = "Add source",
+  triggerClassName,
 }: {
   token: string | null | undefined;
   disabled?: boolean;
   excludeIds?: ReadonlySet<string>;
   onAdd: (uuid: string, label: string) => void;
+  /** Text on the trigger button. */
+  triggerLabel?: string;
+  /** Extra classes for the trigger button. */
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [fullFormOpen, setFullFormOpen] = useState(false);
@@ -436,8 +450,14 @@ export function DataSourceAddPicker({
         }}
       >
         <PopoverTrigger asChild>
-          <Button type="button" variant="secondary" size="sm" disabled={disabled}>
-            Add source
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={disabled}
+            className={triggerClassName}
+          >
+            {triggerLabel}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="field-scope w-[min(100vw-2rem,24rem)] p-2" align="start">

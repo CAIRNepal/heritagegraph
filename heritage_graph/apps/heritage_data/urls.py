@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from . import views
 from .gallery_views import GalleryMediaFileView, RecordPhotoWithdrawView
 from .i18n_views import convert_date, locale_info
+from .my_work_views import MyWorkDetailView, MyWorkListView
 
 # Create router
 router = DefaultRouter()
@@ -162,6 +163,8 @@ urlpatterns = [
     path("personal-stats/", views.PersonalStatsView.as_view(), name="personal-stats-clean"),
     path("api/progression/", views.ProgressionView.as_view(), name="progression"),
     path("progression/", views.ProgressionView.as_view(), name="progression-clean"),
+    path("my-work/", MyWorkListView.as_view(), name="my-work"),
+    path("my-work/<str:kind>/<str:pk>/", MyWorkDetailView.as_view(), name="my-work-detail"),
     
     # Comment URLs
     path(

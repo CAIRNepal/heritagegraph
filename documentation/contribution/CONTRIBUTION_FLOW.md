@@ -210,6 +210,7 @@ WITHHELD_STATUSES  = {"pending_review", "draft", "rejected", "pending_revision",
 | `/data/review-queue/` | GET | Triaged epistemic review queue |
 | `/data/review-flags/`, `/data/reviewer-roles/`, `/data/reviewer-roles/assign/` | various | Flags & reviewer roles |
 | `/data/revisions/`, `/data/activities/`, `/data/notifications/` | GET | Versions, audit, alerts |
+| `/data/my-work/`, `/data/my-work/<kind>/<id>/` | GET | The caller's own contributions across entities, relationship proposals, datasets and photos, with a contributor-facing `stage` and timeline (`apps/heritage_data/my_work.py`) |
 
 ### QR (Path C) — base `/api/v1/data/`
 | Endpoint | Method | Permission | Purpose |

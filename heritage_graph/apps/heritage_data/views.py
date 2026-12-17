@@ -1377,7 +1377,7 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
             notification_type="submission_update",
             message=f'Your contribution "{entity.name}" has been created and is in draft status.',
             entity=entity,
-            link=f"/knowledge/entity/view/{entity.entity_id}",
+            link=f"/contribute/my-contributions/entity/{entity.entity_id}",
         )
         reviewer_users = list(
             User.objects.filter(reviewer_role__is_active=True).exclude(
@@ -2752,7 +2752,8 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
             message=f'Your contribution "{entity.name}" has been {verdict_label} by {request.user.username}.'
             + (f" Feedback: {feedback[:200]}" if feedback else ""),
             entity=entity,
-            link=f"/knowledge/entity/view/{entity.entity_id}",
+            # The tracker shows the full note and the way to act on it.
+            link=f"/contribute/my-contributions/entity/{entity.entity_id}",
         )
 
         return Response(

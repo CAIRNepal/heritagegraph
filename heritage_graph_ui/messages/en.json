@@ -1685,51 +1685,248 @@
   },
   "myContributions": {
     "title": "My contributions",
+    "lead": "Everything you have sent to HeritageGraph: where it is in review, what reviewers said, and what is already public.",
+    "newContribution": "Contribute",
+    "journey": {
+      "label": "Where your work is",
+      "received": "Received",
+      "receivedBody": "Saved, with a reference number you can quote.",
+      "review": "With reviewers",
+      "reviewBody": "A reviewer checks it and may ask you for changes.",
+      "published": "Published",
+      "publishedBody": "Live in the public knowledge graph, credited to you.",
+      "count": "{count, plural, one {# item} other {# items}}"
+    },
+    "filters": {
+      "label": "Show",
+      "all": "All",
+      "needs_you": "Needs you",
+      "in_review": "In review",
+      "published": "Published",
+      "closed": "Closed"
+    },
+    "waitingForYou": "Waiting for you",
+    "everythingElse": "Your contributions",
+    "noMatches": "Nothing in this view.",
+    "reviewer": "Reviewer",
+    "emptyTitle": "Your contributions will appear here",
+    "emptyBody": "Add a record, a connection or a photograph. Each one gets its own page here that follows it from review to publication.",
     "startContributing": "Start contributing",
     "loadFailed": "Could not load your contributions.",
-    "hideHistory": "Hide history",
+    "tryAgain": "Try again",
+    "signInPrompt": "Sign in to see your contributions.",
     "untitled": "Untitled",
-    "status": {
+    "empty": "You haven't contributed anything yet.",
+    "loadMore": "Show more",
+    "submittedOn": "Submitted {date}",
+    "wait": "Reviews are usually decided within {days, plural, one {# day} other {# days}} (the median of the last {sample} decisions).",
+    "kinds": {
+      "entity": "Record",
+      "relationship": "Connection",
+      "dataset": "Dataset",
+      "photo": "Photograph"
+    },
+    "steps": {
+      "received": "Received",
+      "review": "Review",
+      "published": "Published"
+    },
+    "stepState": {
+      "done": "Done",
+      "current": "In progress",
+      "action": "Your turn",
+      "stopped": "Stopped",
+      "upcoming": "Not yet"
+    },
+    "stages": {
       "draft": {
         "label": "Draft",
         "hint": "Saved but not yet submitted for review."
       },
-      "pendingReview": {
-        "label": "Pending review",
-        "hint": "In the queue — a reviewer will look at this soon."
+      "in_review": {
+        "label": "In review",
+        "hint": "Received and waiting for a reviewer. Nothing is needed from you."
       },
-      "pendingRevision": {
-        "label": "Changes requested",
+      "needs_you": {
+        "label": "Needs you",
         "hint": "A reviewer asked for changes. Read their note, then revise and resubmit."
       },
-      "accepted": {
+      "processing": {
+        "label": "Processing",
+        "hint": "Being checked or imported automatically. Nothing is needed from you."
+      },
+      "published": {
         "label": "Published",
         "hint": "Accepted and live in the public knowledge graph."
       },
-      "merged": {
-        "label": "Published",
-        "hint": "Merged and live in the public knowledge graph."
-      },
-      "rejected": {
+      "not_accepted": {
         "label": "Not accepted",
-        "hint": "A reviewer declined this. See their note for why."
+        "hint": "A reviewer declined this. Their note explains why."
       },
       "superseded": {
         "label": "Superseded",
         "hint": "Replaced by a newer version."
+      },
+      "withdrawn": {
+        "label": "Withdrawn",
+        "hint": "This was taken back and is no longer shown."
+      },
+      "unknown": {
+        "label": "Status unknown",
+        "hint": "We could not work out where this is. It is not lost; a curator can look into it."
       }
     },
-    "activity": {
+    "events": {
       "submitted": "Submitted for review",
       "accepted": "Accepted",
+      "approved": "Approved",
       "rejected": "Declined",
-      "changesRequested": "Changes requested",
+      "changes_requested": "Changes requested",
       "revised": "Revised",
       "commented": "Comment",
       "escalated": "Escalated to an expert",
       "flagged": "Flagged for review",
-      "conflictResolved": "Conflict resolved"
+      "conflict_resolved": "Conflict resolved",
+      "withdrawn": "Withdrawn",
+      "validation_failed": "Failed automatic checks",
+      "pending_review": "Passed checks, waiting for review",
+      "imported": "Imported into the graph",
+      "import_failed": "Import failed, being retried by a moderator",
+      "other": "Update"
+    },
+    "actor": {
+      "system": "HeritageGraph",
+      "by": "by {name}"
+    },
+    "detail": {
+      "back": "All my contributions",
+      "receiptTitle": "We have your contribution",
+      "receiptBody": "It is saved and waiting for a reviewer. Quote reference {ref} if you need to ask about it. You can come back to this page at any time to follow its progress.",
+      "progress": "Progress",
+      "nextHeading": "What happens next",
+      "feedbackHeading": "Note from the reviewer",
+      "feedbackAt": "Left {date}",
+      "historyHeading": "History",
+      "noHistory": "No history has been recorded yet.",
+      "viewLive": "View the live page",
+      "revise": "Revise and resubmit",
+      "openDataset": "Open the dataset page",
+      "addAnother": "Contribute more",
+      "notFoundTitle": "We could not find that contribution",
+      "notFoundBody": "It may belong to someone else, or the link may be old. Your own contributions are all listed on the previous page.",
+      "loadFailed": "Could not load this contribution.",
+      "breadcrumb": "My contributions",
+      "copy": "Copy reference",
+      "copied": "Reference copied",
+      "noteFrom": "Note from {name}",
+      "noteInHistory": "See the note above.",
+      "actionsHeading": "What you can do",
+      "facts": {
+        "heading": "About this contribution",
+        "kind": "Type",
+        "reference": "Reference",
+        "submitted": "Submitted",
+        "updated": "Last update"
+      }
     }
+  },
+  "relationshipProposalForm": {
+    "title": "Connect two records",
+    "lead": "Say how two records relate and point to the source that shows it. A reviewer checks every connection before it is published.",
+    "editingDraft": "Editing draft {ref}",
+    "newProposal": "Start a new connection",
+    "loadingDraft": "Loading draft...",
+    "notEditable": "This connection has been submitted and can no longer be edited.",
+    "signIn": "Sign in to connect two records.",
+    "signInButton": "Sign in",
+    "steps": {
+      "connection": "The connection",
+      "connectionHint": "Pick the two records and how they relate.",
+      "evidence": "Evidence",
+      "evidenceHint": "The source that shows this connection is real.",
+      "context": "Context",
+      "contextHint": "When it applied and how sure you are."
+    },
+    "from": "From",
+    "to": "To",
+    "type": "Type",
+    "relation": "How they connect",
+    "relationPlaceholder": "Choose how they relate",
+    "meaning": "What this means",
+    "pickPlaceholder": "Search {type}...",
+    "unknownType": "This type cannot be searched. Choose another.",
+    "mainEvidence": "Main evidence",
+    "required": "Required",
+    "optional": "Optional",
+    "mainEvidencePlaceholder": "Choose the source that supports this connection",
+    "extraEvidence": "More evidence",
+    "removeSource": "Remove {name}",
+    "when": "When",
+    "whenPlaceholder": "For example 1647, 17th century, or a date range",
+    "confidence": "How sure are you?",
+    "confidenceOptions": {
+      "certain": {
+        "label": "Certain",
+        "hint": "The source states it directly."
+      },
+      "likely": {
+        "label": "Likely",
+        "hint": "The source strongly suggests it."
+      },
+      "uncertain": {
+        "label": "Uncertain",
+        "hint": "There is some evidence, but it could be wrong."
+      },
+      "speculative": {
+        "label": "Speculative",
+        "hint": "An informed guess. Explain it in the note."
+      }
+    },
+    "note": "Note for reviewers",
+    "notePlaceholder": "Anything that helps a reviewer judge this connection",
+    "preview": {
+      "heading": "Reads as",
+      "relationSlot": "how they relate",
+      "pending": "Once submitted, it waits for a reviewer. You can follow it in My contributions."
+    },
+    "readiness": {
+      "heading": "Before you submit",
+      "connection": "Two records and how they relate",
+      "evidence": "Main evidence",
+      "confidence": "How sure you are",
+      "done": "Done",
+      "missing": "Missing"
+    },
+    "saveDraft": "Save draft",
+    "submit": "Submit for review",
+    "back": "Back to contribute",
+    "toasts": {
+      "notEditable": "This connection can no longer be edited.",
+      "chooseRecords": "Choose both records from the lists.",
+      "evidenceRequired": "Add the main evidence first.",
+      "draftUpdated": "Draft updated.",
+      "draftSaved": "Draft saved.",
+      "saveFailed": "Could not save the draft.",
+      "submitted": "Submitted for review.",
+      "submitFailed": "Could not submit.",
+      "loadDraftFailed": "Could not load the draft.",
+      "predicatesFailed": "Could not load the kinds of connection."
+    }
+  },
+  "typeScopes": {
+    "person": "Person",
+    "location": "Place",
+    "event": "Event",
+    "source": "Source",
+    "guthi": "Guthi",
+    "deity": "Deity",
+    "monument": "Monument",
+    "tradition": "Tradition",
+    "historicalperiod": "Historical period",
+    "architecturalstructure": "Building or structure",
+    "ritualevent": "Ritual",
+    "festival": "Festival",
+    "castegroup": "Caste group"
   },
   "unescoEntry": {
     "eyebrow": "CAIR-Nepal",

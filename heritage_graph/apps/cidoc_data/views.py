@@ -663,12 +663,9 @@ class ContributionFlowMixin:
         # Notifications are best-effort: a notification failure must not roll
         # back an already-reviewed-queue-visible contribution.
         try:
-            # Determine where the user should land when clicking this notification.
-            # For CIDOC "Source", we route directly to the source details page rather than
-            # the generic CulturalEntity wrapper page.
-            contributor_link = f"/knowledge/entity/view/{entity.entity_id}"
-            if instance.__class__.__name__ == "Source":
-                contributor_link = f"/knowledge/source/view/{instance.pk}"
+            # The contributor lands on their tracker page for this submission:
+            # stage, timeline and any reviewer note, whatever the record type.
+            contributor_link = f"/contribute/my-contributions/entity/{entity.entity_id}"
 
             Notification.objects.create(
                 user=self.request.user,

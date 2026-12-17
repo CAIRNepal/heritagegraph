@@ -119,7 +119,15 @@ function AddPhotosForm({ record }: { record: RecordRef }) {
         <p>{t("sent.body", { count: result.photos.length, revision: result.revision_number })}</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/contribute/my-contributions">{t("sent.track")}</Link>
+            <Link
+              href={
+                result.photos[0]
+                  ? `/contribute/my-contributions/photo/${result.photos[0].media_id}?submitted=1`
+                  : "/contribute/my-contributions"
+              }
+            >
+              {t("sent.track")}
+            </Link>
           </Button>
           <Button variant="outline" onClick={() => setResult(null)}>
             {t("sent.another")}
