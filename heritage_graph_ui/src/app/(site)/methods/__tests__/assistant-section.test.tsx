@@ -93,12 +93,12 @@ describe('methods page: AI assistant section', () => {
     const s = mcpSnippets('https://mcp.test/mcp');
     expect(JSON.parse(s.cursor).mcpServers.heritagegraph).toEqual({
       url: 'https://mcp.test/mcp',
-      headers: { Authorization: 'Bearer YOUR_API_KEY' },
     });
     expect(JSON.parse(s.vscode).servers.heritagegraph.type).toBe('http');
     expect(JSON.parse(s.claudeDesktop).mcpServers.heritagegraph.args).toEqual([
-      '-y', 'mcp-remote', 'https://mcp.test/mcp', '--header', 'Authorization: Bearer YOUR_API_KEY',
+      '-y', 'mcp-remote', 'https://mcp.test/mcp',
     ]);
-    expect(s.claudeCode).toContain('--header "Authorization: Bearer YOUR_API_KEY"');
+    expect(s.claudeCode).toBe('claude mcp add --transport http heritagegraph https://mcp.test/mcp');
+    for (const snippet of Object.values(s)) expect(snippet).not.toContain('API_KEY');
   });
 });

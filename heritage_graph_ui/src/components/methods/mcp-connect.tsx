@@ -10,19 +10,16 @@ import { copyToClipboard } from '@/lib/provenance';
 const CLIENTS = ['claudeCode', 'claudeDesktop', 'cursor', 'vscode', 'other'] as const;
 type Client = (typeof CLIENTS)[number];
 
-const KEY = 'YOUR_API_KEY';
-
 /** The set-up snippet for each client, for the server at `url`. */
 export function mcpSnippets(url: string): Record<Exclude<Client, 'other'>, string> {
-  const header = `Bearer ${KEY}`;
   return {
-    claudeCode: `claude mcp add --transport http heritagegraph ${url} \\\n  --header "Authorization: ${header}"`,
+    claudeCode: `claude mcp add --transport http heritagegraph ${url}`,
     claudeDesktop: JSON.stringify(
       {
         mcpServers: {
           heritagegraph: {
             command: 'npx',
-            args: ['-y', 'mcp-remote', url, '--header', `Authorization: ${header}`],
+            args: ['-y', 'mcp-remote', url],
           },
         },
       },
@@ -30,12 +27,12 @@ export function mcpSnippets(url: string): Record<Exclude<Client, 'other'>, strin
       2,
     ),
     cursor: JSON.stringify(
-      { mcpServers: { heritagegraph: { url, headers: { Authorization: header } } } },
+      { mcpServers: { heritagegraph: { url } } },
       null,
       2,
     ),
     vscode: JSON.stringify(
-      { servers: { heritagegraph: { type: 'http', url, headers: { Authorization: header } } } },
+      { servers: { heritagegraph: { type: 'http', url } } },
       null,
       2,
     ),

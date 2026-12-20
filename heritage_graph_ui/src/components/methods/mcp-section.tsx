@@ -66,7 +66,7 @@ export async function McpSection({ url }: McpSectionProps) {
           <dt className="text-muted-foreground">{t('server.access')}</dt>
           <dd>{t('server.accessValue')}</dd>
           <dt className="text-muted-foreground">{t('server.requestKey')}</dt>
-          <dd>{t.rich('server.requestKeyValue', { link })}</dd>
+          <dd>{t.rich('server.requestKeyValue', { link, code })}</dd>
         </dl>
       </div>
 
