@@ -6,10 +6,14 @@ platform's published graph, measured against answers computed independently.
 ## Method
 
 - **Graph.** `kg-graph.json` is a snapshot of the platform's `kg/graph` API
-  (`scope=reviewed`): 389 published records and 348 relations, taken from a
-  copy of the platform's store with 3,001 triples in `graph/public`
-  (`scripts/snapshot_platform_graph.py`). The production site was not
-  reachable when the snapshot was taken, so the copy stands in for it.
+  (`scope=reviewed`): 389 published records and 348 relations
+  (`scripts/snapshot_platform_graph.py`). It was first taken on 2026-12-08
+  from a copy of the platform's store (3,001 triples in `graph/public`), and
+  retaken on 2026-12-20 after rebuilding `graph/public` from the current
+  database with `rdf_rebuild` (2,997 triples: four stale location and
+  dedication triples dropped; the records and relations are unchanged). The
+  production site was not reachable either time, so the local copy stands in
+  for it.
 - **Gold answers.** `scripts/platform_gold.py` computes each answer with plain
   Python over the snapshot's nodes and edges. No SPARQL and none of the
   server's code is involved, and `kg/graph` is built by the platform's own
@@ -40,6 +44,8 @@ platform's published graph, measured against answers computed independently.
 | `heldout-no-llm` | held-out 25 | **20** | Run once, committed before it ran: the fair estimate |
 | `final-no-llm` | main 40 | 35 | After the held-out fixes |
 | `heldout-rerun-no-llm` | held-out 25 | 24 | Fixes were made against its failures: not a fair estimate |
+| `current-no-llm` | main 40 | 35 | 2026-12-20, current graph: same answers as `final-no-llm` |
+| `current-heldout-no-llm` | held-out 25 | 24 | 2026-12-20, current graph: same answers as `heldout-rerun-no-llm` |
 
 Every run's per-question results are in `results/<run>.md` and `.jsonl`.
 
