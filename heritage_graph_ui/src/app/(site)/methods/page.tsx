@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
+import { McpSection } from '@/components/methods/mcp-section';
 import { Button } from '@/components/ui/button';
 import {
   DANAM_NQ_SHA256,
@@ -9,6 +10,7 @@ import {
   HERITAGEGRAPH_PUBLIC_GRAPH,
   HERITAGEGRAPH_RELEASE,
   LICENSE_MATRIX,
+  mcpEndpoint,
 } from '@/lib/provenance';
 
 export async function generateMetadata() {
@@ -58,6 +60,7 @@ const LIMITATIONS = [
 
 export default async function MethodsPage() {
   const t = await getTranslations('methods');
+  const mcpUrl = mcpEndpoint();
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 md:px-6">
@@ -223,6 +226,9 @@ export default async function MethodsPage() {
           ))}
         </ul>
       </section>
+
+      {/* Shown only once an MCP server is deployed (NEXT_PUBLIC_MCP_URL). */}
+      {mcpUrl && <McpSection url={mcpUrl} />}
 
       <section className="space-y-3">
         <SectionHeading>{t('lux.heading')}</SectionHeading>

@@ -1,0 +1,105 @@
+name: MCP server tests
+
+# Lints and tests the HeritageGraph MCP package on the oldest and newest
+# Python it supports. It is a separate package from the Django backend, with
+# its own dependencies, so it gets its own job.
+
+on:
+  push:
+    branches: [v1, main, hg-mcp]
+    paths:
+      - "heritagegraph_mcp/**"
+      - ".github/workflows/mcp-tests.yml"
+      # The MCP vocabulary is generated from these; a change must regenerate it.
+      - "ontology/HeritageGraph.yaml"
+      - "tools/ui-classmap.yaml"
+      - "heritage_graph/apps/cidoc_data/wikidata_import.py"
+      - "heritage_graph/apps/cidoc_data/public_catalog.py"
+      # The mcp service and its scrape job.
+      - "docker-compose-dokploy.yml"
+      - "infra/monitoring/prometheus/prometheus.yml"
+  pull_request:
+    paths:
+      - "heritagegraph_mcp/**"
+      - ".github/workflows/mcp-tests.yml"
+      # The MCP vocabulary is generated from these; a change must regenerate it.
+      - "ontology/HeritageGraph.yaml"
+      - "tools/ui-classmap.yaml"
+      - "heritage_graph/apps/cidoc_data/wikidata_import.py"
+      - "heritage_graph/apps/cidoc_data/public_catalog.py"
+      - "docker-compose-dokploy.yml"
+      - "infra/monitoring/prometheus/prometheus.yml"
+
+jobs:
+  mcp:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: heritagegraph_mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: heritagegraph_mcp/pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev,reasoning,sync]" ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Platform vocabulary is current
+        run: python scripts/sync_platform_vocab.py --check
+
+      - name: Test
+        run: pytest -q
+
+  image:
+    # Builds the image the Dokploy mcp service runs and checks it the way a
+    # client would: health, readiness, the key check and one tool call
+    # against the bundled demo data.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dokploy compose file is valid
+        # Placeholder secrets: config only checks the file, nothing starts.
+        env:
+          POSTGRES_PASSWORD: x
+          DJANGO_SECRET_KEY: x
+          GOOGLE_CLIENT_ID: x
+          GOOGLE_CLIENT_SECRET: x
+          NEXTAUTH_SECRET: x
+          GRAFANA_ADMIN_PASSWORD: x
+        run: docker compose -f docker-compose-dokploy.yml config -q
+      - name: Build
+        run: docker build -t heritagegraph-mcp:ci heritagegraph_mcp
+      - name: Start
+        run: |
+          docker run -d --name mcp -p 8080:8080 \
+            -e MCP_API_KEYS=ci-key -e MCP_ALLOWED_HOSTS='127.0.0.1:*' \
+            heritagegraph-mcp:ci
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/healthz && exit 0; sleep 1; done
+          docker logs mcp; exit 1
+      - name: Smoke test
+        run: |
+          pip install "mcp>=1.25.0,<2" httpx
+          python heritagegraph_mcp/scripts/smoke_http.py http://127.0.0.1:8080 --key ci-key
+      - name: Runs as a non-root user
+        run: test "$(docker exec mcp id -u)" != "0"
+      - name: Container is healthy
+        run: |
+          for i in $(seq 1 20); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' mcp)" = healthy ] && exit 0; sleep 3
+          done
+          docker inspect -f '{{json .State.Health}}' mcp; exit 1
+      - name: Logs
+        if: always()
+        run: docker logs mcp || true

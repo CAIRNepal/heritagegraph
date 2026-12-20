@@ -1,0 +1,248 @@
+{
+ "about": "Held-out questions: written after the fixes made against questions.json and committed before this set was run, so its score estimates how the server does on questions it was not tuned to. Gold answers come from kg-graph.json through scripts/platform_gold.py.",
+ "snapshot": "kg-graph.json",
+ "questions": [
+  {
+   "id": "h-ded-01",
+   "category": "dedication",
+   "question": "Which shrines honour Pashupati?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "Pashupati"
+   }
+  },
+  {
+   "id": "h-ded-02",
+   "category": "dedication",
+   "question": "Name the temples of Akash Bhairav.",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "Akash Bhairav"
+   }
+  },
+  {
+   "id": "h-ded-03",
+   "category": "dedication",
+   "question": "Which temples worship विष्णु?",
+   "gold": {
+    "fn": "dedicated_to",
+    "deity": "विष्णु"
+   }
+  },
+  {
+   "id": "h-pla-01",
+   "category": "places_within",
+   "question": "What districts and towns are in Gandaki Province?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Gandaki Province"
+   }
+  },
+  {
+   "id": "h-pla-02",
+   "category": "places_within",
+   "question": "List the places within Koshi Province.",
+   "gold": {
+    "fn": "places_within",
+    "place": "Koshi Province"
+   }
+  },
+  {
+   "id": "h-pla-03",
+   "category": "places_within",
+   "question": "Which places lie in Lalitpur District?",
+   "gold": {
+    "fn": "places_within",
+    "place": "Lalitpur District"
+   }
+  },
+  {
+   "id": "h-rec-01",
+   "category": "records_in",
+   "question": "Which temples are located in Kaski District?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Kaski District"
+   }
+  },
+  {
+   "id": "h-rec-02",
+   "category": "records_in",
+   "question": "What heritage sites does Chitwan District have?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Chitwan District"
+   }
+  },
+  {
+   "id": "h-rec-03",
+   "category": "records_in",
+   "question": "List the monuments in Tansen.",
+   "gold": {
+    "fn": "records_in",
+    "place": "Tansen"
+   }
+  },
+  {
+   "id": "h-rec-04",
+   "category": "records_in",
+   "question": "What heritage is recorded in Bagmati Province?",
+   "gold": {
+    "fn": "records_in",
+    "place": "Bagmati Province"
+   }
+  },
+  {
+   "id": "h-tra-01",
+   "category": "tradition",
+   "question": "What belongs to Vaishnavism?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Vaishnavism",
+    "kinds": [
+     "structure",
+     "deity"
+    ]
+   }
+  },
+  {
+   "id": "h-tra-02",
+   "category": "tradition",
+   "question": "Which places of worship are Catholic?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Catholicism",
+    "kinds": [
+     "structure"
+    ]
+   }
+  },
+  {
+   "id": "h-tra-03",
+   "category": "tradition",
+   "question": "Which temples follow Theravada?",
+   "gold": {
+    "fn": "of_tradition",
+    "tradition": "Theravāda",
+    "kinds": [
+     "structure"
+    ]
+   }
+  },
+  {
+   "id": "h-typ-01",
+   "category": "types",
+   "question": "List all festivals in HeritageGraph.",
+   "gold": {
+    "fn": "all_of",
+    "kind": "festival"
+   }
+  },
+  {
+   "id": "h-typ-02",
+   "category": "types",
+   "question": "What gods and goddesses are recorded?",
+   "gold": {
+    "fn": "all_of",
+    "kind": "deity"
+   }
+  },
+  {
+   "id": "h-typ-03",
+   "category": "types",
+   "question": "Which days make up Tihar?",
+   "gold": {
+    "fn": "parts_of",
+    "whole": "Tihar"
+   }
+  },
+  {
+   "id": "h-cnt-01",
+   "category": "count",
+   "question": "How many deities are recorded?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "all_of",
+     "kind": "deity"
+    }
+   }
+  },
+  {
+   "id": "h-cnt-02",
+   "category": "count",
+   "question": "How many temples are in Kaski District?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "records_in",
+     "place": "Kaski District"
+    }
+   }
+  },
+  {
+   "id": "h-cnt-03",
+   "category": "count",
+   "question": "How many places are in Gandaki Province?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "places_within",
+     "place": "Gandaki Province"
+    }
+   }
+  },
+  {
+   "id": "h-cnt-04",
+   "category": "count",
+   "question": "What is the number of religious traditions recorded?",
+   "gold": {
+    "fn": "count",
+    "of": {
+     "fn": "all_of",
+     "kind": "tradition"
+    }
+   }
+  },
+  {
+   "id": "h-dec-01",
+   "category": "decline",
+   "question": "Who founded Boudhanath?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "h-dec-02",
+   "category": "decline",
+   "question": "Which Guthi organises Ghode Jatra?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "h-dec-03",
+   "category": "decline",
+   "question": "What is the population of Lalitpur?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "h-dec-04",
+   "category": "decline",
+   "question": "Which artists painted Paubha scrolls?",
+   "gold": {
+    "fn": "none"
+   }
+  },
+  {
+   "id": "h-dec-05",
+   "category": "decline",
+   "question": "Which king built the Kathmandu Durbar Square?",
+   "gold": {
+    "fn": "none"
+   }
+  }
+ ]
+}

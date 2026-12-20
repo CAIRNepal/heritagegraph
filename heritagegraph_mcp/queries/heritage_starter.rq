@@ -1,0 +1,31 @@
+# Starter pack: add your own predefined queries here (one file = one category).
+# Any .rq file in this folder (or listed in HG_QUERY_PACKS) is loaded on start.
+
+# id: temples_by_deity
+# question: Which temples or structures enshrine a given deity?
+# keywords: shrine, enshrined, god, goddess, worshipped
+# notes: Resolve the deity name to an IRI with find_entities first.
+# param: deity iri Deity IRI
+# range: deity hg:Deity
+# param: limit int Max rows = 50
+# example: {"deity": "https://cair-nepal.org/heritagegraph/example/Taleju"}
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?structure ?structureLabel WHERE {
+  ?e hg:enshrinedDeity {{deity}} ; hg:enshrinedInStructure ?structure .
+  OPTIONAL { ?structure rdfs:label ?structureLabel }
+} LIMIT {{limit}}
+
+# id: festivals_overview
+# question: Which festivals are recorded, and when do they take place?
+# keywords: jatra, celebration, festival, date
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?festival ?label ?from ?to WHERE {
+  ?festival a/rdfs:subClassOf* hg:Festival .
+  OPTIONAL { ?festival rdfs:label ?label }
+  OPTIONAL { ?festival crm:P4_has_time-span ?ts .
+             OPTIONAL { ?ts crm:P82a_begin_of_the_begin ?from }
+             OPTIONAL { ?ts crm:P82b_end_of_the_end ?to } }
+} LIMIT 100

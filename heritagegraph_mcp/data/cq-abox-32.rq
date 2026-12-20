@@ -1,0 +1,305 @@
+# All 32 competency questions as instance-level SPARQL 1.1 SELECT queries over
+# the released ontology (ontology/HeritageGraph.ttl) loaded together with the
+# demonstrator ABox (examples/kathmandu-mini-abox.ttl). Each block is one
+# CQ; a CQ passes when its bindings equal, exactly, the frozen expected answer
+# set in evaluation/cq_expected.json (no missing and no unexpected rows). Run with
+# evaluation/run_abox_cq32.py. All predicate and class IRIs below are
+# declared in the released ontology; the queries carry no legacy vocabulary.
+#
+# Prefixes are repeated per query so each block is independently executable.
+
+# CQ1: Which architectural structures were built during a time period using an architectural style?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT DISTINCT ?structure ?style ?place ?from ?to WHERE {
+  ?prod a crm:E12_Production ; crm:P108_has_produced ?structure ;
+        crm:P4_has_time-span ?ts .
+  ?ts crm:P82a_begin_of_the_begin ?from .
+  OPTIONAL { ?ts crm:P82b_end_of_the_end ?to }
+  ?structure hg:hasArchitecturalStyle ?style ;
+             crm:P55_has_current_location ?place .
+}
+
+# CQ2: Which architectural elements are components of structures used in a given ritual?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?element ?structure ?ritual WHERE {
+  ?element a hg:ArchitecturalElement ; crm:P46i_forms_part_of ?structure .
+  ?structure hg:participatesInRitual ?ritual .
+}
+
+# CQ3: Which iconographic objects depict a deity, and where are they currently located?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?object ?deity ?place WHERE {
+  ?object crm:P62_depicts ?deity ; crm:P55_has_current_location ?place .
+}
+
+# CQ4: Which heritage structures are associated with historical events, and over what time-spans?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?event ?structure ?timespan WHERE {
+  ?event a hg:HistoricalEvent ; hg:architecturalStructures ?structure ;
+         crm:P4_has_time-span ?timespan .
+}
+
+# CQ5: Which architectural structures within a geographical area belong to a particular typology?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?area ?typology ?structure WHERE {
+  ?area a crm:E53_Place ; crm:P53i_is_former_or_current_location_of ?structure .
+  ?structure a ?typology . ?typology rdfs:subClassOf* hg:ArchitecturalStructure .
+  # the most specific typology (stable whether or not superclasses are inferred)
+  FILTER NOT EXISTS { ?structure a ?narrower . ?narrower rdfs:subClassOf+ ?typology .
+                      FILTER(?narrower != ?typology) }
+}
+
+# CQ6: Which heritage shares a common architectural style?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT ?a ?b ?style WHERE {
+  ?a hg:hasArchitecturalStyle ?style .
+  ?b hg:hasArchitecturalStyle ?style .
+  FILTER(STR(?a) < STR(?b))
+}
+
+# CQ7: Which sacred structures in a place are associated with which deities?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?enshrinement ?deity ?structure ?place WHERE {
+  ?enshrinement a hg:Enshrinement ;
+                hg:enshrinedDeity ?deity ;
+                hg:enshrinedInStructure ?structure ;
+                crm:P7_took_place_at ?place .
+}
+
+# CQ8: Among sacred structures that conduct daily Nitya Puja, which are assessed as damaged/endangered?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?temple ?state ?conditionType WHERE {
+  ?temple a/rdfs:subClassOf* hg:ArchitecturalStructure ; crm:P34i_was_assessed_by ?ca .
+  ?ca crm:P35_has_identified ?state .
+  ?state hg:hasConditionType ?conditionType .
+  FILTER(?conditionType IN (<https://cair-nepal.org/heritagegraph/ConditionType#Damaged>,
+                            <https://cair-nepal.org/heritagegraph/ConditionType#Ruined>))
+  ?ritual a hg:RitualEvent ; crm:P8_took_place_on_or_within ?temple ;
+          hg:ritualType <https://cair-nepal.org/heritagegraph/RitualType#NityaPuja> .
+}
+
+# CQ9: Which caste groups have hereditary roles in rituals critical for a festival?
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT ?group ?role ?ritual ?festival WHERE {
+  ?group a hg:CasteGroup ; hg:traditionalRole ?role .
+  ?ritual hg:performedByGroup ?group ; hg:isCriticalForFestival true ;
+          crm:P9i_forms_part_of ?festival .
+  ?festival a hg:Festival .
+}
+
+# CQ10: Which ritual objects are associated with rituals, and who is responsible for their use?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT ?object ?ritual ?actor WHERE {
+  ?object hg:participatesInRitual ?ritual ; hg:usedBy ?actor .
+}
+
+# CQ11: Which rituals are associated with which sites, invoke which deities, with what recurrence?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?ritual ?place ?deity ?pattern WHERE {
+  ?ritual a hg:RitualEvent ; crm:P7_took_place_at ?place ;
+          hg:invokesDeity ?deity ; hg:recurrencePattern ?pattern .
+}
+
+# CQ12: What is the sequence of ritual events, and which actors are responsible for each step?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?first ?second ?actor WHERE {
+  ?first crm:P183_ends_before_the_start_of ?second .
+  ?first (crm:P14_carried_out_by|hg:performedByGroup) ?actor .
+}
+
+# CQ13: Which rituals move sacred presences between sites, and what routes are traversed?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT ?ritual ?start ?end ?route WHERE {
+  ?ritual hg:startPlace ?start ; hg:endPlace ?end ;
+          hg:routeDescription ?route .
+}
+
+# CQ14: How do crises trigger extraordinary rituals outside the normal calendar?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?crisis ?ritual ?pattern WHERE {
+  ?crisis a hg:HistoricalEvent .
+  ?ritual crm:P17_was_motivated_by ?crisis ; hg:recurrencePattern ?pattern .
+}
+
+# CQ15: What materials and techniques are used in key ritual events?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?ritual ?material ?technique WHERE {
+  ?ritual crm:P125_used_object_of_type ?material ; crm:P33_used_specific_technique ?technique .
+}
+
+# CQ16: What hereditary ritual obligations do groups hold, for which festival, under which Guthi's mandate, and how do they pass on?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT ?group ?duty ?festival ?guthi ?rule WHERE {
+  ?office a hg:HereditaryRoleTenure ; hg:roleHolder ?group ; hg:roleDuty ?duty ;
+          hg:dutyFor ?festival ; hg:mandatedBy ?guthi ; hg:successionRule ?rule .
+}
+
+# CQ17: Which rituals have source-attested assertions about them (such as documented transformations), and which sources attest them?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crminf: <http://www.cidoc-crm.org/extensions/crminf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?assertion ?ritual ?value ?source WHERE {
+  ?assertion a crminf:I2_Belief ; hg:assertsAbout ?ritual ;
+             prov:value ?value ; prov:wasDerivedFrom ?source .
+  ?ritual a hg:RitualEvent .
+}
+
+# CQ18: Which structures carry source-attested assertions about their history (such as conflicting build dates)?
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX crminf: <http://www.cidoc-crm.org/extensions/crminf/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?structure ?assertion ?source WHERE {
+  ?structure a/rdfs:subClassOf* hg:ArchitecturalStructure ; hg:hasAssertion ?assertion .
+  ?assertion a crminf:I2_Belief ; prov:wasDerivedFrom ?source .
+}
+
+# CQ19: Which organisation held custody of a heritage structure when a given event took place there, and over which custody period?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?event ?structure ?holder ?period WHERE {
+  { ?event crm:P8_took_place_on_or_within ?structure } UNION { ?event hg:architecturalStructures ?structure }
+  ?event crm:P4_has_time-span ?ets . ?ets crm:P82a_begin_of_the_begin ?date .
+  ?period a hg:CustodyPeriod ; hg:custodyObject ?structure ; hg:custodyHolder ?holder ;
+          crm:P4_has_time-span ?cts .
+  ?cts crm:P82a_begin_of_the_begin ?from .
+  OPTIONAL { ?cts crm:P82b_end_of_the_end ?to }   # an open custody period has no end yet
+  FILTER(?from <= ?date && (!BOUND(?to) || ?date <= ?to))
+}
+
+# CQ20: Which structures were commissioned by a specific patron?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?production ?patron ?structure WHERE {
+  ?production hg:commissionedBy ?patron ; crm:P108_has_produced ?structure .
+}
+
+# CQ21: Which endowments sustain which sites, rituals or sacred offices, which Guthi or state body holds them, and through which founding or nationalisation events?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?endowment ?sustained ?holder ?event ?type WHERE {
+  ?endowment a hg:Endowment ; crm:P105_right_held_by ?holder ; hg:sustains ?sustained .
+  ?holder a/rdfs:subClassOf* crm:E74_Group .
+  ?event hg:concernsEndowment ?endowment ; hg:endowmentEventType ?type .
+}
+
+# CQ22: Which festivals bring together multiple groups around a shared syncretic deity?
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX crminf: <http://www.cidoc-crm.org/extensions/crminf/>
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?festival ?deity ?group1 ?group2 WHERE {
+  ?festival a hg:Festival ; hg:invokesDeity ?deity ;
+            hg:performedByGroup ?group1 , ?group2 .
+  ?group1 a/rdfs:subClassOf* crm:E74_Group . ?group2 a/rdfs:subClassOf* crm:E74_Group .
+  ?syn a hg:SyncreticRelationship ; (crm:P140_assigned_attribute_to|crm:P141_assigned) ?deity .
+  FILTER(STR(?group1) < STR(?group2))
+}
+
+# CQ23: Which places or structures function as shared or contested sites for multiple traditions?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?structure ?tradition1 ?tradition2 WHERE {
+  ?structure hg:hasReligiousTradition ?tradition1 , ?tradition2 .
+  ?structure a/rdfs:subClassOf* hg:ArchitecturalStructure .
+  FILTER(STR(?tradition1) < STR(?tradition2))
+}
+
+# CQ24: Which rituals at Hindu temples and Buddhist monuments invoke the same syncretic deity?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?ritualAtTemple ?ritualAtStupa ?deityA ?deityB WHERE {
+  ?ritualAtTemple crm:P8_took_place_on_or_within ?temple ; hg:invokesDeity ?deityA .
+  ?temple a hg:Temple .
+  ?ritualAtStupa crm:P8_took_place_on_or_within ?stupa ; hg:invokesDeity ?deityB .
+  ?stupa a hg:Stupa .
+  ?syn a hg:SyncreticRelationship ;
+       crm:P140_assigned_attribute_to ?deityB ; crm:P141_assigned ?deityA .
+}
+
+# CQ25: How do syncretic deities link traditions, and what evidence supports these links?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?syn ?deityA ?deityB ?source WHERE {
+  ?syn a hg:SyncreticRelationship ;
+       crm:P140_assigned_attribute_to ?deityA ; crm:P141_assigned ?deityB ;
+       hg:mentionedInSource ?source .
+}
+
+# CQ26: Which person served as Kumari, for which period, at which residence?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?tenure ?person ?residence ?timespan WHERE {
+  ?tenure a hg:KumariTenure ; hg:tenureHolder ?person ;
+          hg:residenceStructure ?residence ; crm:P4_has_time-span ?timespan .
+}
+
+# CQ27: For a given Kumari, which deity is believed present, in which religious traditions?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+SELECT ?tenure ?deity ?tradition WHERE {
+  ?tenure a hg:KumariTenure ; hg:embodiedDeity ?deity .
+  ?deity hg:hasReligiousTradition ?tradition .
+}
+
+# CQ28: How does the Kumari institution embody Hindu-Buddhist syncretism in a place and period?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?tenure ?deity ?syn ?residence ?timespan WHERE {
+  ?tenure a hg:KumariTenure ; hg:embodiedDeity ?deity ;
+          hg:residenceStructure ?residence ; crm:P4_has_time-span ?timespan .
+  ?syn a hg:SyncreticRelationship ; crm:P140_assigned_attribute_to ?deity .
+}
+
+# CQ29: What daily rituals does a Kumari perform at her residence, with what temporal pattern?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?tenure ?ritual ?residence ?pattern WHERE {
+  ?tenure a hg:KumariTenure ; hg:tenureHolder ?kumari ; hg:residenceStructure ?residence .
+  ?ritual a hg:RitualEvent ; hg:hadParticipant ?kumari ;
+          hg:ritualType <https://cair-nepal.org/heritagegraph/RitualType#NityaPuja> ;
+          crm:P8_took_place_on_or_within ?residence .
+  OPTIONAL { ?ritual hg:recurrencePattern ?pattern }
+}
+
+# CQ30: In which processions does a given Kumari participate, and in what sequence?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?tenure ?person ?ritual ?neighbour WHERE {
+  ?tenure a hg:KumariTenure ; hg:tenureHolder ?person .
+  ?person a crm:E21_Person .
+  ?ritual hg:hadParticipant ?person .
+  ?ritual (crm:P183_ends_before_the_start_of|crm:P183i_starts_after_the_end_of) ?neighbour .
+}
+
+# CQ31: Which institution bears responsibility for a given Kumari during her tenure?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?tenure ?institution WHERE {
+  ?tenure a hg:KumariTenure ; hg:supportedByInstitution ?institution .
+  ?institution a/rdfs:subClassOf* crm:E74_Group .
+}
+
+# CQ32: When and why did an individual stop being Kumari, and what event terminated the status?
+PREFIX hg: <https://cair-nepal.org/heritagegraph/>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+SELECT ?retirement ?tenure ?timespan ?reason WHERE {
+  ?retirement a hg:KumariRetirementEvent ; hg:endedTenureOf ?tenure ;
+              crm:P4_has_time-span ?timespan ; crm:P3_has_note ?reason .
+}

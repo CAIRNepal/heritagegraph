@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "heritagegraph": {
+      "command": "python",
+      "args": [
+        "-m",
+        "heritagegraph_mcp"
+      ],
+      "cwd": "/path/to/heritagegraph_mcp",
+      "env": {
+        "HG_LLM_PROVIDER": "anthropic",
+        "HG_LLM_API_KEY": "sk-ant-...",
+        "HG_NL_MODE": "hybrid"
+      }
+    },
+    "heritagegraph-remote": {
+      "type": "http",
+      "url": "https://mcp.heritagegraph.xyz/mcp",
+      "headers": {
+        "Authorization": "Bearer <api key>"
+      }
+    }
+  }
+}

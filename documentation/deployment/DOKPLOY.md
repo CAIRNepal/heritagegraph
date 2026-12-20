@@ -11,7 +11,7 @@ Use the repository file **`docker-compose-dokploy.yml`** as the Compose definiti
 5. **`ALLOWED_HOSTS`:** Must list every **API** hostname that hits Django **plus** `backend` (NextAuth uses `INTERNAL_BACKEND_URL=http://backend:8000`). Example:  
    `devapi.heritagegraph.xyz,api.heritagegraph.xyz,localhost,backend`  
    Do **not** point `INTERNAL_BACKEND_URL` at the public API URL unless that hostname is in `ALLOWED_HOSTS`. Omitting `backend` causes `400` / DisallowedHost (`BACKEND_DISALLOWED_HOST` on login).
-6. **Domains in Dokploy:** API → **backend** port **8000**; dashboard → **frontend** **3000**; landing → **landing** **3000**. Redis is internal only (no public route).
+6. **Domains in Dokploy:** API → **backend** port **8000**; dashboard → **frontend** **3000**; landing → **landing** **3000**; MCP server → **mcp** port **8080** (optional, see [MCP server](#mcp-server)). Redis is internal only (no public route).
 
 ## Production deployment with Google sign-in (step by step)
 
@@ -78,8 +78,13 @@ RDF_RESOURCE_BASE_URI=https://api.heritagegraph.cair-nepal.org
 # --- Landing -> backend catalog throttle (same value on both services) ---
 LANDING_SERVER_KEY=<generated>
 
+# --- MCP server (optional; see "MCP server" below) ---
+SPARQL_SERVICE_KEY=<generated>          # same value reaches backend and mcp
+MCP_API_KEYS=<generated>[,<generated>...]
+MCP_ADMIN_KEYS=<generated>
+
 # --- Optional ---
-OPENROUTER_API_KEY=<key>                    # in-app assistant only
+OPENROUTER_API_KEY=<key>                    # in-app assistant and the MCP server's generated queries
 OPENROUTER_MODEL_STANDARD=anthropic/claude-3-5-haiku-20241022
 ```
 
@@ -271,6 +276,48 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 `MIGRATION_AUTO_REPAIR=1` is set for the **backend** service in this compose file. On startup, the entrypoint runs `repair_migration_history` before `migrate`, which fixes the common `InconsistentMigrationHistory` case (`admin` recorded before `users` with a custom user model).
 
 To disable after the database is healthy, set `MIGRATION_AUTO_REPAIR=0` (or remove it) in Dokploy and redeploy.
+
+## MCP server
+
+The `mcp` service lets AI assistants (Claude, ChatGPT and other MCP clients)
+query the public graph. It reads `graph/public` through the backend's CARE
+SPARQL proxy, so it sees what an anonymous visitor sees and nothing more.
+Code and settings: [`heritagegraph_mcp/`](https://github.com/CAIRNepal/heritagegraph/tree/main/heritagegraph_mcp).
+
+1. **Secrets.** Generate one value each with `openssl rand -hex 24`:
+   - `SPARQL_SERVICE_KEY`: shared by `backend` and `mcp`. The server's queries
+     then use one bucket at `THROTTLE_SPARQL_SERVICE` (600/min) instead of the
+     per-IP `THROTTLE_SPARQL` (20/min), which all its users would otherwise share.
+   - `MCP_API_KEYS`: comma-separated keys clients send as
+     `Authorization: Bearer <key>`. Empty serves read-only to anyone.
+   - `MCP_ADMIN_KEYS`: curator keys, the only ones that may approve generated
+     queries with `hg_save_query`.
+2. **LLM.** Questions no predefined query answers are written by an LLM through
+   OpenRouter with the assistant's `OPENROUTER_API_KEY` and model
+   (`MCP_LLM_MODEL` overrides it), at most `MCP_LLM_DAILY_BUDGET` calls a day
+   (500). Without a key the server still answers with predefined queries.
+3. **Domain.** Add `mcp.<your domain>` → `mcp` port **8080**, HTTPS on. If it is
+   not `mcp.heritagegraph.xyz`, set `MCP_ALLOWED_HOSTS` to it: other Host
+   headers get 421. Clients connect to `https://mcp.<your domain>/mcp`.
+4. **Check it.**
+
+   ```bash
+   curl -s https://mcp.<your domain>/readyz   # {"ok": true, ...}
+   python heritagegraph_mcp/scripts/smoke_http.py https://mcp.<your domain> --key <one MCP_API_KEYS key>
+   ```
+
+   `/readyz` answers 503 when the server cannot read the graph through the
+   backend. The **MCP smoke test** workflow runs the same script from GitHub
+   (repository variable `MCP_URL`, secret `MCP_SMOKE_KEY`).
+
+5. **Tell researchers.** Set `NEXT_PUBLIC_MCP_URL=https://mcp.<your domain>/mcp`
+   and rebuild the `frontend` image (the value is baked in at build time).
+   `/methods` then shows the endpoint and how to add it to Claude Code; while
+   it is empty, the section stays hidden.
+
+Prometheus scrapes the service as `mcp:8080` (job `mcp`): calls per tool and
+outcome, LLM use against the budget, and whether the platform API answered.
+`/metrics` is not served on the public host.
 
 ## Heritage Atlas
 
