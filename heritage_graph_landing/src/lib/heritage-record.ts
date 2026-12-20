@@ -155,6 +155,8 @@ export interface RecordCard {
   /** Short kind label, e.g. "Temple" or "Festival". */
   type: string;
   location: string;
+  /** ISO 3166-1 alpha-2 country code, upper case; empty when not recorded. */
+  country: string;
   image?: MediaItem;
 }
 

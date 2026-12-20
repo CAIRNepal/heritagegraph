@@ -4,6 +4,7 @@ import { HomeRails } from "@/components/imdb/HomeRails";
 import { Provenance } from "@/components/landing/Provenance";
 import { RailsSkeleton } from "@/components/landing/Skeletons";
 import { CategoryStats, CategoryStatsView } from "@/components/landing/CategoryStats";
+import { CountryStats } from "@/components/landing/CountryStats";
 import { InkFigure } from "@/ink/InkFigure";
 import { InkStage } from "@/ink/InkStage";
 
@@ -22,10 +23,10 @@ export default function HomePage() {
           <div data-ink-quiet className="col-span-2 text-center lg:order-2 lg:col-span-1">
             {/* Trial: Jost Bold for the hero heading only (brand sans, already loaded as a variable font). */}
             <h1 className="text-balance font-sans text-[2.5rem] font-bold leading-[1.05] tracking-[-0.03em] md:text-[4rem]">
-              Explore Nepal&apos;s Cultural Heritage
+              Explore Cultural Heritage
             </h1>
             <p className="mx-auto mt-6 max-w-[56ch] font-serif text-xl text-muted-foreground">
-              Discover the people, places, events and traditions that make up Nepal&apos;s heritage,
+              Discover the people, places, events and traditions that make up the world&apos;s cultural heritage,
               connected through an open linked-data graph.
             </p>
             <div data-hero-search className="mx-auto mt-8 text-left md:mt-10">
@@ -47,6 +48,10 @@ export default function HomePage() {
 
       <Suspense fallback={<CategoryStatsView />}>
         <CategoryStats />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <CountryStats />
       </Suspense>
 
       {/* Featured banner and category rails, read from the backend catalog. */}

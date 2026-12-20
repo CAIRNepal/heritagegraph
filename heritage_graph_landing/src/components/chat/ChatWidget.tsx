@@ -21,7 +21,7 @@ interface Entry {
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 const GREETING =
-  "Namaste. Ask me about Nepal's monuments, festivals, deities, people, guthis or rituals.";
+  "Namaste. Ask me about heritage monuments, festivals, deities, people, guthis or rituals.";
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -231,7 +231,7 @@ export function ChatWidget() {
               value={input}
               maxLength={CHAT_MAX_USER_CHARS}
               disabled={!!offMessage || challenge}
-              placeholder="Ask about Nepal's heritage"
+              placeholder="Ask about cultural heritage"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {

@@ -5,7 +5,7 @@ import { LocatorMap } from "@/components/imdb/LocatorMap";
 import { Poster } from "@/components/imdb/Poster";
 import { mapUrl } from "@/components/imdb/RecordSidebar";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
-import { fromKathmandu, inNepalFrame, placeOf } from "@/lib/record-insights";
+import { distanceNote, inNepalFrame, placeOf, whereLabel } from "@/lib/record-insights";
 
 import { SectionFrame } from "./SectionFrame";
 
@@ -22,8 +22,9 @@ interface WhereSectionProps {
  */
 export function WhereSection({ record, nearby }: WhereSectionProps) {
   const place = placeOf(record);
+  const where = whereLabel(record);
   const at = record.coordinates;
-  if (!at && !place) return null;
+  if (!at && !where) return null;
   const mappable = at && inNepalFrame(at);
 
   return (
@@ -39,8 +40,8 @@ export function WhereSection({ record, nearby }: WhereSectionProps) {
           <div className="flex gap-3">
             <MapPin className="mt-1 size-5 shrink-0 text-brand-gold" aria-hidden />
             <div>
-              <p className="font-serif text-2xl leading-tight">{place || "Nepal"}</p>
-              {at && <p className="mt-1 text-muted-foreground">{fromKathmandu(at)}</p>}
+              <p className="font-serif text-2xl leading-tight">{where || "Place not recorded"}</p>
+              {distanceNote(at) && <p className="mt-1 text-muted-foreground">{distanceNote(at)}</p>}
               {at && (
                 <p className="mt-2 font-mono text-xs text-muted-foreground">
                   {at.lat.toFixed(4)}° N, {at.lng.toFixed(4)}° E

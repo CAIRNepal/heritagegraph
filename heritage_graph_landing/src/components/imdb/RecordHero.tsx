@@ -7,7 +7,7 @@ import { ShareCite } from "@/components/imdb/ShareCite";
 import { APP_URL } from "@/lib/config";
 import type { HeritageRecord, RecordVersion } from "@/lib/heritage-record";
 import type { PageLayout } from "@/lib/page-layout";
-import { fromKathmandu, placeOf, yearsAgo } from "@/lib/record-insights";
+import { distanceNote, whereLabel, yearsAgo } from "@/lib/record-insights";
 
 interface RecordHeroProps {
   record: HeritageRecord;
@@ -39,7 +39,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   const lead = record.media[0];
   const hasImage = Boolean(lead?.thumbSrc || lead?.mediumSrc || lead?.src);
   const photos = record.media.filter((m) => m.kind === "image").length;
-  const place = placeOf(record);
+  const where = whereLabel(record);
   const periodLabel = layout.facts.find((f) => f.value === record.period)?.label ?? "Date";
   const version = record.version;
   // Photos are proposed against the record as it is now, never against an old version.
@@ -50,12 +50,12 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   if (record.period) {
     facts.push({ icon: CalendarDays, label: periodLabel, value: record.period, note: yearsAgo(record.period) });
   }
-  if (place || record.coordinates) {
+  if (where || record.coordinates) {
     facts.push({
       icon: MapPin,
       label: "Where",
-      value: place || "Nepal",
-      note: record.coordinates ? fromKathmandu(record.coordinates) : undefined,
+      value: where || "Place not recorded",
+      note: distanceNote(record.coordinates),
     });
   }
   facts.push({

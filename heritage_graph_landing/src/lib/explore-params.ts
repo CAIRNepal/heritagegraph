@@ -1,4 +1,5 @@
 import { PERIOD_KEYS, type PeriodKey } from "./catalog-api";
+import { isCountryCode } from "./countries";
 import { isHeritageCategory, type HeritageCategory } from "./heritage-record";
 
 export interface ExploreParams {
@@ -8,6 +9,7 @@ export interface ExploreParams {
   place?: string;
   type?: string;
   period?: PeriodKey;
+  country?: string;
 }
 
 const MAX_Q = 80;
@@ -30,6 +32,7 @@ export function parseExploreParams(raw: Record<string, string | string[] | undef
     place: first(raw.place).trim().slice(0, MAX_FACET) || undefined,
     type: first(raw.type).trim().slice(0, MAX_FACET) || undefined,
     period: (PERIOD_KEYS as readonly string[]).includes(first(raw.period)) ? (first(raw.period) as PeriodKey) : undefined,
+    country: isCountryCode(first(raw.country).trim()) ? first(raw.country).trim().toUpperCase() : undefined,
   };
 }
 
@@ -48,6 +51,7 @@ export function buildExploreHref(p: Partial<ExploreParams>): string {
   if (p.place) sp.set("place", p.place);
   if (p.type) sp.set("type", p.type);
   if (p.period) sp.set("period", p.period);
+  if (p.country) sp.set("country", p.country);
   if (p.page && p.page > 1) sp.set("page", String(p.page));
   const qs = sp.toString();
   return qs ? `/explore?${qs}` : "/explore";

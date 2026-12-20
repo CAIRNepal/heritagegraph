@@ -45,3 +45,10 @@ export const CATEGORIES: Category[] = [
 export function exploreHref(category?: string): string {
   return category ? `/explore?category=${encodeURIComponent(category)}` : "/explore";
 }
+
+export function exploreCountryHref(code: string, category?: string): string {
+  const sp = new URLSearchParams();
+  if (category) sp.set("category", category);
+  sp.set("country", code.toUpperCase());
+  return `/explore?${sp}`;
+}

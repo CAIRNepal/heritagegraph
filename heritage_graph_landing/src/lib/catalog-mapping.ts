@@ -73,6 +73,7 @@ export function toCard(api: ApiCard): RecordCard {
     summary: api.summary,
     type: api.type ? humanize(api.type) : api.class_label,
     location: api.location,
+    country: (api.country ?? "").toUpperCase(),
     image: api.image ? toMedia(api.image, api.name, 0) : undefined,
   };
 }

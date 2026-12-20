@@ -18,7 +18,7 @@ const devanagariSerif = Noto_Serif_Devanagari({ subsets: ["devanagari"], variabl
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "HeritageGraph",
-  description: "Explore Nepal's cultural heritage as open linked data.",
+  description: "Explore cultural heritage as open linked data.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },

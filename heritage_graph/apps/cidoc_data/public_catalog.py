@@ -451,6 +451,7 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
         "category": kind.category,
         "kind": kind.key,
         "class_label": kind.class_label,
+        "country": _text(getattr(obj, "country", "")),
         "name": _text(obj.name),
         "name_ne": labels.get("ne", ""),
         "summary": _summary(kind, obj),

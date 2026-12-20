@@ -1,3 +1,4 @@
+import { countryName } from "./countries";
 import type { HeritageRecord } from "@/lib/heritage-record";
 import { NEPAL_OUTLINE, NEPAL_VIEW_BOUNDS } from "@/lib/nepal-outline";
 
@@ -79,6 +80,23 @@ export function placeOf(record: HeritageRecord): string {
   if (record.origin) return record.origin;
   const rel = record.relations.find((r) => r.direction === "out" && /location|located|place/i.test(`${r.predicate} ${r.label}`));
   return rel?.target.name ?? "";
+}
+
+/**
+ * The place line for a record: its place and country ("Tansen, Nepal"), the
+ * country alone when no place is known, or "" when neither is.
+ */
+export function whereLabel(record: HeritageRecord): string {
+  const place = placeOf(record);
+  const country = record.country ? countryName(record.country) : "";
+  if (!place) return country;
+  if (!country || place.toLowerCase().includes(country.toLowerCase())) return place;
+  return `${place}, ${country}`;
+}
+
+/** Distance from Kathmandu, only for points the Nepal map frames; elsewhere it says nothing useful. */
+export function distanceNote(at: { lat: number; lng: number } | undefined): string | undefined {
+  return at && inNepalFrame(at) ? fromKathmandu(at) : undefined;
 }
 
 export interface Holding {

@@ -65,6 +65,8 @@ export interface ApiCard {
   summary: string;
   type: string;
   location: string;
+  /** ISO 3166-1 alpha-2 code of the record's country; empty when not recorded. */
+  country?: string;
   image: ApiImage | null;
   /** The alias or label that matched a suggestion, when it is not the record's own name. */
   matched_label?: string;
@@ -133,6 +135,10 @@ export interface ApiList {
   q: string;
   category: string;
   counts: Record<string, number>;
+  /** Published records per ISO country code for the current query (ignores the country filter). */
+  countries?: Record<string, number>;
+  /** The same totals split by category: { NP: { monuments: 120 } }. */
+  country_categories?: Record<string, Record<string, number>>;
   total: number;
   page: number;
   page_size: number;
@@ -162,6 +168,8 @@ export interface ListParams {
   place?: string;
   type?: string;
   period?: PeriodKey;
+  /** ISO 3166-1 alpha-2 country code. */
+  country?: string;
   /** Ask for facet counts for this search. */
   facets?: boolean;
 }
@@ -252,6 +260,7 @@ export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
   if (p.place) params.set("place", p.place);
   if (p.type) params.set("type", p.type);
   if (p.period) params.set("period", p.period);
+  if (p.country) params.set("country", p.country);
   if (p.facets) params.set("facets", "1");
   return request<ApiList>(BASE, params, "catalog list");
 }

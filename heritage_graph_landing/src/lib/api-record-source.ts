@@ -66,7 +66,7 @@ export const apiRecordSource: RecordSource = {
     return data.results.map(toCard);
   },
 
-  async browse({ category, q, page = 1, pageSize = 24, sort = "name", place, type, period } = {}): Promise<BrowseResult> {
+  async browse({ category, q, page = 1, pageSize = 24, sort = "name", place, type, period, country } = {}): Promise<BrowseResult> {
     const data = await fetchCatalogList({
       category,
       q: q?.trim() || undefined,
@@ -76,6 +76,7 @@ export const apiRecordSource: RecordSource = {
       place,
       type,
       period,
+      country,
       facets: true,
     });
     return {
@@ -85,6 +86,13 @@ export const apiRecordSource: RecordSource = {
       totalPages: data.total_pages,
       counts: counts(data.counts),
       facets: toFacets(data.facets),
+      countries: Object.entries(data.countries ?? {})
+        .map(([code, count]) => ({
+          code,
+          count,
+          categories: (data.country_categories?.[code] ?? {}) as Partial<Record<HeritageCategory, number>>,
+        }))
+        .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code)),
     };
   },
 

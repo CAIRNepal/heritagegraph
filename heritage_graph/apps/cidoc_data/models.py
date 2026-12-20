@@ -109,6 +109,13 @@ class MetaData(models.Model):
         blank=True,
         help_text="TK/CARE label URIs or codes (e.g. community consent markers)",
     )
+    country = models.CharField(
+        max_length=2,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="ISO 3166-1 alpha-2 code of the country the record belongs to (e.g. NP, TR)",
+    )
 
     # ── Evidence ──────────────────────────────────────────────────────────
     # Descriptive records previously had nowhere to record where their content

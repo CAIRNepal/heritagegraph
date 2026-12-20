@@ -33,7 +33,7 @@ Browser ──► Landing (Next.js server) ──► Backend  /api/v1/cidoc/publ
 
 Defined in `heritage_graph/apps/cidoc_data/public_catalog.py` and `public_catalog_views.py`; contract tests in `test_public_catalog.py`; listed in `/schema/public/`.
 
-- `GET /api/v1/cidoc/public/records/?category=&q=&has_image=&sort=name|recent&page=&page_size=` returns cards, `total`, `total_pages` and `counts` per category for the current query. `page_size` max 60, and `page × page_size` is capped at 600 (400 beyond that).
+- `GET /api/v1/cidoc/public/records/?category=&q=&has_image=&country=&sort=name|recent&page=&page_size=` returns cards, `total`, `total_pages`, `counts` per category and `countries` (published records per ISO 3166-1 alpha-2 code, ignoring the `country` filter itself) for the current query. `country_categories` splits the same totals by category (`{"NP": {"monuments": 120}}`). Every card carries its `country`; an invalid `country` is a 400. The home page's "Heritage by country" ledger reads both and links each number to `/explore?country=<code>[&category=<slug>]`; Explore shows a country filter row, and record pages print the place with its country (the Kathmandu distance and Nepal locator map appear only for points inside Nepal). `page_size` max 60, and `page × page_size` is capped at 600 (400 beyond that).
 - `GET /api/v1/cidoc/public/records/<ref>/` returns one record: facts, labels (incl. Nepali), credited images, relations, sources, ontology class and external identifiers. 404 for unknown, unpublished or non-public records.
 
 Only rows that pass `published_metadata_q()` (status approved or legacy-empty **and** `access_tier == "public"`) are ever returned, and a relation is returned only if the far end passes the same gate.

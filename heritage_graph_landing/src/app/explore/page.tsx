@@ -6,6 +6,7 @@ import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { HgIcon } from "@/components/hg-icon";
 import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES } from "@/lib/config";
+import { countryName } from "@/lib/countries";
 import { isHeritageCategory, type HeritageCategory } from "@/lib/heritage-record";
 import { PERIOD_LABELS, buildExploreHref, parseExploreParams } from "@/lib/explore-params";
 import type { BrowseResult } from "@/lib/record-source";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Explore | HeritageGraph",
-  description: "Search and browse Nepal's cultural heritage: monuments, festivals, deities, people, guthis and rituals.",
+  description: "Search and browse cultural heritage: monuments, festivals, deities, people, guthis and rituals.",
 };
 
 interface ExplorePageProps {
@@ -33,6 +34,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       place: params.place,
       type: params.type,
       period: params.period,
+      country: params.country,
     });
   } catch (e) {
     if (!(e instanceof CatalogUnavailableError)) throw e;
@@ -74,6 +76,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         {params.place && <input type="hidden" name="place" value={params.place} />}
         {params.type && <input type="hidden" name="type" value={params.type} />}
         {params.period && <input type="hidden" name="period" value={params.period} />}
+        {params.country && <input type="hidden" name="country" value={params.country} />}
         <label htmlFor="explore-q" className="sr-only">
           Search records
         </label>
@@ -98,9 +101,44 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         </ul>
       </nav>
 
-      {result && (params.place || params.type || params.period) && (
+      {result && (result.countries.length > 0 || params.country) && (
+        <nav aria-label="Country" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="label-caps text-muted-foreground">Country</span>
+          <ul className="flex flex-wrap gap-2">
+            {[{ code: undefined as string | undefined, label: "All countries", count: undefined as number | undefined }, ...result.countries.map((c) => ({ code: c.code, label: countryName(c.code), count: c.count }))].map(
+              ({ code, label, count }) => {
+                const active = code === params.country;
+                return (
+                  <li key={code ?? "all"}>
+                    <Link
+                      href={buildExploreHref({ ...params, country: code, page: 1 })}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "inline-flex items-center gap-2 border px-3 py-1.5 text-sm",
+                        active
+                          ? "border-primary bg-primary-fill text-primary-fill-foreground"
+                          : "bg-background hover:border-foreground",
+                      )}
+                    >
+                      {label}
+                      {count !== undefined && <span className="tabular-nums opacity-70">{count.toLocaleString("en-US")}</span>}
+                    </Link>
+                  </li>
+                );
+              },
+            )}
+          </ul>
+        </nav>
+      )}
+
+      {result && (params.place || params.type || params.period || params.country) && (
         <ul aria-label="Active filters" className="mt-4 flex flex-wrap gap-2">
           {[
+            params.country && {
+              key: "country",
+              label: countryName(params.country),
+              href: buildExploreHref({ ...params, country: undefined, page: 1 }),
+            },
             params.place && { key: "place", label: params.place, href: buildExploreHref({ ...params, place: undefined, page: 1 }) },
             params.type && { key: "type", label: params.type, href: buildExploreHref({ ...params, type: undefined, page: 1 }) },
             params.period && {

@@ -70,7 +70,7 @@ export function Footer() {
               <BrandLockup tagline="Connecting people, culture, and history" />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
-              An open, sourced record of Nepal&rsquo;s cultural heritage: its places, people, festivals and
+              An open, sourced record of cultural heritage: its places, people, festivals and
               traditions.
             </p>
             <p className="mt-5 text-sm text-muted-foreground">

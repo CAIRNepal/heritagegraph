@@ -220,3 +220,47 @@ class PublicCatalogLicenceTest(APITestCase):
         self.assertIn("CC0 1.0", text)
         self.assertIn("Some Museum", text)
         self.assertNotIn("CAIR-Nepal", text)
+
+
+class PublicCatalogCountryTest(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        ArchitecturalStructure.objects.create(
+            name="Kathmandu Stupa", status="accepted", country="NP"
+        )
+        ArchitecturalStructure.objects.create(
+            name="Pokhara Temple", status="accepted", country="NP"
+        )
+        ArchitecturalStructure.objects.create(
+            name="Hagia Sophia", status="accepted", country="TR"
+        )
+        ArchitecturalStructure.objects.create(
+            name="Unlabelled", status="accepted", country=""
+        )
+        Deity.objects.create(name="Turkish Deity", status="accepted", country="TR")
+        ArchitecturalStructure.objects.create(
+            name="Hidden Draft", status="draft", country="TR"
+        )
+
+    def test_countries_counts_published_records_only(self):
+        body = self.client.get(LIST).json()
+        self.assertEqual(body["countries"], {"NP": 2, "TR": 2})
+        self.assertEqual(
+            body["country_categories"],
+            {"NP": {"monuments": 2}, "TR": {"monuments": 1, "deities": 1}},
+        )
+
+    def test_country_filter_narrows_results_and_totals(self):
+        body = self.client.get(f"{LIST}?country=tr").json()
+        names = {r["name"] for r in body["results"]}
+        self.assertEqual(names, {"Hagia Sophia", "Turkish Deity"})
+        self.assertEqual(body["total"], 2)
+        self.assertEqual({r["country"] for r in body["results"]}, {"TR"})
+
+    def test_country_counts_ignore_the_country_filter(self):
+        body = self.client.get(f"{LIST}?country=NP&category=monuments").json()
+        self.assertEqual(body["countries"], {"NP": 2, "TR": 1})
+
+    def test_bad_country_is_a_400(self):
+        for value in ("nepal", "N1", "N"):
+            self.assertEqual(self.client.get(f"{LIST}?country={value}").status_code, 400)

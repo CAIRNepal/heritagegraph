@@ -17,6 +17,8 @@ export interface BrowseParams {
   place?: string;
   type?: string;
   period?: PeriodKey;
+  /** ISO 3166-1 alpha-2 country code. */
+  country?: string;
 }
 
 export interface BrowseResult {
@@ -28,6 +30,15 @@ export interface BrowseResult {
   counts: Record<HeritageCategory, number>;
   /** Facet counts for the current search: place, type and period. */
   facets: BrowseFacets;
+  /** Records per country code for the current query, largest first. */
+  countries: CountryTotal[];
+}
+
+export interface CountryTotal {
+  code: string;
+  count: number;
+  /** Records of this country per category; categories with none are absent. */
+  categories: Partial<Record<HeritageCategory, number>>;
 }
 
 export interface BrowseFacets {

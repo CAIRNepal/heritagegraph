@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Primary (public landing site, `heritage_graph_landing`): the general public and students, in Nepal and abroad, who want to browse and learn about Nepal's heritage: monuments, festivals, deities, people, guthis and rituals.
+Primary (public landing site, `heritage_graph_landing`): the general public and students, in Nepal and abroad, who want to browse and learn about cultural heritage, country by country (Nepal first, with Turkish heritage being added): monuments, festivals, deities, people, guthis and rituals.
 
 Secondary: researchers, developers, crawlers and agents who use the open data and API. Curators and contributors work in the separate main app (`heritage_graph_ui`), which is out of scope for the landing site.
 

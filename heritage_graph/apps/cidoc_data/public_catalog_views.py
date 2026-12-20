@@ -5,6 +5,7 @@ from __future__ import annotations
 from apps.cidoc_data import public_catalog as cat
 from apps.search import services as search_services
 from apps.search.dates import PERIOD_BY_KEY
+from django.db.models import Count
 from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
@@ -48,6 +49,7 @@ def _order(qs, sort: str):
         OpenApiParameter("type", str, description="Only records of this type (a value from the facets)."),
         OpenApiParameter("period", str, description="before-1000, 1000-1500, 1500-1768, 1768-1950 or after-1950."),
         OpenApiParameter("facets", bool, description="Include facet counts for the current search."),
+        OpenApiParameter("country", str, description="Only records of this country (ISO 3166-1 alpha-2, e.g. NP, TR)."),
         OpenApiParameter("sort", str, description="name (default) or recent."),
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description=f"Default {DEFAULT_PAGE_SIZE}, maximum {MAX_PAGE_SIZE}."),
@@ -66,8 +68,11 @@ def public_records(request):
     type_ = (request.GET.get("type") or "").strip()
     period = (request.GET.get("period") or "").strip()
     want_facets = (request.GET.get("facets") or "").lower() in ("1", "true", "yes")
+    country = (request.GET.get("country") or "").strip().upper()
     if period and period not in PERIOD_BY_KEY:
         return Response({"error": f"Unknown period '{period}'."}, status=400)
+    if country and not (len(country) == 2 and country.isalpha()):
+        return Response({"error": "country must be an ISO 3166-1 alpha-2 code."}, status=400)
     faceted = bool(place or type_ or period)
 
     if category and category not in cat.CATEGORIES:
@@ -85,8 +90,10 @@ def public_records(request):
 
     conditions: dict[object, object] = {}
 
-    def queryset(kind):
+    def queryset(kind, with_country=True):
         qs = cat.published(kind)
+        if country and with_country:
+            qs = qs.filter(country=country)
         if q:
             # Built once per kind: the search index lookup behind it is not free.
             if kind.key not in conditions:
@@ -110,6 +117,23 @@ def public_records(request):
         counts[kind.category] += queryset(kind).count()
 
     kinds = [k for k in cat.KINDS if not category or k.category == category]
+
+    # Per-country totals for the current query, ignoring the country filter so
+    # the picker can show every country that has records.
+    country_counts: dict[str, int] = {}
+    country_categories: dict[str, dict[str, int]] = {}
+    for kind in kinds:
+        rows = (
+            queryset(kind, with_country=False)
+            .exclude(country="")
+            .values_list("country")
+            .annotate(n=Count("pk"))
+        )
+        for code, n in rows:
+            country_counts[code] = country_counts.get(code, 0) + n
+            per = country_categories.setdefault(code, {})
+            per[kind.category] = per.get(kind.category, 0) + n
+
     total = sum(queryset(k).count() for k in kinds)
     window = page * size
 
@@ -133,6 +157,11 @@ def public_records(request):
         "q": q,
         "category": category,
         "counts": counts,
+        "countries": dict(sorted(country_counts.items())),
+        # The same totals split by category: {"NP": {"monuments": 120, ...}}.
+        "country_categories": {
+            code: country_categories[code] for code in sorted(country_categories)
+        },
         "total": total,
         "page": page,
         "page_size": size,
