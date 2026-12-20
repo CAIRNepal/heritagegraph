@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from apps.assistant.stories import get_story
 from rest_framework import serializers
 
 MAX_MESSAGE_CHARS = 1_000
@@ -29,6 +30,21 @@ class ChatContextSerializer(_StrictSerializer):
     surface = serializers.ChoiceField(choices=["public", "dashboard"], required=False)
 
 
+class StoryPositionSerializer(_StrictSerializer):
+    """Where the visitor is in a guided story. Both fields are checked server-side."""
+
+    id = serializers.CharField(max_length=60)
+    step = serializers.IntegerField(min_value=1, max_value=99)
+
+    def validate(self, attrs):
+        story = get_story(attrs["id"])
+        if story is None:
+            raise serializers.ValidationError({"id": "Unknown story."})
+        if story.step(attrs["step"]) is None:
+            raise serializers.ValidationError({"step": "No such step."})
+        return {"id": story.story_id, "step": attrs["step"]}
+
+
 class ChatRequestSerializer(_StrictSerializer):
     """One new user message. History lives on the server, keyed by session."""
 
@@ -36,6 +52,7 @@ class ChatRequestSerializer(_StrictSerializer):
         max_length=MAX_MESSAGE_CHARS, allow_blank=False, trim_whitespace=True
     )
     context = ChatContextSerializer(required=False)
+    story = StoryPositionSerializer(required=False)
 
     def validate_message(self, value: str) -> str:
         if _CONTROL_CHARS.search(value):

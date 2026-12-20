@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookMarked, CalendarDays, ImagePlus, Images, Landmark, MapPin } from "lucide-react";
+import { BookMarked, CalendarDays, Headphones, ImagePlus, Images, Landmark, MapPin } from "lucide-react";
 
 import { Poster } from "@/components/imdb/Poster";
 import { OlderVersionNotice, VersionHistory, versionHref } from "@/components/imdb/RecordVersion";
@@ -14,6 +14,11 @@ interface RecordHeroProps {
   layout: PageLayout;
   /** Every published version, newest first, for the history list. */
   versions?: RecordVersion[];
+}
+
+/** The curator app's story player, started for one published record. */
+export function listenHref(ref: string): string {
+  return `${APP_URL}/stories?tell=${encodeURIComponent(ref)}`;
 }
 
 /** The curator app's form for proposing photographs of a published record. */
@@ -136,6 +141,14 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 </a>
               </figcaption>
             )}
+            {canAddPhoto && (
+              <p className="mt-2 text-sm">
+                <a href={listenHref(record.ref!)} className="inline-flex items-center gap-1.5 underline underline-offset-4">
+                  <Headphones className="size-4" aria-hidden />
+                  Listen to its story
+                </a>
+              </p>
+            )}
             {withdrawn.length > 0 && (
               <p role="note" className="mt-2 text-xs opacity-75">
                 {withdrawn.length === 1 ? "A photograph was" : `${withdrawn.length} photographs were`} withdrawn from
@@ -170,7 +183,12 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 <span className="size-2 bg-brand-gold" aria-hidden />
                 {layout.breadcrumb[1]?.label ?? record.category} · {record.type}
               </p>
-              <h1 className="text-4xl text-balance md:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">{record.name}</h1>
+              <h1
+                data-hg-anchor="record-title"
+                className="text-4xl text-balance md:text-5xl lg:text-[3.4rem] lg:leading-[1.05]"
+              >
+                {record.name}
+              </h1>
               {record.nameNe && (
                 <p className="font-serif text-xl opacity-85" lang="ne">
                   {record.nameNe}

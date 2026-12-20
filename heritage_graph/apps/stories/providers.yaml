@@ -1,0 +1,73 @@
+# Narrator providers for story mode (spec 010 D12).
+# Base URLs are fixed here. A visitor never supplies one, so a request cannot
+# be pointed at an internal address. Two adapters cover every provider:
+#   openai    - the openai SDK against an OpenAI-compatible endpoint
+#   anthropic - the anthropic SDK
+# structured: json_schema | json_object | tool (how the chapter shape is requested)
+providers:
+  openai:
+    name: OpenAI
+    adapter: openai
+    base_url: https://api.openai.com/v1
+    default_model: gpt-4o-mini
+    structured: json_schema
+  gemini:
+    name: Google Gemini
+    adapter: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    default_model: gemini-2.5-flash
+    structured: json_object
+  anthropic:
+    name: Anthropic
+    adapter: anthropic
+    base_url: https://api.anthropic.com
+    default_model: claude-haiku-5-5
+    structured: tool
+  openrouter:
+    name: OpenRouter
+    adapter: openai
+    base_url: https://openrouter.ai/api/v1
+    default_model: openai/gpt-4o-mini
+    structured: json_object
+  mistral:
+    name: Mistral
+    adapter: openai
+    base_url: https://api.mistral.ai/v1
+    default_model: mistral-small-latest
+    structured: json_object
+  groq:
+    name: Groq
+    adapter: openai
+    base_url: https://api.groq.com/openai/v1
+    default_model: llama-3.3-70b-versatile
+    structured: json_object
+  deepseek:
+    name: DeepSeek
+    adapter: openai
+    base_url: https://api.deepseek.com
+    default_model: deepseek-chat
+    structured: json_object
+  xai:
+    name: xAI
+    adapter: openai
+    base_url: https://api.x.ai/v1
+    default_model: grok-3-mini
+    structured: json_object
+  together:
+    name: Together
+    adapter: openai
+    base_url: https://api.together.xyz/v1
+    default_model: meta-llama/Llama-3.3-70B-Instruct-Turbo
+    structured: json_object
+  fireworks:
+    name: Fireworks
+    adapter: openai
+    base_url: https://api.fireworks.ai/inference/v1
+    default_model: accounts/fireworks/models/llama-v3p3-70b-instruct
+    structured: json_object
+  cerebras:
+    name: Cerebras
+    adapter: openai
+    base_url: https://api.cerebras.ai/v1
+    default_model: llama-3.3-70b
+    structured: json_object

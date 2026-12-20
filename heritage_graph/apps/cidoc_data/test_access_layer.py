@@ -772,6 +772,10 @@ NON_ENTITY_PREFIXES = (
     "metrics",
     "data/",  # heritage_data workflow wrappers (CulturalEntity); no access_tier
     "api/v1/data/",
+    # Story mode reads only through public_catalog (published, care-label free);
+    # its routes are listed with anonymous and forbidden cases in
+    # apps/stories/tests/test_hardening.py (ROUTE_COVERAGE, LibraryAccessTest).
+    "api/v1/stories/",
     "auth/",
     "api/user/",
     "api/token/",

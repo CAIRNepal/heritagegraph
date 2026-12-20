@@ -1,0 +1,192 @@
+# Narrative grammar of the knowledge graph (spec 010 D3).
+# Source of truth. Run `make story-grammar` to regenerate
+# heritage_graph_ui/src/lib/stories/grammar.generated.ts and
+# heritage_graph/apps/stories/grammar_generated.py. Do not edit those by hand.
+# Keys are predicate local names as the graph API returns them.
+# out/in: the question raised by following the edge forwards / backwards.
+# out_person: out, worded for a person. order: lower comes first in a story.
+
+non_narrative: [instance_of, cites]
+
+# The public catalog names a relationship by its stored code; the graph API by
+# its predicate local name. Both resolve to one grammar key.
+aliases:
+  has_current_location: P55_has_current_location
+  took_place_at: P7_took_place_at
+  invokes_deity: invokesDeity
+  has_religious_tradition: hasReligiousTradition
+  is_part_of_festival: P9i_forms_part_of
+
+relations:
+  dedicated_to:
+    phrase: "is dedicated to"
+    inverse_phrase: "is worshipped at"
+    out: "Who is it for?"
+    in: "Where is it worshipped?"
+    kind: belief
+    order: 1
+  honors:
+    phrase: "honours"
+    inverse_phrase: "is honoured by"
+    out: "Who does it honour?"
+    in: "Who honours it?"
+    kind: belief
+    order: 1
+  invokesDeity:
+    phrase: "invokes"
+    inverse_phrase: "is invoked by"
+    out: "Which god does it call on?"
+    in: "Which rites call on it?"
+    kind: belief
+    order: 1
+  P55_has_current_location:
+    phrase: "stands in"
+    inverse_phrase: "is home to"
+    out: "Where does it stand?"
+    in: "What stands here?"
+    kind: place
+    order: 2
+  located_at:
+    phrase: "is located at"
+    inverse_phrase: "is home to"
+    out: "Where does it stand?"
+    in: "What stands here?"
+    kind: place
+    order: 2
+  housed_in:
+    phrase: "is housed in"
+    inverse_phrase: "houses"
+    out: "Where does it stand?"
+    in: "What stands here?"
+    kind: place
+    order: 2
+  based_in:
+    phrase: "is based in"
+    inverse_phrase: "is the base of"
+    out: "Where does it stand?"
+    in: "What stands here?"
+    kind: place
+    order: 2
+  located_in:
+    phrase: "lies within"
+    inverse_phrase: "contains"
+    out: "Where does it lie?"
+    in: "What lies within it?"
+    kind: place
+    order: 2
+  P7_took_place_at:
+    phrase: "takes place at"
+    inverse_phrase: "is the stage for"
+    out: "Where does it happen?"
+    in: "What happens here?"
+    kind: place
+    order: 2
+  held_at:
+    phrase: "is held at"
+    inverse_phrase: "is the stage for"
+    out: "Where does it happen?"
+    in: "What happens here?"
+    kind: place
+    order: 2
+  celebrated_at:
+    phrase: "is celebrated at"
+    inverse_phrase: "is the stage for"
+    out: "Where does it happen?"
+    in: "What happens here?"
+    kind: place
+    order: 2
+  performed_at:
+    phrase: "is performed at"
+    inverse_phrase: "is the stage for"
+    out: "Where does it happen?"
+    in: "What happens here?"
+    kind: place
+    order: 2
+  hasReligiousTradition:
+    phrase: "belongs to"
+    inverse_phrase: "is the tradition of"
+    out: "Which tradition keeps it?"
+    in: "What belongs to this tradition?"
+    kind: belief
+    order: 3
+  embodies:
+    phrase: "embodies"
+    inverse_phrase: "is embodied in"
+    out: "What does it embody?"
+    in: "What embodies it?"
+    kind: belief
+    order: 3
+  depicts:
+    phrase: "depicts"
+    inverse_phrase: "is depicted in"
+    out: "What does it show?"
+    in: "Where is it shown?"
+    kind: belief
+    order: 3
+  active_during:
+    phrase: "was active during"
+    inverse_phrase: "was the time of"
+    out: "When was it active?"
+    in: "What was active then?"
+    out_person: "When did they live?"
+    kind: time
+    order: 4
+  observed_by:
+    phrase: "is observed by"
+    inverse_phrase: "observes"
+    out: "Who observes it?"
+    in: "What do they observe?"
+    kind: people
+    order: 5
+  member_of:
+    phrase: "is a member of"
+    inverse_phrase: "has as a member"
+    out: "Who does it belong with?"
+    in: "Who belongs to it?"
+    out_person: "Who did they belong with?"
+    kind: people
+    order: 5
+  belongs_to_caste:
+    phrase: "belongs to"
+    inverse_phrase: "is the community of"
+    out: "Which community is it part of?"
+    in: "Who belongs to this community?"
+    out_person: "Which community did they come from?"
+    kind: people
+    order: 5
+  commissioned_by:
+    phrase: "was commissioned by"
+    inverse_phrase: "commissioned"
+    out: "Who commissioned it?"
+    in: "What did they commission?"
+    kind: people
+    order: 5
+  P9i_forms_part_of:
+    phrase: "is part of"
+    inverse_phrase: "includes"
+    out: "What is it part of?"
+    in: "What happens within it?"
+    kind: part
+    order: 6
+  is_component_of:
+    phrase: "is part of"
+    inverse_phrase: "includes"
+    out: "What is it part of?"
+    in: "What is part of it?"
+    kind: part
+    order: 6
+  P46i_forms_part_of:
+    phrase: "is part of"
+    inverse_phrase: "includes"
+    out: "What is it part of?"
+    in: "What is part of it?"
+    kind: part
+    order: 6
+  associated_with:
+    phrase: "is associated with"
+    inverse_phrase: "is associated with"
+    out: "What else is it tied to?"
+    in: "What else is it tied to?"
+    out_person: "What else are they tied to?"
+    kind: tie
+    order: 9

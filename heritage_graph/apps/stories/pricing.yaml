@@ -1,0 +1,31 @@
+# Estimated prices in USD per million tokens, used to show a visitor what a
+# telling will cost, to enforce their ceiling and to count the house budget.
+# Checked 2026-12-20: anthropic (platform.claude.com pricing page) and deepseek
+# (api-docs.deepseek.com, peak rate) were read from the provider's page that day;
+# the others are the last published list prices known and must be re-checked
+# against each provider's page when they change. A model not listed is priced at
+# `default`, a deliberately high ceiling-safe estimate, and logged at INFO. When a
+# provider reports an actual cost (OpenRouter does), that figure is used instead.
+default: {input: 2.00, output: 8.00, cached_input: 2.00}
+models:
+  # OpenAI
+  gpt-4o-mini: {input: 0.15, output: 0.60, cached_input: 0.075}
+  # Google Gemini
+  gemini-2.5-flash: {input: 0.30, output: 2.50, cached_input: 0.075}
+  # Anthropic: Haiku 5.5, prompts up to 100k tokens (cache read $0.01)
+  claude-haiku-5-5: {input: 0.10, output: 0.50, cached_input: 0.01}
+  # OpenRouter default is openai/gpt-4o-mini; priced by its bare name above.
+  # Mistral
+  mistral-small-latest: {input: 0.20, output: 0.60, cached_input: 0.20}
+  # Groq
+  llama-3.3-70b-versatile: {input: 0.59, output: 0.79, cached_input: 0.59}
+  # DeepSeek: deepseek-chat is served by the flash tier; peak rate used as ceiling
+  deepseek-chat: {input: 0.30, output: 1.20, cached_input: 0.006}
+  # xAI
+  grok-3-mini: {input: 0.30, output: 0.50, cached_input: 0.075}
+  # Together
+  meta-llama/Llama-3.3-70B-Instruct-Turbo: {input: 0.88, output: 0.88, cached_input: 0.88}
+  # Fireworks
+  accounts/fireworks/models/llama-v3p3-70b-instruct: {input: 0.90, output: 0.90, cached_input: 0.90}
+  # Cerebras
+  llama-3.3-70b: {input: 0.85, output: 1.20, cached_input: 0.85}

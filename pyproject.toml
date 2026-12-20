@@ -18,7 +18,7 @@ skip = ["myvenv", "migrations"]
 [tool.ruff]
 line-length = 88
 target-version = "py311"
-exclude = ["myvenv", "migrations"]
+exclude = ["myvenv", "migrations", "heritage_graph/apps/stories/grammar_generated.py"]
 select = ["E", "F", "I"]
 
 [tool.mypy]

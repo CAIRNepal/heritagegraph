@@ -14,9 +14,64 @@ export interface AssistantSource {
   excerpt?: string;
 }
 
+/** A page the assistant suggests. The visitor chooses whether to open it. */
+export interface NavigateAction {
+  type: "navigate";
+  route_id: string;
+  path: string;
+  label: string;
+}
+
+/** An element on the current page the assistant can point at. */
+export interface HighlightAction {
+  type: "highlight";
+  anchor_id: string;
+  label: string;
+}
+
+/** A guided story the assistant offers; nothing starts until the visitor chooses. */
+export interface StoryOfferAction {
+  type: "story_offer";
+  story_id: string;
+  title: string;
+  steps: number;
+}
+
+export type AssistantAction = NavigateAction | HighlightAction | StoryOfferAction;
+
+/** Where the visitor is in a guided story. The server checks both fields. */
+export interface StoryPosition {
+  id: string;
+  step: number;
+}
+
+/** What the server says about the step it just told. */
+export interface StoryInfo {
+  id: string;
+  step: number;
+  of: number;
+  title: string;
+  step_title: string;
+}
+
+export interface StorySummary {
+  id: string;
+  title: string;
+  summary: string;
+  steps: { title: string; label: string }[];
+}
+
 export interface AssistantReply {
   content: string;
   sources: AssistantSource[];
+  /** Only action types this client knows; others are ignored. */
+  actions: AssistantAction[];
+  story: StoryInfo | null;
+}
+
+export interface AskOptions {
+  story?: StoryPosition;
+  signal?: AbortSignal;
 }
 
 /** Thrown with a message that is safe to show the visitor. */
@@ -106,14 +161,23 @@ function withTimeout(outer: AbortSignal | undefined, ms: number) {
 }
 
 /** Sends one new message; the server keeps the conversation. */
-export async function askAssistant(message: string, outer?: AbortSignal): Promise<AssistantReply> {
-  const { signal, done } = withTimeout(outer, TIMEOUT_MS);
+export async function askAssistant(message: string, options: AskOptions = {}): Promise<AssistantReply> {
+  const { signal, done } = withTimeout(options.signal, TIMEOUT_MS);
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       const token = await ensureSession(signal);
       const { status, body } = await send(
         "/chat/",
-        { method: "POST", headers: { [SESSION_HEADER]: token }, body: JSON.stringify({ message }) },
+        {
+          method: "POST",
+          headers: { [SESSION_HEADER]: token },
+          // This widget is on the public site, so the server may link to its record pages.
+          body: JSON.stringify({
+            message,
+            context: { surface: "public" },
+            ...(options.story ? { story: options.story } : {}),
+          }),
+        },
         signal,
       );
       if (status === 401 && body.code === "session_required" && attempt === 0) {
@@ -123,9 +187,61 @@ export async function askAssistant(message: string, outer?: AbortSignal): Promis
       if (status !== 200) throw toError(status, body);
       const content = (body.message as { content?: string } | undefined)?.content;
       if (!content) throw new AssistantError("The assistant returned an empty reply. Please try again.");
-      return { content, sources: Array.isArray(body.sources) ? (body.sources as AssistantSource[]) : [] };
+      return {
+        content,
+        sources: Array.isArray(body.sources) ? (body.sources as AssistantSource[]) : [],
+        actions: (Array.isArray(body.actions) ? body.actions : []).filter(isKnownAction),
+        story: parseStoryInfo(body.story),
+      };
     }
     throw new AssistantError("The assistant is temporarily unavailable. Please try again.");
+  } finally {
+    done();
+  }
+}
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function isKnownAction(a: unknown): a is AssistantAction {
+  if (!a || typeof a !== "object") return false;
+  const x = a as Record<string, unknown>;
+  if (x.type === "navigate") {
+    // Internal paths only: the server never sends a URL, and neither does this client accept one.
+    return typeof x.path === "string" && x.path.startsWith("/") && !x.path.startsWith("//");
+  }
+  if (x.type === "highlight") return typeof x.anchor_id === "string" && SLUG.test(x.anchor_id);
+  if (x.type === "story_offer") {
+    return typeof x.story_id === "string" && SLUG.test(x.story_id) && typeof x.title === "string";
+  }
+  return false; // unknown types are ignored so older clients keep working
+}
+
+function parseStoryInfo(raw: unknown): StoryInfo | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Record<string, unknown>;
+  if (
+    typeof s.id !== "string" ||
+    typeof s.title !== "string" ||
+    typeof s.step_title !== "string" ||
+    typeof s.step !== "number" ||
+    typeof s.of !== "number"
+  ) {
+    return null;
+  }
+  return { id: s.id, step: s.step, of: s.of, title: s.title, step_title: s.step_title };
+}
+
+/** The curated stories a visitor can start; empty when the list cannot be loaded. */
+export async function fetchStories(): Promise<StorySummary[]> {
+  const { signal, done } = withTimeout(undefined, 8_000);
+  try {
+    const { status, body } = await send("/stories/", { method: "GET" }, signal);
+    if (status !== 200 || !Array.isArray(body.stories)) return [];
+    return (body.stories as StorySummary[]).filter(
+      (s) => typeof s?.id === "string" && SLUG.test(s.id) && Array.isArray(s.steps) && s.steps.length > 0,
+    );
+  } catch {
+    return [];
   } finally {
     done();
   }

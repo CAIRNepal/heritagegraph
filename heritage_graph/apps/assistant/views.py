@@ -6,6 +6,7 @@ from apps.assistant import captcha, guard, sessions
 from apps.assistant.permissions import AssistantGate
 from apps.assistant.serializers import ChatRequestSerializer, VerifyRequestSerializer
 from apps.assistant.services.chat_completion import run_assistant_turn
+from apps.assistant.stories import all_stories, story_summary
 from apps.assistant.throttles import (
     AssistantBurstThrottle,
     AssistantDailyThrottle,
@@ -80,7 +81,12 @@ def chat_completion(request: Request) -> Response:
     text_in = data["message"]
     messages = [*session.history, {"role": "user", "content": text_in}]
     try:
-        r = run_assistant_turn(messages, authenticated=authenticated)
+        r = run_assistant_turn(
+            messages,
+            authenticated=authenticated,
+            story=data.get("story"),
+            surface=(data.get("context") or {}).get("surface"),
+        )
     except ImproperlyConfigured:
         logger.error("Assistant is not configured (missing key or model id)")
         return Response(
@@ -126,20 +132,36 @@ def chat_completion(request: Request) -> Response:
             {
                 "type": "navigate",
                 "route_id": r.route.route_id,
+                "params": dict(r.route.params),
                 "path": r.route.path,
                 "label": r.route.label,
             }
         )
-    return Response(
-        {
-            "message": {"role": "assistant", "content": r.text},
-            "actions": actions,
-            # Kept while the widgets move to `actions`.
-            "nav": r.route.path if r.route else None,
-            "sources": r.sources,
-            "session": {"remaining": sessions.remaining(session)},
-        }
-    )
+    for anchor in r.highlights:
+        actions.append(
+            {"type": "highlight", "anchor_id": anchor.anchor_id, "label": anchor.label}
+        )
+    if r.story_offer:
+        # The visitor decides: the widget shows a button, nothing starts on its own.
+        actions.append(
+            {
+                "type": "story_offer",
+                "story_id": r.story_offer.story_id,
+                "title": r.story_offer.title,
+                "steps": len(r.story_offer.steps),
+            }
+        )
+    body = {
+        "message": {"role": "assistant", "content": r.text},
+        "actions": actions,
+        # Kept while the widgets move to `actions`.
+        "nav": r.route.path if r.route else None,
+        "sources": r.sources,
+        "session": {"remaining": sessions.remaining(session)},
+    }
+    if r.story:
+        body["story"] = r.story
+    return Response(body)
 
 
 @api_view(["POST"])
@@ -182,6 +204,15 @@ def verify_captcha(request: Request) -> Response:
         )
     sessions.mark_captcha_passed(session)
     return Response({"ok": True})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def story_list(request: Request) -> Response:
+    """The curated stories a visitor can start. Static data, nothing private."""
+    response = Response({"stories": [story_summary(s) for s in all_stories()]})
+    response["Cache-Control"] = "public, max-age=300"
+    return response
 
 
 @api_view(["GET"])

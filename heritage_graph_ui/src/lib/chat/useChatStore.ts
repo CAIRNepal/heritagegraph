@@ -1,12 +1,12 @@
 import { create } from 'zustand';
-import { resetAssistantSession, type NavigateAction } from '@/lib/chat/assistantClient';
+import { resetAssistantSession, type AssistantAction } from '@/lib/chat/assistantClient';
 
 export interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   /** Pages the assistant suggests; the visitor chooses whether to open one. */
-  actions?: NavigateAction[];
+  actions?: AssistantAction[];
   timestamp: Date;
 }
 

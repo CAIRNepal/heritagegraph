@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "apps.search",
     "apps.document_processing",
     "apps.assistant",
+    "apps.stories",
     "apps.graph",
     "django_prometheus",
     # "djoser",
@@ -170,6 +171,10 @@ REST_FRAMEWORK = {
         "trusted_server": os.environ.get("THROTTLE_TRUSTED_SERVER", "3000/min"),
         # SPARQL is the expensive surface: each request can scan the store.
         "sparql": os.environ.get("THROTTLE_SPARQL", "20/min"),
+        # Telling a story saves a row; bounded by the cache key, still limited.
+        "story_tell": os.environ.get("THROTTLE_STORY_TELL", "40/hour"),
+        # One play counts once a day per caller; this bounds the requests.
+        "story_played": os.environ.get("THROTTLE_STORY_PLAYED", "120/hour"),
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
         "dataset_upload": os.environ.get("THROTTLE_DATASET_UPLOAD", "20/day"),
@@ -289,6 +294,8 @@ CORS_ALLOW_HEADERS = (
     "idempotency-key",
 )
 
+from celery.schedules import crontab  # noqa: E402
+
 # ── Celery Configuration ──────────────────────────────────────────────────────
 # Async task queue for OCR, NER extraction, and heavy processing
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
@@ -322,6 +329,22 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_ENABLE_UTC = True
+# Periodic work, read by `celery -A celery_app beat` (no compose file ships a
+# beat service; see AGENTS.md "Story mode" for the beat or cron line). Times are UTC.
+CELERY_BEAT_SCHEDULE = {
+    # Mark told stories stale or withdraw them when their record changed.
+    "stories-refresh": {
+        "task": "apps.stories.tasks.refresh_stories",
+        "schedule": crontab(hour=3, minute=30),
+    },
+    # Word the most played and newest records with the house narrator, under
+    # STORY_PRETELL_MONTHLY_USD. A no-op while the house narrator is off.
+    "stories-pretell": {
+        "task": "apps.stories.tasks.pretell_stories",
+        "schedule": crontab(hour=4, minute=0),
+        "kwargs": {"limit": 20},
+    },
+}
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes hard limit
 CELERY_TASK_SOFT_TIME_LIMIT = 25 * 60  # 25 minutes soft limit

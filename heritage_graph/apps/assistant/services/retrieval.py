@@ -51,9 +51,9 @@ def _ranked_context(
             continue
         taken[hit.category] = taken.get(hit.category, 0) + 1
         line = (
-            f"- [{hit.category}] {hit.title}: {hit.snippet}"
+            f"- [{hit.category}] {hit.title} (ref: {hit.ref}): {hit.snippet}"
             if hit.snippet
-            else f"- [{hit.category}] {hit.title}"
+            else f"- [{hit.category}] {hit.title} (ref: {hit.ref})"
         )
         chunks.append(line)
         sources.append(
@@ -94,10 +94,12 @@ def _substring_context(
             summary = (row.get("summary") or "").strip()
             if not (name or summary):
                 continue
+            rid = str(row.get("id", ""))
+            tag = f" (ref: {rid})" if rid else ""
             line = (
-                f"- [{type_key}] {name}: {summary}"
+                f"- [{type_key}] {name}{tag}: {summary}"
                 if summary
-                else f"- [{type_key}] {name}"
+                else f"- [{type_key}] {name}{tag}"
             )
             chunks.append(line)
             if len(sources) < MAX_SOURCES:

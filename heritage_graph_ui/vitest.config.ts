@@ -9,6 +9,7 @@ export default defineConfig({
     },
   },
   esbuild: { jsx: 'automatic' },
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],

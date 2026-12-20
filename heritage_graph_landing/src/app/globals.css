@@ -392,3 +392,60 @@
     }
   }
 }
+
+/*
+ * The assistant points at a page element. A hairline frame in the current text
+ * colour closes in around it (the frame carries the contrast), over a faint
+ * Temple Gold wash (gold marks). The wash is painted with a full-bleed
+ * border-image, so the element's layout and positioning never change; an
+ * anchored element should not rely on its own border.
+ */
+@property --hg-point-wash {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+[data-hg-highlight],
+[data-hg-highlight]:focus-visible {
+  --hg-point-wash: color-mix(in oklab, var(--brand-gold) 16%, transparent);
+  outline: 1px solid currentColor;
+  outline-offset: 10px;
+  border-image: conic-gradient(var(--hg-point-wash) 0 0) fill 0 / 0 / 10px;
+  animation: hg-point-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Gold over Night Teal turns olive above about a tenth. */
+.dark [data-hg-highlight] {
+  --hg-point-wash: color-mix(in oklab, var(--brand-gold) 9%, transparent);
+}
+[data-hg-highlight="leaving"] {
+  animation: hg-point-out 480ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+@keyframes hg-point-in {
+  from {
+    outline-offset: 24px;
+    outline-color: transparent;
+    --hg-point-wash: transparent;
+  }
+}
+@keyframes hg-point-out {
+  to {
+    outline-color: transparent;
+    --hg-point-wash: transparent;
+  }
+}
+@keyframes hg-point-fade {
+  from {
+    outline-color: transparent;
+    --hg-point-wash: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hg-highlight],
+  [data-hg-highlight]:focus-visible {
+    animation-name: hg-point-fade;
+    animation-duration: 200ms;
+  }
+  [data-hg-highlight="leaving"] {
+    animation-duration: 200ms;
+  }
+}

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import type { Message } from '@/lib/chat/useChatStore';
 import { cn } from '@/lib/utils';
 
@@ -32,7 +32,22 @@ function ParsedContent({ content }: { content: string }) {
   );
 }
 
-export function ChatMessage({ message }: { message: Message }) {
+interface ChatMessageProps {
+  message: Message;
+  /** Starts a guided story the assistant offered. */
+  onStartStory?: (storyId: string) => void;
+}
+
+const ACTION_CLASS =
+  'mt-1 flex w-fit items-center gap-1.5 border border-border bg-card px-2 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+/** A record page path the assistant linked to, as the reference story mode tells from. */
+export function recordRefFromPath(path: string): string | null {
+  const m = /^\/heritage\/(Q[1-9][0-9]{0,11}|hg-[a-z]+-[0-9]{1,12})$/.exec(path);
+  return m ? m[1] : null;
+}
+
+export function ChatMessage({ message, onStartStory }: ChatMessageProps) {
   const isUser = message.role === 'user';
   const t = useTranslations('chat');
   const router = useRouter();
@@ -50,17 +65,38 @@ export function ChatMessage({ message }: { message: Message }) {
         <ParsedContent content={message.content} />
       </div>
 
-      {message.actions?.map((action) => (
-        <button
-          key={action.route_id}
-          type="button"
-          onClick={() => router.push(action.path)}
-          className="mt-1 flex w-fit items-center gap-1.5 border border-border bg-card px-2 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <ArrowRight size={10} aria-hidden />
-          {t('openPage', { label: action.label })}
-        </button>
-      ))}
+      {message.actions?.map((action) =>
+        action.type === 'story_offer' ? (
+          onStartStory && (
+            <button
+              key={`story-${action.story_id}`}
+              type="button"
+              onClick={() => onStartStory(action.story_id)}
+              className={ACTION_CLASS}
+            >
+              <BookOpen size={10} aria-hidden />
+              {t('startStory', { title: action.title })}
+            </button>
+          )
+        ) : (
+          <div key={action.route_id} className="flex flex-wrap gap-x-2">
+            <button type="button" onClick={() => router.push(action.path)} className={ACTION_CLASS}>
+              <ArrowRight size={10} aria-hidden />
+              {t('openPage', { label: action.label })}
+            </button>
+            {recordRefFromPath(action.path) && (
+              <button
+                type="button"
+                onClick={() => router.push(`/stories?tell=${encodeURIComponent(recordRefFromPath(action.path) ?? '')}`)}
+                className={ACTION_CLASS}
+              >
+                <BookOpen size={10} aria-hidden />
+                {t('listenStory', { label: action.label })}
+              </button>
+            )}
+          </div>
+        )
+      )}
     </div>
   );
 }

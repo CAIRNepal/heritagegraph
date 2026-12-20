@@ -21,12 +21,42 @@ export type NavigateAction = {
   label: string;
 };
 
+/** The model suggests a guided story; the visitor decides whether to start it. */
+export type StoryOfferAction = {
+  type: "story_offer";
+  story_id: string;
+  title: string;
+  steps: number;
+};
+
+export type AssistantAction = NavigateAction | StoryOfferAction;
+
+/** Where the visitor is in a guided story. The server checks both fields. */
+export type StoryPosition = { id: string; step: number };
+
+/** What the server says about the step it just told. */
+export type StoryInfo = {
+  id: string;
+  step: number;
+  of: number;
+  title: string;
+  step_title: string;
+};
+
+export type StorySummary = {
+  id: string;
+  title: string;
+  summary: string;
+  steps: { title: string; label: string }[];
+};
+
 export type AssistantReply = {
   content: string;
   /** Only action types this client knows; others are ignored. */
-  actions: NavigateAction[];
+  actions: AssistantAction[];
   sources: SourceAttribution[];
   remaining: number | null;
+  story: StoryInfo | null;
 };
 
 export type AssistantErrorCode =
@@ -128,6 +158,7 @@ function withTimeout(outer: AbortSignal | undefined, ms: number) {
 
 type PostArgs = {
   message: string;
+  story?: StoryPosition;
   accessToken?: string | null;
   context?: { path?: string; surface?: "public" | "dashboard" };
   signal?: AbortSignal;
@@ -136,6 +167,7 @@ type PostArgs = {
 
 export async function postAssistantChat({
   message,
+  story,
   accessToken,
   context,
   signal: outer,
@@ -150,7 +182,11 @@ export async function postAssistantChat({
         {
           method: "POST",
           headers: { ...authHeaders(accessToken), [SESSION_HEADER]: token },
-          body: JSON.stringify(context ? { message, context } : { message }),
+          body: JSON.stringify({
+            message,
+            ...(context ? { context } : {}),
+            ...(story ? { story } : {}),
+          }),
         },
         signal,
       );
@@ -173,17 +209,56 @@ function parseReply(body: Body): AssistantReply {
   const session = body.session as { remaining?: number } | undefined;
   return {
     content: message?.content?.trim() ?? "",
-    actions: actions.filter(
-      (a): a is NavigateAction =>
-        !!a &&
-        a.type === "navigate" &&
-        typeof a.path === "string" &&
-        a.path.startsWith("/") &&
-        !a.path.startsWith("//"),
-    ),
+    actions: actions.filter(isKnownAction),
     sources: Array.isArray(body.sources) ? (body.sources as SourceAttribution[]) : [],
     remaining: typeof session?.remaining === "number" ? session.remaining : null,
+    story: parseStoryInfo(body.story),
   };
+}
+
+const STORY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function isKnownAction(a: unknown): a is AssistantAction {
+  if (!a || typeof a !== "object") return false;
+  const x = a as Record<string, unknown>;
+  if (x.type === "navigate") {
+    return typeof x.path === "string" && x.path.startsWith("/") && !x.path.startsWith("//");
+  }
+  if (x.type === "story_offer") {
+    return typeof x.story_id === "string" && STORY_ID.test(x.story_id) && typeof x.title === "string";
+  }
+  return false; // unknown types are ignored so older clients keep working
+}
+
+function parseStoryInfo(raw: unknown): StoryInfo | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Record<string, unknown>;
+  if (
+    typeof s.id !== "string" ||
+    typeof s.title !== "string" ||
+    typeof s.step_title !== "string" ||
+    typeof s.step !== "number" ||
+    typeof s.of !== "number"
+  ) {
+    return null;
+  }
+  return { id: s.id, step: s.step, of: s.of, title: s.title, step_title: s.step_title };
+}
+
+/** The curated stories a visitor can start; empty when the list cannot be loaded. */
+export async function fetchStories(outer?: AbortSignal): Promise<StorySummary[]> {
+  const { signal, done } = withTimeout(outer, 8_000);
+  try {
+    const { status, body } = await send("/stories/", { method: "GET" }, signal);
+    if (status !== 200 || !Array.isArray(body.stories)) return [];
+    return (body.stories as StorySummary[]).filter(
+      (s) => typeof s?.id === "string" && STORY_ID.test(s.id) && Array.isArray(s.steps) && s.steps.length > 0,
+    );
+  } catch {
+    return [];
+  } finally {
+    done();
+  }
 }
 
 /** Passes the Turnstile token to the server; true when the check passed. */

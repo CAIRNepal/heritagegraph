@@ -1,0 +1,94 @@
+# Story lenses (spec 010 D3): which beats a story about a class tells, in order.
+# Lookup walks up the class hierarchy (see parents), ending at Entity.
+# A beat is a theme kind from tools/story-grammar.yaml plus the predicates that
+# fill it. A beat with no published fact is skipped, or stated once as a gap.
+# Run `make story-grammar` after editing.
+
+beats:
+  identity:
+    title: "What it is"
+    kind: identity
+    predicates: []
+  belief:
+    title: "Who it is for"
+    kind: belief
+    predicates: [dedicated_to, honors, invokesDeity, hasReligiousTradition, embodies, depicts]
+  making:
+    title: "Who made it"
+    kind: people
+    predicates: [commissioned_by]
+  place:
+    title: "Where it is"
+    kind: place
+    predicates: [P55_has_current_location, located_at, housed_in, based_in, located_in, P7_took_place_at, held_at, celebrated_at, performed_at]
+  parts:
+    title: "What it holds"
+    kind: part
+    predicates: [P9i_forms_part_of, is_component_of, P46i_forms_part_of]
+  time:
+    title: "When"
+    kind: time
+    predicates: [active_during]
+  people:
+    title: "Who keeps it"
+    kind: people
+    predicates: [observed_by, member_of, belongs_to_caste]
+  life_today:
+    title: "Today"
+    kind: tie
+    predicates: [associated_with]
+
+# Child class -> parent class. Anything unlisted falls back to Entity.
+parents:
+  Temple: ArchitecturalStructure
+  Monument: ArchitecturalStructure
+  Structure: ArchitecturalStructure
+  Pati: ArchitecturalStructure
+  Guthi: Entity
+  Ritual: Entity
+  Deity: Entity
+
+lenses:
+  ArchitecturalStructure:
+    default: [identity, belief, making, place, parts, life_today]
+    history: [identity, making, time, people, place]
+  Festival:
+    default: [identity, belief, place, time, people]
+  Person:
+    default: [identity, time, making, place, people]
+  Deity:
+    default: [identity, belief, place, people]
+  Entity:
+    default: [identity, belief, place, time, people]
+
+# Voice rules (spec 010 D5), shared by the server and browser validators.
+# hedges: how a non-certain fact is said; a sentence citing one must contain one.
+voice:
+  banned:
+    - mystical
+    - mystic
+    - exotic
+    - timeless
+    - hidden gem
+    - nestled
+    - ancient
+    - oldest
+    - tallest
+    - largest
+    - biggest
+    - greatest
+    - most famous
+    - most beautiful
+    - best known
+    - finest
+    - it is believed that
+  hedges:
+    likely: [records suggest, probably, likely]
+    uncertain: [some accounts say, it is uncertain, possibly]
+    speculative: [one suggestion is, it has been suggested, perhaps]
+
+# Chapters per length. A story never has more chapters than it has beats with facts.
+lengths:
+  short: 3
+  standard: 5
+  long: 7

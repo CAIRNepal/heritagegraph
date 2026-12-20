@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AssistantError,
+  fetchStories,
   getAssistantStatus,
   postAssistantChat,
   resetAssistantSession,
@@ -75,7 +76,7 @@ describe("assistant client", () => {
       }),
     ]);
     const reply = await postAssistantChat({ message: "hi" });
-    expect(reply.actions.map((a) => a.route_id)).toEqual(["about"]);
+    expect(reply.actions.map((a) => (a.type === "navigate" ? a.route_id : a.type))).toEqual(["about"]);
   });
 
   it.each([
@@ -103,5 +104,65 @@ describe("assistant client", () => {
   it("status reports an off assistant", async () => {
     mockFetch([{ status: 200, body: { enabled: false, message: "Off for now." } }]);
     expect(await getAssistantStatus()).toEqual({ enabled: false, message: "Off for now." });
+  });
+});
+
+describe("guided stories", () => {
+  beforeEach(() => resetAssistantSession());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends the story position with the message", async () => {
+    const calls = mockFetch([session, ok()]);
+    await postAssistantChat({ message: "Tell me", story: { id: "pashupatinath", step: 2 } });
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({
+      message: "Tell me",
+      story: { id: "pashupatinath", step: 2 },
+    });
+  });
+
+  it("reads the story info and a story offer, and ignores unknown actions", async () => {
+    mockFetch([
+      session,
+      ok({
+        story: { id: "pashupatinath", step: 2, of: 3, title: "Pashupatinath", step_title: "The deity" },
+        actions: [
+          { type: "story_offer", story_id: "valley-festivals", title: "Festivals", steps: 3 },
+          { type: "story_offer", story_id: "../etc", title: "Bad", steps: 1 },
+          { type: "highlight", anchor_id: "x" },
+          { type: "navigate", route_id: "home", path: "https://evil.test", label: "Home" },
+        ],
+      }),
+    ]);
+    const reply = await postAssistantChat({ message: "hi" });
+    expect(reply.story).toMatchObject({ step: 2, of: 3, step_title: "The deity" });
+    expect(reply.actions).toEqual([
+      { type: "story_offer", story_id: "valley-festivals", title: "Festivals", steps: 3 },
+    ]);
+  });
+
+  it("has no story on a plain reply", async () => {
+    mockFetch([session, ok()]);
+    expect((await postAssistantChat({ message: "hi" })).story).toBeNull();
+  });
+
+  it("lists stories and drops malformed entries", async () => {
+    mockFetch([
+      {
+        status: 200,
+        body: {
+          stories: [
+            { id: "a-story", title: "A", summary: "S", steps: [{ title: "One", label: "L" }] },
+            { id: "Bad Id", title: "B", summary: "S", steps: [{ title: "One", label: "L" }] },
+            { id: "no-steps", title: "C", summary: "S", steps: [] },
+          ],
+        },
+      },
+    ]);
+    expect((await fetchStories()).map((s) => s.id)).toEqual(["a-story"]);
+  });
+
+  it("returns no stories when the list cannot be loaded", async () => {
+    mockFetch([{ status: 500, body: {} }]);
+    expect(await fetchStories()).toEqual([]);
   });
 });

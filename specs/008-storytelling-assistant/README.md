@@ -1,6 +1,6 @@
 # Storytelling assistant: plan
 
-- Status: phase 1 implemented (text only); phases 2 and 3 pending
+- Status: phases 1 to 3 implemented (text, guided stories, record links and on-page highlighting); highlighting is live on the landing site only
 - Date: 2026-12-10
 - Builds on: `specs/003-grounded-chatbot` (the assistant that ships today)
 
@@ -189,9 +189,13 @@ Output limits: `max_tokens` drops to 600 for anonymous callers, the OpenRouter c
 
 Story registry (D5), `story` in the contract, "next" and "back" in the widget, and a first set of 3 to 5 stories over published records.
 
+Implemented as follows. Each step names a `route_id` and a search `query` and holds no facts; the narration is written from the published records the query finds (anonymous view, as in S6), so a story cannot go stale. A step with no published record is answered with a fixed line and no model call. The chat request takes `story: {id, step}`, validated against the registry; the reply carries `story` (`id`, `step`, `of`, `title`, `step_title`) and a `navigate` action chosen by the step, never by the model. The model may offer a story with a `STORY:` trailer; the server turns a registered id into a `story_offer` action the visitor chooses to start, and drops anything else. `GET /api/v1/assistant/stories/` lists the stories. Four stories ship: Pashupatinath, Swayambhunath, the royal squares, and festivals of the valley. The curator app's chat panel lists them, and shows step controls (back, next, end). The landing site widget was found to have sessions, the check and the off state already; it now also shows actions, the story list and step controls.
+
 ### Phase 3: highlighting
 
-`data-hg-anchor` attributes on the target components, an anchor registry shared by the server and the client, and a `highlight` action. The highlight scrolls the element into view, moves focus to it for screen readers, respects `prefers-reduced-motion` and uses the existing tokens (a hairline outline, no new colour). The overlay is a new visual element, so its look goes to the maintainers' Discord before it is built.
+Implemented. `apps/assistant/anchors.py` is the registry (per surface). A page marks an element with `data-hg-anchor="<id>"`; the landing site's `SectionFrame` marks every record section as `record-<section id>` and the record hero's title as `record-title`. A story turn on a record page returns `highlight` actions from the step's `anchors`, and only for ids the surface carries. The widget shows each as a button ("Show on the page"), never highlighting on its own. `lib/chat-highlight.ts` finds the element by attribute (the id is slug-checked and never used as a selector), scrolls it into view (a section taller than 60% of the viewport scrolls to its heading, others to the centre), moves focus to it for screen readers, and marks it for six seconds. The mark (`[data-hg-highlight]` in `globals.css`; no new colour) is a 1px frame in the current text colour that closes in from 24px to 10px over 560ms, over a Temple Gold wash (16% on light grounds, 9% on Night Teal) painted with a full-bleed `border-image` so layout never shifts. It fades out over 480ms. Under `prefers-reduced-motion` it fades in over 200ms without moving and the scroll jumps. The revised style is awaiting maintainer approval on Discord; the earlier plain outline was the approved baseline. A test checks that the registry and the landing page agree.
+
+**Record links** (D3). `record_route(ref, label, surface)` builds `/heritage/<ref>` for the public site and `/records/<kind>/<pk>` for the curator app. The ref is validated against the catalog's reference pattern (end-of-string anchored) and must have been returned by retrieval; a model-written `ROUTE: record:<ref>` for any other ref is dropped. The curator app's record page is keyed by graph resource, so only local `hg-<kind>-<pk>` refs of known kinds link there; Wikidata refs fall back to the listing page.
 
 ## Testing
 
@@ -205,4 +209,4 @@ Story registry (D5), `story` in the contract, "next" and "back" in the widget, a
 2. **Budget:** what are the daily spend cap and the OpenRouter key's hard limit?
 3. **Anonymous access:** should the assistant stay open to anonymous visitors, or should anonymous visitors get a small free allowance and then a prompt to sign in?
 4. **Model tiers:** the slugs in `.env.example` are out of date. Which models should each tier use?
-5. **Phase 3 visuals:** approval of the highlight style on Discord before that phase starts.
+5. **Phase 3 visuals:** is the revised highlight (text-colour frame that closes in over a Temple Gold wash, then fades) approved in place of the plain 1px outline?

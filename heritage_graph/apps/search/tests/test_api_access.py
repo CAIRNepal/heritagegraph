@@ -126,6 +126,7 @@ class ExistingEndpointsKeepTheirShapeTest(ApiTestCase):
             "type",
             "location",
             "image",
+            "country",
             "matched_label",
         }
         self.assertEqual(set(rows[0]), expected)
@@ -153,6 +154,8 @@ class ExistingEndpointsKeepTheirShapeTest(ApiTestCase):
             {
                 "q",
                 "category",
+                "countries",
+                "country_categories",
                 "counts",
                 "total",
                 "page",

@@ -7,4 +7,5 @@ urlpatterns = [
     path("session/", views.create_session, name="assistant-session"),
     path("session/verify/", views.verify_captcha, name="assistant-verify"),
     path("status/", views.assistant_status, name="assistant-status"),
+    path("stories/", views.story_list, name="assistant-stories"),
 ]

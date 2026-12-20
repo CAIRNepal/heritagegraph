@@ -1,0 +1,27 @@
+# Each step names a page and a search query. The narration comes from the
+# published records the query finds; nothing factual is written here.
+id: pashupatinath
+title: Pashupatinath
+summary: What the graph records about Pashupatinath, the deity it is dedicated to, and the place it stands in.
+steps:
+  - title: The temple
+    route_id: knowledge.monument
+    query: Pashupatinath
+    angles:
+      - what kind of structure it is
+      - when it is recorded as built or restored
+    anchors: [record-title, record-history]
+  - title: The deity
+    route_id: knowledge.entity
+    query: Shiva
+    angles:
+      - how the deity is described
+      - which structures are dedicated to the deity
+    anchors: [record-title]
+  - title: The place
+    route_id: knowledge.location
+    query: Kathmandu
+    angles:
+      - where the temple stands
+      - what else the graph records in the same place
+    anchors: [record-where]

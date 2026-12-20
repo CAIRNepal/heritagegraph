@@ -649,7 +649,33 @@ def _published_obj(ct: ContentType, pk: Any):
     return model.objects.filter(published_metadata_q(), pk=pk).first()
 
 
-def relations_for(kind: Kind, obj: Any) -> list[dict[str, Any]]:
+#: CRMinf conclusion codes a curator uses to mark a claim as living tradition
+#: or legend, and as attributed rather than documented.
+TRADITION_CODES = frozenset({"tradition", "traditional", "legend", "oral_tradition"})
+ATTRIBUTION_CODES = frozenset({"attributed", "attribution"})
+
+
+def _marks_tradition(assertion: Any) -> bool:
+    if _text(assertion.crminf_conclusion).lower() in TRADITION_CODES:
+        return True
+    source = getattr(assertion, "source", None)
+    return bool(source is not None and source.source_type == "oral_history")
+
+
+def _marks_attribution(assertion: Any) -> bool:
+    return _text(assertion.crminf_conclusion).lower() in ATTRIBUTION_CODES
+
+
+def relations_for(
+    kind: Kind, obj: Any, *, detail: bool = False
+) -> list[dict[str, Any]]:
+    """Published relations of a record.
+
+    ``detail=True`` is for story mode: each relation also states its
+    ``confidence`` and whether its source marks it as ``tradition`` or as
+    ``attributed``, and a related record that carries care labels is left out.
+    The default output is the public record API and does not change.
+    """
     ct = _content_type(kind.model)
     base = HeritageAssertion.objects.filter(
         reconciliation_status="accepted",
@@ -666,6 +692,8 @@ def relations_for(kind: Kind, obj: Any) -> list[dict[str, Any]]:
         other = _published_obj(other_ct, other_pk)
         if other is None:
             return
+        if detail and getattr(other, "care_labels", None):
+            return
         code = assertion.asserted_property.split(".", 1)[1]
         ref = _ref_for(other)
         key = (code, direction, ref["id"] or ref["name"])
@@ -675,19 +703,22 @@ def relations_for(kind: Kind, obj: Any) -> list[dict[str, Any]]:
         forward, backward = PREDICATE_LABELS.get(
             code, (code.replace("_", " ").capitalize(),) * 2
         )
-        out.append(
-            {
-                "predicate": code,
-                "label": forward if direction == "out" else backward,
-                "direction": direction,
-                "target": ref,
-                "source_citation": _text(assertion.source_citation),
-            }
-        )
+        entry = {
+            "predicate": code,
+            "label": forward if direction == "out" else backward,
+            "direction": direction,
+            "target": ref,
+            "source_citation": _text(assertion.source_citation),
+        }
+        if detail:
+            entry["confidence"] = assertion.confidence or "certain"
+            entry["tradition"] = _marks_tradition(assertion)
+            entry["attributed"] = _marks_attribution(assertion)
+        out.append(entry)
 
-    for a in outgoing.select_related("object_content_type")[:MAX_RELATIONS]:
+    for a in outgoing.select_related("object_content_type", "source")[:MAX_RELATIONS]:
         add(a, "out", a.object_content_type, a.object_object_id)
-    for a in incoming.select_related("content_type")[:MAX_RELATIONS]:
+    for a in incoming.select_related("content_type", "source")[:MAX_RELATIONS]:
         add(a, "in", a.content_type, a.object_id)
     return out[:MAX_RELATIONS]
 
