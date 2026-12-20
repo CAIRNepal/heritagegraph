@@ -21,6 +21,9 @@ on:
       - "ontology/shapes/generated-heritagegraph-minimal-shacl.ttl"
       - "tools/gen_heritage_viz_config.py"
       - "tools/emit_minimal_shacl.py"
+      - "tools/ontology_version.py"
+      - "tools/merge_ontology_upgrade.py"
+      - "README.md"
   pull_request:
     paths:
       - "ontology/**"
@@ -41,6 +44,9 @@ on:
       - "ontology/shapes/generated-heritagegraph-minimal-shacl.ttl"
       - "tools/gen_heritage_viz_config.py"
       - "tools/emit_minimal_shacl.py"
+      - "tools/ontology_version.py"
+      - "tools/merge_ontology_upgrade.py"
+      - "README.md"
 
 jobs:
   check-generated-artifacts:

@@ -11,6 +11,20 @@
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<http://www.cidoc-crm.org/cidoc-crm/E14_Condition_Assessment> a owl:Class ;
+    rdfs:label "Condition assessment"@en ;
+    rdfs:subClassOf prov:Activity ;
+    skos:definition "Event of evaluating the physical state of a heritage object or structure"@en .
+
+<http://www.cidoc-crm.org/cidoc-crm/E57_Material> a owl:Class ;
+    rdfs:label "Material"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:definition "Physical substance used in construction or crafting"@en .
+
+<http://www.cidoc-crm.org/cidoc-crm/E69_Death> a owl:Class ;
+    rdfs:label "Death"@en ;
+    skos:definition "A CIDOC-CRM E69 Death (e.g. the death that closes a holder's tenure)."@en .
+
 hg:Abhisheka a owl:NamedIndividual,
         hg:RitualType ;
     rdfs:label "Abhisheka"@en ;
@@ -24,7 +38,14 @@ hg:AgeCriterion a owl:Class ;
 hg:Appropriation a owl:NamedIndividual,
         hg:SyncreticType ;
     rdfs:label "Appropriation"@en ;
-    skos:definition "Deity borrowed from one tradition into another"@en .
+    skos:definition "Claimed adoption: one tradition is held to have taken the deity over from the other"@en .
+
+hg:ArchitecturalElement a owl:Class ;
+    rdfs:label "Architectural element"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E25_Human-Made_Feature> ;
+    skos:definition "Carved or constructed component of an architectural structure (e.g., Gajur, Torana, Tundal)"@en ;
+    skos:exactMatch <http://vocab.getty.edu/aat/300000885> .
 
 hg:ArchivalRecord a owl:Class ;
     rdfs:label "Archival record"@en ;
@@ -53,7 +74,7 @@ hg:Century a owl:NamedIndividual,
 hg:Chaitya a owl:Class ;
     rdfs:label "Chaitya"@en ;
     rdfs:subClassOf hg:ReligiousStructure ;
-    skos:definition "Buddhist votive shrine (chaitya); votive stupa form found across the Kathmandu Valley."@en .
+    skos:definition "Buddhist votive shrine (chaitya); votive stupa form found across the Kathmandu Valley. In Newar usage chaitya (Newar chibhah) also names great stupas (Swayambhu Mahachaitya), so a monument may be both a Stupa and a Chaitya."@en .
 
 hg:ChariotFestival a owl:Class ;
     rdfs:label "Chariot festival"@en ;
@@ -105,11 +126,6 @@ hg:DhungeDhara a owl:Class ;
     rdfs:subClassOf hg:WaterStructure ;
     skos:definition "Stone spout (hiti) with carved imagery, used for ritual bathing and daily water supply"@en .
 
-hg:Equivalence a owl:NamedIndividual,
-        hg:SyncreticType ;
-    rdfs:label "Equivalence"@en ;
-    skos:definition "Same deity in different traditions (e.g., Avalokiteshvara = Matsyendranath)"@en .
-
 hg:Exact a owl:NamedIndividual,
         hg:DatePrecision ;
     rdfs:label "Exact"@en ;
@@ -140,7 +156,7 @@ hg:FieldSurveyDataset a owl:Class ;
 hg:Fusion a owl:NamedIndividual,
         hg:SyncreticType ;
     rdfs:label "Fusion"@en ;
-    skos:definition "Intrinsically syncretic deity merging multiple traditions"@en .
+    skos:definition "Claimed combination: the deity is held to combine features of deities of several traditions"@en .
 
 hg:Good a owl:NamedIndividual,
         hg:ConditionType ;
@@ -150,7 +166,7 @@ hg:Good a owl:NamedIndividual,
 hg:Historical a owl:NamedIndividual,
         hg:SyncreticType ;
     rdfs:label "Historical"@en ;
-    skos:definition "Gradual syncretism over time"@en .
+    skos:definition "Claimed historical derivation: the deity is held to have developed from the other over time"@en .
 
 hg:HistoricalPeriod a owl:Class ;
     rdfs:label "Historical period"@en ;
@@ -171,7 +187,7 @@ hg:HoroscopeCompatibilityCriterion a owl:Class ;
 hg:Hypothetical a owl:NamedIndividual,
         hg:ExistenceStatus ;
     rdfs:label "Hypothetical"@en ;
-    skos:definition "Reconstructed or theorized; never physically realized"@en .
+    skos:definition "Theorized (e.g. a reconstruction on paper only); never physically realized"@en .
 
 hg:InstallationRitual a owl:NamedIndividual,
         hg:RitualType ;
@@ -210,8 +226,8 @@ hg:Lost a owl:NamedIndividual,
 
 hg:MaskedDance a owl:Class ;
     rdfs:label "Masked dance"@en ;
-    rdfs:subClassOf hg:Festival ;
-    skos:definition "Festival featuring masked dancers embodying deities (e.g., Kartik Naach)"@en .
+    rdfs:subClassOf hg:RitualEvent ;
+    skos:definition "Performance in which masked dancers embody deities (e.g. Kartik Naach); usually part of a festival (crm:P9 forms part of), not itself a festival"@en .
 
 hg:MaskedPerformance a owl:NamedIndividual,
         hg:RitualType ;
@@ -260,13 +276,18 @@ hg:Paubha a owl:Class ;
     rdfs:subClassOf hg:IconographicObject ;
     skos:broadMatch <http://vocab.getty.edu/aat/300033618> ;
     skos:closeMatch <http://www.wikidata.org/entity/Q916651> ;
-    skos:definition "Traditional Newari scroll painting (thangka) with mandala and deity iconography"@en ;
+    skos:definition "Traditional Newar religious scroll painting, Hindu or Buddhist, with mandala and deity iconography; related to, but not the same as, the Tibetan thangka"@en ;
     skos:exactMatch <http://www.wikidata.org/entity/Q7148832> .
+
+hg:PhysicalHeritageThing a owl:Class ;
+    rdfs:label "Physical heritage thing"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:definition "Union of the tangible heritage classes: architectural structures, iconographic objects, and standalone architectural elements. Used as the range of slots that apply to any physical heritage thing (production, custody, condition assessment)."@en .
 
 hg:PhysicalIntegrityCriterion a owl:Class ;
     rdfs:label "Physical integrity criterion"@en ;
     rdfs:subClassOf hg:SelectionCriterion ;
-    skos:definition "Candidate must have an unblemished body with no scars, wounds, or loss of blood/teeth."@en .
+    skos:definition "The traditional requirement of physical integrity in a candidate. HeritageGraph records that the criterion belongs to the selection, not any assessment of a candidate's body or health."@en .
 
 hg:Pokhari a owl:Class ;
     rdfs:label "Pokhari"@en ;
@@ -287,11 +308,6 @@ hg:PujaGuthi a owl:NamedIndividual,
         hg:GuthiType ;
     rdfs:label "Puja guthi"@en ;
     skos:definition "Daily worship trust"@en .
-
-hg:RajGuthi a owl:NamedIndividual,
-        hg:GuthiType ;
-    rdfs:label "Raj guthi"@en ;
-    skos:definition "Royal endowment trust"@en .
 
 hg:RelicTour a owl:NamedIndividual,
         hg:RitualType ;
@@ -321,22 +337,17 @@ hg:Ruined a owl:NamedIndividual,
 hg:SanGuthi a owl:NamedIndividual,
         hg:GuthiType ;
     rdfs:label "San guthi"@en ;
-    skos:definition "Life-cycle ritual trust"@en .
-
-hg:SanaGuthi a owl:NamedIndividual,
-        hg:GuthiType ;
-    rdfs:label "Sana guthi"@en ;
-    skos:definition "Agricultural cooperative trust"@en .
+    skos:definition "Variant spelling of sanah guthi"@en .
 
 hg:Sattal a owl:Class ;
     rdfs:label "Sattal"@en ;
     rdfs:subClassOf hg:RestHouse ;
-    skos:definition "Multi-story rest house (3-5 floors) with ritual and social functions"@en .
+    skos:definition "Multi-storey public rest house (e.g. the three-storey Kasthamandap) with ritual and social functions"@en .
 
-hg:SiGuthi a owl:NamedIndividual,
-        hg:GuthiType ;
-    rdfs:label "Si guthi"@en ;
-    skos:definition "Funeral trust"@en .
+hg:StateHeritageAuthority a owl:Class ;
+    rdfs:label "State heritage authority"@en ;
+    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
+    skos:definition "A state body with responsibility for heritage (a CIDOC-CRM E74 Group), e.g. the Guthi Sansthan (Guthi Corporation, a public corporation that administers nationalised guthi land) or the Department of Archaeology."@en .
 
 hg:Stupa a owl:Class ;
     rdfs:label "Stupa"@en ;
@@ -345,15 +356,10 @@ hg:Stupa a owl:Class ;
     skos:exactMatch <http://vocab.getty.edu/aat/300007576>,
         <http://www.wikidata.org/entity/Q180987> .
 
-hg:TempleGuthi a owl:NamedIndividual,
-        hg:GuthiType ;
-    rdfs:label "Temple guthi"@en ;
-    skos:definition "Temple maintenance trust"@en .
-
 hg:ThirtyTwoPerfectionsCriterion a owl:Class ;
     rdfs:label "Thirty two perfections criterion"@en ;
     rdfs:subClassOf hg:SelectionCriterion ;
-    skos:definition "Candidate must exhibit the battis lakshana (thirty-two perfections/auspicious bodily marks)."@en .
+    skos:definition "The battis lakshana, the traditional list of thirty-two auspicious marks a candidate is held to bear. HeritageGraph records that the criterion belongs to the selection, not any assessment of a candidate."@en .
 
 hg:Unknown a owl:NamedIndividual,
         hg:ExistenceStatus ;
@@ -375,11 +381,13 @@ hg:Year a owl:NamedIndividual,
     rdfs:label "Year"@en ;
     skos:definition "Year-level precision only"@en .
 
-hg:actors a owl:ObjectProperty ;
-    rdfs:label "actors"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Collection of generic Actor instances"@en .
+hg:accessProtocol a owl:ObjectProperty ;
+    rdfs:label "has access protocol"@en ;
+    schema:domainIncludes prov:Activity,
+        prov:Entity ;
+    schema:rangeIncludes hg:AccessProtocol ;
+    rdfs:subPropertyOf dcterms:accessRights ;
+    skos:definition "Cultural access protocol for the thing or its record (e.g. restricted to initiates, secret or sacred, seasonal), set with the community concerned; a subproperty of dcterms:accessRights. Data under a restriction should not be published."@en .
 
 hg:architecturalStructures a owl:ObjectProperty ;
     rdfs:label "architectural structures"@en ;
@@ -387,12 +395,6 @@ hg:architecturalStructures a owl:ObjectProperty ;
     schema:rangeIncludes hg:ArchitecturalStructure ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
     skos:definition "Heritage structures affected by or present during this historical event"@en .
-
-hg:architectural_elements a owl:ObjectProperty ;
-    rdfs:label "architectural elements"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:ArchitecturalElement ;
-    skos:definition "Collection of ArchitecturalElement instances"@en .
 
 hg:archival_location a owl:DatatypeProperty ;
     rdfs:label "archival location"@en ;
@@ -418,12 +420,6 @@ hg:assertion_author a owl:ObjectProperty ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
     skos:definition "The agent (scholar, priest, or tradition-bearer) making or recording the syncretic claim."@en .
 
-hg:assertions a owl:ObjectProperty ;
-    rdfs:label "assertions"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
-    skos:definition "Collection of Assertion instances"@en .
-
 hg:asserts_about_entity a owl:ObjectProperty ;
     rdfs:label "asserts about entity"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
@@ -446,32 +442,20 @@ hg:assumesRole a owl:ObjectProperty ;
     rdfs:label "assumes role"@en ;
     schema:domainIncludes hg:KumariTenure ;
     schema:rangeIncludes hg:KumariRole ;
+    rdfs:subPropertyOf hg:tenureOffice ;
     skos:definition "KumariRole held during this tenure."@en .
 
 hg:birthTimespan a owl:ObjectProperty ;
     rdfs:label "birth timespan"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P4_has_time-span> ;
-    skos:definition "Person's birth timespan"@en .
+    skos:definition "Person's birth timespan (shortcut for crm:P98i_was_born / crm:P4_has_time-span)"@en .
 
 hg:calendarSystem a owl:ObjectProperty ;
-    rdfs:label "calendar system"@en ;
+    rdfs:label "has calendar system"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
     schema:rangeIncludes hg:CalendarSystem ;
     skos:definition "Calendar system used for date representation"@en .
-
-hg:calendar_systems a owl:ObjectProperty ;
-    rdfs:label "calendar systems"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:CalendarSystem ;
-    skos:definition "Collection of CalendarSystem instances"@en .
-
-hg:caste_groups a owl:ObjectProperty ;
-    rdfs:label "caste groups"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:CasteGroup ;
-    skos:definition "Collection of CasteGroup instances"@en .
 
 hg:commissioned_by a owl:ObjectProperty ;
     rdfs:label "Commissioned by"@en ;
@@ -480,17 +464,11 @@ hg:commissioned_by a owl:ObjectProperty ;
     owl:equivalentProperty hg:commissionedBy ;
     skos:note "The platform's relation code for the commissioned_by slot; data may use it or https://cair-nepal.org/heritagegraph/commissionedBy, so query both."@en .
 
-hg:condition_assessments a owl:ObjectProperty ;
-    rdfs:label "condition assessments"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E14_Condition_Assessment> ;
-    skos:definition "Collection of ConditionAssessment instances"@en .
-
-hg:condition_states a owl:ObjectProperty ;
-    rdfs:label "condition states"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E3_Condition_State> ;
-    skos:definition "Collection of ConditionState instances"@en .
+hg:concernsEndowment a owl:ObjectProperty ;
+    rdfs:label "concerns endowment"@en ;
+    schema:domainIncludes hg:EndowmentEvent ;
+    schema:rangeIncludes hg:Endowment ;
+    skos:definition "Endowment founded, augmented, nationalised or alienated by this event."@en .
 
 hg:confersRole a owl:ObjectProperty ;
     rdfs:label "confers role"@en ;
@@ -499,30 +477,23 @@ hg:confersRole a owl:ObjectProperty ;
     schema:rangeIncludes hg:KumariRole ;
     skos:definition "KumariRole conferred by this selection or enthronement event."@en .
 
+hg:confidenceMethod a owl:ObjectProperty ;
+    rdfs:label "confidence method"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E29_Design_or_Procedure> ;
+    skos:definition "The documented procedure (crm:E29 Design or Procedure) by which the confidence score was assigned, described once (e.g. an expert 5-point scale mapped to 0-1, agreement between independent sources, or coding of the source's hedging: 0.9 stated plainly, 0.7 mild hedging, 0.5 explicitly uncertain, 0.3 disputed by the author)."@en .
+
 hg:confidenceScore a owl:DatatypeProperty ;
     rdfs:label "confidence score"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
     schema:rangeIncludes xsd:decimal ;
-    skos:definition "Reliability score for assertion (0.0-1.0)"@en .
+    skos:definition "Degree of belief, between 0 and 1, that the asserted value is correct: 1 = certain, 0.5 = undecided, 0 = believed false. The assessor is either the agent the assertion is attributed to (prov:wasAttributedTo) or the activity that generated the assertion (prov:wasGeneratedBy), e.g. an extraction that codes how firmly the source states the claim; confidence_method says which, and by what rubric. Scores are comparable only when they share an assessor or a method."@en .
 
 hg:consecratedByEvent a owl:ObjectProperty ;
     rdfs:label "consecrated by event"@en ;
     schema:domainIncludes hg:Murti ;
     schema:rangeIncludes hg:Consecration ;
-    owl:inverseOf <http://www.cidoc-crm.org/cidoc-crm/P16_used_specific_object> ;
     skos:definition "Consecration event that activated this murti"@en .
-
-hg:consecration_events a owl:ObjectProperty ;
-    rdfs:label "consecration events"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Consecration ;
-    skos:definition "Collection of Consecration event instances"@en .
-
-hg:curator a owl:DatatypeProperty ;
-    rdfs:label "curator"@en ;
-    schema:domainIncludes hg:Metadata ;
-    schema:rangeIncludes xsd:string ;
-    skos:definition "Person or organization curating the dataset."@en .
 
 hg:custodianType a owl:DatatypeProperty ;
     rdfs:label "custodian type"@en ;
@@ -530,11 +501,32 @@ hg:custodianType a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Type of custodian (government, academic, community), free text"@en .
 
-hg:custody_events a owl:ObjectProperty ;
-    rdfs:label "custody events"@en ;
-    schema:domainIncludes hg:Container ;
+hg:custodyClosedBy a owl:ObjectProperty ;
+    rdfs:label "custody closed by"@en ;
+    schema:domainIncludes hg:CustodyPeriod ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E10_Transfer_of_Custody> ;
-    skos:definition "Collection of TransferOfCustody event instances"@en .
+    rdfs:subPropertyOf hg:tenureClosedBy ;
+    skos:definition "Transfer of custody that ended the period."@en .
+
+hg:custodyHolder a owl:ObjectProperty ;
+    rdfs:label "custody holder"@en ;
+    schema:domainIncludes hg:CustodyPeriod ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf hg:tenureHolder ;
+    skos:definition "Actor (typically a Guthi) holding custody during the period."@en .
+
+hg:custodyObject a owl:ObjectProperty ;
+    rdfs:label "custody object"@en ;
+    schema:domainIncludes hg:CustodyPeriod ;
+    schema:rangeIncludes hg:AssertionSubject ;
+    skos:definition "Structure or object in custody during the period (any heritage structure, element or human-made object, e.g. a museum object)."@en .
+
+hg:custodyOpenedBy a owl:ObjectProperty ;
+    rdfs:label "custody opened by"@en ;
+    schema:domainIncludes hg:CustodyPeriod ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E10_Transfer_of_Custody> ;
+    rdfs:subPropertyOf hg:tenureOpenedBy ;
+    skos:definition "Transfer of custody that began the period."@en .
 
 hg:dataQualityNote a owl:DatatypeProperty ;
     rdfs:label "data quality note"@en ;
@@ -542,32 +534,8 @@ hg:dataQualityNote a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Notes on data quality, completeness, or uncertainty"@en .
 
-hg:data_custodians a owl:ObjectProperty ;
-    rdfs:label "data custodians"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:DataCustodian ;
-    skos:definition "Collection of DataCustodian instances"@en .
-
-hg:data_sources a owl:ObjectProperty ;
-    rdfs:label "data sources"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:DataSource ;
-    skos:definition "Collection of DataSource instances"@en .
-
-hg:dataset_name a owl:DatatypeProperty ;
-    rdfs:label "dataset name"@en ;
-    schema:domainIncludes hg:Metadata ;
-    schema:rangeIncludes xsd:string ;
-    skos:definition "Human-readable name of the dataset."@en .
-
-hg:dataset_version a owl:DatatypeProperty ;
-    rdfs:label "dataset version"@en ;
-    schema:domainIncludes hg:Metadata ;
-    schema:rangeIncludes xsd:string ;
-    skos:definition "Version identifier of the dataset instance."@en .
-
 hg:datePrecision a owl:ObjectProperty ;
-    rdfs:label "date precision"@en ;
+    rdfs:label "has date precision"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
     schema:rangeIncludes hg:DatePrecision ;
     skos:definition "The level of precision for a recorded date."@en .
@@ -576,8 +544,7 @@ hg:deathTimespan a owl:ObjectProperty ;
     rdfs:label "death timespan"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P4_has_time-span> ;
-    skos:definition "Person's death timespan"@en .
+    skos:definition "Person's death timespan (shortcut for crm:P100i_died_in / crm:P4_has_time-span)"@en .
 
 hg:dedicated_to a owl:ObjectProperty ;
     rdfs:label "Dedicated to"@en ;
@@ -585,23 +552,18 @@ hg:dedicated_to a owl:ObjectProperty ;
     schema:rangeIncludes hg:Deity ;
     skos:note "A relation code the platform publishes as-is; it has no slot of its own in the schema."@en .
 
-hg:deities a owl:ObjectProperty ;
-    rdfs:label "deities"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Deity ;
-    skos:definition "Collection of Deity instances"@en .
-
 hg:destructionEvent a owl:ObjectProperty ;
-    rdfs:label "destruction event"@en ;
+    rdfs:label "has destruction event"@en ;
     schema:domainIncludes hg:ArchitecturalStructure ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E6_Destruction> ;
+    owl:inverseOf <http://www.cidoc-crm.org/cidoc-crm/P13_destroyed> ;
     skos:definition "Event that destroyed this structure (if known)"@en .
 
-hg:documentation_activities a owl:ObjectProperty ;
-    rdfs:label "documentation activities"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:DocumentationActivity ;
-    skos:definition "Collection of DocumentationActivity instances"@en .
+hg:dutyFor a owl:ObjectProperty ;
+    rdfs:label "duty for"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes hg:RitualEvent ;
+    skos:definition "Ritual or festival the hereditary duty serves."@en .
 
 hg:embodiedDeity a owl:ObjectProperty ;
     rdfs:label "embodied deity"@en ;
@@ -616,11 +578,31 @@ hg:endPlace a owl:ObjectProperty ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
     skos:definition "Ending location of movement ritual"@en .
 
-hg:enshrinement_events a owl:ObjectProperty ;
-    rdfs:label "enshrinement events"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Enshrinement ;
-    skos:definition "Collection of Enshrinement event instances"@en .
+hg:endowedLand a owl:ObjectProperty ;
+    rdfs:label "endowed land"@en ;
+    schema:domainIncludes hg:Endowment ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
+    skos:definition "Land (plots, fields) dedicated to the endowment."@en .
+
+hg:endowmentDonor a owl:ObjectProperty ;
+    rdfs:label "endowment donor"@en ;
+    schema:domainIncludes hg:EndowmentEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P23_transferred_title_from> ;
+    skos:definition "Person or group who gave the property (the donor in a founding or augmentation)."@en .
+
+hg:endowmentEventType a owl:ObjectProperty ;
+    rdfs:label "has endowment event type"@en ;
+    schema:domainIncludes hg:EndowmentEvent ;
+    schema:rangeIncludes hg:EndowmentEventType ;
+    skos:definition "Kind of endowment event (founding, augmentation, nationalisation, alienation)."@en .
+
+hg:endowmentRecipient a owl:ObjectProperty ;
+    rdfs:label "endowment recipient"@en ;
+    schema:domainIncludes hg:EndowmentEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P22_transferred_title_to> ;
+    skos:definition "Guthi or state body that received the property (e.g. the Guthi Sansthan in a nationalisation)."@en .
 
 hg:enthronedPerson a owl:ObjectProperty ;
     rdfs:label "enthroned person"@en ;
@@ -632,6 +614,7 @@ hg:enthronedThrough a owl:ObjectProperty ;
     rdfs:label "enthroned through"@en ;
     schema:domainIncludes hg:KumariTenure ;
     schema:rangeIncludes hg:KumariEnthronementEvent ;
+    rdfs:subPropertyOf hg:tenureOpenedBy ;
     skos:definition "Enthronement event that activated this tenure."@en .
 
 hg:entity_category a owl:ObjectProperty ;
@@ -644,10 +627,10 @@ hg:epochDateGregorian a owl:DatatypeProperty ;
     rdfs:label "epoch date gregorian"@en ;
     schema:domainIncludes hg:CalendarSystem ;
     schema:rangeIncludes xsd:string ;
-    skos:definition "The start date of this calendar era in Gregorian ISO format."@en .
+    skos:definition "Proleptic Gregorian (ISO 8601, astronomical year numbering) date on which the era began, in the era's own reckoning (Bikram Sambat counts from year 1, e.g. -0056-04-14, a nominal back-projection of the modern solar reckoning rather than an attested date; Nepal Sambat counts elapsed years from year 0, 0879-10-24 = 20 October 879 Julian). Its month and day only indicate the approximate new-year season: the actual new year varies (Bikram Sambat 13-15 April, solar; Nepal Sambat late October to November, lunisolar), so it must not be used for day-level conversion. A value ending in -01-01 marks a calendar whose new year is 1 January, for which year conversion is exact."@en .
 
 hg:existenceStatus a owl:ObjectProperty ;
-    rdfs:label "existence status"@en ;
+    rdfs:label "has existence status"@en ;
     schema:domainIncludes hg:ArchitecturalStructure ;
     schema:rangeIncludes hg:ExistenceStatus ;
     skos:definition "Current physical status of the structure"@en .
@@ -656,32 +639,14 @@ hg:expertiseArea a owl:DatatypeProperty ;
     rdfs:label "expertise area"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
     schema:rangeIncludes xsd:string ;
-    skos:definition "Areas of expertise (e.g., Lichhavi inscriptions, Sanskrit epigraphy, Newari archaeology)"@en .
-
-hg:festivals a owl:ObjectProperty ;
-    rdfs:label "festivals"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Festival ;
-    skos:definition "Collection of Festival instances"@en .
-
-hg:generated_date a owl:DatatypeProperty ;
-    rdfs:label "generated date"@en ;
-    schema:domainIncludes hg:Metadata ;
-    schema:rangeIncludes xsd:string ;
-    skos:definition "Date the dataset serialization was generated (ISO 8601)."@en .
+    skos:definition "Areas of expertise (e.g., Licchavi inscriptions, Sanskrit epigraphy, Newari archaeology)"@en .
 
 hg:guthiType a owl:ObjectProperty ;
-    rdfs:label "guthi type"@en ;
+    rdfs:label "has guthi type"@en ;
     schema:domainIncludes hg:Guthi ;
     schema:rangeIncludes hg:GuthiType ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
     skos:definition "Type of Guthi (Si, Jatra, Temple)"@en .
-
-hg:guthis a owl:ObjectProperty ;
-    rdfs:label "guthis"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Guthi ;
-    skos:definition "Collection of Guthi instances"@en .
 
 hg:hadParticipant a owl:ObjectProperty ;
     rdfs:label "had participant"@en ;
@@ -689,7 +654,7 @@ hg:hadParticipant a owl:ObjectProperty ;
         hg:KumariTenure,
         hg:RitualEvent ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Actor(s) participating in this period, situation or ritual without carrying it out (e.g. the girl holding a Kumari tenure, or the Kumari in a chariot procession)."@en .
+    skos:definition "Actor(s) participating in this period, situation or ritual without carrying it out (e.g. the Kumari in a chariot procession). The holder of a tenure is given with tenure_holder."@en .
 
 hg:hasArchitecturalStyle a owl:ObjectProperty ;
     rdfs:label "has architectural style"@en ;
@@ -741,41 +706,17 @@ hg:has_retirement_event a owl:ObjectProperty ;
     owl:inverseOf hg:endedTenureOf ;
     skos:definition "Retirement event that ended this Living Goddess tenure"@en .
 
-hg:historical_events a owl:ObjectProperty ;
-    rdfs:label "historical events"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:HistoricalEvent ;
-    skos:definition "Collection of HistoricalEvent (incl. DestructionEvent) instances"@en .
-
-hg:human_made_objects a owl:ObjectProperty ;
-    rdfs:label "human made objects"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object> ;
-    skos:definition "Collection of generic HumanMadeObject instances (use structures / iconographic_objects for subclasses)"@en .
-
 hg:hypothesizedLocation a owl:ObjectProperty ;
     rdfs:label "hypothesized location"@en ;
     schema:domainIncludes hg:ArchitecturalStructure ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
     skos:definition "Possible locations if the structure is lost"@en .
 
-hg:iconographic_objects a owl:ObjectProperty ;
-    rdfs:label "iconographic objects"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:IconographicObject ;
-    skos:definition "Collection of IconographicObject instances (incl. Murti, Paubha)"@en .
-
 hg:identifierScheme a owl:DatatypeProperty ;
     rdfs:label "datacite identifier type"@en ;
     schema:domainIncludes hg:DataSource ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Type of identifier (DOI, ISBN, Handle, LocalArchiveID)"@en .
-
-hg:information_objects a owl:ObjectProperty ;
-    rdfs:label "information objects"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:InformationObject ;
-    skos:definition "Collection of InformationObject instances"@en .
 
 hg:institutionalAffiliation a owl:DatatypeProperty ;
     rdfs:label "institutional affiliation"@en ;
@@ -804,18 +745,11 @@ hg:isCriticalForFestival a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:boolean ;
     skos:definition "Whether this ritual is essential for the festival's completion"@en .
 
-hg:isInvokedInRitual a owl:ObjectProperty ;
-    rdfs:label "is invoked in ritual"@en ;
-    schema:domainIncludes hg:Deity ;
-    schema:rangeIncludes hg:RitualEvent ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12i_was_present_at> ;
-    skos:definition "Rituals where this deity is invoked"@en .
-
 hg:isPrimaryForTradition a owl:ObjectProperty ;
     rdfs:label "is primary for tradition"@en ;
     schema:domainIncludes hg:CalendarSystem ;
     schema:rangeIncludes hg:ReligiousTradition ;
-    skos:definition "Religious tradition(s) that primarily use this calendar system (e.g., Bikram Sambat for Hindu, Nepal Sambat for Newar Buddhist)"@en .
+    skos:definition "Religious tradition(s) that use this calendar system for their rites. Calendars are not divided by religion in Nepal: Nepal Sambat is the era of the Newar ritual calendar, used by Newar Hindus and Buddhists alike, and Bikram Sambat is the official civil era"@en .
 
 hg:is_about_entity a owl:ObjectProperty ;
     rdfs:label "is about entity"@en ;
@@ -841,35 +775,11 @@ hg:is_part_of_festival a owl:ObjectProperty ;
     owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P9i_forms_part_of> ;
     skos:note "The platform's relation code for the is_part_of_festival slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P9i_forms_part_of, so query both."@en .
 
-hg:kumari_lifecycle_events a owl:ObjectProperty ;
-    rdfs:label "kumari lifecycle events"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:KumariLifecycleEvent ;
-    skos:definition "Collection of Kumari lifecycle events (selection, enthronement, retirement)"@en .
-
-hg:kumari_roles a owl:ObjectProperty ;
-    rdfs:label "kumari roles"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:KumariRole ;
-    skos:definition "Collection of KumariRole instances"@en .
-
-hg:kumari_tenures a owl:ObjectProperty ;
-    rdfs:label "kumari tenures"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:KumariTenure ;
-    skos:definition "Collection of KumariTenure instances"@en .
-
 hg:lastKnownExistenceDate a owl:DatatypeProperty ;
     rdfs:label "last known existence date"@en ;
     schema:domainIncludes hg:ArchitecturalStructure ;
     schema:rangeIncludes xsd:dateTime ;
     skos:definition "Latest date when this structure is documented as existing (ISO 8601)"@en .
-
-hg:license a owl:DatatypeProperty ;
-    rdfs:label "license"@en ;
-    schema:domainIncludes hg:Metadata ;
-    schema:rangeIncludes xsd:string ;
-    skos:definition "License under which the dataset is released."@en .
 
 hg:located_in a owl:ObjectProperty ;
     rdfs:label "Located in"@en ;
@@ -881,7 +791,7 @@ hg:lunarDateTithi a owl:DatatypeProperty ;
     rdfs:label "lunar date tithi"@en ;
     schema:domainIncludes hg:RitualEvent ;
     schema:rangeIncludes xsd:string ;
-    skos:definition "Lunar day (Tithi) for ritual timing"@en .
+    skos:definition "Lunar day (tithi) by which the practice is timed, in free text (e.g. 'Bhadra Shukla Chaturdashi')."@en .
 
 hg:makesDeityPresent a owl:ObjectProperty ;
     rdfs:label "makes deity present"@en ;
@@ -896,24 +806,18 @@ hg:managedByGuthi a owl:ObjectProperty ;
     schema:rangeIncludes hg:Guthi ;
     skos:definition "Guthi organization managing this structure or ritual"@en .
 
-hg:materials a owl:ObjectProperty ;
-    rdfs:label "materials"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E57_Material> ;
-    skos:definition "Collection of Material instances"@en .
+hg:mandatedBy a owl:ObjectProperty ;
+    rdfs:label "mandated by"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
+    skos:definition "Guthi or state body that mandates (and usually funds) the hereditary duty."@en .
 
 hg:mentionedInSource a owl:ObjectProperty ;
     rdfs:label "documented in source"@en ;
     schema:domainIncludes hg:ArchitecturalStructure,
         hg:SyncreticRelationship ;
     schema:rangeIncludes hg:DataSource ;
-    skos:definition "Source(s) that mention/document this entity. Distinct from was_derived_from (which is prov:wasDerivedFrom for assertions). Entity-mention is not logical derivation."@en .
-
-hg:metadata a owl:ObjectProperty ;
-    rdfs:label "metadata"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Metadata ;
-    skos:definition "Dataset metadata"@en .
+    skos:definition "Source(s) that mention/document this entity: the normative way to cite a source for a description of a heritage thing, event, actor or relationship. Distinct from was_derived_from, which is used only on assertions (I2 Belief) with was_attributed_to for the claimant. A source's own bibliographic data uses source_citation, datacite_creator, source_url and datacite_identifier. Entity-mention is not logical derivation."@en .
 
 hg:partOfSelection a owl:ObjectProperty ;
     rdfs:label "part of selection"@en ;
@@ -953,40 +857,16 @@ hg:persistentIdentifier a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Persistent identifier for the source (DOI, archive ID, catalog number)"@en .
 
-hg:persons a owl:ObjectProperty ;
-    rdfs:label "persons"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    skos:definition "Collection of Person instances"@en .
-
-hg:physical_heritage_things a owl:ObjectProperty ;
-    rdfs:label "physical heritage things"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:PhysicalHeritageThing ;
-    skos:definition "Collection of all physical heritage objects"@en .
-
 hg:placeType a owl:DatatypeProperty ;
     rdfs:label "place type"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Type of place (city, village, region), free text"@en .
 
-hg:places a owl:ObjectProperty ;
-    rdfs:label "places"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
-    skos:definition "Collection of Place instances"@en .
-
 hg:platform-vocabulary a owl:Ontology ;
     dcterms:description "The classes and properties the HeritageGraph platform publishes, at the IRIs its data uses." ;
     dcterms:source <https://github.com/CAIRNepal/heritagegraph/blob/main/ontology/HeritageGraph.yaml> ;
-    owl:versionInfo "1.2.0" .
-
-hg:production_events a owl:ObjectProperty ;
-    rdfs:label "production events"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E12_Production> ;
-    skos:definition "Collection of Production event instances"@en .
+    owl:versionInfo "1.3.0" .
 
 hg:propositionLiteralValue a owl:DatatypeProperty ;
     rdfs:label "proposition object literal"@en ;
@@ -1012,36 +892,29 @@ hg:propositionSubject a owl:ObjectProperty ;
     schema:rangeIncludes hg:AssertionSubject ;
     skos:definition "Entity the proposition is about (plays the role of rdf:subject)."@en .
 
-hg:propositions a owl:ObjectProperty ;
-    rdfs:label "propositions"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:Proposition ;
-    skos:definition "Collection of Proposition instances referenced by assertions"@en .
-
 hg:publicationTimespan a owl:ObjectProperty ;
     rdfs:label "publication timespan"@en ;
     schema:domainIncludes hg:DataSource ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P4_has_time-span> ;
     skos:definition "When source was published"@en .
 
 hg:reconciliationStatus a owl:DatatypeProperty ;
     rdfs:label "reconciliation status"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
     schema:rangeIncludes xsd:string ;
-    skos:definition "Status of multi-source reconciliation (confirmed, conflicting, unverified)"@en .
+    skos:definition "Status of multi-source reconciliation of the asserted value: confirmed (independent sources agree), conflicting (sources disagree; see the competing assertions), or unverified (single source, not yet checked)."@en .
+
+hg:recordedDate a owl:DatatypeProperty ;
+    rdfs:label "recorded date"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
+    schema:rangeIncludes xsd:string ;
+    skos:definition "The date as written in the source, in the calendar given by calendar_system (e.g. '2072' for a Bikram Sambat year, 'NS 1135 Kaulaathwa', 'VS 2021'). It is never put into an xsd:dateTime: the converted Gregorian bounds go in date_earliest / date_latest."@en .
 
 hg:recurrencePattern a owl:DatatypeProperty ;
     rdfs:label "recurrence pattern"@en ;
     schema:domainIncludes hg:RitualEvent ;
     schema:rangeIncludes xsd:string ;
-    skos:definition "Frequency of recurring ritual (e.g., annual, monthly)"@en .
-
-hg:religious_traditions a owl:ObjectProperty ;
-    rdfs:label "religious traditions"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:ReligiousTradition ;
-    skos:definition "Collection of ReligiousTradition instances"@en .
+    skos:definition "How the practice this occurrence belongs to recurs (e.g. annual, monthly), in free text. It describes the practice, not the occurrence: each occurrence is its own RitualEvent with its own time-span."@en .
 
 hg:residenceStructure a owl:ObjectProperty ;
     rdfs:label "residence structure"@en ;
@@ -1057,29 +930,30 @@ hg:resourceType a owl:DatatypeProperty ;
     skos:definition "High-level DataCite resource type (Dataset, Text, Image, Audio, Interview)"@en .
 
 hg:ritualType a owl:ObjectProperty ;
-    rdfs:label "ritual type"@en ;
+    rdfs:label "has ritual type"@en ;
     schema:domainIncludes hg:RitualEvent ;
     schema:rangeIncludes hg:RitualType ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
     skos:definition "Classification of ritual (puja, jatra, consecration)"@en .
-
-hg:ritual_assessments a owl:ObjectProperty ;
-    rdfs:label "ritual assessments"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:RitualAssessment ;
-    skos:definition "Collection of RitualAssessment (e.g. FearlessnessAssessment) instances"@en .
-
-hg:ritual_events a owl:ObjectProperty ;
-    rdfs:label "ritual events"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:RitualEvent ;
-    skos:definition "Collection of RitualEvent instances"@en .
 
 hg:roleDeity a owl:ObjectProperty ;
     rdfs:label "role deity"@en ;
     schema:domainIncludes hg:KumariRole ;
     schema:rangeIncludes hg:Deity ;
     skos:definition "Deity embodied by whoever holds this role (e.g., Taleju)."@en .
+
+hg:roleDuty a owl:DatatypeProperty ;
+    rdfs:label "role duty"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes xsd:string ;
+    skos:definition "The ritual duty held (e.g. building the festival chariot, performing the daily worship)."@en .
+
+hg:roleHolder a owl:ObjectProperty ;
+    rdfs:label "role holder"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf hg:tenureHolder ;
+    skos:definition "Person or caste group holding the hereditary duty during this tenure."@en .
 
 hg:routeDescription a owl:DatatypeProperty ;
     rdfs:label "route description"@en ;
@@ -1091,14 +965,7 @@ hg:routePlaces a owl:ObjectProperty ;
     rdfs:label "route places"@en ;
     schema:domainIncludes hg:RitualEvent ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P7_took_place_at> ;
     skos:definition "Ordered list of places visited during movement ritual"@en .
-
-hg:schema_version a owl:DatatypeProperty ;
-    rdfs:label "schema version"@en ;
-    schema:domainIncludes hg:Metadata ;
-    schema:rangeIncludes xsd:string ;
-    skos:definition "HeritageGraph schema version the dataset conforms to."@en .
 
 hg:selectedPerson a owl:ObjectProperty ;
     rdfs:label "selected person"@en ;
@@ -1115,21 +982,14 @@ hg:selectionCriteriaMet a owl:DatatypeProperty ;
     owl:deprecated true ;
     skos:definition "DEPRECATED free-text list; use has_criterion -> SelectionCriterion subclasses instead. Retained for backward compatibility."@en .
 
-hg:selection_criteria a owl:ObjectProperty ;
-    rdfs:label "selection criteria"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:SelectionCriterion ;
-    skos:definition "Collection of SelectionCriterion instances"@en .
-
 hg:sourceCitation a owl:DatatypeProperty ;
     rdfs:label "source citation"@en ;
     schema:domainIncludes hg:DataSource ;
     schema:rangeIncludes xsd:string ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P3_has_note> ;
     skos:definition "Formal citation of source"@en .
 
 hg:sourceCreator a owl:ObjectProperty ;
-    rdfs:label "datacite creator"@en ;
+    rdfs:label "source creator"@en ;
     schema:domainIncludes hg:DataSource ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
     skos:definition "Person or organization primarily responsible for creating the source"@en .
@@ -1159,43 +1019,44 @@ hg:startPlace a owl:ObjectProperty ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
     skos:definition "Starting location of movement ritual"@en .
 
-hg:structures a owl:ObjectProperty ;
-    rdfs:label "structures"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:ArchitecturalStructure ;
-    skos:definition "Collection of ArchitecturalStructure instances (incl. subclasses)"@en .
+hg:structureType a owl:ObjectProperty ;
+    rdfs:label "has structure type"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure ;
+    schema:rangeIncludes hg:StructureType ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
+    skos:definition "Type of the structure from a controlled vocabulary or a local term list (e.g. bahah, dyochhen), finer than its class; a subproperty of crm:P2_has_type."@en .
+
+hg:succeeds a owl:ObjectProperty ;
+    rdfs:label "succeeds"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes hg:HereditaryRoleTenure ;
+    skos:definition "Earlier tenure of the same hereditary office that this tenure succeeds."@en .
+
+hg:successionRule a owl:DatatypeProperty ;
+    rdfs:label "succession rule"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes xsd:string ;
+    skos:definition "Rule by which the duty passes on (e.g. eldest son of the lineage; within the caste group)."@en .
 
 hg:supportedByInstitution a owl:ObjectProperty ;
     rdfs:label "supported by institution"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
         hg:KumariTenure ;
-    schema:rangeIncludes hg:Guthi ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
     skos:definition "Institution(s) providing economic support (stipend, land endowment) or ritual support (priest salaries) for a Living Goddess during tenure. Extends Guthi role beyond structure management to person support."@en .
 
+hg:sustains a owl:ObjectProperty ;
+    rdfs:label "sustains"@en ;
+    schema:domainIncludes hg:Endowment ;
+    schema:rangeIncludes hg:AssertionSubject ;
+    skos:definition "Structure, ritual or festival, or sacred office whose upkeep or performance the endowment funds."@en .
+
 hg:syncreticType a owl:ObjectProperty ;
-    rdfs:label "syncretic type"@en ;
+    rdfs:label "has syncretic type"@en ;
     schema:domainIncludes hg:SyncreticRelationship ;
     schema:rangeIncludes hg:SyncreticType ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
-    skos:definition "The typological nature of the syncretism (e.g., Ontological Identity, Functional Overlap, Iconographic Similarity)."@en .
-
-hg:syncretic_relationships a owl:ObjectProperty ;
-    rdfs:label "syncretic relationships"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes hg:SyncreticRelationship ;
-    skos:definition "Collection of SyncreticRelationship instances"@en .
-
-hg:techniques a owl:ObjectProperty ;
-    rdfs:label "techniques"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E29_Design_or_Procedure> ;
-    skos:definition "Collection of Technique instances"@en .
-
-hg:time_spans a owl:ObjectProperty ;
-    rdfs:label "time spans"@en ;
-    schema:domainIncludes hg:Container ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    skos:definition "Collection of TimeSpan instances"@en .
+    skos:definition "The kind of identification that a syncretic relationship records: Equivalence, Appropriation, Fusion, or Historical."@en .
 
 hg:took_place_at a owl:ObjectProperty ;
     rdfs:label "Takes place at"@en ;
@@ -1259,46 +1120,44 @@ hg:yearOffsetFromGregorian a owl:DatatypeProperty ;
     rdfs:label "year offset from gregorian"@en ;
     schema:domainIncludes hg:CalendarSystem ;
     schema:rangeIncludes xsd:integer ;
-    skos:definition "Mathematical offset to convert to Common Era (e.g., +57 for BS)."@en .
+    skos:definition "Number of years this calendar runs ahead of the Gregorian (Common Era) year at the start of its year (e.g. 57 for Bikram Sambat, -879 for Nepal Sambat). Because the calendar's new year does not fall on 1 January (see epoch_date_gregorian), a year-precision date Y converts to the two-year interval [Y - offset, Y - offset + 1] CE; the single year Y - offset is correct only for dates between the calendar's new year and 31 December. A calendar whose new year is 1 January converts to Y - offset exactly."@en .
 
 <https://linked.art/ns/terms/Set> a owl:Class ;
     rdfs:label "Set"@en ;
     skos:definition "CIDOC-CRM/LinkedArt interop class for Yale LUX alignment (not user-contributable)."@en .
-
-<http://www.cidoc-crm.org/cidoc-crm/E14_Condition_Assessment> a owl:Class ;
-    rdfs:label "Condition assessment"@en ;
-    rdfs:subClassOf prov:Activity ;
-    skos:definition "Event of evaluating the physical state of a heritage object or structure"@en .
 
 <http://www.cidoc-crm.org/cidoc-crm/E29_Design_or_Procedure> a owl:Class ;
     rdfs:label "Technique"@en ;
     rdfs:subClassOf prov:Entity ;
     skos:definition "Method or craft process used in production or ritual"@en .
 
-<http://www.cidoc-crm.org/cidoc-crm/E57_Material> a owl:Class ;
-    rdfs:label "Material"@en ;
+<http://www.cidoc-crm.org/cidoc-crm/E3_Condition_State> a owl:Class ;
+    rdfs:label "Condition state"@en ;
     rdfs:subClassOf prov:Entity ;
-    skos:definition "Physical substance used in construction or crafting"@en .
+    skos:definition "A physical condition state of a heritage object"@en .
 
 <http://www.cidoc-crm.org/cidoc-crm/E6_Destruction> a owl:Class ;
     rdfs:label "Destruction event"@en ;
     rdfs:subClassOf hg:HistoricalEvent ;
-    skos:definition "Event that destroyed or damaged a structure."@en .
+    skos:definition "Event that destroyed a structure (CIDOC-CRM E6: the structure no longer exists in its former identity), linked to it by destroyed (crm:P13_destroyed). Damage a structure survives is not a destruction: record it as crmsci:S18_Alteration (natural, e.g. an earthquake) or crm:E11_Modification (human), and the resulting condition with a condition assessment."@en .
 
 <http://www.cidoc-crm.org/extensions/crminf/E1_Entity> a owl:Class ;
     rdfs:label "Assertable entity"@en ;
     skos:definition "Any entity that can be the subject of a heritage assertion"@en .
 
-hg:ArchitecturalElement a owl:Class ;
-    rdfs:label "Architectural element"@en ;
-    rdfs:subClassOf prov:Entity ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E25_Human-Made_Feature> ;
-    skos:definition "Carved or constructed component of an architectural structure (e.g., Gajur, Torana, Tundal)"@en ;
-    skos:exactMatch <http://vocab.getty.edu/aat/300000885> .
+hg:AccessProtocol a owl:Class ;
+    rdfs:label "Access protocol"@en ;
+    skos:definition "Cultural access protocol for heritage knowledge or a record of it, to be set with the community concerned."@en .
 
 hg:ArchitecturalStyle a owl:Class ;
     rdfs:label "Architectural style"@en ;
     skos:definition "A vocabulary of architectural styles for South Asian heritage, mapped to CIDOC E55 Type."@en .
+
+hg:CasteGroup a owl:Class ;
+    rdfs:label "Caste group"@en ;
+    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
+    skos:broadMatch prov:Organization ;
+    skos:definition "Hereditary social group (Jati) with specific ritual roles and occupational duties"@en .
 
 hg:CulturalEntity a owl:Class ;
     rdfs:label "Cultural entity"@en ;
@@ -1308,10 +1167,25 @@ hg:CulturalEntityCategory a owl:Class ;
     rdfs:label "Cultural entity category"@en ;
     skos:definition "Domain category for a high-level cultural entity contribution."@en .
 
-hg:PhysicalHeritageThing a owl:Class ;
-    rdfs:label "Physical heritage thing"@en ;
+hg:DataCustodian a owl:Class ;
+    rdfs:label "Data custodian"@en ;
+    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:broadMatch prov:Agent ;
+    skos:definition "Institution or person currently responsible for stewarding heritage data."@en .
+
+hg:EndowmentEventType a owl:Class ;
+    rdfs:label "Endowment event type"@en ;
+    skos:definition "Controlled vocabulary for events in the life of a Guthi endowment."@en .
+
+hg:RitualOffice a owl:Class ;
+    rdfs:label "Ritual office"@en ;
+    rdfs:subClassOf hg:Office ;
+    skos:definition "A ritual office or specialist role (e.g. Vajracharya or Rajopadhyaya priest, Karmacharya, chariot builder, festival musician, the Kumari), held by a person or a caste group, often hereditarily."@en .
+
+hg:StructureType a owl:Class ;
+    rdfs:label "Structure type"@en ;
     rdfs:subClassOf prov:Entity ;
-    skos:definition "Union of the tangible heritage classes: architectural structures, iconographic objects, and standalone architectural elements. Used as the range of slots that apply to any physical heritage thing (production, custody, condition assessment)."@en .
+    skos:definition "A type of heritage structure from a controlled vocabulary or a community's own term list (a CIDOC-CRM E55 Type), e.g. the Newar bahah or bahi (Buddhist monastic courtyard), dyochhen (god-house), agam chhen (esoteric shrine house) or pitha (seat of a goddess). Link each term to AAT or Wikidata with SKOS mappings where an equivalent exists; local types need no new ontology class."@en .
 
 hg:assertsAbout a owl:ObjectProperty ;
     rdfs:label "asserts about"@en ;
@@ -1344,10 +1218,10 @@ hg:documentedBy a owl:ObjectProperty ;
     schema:rangeIncludes hg:DocumentationActivity ;
     rdfs:subPropertyOf prov:wasInfluencedBy ;
     owl:inverseOf hg:documents ;
-    skos:definition "Documentation event that recorded this (pre-existing) entity or event. Uses heritageGraph:documentedBy (aligned to prov:wasInfluencedBy). NOTE: prov:wasGeneratedBy was incorrect: a stupa is not *generated by* the survey that records it."@en .
+    skos:definition "Documentation event that recorded this (pre-existing) entity or event. Uses hg:documentedBy (aligned to prov:wasInfluencedBy). NOTE: prov:wasGeneratedBy was incorrect: a stupa is not *generated by* the survey that records it."@en .
 
 hg:documents a owl:ObjectProperty ;
-    rdfs:label "documents"@en ;
+    rdfs:label "records"@en ;
     schema:domainIncludes hg:DocumentationActivity ;
     schema:rangeIncludes hg:AssertionSubject ;
     owl:inverseOf hg:documentedBy ;
@@ -1380,22 +1254,27 @@ hg:hasAssertion a owl:ObjectProperty ;
     rdfs:label "has assertion"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E12_Production>,
         hg:ArchitecturalStructure,
+        hg:CustodyPeriod,
+        hg:Endowment,
+        hg:EndowmentEvent,
+        hg:HereditaryRoleTenure,
         hg:KumariEnthronementEvent,
         hg:KumariRetirementEvent,
         hg:KumariSelectionEvent,
         hg:RitualAssessment,
-        hg:RitualEvent ;
+        hg:RitualEvent,
+        hg:Tenure ;
     schema:rangeIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
     owl:inverseOf hg:assertsAbout ;
     skos:definition "Provenance-bearing assertion made about this entity or event."@en .
 
 hg:hasReligiousTradition a owl:ObjectProperty ;
     rdfs:label "has religious tradition"@en ;
-    schema:domainIncludes hg:Deity,
-        hg:ReligiousStructure ;
+    schema:domainIncludes hg:ArchitecturalStructure,
+        hg:Deity ;
     schema:rangeIncludes hg:ReligiousTradition ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
-    skos:definition "Religious tradition(s) within which this deity is venerated, or which use this religious structure"@en .
+    skos:definition "Religious tradition(s) within which this deity is venerated, or which use this structure (a temple, or a pavilion, rest house or water spout with a shrine)"@en .
 
 hg:initiatedTenure a owl:ObjectProperty ;
     rdfs:label "initiated tenure"@en ;
@@ -1406,13 +1285,6 @@ hg:initiatedTenure a owl:ObjectProperty ;
     owl:inverseOf hg:selectedThrough ;
     skos:definition "Kumari tenure that was initiated by this selection event"@en .
 
-hg:invokesDeity a owl:ObjectProperty ;
-    rdfs:label "invokes deity"@en ;
-    schema:domainIncludes hg:RitualEvent ;
-    schema:rangeIncludes hg:Deity ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
-    skos:definition "Deity invoked or made present through ritual"@en .
-
 hg:isEnshrinedThroughEvent a owl:ObjectProperty ;
     rdfs:label "is enshrined through event"@en ;
     schema:domainIncludes hg:Deity ;
@@ -1420,10 +1292,19 @@ hg:isEnshrinedThroughEvent a owl:ObjectProperty ;
     owl:inverseOf hg:enshrinedDeity ;
     skos:definition "Events where this deity was enshrined"@en .
 
+hg:isInvokedInRitual a owl:ObjectProperty ;
+    rdfs:label "is invoked in ritual"@en ;
+    schema:domainIncludes hg:Deity ;
+    schema:rangeIncludes hg:RitualEvent ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12i_was_present_at> ;
+    owl:inverseOf hg:invokesDeity ;
+    skos:definition "Rituals where this deity is invoked"@en .
+
 hg:retiredThrough a owl:ObjectProperty ;
     rdfs:label "retired through"@en ;
     schema:domainIncludes hg:KumariTenure ;
     schema:rangeIncludes hg:KumariRetirementEvent ;
+    rdfs:subPropertyOf hg:tenureClosedBy ;
     owl:inverseOf hg:endedTenureOf ;
     skos:definition "Retirement/desanctification event that ended this tenure."@en .
 
@@ -1432,44 +1313,46 @@ hg:selectedThrough a owl:ObjectProperty ;
     schema:domainIncludes hg:KumariTenure ;
     schema:rangeIncludes hg:KumariSelectionEvent ;
     owl:inverseOf hg:initiatedTenure ;
-    skos:definition "Selection event that initiated this tenure."@en .
+    skos:definition "Selection event that preceded this tenure. Not a tenure-opening event: the tenure opens with the enthronement (enthroned_through, a subproperty of tenure_opened_by)."@en .
 
-<http://www.cidoc-crm.org/cidoc-crm/E10_Transfer_of_Custody> a owl:Class ;
-    rdfs:label "Transfer of custody"@en ;
-    rdfs:subClassOf prov:Activity ;
-    skos:definition "Event of transferring responsibility for temple maintenance, ritual performance, or artifact stewardship"@en .
-
-<http://www.cidoc-crm.org/cidoc-crm/E3_Condition_State> a owl:Class ;
-    rdfs:label "Condition state"@en ;
-    rdfs:subClassOf prov:Entity ;
-    skos:definition "A physical condition state of a heritage object"@en .
-
-<http://www.cidoc-crm.org/cidoc-crm/E74_Group> a owl:Class ;
-    rdfs:label "Group"@en ;
-    skos:definition "CIDOC-CRM/LinkedArt interop class for Yale LUX alignment (not user-contributable)."@en .
+hg:tenureOffice a owl:ObjectProperty ;
+    rdfs:label "tenure office"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure,
+        hg:Tenure ;
+    schema:rangeIncludes hg:Office ;
+    skos:definition "Office, role or duty held during the tenure."@en .
 
 prov:Agent a owl:Class ;
     rdfs:label "Agent"@en ;
     skos:definition "Direct LinkML representation of prov:Agent. Agents bear responsibility for activities or entities. PROV-O permits an individual agent also to be typed as an Entity, but does not define every Agent as a subclass of Entity."@en .
 
-hg:CasteGroup a owl:Class ;
-    rdfs:label "Caste group"@en ;
-    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E74_Group>,
-        prov:Organization ;
-    skos:definition "Hereditary social group (Jati) with specific ritual roles and occupational duties"@en .
+hg:Consecration a owl:Class ;
+    rdfs:label "Consecration"@en ;
+    rdfs:subClassOf prov:Activity,
+        hg:RitualEvent ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
+    skos:definition "Ritual event that transforms an object into a sacred vessel (e.g., Prana Pratistha for Murti)"@en .
 
-hg:DataCustodian a owl:Class ;
-    rdfs:label "Data custodian"@en ;
-    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:broadMatch prov:Agent ;
-    skos:definition "Institution or person currently responsible for stewarding heritage data."@en .
+hg:HistoricalEvent a owl:Class ;
+    rdfs:label "Historical event"@en ;
+    rdfs:subClassOf prov:Activity ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E5_Event> ;
+    skos:definition "Major event affecting heritage structures or ritual life (earthquake, epidemic, political transition, fire, flood)."@en .
 
 hg:Murti a owl:Class ;
     rdfs:label "Murti"@en ;
     rdfs:subClassOf hg:IconographicObject ;
-    skos:definition "Consecrated statue of a deity, ritually activated to serve as divine presence (not merely depiction)"@en ;
+    skos:definition "Consecrated image or seat of a deity, figural or aniconic (e.g. a stone, a linga, a pitha), ritually activated to serve as divine presence (not merely depiction)"@en ;
     skos:exactMatch <http://www.wikidata.org/entity/Q1781039> .
+
+hg:Office a owl:Class ;
+    rdfs:label "Office"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:definition "An office, role or duty that persons or groups hold for a period (a CIDOC-CRM E55 Type): the office is the type, a Tenure is the dated holding of it, the holder is the actor."@en .
+
+hg:TenureEvent a owl:Class ;
+    rdfs:label "Tenure event"@en ;
+    skos:definition "An event that opens or closes a Tenure: a ritual (an enthronement, a retirement), a transfer of custody, an endowment event, a documentation or historical event, any other activity, or a death."@en .
 
 hg:WaterStructure a owl:Class ;
     rdfs:label "Water structure"@en ;
@@ -1492,59 +1375,54 @@ hg:endedTenureOf a owl:ObjectProperty ;
     owl:inverseOf hg:retiredThrough ;
     skos:definition "Points from a KumariRetirementEvent to the tenure that it terminated. Enables reconstruction of the complete Kumari lifecycle."@en .
 
-hg:Consecration a owl:Class ;
-    rdfs:label "Consecration"@en ;
+hg:invokesDeity a owl:ObjectProperty ;
+    rdfs:label "invokes deity"@en ;
+    schema:domainIncludes hg:RitualEvent ;
+    schema:rangeIncludes hg:Deity ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
+    owl:inverseOf hg:isInvokedInRitual ;
+    skos:definition "Deity invoked or made present through ritual"@en .
+
+hg:tenureClosedBy a owl:ObjectProperty ;
+    rdfs:label "tenure closed by"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure,
+        hg:Tenure ;
+    schema:rangeIncludes hg:TenureEvent ;
+    skos:definition "Event that closed the tenure (e.g. a retirement, a death, a transfer of custody)."@en .
+
+hg:tenureHolder a owl:ObjectProperty ;
+    rdfs:label "tenure holder"@en ;
+    schema:domainIncludes hg:KumariTenure,
+        hg:Tenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Actor holding the office, duty or custody during the tenure."@en .
+
+hg:tenureOpenedBy a owl:ObjectProperty ;
+    rdfs:label "tenure opened by"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure,
+        hg:Tenure ;
+    schema:rangeIncludes hg:TenureEvent ;
+    skos:definition "Event that opened the tenure (e.g. an enthronement, an appointment, a transfer of custody)."@en .
+
+<http://www.cidoc-crm.org/cidoc-crm/E10_Transfer_of_Custody> a owl:Class ;
+    rdfs:label "Transfer of custody"@en ;
     rdfs:subClassOf prov:Activity ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
-    skos:definition "Ritual event that transforms an object into a sacred vessel (e.g., Prana Pratistha for Murti)"@en .
-
-hg:HistoricalEvent a owl:Class ;
-    rdfs:label "Historical event"@en ;
-    rdfs:subClassOf prov:Activity ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E5_Event> ;
-    skos:definition "Major event affecting heritage structures or ritual life (earthquake, epidemic, political transition, fire, flood)."@en .
-
-hg:RestHouse a owl:Class ;
-    rdfs:label "Rest house"@en ;
-    rdfs:subClassOf hg:ArchitecturalStructure ;
-    skos:definition "Community structures for travelers and pilgrims, maintained by Guthi organizations"@en .
-
-hg:Temple a owl:Class ;
-    rdfs:label "Temple"@en ;
-    rdfs:subClassOf hg:ReligiousStructure ;
-    skos:broadMatch <http://dbpedia.org/ontology/ReligiousBuilding> ;
-    skos:closeMatch schema:HinduTemple,
-        schema:PlaceOfWorship ;
-    skos:definition "Religious structure characterized by deity enshrinement and ritual activation. Legal designation (e.g. 'Ancient Monument' under Nepal law) is recorded per-instance via a governance assertion, not as a class criterion."@en ;
-    skos:exactMatch <http://dbpedia.org/ontology/Temple>,
-        <http://vocab.getty.edu/aat/300007595>,
-        <http://www.wikidata.org/entity/Q44539> .
-
-hg:Verification a owl:Class ;
-    rdfs:label "Verification"@en ;
-    rdfs:subClassOf hg:DocumentationActivity ;
-    skos:broadMatch prov:Activity ;
-    skos:definition "Process of cross-checking heritage claims against multiple sources"@en .
+    skos:definition "Event of transferring responsibility for temple maintenance, ritual performance, or artifact stewardship"@en .
 
 <http://www.cidoc-crm.org/cidoc-crm/E12_Production> a owl:Class ;
     rdfs:label "Production"@en ;
     rdfs:subClassOf prov:Activity ;
     skos:definition "Event of creating an architectural structure, murti, or paubha"@en .
 
-hg:AssertionSubject a owl:Class ;
-    rdfs:label "Assertion subject"@en ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E1_CRM_Entity> ;
-    skos:definition "Any HeritageGraph entity or event that may be the subject of an assertion."@en .
-
 hg:InformationObject a owl:Class ;
-    rdfs:label "Information object"@en ;
+    rdfs:label "Heritage information object"@en ;
     rdfs:subClassOf hg:DataSource ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E73_Information_Object> ;
     skos:definition "A recorded piece of information about heritage"@en .
 
 hg:KumariRole a owl:Class ;
     rdfs:label "Kumari role"@en ;
-    rdfs:subClassOf prov:Entity ;
+    rdfs:subClassOf hg:RitualOffice ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E55_Type> ;
     skos:definition "The role/office of Kumari (living-goddess embodiment) that a person assumes for the duration of a KumariTenure. The role is the type; the tenure is the time-bounded holding of it; the person is the holder."@en .
 
@@ -1555,11 +1433,33 @@ hg:ReligiousTradition a owl:Class ;
     skos:definition "Religious or philosophical tradition (e.g., Hindu, Buddhist, Syncretic)"@en ;
     skos:exactMatch <http://vocab.getty.edu/aat/300073708> .
 
+hg:RestHouse a owl:Class ;
+    rdfs:label "Rest house"@en ;
+    rdfs:subClassOf hg:ArchitecturalStructure ;
+    skos:definition "Community structures for travelers and pilgrims, maintained by Guthi organizations"@en .
+
 hg:SyncreticRelationship a owl:Class ;
     rdfs:label "Syncretic relationship"@en ;
     rdfs:subClassOf prov:Activity ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E13_Attribute_Assignment> ;
-    skos:definition "Formalizes the syncretic equivalence between divine entities across different theological frameworks. Following CIDOC CRM E13, it treats syncretism as a propositional claim with associated epistemic authority and provenance."@en .
+    skos:definition "The act of identifying one deity with another across theological frameworks (a CIDOC-CRM E13 Attribute Assignment: P140 the deity identified, P141 the deity it is identified with), recorded with the source that reports it (documented_in_source)."@en .
+
+hg:Temple a owl:Class ;
+    rdfs:label "Temple"@en ;
+    rdfs:subClassOf hg:ReligiousStructure ;
+    skos:broadMatch <http://dbpedia.org/ontology/ReligiousBuilding>,
+        schema:PlaceOfWorship ;
+    skos:definition "Religious structure characterized by deity enshrinement and ritual activation. Legal designation (e.g. 'Ancient Monument' under Nepal law) is recorded per-instance via a governance assertion, not as a class criterion."@en ;
+    skos:exactMatch <http://dbpedia.org/ontology/Temple>,
+        <http://vocab.getty.edu/aat/300007595>,
+        <http://www.wikidata.org/entity/Q44539> ;
+    skos:narrowMatch schema:HinduTemple .
+
+hg:Verification a owl:Class ;
+    rdfs:label "Verification"@en ;
+    rdfs:subClassOf hg:DocumentationActivity ;
+    skos:broadMatch prov:Activity ;
+    skos:definition "Process of cross-checking heritage claims against multiple sources"@en .
 
 hg:CalendarSystem a owl:Class ;
     rdfs:label "Calendar system"@en ;
@@ -1567,23 +1467,31 @@ hg:CalendarSystem a owl:Class ;
     skos:broadMatch time:TRS ;
     skos:definition "Calendar reckoning system with conversion rules for multi-calendar temporal reasoning"@en .
 
-hg:ConditionType a owl:Class ;
-    rdfs:label "Condition type"@en ;
-    skos:definition "Controlled vocabulary for the physical condition of heritage objects and structures."@en .
+hg:Endowment a owl:Class ;
+    rdfs:label "Endowment"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E72_Legal_Object> ;
+    skos:definition "Land, income or other property permanently dedicated to sustain a structure, a ritual or festival, or a sacred office, and held by a Guthi. The endowment, not the membership, is what makes a Guthi a trust."@en .
 
 hg:Enshrinement a owl:Class ;
     rdfs:label "Enshrinement"@en ;
-    rdfs:subClassOf prov:Activity ;
+    rdfs:subClassOf prov:Activity,
+        hg:RitualEvent ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
     skos:definition "Event of installing a deity's murti or symbol within a temple sanctum"@en .
+
+hg:Guthi a owl:Class ;
+    rdfs:label "Guthi"@en ;
+    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
+    skos:broadMatch prov:Organization ;
+    skos:definition "Endowed trust organization unique to Nepal, managing temples, rituals, and land through hereditary or voluntary membership"@en .
 
 hg:IconographicObject a owl:Class ;
     rdfs:label "Iconographic object"@en ;
     rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object> ;
-    skos:broadMatch <http://dbpedia.org/ontology/Artwork>,
-        <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object> ;
-    skos:closeMatch <http://www.cidoc-crm.org/cidoc-crm/E36_Visual_Item> ;
-    skos:definition "Sacred visual art objects that depict or embody deities through iconographic conventions"@en .
+    skos:broadMatch <http://dbpedia.org/ontology/Artwork> ;
+    skos:definition "Sacred visual art objects that depict or embody deities through iconographic conventions"@en ;
+    skos:relatedMatch <http://www.cidoc-crm.org/cidoc-crm/E36_Visual_Item> .
 
 hg:KumariLifecycleEvent a owl:Class ;
     rdfs:label "Kumari lifecycle event"@en ;
@@ -1591,19 +1499,6 @@ hg:KumariLifecycleEvent a owl:Class ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
         prov:Activity ;
     skos:definition "Abstract event that bounds a KumariTenure (selection, enthronement, or retirement). Each concrete subclass requires exactly one tenure edge via slot_usage: initiated_tenure (selection), ended_tenure_of (retirement), or bounds_tenure itself (enthronement)."@en .
-
-hg:KumariRetirementEvent a owl:Class ;
-    rdfs:label "Kumari retirement event"@en ;
-    rdfs:subClassOf hg:KumariLifecycleEvent ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
-        prov:Activity ;
-    skos:definition "Ritual or administrative event that formally ends a Living Goddess tenure, returning the person to secular status. Common triggers: first menstruation, injury causing blood loss, serious illness."@en .
-
-hg:LivingGoddessRetirement a owl:Class ;
-    rdfs:label "Living goddess retirement"@en ;
-    rdfs:subClassOf hg:RitualEvent ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
-    skos:definition "Ritual or administrative event that formally ends a Living Goddess tenure, marking the person's return to secular status. Common triggers include first menstruation, injury causing blood loss, or serious illness. This event terminates the divine embodiment and restores the girl to ordinary status."@en .
 
 hg:Proposition a owl:Class ;
     rdfs:label "Proposition"@en ;
@@ -1621,36 +1516,6 @@ hg:SyncreticType a owl:Class ;
     rdfs:label "Syncretic type"@en ;
     skos:definition "Controlled vocabulary for kinds of syncretic theological relationships between deities."@en .
 
-<http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> a owl:Class ;
-    rdfs:label "Time span"@en ;
-    rdfs:subClassOf prov:Entity ;
-    skos:definition "Temporal extent of an event or period"@en .
-
-hg:DatePrecision a owl:Class ;
-    rdfs:label "Date precision"@en ;
-    skos:definition "Controlled vocabulary for the temporal precision of recorded heritage dates."@en .
-
-hg:Guthi a owl:Class ;
-    rdfs:label "Guthi"@en ;
-    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E74_Group>,
-        prov:Organization ;
-    skos:definition "Endowed trust organization unique to Nepal, managing temples, rituals, and land through hereditary or voluntary membership"@en .
-
-hg:KumariEnthronementEvent a owl:Class ;
-    rdfs:label "Kumari enthronement event"@en ;
-    rdfs:subClassOf hg:KumariLifecycleEvent ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
-        prov:Activity ;
-    skos:definition "Ritual installing a selected girl into the Kumari role and residence, activating the tenure (distinct from selection, which chooses her, and retirement, which ends it)."@en .
-
-hg:RitualAssessment a owl:Class ;
-    rdfs:label "Ritual assessment"@en ;
-    rdfs:subClassOf hg:RitualEvent ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
-        prov:Activity ;
-    skos:definition "A performed assessment carried out during Kumari selection. Modelled as an event (not a hard criterion) so that source-specific, possibly conflicting accounts of whether/how it was conducted attach as provenanced Assertions rather than being asserted as fact."@en .
-
 <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object> a owl:Class ;
     rdfs:label "Human made object"@en ;
     rdfs:subClassOf prov:Entity ;
@@ -1658,9 +1523,26 @@ hg:RitualAssessment a owl:Class ;
     skos:definition "Physical objects created by human activity"@en ;
     skos:narrowMatch <http://www.wikidata.org/entity/Q838948> .
 
-hg:ExistenceStatus a owl:Class ;
-    rdfs:label "Existence status"@en ;
-    skos:definition "Controlled vocabulary for whether a heritage structure still exists physically."@en .
+<http://www.cidoc-crm.org/cidoc-crm/E74_Group> a owl:Class ;
+    rdfs:label "Group"@en ;
+    rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Group of people acting together (CIDOC-CRM E74 Group): the common superclass of Guthi and CasteGroup."@en .
+
+hg:ConditionType a owl:Class ;
+    rdfs:label "Condition type"@en ;
+    skos:definition "Controlled vocabulary for the physical condition of heritage objects and structures."@en .
+
+hg:CustodyPeriod a owl:Class ;
+    rdfs:label "Custody period"@en ;
+    rdfs:subClassOf hg:Tenure ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E4_Period> ;
+    skos:definition "Dated period during which an actor (typically a Guthi) holds custody of a heritage structure or object, opened and closed by transfer-of-custody events. Unlike the untimed crm:P50i_is_current_keeper_of, it answers who held custody at a given date."@en .
+
+hg:EndowmentEvent a owl:Class ;
+    rdfs:label "Endowment event"@en ;
+    rdfs:subClassOf prov:Activity ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E8_Acquisition> ;
+    skos:definition "Event that founds, augments, nationalises or alienates a Guthi endowment, with its donor or recipient and its date."@en .
 
 hg:Festival a owl:Class ;
     rdfs:label "Festival"@en ;
@@ -1669,26 +1551,56 @@ hg:Festival a owl:Class ;
         prov:Activity ;
     skos:definition "Large-scale community ritual event (Jatra) involving processions, music, and collective participation"@en .
 
-hg:LivingGoddessSelection a owl:Class ;
-    rdfs:label "Living goddess selection"@en ;
+hg:GuthiType a owl:Class ;
+    rdfs:label "Guthi type"@en ;
+    skos:definition "Controlled vocabulary of Guthi functional types (CRM E55_Type)"@en .
+
+hg:KumariRetirementEvent a owl:Class ;
+    rdfs:label "Kumari retirement event"@en ;
+    rdfs:subClassOf hg:KumariLifecycleEvent ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
+        prov:Activity ;
+    skos:definition "Ritual or administrative event that formally ends a Living Goddess tenure according to tradition, returning the person to secular life. Record the event and its date, not the reason: the traditional grounds concern the bodily state of a child, and HeritageGraph does not record health or bodily data about persons."@en .
+
+hg:LivingGoddessRetirement a owl:Class ;
+    rdfs:label "Living goddess retirement"@en ;
     rdfs:subClassOf hg:RitualEvent ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
-    skos:definition "Tantric ritual process of selecting a new Living Goddess from eligible candidates. Involves examination of 32 auspicious physical marks (lakshana), horoscope matching with the city and ruling authority, and tests of fearlessness (e.g., remaining calm among buffalo heads and masked dancers in darkness). Performed by committee of Vajracharya priests, royal priest (Raj Jyotish), and astrologer."@en .
+    skos:definition "Ritual or administrative event that formally ends a Living Goddess tenure, marking the person's return to secular status. Common triggers include first menstruation, injury causing blood loss, or serious illness. This event terminates the divine embodiment and restores the girl to ordinary status."@en .
 
-hg:Metadata a owl:Class ;
-    rdfs:label "Metadata"@en ;
+hg:RitualAssessment a owl:Class ;
+    rdfs:label "Ritual assessment"@en ;
+    rdfs:subClassOf hg:RitualEvent ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
+        prov:Activity ;
+    skos:definition "A performed assessment carried out during Kumari selection. Modelled as an event (not a hard criterion) so that source-specific, possibly conflicting accounts of whether/how it was conducted attach as provenanced Assertions rather than being asserted as fact."@en .
+
+<http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> a owl:Class ;
+    rdfs:label "Time span"@en ;
     rdfs:subClassOf prov:Entity ;
-    skos:definition "Dataset metadata information"@en .
+    skos:definition "Temporal extent of an event or period"@en .
+
+hg:AssertionSubject a owl:Class ;
+    rdfs:label "Assertion subject"@en ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E1_CRM_Entity> ;
+    skos:definition "Any HeritageGraph entity or event that may be the subject of an assertion."@en .
+
+hg:DatePrecision a owl:Class ;
+    rdfs:label "Date precision"@en ;
+    skos:definition "Controlled vocabulary for the temporal precision of recorded heritage dates."@en .
+
+hg:KumariEnthronementEvent a owl:Class ;
+    rdfs:label "Kumari enthronement event"@en ;
+    rdfs:subClassOf hg:KumariLifecycleEvent ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
+        prov:Activity ;
+    skos:definition "Ritual installing a selected girl into the Kumari role and residence, activating the tenure (distinct from selection, which chooses her, and retirement, which ends it)."@en .
 
 hg:SelectionCriterion a owl:Class ;
     rdfs:label "Selection criterion"@en ;
     rdfs:subClassOf prov:Entity ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E55_Type> ;
-    skos:definition "An eligibility criterion a candidate must satisfy to assume the Kumari role. Modelled as explicit subclasses so 'what are the eligibility criteria?' is a subclass query, not free text."@en .
-
-<http://www.cidoc-crm.org/cidoc-crm/E4_Period> a owl:Class ;
-    rdfs:label "Living goddess tenure"@en ;
-    skos:definition "Time-bounded role where a person embodies a deity as Living Goddess (Kumari), residing at a specific god-house and supported by religious institutions. This class captures the unique Nepali tradition of living deity embodiment in young girls selected from Buddhist Shakya/Vajracharya families."@en .
+    skos:definition "An eligibility criterion a candidate must satisfy to assume the Kumari role. Modelled as explicit subclasses so 'what are the eligibility criteria?' is a subclass query, not free text. Ethics: candidates are children. Criteria describe the tradition; data about how a named or identifiable child met them (bodily marks, health, horoscope) must not be recorded."@en .
 
 hg:DocumentationActivity a owl:Class ;
     rdfs:label "Documentation activity"@en ;
@@ -1696,15 +1608,30 @@ hg:DocumentationActivity a owl:Class ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
     skos:definition "Activity that records information about a heritage entity or event and may generate information objects or assertions. It aligns CIDOC CRM documentation practices with prov:Activity."@en .
 
-hg:GuthiType a owl:Class ;
-    rdfs:label "Guthi type"@en ;
-    skos:definition "Controlled vocabulary of Guthi functional types (CRM E55_Type)"@en .
+hg:ExistenceStatus a owl:Class ;
+    rdfs:label "Existence status"@en ;
+    skos:definition "Controlled vocabulary for whether a heritage structure still exists physically."@en .
+
+hg:LivingGoddessSelection a owl:Class ;
+    rdfs:label "Living goddess selection"@en ;
+    rdfs:subClassOf hg:RitualEvent ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
+    skos:definition "Tantric ritual process of selecting a new Living Goddess from eligible candidates. Involves examination of 32 auspicious physical marks (lakshana), horoscope matching with the city and ruling authority, and tests of fearlessness (e.g., remaining calm among buffalo heads and masked dancers in darkness). Performed by committee of Vajracharya priests, royal priest (Raj Jyotish), and astrologer."@en .
+
+hg:Tenure a owl:Class ;
+    rdfs:label "Tenure"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:definition "A dated period during which an actor holds an office, a duty or custody of something (a CIDOC-CRM E4 Period), with the events that open and close it. KumariTenure, HereditaryRoleTenure and CustodyPeriod are specialisations; the pattern applies to offices and custody beyond Nepal."@en .
 
 <http://www.cidoc-crm.org/cidoc-crm/E21_Person> a owl:Class ;
     rdfs:label "Person"@en ;
     rdfs:subClassOf <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
     skos:broadMatch prov:Person ;
     skos:definition "Individual person who performs, commissions, documents, or verifies heritage activities"@en .
+
+<http://www.cidoc-crm.org/cidoc-crm/E4_Period> a owl:Class ;
+    rdfs:label "Living goddess tenure"@en ;
+    skos:definition "Time-bounded role where a person embodies a deity as Living Goddess (Kumari), residing at a specific god-house and supported by religious institutions. This class captures the unique Nepali tradition of living deity embodiment in young girls selected from Buddhist Shakya/Vajracharya families."@en .
 
 <http://www.cidoc-crm.org/cidoc-crm/E53_Place> a owl:Class ;
     rdfs:label "Place"@en ;
@@ -1716,12 +1643,17 @@ hg:KumariSelectionEvent a owl:Class ;
     rdfs:subClassOf hg:KumariLifecycleEvent ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity>,
         prov:Activity ;
-    skos:definition "Tantric ritual process of selecting a new Living Goddess from eligible candidates. Involves examination of 32 auspicious physical marks (lakshana), horoscope matching with the city and ruling authority, and tests of fearlessness (e.g., remaining calm among buffalo heads and masked dancers in darkness). Performed by committee of Vajracharya priests, royal priest (Raj Jyotish), and astrologer."@en .
+    skos:definition "Tantric ritual process of selecting a new Living Goddess from eligible candidates. Involves examination of 32 auspicious physical marks (lakshana) and horoscope matching with the city and ruling authority, carried out, in published accounts, by the priests of Taleju and the Buddhist Vajracharya priests with an astrologer. Accounts of a fearlessness test are disputed and are recorded as such with FearlessnessAssessment, not stated here."@en .
 
-<http://www.cidoc-crm.org/cidoc-crm/E39_Actor> a owl:Class ;
-    rdfs:label "Actor"@en ;
-    rdfs:subClassOf prov:Agent ;
-    skos:definition "General actor (person or group) responsible for events"@en .
+hg:HereditaryRoleTenure a owl:Class ;
+    rdfs:label "Hereditary role tenure"@en ;
+    rdfs:subClassOf hg:Tenure ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E4_Period> ;
+    skos:definition "Time-bounded holding of a hereditary ritual duty by a person or caste group, under the mandate of a Guthi, with the rule by which the duty passes on. The same period pattern as KumariTenure, applied to hereditary offices (priests, chariot builders, musicians)."@en .
+
+<http://www.cidoc-crm.org/cidoc-crm/E7_Activity> a owl:Class ;
+    rdfs:label "Generic activity"@en ;
+    skos:definition "Any CIDOC-CRM E7 Activity (e.g. an appointment or a resignation that opens or closes a tenure)."@en .
 
 <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> a owl:Class ;
     rdfs:label "Assertion"@en,
@@ -1738,26 +1670,31 @@ hg:Deity a owl:Class ;
     rdfs:label "Deity"@en ;
     rdfs:subClassOf prov:Entity ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E28_Conceptual_Object> ;
-    skos:definition "Divine conceptual entity in Hindu, Buddhist, or syncretic traditions. Distinct from physical representations (Murti) and ritual presences."@en ;
-    skos:exactMatch <http://dbpedia.org/ontology/Deity>,
+    skos:closeMatch <http://dbpedia.org/ontology/Deity>,
         <http://vocab.getty.edu/aat/300343850>,
-        <http://www.wikidata.org/entity/Q178885> .
+        <http://www.wikidata.org/entity/Q178885> ;
+    skos:definition "Divine conceptual entity in Hindu, Buddhist, or syncretic traditions. Distinct from physical representations (Murti) and ritual presences."@en .
 
 hg:KumariTenure a owl:Class ;
     rdfs:label "Kumari tenure"@en ;
-    rdfs:subClassOf prov:Entity ;
+    rdfs:subClassOf hg:Tenure ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E4_Period> ;
     skos:definition "Time-bounded role where a person embodies a deity as Living Goddess (Kumari), residing at a specific god-house and supported by religious institutions. This class captures the unique Nepali tradition of living deity embodiment in young girls selected from Buddhist Shakya/Vajracharya families."@en .
 
-prov:Activity a owl:Class ;
-    rdfs:label "Activity"@en ;
-    skos:definition "Direct LinkML representation of prov:Activity. Applied to events and processes that use, transform, generate, document, assess, or verify entities."@en .
+<http://www.cidoc-crm.org/cidoc-crm/E39_Actor> a owl:Class ;
+    rdfs:label "Actor"@en ;
+    rdfs:subClassOf prov:Agent ;
+    skos:definition "General actor (person or group) responsible for events"@en .
 
 hg:DataSource a owl:Class ;
     rdfs:label "Data source"@en ;
     rdfs:subClassOf prov:Entity ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E73_Information_Object> ;
     skos:definition "Original source from which heritage information was derived"@en .
+
+prov:Activity a owl:Class ;
+    rdfs:label "Activity"@en ;
+    skos:definition "Direct LinkML representation of prov:Activity. Applied to events and processes that use, transform, generate, document, assess, or verify entities."@en .
 
 hg:RitualType a owl:Class ;
     rdfs:label "Ritual type"@en ;
@@ -1779,11 +1716,5 @@ hg:RitualEvent a owl:Class ;
     rdfs:label "Ritual event"@en ;
     rdfs:subClassOf prov:Activity ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
-    skos:definition "Intentional ritual activity that activates sacred space, invokes deities, and binds social groups"@en .
-
-hg:Container a owl:Class ;
-    rdfs:label "Container"@en ;
-    rdfs:subClassOf prov:Entity ;
-    skos:broadMatch prov:Collection ;
-    skos:definition "Root container for cultural heritage data instances. PLACEMENT RULE: put each instance in the most specific collection available (e.g. a Festival in festivals, not ritual_events; a Person in persons, not actors); broader collections exist for instances of the general classes only."@en .
+    skos:definition "Intentional ritual activity that activates sacred space, invokes deities, and binds social groups. An instance is one dated occurrence (one CIDOC-CRM E7 with at most one time-span), e.g. the Indra Jatra of 2025; the recurring practice it belongs to (annual, by lunar date) is described by recurrence_pattern and lunar_date_tithi, not by the instance's time-span."@en .
 

@@ -9,7 +9,7 @@ from heritagegraph_mcp.config import Settings
 from heritagegraph_mcp.nlq import NLQueryEngine
 from heritagegraph_mcp.ontology import OntologyIndex
 from heritagegraph_mcp.qa_queries import build_registry
-from heritagegraph_mcp.qa_registry import query_terms
+from heritagegraph_mcp.qa_registry import QAQuery, query_alternatives, query_terms
 from heritagegraph_mcp.ratelimit import DailyBudget
 from heritagegraph_mcp.sparql_guard import SparqlGuard
 
@@ -27,6 +27,24 @@ def test_query_terms_expands_prefixes_and_skips_comments_and_strings():
     terms = query_terms(q)
     assert terms == {HG + "ArchitecturalStructure", HG + "dedicated_to",
                      "http://www.w3.org/2000/01/rdf-schema#label"}
+
+
+def test_query_alternatives_groups_path_branches():
+    q = f"""PREFIX crm: <{CRM}>
+    PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+    SELECT ?w WHERE {{ ?p crm:P168_place_is_defined_by|geo:asWKT ?w ; crm:P2_has_type ?t }}"""
+    assert query_alternatives(q) == [{CRM + "P168_place_is_defined_by",
+                                      "http://www.opengis.net/ont/geosparql#asWKT"}]
+
+
+def test_an_alternative_path_fits_when_one_branch_is_in_the_data():
+    engine, _ = _engine(True)
+    geo = "http://www.opengis.net/ont/geosparql#asWKT"
+    assert engine.onto.is_used(geo)
+    q = QAQuery(id="alt", category="lookup", question="Where?", sparql=f"""PREFIX crm: <{CRM}>
+    PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+    SELECT ?w WHERE {{ ?p crm:P168_place_is_defined_by|geo:asWKT ?w }}""")
+    assert engine.missing_terms(q) == []
 
 
 def _engine(with_profile: bool):

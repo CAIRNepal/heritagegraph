@@ -36,7 +36,7 @@ import time
 import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import anyio
 
@@ -44,7 +44,7 @@ from .kg import KGError, withheld_note
 from .learned import LearnedStore, register_one
 from .llm import LLM, LLMUnavailable
 from .ontology import PREFIXES, STOP, OntologyIndex, compact
-from .qa_registry import QAQuery, QARegistry, query_terms
+from .qa_registry import QAQuery, QARegistry, query_alternatives, query_terms
 from .ratelimit import DailyBudget
 from .sparql_guard import QueryRejected, SparqlGuard, answer_problems
 
@@ -245,7 +245,10 @@ DATA_NOTES = [
     (["http://www.w3.org/2004/02/skos/core#exactMatch"],
      "Records link to their Wikidata item with skos:exactMatch."),
     ([_CRM + "P3_has_note"], "Short descriptions are in crm:P3_has_note and rdfs:comment."),
-    (["http://www.opengis.net/ont/geosparql#asWKT"], "Coordinates are WKT points in geo:asWKT."),
+    ([_CRM + "P168_place_is_defined_by"],
+     "Coordinates are WKT points in crm:P168_place_is_defined_by."),
+    (["http://www.opengis.net/ont/geosparql#asWKT"],
+     "Records projected before ontology 1.1.0 give coordinates as WKT points in geo:asWKT."),
     (["http://schema.org/image"], "Photographs are linked with schema:image."),
 ]
 
@@ -296,8 +299,13 @@ class NLQueryEngine:
         not judged: the profile records classes and predicates only."""
         if not self.onto.profile:
             return []
+        # A branch of an a|b path is covered when any other branch is in the data.
+        covered: Set[str] = set()
+        for group in query_alternatives(q.sparql):
+            if any(self.onto.is_used(iri) for iri in group):
+                covered |= group
         out = []
-        for iri in sorted(query_terms(q.sparql)):
+        for iri in sorted(query_terms(q.sparql) - covered):
             t = self.onto.terms.get(iri)
             if t is not None and t.kind != "individual" and not self.onto.is_used(iri):
                 out.append(iri)

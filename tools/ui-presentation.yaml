@@ -16,6 +16,17 @@ slots:
   has_timespan:
     ui_hidden: "true"
 
+  # ── Access protocol (ontology 1.1.0) ──────────────────────────────────────
+  # Upstream 1.1.0 adds `access_protocol` (a subproperty of dcterms:accessRights)
+  # to every class, and says restricted data "should not be published". Here
+  # publication is gated by the CARE `access_tier` column, not by this slot; a
+  # contributor choosing SecretSacred would only create an assertion while the
+  # record still went public. Hidden until it is mapped onto `access_tier`.
+  access_protocol:
+    ui_hidden: "true"
+  access_rights:
+    ui_hidden: "true"
+
   # ── PROV-O mixin slots ────────────────────────────────────────────────────
   # The Entity/Activity/Agent mixins give every heritage class the generic PROV
   # provenance properties. They are meaningful in the OWL/RDF projection but have

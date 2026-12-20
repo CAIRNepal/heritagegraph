@@ -89,7 +89,8 @@ class ContributedCoordinatesTest(APITestCase):
         self.assertEqual(coords_from_instance(monument), ("27.7215", "85.362"))
 
     def test_contributed_coordinates_project_to_rdf_wkt(self):
-        """The point column must reach RDF as geo:asWKT POINT(lon lat) — not
+        """The point column must reach RDF as a WKT POINT(lon lat) on
+        crm:P168_place_is_defined_by (ontology 1.1.0; geo:asWKT before) — not
         only the JSON enrichment layer — so SPARQL/LOD consumers get geometry."""
         from apps.cidoc_data.rdf_entity_projection import (
             tripleset_for_metadata_instance,
@@ -117,13 +118,19 @@ class ContributedCoordinatesTest(APITestCase):
             resource_uri_fn=resource_uri_for_instance,
             label_fn=label_for_instance,
         )
-        wkt_literals = [
-            t.literal[0]
+        wkt = [
+            (t.pred, t.literal[0])
             for t in triples
             if t.literal and "wktLiteral" in (t.literal[1] or "")
         ]
         # WKT is longitude-first.
-        self.assertIn("POINT(85.3076 27.7042)", wkt_literals)
+        self.assertIn(
+            (
+                "http://www.cidoc-crm.org/cidoc-crm/P168_place_is_defined_by",
+                "POINT(85.3076 27.7042)",
+            ),
+            wkt,
+        )
 
     def test_coordinates_are_independent_of_the_hardcoded_gazetteer(self):
         """A place with no gazetteer entry still gets coordinates."""

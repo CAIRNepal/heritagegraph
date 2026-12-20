@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ProgressBar } from "@/components/ontology-form/progress-bar";
 import { StepNav } from "@/components/ontology-form/step-nav";
 import { CompletenessMeter } from "@/components/ontology-form/completeness-meter";
+import { OntologyVersionNote } from "@/components/ontology-form/ontology-version-note";
 
 import {
   Card,
@@ -2349,6 +2350,7 @@ export default function OntologyForm({
         <p className="text-muted-foreground text-sm mt-1">
           {mainDescription}
         </p>
+        <OntologyVersionNote className="mt-2" />
       </div>
 
       {duplicateAlert}

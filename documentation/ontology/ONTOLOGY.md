@@ -1,7 +1,7 @@
 # ONTOLOGY.md — HeritageGraph Ontology & Form System Guide
 
 > **Audience:** Developers, researchers, and AI agents who need to understand, modify, or extend the ontology-driven form system in HeritageGraph.  
-> **Last Updated:** June 2026 — **Ontology v1.0.0** (event-centric, CIDOC-CRM + PROV-O). **UI registry is generated** from LinkML + `tools/ui-classmap.yaml` + `tools/contribute-hub.yaml` + **`tools/semantic-patterns.yaml`** (semantic workflows; see `registry.generated.*`). Step-by-step form tasks: [`../contribution/FORMS.md`](../contribution/FORMS.md). Registry workflow: this guide §7 and [`../developer/CONVENTIONS.md`](../developer/CONVENTIONS.md).
+> **Last Updated:** June 2026 — event-centric, CIDOC-CRM + PROV-O; the version in use is in the [README](../../README.md#ontology-version), generated from `ontology/ontology-lock.json`. **UI registry is generated** from LinkML + `tools/ui-classmap.yaml` + `tools/contribute-hub.yaml` + **`tools/semantic-patterns.yaml`** (semantic workflows; see `registry.generated.*`). Step-by-step form tasks: [`../contribution/FORMS.md`](../contribution/FORMS.md). Registry workflow: this guide §7 and [`../developer/CONVENTIONS.md`](../developer/CONVENTIONS.md).
 
 ---
 

@@ -4,7 +4,7 @@
 # Run `make` or `make help` to see all commands.
 # ================================================================
 
-.PHONY: ontology ontology-check viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
+.PHONY: ontology ontology-check ontology-version ontology-version-check ontology-upstream-status viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
 	mcp-test mcp-image mcp-smoke mcp-eval \
         crm-bridge crm-bridge-check skos-vocab skos-vocab-check \
         serializers serializers-check entityrefs entityrefs-check contribute-routes-check \
@@ -49,6 +49,15 @@ NODE_PATH := PATH=$(NODE_BIN):$$PATH
 ontology: ## Regenerate registry + museum/graph/forms viz artifacts from HeritageGraph.yaml
 	$(GEN_PY) tools/linkml_generate_registry.py
 	$(GEN_PY) tools/gen_heritage_viz_config.py
+
+ontology-version: ## Write the ontology version table (README.md, ontology/README.md) and the forms' ontology-version.ts from ontology/ontology-lock.json
+	$(GEN_PY) tools/ontology_version.py
+
+ontology-version-check: ## CI: fail if the lock, schema, README tables or forms disagree about the ontology version
+	$(GEN_PY) tools/ontology_version.py --check
+
+ontology-upstream-status: ## Ask GitHub whether CAIRNepal/heritagegraphontology has a release newer than the merged one
+	$(GEN_PY) tools/ontology_version.py --check --latest
 
 ontology-check:
 	@test ! -f "$(CURDIR)/Heritagegraph.yaml" || (echo "ERROR: Remove repo-root Heritagegraph.yaml — canonical ontology is ontology/HeritageGraph.yaml" >&2 && exit 1)
@@ -177,10 +186,10 @@ schema-diff: ## Compare two ontology YAML files: OLD=ontology/HeritageGraph.yaml
 	fi
 	$(GEN_PY) tools/schema_diff.py $(OLD) $(NEW)
 
-generate: ontology viz-config shacl owl-ttl crm-bridge skos-vocab serializers entityrefs schema-rebuild registry-alignment ## Full pipeline from ontology/HeritageGraph.yaml
+generate: ontology viz-config shacl owl-ttl crm-bridge skos-vocab serializers ontology-version entityrefs schema-rebuild registry-alignment ## Full pipeline from ontology/HeritageGraph.yaml
 	@echo "==> Full ontology pipeline complete (registry, viz, SHACL, CRM bridge, SKOS, serializers, entityrefs, DB snapshot, alignment report)"
 
-check: ontology-check shacl-check owl-ttl-check mcp-vocab-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
+check: ontology-check ontology-version-check shacl-check owl-ttl-check mcp-vocab-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
 	@echo "==> All ontology pipeline checks passed"
 
 # ================================================================

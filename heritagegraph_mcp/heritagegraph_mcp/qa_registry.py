@@ -50,6 +50,35 @@ def query_terms(sparql: str) -> Set[str]:
     return terms
 
 
+_ALT_TERM = r"(?:<https?://[^>\s]+>|(?<![\w:<?$])[A-Za-z][\w-]*:[A-Za-z_][\w.\-]*[\w-]|(?<![\w:<?$])[A-Za-z][\w-]*:[A-Za-z_])"
+_ALT_RUN = re.compile(_ALT_TERM + r"(?:\s*\|\s*" + _ALT_TERM + r")+")
+
+
+def query_alternatives(sparql: str) -> List[Set[str]]:
+    """The property-path alternatives (a|b) a query mentions, as sets of full IRIs.
+
+    A query that matches either branch is answerable when any one of them is
+    in the data, so a data-fit check should not require all of them."""
+    text = re.sub(r'"(?:[^"\\]|\\.)*"', '""', sparql)
+    prefixes = {(m.group(1) or ""): m.group(2) for m in _PREFIX_DECL.finditer(text)}
+    body = _PREFIX_DECL.sub("", text)
+    groups: List[Set[str]] = []
+    for run in _ALT_RUN.finditer(body):
+        group: Set[str] = set()
+        for part in run.group(0).split("|"):
+            part = part.strip()
+            if part.startswith("<"):
+                group.add(part[1:-1])
+                continue
+            pfx, _, local = part.partition(":")
+            ns = prefixes.get(pfx)
+            if ns:
+                group.add(ns + local)
+        if len(group) > 1:
+            groups.append(group)
+    return groups
+
+
 @dataclass(frozen=True)
 class QAParam:
     name: str

@@ -1,7 +1,7 @@
 id: https://cair-nepal.org/heritagegraph/schema
 name: HeritageGraph
-description: "An event-centric LinkML schema for representing Nepal cultural heritage information, aligned with CIDOC-CRM and PROV-O through exact/broad mappings and subproperty bridges. Enables provenance tracking, ritual-spatial-temporal reasoning, and multi-calendar date representation. Merges the upstream HeritageGraph 1.0.1 ontology release into the deployed platform schema."
-version: 1.2.0
+description: "An event-centric LinkML schema for representing cultural heritage information, aligned with CIDOC-CRM and PROV-O through exact/broad mappings and subproperty bridges. Enables provenance tracking, ritual-spatial-temporal reasoning, and multi-calendar date representation. Merges the upstream HeritageGraph 1.1.0 ontology release into the deployed platform schema."
+version: 1.3.0
 license: CC-BY-4.0
 
 
@@ -32,6 +32,38 @@ enums:
         meaning: heritageGraph:Restored
 
 
+  AccessProtocol:
+    # 1.1.0 (M11): cultural access protocols, related where a published label
+    # exists to the Local Contexts Traditional Knowledge (TK) Labels.
+    # MAPPING (R4 review): skos:relatedMatch, not closeMatch or exactMatch. A TK
+    # Label is applied by the community itself, through the Local Contexts Hub,
+    # with community-specific text ("Communities can select and customize their
+    # Labels", https://localcontexts.org/label/tk-community-use-only/), while
+    # institutions and researchers generate Notices
+    # (https://localcontexts.org/notices/about-the-notices/). A value set here by
+    # a cataloguer is not a community Label, only related to one.
+    description: "Cultural access protocol for heritage knowledge or a record of it, to be set with the community
+      concerned."
+    permissible_values:
+      Open:
+        description: "No community restriction on access or publication"
+      CommunityUseOnly:
+        description: "For use within the community concerned; not for general publication"
+        # TK Community Use Only (TK CO), a Permission Label:
+        # https://localcontexts.org/labels/traditional-knowledge-labels/
+        related_mappings:
+          - https://localcontexts.org/label/tk-community-use-only/
+      InitiatesOnly:
+        description: "Restricted to initiates (e.g. the agam deity and rites of a lineage or monastery)"
+      SecretSacred:
+        description: "Secret or sacred knowledge with specific conditions of access"
+        related_mappings:
+          - https://localcontexts.org/label/tk-secret-sacred/
+      Seasonal:
+        description: "Access or use only at certain times (e.g. during a festival)"
+        related_mappings:
+          - https://localcontexts.org/label/tk-seasonal/
+
   ExistenceStatus:
     description: "Controlled vocabulary for whether a heritage structure still exists physically."
     permissible_values:
@@ -48,8 +80,11 @@ enums:
         description: "Existence documented but location/remains unknown"
         meaning: heritageGraph:Lost
       Hypothetical:
-        description: "Reconstructed or theorized; never physically realized"
+        description: "Theorized (e.g. a reconstruction on paper only); never physically realized"
         meaning: heritageGraph:Hypothetical
+      Reconstructed:
+        description: "Destroyed or collapsed and rebuilt: it exists again in physical form, with a documented
+          reconstruction (record the reconstruction as an event, e.g. crm:E11_Modification)"
       Unknown:
         description: "Existence status uncertain"
         meaning: heritageGraph:Unknown
@@ -155,6 +190,8 @@ enums:
       Year:
         description: "Year-level precision only"
         meaning: heritageGraph:Year
+      Month:
+        description: "Month-level precision (e.g. a lunar month of a given year)"
       Decade:
         description: "Within 10-year range"
         meaning: heritageGraph:Decade
@@ -169,17 +206,20 @@ enums:
   SyncreticType:
     description: "Controlled vocabulary for kinds of syncretic theological relationships between deities."
     permissible_values:
+      # Each value is a kind of claimed relationship between two deities, as a
+      # source states it; who claims it is recorded on the relationship.
       Equivalence:
-        description: "Same deity in different traditions (e.g., Avalokiteshvara = Matsyendranath)"
+        description: "Claimed identity: the two are held to be one deity in different traditions (e.g. Avalokiteshvara
         meaning: heritageGraph:Equivalence
+          and Matsyendranath for Newar Buddhists)"
       Appropriation:
-        description: "Deity borrowed from one tradition into another"
+        description: "Claimed adoption: one tradition is held to have taken the deity over from the other"
         meaning: heritageGraph:Appropriation
       Fusion:
-        description: "Intrinsically syncretic deity merging multiple traditions"
+        description: "Claimed combination: the deity is held to combine features of deities of several traditions"
         meaning: heritageGraph:Fusion
       Historical:
-        description: "Gradual syncretism over time"
+        description: "Claimed historical derivation: the deity is held to have developed from the other over time"
         meaning: heritageGraph:Historical
 
   
@@ -197,7 +237,9 @@ enums:
       - crm:E55_Type
     permissible_values:
       Pagoda:
-        description: "Multi-tiered roof style indigenous to Nepal"
+        title: "Pagoda style"
+        description: "Multi-tiered roof form of the Kathmandu Valley, as in the Newar tiered temple: roofs that
+          diminish upward and rest on carved struts (also used on other building types)"
         # STYLE IRI FIX (v1.0.0): the AAT concept is the building type
         # 'pagodas', not a style; it was the value's IRI (`meaning`), which
         # typed a Getty term as ArchitecturalStyle. The value now has its own
@@ -205,6 +247,7 @@ enums:
         close_mappings:
           - aat:300004829
       Shikhara:
+        title: "Shikhara style"
         description: "North Indian spire-shaped style"
         # MAPPING AUDIT (alpha.5): aat:300446671 = 'grīvā-śikhara' (verified)
         # names a specific sikhara variant, not the general style; no general
@@ -212,6 +255,7 @@ enums:
         # expert confirmation.
         # meaning: aat:300446671
       Dome:
+        title: "Dome style"
         description: "Dome-based style (Mughal/Neo-classical influence)"
         # MAPPING AUDIT (alpha.5): aat:300001285 = 'onion domes' (verified)
         # is narrower than this generic value; replaced with the verified
@@ -221,25 +265,37 @@ enums:
         related_mappings:
           - aat:300001280
       Chaitya:
+        title: "Chaitya style"
         description: "Buddhist votive shrine style"
         # STYLE IRI FIX (v1.0.0): building type, not a style -> close mapping.
         close_mappings:
           - aat:300007562
+        # 1.1.0: deprecated, not removed (1.0.x data keeps validating): a
+        # chaitya is a building type, the class Chaitya, not a style.
+        deprecated: "A building type, not an architectural style: type the structure as a Chaitya instead."
+        deprecated_element_has_exact_replacement: Chaitya
       Stupa:
+        title: "Stupa style"
         description: "Buddhist dome-shaped reliquary"
         # STYLE IRI FIX (v1.0.0): aat:300007576 'stupas' is the building type
         # the Stupa class is exact-matched to; as the value's IRI it was both
         # a class mapping target and a style value. Close mapping instead.
         close_mappings:
           - aat:300007576
+        # 1.1.0: deprecated, not removed (see Chaitya).
+        deprecated: "A building type, not an architectural style: type the structure as a Stupa instead."
+        deprecated_element_has_exact_replacement: Stupa
 
   #Guthi type enum
   GuthiType:
     description: "Controlled vocabulary of Guthi functional types (CRM E55_Type)"
     permissible_values:
+      # Glosses after Gellner & Quigley (1995, Contested Hierarchies) and Toffin
+      # (1984, Société et religion chez les Néwar du Népal).
       SiGuthi:
-        description: "Funeral trust"
+        description: "Death guthi (si guthi): the association whose members carry out the cremation and death rites
         meaning: heritageGraph:SiGuthi
+          of member households"
       JatraGuthi:
         description: "Festival organization trust"
         meaning: heritageGraph:JatraGuthi
@@ -247,20 +303,48 @@ enums:
         description: "Daily worship trust"
         meaning: heritageGraph:PujaGuthi
       TempleGuthi:
-        description: "Temple maintenance trust"
+        title: "Deity guthi"
+        description: "Deity guthi (dyah guthi): an association, usually endowed with land, that keeps up the worship and
         meaning: heritageGraph:TempleGuthi
+          the festival of a deity at its temple or shrine"
       NashaGuthi:
         description: "Music and dance trust"
         meaning: heritageGraph:NashaGuthi
       SanaGuthi:
-        description: "Agricultural cooperative trust"
+        description: "Funeral association (sanah guthi): the association that organises the funeral procession and
         meaning: heritageGraph:SanaGuthi
+          cremation of member households; in some localities it and the si guthi are one body"
       SanGuthi:
-        description: "Life-cycle ritual trust"
+        description: "Variant spelling of sanah guthi"
         meaning: heritageGraph:SanGuthi
+        deprecated: "A duplicate of SanaGuthi (variant spelling of sanah guthi), previously glossed wrongly as a
+          life-cycle ritual trust."
+        deprecated_element_has_exact_replacement: SanaGuthi
       RajGuthi:
-        description: "Royal endowment trust"
+        # R4 review: "royal endowment" was wrong. Raj guthi is a legal status:
+        # a guthi in which the Guthi Corporation (Guthi Sansthan) holds rights
+        # and which it manages and operates (Guthi Corporation Act 2033 BS /
+        # 1976, s. 2; English text: https://nepalarchives.com/?p=2513).
+        description: "Raj guthi (state trust): a guthi in which the Guthi Sansthan holds rights and which it manages
         meaning: heritageGraph:RajGuthi
+          and operates, under the Guthi Corporation Act 2033 BS (1976); a legal-administrative status, not a
+          functional type"
+
+  EndowmentEventType:
+    description: "Controlled vocabulary for events in the life of a Guthi endowment."
+    permissible_values:
+      Founding:
+        title: "Founding of an endowment"
+        description: "Dedication of land or other property that creates an endowment (and usually its Guthi)."
+      Augmentation:
+        title: "Augmentation of an endowment"
+        description: "Addition of land or other property to an existing endowment."
+      Nationalisation:
+        title: "Nationalisation of an endowment"
+        description: "Transfer of an endowment to state administration (e.g. the Guthi Sansthan, established 1964 CE / VS 2021)."
+      Alienation:
+        title: "Alienation of an endowment"
+        description: "Loss of endowed property to private or other ownership (sale, encroachment, registration in a private name)."
 
   CulturalEntityCategory:
     description: "Domain category for a high-level cultural entity contribution."
@@ -280,6 +364,7 @@ enums:
         title: "Document"
       other:
         title: "Other"
+
 
 
 
@@ -329,24 +414,24 @@ default_prefix: heritageGraph
 
 annotations:
   owl:ontologyIRI: "https://cair-nepal.org/heritagegraph/ontology"
-  owl:versionIRI: "https://cair-nepal.org/heritagegraph/ontology/1.0.1"
-  owl:versionInfo: "1.0.1"
-  owl:priorVersion: "https://cair-nepal.org/heritagegraph/ontology/1.0.0"
-  dcterms:creator: "CAIR-Nepal"
+  owl:versionIRI: "https://cair-nepal.org/heritagegraph/ontology/1.1.0"
+  owl:versionInfo: "1.1.0"
+  owl:priorVersion: "https://cair-nepal.org/heritagegraph/ontology/1.0.1"
+  dcterms:creator: "Niraj Karki; Nabin Oli; Anu Sapkota; Tek Raj Chhetri; Semih Yumusak"
   dcterms:publisher: "CAIR-Nepal"
   dcterms:license: "https://creativecommons.org/licenses/by/4.0/"
   # FAIR metadata (alpha.6)
   dcterms:created: "2025-11-23"
-  dcterms:modified: "2026-07-22"
+  dcterms:modified: "2026-11-26"
   dcterms:source: "https://github.com/CAIRNepal/heritagegraphontology"
   # Zenodo archive: bibo:doi is the concept DOI, valid across versions (resolves
   # to the latest); first issued as v1.0.0 on 2026-10-17 (version DOI
   # 10.5281/zenodo.23435677).
   dcterms:issued: "2026-10-17"
   bibo:doi: "10.5281/zenodo.23435676"
-  dcterms:bibliographicCitation: "CAIR-Nepal (2026). HeritageGraph Ontology (1.0.1). https://cair-nepal.org/heritagegraph/ontology"
-  bibo:status: "Pre-release specification draft"
-  vann:preferredNamespacePrefix: "heritageGraph"
+  dcterms:bibliographicCitation: "Karki, N., Oli, N., Sapkota, A., Chhetri, T. R., & Yumusak, S. (2026). HeritageGraph Ontology (Version 1.1.0). CAIR-Nepal. https://doi.org/10.5281/zenodo.23435676"
+  bibo:status: "Published"
+  vann:preferredNamespacePrefix: "hg"
   vann:preferredNamespaceUri: "https://cair-nepal.org/heritagegraph/"
   # CLEANUP (alpha.5): removed the owl:imports annotation -- it serialized as
   # one malformed space-separated literal, and alignment to CIDOC-CRM/PROV-O
@@ -378,6 +463,7 @@ classes:
       - was_generated_by
       - generated_at_time
       - was_influenced_by
+      - access_protocol
   Activity:
     abstract: true
     mixin: true
@@ -391,6 +477,7 @@ classes:
       - was_associated_with
       - was_informed_by
       - was_influenced_by
+      - access_protocol
       - started_at_time
       - ended_at_time
   Agent:
@@ -450,6 +537,7 @@ classes:
       # URI POLICY (alpha.5): narrower than crm:E22; moved from exact_mappings.
       - crm:E22_Human-Made_Object
     slots:
+      - structure_type
       - name
       - note
       - was_produced_by_event
@@ -457,6 +545,9 @@ classes:
       - has_condition_assessment
       - has_component
       - has_architectural_style
+      - place_coordinates
+      # shared or contested sacred sites (CQ23)
+      - has_religious_tradition
       - existence_status
       - last_known_existence_date
       - destruction_event
@@ -464,7 +555,6 @@ classes:
       - documented_in_source
       - managed_by_guthi
       - has_assertion
-      - place_coordinates
     slot_usage:
       name:
         required: true
@@ -475,24 +565,26 @@ classes:
       has_current_location:
         maximum_cardinality: 1
     rules:
-      - description: Extant or partially extant structures must record a current location.
+      - description: Extant, partially extant or reconstructed structures must record a current location.
         preconditions:
           slot_conditions:
             existence_status:
               any_of:
                 - equals_string: Extant
                 - equals_string: PartiallyExtant
+                - equals_string: Reconstructed
         postconditions:
           slot_conditions:
             has_current_location:
               required: true
+    annotations:
+      disjoint_kind: physical
 
   ReligiousStructure:
     is_a: ArchitecturalStructure
     class_uri: heritageGraph:ReligiousStructure
-    slots:
-      # shared or contested sacred sites (CQ23)
-      - has_religious_tradition
+    # has_religious_tradition moved to ArchitecturalStructure (1.1.0): pavilions,
+    # rest houses and water spouts with shrines are also used by traditions.
     description: 'Architectural structure whose defining purpose is religious: enshrines a deity and/or is a locus
       of ritual activation. Abstract grouping for sacred structures across traditions (temple, stupa, chaitya).'
     # MAPPING AUDIT (alpha.5): aat:300007596 is the guide term '<temples by
@@ -516,15 +608,20 @@ classes:
       - dbo:Temple
     broad_mappings:
       - dbo:ReligiousBuilding
-    close_mappings:
       - schema:PlaceOfWorship
+    # 1.1.0 (M19): schema:PlaceOfWorship is broader (any place of worship);
+    # schema:HinduTemple is narrower (HeritageGraph temples include Buddhist ones)
+    narrow_mappings:
       - schema:HinduTemple
     slots:
       - enshrines_deity_through_event
       - has_architectural_style
+    # STYLE OPTIONAL (1.1.0): was required. Archival sources often record no
+    # style (200 DANAM temples); a missing value means "not recorded", which an
+    # absent triple states without a placeholder style value.
     slot_usage:
       has_architectural_style:
-        required: true
+        recommended: true
 
 
 
@@ -541,12 +638,15 @@ classes:
     exact_mappings:
       - aat:300007576
       - wikidata:Q180987
-    disjoint_with:
-      - Chaitya
   Chaitya:
     is_a: ReligiousStructure
     class_uri: heritageGraph:Chaitya
-    description: "Buddhist votive shrine (chaitya); votive stupa form found across the Kathmandu Valley."
+    description: "Buddhist votive shrine (chaitya); votive stupa form found across the Kathmandu Valley. In Newar
+      usage chaitya (Newar chibhah) also names great stupas (Swayambhu Mahachaitya), so a monument may be
+      both a Stupa and a Chaitya."
+    # 1.1.0: no longer disjoint with Stupa. The disjointness contradicted this
+    # definition and Newar usage: typing Swayambhu Mahachaitya a Chaitya made
+    # the demonstrator inconsistent.
 
   RestHouse:
     is_a: ArchitecturalStructure
@@ -564,7 +664,10 @@ classes:
   Sattal:
     is_a: RestHouse
     class_uri: heritageGraph:Sattal
-    description: "Multi-story rest house (3-5 floors) with ritual and social functions"
+    # R4 review: "3-5 floors" is not attested; Kasthamandap, the best-known
+    # sattal, is a three-storey structure
+    # (https://en.wikipedia.org/wiki/Kasthamandap).
+    description: "Multi-storey public rest house (e.g. the three-storey Kasthamandap) with ritual and social functions"
 
   Dharmashala:
     is_a: RestHouse
@@ -597,11 +700,11 @@ classes:
     # aat:300041273 = 'prints (visual works)' (verified) are wrong for a class
     # that includes statues -> removed. dbo:Artwork is broader -> moved to
     # broad_mappings.
+    # 1.1.0 (M19): E22 is stated (is_a HumanMadeObject), not also a broad match;
+    # E36 Visual Item is the image an object carries, not the object: related
     broad_mappings:
       - dbo:Artwork
-      # URI POLICY (alpha.5): narrower than crm:E22; moved from exact_mappings.
-      - crm:E22_Human-Made_Object
-    close_mappings:
+    related_mappings:
       - crm:E36_Visual_Item
 
     slots:
@@ -612,6 +715,8 @@ classes:
       - participates_in_ritual
       - has_current_location
       - used_by
+    annotations:
+      disjoint_kind: physical
     slot_usage:
       name:
         required: true
@@ -629,12 +734,18 @@ classes:
       - aat:300033618
     close_mappings:
       - wikidata:Q916651
-    description: "Traditional Newari scroll painting (thangka) with mandala and deity iconography"
+    # R4 review: a paubha is not a thangka. It is a Newar religious painting,
+    # Hindu or Buddhist; the Tibetan thangka is its counterpart, which is only
+    # Buddhist (https://en.wikipedia.org/wiki/Paubha, citing Acharya 1997).
+    # Hence the close (not exact) mapping to thangka above.
+    description: "Traditional Newar religious scroll painting, Hindu or Buddhist, with mandala and deity iconography;
+      related to, but not the same as, the Tibetan thangka"
 
   Murti:
     is_a: IconographicObject
     class_uri: heritageGraph:Murti
-    description: "Consecrated statue of a deity, ritually activated to serve as divine presence (not merely depiction)"
+    description: "Consecrated image or seat of a deity, figural or aniconic (e.g. a stone, a linga, a pitha),
+      ritually activated to serve as divine presence (not merely depiction)"
     # MAPPING AUDIT (alpha.5): aat:300264383 = 'sculpting' (verified) -- an
     # activity, wrong for a statue -> removed. wikidata:Q2594295 is an insect
     # species (verified) -- wrong entity; replaced with the verified
@@ -668,6 +779,9 @@ classes:
         required: true
       is_component_of:
         required: true
+    annotations:
+      disjoint_kind: physical
+      crm_superclass: crm:E24_Physical_Human-Made_Thing
 
   # ========================================================================
   # CONCEPTUAL ENTITIES (CIDOC E28 Conceptual Objects)
@@ -688,6 +802,8 @@ classes:
 
     mixins:
       - Entity
+    annotations:
+      disjoint_kind: physical
   Deity:
     # URI POLICY (alpha.5): narrower than the CRM class; IRI minted,
     # CRM identity moved to broad_mappings.
@@ -696,11 +812,15 @@ classes:
       - crm:E28_Conceptual_Object
     description: "Divine conceptual entity in Hindu, Buddhist, or syncretic traditions. Distinct from physical representations
       (Murti) and ritual presences."
-    exact_mappings:
-      # MAPPING AUDIT (alpha.5): aat:300343156 does not exist (HTTP 404);
-      # replaced with the verified concept aat:300343850 = 'deities'.
+    # 1.1.0 (M19): aat:300343850 'deities' sits in the AAT People/Agents facet
+    # ("people in religion") and dbo:Deity is a dbo:Agent; HeritageGraph's Deity
+    # is a conceptual entity (distinct from persons and images): close matches.
+    # (MAPPING AUDIT alpha.5: aat:300343156 does not exist; aat:300343850 verified.)
+    close_mappings:
       - aat:300343850
       - dbo:Deity
+      # (Wikidata's 'deity' is likewise a kind of supernatural being, not a
+      # conceptual entity: a close match too)
       # URI FIX (alpha.5): schema:Deity does not exist (schema.org defines no
       # Deity type); replaced with the Wikidata concept 'deity' (Q178885).
       - wikidata:Q178885
@@ -713,6 +833,8 @@ classes:
       - is_enshrined_through_event
     mixins:
       - Entity
+    annotations:
+      disjoint_kind: concept
     slot_usage:
       name:
         required: true
@@ -730,6 +852,9 @@ classes:
       - note
     mixins:
       - Entity
+    annotations:
+      disjoint_kind: concept
+      crm_superclass: crm:E55_Type
     slot_usage:
       name:
         required: true
@@ -747,8 +872,13 @@ classes:
       - has_timespan
       - took_place_at
       - architectural_structures
-      - includes_ritual_event
+    # 1.1.0: includes_ritual_event (crm:P9, range RitualEvent) removed here: a
+    # crisis ritual is motivated by the event (motivated_by, P17), not part of
+    # it, and the parts of a historical event (e.g. a collapse, a destruction)
+    # are not rituals. Festivals keep it.
     annotations:
+      disjoint_kind: event
+      crm_superclass: crm:E5_Event
       prov_alignment_note: prov:Activity alignment is a HeritageGraph project-level assertion (not a normative
         CIDOC axiom; no official CRM<->PROV mapping exists). Asserted on this class, not on crm:E7_Activity 
         globally.
@@ -782,6 +912,8 @@ classes:
     slot_usage:
       name:
         required: true
+    annotations:
+      disjoint_kind: concept
 
   # ========================================================================
   # EVENT CLASSES (CIDOC-CRM Event-Centric Core)
@@ -821,7 +953,10 @@ classes:
     class_uri: heritageGraph:RitualEvent
     broad_mappings:
       - crm:E7_Activity
-    description: "Intentional ritual activity that activates sacred space, invokes deities, and binds social groups"
+    description: "Intentional ritual activity that activates sacred space, invokes deities, and binds social groups.
+      An instance is one dated occurrence (one CIDOC-CRM E7 with at most one time-span), e.g. the Indra Jatra
+      of 2025; the recurring practice it belongs to (annual, by lunar date) is described by recurrence_pattern
+      and lunar_date_tithi, not by the instance's time-span."
     # MAPPING AUDIT (alpha.5): aat:300055603 = 'ownership' (verified) --
     # wrong concept -> removed.
     slots:
@@ -848,7 +983,10 @@ classes:
       - start_place
       - end_place
       - route_description
+      - motivated_by
     annotations:
+      disjoint_kind: event
+      crm_superclass: crm:E7_Activity
       prov_alignment_note: prov:Activity alignment is a HeritageGraph project-level assertion (not a normative
         CIDOC axiom; no official CRM<->PROV mapping exists). Asserted on this class, not on crm:E7_Activity 
         globally.
@@ -882,12 +1020,15 @@ classes:
     description: "Festival involving ceremonial chariot procession (e.g., Rato Machhindranath Jatra)"
 
   MaskedDance:
-    is_a: Festival
+    is_a: RitualEvent
     class_uri: heritageGraph:MaskedDance
-    description: "Festival featuring masked dancers embodying deities (e.g., Kartik Naach)"
+    description: "Performance in which masked dancers embody deities (e.g. Kartik Naach); usually part of a festival
+      (crm:P9 forms part of), not itself a festival"
 
 
   Consecration:
+    # 1.1.0: a ritual (stated in the core; the LUX module stated it alone)
+    is_a: RitualEvent
     class_uri: heritageGraph:Consecration
     description: "Ritual event that transforms an object into a sacred vessel (e.g., Prana Pratistha for Murti)"
     slots:
@@ -901,6 +1042,8 @@ classes:
       # URI POLICY (alpha.5): narrower than E7; moved from exact_mappings.
       - crm:E7_Activity
     annotations:
+      disjoint_kind: event
+      crm_superclass: crm:E7_Activity
       prov_alignment_note: prov:Activity alignment is a HeritageGraph project-level assertion (not a normative
         CIDOC axiom; no official CRM<->PROV mapping exists). Asserted on this class, not on crm:E7_Activity 
         globally.
@@ -914,6 +1057,8 @@ classes:
       has_timespan:
         required: true
   Enshrinement:
+    # 1.1.0: a ritual (stated in the core; the LUX module stated it alone)
+    is_a: RitualEvent
     class_uri: heritageGraph:Enshrinement
     description: "Event of installing a deity's murti or symbol within a temple sanctum"
     slots:
@@ -927,6 +1072,8 @@ classes:
       # URI POLICY (alpha.5): narrower than E7; moved from exact_mappings.
       - crm:E7_Activity
     annotations:
+      disjoint_kind: event
+      crm_superclass: crm:E7_Activity
       prov_alignment_note: prov:Activity alignment is a HeritageGraph project-level assertion (not a normative
         CIDOC axiom; no official CRM<->PROV mapping exists). Asserted on this class, not on crm:E7_Activity 
         globally.
@@ -999,6 +1146,12 @@ classes:
     slot_usage:
       has_condition_type:
         required: true
+  Group:
+    is_a: Actor
+    class_uri: crm:E74_Group
+    abstract: true
+    description: "Group of people acting together (CIDOC-CRM E74 Group): the common superclass of Guthi and
+      CasteGroup."
   Guthi:
     # URI POLICY (alpha.5): narrower than the CRM class; IRI minted,
     # CRM identity moved to broad_mappings.
@@ -1020,13 +1173,16 @@ classes:
         required: true
     broad_mappings:
       - prov:Organization
-      # URI POLICY (alpha.5): Guthi is narrower than crm:E74_Group.
-      - crm:E74_Group
+    annotations:
+      disjoint_kind: group
 
   # CLEANUP (alpha.5): removed 40 lines of commented-out Guthi subclasses
   # (SiGuthi..RajGuthi) -- the GuthiType enum covers this typology.
 
-    is_a: Actor
+    # GROUP (1.1.0): a Guthi is a CIDOC-CRM E74 Group (stated, not only a broad
+    # match): has_membership is crm:P107, whose domain is E74, so every Guthi
+    # with members was entailed an E74 anyway.
+    is_a: Group
   CasteGroup:
     class_uri: heritageGraph:CasteGroup
     description: "Hereditary social group (Jati) with specific ritual roles and occupational duties"
@@ -1035,11 +1191,11 @@ classes:
       - note
       - traditional_role
     broad_mappings:
-      # URI POLICY (alpha.5): CasteGroup is narrower than crm:E74_Group;
-      # moved from exact_mappings.
-      - crm:E74_Group
       - prov:Organization
-    is_a: Actor
+    # GROUP (1.1.0): a caste group is a CIDOC-CRM E74 Group.
+    is_a: Group
+    annotations:
+      disjoint_kind: group
     slot_usage:
       name:
         required: true
@@ -1091,6 +1247,8 @@ classes:
       - date_latest
       - calendar_system
       - date_precision
+      - recorded_date
+      - falls_within
     slot_usage:
       calendar_system:
         range: CalendarSystem
@@ -1145,6 +1303,12 @@ classes:
       # conversion claims can be provenanced like any other statement.
       - Assertion
       - CalendarSystem
+      # GUTHI PATTERN (1.1.0): endowments, their events, hereditary offices and
+      # custody periods can be the subject of provenance-bearing assertions.
+      - Endowment
+      - EndowmentEvent
+      - HereditaryRoleTenure
+      - CustodyPeriod
     # DL FIX (alpha.7): dropped the Entity mixin. It asserted
     # AssertionSubject rdfs:subClassOf prov:Entity, and because the union
     # contains activity classes (RitualEvent, Production, Consecration, ...)
@@ -1166,6 +1330,7 @@ classes:
       - asserts_proposition
       - asserts_about
       - confidence_score
+      - confidence_method
       - data_quality_note
       - reconciliation_status
       - supersedes_assertion
@@ -1178,8 +1343,9 @@ classes:
     related_mappings:
       - prov:Entity
     annotations:
-      crminf_pattern: I2_Belief -J4_that-> I4_Proposition_Set; evidence via I5_Inference_Making 
-        (J1_used_as_premise / J2_concluded_that); expert re-check via I7_Belief_Adoption
+      crminf_pattern: I2_Belief -J4_that-> I4_Proposition_Set (asserts_proposition); the belief value as
+        confidence_score. HeritageGraph does not model CRMinf inference making (I5) or belief adoption
+        (I7); data that needs them can use the CRMinf terms directly
     mixins:
       - Entity
     slot_usage:
@@ -1223,6 +1389,9 @@ classes:
         required: true
       proposition_predicate:
         required: true
+    annotations:
+      disjoint_kind: concept
+      crm_superclass: crminf:I4_Proposition_Set
   DataSource:
     class_uri: heritageGraph:DataSource
     description: "Original source from which heritage information was derived"
@@ -1247,6 +1416,9 @@ classes:
       - crm:E73_Information_Object
     mixins:
       - Entity
+    annotations:
+      disjoint_kind: information
+      crm_superclass: crm:E73_Information_Object
     slot_usage:
       name:
         required: true
@@ -1315,6 +1487,8 @@ classes:
       # URI POLICY (alpha.5): narrower than E7; moved from exact_mappings.
       - crm:E7_Activity
     annotations:
+      disjoint_kind: event
+      crm_superclass: crm:E7_Activity
       prov_alignment_note: prov:Activity alignment is a HeritageGraph project-level assertion (not a normative
         CIDOC axiom; no official CRM<->PROV mapping exists). Asserted on this class, not on crm:E7_Activity 
         globally.
@@ -1330,6 +1504,8 @@ classes:
     # URI POLICY (alpha.5): narrower than the CRM class; IRI minted,
     # CRM identity moved to broad_mappings.
     class_uri: heritageGraph:InformationObject
+    # its own label: "Information Object" is CIDOC-CRM's label for E73
+    title: "Heritage information object"
     broad_mappings:
       - crm:E73_Information_Object
     description: "A recorded piece of information about heritage"
@@ -1372,37 +1548,153 @@ classes:
   DestructionEvent:
     is_a: HistoricalEvent
     class_uri: crm:E6_Destruction
-    description: "Event that destroyed or damaged a structure."
+    description: "Event that destroyed a structure (CIDOC-CRM E6: the structure no longer exists in its former
+      identity), linked to it by destroyed (crm:P13_destroyed). Damage a structure survives is not a destruction:
+      record it as crmsci:S18_Alteration (natural, e.g. an earthquake) or crm:E11_Modification (human), and the
+      resulting condition with a condition assessment."
     slots:
       - note
       - has_timespan
       - took_place_at
+      - destroyed
+    slot_usage:
+      destroyed:
+        # CIDOC-CRM P13 is necessary (1,n): a destruction destroys something
+        required: true
+        minimum_cardinality: 1
   SyncreticRelationship:
     # URI POLICY (alpha.5): narrower than the CRM class; IRI minted,
     # CRM identity moved to broad_mappings.
     class_uri: heritageGraph:SyncreticRelationship
     broad_mappings:
       - crm:E13_Attribute_Assignment
-    description: "Formalizes the syncretic equivalence between divine entities across different theological frameworks.
-      Following CIDOC CRM E13, it treats syncretism as a propositional claim with associated epistemic authority
-      and provenance."
+    description: "The act of identifying one deity with another across theological frameworks (a CIDOC-CRM
+      E13 Attribute Assignment: P140 the deity identified, P141 the deity it is identified with), recorded
+      with the source that reports it (documented_in_source)."
     slots:
       - name
       - note
       - assigned_to_deity
       - assigned_equivalent
       - syncretic_type
-      - used
       - was_documented_by
       - documented_in_source
+    # PROV PLACEMENT (1.1.0): the act (crm:E13 ⊑ E7, hence a prov:Activity),
+    # not the claim. Its P140/P141 make every instance an E13 anyway, and as a
+    # prov:Entity it was unsatisfiable under the common alignment
+    # E7 ⊑ prov:Activity (prov:Entity and prov:Activity are disjoint). Sources
+    # are given with documented_in_source (hg:mentionedInSource), not
+    # prov:wasDerivedFrom, which applies to entities only.
     mixins:
       - Activity
+    annotations:
+      crm_superclass: crm:E13_Attribute_Assignment
+      disjoint_kind: event
     slot_usage:
       assigned_to_deity:
         required: true
       assigned_equivalent:
         required: true
+  GenericActivity:
+    # 1.1.0 (M13): any CIDOC-CRM activity, so that a Tenure can be opened or
+    # closed by an event HeritageGraph has no class for (an appointment, a
+    # resignation). Abstract: it has no shape and adds nothing to crm:E7.
+    abstract: true
+    class_uri: crm:E7_Activity
+    description: "Any CIDOC-CRM E7 Activity (e.g. an appointment or a resignation that opens or closes a tenure)."
+  Death:
+    # 1.1.0: a death (crm:E69, an E5 Event, not an E7 Activity) can close a
+    # tenure. Abstract: no shape, nothing added to crm:E69.
+    abstract: true
+    class_uri: crm:E69_Death
+    description: "A CIDOC-CRM E69 Death (e.g. the death that closes a holder's tenure)."
+  TenureEvent:
+    # 1.1.0 (M13): the events that open or close a tenure
+    class_uri: heritageGraph:TenureEvent
+    description: "An event that opens or closes a Tenure: a ritual (an enthronement, a retirement), a transfer of
+      custody, an endowment event, a documentation or historical event, any other activity, or a death."
+    union_of:
+      - RitualEvent
+      - HistoricalEvent
+      - TransferOfCustody
+      - EndowmentEvent
+      - DocumentationActivity
+      - GenericActivity
+      - Death
+  StructureType:
+    # 1.1.0 (M14): one generic class instead of a class per local building type
+    class_uri: heritageGraph:StructureType
+    description: "A type of heritage structure from a controlled vocabulary or a community's own term list (a
+      CIDOC-CRM E55 Type), e.g. the Newar bahah or bahi (Buddhist monastic courtyard), dyochhen (god-house), agam
+      chhen (esoteric shrine house) or pitha (seat of a goddess). Link each term to AAT or Wikidata with SKOS
+      mappings where an equivalent exists; local types need no new ontology class."
+    slots:
+      - name
+      - note
+    mixins:
+      - Entity
+    annotations:
+      crm_superclass: crm:E55_Type
+      disjoint_kind: concept
+  Tenure:
+    # 1.1.0 (M13): the pattern KumariTenure, HereditaryRoleTenure and
+    # CustodyPeriod share, abstracted so it can be reused for offices and
+    # custody elsewhere. Why not CIDOC-CRM E85 Joining / E86 Leaving: they
+    # model membership of an E74 group; a Kumari's office, a hereditary ritual
+    # duty and custody of a monument are not group memberships. Why not P14.1
+    # "in the role of": it qualifies one activity, while a tenure is a period
+    # with its own holder, office, opening and closing events and provenance.
+    class_uri: heritageGraph:Tenure
+    description: "A dated period during which an actor holds an office, a duty or custody of something (a CIDOC-CRM
+      E4 Period), with the events that open and close it. KumariTenure, HereditaryRoleTenure and CustodyPeriod are
+      specialisations; the pattern applies to offices and custody beyond Nepal."
+    slots:
+      - name
+      - note
+      - tenure_holder
+      - tenure_office
+      - has_timespan
+      - tenure_opened_by
+      - tenure_closed_by
+      - has_assertion
+    mixins:
+      - Entity
+    annotations:
+      crm_superclass: crm:E4_Period
+      disjoint_kind: period
+  Office:
+    # 1.1.0 (M13/M14): the office or role a tenure holds (a CIDOC-CRM E55
+    # Type: the office is the type, the tenure the dated holding of it).
+    class_uri: heritageGraph:Office
+    description: "An office, role or duty that persons or groups hold for a period (a CIDOC-CRM E55 Type): the office
+      is the type, a Tenure is the dated holding of it, the holder is the actor."
+    slots:
+      - name
+      - note
+    mixins:
+      - Entity
+    annotations:
+      crm_superclass: crm:E55_Type
+      disjoint_kind: concept
+  RitualOffice:
+    is_a: Office
+    class_uri: heritageGraph:RitualOffice
+    description: "A ritual office or specialist role (e.g. Vajracharya or Rajopadhyaya priest, Karmacharya, chariot
+      builder, festival musician, the Kumari), held by a person or a caste group, often hereditarily."
+  StateHeritageAuthority:
+    # 1.1.0 (M12): a state body, so that the Guthi Sansthan, a public
+    # corporation, need not be typed as a Guthi. A CIDOC-CRM E74 Group (via
+    # Group): CRM 7 merged E40 Legal Body into E74.
+    is_a: Group
+    class_uri: heritageGraph:StateHeritageAuthority
+    description: "A state body with responsibility for heritage (a CIDOC-CRM E74 Group), e.g. the Guthi Sansthan
+      (Guthi Corporation, a public corporation that administers nationalised guthi land) or the Department of
+      Archaeology."
+    annotations:
+      disjoint_kind: group
   KumariTenure:
+    # 1.1.0: a specialisation of the generic Tenure pattern
+    is_a: Tenure
     # ALIASES (alpha.5): romanized alternate term.
     aliases:
       - "Living Goddess Tenure"
@@ -1416,6 +1708,7 @@ classes:
       deity embodiment in young girls selected from Buddhist Shakya/Vajracharya families."
     slots:
       - name
+      - tenure_holder
       - had_participant
       - embodied_deity
       - residence_structure
@@ -1429,11 +1722,15 @@ classes:
     slot_usage:
       name:
         required: true
-        description: "Name of this tenure period (e.g., 'Kumari Samita Bajracharya Tenure 2015-2023')"
-      had_participant:
+        description: "Name of this tenure period (e.g. 'Royal Kumari tenure, 2017-2025'). Kumari are children:
+          prefer the office and period to the person's name unless the name is public and its use is appropriate."
+      tenure_holder:
         required: true
         range: Person
         description: "The girl serving as Living Goddess during this period"
+      had_participant:
+        description: "Other actors taking part in the tenure without holding it (1.0.x data gave the holder here;
+          use tenure_holder)"
       embodied_deity:
         required: true
         range: Deity
@@ -1445,16 +1742,22 @@ classes:
       has_timespan:
         required: true
         range: TimeSpan
-        description: "Duration of Living Goddess tenure (from selection to retirement)"
+        # R4 review: the enthronement, not the selection, opens the tenure
+        # (enthroned_through; Kathmandu Post, 28 September 2017).
+        description: "Duration of Living Goddess tenure (from enthronement to retirement)"
       supported_by_institution:
-        range: Guthi
+        range: Group
         multivalued: true
-        description: "Guthi or state body providing economic/ritual support during tenure"
+        description: "Guthi or state body (e.g. the Guthi Sansthan) providing economic or ritual support during the
+          tenure"
 
 
 
-    mixins:
-      - Entity
+    annotations:
+      design_note: 'PROV placement: a prov:Entity, i.e. a thing whose provenance is tracked (sources, attributions,
+        assertions about it), and a crm:E4_Period (stated, 1.1.0). A period is not a crm:E7_Activity, so the class
+        stays outside any E7 ⊑ prov:Activity alignment and the PROV-O Entity/Activity disjointness is not engaged;
+        reasoning with CIDOC-CRM, CRMinf, CRMsci and PROV-O loaded is consistent with the example data.'
   KumariLifecycleEvent:
     is_a: RitualEvent
     abstract: true
@@ -1472,9 +1775,10 @@ classes:
     is_a: KumariLifecycleEvent
     class_uri: heritageGraph:KumariSelectionEvent
     description: "Tantric ritual process of selecting a new Living Goddess from eligible candidates. Involves examination
-      of 32 auspicious physical marks (lakshana), horoscope matching with the city and ruling authority, and tests
-      of fearlessness (e.g., remaining calm among buffalo heads and masked dancers in darkness). Performed by committee
-      of Vajracharya priests, royal priest (Raj Jyotish), and astrologer."
+      of 32 auspicious physical marks (lakshana) and horoscope matching with the city and ruling authority, carried
+      out, in published accounts, by the priests of Taleju and the Buddhist Vajracharya priests with an astrologer.
+      Accounts of a
+      fearlessness test are disputed and are recorded as such with FearlessnessAssessment, not stated here."
 
 
     
@@ -1507,7 +1811,8 @@ classes:
       initiated_tenure:
         required: true
         range: KumariTenure
-        description: "Living Goddess tenure that this selection event initiated"
+        description: "Living Goddess tenure that this selection event led to (the tenure itself opens at the
+          enthronement, enthroned_through)"
 
   
     broad_mappings:
@@ -1534,326 +1839,141 @@ classes:
       - note
     mixins:
       - Entity
-  Container:
-    tree_root: true
-    description: "Root container for cultural heritage data instances. PLACEMENT RULE: put each instance in
-      the most specific collection available (e.g. a Festival in festivals, not ritual_events; a Person in
-      persons, not actors); broader collections exist for instances of the general classes only."
-    # CONTAINER STATUS (alpha.6): retained in the published ontology because
-    # the LinkML tree_root is what makes JSON/YAML data files loadable and the
-    # JSON Schema/Python artifacts depend on it; it carries no domain
-    # semantics. The design_note below travels into the OWL release as an
-    # explicit machine-readable marker so consumers know to ignore it for
-    # reasoning/domain modelling.
-    annotations:
-      design_note: 'Serialization construct, not a domain class: this is the LinkML tree_root
-        that anchors JSON/YAML dataset serializations (its collection properties exist for
-        data exchange only). Reasoners and domain queries should ignore it; RDF instance
-        data does not need a Container node.'
+  # GUTHI PATTERN (1.1.0): endowment and hereditary mandate, the two things a
+  # Guthi has that plain CIDOC-CRM groups (E74) and legal bodies (E40) do not
+  # capture; CustodyPeriod gives custody the same dated period pattern as
+  # KumariTenure, so "who held this structure when X happened" is answered
+  # from one node instead of being reconstructed from transfer-event chains.
+  Endowment:
+    class_uri: heritageGraph:Endowment
+    description: "Land, income or other property permanently dedicated to sustain a structure, a ritual or festival,
+      or a sacred office, and held by a Guthi. The endowment, not the membership, is what makes a Guthi a trust."
     broad_mappings:
-      - prov:Collection
+      - crm:E72_Legal_Object
+    slots:
+      - name
+      - note
+      - endowment_holder
+      - endowed_land
+      - sustains
+      - has_assertion
+    slot_usage:
+      name:
+        required: true
+      endowment_holder:
+        required: true
+      sustains:
+        required: true
     mixins:
       - Entity
-    attributes:
-      places:
-        description: "Collection of Place instances"
-        range: Place
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
+    annotations:
+      crm_superclass: crm:E72_Legal_Object
 
-      calendar_systems:
-        description: "Collection of CalendarSystem instances"
-        range: CalendarSystem
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      syncretic_relationships:
-        description: "Collection of SyncreticRelationship instances"
-        range: SyncreticRelationship
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-
-      physical_heritage_things:
-        description: "Collection of all physical heritage objects"
-        range: PhysicalHeritageThing
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-      religious_traditions:
-        description: "Collection of ReligiousTradition instances"
-        range: ReligiousTradition
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      deities:
-        description: "Collection of Deity instances"
-        range: Deity
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      # CONTAINER FIX (alpha.5): removed the 'has_architectural_style'
-      # attribute -- it shadowed the global slot of the same name and declared
-      # an inlined instance collection over an enum (enums have no instances).
-
-
-      architectural_elements:
-        description: "Collection of ArchitecturalElement instances"
-        range: ArchitecturalElement
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      persons:
-        description: "Collection of Person instances"
-        range: Person
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      caste_groups:
-        description: "Collection of CasteGroup instances"
-        range: CasteGroup
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      guthis:
-        description: "Collection of Guthi instances"
-        range: Guthi
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      production_events:
-        description: "Collection of Production event instances"
-        range: Production
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      enshrinement_events:
-        description: "Collection of Enshrinement event instances"
-        range: Enshrinement
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      consecration_events:
-        description: "Collection of Consecration event instances"
-        range: Consecration
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      ritual_events:
-        description: "Collection of RitualEvent instances"
-        range: RitualEvent
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      festivals:
-        description: "Collection of Festival instances"
-        range: Festival
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      custody_events:
-        description: "Collection of TransferOfCustody event instances"
-        range: TransferOfCustody
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      data_sources:
-        description: "Collection of DataSource instances"
-        range: DataSource
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      data_custodians:
-        description: "Collection of DataCustodian instances"
-        range: DataCustodian
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      assertions:
-        description: "Collection of Assertion instances"
-        range: Assertion
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      documentation_activities:
-        description: "Collection of DocumentationActivity instances"
-        range: DocumentationActivity
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-      information_objects:
-        description: "Collection of InformationObject instances"
-        range: InformationObject
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-
-
-      human_made_objects:
-        description: "Collection of generic HumanMadeObject instances (use structures / iconographic_objects for subclasses)"
-        range: HumanMadeObject
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      structures:
-        description: "Collection of ArchitecturalStructure instances (incl. subclasses)"
-        range: ArchitecturalStructure
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      iconographic_objects:
-        description: "Collection of IconographicObject instances (incl. Murti, Paubha)"
-        range: IconographicObject
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      # CONTAINER FIX (alpha.5): collections added so every top-level class
-      # (incl. the Kumari module, historical events, condition data, time
-      # spans and techniques) can be instantiated under the tree root.
-      actors:
-        description: "Collection of generic Actor instances"
-        range: Actor
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      historical_events:
-        description: "Collection of HistoricalEvent (incl. DestructionEvent) instances"
-        range: HistoricalEvent
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      condition_assessments:
-        description: "Collection of ConditionAssessment instances"
-        range: ConditionAssessment
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      condition_states:
-        description: "Collection of ConditionState instances"
-        range: ConditionState
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      time_spans:
-        description: "Collection of TimeSpan instances"
-        range: TimeSpan
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      techniques:
-        description: "Collection of Technique instances"
-        range: Technique
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      kumari_tenures:
-        description: "Collection of KumariTenure instances"
-        range: KumariTenure
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      kumari_roles:
-        description: "Collection of KumariRole instances"
-        range: KumariRole
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      kumari_lifecycle_events:
-        description: "Collection of Kumari lifecycle events (selection, enthronement, retirement)"
-        range: KumariLifecycleEvent
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      selection_criteria:
-        description: "Collection of SelectionCriterion instances"
-        range: SelectionCriterion
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      ritual_assessments:
-        description: "Collection of RitualAssessment (e.g. FearlessnessAssessment) instances"
-        range: RitualAssessment
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      propositions:
-        description: "Collection of Proposition instances referenced by assertions"
-        range: Proposition
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      materials:
-        description: "Collection of Material instances"
-        range: Material
-        multivalued: true
-        inlined: true
-        inlined_as_list: true
-
-      metadata:
-        description: "Dataset metadata"
-        range: Metadata
-        # CONTAINER FIX (alpha.5): Metadata carries an identifier (Entity
-        # mixin), so without inlined:true serializers expect a string
-        # reference here; the intent is an embedded object.
-        inlined: true
-
-  Metadata:
-    description: "Dataset metadata information"
+  EndowmentEvent:
+    class_uri: heritageGraph:EndowmentEvent
+    description: "Event that founds, augments, nationalises or alienates a Guthi endowment, with its donor or
+      recipient and its date."
+    # Every endowment event (founding, augmentation, nationalisation,
+    # alienation) transfers title to land or other property, so each is a
+    # CRM E8 Acquisition; donor and recipient are P23 / P22.
+    broad_mappings:
+      - crm:E8_Acquisition
+    slots:
+      - name
+      - note
+      - concerns_endowment
+      - endowment_event_type
+      - endowment_donor
+      - endowment_recipient
+      - has_timespan
+      - took_place_at
+      - has_assertion
+    slot_usage:
+      concerns_endowment:
+        required: true
+      endowment_event_type:
+        required: true
+      has_timespan:
+        required: true
     mixins:
-      - Entity
-    attributes:
-      dataset_name:
-        range: string
-        description: "Human-readable name of the dataset."
-      dataset_version:
-        range: string
-        description: "Version identifier of the dataset instance."
-      schema_version:
-        range: string
-        description: "HeritageGraph schema version the dataset conforms to."
-      generated_date:
-        range: string
-        description: "Date the dataset serialization was generated (ISO 8601)."
-      license:
-        range: string
-        description: "License under which the dataset is released."
-      curator:
-        range: string
-        description: "Person or organization curating the dataset."
+      - Activity
+    annotations:
+      disjoint_kind: event
+      crm_superclass: crm:E8_Acquisition
+
+  HereditaryRoleTenure:
+    # 1.1.0: a specialisation of the generic Tenure pattern
+    is_a: Tenure
+    aliases:
+      - "Hereditary ritual office"
+    class_uri: heritageGraph:HereditaryRoleTenure
+    description: "Time-bounded holding of a hereditary ritual duty by a person or caste group, under the mandate of
+      a Guthi, with the rule by which the duty passes on. The same period pattern as KumariTenure, applied to
+      hereditary offices (priests, chariot builders, musicians)."
+    broad_mappings:
+      - crm:E4_Period
+    slots:
+      - name
+      - note
+      - role_holder
+      - role_duty
+      - duty_for
+      - mandated_by
+      - succession_rule
+      - succeeds
+      - tenure_office
+      - tenure_opened_by
+      - tenure_closed_by
+      - has_timespan
+      - has_assertion
+    slot_usage:
+      tenure_office:
+        range: RitualOffice
+        description: "The hereditary ritual office held (e.g. chariot builder, Rajopadhyaya priest)"
+      role_holder:
+        required: true
+      role_duty:
+        required: true
+    annotations:
+      design_note: 'PROV placement: a prov:Entity, i.e. a thing whose provenance is tracked (sources, attributions,
+        assertions about it), and a crm:E4_Period (stated, 1.1.0). A period is not a crm:E7_Activity, so the class
+        stays outside any E7 ⊑ prov:Activity alignment and the PROV-O Entity/Activity disjointness is not engaged;
+        reasoning with CIDOC-CRM, CRMinf, CRMsci and PROV-O loaded is consistent with the example data.'
+
+  CustodyPeriod:
+    # 1.1.0: a specialisation of the generic Tenure pattern
+    is_a: Tenure
+    class_uri: heritageGraph:CustodyPeriod
+    description: "Dated period during which an actor (typically a Guthi) holds custody of a heritage structure or
+      object, opened and closed by transfer-of-custody events. Unlike the untimed crm:P50i_is_current_keeper_of,
+      it answers who held custody at a given date."
+    broad_mappings:
+      - crm:E4_Period
+    slots:
+      - name
+      - note
+      - custody_holder
+      - custody_object
+      - has_timespan
+      - custody_opened_by
+      - custody_closed_by
+      - has_assertion
+    slot_usage:
+      custody_holder:
+        required: true
+      custody_object:
+        required: true
+      has_timespan:
+        required: true
+    annotations:
+      design_note: 'PROV placement: a prov:Entity, i.e. a thing whose provenance is tracked (sources, attributions,
+        assertions about it), and a crm:E4_Period (stated, 1.1.0). A period is not a crm:E7_Activity, so the class
+        stays outside any E7 ⊑ prov:Activity alignment and the PROV-O Entity/Activity disjointness is not engaged;
+        reasoning with CIDOC-CRM, CRMinf, CRMsci and PROV-O loaded is consistent with the example data.'
+  # Container and Metadata (the LinkML tree_root and its dataset header) moved
+  # to HeritageGraph-container.yaml in 1.1.0: they exist only so JSON/YAML data
+  # files can hold instances, carry no domain semantics, and are generated only
+  # into the JSON Schema. Their published OWL IRIs remain as owl:deprecated stubs.
 # ============================================================================
 # SLOTS (PROPERTIES)
 # ============================================================================
@@ -1861,8 +1981,9 @@ classes:
   KumariRetirementEvent:
     is_a: KumariLifecycleEvent
     class_uri: heritageGraph:KumariRetirementEvent
-    description: 'Ritual or administrative event that formally ends a Living Goddess tenure, returning the person
-      to secular status. Common triggers: first menstruation, injury causing blood loss, serious illness.'
+    description: 'Ritual or administrative event that formally ends a Living Goddess tenure according to tradition,
+      returning the person to secular life. Record the event and its date, not the reason: the traditional grounds
+      concern the bodily state of a child, and HeritageGraph does not record health or bodily data about persons.'
     slots:
       - name
       - ended_tenure_of
@@ -1915,6 +2036,7 @@ classes:
     aliases:
       - "Living Goddess"
       - "Royal Kumari"
+    is_a: RitualOffice
     class_uri: heritageGraph:KumariRole
     broad_mappings:
       # URI POLICY (alpha.5): narrower than crm:E55_Type; moved from exact_mappings.
@@ -1924,8 +2046,6 @@ classes:
       holder.
     slots:
       - role_deity
-    mixins:
-      - Entity
   KumariHouse:
     # ALIASES (alpha.5): romanized alternate term.
     aliases:
@@ -1975,10 +2095,15 @@ classes:
     broad_mappings:
       # URI POLICY (alpha.5): narrower than crm:E55_Type; moved from exact_mappings.
       - crm:E55_Type
-    description: An eligibility criterion a candidate must satisfy to assume the Kumari role. Modelled as 
+    description: "An eligibility criterion a candidate must satisfy to assume the Kumari role. Modelled as
       explicit subclasses so 'what are the eligibility criteria?' is a subclass query, not free text.
+      Ethics: candidates are children. Criteria describe the tradition; data about how a named or identifiable
+      child met them (bodily marks, health, horoscope) must not be recorded."
     mixins:
       - Entity
+    annotations:
+      disjoint_kind: concept
+      crm_superclass: crm:E55_Type
   AgeCriterion:
     is_a: SelectionCriterion
     class_uri: heritageGraph:AgeCriterion
@@ -1993,7 +2118,8 @@ classes:
       - "Battis Lakshana"
     is_a: SelectionCriterion
     class_uri: heritageGraph:ThirtyTwoPerfectionsCriterion
-    description: Candidate must exhibit the battis lakshana (thirty-two perfections/auspicious bodily marks).
+    description: The battis lakshana, the traditional list of thirty-two auspicious marks a candidate is held to
+      bear. HeritageGraph records that the criterion belongs to the selection, not any assessment of a candidate.
   HoroscopeCompatibilityCriterion:
     is_a: SelectionCriterion
     class_uri: heritageGraph:HoroscopeCompatibilityCriterion
@@ -2001,7 +2127,8 @@ classes:
   PhysicalIntegrityCriterion:
     is_a: SelectionCriterion
     class_uri: heritageGraph:PhysicalIntegrityCriterion
-    description: Candidate must have an unblemished body with no scars, wounds, or loss of blood/teeth.
+    description: The traditional requirement of physical integrity in a candidate. HeritageGraph records that the
+      criterion belongs to the selection, not any assessment of a candidate's body or health.
   RitualAssessment:
     is_a: RitualEvent
     abstract: true
@@ -2074,10 +2201,6 @@ classes:
         required: true
       description:
         required: true
-
-  Group:
-    class_uri: crm:E74_Group
-    description: "CIDOC-CRM/LinkedArt interop class for Yale LUX alignment (not user-contributable)."
 
   HeritageAssertion:
     class_uri: crminf:I2_Belief
@@ -2298,7 +2421,11 @@ slots:
     # procession route indistinguishable from an event venue. Minted subproperty
     # of took_place_at (rdfs:subPropertyOf crm:P7 via is_a).
     slot_uri: heritageGraph:routePlaces
-    is_a: took_place_at
+    # 1.1.0: no longer a subproperty of crm:P7 took place at. P7 gives a place
+    # that approximates the whole event's extent; a place on the route is only
+    # part of it.
+    related_mappings:
+      - crm:P7_took_place_at
     range: Place
     multivalued: true
 
@@ -2307,11 +2434,17 @@ slots:
   start_place:
     slot_uri: heritageGraph:startPlace
     range: Place
+    # not a subproperty of crm:P27 moved from: its domain E9 Move would make
+    # every ritual with a start place a Move
+    related_mappings:
+      - crm:P27_moved_from
     description: "Starting location of movement ritual"
 
   end_place:
     slot_uri: heritageGraph:endPlace
     range: Place
+    related_mappings:
+      - crm:P26_moved_to
     description: "Ending location of movement ritual"
 
   route_description:
@@ -2333,6 +2466,7 @@ slots:
   note:
     slot_uri: crm:P3_has_note
     range: string
+    multivalued: true
     description: "Free-text note (description, reason, verification notes)"
 
     # ============================================================================
@@ -2346,8 +2480,13 @@ slots:
     slot_uri: heritageGraph:hadParticipant
     range: Actor
     multivalued: true
-    description: "Actor(s) participating in this period, situation or ritual without carrying it out (e.g. the girl
-      holding a Kumari tenure, or the Kumari in a chariot procession)."
+    # close, not sub-property or exact: P11's domain is E5 Event, and this slot
+    # is also used on periods (KumariTenure); and it excludes the actor who
+    # carries the event out, whom P11 includes (P14 is a subproperty of P11)
+    close_mappings:
+      - crm:P11_had_participant
+    description: "Actor(s) participating in this period, situation or ritual without carrying it out (e.g. the Kumari
+      in a chariot procession). The holder of a tenure is given with tenure_holder."
 
   embodied_deity:
     # CRM D/R FIX (alpha.5): P14.1_in_the_role_of is not a first-class property
@@ -2371,7 +2510,7 @@ slots:
 
   supported_by_institution:
     slot_uri: heritageGraph:supportedByInstitution
-    range: Guthi
+    range: Group
     multivalued: true
     description: "Institution(s) providing economic support (stipend, land endowment) or ritual support (priest
       salaries) for a Living Goddess during tenure. Extends Guthi role beyond structure management to person support."
@@ -2418,6 +2557,7 @@ slots:
     # CONSTRAINT FIX (alpha.5): machine-readable LinkML deprecated metaslot
     # instead of a free-text annotation that generators ignore.
     deprecated: "Deprecated free-text criteria list; use has_criterion -> SelectionCriterion subclasses."
+    deprecated_element_has_possible_replacement: has_criterion
   has_timespan:
     slot_uri: crm:P4_has_time-span
     range: TimeSpan
@@ -2428,14 +2568,37 @@ slots:
   date_earliest:
     slot_uri: crm:P82a_begin_of_the_begin
     range: datetime
-    description: "Earliest possible date (for uncertain dates)"
+    description: "Earliest possible date, always in the proleptic Gregorian calendar (xsd:dateTime); for a date
+      recorded in another calendar, the start of its converted Gregorian interval (see recorded_date)."
 
   date_latest:
     slot_uri: crm:P82b_end_of_the_end
     range: datetime
-    description: "Latest possible date (for uncertain dates)"
+    description: "Latest possible date, always in the proleptic Gregorian calendar (xsd:dateTime); for a date
+      recorded in another calendar, the end of its converted Gregorian interval (see recorded_date)."
+
+  recorded_date:
+    slot_uri: heritageGraph:recordedDate
+    range: string
+    broad_mappings:
+      - crm:P3_has_note
+    # CRM gives a date as written as an E41 Appellation of the time-span
+    # (P1 is identified by); this is its literal shortcut
+    related_mappings:
+      - crm:P1_is_identified_by
+    description: "The date as written in the source, in the calendar given by calendar_system (e.g. '2072' for a
+      Bikram Sambat year, 'NS 1135 Kaulaathwa', 'VS 2021'). It is never put into an xsd:dateTime: the converted
+      Gregorian bounds go in date_earliest / date_latest."
+
+  falls_within:
+    slot_uri: crm:P86_falls_within
+    range: TimeSpan
+    multivalued: true
+    description: "A time-span that contains this one: e.g. the exact time-span of an occurrence falls within the
+      converted interval of each calendar record of it (a Bikram Sambat or Nepal Sambat year)."
 
   calendar_system:
+    title: "has calendar system"
     slot_uri: heritageGraph:calendarSystem
     range: CalendarSystem
     description: "Calendar system used for date representation"
@@ -2443,35 +2606,43 @@ slots:
   lunar_date_tithi:
     slot_uri: heritageGraph:lunarDateTithi
     range: string
-    description: "Lunar day (Tithi) for ritual timing"
+    description: "Lunar day (tithi) by which the practice is timed, in free text (e.g. 'Bhadra Shukla
+      Chaturdashi')."
 
   recurrence_pattern:
     slot_uri: heritageGraph:recurrencePattern
     range: string
-    description: "Frequency of recurring ritual (e.g., annual, monthly)"
+    description: "How the practice this occurrence belongs to recurs (e.g. annual, monthly), in free text. It
+      describes the practice, not the occurrence: each occurrence is its own RitualEvent with its own time-span."
 
   birth_timespan:
-    # PREDICATE FIX (alpha.5): previously reused crm:P4_has_time-span, colliding
-    # with death_timespan/has_timespan (identical predicates in RDF, so birth and
-    # death dates were indistinguishable). Minted subproperty; is_a has_timespan
-    # emits rdfs:subPropertyOf crm:P4_has_time-span, preserving CRM compatibility.
+    # 1.1.0: no longer rdfs:subPropertyOf crm:P4_has_time-span. P4 belongs to
+    # temporal entities (E2), and a person is a persistent item (E77, disjoint
+    # from E2): the subproperty typed every person with a birth date as both,
+    # and gave a person with birth and death two P4 values where CRM allows one.
+    # It is a shortcut for the CRM path person -P98i-> E67 Birth -P4-> E52,
+    # stated as an OWL property chain, so data written the CRM way also
+    # answers queries on birthTimespan.
     slot_uri: heritageGraph:birthTimespan
-    is_a: has_timespan
     range: TimeSpan
-    description: "Person's birth timespan"
+    description: "Person's birth timespan (shortcut for crm:P98i_was_born / crm:P4_has_time-span)"
+    annotations:
+      owl_property_chain: crm:P98i_was_born crm:P4_has_time-span
 
   death_timespan:
-    # PREDICATE FIX (alpha.5): see birth_timespan.
+    # 1.1.0: see birth_timespan (CRM path person -P100i-> E69 Death -P4-> E52).
     slot_uri: heritageGraph:deathTimespan
-    is_a: has_timespan
     range: TimeSpan
-    description: "Person's death timespan"
+    description: "Person's death timespan (shortcut for crm:P100i_died_in / crm:P4_has_time-span)"
+    annotations:
+      owl_property_chain: crm:P100i_died_in crm:P4_has_time-span
 
   publication_timespan:
-    # PREDICATE FIX (alpha.5): previously reused crm:P4_has_time-span. Minted
-    # subproperty of has_timespan (rdfs:subPropertyOf crm:P4 via is_a).
+    # 1.1.0: no longer rdfs:subPropertyOf crm:P4_has_time-span: a source is an
+    # information object (E73, a persistent item), and P4 belongs to temporal
+    # entities (E2, disjoint from E77). CRM has no publication event class, so
+    # no property chain is stated; the time-span is that of the publication.
     slot_uri: heritageGraph:publicationTimespan
-    is_a: has_timespan
     range: TimeSpan
     description: "When source was published"
 
@@ -2479,9 +2650,15 @@ slots:
 
 
   place_coordinates:
-    slot_uri: geo:asWKT
+    # GeoSPARQL's geo:asWKT has domain geo:Geometry, so it cannot sit on a
+    # place (E53) directly. CIDOC-CRM 7.1.3 gives P168 place is defined by,
+    # whose range is rdfs:Literal, for exactly this: a place defined by a
+    # geometry literal (here a GeoSPARQL WKT literal).
+    slot_uri: crm:P168_place_is_defined_by
     range: wktLiteral
-    description: "Coordinates as WKT literal"
+    description: "The place's geometry, as a GeoSPARQL WKT literal (crm:P168 place is defined by)"
+    related_mappings:
+      - geo:asWKT
 
   place_type:
     # DL FIX (alpha.6): dropped is_a has_type. A string-valued slot cannot
@@ -2521,10 +2698,12 @@ slots:
     slot_uri: heritageGraph:isPrimaryForTradition
     range: ReligiousTradition
     multivalued: true
-    description: "Religious tradition(s) that primarily use this calendar system (e.g., Bikram Sambat for Hindu,
-      Nepal Sambat for Newar Buddhist)"
+    description: "Religious tradition(s) that use this calendar system for their rites. Calendars are not
+      divided by religion in Nepal: Nepal Sambat is the era of the Newar ritual calendar, used by Newar Hindus and
+      Buddhists alike, and Bikram Sambat is the official civil era"
 
   existence_status:
+    title: "has existence status"
     slot_uri: heritageGraph:existenceStatus
     range: ExistenceStatus
     description: "Current physical status of the structure"
@@ -2535,9 +2714,27 @@ slots:
     description: "Latest date when this structure is documented as existing (ISO 8601)"
 
   destruction_event:
+    title: "has destruction event"
     slot_uri: heritageGraph:destructionEvent
     range: DestructionEvent
+    # 1.1.0: the inverse of crm:P13_destroyed (the LUX module already stated
+    # destructionEvent ≡ crm:P13i_was_destroyed_by; the core now agrees)
+    inverse: destroyed
     description: "Event that destroyed this structure (if known)"
+
+  destroyed:
+    slot_uri: crm:P13_destroyed
+    range: PhysicalHeritageThing
+    multivalued: true
+    inverse: destruction_event
+    description: "Structure or object this destruction ended (CIDOC-CRM P13)"
+
+  motivated_by:
+    slot_uri: crm:P17_was_motivated_by
+    range: HistoricalEvent
+    multivalued: true
+    description: "Event that prompted this ritual, e.g. an earthquake prompting a propitiation (CIDOC-CRM P17).
+      A crisis ritual is motivated by the crisis, not part of it (not crm:P9)."
 
   hypothesized_location:
     slot_uri: heritageGraph:hypothesizedLocation
@@ -2549,8 +2746,11 @@ slots:
     slot_uri: heritageGraph:mentionedInSource
     range: DataSource
     multivalued: true
-    description: "Source(s) that mention/document this entity. Distinct from was_derived_from (which is prov:wasDerivedFrom
-      for assertions). Entity-mention is not logical derivation."
+    description: "Source(s) that mention/document this entity: the normative way to cite a source for a description
+      of a heritage thing, event, actor or relationship. Distinct from was_derived_from, which
+      is used only on assertions (I2 Belief) with was_attributed_to for the claimant. A source's own bibliographic
+      data uses source_citation, datacite_creator, source_url and datacite_identifier. Entity-mention is not logical
+      derivation."
 
 
 
@@ -2614,6 +2814,7 @@ slots:
     slot_uri: heritageGraph:invokesDeity
     is_a: occurred_in_presence_of
     range: Deity
+    inverse: is_invoked_in_ritual
     multivalued: true
     description: "Deity invoked or made present through ritual"
 
@@ -2622,7 +2823,8 @@ slots:
     # "occurs before" property is deprecated and absent from the v7.1.3 RDFS.
     slot_uri: crm:P183_ends_before_the_start_of
     range: RitualEvent
-    description: "Points to the next ritual in the canonical sequence."
+    description: "A ritual that follows this one in the canonical sequence (strict precedence, CRM P183; not
+      necessarily the immediately next one)."
 
   occurs_after:
     # CRM 7.x FIX: inverse of P183_ends_before_the_start_of (CIDOC-CRM v7.1.3).
@@ -2664,7 +2866,8 @@ slots:
     is_a: has_type
     range: ReligiousTradition
     multivalued: true
-    description: "Religious tradition(s) within which this deity is venerated, or which use this religious structure"
+    description: "Religious tradition(s) within which this deity is venerated, or which use this structure (a temple,
+      or a pavilion, rest house or water spout with a shrine)"
 
   includes_ritual_event:
     slot_uri: crm:P9_consists_of
@@ -2683,7 +2886,17 @@ slots:
     description: "Generic CRM typing property (P2 has type). Canonical holder of the CRM predicate;
       use the specific typing slots below in data."
 
+  structure_type:
+    title: "has structure type"
+    slot_uri: heritageGraph:structureType
+    is_a: has_type
+    range: StructureType
+    multivalued: true
+    description: "Type of the structure from a controlled vocabulary or a local term list (e.g. bahah, dyochhen),
+      finer than its class; a subproperty of crm:P2_has_type."
+
   ritual_type:
+    title: "has ritual type"
     slot_uri: heritageGraph:ritualType
     is_a: has_type
     range: RitualType
@@ -2705,10 +2918,11 @@ slots:
     multivalued: true
 
   syncretic_type:
+    title: "has syncretic type"
     slot_uri: heritageGraph:syncreticType
     is_a: has_type
-    description: "The typological nature of the syncretism (e.g., Ontological Identity, Functional Overlap, Iconographic
-      Similarity)."
+    description: "The kind of identification that a syncretic relationship records: Equivalence, Appropriation, Fusion,
+      or Historical."
     range: SyncreticType
     recommended: true
 
@@ -2780,7 +2994,10 @@ slots:
     slot_uri: heritageGraph:consecratedByEvent
     range: Consecration
     description: "Consecration event that activated this murti"
-    inverse: consecrated_object
+    # NO INVERSE (1.1.0): declaring this the inverse of consecrated_object
+    # (crm:P16_used_specific_object) entailed that every object used in any
+    # CIDOC-CRM activity was consecrated by that activity, changing CRM's
+    # meaning. The two slots are deliberately independent.
 
   consecrated_object:
     # CRM D/R FIX (alpha.5): P11_had_participant has range E39 Actor; a Murti
@@ -2789,7 +3006,6 @@ slots:
     slot_uri: crm:P16_used_specific_object
     range: Murti
     description: "Murti employed in (and transformed by) the consecration ritual"
-    inverse: consecrated_by_event
 
   makes_deity_present:
     slot_uri: heritageGraph:makesDeityPresent
@@ -2801,6 +3017,7 @@ slots:
     slot_uri: heritageGraph:isInvokedInRitual
     is_a: was_present_at
     range: RitualEvent
+    inverse: invokes_deity
     multivalued: true
     description: "Rituals where this deity is invoked"
 
@@ -2808,6 +3025,12 @@ slots:
 
   managed_by_guthi:
     slot_uri: heritageGraph:managedByGuthi
+    # The Guthi that administers a structure or a ritual (funds, schedules,
+    # duties). Not a subproperty of crm:P49 has former or current keeper:
+    # P49's domain E18 would make a managed ritual a physical thing. Custody of
+    # a structure is crm:P50 / P50i (holds_custody_of) or a CustodyPeriod.
+    related_mappings:
+      - crm:P49_has_former_or_current_keeper
     range: Guthi
     multivalued: true
     description: "Guthi organization managing this structure or ritual"
@@ -2819,6 +3042,9 @@ slots:
     # canonical general form; this is now its minted subproperty
     # (rdfs:subPropertyOf crm:P14i_performed via is_a).
     slot_uri: heritageGraph:performsRitual
+    # Not declared the inverse of performed_by_group: that slot is also used on
+    # Kumari selection and retirement events, which are not rituals, and an
+    # inverse would make them RitualEvents through this slot's range.
     is_a: carried_out_activity
     range: RitualEvent
     multivalued: true
@@ -2840,7 +3066,10 @@ slots:
 
   transferred_object:
     slot_uri: crm:P30_transferred_custody_of
-    range: PhysicalHeritageThing
+    range: AssertionSubject
+    any_of:
+      - range: PhysicalHeritageThing
+      - range: HumanMadeObject
     description: "Object transferred in custody event"
 
   transferred_from_actor:
@@ -2862,6 +3091,7 @@ slots:
     description: "New custodian (Guthi)"
 
   guthi_type:
+    title: "has guthi type"
     slot_uri: heritageGraph:guthiType
     is_a: has_type
     range: GuthiType
@@ -2915,13 +3145,27 @@ slots:
   epoch_date_gregorian:
     slot_uri: heritageGraph:epochDateGregorian
     range: string
-    description: "The start date of this calendar era in Gregorian ISO format."
+    pattern: "^-?[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    description: "Proleptic Gregorian (ISO 8601, astronomical year numbering) date on which the era began, in the
+      era's own reckoning (Bikram Sambat counts from year 1, e.g. -0056-04-14, a nominal back-projection of the modern
+      solar reckoning rather than an attested date; Nepal Sambat counts elapsed years
+      from year 0, 0879-10-24 = 20 October 879 Julian). Its month and day only indicate the approximate new-year
+      season: the actual new year varies (Bikram Sambat 13-15 April, solar; Nepal Sambat late October to November,
+      lunisolar), so it must not be used for day-level conversion. A value ending in -01-01 marks a calendar whose
+      new year is 1 January, for which year conversion is exact."
+    annotations:
+      lexical_form: code
 
   year_offset_from_gregorian:
     slot_uri: heritageGraph:yearOffsetFromGregorian
     range: integer
-    description: "Mathematical offset to convert to Common Era (e.g., +57 for BS)."
+    description: "Number of years this calendar runs ahead of the Gregorian (Common Era) year at the start of its
+      year (e.g. 57 for Bikram Sambat, -879 for Nepal Sambat). Because the calendar's new year does not fall on
+      1 January (see epoch_date_gregorian), a year-precision date Y converts to the two-year interval
+      [Y - offset, Y - offset + 1] CE; the single year Y - offset is correct only for dates between the calendar's
+      new year and 31 December. A calendar whose new year is 1 January converts to Y - offset exactly."
   date_precision:
+    title: "has date precision"
     slot_uri: heritageGraph:datePrecision
     range: DatePrecision
     description: "The level of precision for a recorded date."
@@ -3023,7 +3267,7 @@ slots:
     slot_uri: heritageGraph:expertiseArea
     range: string
     multivalued: true
-    description: "Areas of expertise (e.g., Lichhavi inscriptions, Sanskrit epigraphy, Newari archaeology)"
+    description: "Areas of expertise (e.g., Licchavi inscriptions, Sanskrit epigraphy, Newari archaeology)"
 
   used_method:
     # CRM D/R FIX (alpha.5): P33's range is E29 Design or Procedure (an
@@ -3082,6 +3326,8 @@ slots:
     slot_uri: heritageGraph:propositionLiteralValue
     range: string
     description: "Object of the proposition when it is a literal value (e.g. a date)."
+    annotations:
+      lexical_form: any_literal
 
   source_language:
     # CRM D/R FIX (alpha.5): P72_has_language has domain E33 Linguistic Object
@@ -3090,18 +3336,40 @@ slots:
     slot_uri: schema:inLanguage
     range: string
     description: "Language of the source material"
+    annotations:
+      lexical_form: code
 
   confidence_score:
     slot_uri: heritageGraph:confidenceScore
+    # CRMinf records the belief value with J5 holds to be (an object property
+    # to I6 Belief Value); this datatype score is a numeric counterpart, so it
+    # is related to J5, not a subproperty of it.
+    related_mappings:
+      - crminf:J5_holds_to_be
     # DATATYPE FIX: xsd:decimal, so the OWL range is ONE facet-restricted
-    # datatype, decimal[>= 0, <= 1] (see finalize_alpha5_artifacts.py); float
+    # datatype, decimal[>= 0, <= 1] (see finalize_artifacts.py); float
     # with LinkML's integer-typed bounds produced an empty range.
     range: decimal
     # CONSTRAINT FIX (alpha.5): the 0.0-1.0 range promised in prose is now
     # machine-enforced.
     minimum_value: 0
     maximum_value: 1
-    description: "Reliability score for assertion (0.0-1.0)"
+    description: "Degree of belief, between 0 and 1, that the asserted value is correct: 1 = certain, 0.5 = undecided,
+      0 = believed false. The assessor is either the agent the assertion is attributed to (prov:wasAttributedTo) or
+      the activity that generated the assertion (prov:wasGeneratedBy), e.g. an extraction that codes how firmly the
+      source states the claim; confidence_method says which, and by what rubric. Scores are comparable only when
+      they share an assessor or a method."
+
+  confidence_method:
+    slot_uri: heritageGraph:confidenceMethod
+    # a link to a documented procedure (crm:E29 Design or Procedure, the
+    # Technique class), so a rubric is described once instead of being
+    # repeated as text on every assertion
+    range: Technique
+    description: "The documented procedure (crm:E29 Design or Procedure) by which the confidence score was assigned,
+      described once (e.g. an expert 5-point scale mapped to 0-1, agreement between independent sources, or coding of
+      the source's hedging: 0.9 stated plainly, 0.7 mild hedging, 0.5 explicitly uncertain, 0.3 disputed by the
+      author)."
 
   data_quality_note:
     slot_uri: heritageGraph:dataQualityNote
@@ -3111,7 +3379,14 @@ slots:
   reconciliation_status:
     slot_uri: heritageGraph:reconciliationStatus
     range: string
-    description: "Status of multi-source reconciliation (confirmed, conflicting, unverified)"
+    # CONTROLLED VALUES (1.1.0): the three values were only listed in prose;
+    # now enforced (SHACL sh:pattern, JSON Schema pattern). Kept as a string so
+    # existing data ("unverified", "conflicting") stays valid.
+    pattern: "^(confirmed|conflicting|unverified)$"
+    description: "Status of multi-source reconciliation of the asserted value: confirmed (independent sources agree),
+      conflicting (sources disagree; see the competing assertions), or unverified (single source, not yet checked)."
+    annotations:
+      lexical_form: code
 
   # --- VERIFICATION ---
 
@@ -3132,13 +3407,18 @@ slots:
     description: "Expert who performed verification"
   source_citation:
     slot_uri: heritageGraph:sourceCitation
-    is_a: note
+    # 1.1.0: no longer a subproperty of crm:P3 has note (a citation identifies
+    # the source rather than commenting on it)
+    related_mappings:
+      - crm:P3_has_note
     range: string
     description: "Formal citation of source"
   source_url:
     slot_uri: heritageGraph:sourceUrl
     range: string
     description: "URL or digital identifier for source"
+    annotations:
+      lexical_form: code
   custodian_type:
     # DL FIX (alpha.6): dropped is_a has_type (same rationale as place_type:
     # a string slot cannot be a subproperty of object property crm:P2).
@@ -3172,10 +3452,14 @@ slots:
     slot_uri: heritageGraph:documentedBy
     range: DocumentationActivity
     multivalued: true
-    description: "Documentation event that recorded this (pre-existing) entity or event. Uses heritageGraph:documentedBy
+    description: "Documentation event that recorded this (pre-existing) entity or event. Uses hg:documentedBy
       (aligned to prov:wasInfluencedBy). NOTE: prov:wasGeneratedBy was incorrect: a stupa is not *generated by*
       the survey that records it."
     is_a: was_influenced_by
+    # 1.1.0 (M19): CIDOC's idiom for a survey recording something is the CRMsci
+    # observation (O8 observed); the LUX module now states the same match
+    close_mappings:
+      - crmsci:O8i_was_observed_by
 
 
   ###########################################################################
@@ -3193,6 +3477,8 @@ slots:
     slot_uri: heritageGraph:persistentIdentifier
     range: string
     description: "Persistent identifier for the source (DOI, archive ID, catalog number)"
+    annotations:
+      lexical_form: code
 
   datacite_identifier_type:
     # URI FIX (alpha.5): datacite:identifierType does not exist in SPAR DataCite;
@@ -3201,6 +3487,8 @@ slots:
     slot_uri: heritageGraph:identifierScheme
     range: string
     description: "Type of identifier (DOI, ISBN, Handle, LocalArchiveID)"
+    annotations:
+      lexical_form: code
 
   datacite_creator:
     # URI FIX (alpha.5, revised): dcterms:creator is ALSO used as ontology-header
@@ -3208,6 +3496,7 @@ slots:
     # (header) is illegal punning in OWL 2 DL (flagged by Protege/HermiT).
     # Minted IRI with dcterms:creator kept as an exact mapping.
     slot_uri: heritageGraph:sourceCreator
+    title: "source creator"
     exact_mappings:
       - dcterms:creator
     range: Actor
@@ -3231,8 +3520,16 @@ slots:
     slot_uri: heritageGraph:resourceType
     range: string
     description: "High-level DataCite resource type (Dataset, Text, Image, Audio, Interview)"
+    annotations:
+      lexical_form: code
   documents:
     slot_uri: heritageGraph:documents
+    # labelled "records": "documents" is the label of crm:P70, which links a
+    # document (an information object) to what it documents; this links a
+    # documentation activity to what it recorded
+    title: "records"
+    related_mappings:
+      - crm:P70_documents
     range: AssertionSubject
     multivalued: true
     inverse: was_documented_by
@@ -3275,19 +3572,23 @@ slots:
   # KUMARI WIRING (alpha.5): results_in_role deleted -- two names existed for
   # "yields this role" on sibling events; unified on confers_role.
   assumes_role:
+    is_a: tenure_office
     slot_uri: heritageGraph:assumesRole
     range: KumariRole
     description: KumariRole held during this tenure.
   selected_through:
     slot_uri: heritageGraph:selectedThrough
     range: KumariSelectionEvent
-    description: Selection event that initiated this tenure.
+    description: "Selection event that preceded this tenure. Not a tenure-opening event: the tenure opens with
+      the enthronement (enthroned_through, a subproperty of tenure_opened_by)."
     inverse: initiated_tenure
   enthroned_through:
+    is_a: tenure_opened_by
     slot_uri: heritageGraph:enthronedThrough
     range: KumariEnthronementEvent
     description: Enthronement event that activated this tenure.
   retired_through:
+    is_a: tenure_closed_by
     slot_uri: heritageGraph:retiredThrough
     range: KumariRetirementEvent
     description: Retirement/desanctification event that ended this tenure.
@@ -3309,6 +3610,153 @@ slots:
     range: AssertionSubject
     multivalued: true
     description: Heritage entity or event described by this information object.
+
+  # ---- Guthi pattern (1.1.0): endowment, hereditary mandate, custody period ----
+  endowment_holder:
+    slot_uri: crm:P105_right_held_by
+    range: Group
+    description: "Guthi or state body (e.g. the Guthi Sansthan, holding nationalised guthi land) that holds the
+      endowment."
+  endowed_land:
+    slot_uri: heritageGraph:endowedLand
+    range: Place
+    multivalued: true
+    description: "Land (plots, fields) dedicated to the endowment."
+  sustains:
+    slot_uri: heritageGraph:sustains
+    # base range for a sound OWL range; any_of refines it (as performed_by_group)
+    range: AssertionSubject
+    any_of:
+      - range: ArchitecturalStructure
+      - range: RitualEvent
+      - range: Office
+    multivalued: true
+    # 1.1.0 (M13): an endowment sustains the office (which persists from holder
+    # to holder), not one dated tenure of it
+    description: "Structure, ritual or festival, or sacred office whose upkeep or performance the endowment funds."
+  concerns_endowment:
+    slot_uri: heritageGraph:concernsEndowment
+    range: Endowment
+    description: "Endowment founded, augmented, nationalised or alienated by this event."
+  endowment_event_type:
+    slot_uri: heritageGraph:endowmentEventType
+    title: "has endowment event type"
+    range: EndowmentEventType
+    description: "Kind of endowment event (founding, augmentation, nationalisation, alienation)."
+  endowment_donor:
+    slot_uri: heritageGraph:endowmentDonor
+    is_a: transferred_title_from
+    range: Actor
+    multivalued: true
+    description: "Person or group who gave the property (the donor in a founding or augmentation)."
+  endowment_recipient:
+    slot_uri: heritageGraph:endowmentRecipient
+    is_a: transferred_title_to
+    range: Actor
+    description: "Guthi or state body that received the property (e.g. the Guthi Sansthan in a nationalisation)."
+  transferred_title_from:
+    slot_uri: crm:P23_transferred_title_from
+    range: Actor
+    multivalued: true
+    description: "Actor who gave up title (CRM P23)."
+  transferred_title_to:
+    slot_uri: crm:P22_transferred_title_to
+    range: Actor
+    multivalued: true
+    description: "Actor who acquired title (CRM P22)."
+  # ---- Tenure pattern (1.1.0, M13) ----
+  tenure_holder:
+    slot_uri: heritageGraph:tenureHolder
+    range: Actor
+    description: "Actor holding the office, duty or custody during the tenure."
+  tenure_office:
+    slot_uri: heritageGraph:tenureOffice
+    range: Office
+    description: "Office, role or duty held during the tenure."
+  tenure_opened_by:
+    slot_uri: heritageGraph:tenureOpenedBy
+    range: TenureEvent
+    multivalued: true
+    description: "Event that opened the tenure (e.g. an enthronement, an appointment, a transfer of custody)."
+  tenure_closed_by:
+    slot_uri: heritageGraph:tenureClosedBy
+    range: TenureEvent
+    multivalued: true
+    description: "Event that closed the tenure (e.g. a retirement, a death, a transfer of custody)."
+  # ---- Access protocol (1.1.0, M11) ----
+  access_rights:
+    slot_uri: dcterms:accessRights
+    description: "Access rights (DCMI). Not constrained by the SHACL shapes, so other vocabularies' IRI values (e.g.
+      the EU access-right IRIs) validate. In the OWL, dcterms:accessRights is an object property (DCMI's range is
+      dcterms:RightsStatement), so give an IRI, not a literal, to stay in OWL 2 DL. HeritageGraph's cultural
+      protocols use access_protocol."
+  access_protocol:
+    slot_uri: heritageGraph:accessProtocol
+    title: "has access protocol"
+    is_a: access_rights
+    range: AccessProtocol
+    multivalued: true
+    description: "Cultural access protocol for the thing or its record (e.g. restricted to initiates, secret or
+      sacred, seasonal), set with the community concerned; a subproperty of dcterms:accessRights. Data under a
+      restriction should not be published."
+
+  role_holder:
+    is_a: tenure_holder
+    slot_uri: heritageGraph:roleHolder
+    range: Actor
+    any_of:
+      - range: Person
+      - range: CasteGroup
+    description: "Person or caste group holding the hereditary duty during this tenure."
+  role_duty:
+    slot_uri: heritageGraph:roleDuty
+    range: string
+    description: "The ritual duty held (e.g. building the festival chariot, performing the daily worship)."
+  duty_for:
+    slot_uri: heritageGraph:dutyFor
+    range: RitualEvent
+    multivalued: true
+    description: "Ritual or festival the hereditary duty serves."
+  mandated_by:
+    slot_uri: heritageGraph:mandatedBy
+    range: Group
+    description: "Guthi or state body that mandates (and usually funds) the hereditary duty."
+  succession_rule:
+    slot_uri: heritageGraph:successionRule
+    range: string
+    description: "Rule by which the duty passes on (e.g. eldest son of the lineage; within the caste group)."
+  succeeds:
+    slot_uri: heritageGraph:succeeds
+    range: HereditaryRoleTenure
+    # a tenure does not succeed itself, and two tenures do not succeed each other
+    irreflexive: true
+    asymmetric: true
+    description: "Earlier tenure of the same hereditary office that this tenure succeeds."
+  custody_holder:
+    is_a: tenure_holder
+    slot_uri: heritageGraph:custodyHolder
+    range: Actor
+    description: "Actor (typically a Guthi) holding custody during the period."
+  custody_object:
+    slot_uri: heritageGraph:custodyObject
+    # base range for the OWL range: the union class (as sustains); a narrower
+    # base would type every object in custody as a PhysicalHeritageThing
+    range: AssertionSubject
+    any_of:
+      - range: PhysicalHeritageThing
+      - range: HumanMadeObject
+    description: "Structure or object in custody during the period (any heritage structure, element or
+      human-made object, e.g. a museum object)."
+  custody_opened_by:
+    is_a: tenure_opened_by
+    slot_uri: heritageGraph:custodyOpenedBy
+    range: TransferOfCustody
+    description: "Transfer of custody that began the period."
+  custody_closed_by:
+    is_a: tenure_closed_by
+    slot_uri: heritageGraph:custodyClosedBy
+    range: TransferOfCustody
+    description: "Transfer of custody that ended the period."
 
   archival_location:
     slot_uri: heritageGraph:archival_location

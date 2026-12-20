@@ -1,7 +1,7 @@
 // AUTO-GENERATED — do not edit by hand.
 // Source:  ontology/HeritageGraph.yaml + tools/ui-vizmap.yaml
 // Regen:   python3 tools/gen_heritage_viz_config.py
-// Hash:    32e9d7ec37774d65
+// Hash:    4e07165835016a3c
 //
 // This file is the single source of truth for graph-visualization ontology
 // config consumed by:
@@ -130,7 +130,7 @@ export const RELATION_LABELS: Record<string, string> = {
   tradition: 'tradition',  // heritageGraph:religious_tradition
   style: 'architectural style',  // heritageGraph:architectural_style
   type: 'type',  // crm:P2_has_type
-  structure_type: 'structure type',  // heritageGraph:structure_type
+  structure_type: 'structure type',  // heritageGraph:structureType
   ritual_type: 'ritual type',  // heritageGraph:ritualType
   festival_type: 'festival type',  // heritageGraph:festival_type
   guthi_type: 'guthi type',  // heritageGraph:guthiType

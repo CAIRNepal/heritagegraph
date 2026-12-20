@@ -1,0 +1,49 @@
+name: Ontology upstream release
+
+# Weekly: is there a HeritageGraph ontology release newer than the one merged
+# (ontology/ontology-lock.json)? If so, open one tracking issue.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Compare with the latest upstream release
+        id: status
+        run: |
+          set +e
+          out="$(python tools/ontology_version.py --check --latest --strict 2>&1)"
+          code=$?
+          echo "$out"
+          echo "$out" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "newer=$([ $code -ne 0 ] && echo "$out" | grep -q 'is newer than' && echo true || echo false)"
+            echo "message<<EOF"
+            echo "$out"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Open a tracking issue
+        if: steps.status.outputs.newer == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ steps.status.outputs.message }}
+        run: |
+          title="Ontology: a newer HeritageGraph upstream release is available"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "Tracking issue already open."
+            exit 0
+          fi
+          printf '%s\n\n%s\n' "$MESSAGE" "Steps: ontology/README.md, section \"Upstream merge\"." > body.md
+          gh issue create --title "$title" --body-file body.md --label needs-triage

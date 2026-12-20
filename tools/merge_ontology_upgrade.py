@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """One-shot merge of the upstream HeritageGraph ontology draft into the deployed schema.
 
-The upstream draft (``ontology/upstream/HeritageGraph-1.0.1-upstream.yaml``) rebuilds
+The upstream release (``ontology/upstream/HeritageGraph-<version>-upstream.yaml``; the
+one in use is pinned in ``ontology/ontology-lock.json``) rebuilds
 the schema around PROV-O and adds deep Kumari-tradition modelling, but it drops the
 platform-operational classes that ``tools/ui-classmap.yaml`` and the Django models
 still depend on. Swapping it in verbatim would silently remove registry keys, which
@@ -23,12 +24,13 @@ Splicing is textual so that upstream formatting, ordering and comments survive.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UPSTREAM = ROOT / "ontology" / "upstream" / "HeritageGraph-1.0.1-upstream.yaml"
+LOCK = ROOT / "ontology" / "ontology-lock.json"
 # Both inputs are pinned so the merge stays reproducible: the output overwrites the
 # live schema, so reading the baseline from there would feed the merge its own result.
 DEPLOYED = ROOT / "ontology" / "upstream" / "HeritageGraph-1.0.0-deployed.yaml"
@@ -74,16 +76,17 @@ RESTORE_SLOTS = [
 
 RESTORE_ENUMS = {"CulturalEntityCategoryEnum": "CulturalEntityCategory"}
 
-# The result is a superset of the deployed 1.1.0 schema, so it must not inherit the
-# upstream release's 1.0.1 (which would move the published version backwards).
-MERGED_VERSION = "1.2.0"
-MERGED_DESCRIPTION = (
-    '"An event-centric LinkML schema for representing Nepal cultural heritage '
-    "information, aligned with CIDOC-CRM and PROV-O through exact/broad mappings "
-    "and subproperty bridges. Enables provenance tracking, ritual-spatial-temporal "
-    "reasoning, and multi-calendar date representation. Merges the upstream "
-    'HeritageGraph 1.0.1 ontology release into the deployed platform schema."'
-)
+# The platform schema's own version and the upstream release it merges are both
+# read from ontology/ontology-lock.json, so the merge, the README and the forms
+# cannot disagree about which ontology is in use.
+def merged_description(upstream_version: str) -> str:
+    return (
+        '"An event-centric LinkML schema for representing cultural heritage '
+        "information, aligned with CIDOC-CRM and PROV-O through exact/broad mappings "
+        "and subproperty bridges. Enables provenance tracking, ritual-spatial-temporal "
+        "reasoning, and multi-calendar date representation. Merges the upstream "
+        f'HeritageGraph {upstream_version} ontology release into the deployed platform schema."'
+    )
 
 # Slots to re-attach to classes that survive the upgrade but lost them upstream.
 # Only those backing a real Django column, so the registry keeps driving the form.
@@ -238,16 +241,16 @@ def inject_meanings(
     return out
 
 
-def set_header(lines: list[str]) -> list[str]:
+def set_header(lines: list[str], version: str, description: str) -> list[str]:
     """Stamp the merged version and description over the upstream draft's."""
     out: list[str] = []
     i = 0
     while i < len(lines):
         line = lines[i]
         if line.startswith("version:"):
-            out.append(f"version: {MERGED_VERSION}")
+            out.append(f"version: {version}")
         elif line.startswith("description:"):
-            out.append(f"description: {MERGED_DESCRIPTION}")
+            out.append(f"description: {description}")
             # skip the draft's continuation lines
             i += 1
             while i < len(lines) and not re.match(r"^[A-Za-z_]+:", lines[i]):
@@ -256,7 +259,7 @@ def set_header(lines: list[str]) -> list[str]:
         else:
             out.append(line)
         i += 1
-    print(f"  stamped version {MERGED_VERSION}")
+    print(f"  stamped version {version}")
     return out
 
 
@@ -391,18 +394,22 @@ def restore_required(lines: list[str]) -> list[str]:
 
 
 def main() -> int:
-    for path in (UPSTREAM, DEPLOYED):
+    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    upstream = ROOT / lock["upstream"]["file"]
+    for path in (upstream, DEPLOYED):
         if not path.exists():
             print(f"error: merge input not found: {path}", file=sys.stderr)
             return 1
 
-    new = UPSTREAM.read_text().split("\n")
-    old = DEPLOYED.read_text().split("\n")
+    new = upstream.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    old = DEPLOYED.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
 
-    print("Merging upstream ontology draft into deployed schema")
+    print(f"Merging upstream ontology {lock['upstream']['version']} into deployed schema")
 
     meanings = meaning_map(old)
-    new = set_header(new)
+    new = set_header(
+        new, lock["platform_version"], merged_description(lock["upstream"]["version"])
+    )
     new = inject_meanings(new, meanings)
     new = merge_prefixes(new, old)
 
@@ -424,15 +431,25 @@ def main() -> int:
 
     # Restore operational classes.
     ob = section_bounds(old, "classes")
+    cs, ce = section_bounds(new, "classes")
+    upstream_classes = {
+        m.group(1) for line in new[cs:ce] if (m := re.match(r"^  (\w+):", line))
+    }
     blocks: list[str] = []
+    restored_classes = []
     for name in RESTORE_CLASSES:
+        # A newer upstream may define the class itself (1.1.0 adds Group); its
+        # definition wins, so the schema never carries two blocks of one name.
+        if name in upstream_classes:
+            continue
         blocks += ["", *rename_enum_refs(extract_block(old, ob, name))]
+        restored_classes.append(name)
     s, e = section_bounds(new, "classes")
     tail = e
     while tail > s and not new[tail - 1].strip():
         tail -= 1
     new = new[:tail] + blocks + new[tail:]
-    print(f"  restored {len(RESTORE_CLASSES)} classes: {RESTORE_CLASSES}")
+    print(f"  restored {len(restored_classes)} classes: {restored_classes}")
 
     # Restore slots.
     ob = section_bounds(old, "slots")
@@ -457,7 +474,7 @@ def main() -> int:
     new = reattach(new)
     new = restore_required(new)
 
-    OUT.write_text("\n".join(new).rstrip("\n") + "\n")
+    OUT.write_text("\n".join(new).rstrip("\n") + "\n", encoding="utf-8")
     print(f"\nwrote {OUT} ({len(new)} lines)")
     return 0
 

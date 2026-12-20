@@ -107,7 +107,7 @@ PREFIX schema: <http://schema.org/>
 SELECT DISTINCT ?structure ?structureLabel ?wkt ?image WHERE {
   ?structure a hg:ArchitecturalStructure ;
              crm:P55_has_current_location/hg:located_in* {{place}} ;
-             geo:asWKT ?wkt .
+             crm:P168_place_is_defined_by|geo:asWKT ?wkt .  # P168 since ontology 1.1.0; asWKT on older projections
   OPTIONAL { ?structure schema:image ?image }
   OPTIONAL { ?structure rdfs:label ?structureLabel FILTER(LANGMATCHES(LANG(?structureLabel), "en")) }
   OPTIONAL { ?structure rdfs:label ?structureLabel }  # no English label: any language
