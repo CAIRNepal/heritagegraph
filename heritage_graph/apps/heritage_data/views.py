@@ -69,6 +69,7 @@ from .permissions import (
     IsSchemaExtensionModerator,
     IsStaffOrExpertCurator,
 )
+from apps.cidoc_data.pagination import OptInLimitOffsetPagination
 from .contributor_terms import require_accepted as require_contributor_terms
 from .serializers import UserSerializer as _PublicUserSerializer
 from .serializers import *
@@ -2079,7 +2080,7 @@ class SchemaExtensionProposalViewSet(viewsets.ModelViewSet):
 
     queryset = SchemaExtensionProposal.objects.all().select_related("author")
     http_method_names = ["get", "post", "patch", "head", "options"]
-    pagination_class = None
+    pagination_class = OptInLimitOffsetPagination
 
     def get_serializer_class(self):
         if self.action == "create":
@@ -2095,6 +2096,9 @@ class SchemaExtensionProposalViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset().order_by("-created_at")
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            qs = qs.filter(status=status_filter)
         user = self.request.user
         if user.is_staff or user.groups.filter(name="Moderators").exists():
             return qs
@@ -2279,7 +2283,7 @@ class EntityProposalViewSet(viewsets.ModelViewSet):
         "materialized_cluster",
     ).all()
     http_method_names = ["get", "post", "patch", "head", "options"]
-    pagination_class = None
+    pagination_class = OptInLimitOffsetPagination
 
     def get_serializer_class(self):
         if self.action == "create":
@@ -2295,6 +2299,9 @@ class EntityProposalViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset().order_by("-created_at")
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            qs = qs.filter(status=status_filter)
         user = self.request.user
         if user.is_staff or user.groups.filter(name="Moderators").exists():
             return qs
@@ -2446,7 +2453,7 @@ class RelationshipProposalViewSet(viewsets.ModelViewSet):
         "materialized_assertion",
     ).all()
     http_method_names = ["get", "post", "patch", "head", "options"]
-    pagination_class = None
+    pagination_class = OptInLimitOffsetPagination
 
     def get_serializer_class(self):
         if self.action == "create":
@@ -2462,6 +2469,9 @@ class RelationshipProposalViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset().order_by("-created_at")
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            qs = qs.filter(status=status_filter)
         user = self.request.user
         if user.is_staff or user.groups.filter(name="Moderators").exists():
             return qs

@@ -11,6 +11,10 @@ import { toast } from 'sonner';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useUserRoles } from '@/hooks/use-user-roles';
+import { ListPager } from '@/components/list-pager';
+import { limitOffsetSearchParams, totalPages } from '@/lib/drf-pagination';
+
+const PAGE_SIZE = 10;
 
 interface ProposalRow {
   id: string;
@@ -25,6 +29,8 @@ export default function SchemaExtensionsListPage() {
   const router = useRouter();
   const { isReviewer } = useUserRoles();
   const [rows, setRows] = useState<ProposalRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const api = getPublicApiUrl();
 
@@ -40,19 +46,22 @@ export default function SchemaExtensionsListPage() {
     try {
       setLoading(true);
       const data = await apiFetchJson<
-        ProposalRow[] | { results?: ProposalRow[] }
-      >(`${api}/data/api/schema-extension-proposals/`, { headers: headers() });
-      setRows(
-        Array.isArray(data)
-          ? data
-          : (data as { results?: ProposalRow[] }).results ?? [],
+        ProposalRow[] | { count?: number; results?: ProposalRow[] }
+      >(
+        `${api}/data/api/schema-extension-proposals/?${limitOffsetSearchParams(page, PAGE_SIZE)}`,
+        { headers: headers() },
+      );
+      const list = Array.isArray(data) ? data : (data.results ?? []);
+      setRows(list);
+      setTotal(
+        Array.isArray(data) ? list.length : ((data as { count?: number }).count ?? list.length),
       );
     } catch (e) {
       toast.error(getApiErrorMessage(e, 'Could not load proposals.'));
     } finally {
       setLoading(false);
     }
-  }, [api, headers]);
+  }, [api, headers, page]);
 
   useEffect(() => {
     if (status === 'authenticated') void load();
@@ -113,6 +122,14 @@ export default function SchemaExtensionsListPage() {
               ))}
             </ul>
           )}
+          <ListPager
+            page={page}
+            pages={totalPages(total, PAGE_SIZE)}
+            onPage={setPage}
+            total={total}
+            pageSize={PAGE_SIZE}
+            busy={loading}
+          />
         </CardContent>
       </Card>
     </div>

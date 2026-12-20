@@ -87,6 +87,21 @@ curl -H "Authorization: Bearer <token>" \
   "http://backend.localhost/api/v1/data/activities/?limit=20&username=alice"
 ```
 
+### Pagination
+
+List endpoints use limit/offset pagination (default 20, maximum 100 on CIDOC routes) and return
+`{count, next, previous, results}`. Pass `limit` and `offset` to page through results.
+
+`/data/entity-proposals/`, `/data/relationship-proposals/` and `/data/schema-extension-proposals/`
+paginate only when the request carries `limit` or `offset`; otherwise they return a plain array,
+so older clients keep working. All three accept `?status=` (for example `status=submitted`), applied
+before paging. `/data/review-queue/` pages with `page` and `limit` instead (default 10, maximum 100).
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  "http://backend.localhost/api/v1/data/entity-proposals/?status=submitted&limit=10&offset=0"
+```
+
 ### Using the legacy API (still supported)
 
 ```bash

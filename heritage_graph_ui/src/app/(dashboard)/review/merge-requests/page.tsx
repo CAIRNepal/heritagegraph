@@ -9,6 +9,8 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fadeInUp } from "@/lib/design";
+import { ListPager } from "@/components/list-pager";
+import { limitOffsetSearchParams, totalPages } from "@/lib/drf-pagination";
 
 interface MergeRequestSummary {
   id: string;
@@ -28,20 +30,29 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: "bg-destructive/10 text-destructive",
 };
 
+const PAGE_SIZE = 10;
+
 export default function MergeRequestsPage() {
   const { data: session } = useSession();
   const [items, setItems] = useState<MergeRequestSummary[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!session?.accessToken) return;
-    fetch(`${dataApiPath("merge-requests")}/`, {
+    setLoading(true);
+    fetch(`${dataApiPath("merge-requests")}/?${limitOffsetSearchParams(page, PAGE_SIZE)}`, {
       headers: { Authorization: `Bearer ${session.accessToken}` },
     })
       .then((r) => r.json())
-      .then((d) => setItems(Array.isArray(d) ? d : d.results ?? []))
+      .then((d) => {
+        const list = Array.isArray(d) ? d : d.results ?? [];
+        setItems(list);
+        setTotal(Array.isArray(d) ? list.length : d.count ?? list.length);
+      })
       .finally(() => setLoading(false));
-  }, [session]);
+  }, [session, page]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6">
@@ -93,6 +104,15 @@ export default function MergeRequestsPage() {
           </Link>
         </motion.div>
       ))}
+
+      <ListPager
+        page={page}
+        pages={totalPages(total, PAGE_SIZE)}
+        onPage={setPage}
+        total={total}
+        pageSize={PAGE_SIZE}
+        busy={loading}
+      />
     </div>
   );
 }

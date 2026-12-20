@@ -162,7 +162,13 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
         onFocus={(e) => replayBrandMotion(e.currentTarget)}
       >
         <BrandMark animated compact className="h-10 w-auto" />
-        <Wordmark className="hidden text-2xl leading-none @[30rem]/header:inline" />
+        {withSidebarTrigger ? (
+          <span className="hidden font-serif text-2xl leading-none font-semibold tracking-[0.12em] text-brand-crimson uppercase @[30rem]/header:inline">
+            {t('curatorWordmark')}
+          </span>
+        ) : (
+          <Wordmark className="hidden text-2xl leading-none @[30rem]/header:inline" />
+        )}
       </Link>
     </div>
   );

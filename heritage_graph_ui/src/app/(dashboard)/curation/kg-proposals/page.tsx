@@ -14,6 +14,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useUserRoles } from '@/hooks/use-user-roles';
+import { limitOffsetSearchParams, totalPages, type PaginatedResponse } from '@/lib/drf-pagination';
+import { ListPager } from '@/components/list-pager';
+
+const PAGE_SIZE = 10;
 
 type EntityProposalRow = {
   id: string;
@@ -44,6 +48,10 @@ export default function KgProposalsModerationPage() {
   const [tab, setTab] = useState('entity');
   const [entities, setEntities] = useState<EntityProposalRow[]>([]);
   const [relations, setRelations] = useState<RelationshipProposalRow[]>([]);
+  const [entityTotal, setEntityTotal] = useState(0);
+  const [relationTotal, setRelationTotal] = useState(0);
+  const [entityPage, setEntityPage] = useState(1);
+  const [relationPage, setRelationPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [rejectComment, setRejectComment] = useState('');
 
@@ -51,16 +59,23 @@ export default function KgProposalsModerationPage() {
     if (!token || !isModerator) return;
     setLoading(true);
     try {
+      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
+      const eQuery = limitOffsetSearchParams(entityPage, PAGE_SIZE, { status: 'submitted' });
+      const rQuery = limitOffsetSearchParams(relationPage, PAGE_SIZE, { status: 'submitted' });
       const [eList, rList] = await Promise.all([
-        apiFetchJson<EntityProposalRow[]>(`${base}/api/v1/data/entity-proposals/`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-        }),
-        apiFetchJson<RelationshipProposalRow[]>(`${base}/api/v1/data/relationship-proposals/`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-        }),
+        apiFetchJson<PaginatedResponse<EntityProposalRow>>(
+          `${base}/api/v1/data/entity-proposals/?${eQuery}`,
+          { headers },
+        ),
+        apiFetchJson<PaginatedResponse<RelationshipProposalRow>>(
+          `${base}/api/v1/data/relationship-proposals/?${rQuery}`,
+          { headers },
+        ),
       ]);
-      setEntities((Array.isArray(eList) ? eList : []).filter((x) => x.status === 'submitted'));
-      setRelations((Array.isArray(rList) ? rList : []).filter((x) => x.status === 'submitted'));
+      setEntities(eList.results ?? []);
+      setEntityTotal(eList.count ?? 0);
+      setRelations(rList.results ?? []);
+      setRelationTotal(rList.count ?? 0);
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Could not load proposals.'));
       setEntities([]);
@@ -68,7 +83,7 @@ export default function KgProposalsModerationPage() {
     } finally {
       setLoading(false);
     }
-  }, [base, isModerator, token]);
+  }, [base, isModerator, token, entityPage, relationPage]);
 
   useEffect(() => {
     if (token && isModerator) void load();
@@ -193,8 +208,8 @@ export default function KgProposalsModerationPage() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="entity">Entity ({entities.length})</TabsTrigger>
-          <TabsTrigger value="relationship">Relationship ({relations.length})</TabsTrigger>
+          <TabsTrigger value="entity">Entity ({entityTotal})</TabsTrigger>
+          <TabsTrigger value="relationship">Relationship ({relationTotal})</TabsTrigger>
         </TabsList>
         <TabsContent value="entity" className="mt-4 space-y-3">
           {loading ? (
@@ -221,6 +236,14 @@ export default function KgProposalsModerationPage() {
               </Card>
             ))
           )}
+          <ListPager
+            page={entityPage}
+            pages={totalPages(entityTotal, PAGE_SIZE)}
+            onPage={setEntityPage}
+            total={entityTotal}
+            pageSize={PAGE_SIZE}
+            busy={loading}
+          />
         </TabsContent>
         <TabsContent value="relationship" className="mt-4 space-y-3">
           {loading ? (
@@ -250,6 +273,14 @@ export default function KgProposalsModerationPage() {
               </Card>
             ))
           )}
+          <ListPager
+            page={relationPage}
+            pages={totalPages(relationTotal, PAGE_SIZE)}
+            onPage={setRelationPage}
+            total={relationTotal}
+            pageSize={PAGE_SIZE}
+            busy={loading}
+          />
         </TabsContent>
       </Tabs>
 
