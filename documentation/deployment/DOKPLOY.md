@@ -80,11 +80,11 @@ LANDING_SERVER_KEY=<generated>
 
 # --- MCP server (optional; see "MCP server" below) ---
 SPARQL_SERVICE_KEY=<generated>          # same value reaches backend and mcp
-MCP_API_KEYS=<generated>[,<generated>...]
-MCP_ADMIN_KEYS=<generated>
+MCP_ADMIN_KEYS=<generated>                  # curators only; see the MCP server section
 
 # --- Optional ---
-OPENROUTER_API_KEY=<key>                    # in-app assistant and the MCP server's generated queries
+MCP_API_KEYS=<generated>[,<generated>...]   # empty leaves the MCP server open to anyone (the default)
+OPENROUTER_API_KEY=<key>                    # in-app assistant only; the MCP server holds no LLM key
 OPENROUTER_MODEL_STANDARD=anthropic/claude-3-5-haiku-20241022
 ```
 
@@ -288,14 +288,22 @@ Code and settings: [`heritagegraph_mcp/`](https://github.com/CAIRNepal/heritageg
    - `SPARQL_SERVICE_KEY`: shared by `backend` and `mcp`. The server's queries
      then use one bucket at `THROTTLE_SPARQL_SERVICE` (600/min) instead of the
      per-IP `THROTTLE_SPARQL` (20/min), which all its users would otherwise share.
-   - `MCP_API_KEYS`: comma-separated keys clients send as
-     `Authorization: Bearer <key>`. Empty serves read-only to anyone.
+   - `MCP_API_KEYS` (optional): comma-separated keys clients send as
+     `Authorization: Bearer <key>`. Empty serves read-only to anyone, which is
+     the intended setup for a public read-only graph: the rate limits protect
+     the backend. Set keys only to identify or cut off a caller.
    - `MCP_ADMIN_KEYS`: curator keys, the only ones that may approve generated
      queries with `hg_save_query`.
-2. **LLM.** Questions no predefined query answers are written by an LLM through
-   OpenRouter with the assistant's `OPENROUTER_API_KEY` and model
-   (`MCP_LLM_MODEL` overrides it), at most `MCP_LLM_DAILY_BUDGET` calls a day
-   (500). Without a key the server still answers with predefined queries.
+2. **LLM: the client's own.** `HG_LLM_PROVIDER` defaults to `sampling`, so the
+   server is a set of tools over the graph and holds no LLM key. Questions that
+   no predefined query answers are written by the connected client's own model
+   (MCP sampling). A client that does not support
+   sampling still gets predefined queries, plus the plain tools (`hg_search`,
+   `hg_describe`, `hg_ontology`, `hg_sparql`) for its own model to use.
+   `MCP_LLM_DAILY_BUDGET` is `0` (unlimited): the budget also counts sampling
+   calls, which are the client's own. To run a model on the server instead, set `MCP_LLM_PROVIDER=openrouter`,
+   `OPENROUTER_API_KEY` (and optionally `MCP_LLM_MODEL`) and give
+   `MCP_LLM_DAILY_BUDGET` a number.
 3. **Domain.** Add a domain on `heritagegraph.cair-nepal.org` with path `/mcp` →
    `mcp` port **8080**, HTTPS on, and leave **Strip path** off: the server serves
    `/mcp` itself. Only `/mcp` is public on that host; `/healthz`, `/readyz` and
@@ -309,7 +317,7 @@ Code and settings: [`heritagegraph_mcp/`](https://github.com/CAIRNepal/heritageg
    # from inside the network (Dokploy terminal on the backend service):
    curl -s http://mcp:8080/readyz   # {"ok": true, ...}
    # from anywhere: only /mcp is public, so skip the health probes
-   python heritagegraph_mcp/scripts/smoke_http.py https://heritagegraph.cair-nepal.org --mcp-only --key <one MCP_API_KEYS key>
+   python heritagegraph_mcp/scripts/smoke_http.py https://heritagegraph.cair-nepal.org --mcp-only   # add --key <key> only if MCP_API_KEYS is set
    ```
 
    `/readyz` answers 503 when the server cannot read the graph through the

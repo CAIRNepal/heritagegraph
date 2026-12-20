@@ -387,6 +387,9 @@ services:
       # The public hostname(s) the mcp service is reached on; other Host headers get 421.
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-heritagegraph.cair-nepal.org}
       MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+      # Shown on the connect page a browser gets at /mcp.
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-https://heritagegraph.cair-nepal.org/mcp}
+      MCP_DOCS_URL: ${MCP_DOCS_URL:-}
       # Traefik reaches the container over a private Docker network; its
       # X-Forwarded-For gives each caller their own rate limit.
       MCP_TRUSTED_PROXIES: ${MCP_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
@@ -394,16 +397,19 @@ services:
       # Prometheus scrapes mcp:8080 on the internal network; that Host never
       # arrives through Traefik, so it needs no token.
       MCP_METRICS_HOSTS: mcp:8080
-      # Natural-language questions that no predefined query answers are
-      # written by an LLM through OpenRouter, the assistant's key. Without a
-      # key the server still answers with predefined queries.
+      # The server is a set of tools and holds no LLM key. By default it uses
+      # MCP sampling: questions that no predefined query answers are written by
+      # the connected client's own model. A client without sampling still gets
+      # predefined queries. To run a model on the server instead, set
+      # MCP_LLM_PROVIDER=openrouter, OPENROUTER_API_KEY and a MCP_LLM_DAILY_BUDGET.
       HG_NL_MODE: ${MCP_NL_MODE:-hybrid}
-      HG_LLM_PROVIDER: ${MCP_LLM_PROVIDER:-openrouter}
+      HG_LLM_PROVIDER: ${MCP_LLM_PROVIDER:-sampling}
       HG_LLM_API_KEY: ${OPENROUTER_API_KEY:-}
       HG_LLM_MODEL: ${MCP_LLM_MODEL:-${OPENROUTER_MODEL_STANDARD:-anthropic/claude-3-5-haiku-20241022}}
       HG_LLM_REFERER: ${OPENROUTER_HTTP_REFERER:-}
       HG_LLM_TITLE: HeritageGraph MCP
-      MCP_LLM_DAILY_BUDGET: ${MCP_LLM_DAILY_BUDGET:-500}
+      # 0 = unlimited. The budget also counts sampling calls, which are the client's own.
+      MCP_LLM_DAILY_BUDGET: ${MCP_LLM_DAILY_BUDGET:-0}
       # Generated queries wait for a curator (hg_save_query with an admin key).
       HG_AUTO_LEARN: "false"
       MCP_LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}

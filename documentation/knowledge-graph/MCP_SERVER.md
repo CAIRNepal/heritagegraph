@@ -11,31 +11,46 @@ The code is in [`heritagegraph_mcp/`](https://github.com/CAIRNepal/heritagegraph
 ## Connect
 
 The hosted server's address is shown on the site's **Methods** page once it is
-deployed. With an API key from the HeritageGraph team:
+deployed. The hosted server is open to read: no key is needed unless the team
+turns keys on, in which case you send one as a bearer token.
 
 ```bash
-claude mcp add --transport http heritagegraph https://heritagegraph.cair-nepal.org/mcp \
-  --header "Authorization: Bearer <key>"
+claude mcp add --transport http heritagegraph https://heritagegraph.cair-nepal.org/mcp
+# if keys are required, add:  --header "Authorization: Bearer <key>"
 ```
 
-For other clients, use the streamable HTTP endpoint `/mcp` with the same
-header. To run the server on your own machine against the bundled data:
+For other clients, use the streamable HTTP endpoint `/mcp`, with the same
+header when a key is required. To run the server on your own machine against the bundled data:
 
 ```bash
 cd heritagegraph_mcp && pip install -e . && claude mcp add heritagegraph -- python -m heritagegraph_mcp
 ```
 
+Open the address in a browser to see a page that explains how to connect.
+
 ## Tools
 
 | Tool | Use |
 | --- | --- |
-| `hg_ask` | A question in plain language. Uses a predefined query when one fits; otherwise, with an LLM configured, writes and checks a new one. |
+| `hg_ask` | A question in plain language. Uses a predefined query when one fits; otherwise your client's own model writes and checks a new one (see below). |
 | `hg_search` | Find records by name, in any language. |
 | `hg_describe` | Everything the graph says about one record, with its source. |
 | `hg_qa_list`, `hg_qa_run` | Browse and run the predefined questions. |
 | `hg_sparql` | Run a read-only SPARQL query of your own. |
 | `hg_ontology` | Look up a class or property. |
 | `hg_status` | What the server is connected to, and its limits. |
+
+## Which model answers
+
+The server provides tools and data; the language model is yours. It calls no LLM of its own. When `hg_ask` needs a model, to write a
+query no predefined one covers, to pick between close matches or to summarise
+rows, it asks **your client's model** through MCP sampling, so the assistant you
+already use does the reasoning. This needs a client that supports
+sampling (Claude Code and Claude Desktop do), and you may be asked to approve
+each request. Without sampling, `hg_ask` still answers from the predefined
+queries and returns the rows unsummarised. Your own model can also use the
+plain tools (`hg_search`, `hg_describe`, `hg_ontology`, `hg_sparql`) to
+write and run its own queries; the server checks them before they run.
 
 ## What an answer contains
 

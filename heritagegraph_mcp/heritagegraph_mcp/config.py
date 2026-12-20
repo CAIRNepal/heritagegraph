@@ -91,6 +91,11 @@ class Settings:
         "HG_PLATFORM_API_URL", _platform_origin(_env("HG_SPARQL_ENDPOINT"))))
     # The site whose /records/<segment>/<pk> pages answers link to.
     site_url: str = field(default_factory=lambda: _env("HG_SITE_URL", "https://heritagegraph.xyz"))
+    # The address clients connect to, shown on the page a browser gets at /mcp.
+    public_url: str = field(
+        default_factory=lambda: _env("MCP_PUBLIC_URL", "https://heritagegraph.cair-nepal.org/mcp")
+    )
+    docs_url: str = field(default_factory=lambda: _env("MCP_DOCS_URL", ""))
     record_sources_ttl_s: float = field(default_factory=lambda: _float("HG_RECORD_SOURCES_TTL_S", 600.0))
 
     # --- ontology (always parsed locally; drives NL->SPARQL grounding) --------

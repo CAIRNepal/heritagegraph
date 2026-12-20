@@ -12,6 +12,8 @@ import hmac
 import json
 from typing import Any, Awaitable, Callable, Dict, Iterable, List
 
+from .connect_page import ConnectPageMiddleware
+
 Scope = Dict[str, Any]
 Receive = Callable[[], Awaitable[Dict[str, Any]]]
 Send = Callable[[Dict[str, Any]], Awaitable[None]]
@@ -62,10 +64,16 @@ class ApiKeyMiddleware:
 
 
 def build_app(mcp, settings) -> ASGIApp:
-    """The streamable-HTTP app with the key check in front of the MCP path."""
+    """The streamable-HTTP app with the key check in front of the MCP path.
+
+    A browser opening the MCP path gets the connect page, ahead of the key
+    check; MCP clients are not affected."""
     app = mcp.streamable_http_app()
     keys = list(settings.api_keys) + list(settings.admin_keys)
-    return ApiKeyMiddleware(app, keys, protected=(mcp.settings.streamable_http_path,))
+    path = mcp.settings.streamable_http_path
+    guarded = ApiKeyMiddleware(app, keys, protected=(path,))
+    return ConnectPageMiddleware(guarded, path, settings.public_url, bool([k for k in keys if k]),
+                                 docs_url=settings.docs_url)
 
 
 def serve(mcp, settings) -> None:  # pragma: no cover - starts a server

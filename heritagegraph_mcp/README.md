@@ -274,7 +274,7 @@ The paths below other than `/mcp` are for the internal network.
 
 | Path | What it answers |
 | --- | --- |
-| `/mcp` | The MCP endpoint (streamable HTTP). 401 without a valid key when `MCP_API_KEYS` is set. |
+| `/mcp` | The MCP endpoint (streamable HTTP). 401 without a valid key when `MCP_API_KEYS` is set. A browser (`GET` asking for `text/html`) gets a static connect page instead, shown before the key check; `MCP_PUBLIC_URL` sets the address it displays (`connect_page.py`). |
 | `/healthz` | 200 while the process runs. The container health check. |
 | `/readyz` | 200 when one `ASK` against the graph works, else 503 with the reason. |
 | `/metrics` | Prometheus counters: calls per tool and outcome, time per tool, LLM use and budget, whether the platform API answered. Only with `MCP_METRICS_TOKEN` as a bearer token, or for a Host in `MCP_METRICS_HOSTS` (the internal `mcp:8080` Prometheus scrapes). Otherwise 404. |
@@ -283,7 +283,10 @@ Each tool call is logged as one line: tool, outcome, time and a short hash of
 the caller (`MCP_LOG_JSON=true` for JSON lines). Questions, queries, keys and
 results are not logged.
 
-Without an LLM key the server still starts and answers with predefined
+The hosted deployment uses `HG_LLM_PROVIDER=sampling`: the server holds no LLM key,
+and questions needing a model go to the connected client's own model. Set
+`MCP_LLM_DAILY_BUDGET=0` with it, since the budget also counts sampling calls.
+Without any LLM the server still starts and answers with predefined
 queries; `hg_status` shows why the LLM is off (`nl.llm_error`).
 
 To check a deployment: `python scripts/smoke_http.py https://heritagegraph.cair-nepal.org --mcp-only --key <key>`
