@@ -63,12 +63,12 @@ describe('methods page: AI assistant section', () => {
   });
 
   it('is placed on the page once configured', async () => {
-    vi.stubEnv('NEXT_PUBLIC_MCP_URL', 'https://mcp.heritagegraph.xyz/mcp');
+    vi.stubEnv('NEXT_PUBLIC_MCP_URL', 'https://heritagegraph.cair-nepal.org/mcp');
     const page = await MethodsPage();
     const found = (node: unknown): boolean => {
       if (!node || typeof node !== 'object') return false;
       const el = node as { type?: unknown; props?: { url?: string; children?: unknown } };
-      if (el.type === McpSection) return el.props?.url === 'https://mcp.heritagegraph.xyz/mcp';
+      if (el.type === McpSection) return el.props?.url === 'https://heritagegraph.cair-nepal.org/mcp';
       const kids = el.props?.children;
       return Array.isArray(kids) ? kids.some(found) : found(kids);
     };
@@ -76,14 +76,14 @@ describe('methods page: AI assistant section', () => {
   });
 
   it('documents the server: details, connection, tools, limits, accuracy', async () => {
-    const html = renderToStaticMarkup(await McpSection({ url: 'https://mcp.heritagegraph.xyz/mcp' }));
+    const html = renderToStaticMarkup(await McpSection({ url: 'https://heritagegraph.cair-nepal.org/mcp' }));
     const a = en.methods.assistant;
     expect(html).toContain('id="ai-assistant"');
     for (const heading of [a.heading, a.server.heading, a.connect.heading, a.examples.heading,
       a.tools.heading, a.answers.heading, a.limits.heading, a.accuracy.heading]) {
       expect(html).toContain(heading.replace(/'/g, '&#x27;'));
     }
-    expect(html).toContain('claude mcp add --transport http heritagegraph https://mcp.heritagegraph.xyz/mcp');
+    expect(html).toContain('claude mcp add --transport http heritagegraph https://heritagegraph.cair-nepal.org/mcp');
     expect(html).toContain('mailto:info@cair-nepal.org');
     for (const tool of Object.keys(a.tools.list)) expect(html).toContain(tool);
     expect(html).toContain('20 of 25 questions');

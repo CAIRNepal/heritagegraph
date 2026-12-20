@@ -365,7 +365,8 @@ services:
   # MCP server (heritagegraph_mcp/): lets AI assistants query the public
   # graph. It reads graph/public through the backend's CARE SPARQL proxy,
   # never Oxigraph directly, so it sees exactly what anonymous visitors see.
-  # Domain in Dokploy: mcp host -> mcp : 8080 (clients connect to /mcp).
+  # Domain in Dokploy: host heritagegraph.cair-nepal.org, path /mcp (do not strip
+  # the prefix) -> mcp : 8080. Clients connect to https://heritagegraph.cair-nepal.org/mcp.
   # Set MCP_API_KEYS to require a key; empty serves read-only to anyone.
   # ---------------------------------------------------------------
   mcp:
@@ -383,8 +384,8 @@ services:
       HG_SITE_URL: ${MCP_SITE_URL:-https://heritagegraph.xyz}
       MCP_API_KEYS: ${MCP_API_KEYS:-}
       MCP_ADMIN_KEYS: ${MCP_ADMIN_KEYS:-}
-      # The public hostname(s) of the mcp domain; other Host headers get 421.
-      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-mcp.heritagegraph.xyz}
+      # The public hostname(s) the mcp service is reached on; other Host headers get 421.
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-heritagegraph.cair-nepal.org}
       MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
       # Traefik reaches the container over a private Docker network; its
       # X-Forwarded-For gives each caller their own rate limit.

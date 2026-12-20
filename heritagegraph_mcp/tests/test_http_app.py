@@ -86,20 +86,20 @@ def test_no_allowed_hosts_keeps_the_sdk_default():
 
 
 def test_an_allowed_host_is_answered(monkeypatch):
-    app = _secured_app(monkeypatch, ["mcp.heritagegraph.xyz"])
-    with TestClient(app, base_url="https://mcp.heritagegraph.xyz") as c:
+    app = _secured_app(monkeypatch, ["heritagegraph.cair-nepal.org"])
+    with TestClient(app, base_url="https://heritagegraph.cair-nepal.org") as c:
         assert c.post("/mcp", json=INIT, headers=HEADERS).status_code == 200
 
 
 def test_another_host_is_refused(monkeypatch):
-    app = _secured_app(monkeypatch, ["mcp.heritagegraph.xyz"])
+    app = _secured_app(monkeypatch, ["heritagegraph.cair-nepal.org"])
     with TestClient(app, base_url="https://evil.example") as c:
         assert c.post("/mcp", json=INIT, headers=HEADERS).status_code == 421
 
 
 def test_browser_origins_must_be_listed(monkeypatch):
-    app = _secured_app(monkeypatch, ["mcp.heritagegraph.xyz"], ["https://heritagegraph.xyz"])
-    with TestClient(app, base_url="https://mcp.heritagegraph.xyz") as c:
+    app = _secured_app(monkeypatch, ["heritagegraph.cair-nepal.org"], ["https://heritagegraph.xyz"])
+    with TestClient(app, base_url="https://heritagegraph.cair-nepal.org") as c:
         ok = c.post("/mcp", json=INIT, headers={**HEADERS, "origin": "https://heritagegraph.xyz"})
         bad = c.post("/mcp", json=INIT, headers={**HEADERS, "origin": "https://evil.example"})
     assert ok.status_code == 200 and bad.status_code == 403
@@ -167,5 +167,5 @@ def test_metrics_answer_the_internal_host_without_a_token(monkeypatch):
     monkeypatch.setattr(server.S, "metrics_hosts", ["mcp:8080"])
     with TestClient(_app(monkeypatch), base_url="http://mcp:8080") as c:
         assert c.get("/metrics").status_code == 200
-    with TestClient(_app(monkeypatch), base_url="https://mcp.heritagegraph.xyz") as c:
+    with TestClient(_app(monkeypatch), base_url="https://heritagegraph.cair-nepal.org") as c:
         assert c.get("/metrics").status_code == 404

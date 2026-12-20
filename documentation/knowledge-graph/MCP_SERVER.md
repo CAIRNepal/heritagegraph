@@ -14,7 +14,7 @@ The hosted server's address is shown on the site's **Methods** page once it is
 deployed. With an API key from the HeritageGraph team:
 
 ```bash
-claude mcp add --transport http heritagegraph https://mcp.heritagegraph.xyz/mcp \
+claude mcp add --transport http heritagegraph https://heritagegraph.cair-nepal.org/mcp \
   --header "Authorization: Bearer <key>"
 ```
 

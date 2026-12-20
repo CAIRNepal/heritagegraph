@@ -145,7 +145,7 @@ export function publicSparqlEndpoint(apiBase: string): string {
 
 /**
  * The hosted MCP server AI assistants connect to, when one is deployed
- * (NEXT_PUBLIC_MCP_URL, e.g. https://mcp.heritagegraph.xyz/mcp). Null when it
+ * (NEXT_PUBLIC_MCP_URL, e.g. https://heritagegraph.cair-nepal.org/mcp). Null when it
  * is not set, so pages say nothing about a server that does not exist.
  */
 export function mcpEndpoint(): string | null {

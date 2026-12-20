@@ -1,6 +1,7 @@
 # Smoke-test the deployed MCP server (run by hand after a deploy).
 #
-# Setup: repository variable MCP_URL (e.g. https://mcp.heritagegraph.xyz) and,
+# Setup: repository variable MCP_URL (the origin, e.g. https://heritagegraph.cair-nepal.org;
+# the server is routed at /mcp on that host, so the check runs with --mcp-only) and,
 # when the server requires keys, repository secret MCP_SMOKE_KEY holding one
 # of its MCP_API_KEYS.
 
@@ -24,4 +25,4 @@ jobs:
         run: |
           if [ -z "${MCP_URL:-}" ]; then echo "Set the MCP_URL repository variable."; exit 1; fi
           pip install "mcp>=1.25.0,<2" httpx
-          python heritagegraph_mcp/scripts/smoke_http.py "$MCP_URL" ${MCP_SMOKE_KEY:+--key "$MCP_SMOKE_KEY"}
+          python heritagegraph_mcp/scripts/smoke_http.py "$MCP_URL" --mcp-only ${MCP_SMOKE_KEY:+--key "$MCP_SMOKE_KEY"}

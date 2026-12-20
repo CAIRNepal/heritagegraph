@@ -13,7 +13,7 @@ describe('mcpEndpoint', () => {
   });
 
   it('is the configured URL, trimmed', () => {
-    vi.stubEnv('NEXT_PUBLIC_MCP_URL', ' https://mcp.heritagegraph.xyz/mcp ');
-    expect(mcpEndpoint()).toBe('https://mcp.heritagegraph.xyz/mcp');
+    vi.stubEnv('NEXT_PUBLIC_MCP_URL', ' https://heritagegraph.cair-nepal.org/mcp ');
+    expect(mcpEndpoint()).toBe('https://heritagegraph.cair-nepal.org/mcp');
   });
 });

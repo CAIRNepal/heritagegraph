@@ -268,6 +268,10 @@ repository root (deploy steps: `documentation/deployment/DOKPLOY.md`). It reads
 `HG_PLATFORM_SERVICE_KEY` (the platform's `SPARQL_SERVICE_KEY`) so its queries
 share one platform throttle bucket instead of the per-IP limit of 20 a minute.
 
+Publicly it is reached at `https://heritagegraph.cair-nepal.org/mcp`: a path route on the
+site's host, so `/mcp` is the only path exposed there and `MCP_ALLOWED_HOSTS` is that host.
+The paths below other than `/mcp` are for the internal network.
+
 | Path | What it answers |
 | --- | --- |
 | `/mcp` | The MCP endpoint (streamable HTTP). 401 without a valid key when `MCP_API_KEYS` is set. |
@@ -282,12 +286,14 @@ results are not logged.
 Without an LLM key the server still starts and answers with predefined
 queries; `hg_status` shows why the LLM is off (`nl.llm_error`).
 
-To check a deployment: `python scripts/smoke_http.py https://<mcp host> --key <key>`
+To check a deployment: `python scripts/smoke_http.py https://heritagegraph.cair-nepal.org --mcp-only --key <key>`
+(`--mcp-only` because only `/mcp` is routed publicly on that host; omit it on a server whose
+`/healthz` and `/readyz` you can reach)
 (or `make mcp-smoke`, or the manual **MCP smoke test** workflow).
 
 Client configuration: see `mcp.config.example.json`. For Claude Code, locally:
 `claude mcp add heritagegraph -- python -m heritagegraph_mcp`; the hosted server:
-`claude mcp add --transport http heritagegraph https://mcp.heritagegraph.xyz/mcp --header "Authorization: Bearer <key>"`.
+`claude mcp add --transport http heritagegraph https://heritagegraph.cair-nepal.org/mcp --header "Authorization: Bearer <key>"`.
 
 ## Tests and evaluation
 

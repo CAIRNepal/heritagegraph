@@ -27,7 +27,7 @@ def test_an_open_hosted_server_is_warned_about():
 
 def test_a_configured_hosted_server_is_quiet_and_shows_no_secrets():
     s = _settings(transport="streamable-http", host="0.0.0.0", api_keys=["k-secret-1"],
-                  admin_keys=["a-secret"], allowed_hosts=["mcp.heritagegraph.xyz"],
+                  admin_keys=["a-secret"], allowed_hosts=["heritagegraph.cair-nepal.org"],
                   trusted_proxies=["10.0.0.0/8"], kg_backend="sparql",
                   platform_api_url="http://backend:8000", platform_service_key="svc-secret")
     lines = startup_report(s)

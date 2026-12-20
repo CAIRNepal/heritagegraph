@@ -296,21 +296,27 @@ Code and settings: [`heritagegraph_mcp/`](https://github.com/CAIRNepal/heritageg
    OpenRouter with the assistant's `OPENROUTER_API_KEY` and model
    (`MCP_LLM_MODEL` overrides it), at most `MCP_LLM_DAILY_BUDGET` calls a day
    (500). Without a key the server still answers with predefined queries.
-3. **Domain.** Add `mcp.<your domain>` → `mcp` port **8080**, HTTPS on. If it is
-   not `mcp.heritagegraph.xyz`, set `MCP_ALLOWED_HOSTS` to it: other Host
-   headers get 421. Clients connect to `https://mcp.<your domain>/mcp`.
+3. **Domain.** Add a domain on `heritagegraph.cair-nepal.org` with path `/mcp` →
+   `mcp` port **8080**, HTTPS on, and leave **Strip path** off: the server serves
+   `/mcp` itself. Only `/mcp` is public on that host; `/healthz`, `/readyz` and
+   `/metrics` stay on the internal network. If the host is different, set
+   `MCP_ALLOWED_HOSTS` to it: other Host headers get 421. Clients connect to
+   `https://heritagegraph.cair-nepal.org/mcp`. Set `NEXT_PUBLIC_MCP_URL` to that
+   address so `/methods` shows it.
 4. **Check it.**
 
    ```bash
-   curl -s https://mcp.<your domain>/readyz   # {"ok": true, ...}
-   python heritagegraph_mcp/scripts/smoke_http.py https://mcp.<your domain> --key <one MCP_API_KEYS key>
+   # from inside the network (Dokploy terminal on the backend service):
+   curl -s http://mcp:8080/readyz   # {"ok": true, ...}
+   # from anywhere: only /mcp is public, so skip the health probes
+   python heritagegraph_mcp/scripts/smoke_http.py https://heritagegraph.cair-nepal.org --mcp-only --key <one MCP_API_KEYS key>
    ```
 
    `/readyz` answers 503 when the server cannot read the graph through the
-   backend. The **MCP smoke test** workflow runs the same script from GitHub
-   (repository variable `MCP_URL`, secret `MCP_SMOKE_KEY`).
+   backend. The **MCP smoke test** workflow runs the same script with
+   `--mcp-only` from GitHub (repository variable `MCP_URL`, secret `MCP_SMOKE_KEY`).
 
-5. **Tell researchers.** Set `NEXT_PUBLIC_MCP_URL=https://mcp.<your domain>/mcp`
+5. **Tell researchers.** Set `NEXT_PUBLIC_MCP_URL=https://heritagegraph.cair-nepal.org/mcp`
    and rebuild the `frontend` image (the value is baked in at build time).
    `/methods` then shows the endpoint and how to add it to Claude Code; while
    it is empty, the section stays hidden.
