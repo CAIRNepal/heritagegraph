@@ -1,7 +1,7 @@
 // AUTO-GENERATED — do not edit by hand.
 // Source:  ontology/HeritageGraph.yaml + tools/ui-vizmap.yaml
 // Regen:   python3 tools/gen_heritage_viz_config.py
-// Hash:    4e07165835016a3c
+// Hash:    9b1c461c67716f64
 //
 // This file is the single source of truth for graph-visualization ontology
 // config consumed by:

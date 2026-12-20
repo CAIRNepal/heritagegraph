@@ -10,7 +10,7 @@ export const ONTOLOGY_VERSION = {
   "upstreamRepository": "https://github.com/CAIRNepal/heritagegraphontology",
   "upstreamDocumentation": "https://cairnepal.github.io/heritagegraphontology/",
   "schemaSha256": "a1d5fdde5ed6b83f171ae759802884a09d0a0346e2c34d93c1b757a3d4160466",
-  "registrySchemaVersion": "fd4e92bc78d29efba9361a9bdb389e495e5b22d1b2c7b17949b36719cae6bfab",
+  "registrySchemaVersion": "8ce90fc5d03453dafd80298b845c03651a0ee2d84d004029d49682ad43105927",
   "classes": 95,
   "slots": 198,
   "enums": 10

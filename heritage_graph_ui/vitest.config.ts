@@ -9,7 +9,8 @@ export default defineConfig({
     },
   },
   esbuild: { jsx: 'automatic' },
-  oxc: { jsx: { runtime: 'automatic' } },
+  // Newer Vite (used by Vitest 4) reads `oxc`; older type definitions do not know it.
+  ...({ oxc: { jsx: { runtime: 'automatic' } } } as object),
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
