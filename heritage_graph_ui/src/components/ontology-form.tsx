@@ -3,21 +3,14 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { AnimatePresence, motion } from "framer-motion";
 
-import { ProgressBar } from "@/components/ontology-form/progress-bar";
-import { StepNav } from "@/components/ontology-form/step-nav";
+import { ChoiceCards } from "@/components/ontology-form/choice-cards";
+import { QuestionFlow, type FlowQuestion } from "@/components/ontology-form/question-flow";
 import { CompletenessMeter } from "@/components/ontology-form/completeness-meter";
 import { OntologyVersionNote } from "@/components/ontology-form/ontology-version-note";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -173,6 +166,7 @@ function FieldRenderer({
   getRelatedOntologyClass,
   getFullFormRelationHref,
   apiBaseUrl,
+  presentation = "default",
 }: {
   field: OntologyField;
   value: any;
@@ -188,18 +182,27 @@ function FieldRenderer({
   /** When inline authoring is on: URL to open the full contribute form for the related type (with resume). */
   getFullFormRelationHref?: (f: OntologyField) => string | null;
   apiBaseUrl?: string;
+  /** "question": one field per screen, large label, choices as lettered cards. */
+  presentation?: "default" | "question";
 }) {
+  const t = useTranslations("contribute.questionFlow");
   const id = `field-${field.key}`;
+  const labelId = `${id}-label`;
+  const asQuestion = presentation === "question";
   const errorRing = hasError
     ? "ring-2 ring-destructive border-destructive/30"
     : "";
 
   const labelEl = (
-    <div className="flex items-start justify-between gap-3">
+    <div className={cn("flex items-start justify-between gap-3", asQuestion && "mb-2")}>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         <Label
+          id={labelId}
           htmlFor={id}
-          className={cn(hasError && "text-destructive")}
+          className={cn(
+            asQuestion && "font-serif text-2xl font-semibold leading-snug md:text-3xl",
+            hasError && "text-destructive"
+          )}
         >
           {field.label}
           {field.required && <span className="text-destructive ml-0.5">*</span>}
@@ -286,6 +289,23 @@ function FieldRenderer({
     case "select": {
       const opts = field.options || [];
       const noChoices = opts.length === 0;
+      if (asQuestion && !noChoices) {
+        return (
+          <div className="space-y-1">
+            {labelEl}
+            {descEl}
+            <ChoiceCards
+              labelledBy={labelId}
+              options={opts}
+              selected={value ? [String(value)] : []}
+              onToggle={(v) => onChange(field.key, v === value ? "" : v)}
+              disabled={disabled}
+              hasError={hasError}
+            />
+            {errorFooter}
+          </div>
+        );
+      }
       return (
         <div className="space-y-1">
           {labelEl}
@@ -376,6 +396,28 @@ function FieldRenderer({
       );
 
     case "boolean":
+      if (asQuestion) {
+        const current =
+          value === true ? "yes" : value === false ? "no" : null;
+        return (
+          <div className="space-y-1">
+            {labelEl}
+            {descEl}
+            <ChoiceCards
+              labelledBy={labelId}
+              options={[
+                { value: "yes", label: t("yes") },
+                { value: "no", label: t("no") },
+              ]}
+              selected={current ? [current] : []}
+              onToggle={(v) => onChange(field.key, v === "yes")}
+              disabled={disabled}
+              hasError={hasError}
+            />
+            {errorFooter}
+          </div>
+        );
+      }
       return (
         <div className="space-y-1">
           {labelEl}
@@ -408,6 +450,24 @@ function FieldRenderer({
         else set.add(optVal);
         onChange(field.key, [...set]);
       };
+      if (asQuestion && opts.length > 0) {
+        return (
+          <div className="space-y-1">
+            {labelEl}
+            {descEl}
+            <ChoiceCards
+              labelledBy={labelId}
+              options={opts}
+              selected={selected}
+              onToggle={toggle}
+              multiple
+              disabled={disabled}
+              hasError={hasError}
+            />
+            {errorFooter}
+          </div>
+        );
+      }
       return (
         <div className="space-y-2">
           {labelEl}
@@ -818,6 +878,9 @@ function FieldRenderer({
  * ASSERTION_SLOTS_NOT_STORED in cidoc_data/serializers.py). Not offered,
  * rather than offered and lost.
  */
+/** Key of the closing "where is this from?" question in the question flow. */
+const SOURCE_QUESTION_KEY = "__source";
+
 const NOT_STORED_FIELDS: Record<string, readonly string[]> = {
   assertion: ["asserts_about_entity", "asserts_about_event", "was_attributed_to_agent", "supersedes_assertion"],
 };
@@ -867,6 +930,7 @@ export default function OntologyForm({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const tFlow = useTranslations("contribute.questionFlow");
   const recordId = embeddedCreateOnly
     ? null
     : (searchParams.get("id")?.trim() || null);
@@ -1071,9 +1135,10 @@ export default function OntologyForm({
 
   const visibleSortedFields = sortedFields;
 
-  const sections = ontologyClass.sections || [
-    { key: "basic", label: "Information" },
-  ];
+  const sections = useMemo(
+    () => ontologyClass.sections || [{ key: "basic", label: "Information" }],
+    [ontologyClass.sections]
+  );
 
   const fieldsBySection = useMemo(() => {
     const grouped: Record<string, OntologyField[]> = {};
@@ -1102,6 +1167,60 @@ export default function OntologyForm({
       router.replace(`${pathname}?${p.toString()}`, { scroll: false });
     }
   }, [hasSections, pathname, router, searchParams, sections]);
+
+  /**
+   * The form is answered one question at a time, in section order. `?step=`
+   * still names the current section, so links to a section keep working.
+   */
+  const questionFields = useMemo(() => {
+    if (!hasSections) {
+      const only = sections[0];
+      return visibleSortedFields.map((field) => ({
+        field,
+        sectionKey: only?.key ?? "basic",
+        sectionLabel: only?.label ?? "",
+      }));
+    }
+    return sections.flatMap((section) =>
+      (fieldsBySection[section.key] || []).map((field) => ({
+        field,
+        sectionKey: section.key,
+        sectionLabel: section.label,
+      }))
+    );
+  }, [hasSections, sections, visibleSortedFields, fieldsBySection]);
+
+  const [questionIndex, setQuestionIndex] = useState(0);
+
+  const goToQuestion = useCallback(
+    (index: number) => {
+      setQuestionIndex(index);
+      const q = questionFields[index];
+      if (!hasSections || !pathname || !q) return;
+      if (searchParams.get("step") === q.sectionKey) return;
+      const p = new URLSearchParams(searchParams.toString());
+      p.set("step", q.sectionKey);
+      router.replace(`${pathname}?${p.toString()}`, { scroll: false });
+    },
+    [questionFields, hasSections, pathname, searchParams, router]
+  );
+
+  // A `?step=` that changed from outside (a deep link, back/forward) moves to
+  // the first question of that section, unless we are already inside it.
+  useEffect(() => {
+    if (!hasSections) return;
+    const sectionKey = sections[currentSectionIndex]?.key;
+    const lastSectionKey = sections[sections.length - 1]?.key;
+    setQuestionIndex((prev) => {
+      const prevSection =
+        prev >= questionFields.length
+          ? lastSectionKey
+          : questionFields[prev]?.sectionKey;
+      if (prevSection === sectionKey) return prev;
+      const first = questionFields.findIndex((q) => q.sectionKey === sectionKey);
+      return first >= 0 ? first : prev;
+    });
+  }, [hasSections, currentSectionIndex, sections, questionFields]);
 
   useEffect(() => {
     draftAppliedForKey.current = null;
@@ -1181,103 +1300,6 @@ export default function OntologyForm({
     if (minutes < 60) return `Draft saved · ${minutes}m ago`;
     return "Draft saved";
   }, [draftSavedAt, now]);
-
-  const goNext = useCallback(() => {
-    if (!hasSections || currentSectionIndex >= sections.length - 1 || !pathname)
-      return;
-    const sectionKey = sections[currentSectionIndex].key;
-    const keys = (fieldsBySection[sectionKey] || []).map((f) => f.key);
-    const errs = validateRequiredFieldsForFieldKeys(
-      ontologyClass,
-      keys,
-      formData as Record<string, unknown>
-    );
-    if (Object.keys(errs).length > 0) {
-      setFieldErrors((prev) => ({ ...prev, ...errs }));
-      setTouchedFields((prev) => {
-        const n = new Set(prev);
-        for (const k of Object.keys(errs)) n.add(k);
-        return n;
-      });
-      toast.error("Please complete required fields in this section.");
-      return;
-    }
-    setFieldErrors((prev) => {
-      const next = { ...prev };
-      for (const k of keys) delete next[k];
-      return next;
-    });
-    const nextIdx = currentSectionIndex + 1;
-    const p = new URLSearchParams(searchParams.toString());
-    p.set("step", sections[nextIdx].key);
-    router.replace(`${pathname}?${p.toString()}`, { scroll: false });
-  }, [
-    hasSections,
-    currentSectionIndex,
-    sections,
-    fieldsBySection,
-    ontologyClass,
-    formData,
-    searchParams,
-    pathname,
-    router,
-  ]);
-
-  const goPrev = useCallback(() => {
-    if (!hasSections || currentSectionIndex <= 0 || !pathname) return;
-    const prevIdx = currentSectionIndex - 1;
-    const p = new URLSearchParams(searchParams.toString());
-    p.set("step", sections[prevIdx].key);
-    router.replace(`${pathname}?${p.toString()}`, { scroll: false });
-  }, [hasSections, currentSectionIndex, sections, searchParams, pathname, router]);
-
-  const handleStepNavClick = useCallback(
-    (idx: number) => {
-      if (!hasSections || !pathname) return;
-      if (idx === currentSectionIndex) return;
-      if (idx > currentSectionIndex) {
-        for (let i = currentSectionIndex; i < idx; i++) {
-          const keys = (fieldsBySection[sections[i].key] || []).map((f) => f.key);
-          const errs = validateRequiredFieldsForFieldKeys(
-            ontologyClass,
-            keys,
-            formData as Record<string, unknown>
-          );
-          if (Object.keys(errs).length > 0) {
-            setFieldErrors((prev) => ({ ...prev, ...errs }));
-            setTouchedFields((prev) => {
-              const n = new Set(prev);
-              for (const k of Object.keys(errs)) n.add(k);
-              return n;
-            });
-            toast.error(
-              "Please complete required fields in earlier sections before skipping ahead."
-            );
-            return;
-          }
-          setFieldErrors((prev) => {
-            const next = { ...prev };
-            for (const k of keys) delete next[k];
-            return next;
-          });
-        }
-      }
-      const p = new URLSearchParams(searchParams.toString());
-      p.set("step", sections[idx].key);
-      router.replace(`${pathname}?${p.toString()}`, { scroll: false });
-    },
-    [
-      hasSections,
-      pathname,
-      currentSectionIndex,
-      sections,
-      fieldsBySection,
-      ontologyClass,
-      formData,
-      searchParams,
-      router,
-    ]
-  );
 
   const isFieldFilled = useCallback(
     (field: OntologyField) => {
@@ -1638,23 +1660,10 @@ export default function OntologyForm({
     (erroredKeys: string[]) => {
       if (erroredKeys.length === 0) return;
       const first = erroredKeys[0];
-      // Resolve the section that owns the first errored field so we can jump there.
-      let targetSectionKey: string | null = null;
-      for (const section of sections) {
-        if ((fieldsBySection[section.key] || []).some((f) => f.key === first)) {
-          targetSectionKey = section.key;
-          break;
-        }
-      }
-      if (hasSections && targetSectionKey && pathname) {
-        const raw = searchParams.get("step");
-        if (raw !== targetSectionKey) {
-          const p = new URLSearchParams(searchParams.toString());
-          p.set("step", targetSectionKey);
-          router.replace(`${pathname}?${p.toString()}`, { scroll: false });
-        }
-      }
-      // Defer so the section render commits before we focus.
+      // One question shows at a time: move to the one that needs attention.
+      const target = questionFields.findIndex((q) => q.field.key === first);
+      if (target >= 0) goToQuestion(target);
+      // Defer so the question's render (and its enter animation) commits before we focus.
       window.setTimeout(() => {
         const el = document.querySelector<HTMLElement>(
           `[data-field-key="${first}"]`
@@ -1665,16 +1674,9 @@ export default function OntologyForm({
           "input,textarea,select,[role='combobox'],[tabindex]:not([tabindex='-1'])"
         );
         focusable?.focus({ preventScroll: true });
-      }, 60);
+      }, 280);
     },
-    [
-      sections,
-      fieldsBySection,
-      hasSections,
-      pathname,
-      searchParams,
-      router,
-    ]
+    [questionFields, goToQuestion]
   );
 
   // `?intent=` from the public record page ("Add a date", "Add a source", ...):
@@ -1748,6 +1750,31 @@ export default function OntologyForm({
     focusFirstErroredField,
     sectionLabelForField,
   ]);
+
+  /** OK on one question: a required question must be answered before moving on. */
+  const canAdvanceQuestion = useCallback(
+    (key: string): boolean => {
+      if (key === SOURCE_QUESTION_KEY) return true;
+      const errs = validateRequiredFieldsForFieldKeys(
+        ontologyClass,
+        [key],
+        formData as Record<string, unknown>
+      );
+      if (Object.keys(errs).length > 0) {
+        setFieldErrors((prev) => ({ ...prev, ...errs }));
+        setTouchedFields((prev) => new Set(prev).add(key));
+        return false;
+      }
+      setFieldErrors((prev) => {
+        if (!(key in prev)) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      return true;
+    },
+    [ontologyClass, formData]
+  );
 
   const sourceAnswer: SourceAnswer =
     (formData.__source as SourceAnswer | undefined) ?? EMPTY_SOURCE_ANSWER;
@@ -1987,11 +2014,6 @@ export default function OntologyForm({
     return isEmpty && (submitAttempted || touchedFields.has(field.key));
   };
 
-  const currentSectionFields =
-    fieldsBySection[sections[currentSectionIndex]?.key] || [];
-
-  const isLastStep = currentSectionIndex === sections.length - 1;
-
   if (sortedFields.length === 0) {
     return (
       <div className="container mx-auto max-w-2xl space-y-6 px-4 py-12">
@@ -2167,6 +2189,106 @@ export default function OntologyForm({
     />
   );
 
+  const submitButtonContent = !isSignedIn ? (
+    "Sign In to Submit"
+  ) : isSubmitting ? (
+    <span className="flex items-center gap-2">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      {isEditMode ? "Saving…" : "Submitting…"}
+    </span>
+  ) : isEditMode ? (
+    "Save changes"
+  ) : (
+    "Submit contribution"
+  );
+
+  const flowQuestions: FlowQuestion[] = [
+    ...questionFields.map(({ field, sectionLabel }) => ({
+      key: field.key,
+      sectionLabel,
+      required: Boolean(field.required),
+      answered: isFieldFilled(field),
+      multiline: field.type === "textarea",
+      content: (
+        <div
+          data-field-key={field.key}
+          className={cn("scroll-mt-24", field.key === intentTargetKey && intentTargetClass)}
+        >
+          <FieldRenderer
+            field={field}
+            value={formData[field.key]}
+            onChange={updateField}
+            disabled={!isSignedIn}
+            hasError={shouldShowError(field)}
+            errorMessage={fieldErrors[field.key]}
+            onAssistClick={
+              assistEnabled ? () => void onFieldSuggest(field) : undefined
+            }
+            assistPending={suggestKey === field.key}
+            assistConfidence={ocrFieldConfidence[field.key]}
+            showOntologyHint={showExpertFields}
+            getRelatedOntologyClass={resolveRelatedOntologyClass}
+            getFullFormRelationHref={getFullFormRelationHref}
+            apiBaseUrl={baseUrl}
+            presentation="question"
+          />
+        </div>
+      ),
+    })),
+    ...(asksForSource
+      ? [
+          {
+            key: SOURCE_QUESTION_KEY,
+            sectionLabel: tFlow("sourceSection"),
+            answered: sourceReady,
+            content: (
+              <SourcePrompt
+                value={sourceAnswer}
+                onChange={setSourceAnswer}
+                disabled={!isSignedIn}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const questionFlow =
+    flowQuestions.length > 0 ? (
+      <div className="space-y-2">
+        {!isSignedIn ? (
+          <p className="text-sm text-muted-foreground">
+            Please sign in to submit contributions.
+          </p>
+        ) : null}
+      <QuestionFlow
+        questions={flowQuestions}
+        index={questionIndex}
+        onIndexChange={goToQuestion}
+        canAdvance={canAdvanceQuestion}
+        onSubmit={openSubmitConfirm}
+        submitLabel={submitButtonContent}
+        submitDisabled={isSubmitting || !isSignedIn}
+        footerStart={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setClearConfirmOpen(true)}
+            disabled={!isSignedIn || isEditMode}
+            title={isEditMode ? "Clear is disabled while editing" : undefined}
+          >
+            Clear
+          </Button>
+        }
+      />
+      </div>
+    ) : (
+      <p className="border border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        No fields are available for this form right now. Try refreshing the page.
+      </p>
+    );
+
   if (!hasSections) {
     return (
       <div className="container max-w-6xl mx-auto px-4 lg:px-6">
@@ -2223,87 +2345,7 @@ export default function OntologyForm({
           </details>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {isEditMode
-                ? `Editing ${plainClassLabel}`
-                : `About this ${plainClassLabel.toLowerCase()}`}
-            </CardTitle>
-            <CardDescription>
-              {isSignedIn
-                ? isEditMode
-                  ? "Change the fields you need, then save."
-                  : "Write in everyday language. Skip anything you don't know."
-                : "Please sign in to submit contributions."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {visibleSortedFields.map((field) => (
-              <div
-                key={field.key}
-                data-field-key={field.key}
-                className={cn("scroll-mt-24", field.key === intentTargetKey && intentTargetClass)}
-              >
-              <FieldRenderer
-                field={field}
-                value={formData[field.key]}
-                onChange={updateField}
-                disabled={!isSignedIn}
-                hasError={shouldShowError(field)}
-                errorMessage={fieldErrors[field.key]}
-                onAssistClick={
-                  assistEnabled ? () => void onFieldSuggest(field) : undefined
-                }
-                assistPending={suggestKey === field.key}
-                assistConfidence={ocrFieldConfidence[field.key]}
-                showOntologyHint={showExpertFields}
-                getRelatedOntologyClass={resolveRelatedOntologyClass}
-                getFullFormRelationHref={getFullFormRelationHref}
-                apiBaseUrl={baseUrl}
-              />
-              </div>
-            ))}
-            {visibleSortedFields.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No fields are available for this form right now. Try refreshing the page.
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        {asksForSource ? (
-          <SourcePrompt value={sourceAnswer} onChange={setSourceAnswer} disabled={!isSignedIn} />
-        ) : null}
-
-        <div className="flex justify-end gap-3">
-          <Button
-            variant="outline"
-            onClick={() => setClearConfirmOpen(true)}
-            disabled={!isSignedIn || isEditMode}
-            title={isEditMode ? "Clear is disabled while editing" : undefined}
-          >
-            Clear
-          </Button>
-          <Button
-            onClick={openSubmitConfirm}
-            disabled={isSubmitting || !isSignedIn}
-            className="min-w-28"
-          >
-            {!isSignedIn ? (
-              "Sign In to Submit"
-            ) : isSubmitting ? (
-              <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                {isEditMode ? "Saving…" : "Submitting…"}
-              </span>
-            ) : isEditMode ? (
-              "Save changes"
-            ) : (
-              "Submit"
-            )}
-          </Button>
-        </div>
+        {questionFlow}
           </div>
           {/* ── Desktop preview column ─────────────────────────────── */}
           <aside className="hidden lg:block">
@@ -2389,148 +2431,7 @@ export default function OntologyForm({
         </details>
       ) : null}
 
-      {/* Progress bar */}
-      <ProgressBar filled={totalProgress.filled} total={totalProgress.total} />
-
-      {/* Step navigation */}
-      <StepNav
-        sections={sections}
-        currentStep={currentSectionIndex}
-        onStepClick={handleStepNavClick}
-        sectionProgress={sectionProgress}
-      />
-
-      {/* Current section fields */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentSectionIndex}
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -10 }}
-          transition={{ duration: 0.2 }}
-        >
-          <Card>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg">
-                {sections[currentSectionIndex].label}
-              </CardTitle>
-              <CardDescription>
-                {!isSignedIn ? (
-                  "Please sign in to submit contributions."
-                ) : (() => {
-                  const sp = sectionProgress[sections[currentSectionIndex].key];
-                  const filled = sp?.filled || 0;
-                  const total = sp?.total || 0;
-                  const stepLabel = `Step ${currentSectionIndex + 1} of ${sections.length}`;
-                  if (total === 0) {
-                    return <>{stepLabel} — optional section. Add anything you can.</>;
-                  }
-                  if (sp?.requiredOk === false) {
-                    return (
-                      <span className="text-warning">
-                        {stepLabel} — {filled}/{total} filled. Required fields are still missing in this step.
-                      </span>
-                    );
-                  }
-                  if (filled === total) {
-                    return (
-                      <span className="text-success">
-                        {stepLabel} — all {total} fields filled. ✨ Great progress!
-                      </span>
-                    );
-                  }
-                  return <>{stepLabel} — {filled} of {total} fields filled. Keep going.</>;
-                })()}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {currentSectionFields.map((field) => (
-                <div
-                  key={field.key}
-                  data-field-key={field.key}
-                  className={cn("scroll-mt-24", field.key === intentTargetKey && intentTargetClass)}
-                >
-                  <FieldRenderer
-                    field={field}
-                    value={formData[field.key]}
-                    onChange={updateField}
-                    disabled={!isSignedIn}
-                    hasError={shouldShowError(field)}
-                    errorMessage={fieldErrors[field.key]}
-                    onAssistClick={
-                      assistEnabled ? () => void onFieldSuggest(field) : undefined
-                    }
-                    assistPending={suggestKey === field.key}
-                    assistConfidence={ocrFieldConfidence[field.key]}
-                    showOntologyHint={showExpertFields}
-                    getRelatedOntologyClass={resolveRelatedOntologyClass}
-                    getFullFormRelationHref={getFullFormRelationHref}
-                    apiBaseUrl={baseUrl}
-                  />
-                </div>
-              ))}
-              {currentSectionFields.length === 0 && (
-                <p className="text-sm text-muted-foreground py-4 text-center">
-                  No fields in this section.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Navigation + submit buttons */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={goPrev}
-            disabled={currentSectionIndex === 0}
-            size="sm"
-          >
-            ← Previous
-          </Button>
-          {!isLastStep && (
-            <Button variant="outline" onClick={goNext} size="sm">
-              Next →
-            </Button>
-          )}
-        </div>
-
-        {asksForSource ? (
-          <SourcePrompt value={sourceAnswer} onChange={setSourceAnswer} disabled={!isSignedIn} />
-        ) : null}
-
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            onClick={() => setClearConfirmOpen(true)}
-            disabled={!isSignedIn || isEditMode}
-            size="sm"
-            title={isEditMode ? "Clear is disabled while editing" : undefined}
-          >
-            Clear
-          </Button>
-          <Button
-            onClick={openSubmitConfirm}
-            disabled={isSubmitting || !isSignedIn}
-            className="min-w-28"
-          >
-            {!isSignedIn ? (
-              "Sign In to Submit"
-            ) : isSubmitting ? (
-              <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                {isEditMode ? "Saving…" : "Submitting…"}
-              </span>
-            ) : isEditMode ? (
-              "Save changes"
-            ) : (
-              "Submit contribution"
-            )}
-          </Button>
-        </div>
-      </div>
+      {questionFlow}
         </div>
         {/* ── Desktop preview column ────────────────────────────────── */}
         <aside className="hidden lg:block">
