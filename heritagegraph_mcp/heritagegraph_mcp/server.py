@@ -258,7 +258,9 @@ def _limit(limit: Optional[int]) -> int:
 
 def _llm_for(ctx: Optional[Context]):
     if S.llm_provider == "sampling":
-        return make_llm(S, ctx.session if ctx is not None else None)
+        if ctx is None:
+            return None
+        return make_llm(S, ctx.session, ctx.request_id)
     return state().llm
 
 

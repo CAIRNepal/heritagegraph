@@ -39,6 +39,16 @@ class SparqlProxyPostTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(get.call_args.args[0], "http://oxigraph.test:7878/query")
 
+    def test_store_url_may_name_the_root_or_an_endpoint(self):
+        for suffix in ("", "/", "/query", "/update", "/sparql"):
+            with self.subTest(suffix=suffix):
+                url = f"http://oxigraph.test:7878{suffix}"
+                with override_settings(RDF_QUERY_URL=url):
+                    _, get = self._post(data={"query": QUERY})
+                self.assertEqual(
+                    get.call_args.args[0], "http://oxigraph.test:7878/query"
+                )
+
     def test_post_carries_the_care_headers(self):
         response, _ = self._post(data=QUERY, content_type="application/sparql-query")
         self.assertEqual(
