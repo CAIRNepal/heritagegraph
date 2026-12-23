@@ -73,17 +73,7 @@
   --md-text-font: "Jost";
   --md-code-font: "Geist Mono";
   --hg-display-font: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
-  /* Ivory header with Graph Teal ink, as in the app shell, so the brand symbol
-     sits on the colour it is drawn for. */
-  --md-primary-fg-color: #f7f3ea;
-  --md-primary-fg-color--light: #efe9db;
-  --md-primary-fg-color--dark: #e6dfcd;
-  --md-primary-bg-color: #0e3b43;
-  --md-primary-bg-color--light: #1a5560;
-  /* Links and the active nav item derive from the primary colour by default,
-     which is now ivory, so name them: crimson acts. */
-  --md-typeset-a-color: #9e2b25;
-  --md-accent-fg-color: #7c1f1a;
+  /* Colours, surfaces and the light and dark palettes: brand.css. */
 }
 
 /* ---- Reading body ---------------------------------------------------- */
@@ -242,11 +232,6 @@
   vertical-align: middle;
 }
 
-.md-header {
-  border-bottom: 1px solid rgba(14, 59, 67, 0.15);
-  box-shadow: none;
-}
-
 .md-nav {
   font-size: 0.75rem;          /* 15px, up from Material's 14px */
   line-height: 1.45;
@@ -259,12 +244,6 @@
 .md-tabs__link {
   font-size: 0.75rem;
   font-weight: 500;
-  opacity: 0.85;
-}
-
-.md-tabs__link--active,
-.md-tabs__link:hover {
-  opacity: 1;
 }
 
 .md-footer-meta,

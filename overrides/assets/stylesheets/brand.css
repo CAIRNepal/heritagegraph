@@ -1,0 +1,711 @@
+/* HeritageGraph docs colour and surfaces: the DESIGN.md palette mapped onto
+   Material for MkDocs. typography.css carries the faces and the type scale.
+
+   Rules carried over from DESIGN.md:
+   - Three Roles: crimson acts (links, active nav, focus), teal frames
+     (footer band, code names, diagrams), gold marks (highlights, rules).
+   - Tinted Neutral: ivory surfaces and teal ink; no pure white, black or grey.
+   - Separate Night: dark mode is its own Night Teal palette, not an inversion.
+   - Hairline and Square: 1px borders, no drop shadows, no rounded corners. */
+
+/* ---- Light: Ivory ---------------------------------------------------- */
+
+[data-md-color-scheme="default"] {
+  --hg-ground: #f7f3ea;            /* ivory */
+  --hg-panel: #fffdf8;             /* warm-panel */
+  --hg-surface-low: #f1ebdf;
+  --hg-surface-container: #ebe4d5;
+  --hg-surface-high: #e2d9c6;
+  --hg-hairline: #ded4c1;
+  --hg-input-stroke: #8a8272;
+  --hg-ink: #0c2b31;               /* night-teal */
+  --hg-ink-muted: #46585b;         /* teal-grey */
+  --hg-ink-quiet: #6a7778;         /* outline */
+  --hg-teal: #0e3b43;              /* graph-teal */
+  --hg-teal-wash: #e3ebe9;
+  --hg-crimson: #9e2b25;           /* --primary: text, links, rings */
+  --hg-crimson-fill: #9e2b25;      /* --primary-fill */
+  --hg-crimson-hover: #7c1f1a;     /* crimson-deep */
+  --hg-gold: #c79a3b;
+  --hg-ochre: #6b4e0e;             /* warning */
+  --hg-green: #2f6b1f;             /* success */
+  --hg-error: #b3261e;
+  --hg-plum: #7a4a6e;              /* chart-plum */
+  --hg-sea: #4f7f86;               /* chart-sea */
+  --hg-band: #0e3b43;              /* footer band: graph-teal */
+  --hg-band-deep: #0a2328;         /* hero-deep */
+  --hg-band-ink: #f3eee3;
+  --hg-band-ink-muted: #b9cbcc;
+  --hg-selection: rgba(158, 43, 37, 0.24);
+  --hg-scrollbar: rgba(14, 59, 67, 0.35);
+
+  color-scheme: light;
+}
+
+/* ---- Dark: Night Teal ------------------------------------------------ */
+
+[data-md-color-scheme="slate"] {
+  --hg-ground: #0c2b31;            /* night-teal */
+  --hg-panel: #10343b;             /* night-surface-low */
+  --hg-surface-low: #10343b;
+  --hg-surface-container: #143c44;
+  --hg-surface-high: #1d4a53;
+  --hg-hairline: #29535b;          /* night-hairline */
+  --hg-input-stroke: #4a6f76;
+  --hg-ink: #f3eee3;               /* ivory-ink */
+  --hg-ink-muted: #b9cbcc;
+  --hg-ink-quiet: #8aa7ab;
+  --hg-teal: #8fb3b8;              /* teal-lifted */
+  --hg-teal-wash: #17424a;
+  --hg-crimson: #ee8478;           /* crimson-lifted: text only */
+  --hg-crimson-fill: #c4463b;      /* crimson-on-dark: fills only */
+  --hg-crimson-hover: #f3a197;
+  --hg-gold: #d9b45a;
+  --hg-ochre: #e6c27a;
+  --hg-green: #a8d68c;
+  --hg-error: #ffb4ab;
+  --hg-plum: #c58bb4;
+  --hg-sea: #b9cbcc;
+  --hg-band: #0a2328;              /* the band gets darker, not lighter */
+  --hg-band-deep: #071d21;
+  --hg-band-ink: #f3eee3;
+  --hg-band-ink-muted: #b9cbcc;
+  --hg-selection: rgba(238, 132, 120, 0.3);
+  --hg-scrollbar: rgba(143, 179, 184, 0.35);
+
+  color-scheme: dark;
+}
+
+/* ---- Material variables from the tokens above ------------------------ */
+
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  /* The header is ivory (Night Teal in dark) with teal ink, as in the app
+     shell, so the brand symbol sits on the colour it is drawn for. */
+  --md-primary-fg-color: var(--hg-ground);
+  --md-primary-fg-color--light: var(--hg-surface-low);
+  --md-primary-fg-color--dark: var(--hg-surface-container);
+  --md-primary-bg-color: var(--hg-ink);
+  --md-primary-bg-color--light: var(--hg-ink-muted);
+
+  --md-accent-fg-color: var(--hg-crimson-hover);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--hg-crimson) 10%, transparent);
+  --md-accent-bg-color: var(--hg-ground);
+
+  --md-default-bg-color: var(--hg-ground);
+  --md-default-bg-color--light: color-mix(in srgb, var(--hg-ground) 70%, transparent);
+  --md-default-bg-color--lighter: color-mix(in srgb, var(--hg-ground) 30%, transparent);
+  --md-default-bg-color--lightest: color-mix(in srgb, var(--hg-ground) 12%, transparent);
+  --md-default-fg-color: var(--hg-ink);
+  --md-default-fg-color--light: var(--hg-ink-muted);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--hg-ink) 32%, transparent);
+  --md-default-fg-color--lightest: color-mix(in srgb, var(--hg-ink) 9%, transparent);
+
+  --md-typeset-color: var(--hg-ink);
+  --md-typeset-a-color: var(--hg-crimson);
+  --md-typeset-mark-color: color-mix(in srgb, var(--hg-gold) 32%, transparent);
+  --md-typeset-del-color: color-mix(in srgb, var(--hg-error) 18%, transparent);
+  --md-typeset-ins-color: color-mix(in srgb, var(--hg-green) 18%, transparent);
+  --md-typeset-kbd-color: var(--hg-panel);
+  --md-typeset-kbd-accent-color: var(--hg-hairline);
+  --md-typeset-kbd-border-color: var(--hg-input-stroke);
+  --md-typeset-table-color: var(--hg-hairline);
+  --md-typeset-table-color--light: var(--hg-surface-low);
+
+  --md-admonition-fg-color: var(--hg-ink);
+  --md-admonition-bg-color: var(--hg-panel);
+
+  --md-footer-fg-color: var(--hg-band-ink);
+  --md-footer-fg-color--light: var(--hg-band-ink-muted);
+  --md-footer-fg-color--lighter: color-mix(in srgb, var(--hg-band-ink) 55%, transparent);
+  --md-footer-bg-color: var(--hg-band);
+  --md-footer-bg-color--dark: var(--hg-band-deep);
+
+  /* Code: a stepped ivory surface, syntax drawn from the brand and chart
+     tokens. Keywords act (crimson), names frame (teal), literals mark. */
+  --md-code-fg-color: var(--hg-ink);
+  --md-code-bg-color: var(--hg-surface-low);
+  --md-code-hl-color: var(--hg-gold);
+  --md-code-hl-color--light: color-mix(in srgb, var(--hg-gold) 18%, transparent);
+  --md-code-hl-keyword-color: var(--hg-crimson);
+  --md-code-hl-string-color: var(--hg-ochre);
+  --md-code-hl-number-color: var(--hg-plum);
+  --md-code-hl-special-color: var(--hg-plum);
+  --md-code-hl-constant-color: var(--hg-plum);
+  --md-code-hl-function-color: var(--hg-teal);
+  --md-code-hl-name-color: var(--hg-ink);
+  --md-code-hl-variable-color: var(--hg-teal);
+  --md-code-hl-operator-color: var(--hg-ink-muted);
+  --md-code-hl-punctuation-color: var(--hg-ink-muted);
+  --md-code-hl-comment-color: var(--hg-ink-muted);
+  --md-code-hl-generic-color: var(--hg-ink-muted);
+
+  /* Hairline Rule: no elevation anywhere. */
+  --md-shadow-z1: none;
+  --md-shadow-z2: none;
+  --md-shadow-z3: none;
+
+  /* Diagrams: teal frames, crimson marks the path. */
+  --md-mermaid-font-family: "Jost", system-ui, sans-serif;
+  --md-mermaid-edge-color: var(--hg-ink-muted);
+  --md-mermaid-node-bg-color: var(--hg-teal-wash);
+  --md-mermaid-node-fg-color: var(--hg-ink);
+  --md-mermaid-label-bg-color: var(--hg-ground);
+  --md-mermaid-label-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-actor-bg-color: var(--hg-teal-wash);
+  --md-mermaid-sequence-actor-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-actor-border-color: var(--hg-teal);
+  --md-mermaid-sequence-actor-line-color: var(--hg-hairline);
+  --md-mermaid-sequence-actorman-bg-color: var(--hg-teal-wash);
+  --md-mermaid-sequence-actorman-line-color: var(--hg-teal);
+  --md-mermaid-sequence-box-bg-color: var(--hg-surface-low);
+  --md-mermaid-sequence-box-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-label-bg-color: var(--hg-ground);
+  --md-mermaid-sequence-label-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-loop-bg-color: var(--hg-surface-low);
+  --md-mermaid-sequence-loop-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-loop-border-color: var(--hg-hairline);
+  --md-mermaid-sequence-message-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-message-line-color: var(--hg-ink-muted);
+  --md-mermaid-sequence-note-bg-color: var(--hg-surface-container);
+  --md-mermaid-sequence-note-fg-color: var(--hg-ink);
+  --md-mermaid-sequence-note-border-color: var(--hg-hairline);
+  --md-mermaid-sequence-number-bg-color: var(--hg-crimson-fill);
+  --md-mermaid-sequence-number-fg-color: #ffffff;
+}
+
+/* ---- Browser surfaces ------------------------------------------------ */
+
+::selection {
+  background-color: var(--hg-selection);
+  color: inherit;
+}
+
+html {
+  caret-color: var(--hg-crimson);
+  accent-color: var(--hg-crimson);
+  scrollbar-color: var(--hg-scrollbar) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hg-crimson);
+  outline-offset: 2px;
+}
+
+/* The search field draws its own focus state on the form. */
+.md-search__input:focus-visible {
+  outline: none;
+}
+
+.md-typeset a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset a:hover {
+  text-decoration-line: underline;
+}
+
+/* ---- Header, tabs and search ---------------------------------------- */
+
+.md-header {
+  background-color: var(--hg-ground);
+  color: var(--hg-ink);
+  border-bottom: 1px solid var(--hg-hairline);
+  box-shadow: none;
+}
+
+.md-header--shadow {
+  box-shadow: none;
+}
+
+.md-tabs {
+  background-color: var(--hg-ground);
+  color: var(--hg-ink);
+  border-bottom: 1px solid var(--hg-hairline);
+}
+
+.md-tabs__link {
+  color: var(--hg-ink-muted);
+  opacity: 1;
+  text-underline-offset: 0.55em;
+  text-decoration-thickness: 2px;
+}
+
+.md-tabs__link:hover,
+.md-tabs__link:focus {
+  color: var(--hg-crimson);
+}
+
+.md-tabs__item--active .md-tabs__link {
+  color: var(--hg-ink);
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-color: var(--hg-crimson);
+}
+
+/* The logo partial draws a light and a dark lockup; show the one that fits. */
+.md-logo img.hg-logo--dark,
+[data-md-color-scheme="slate"] .md-logo img.hg-logo--light {
+  display: none;
+}
+
+[data-md-color-scheme="slate"] .md-logo img.hg-logo--dark {
+  display: block;
+}
+
+.md-header__button,
+.md-header__option {
+  color: var(--hg-ink);
+}
+
+.md-header__button:hover,
+.md-header__option:hover,
+.md-source:hover {
+  color: var(--hg-crimson);
+  opacity: 1;
+}
+
+.md-source {
+  color: var(--hg-ink-muted);
+}
+
+.md-search__form {
+  background-color: var(--hg-surface-low);
+  border: 1px solid var(--hg-input-stroke);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.md-search__form:hover {
+  background-color: var(--hg-surface-container);
+}
+
+.md-search__input {
+  color: var(--hg-ink);
+}
+
+.md-search__input::placeholder {
+  color: var(--hg-ink-muted);
+  font-style: italic;
+}
+
+.md-search__icon[for="__search"] {
+  color: var(--hg-ink-muted);
+}
+
+[data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+  background-color: var(--hg-panel);
+  border-color: var(--hg-ink);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--hg-ink);
+}
+
+[data-md-toggle="search"]:checked ~ .md-header .md-search__input,
+[data-md-toggle="search"]:checked ~ .md-header .md-search__input::placeholder {
+  color: var(--hg-ink);
+}
+
+.md-search__output {
+  border-radius: 0;
+}
+
+.md-search__scrollwrap {
+  background-color: var(--hg-panel);
+  border: 1px solid var(--hg-hairline);
+  border-top: 0;
+}
+
+.md-search-result__meta {
+  background-color: var(--hg-surface-low);
+  color: var(--hg-ink-muted);
+  border-bottom: 1px solid var(--hg-hairline);
+}
+
+.md-search-result__item {
+  box-shadow: 0 -1px var(--hg-hairline);
+}
+
+.md-search-result__link:focus,
+.md-search-result__link:hover {
+  background-color: var(--hg-surface-low);
+}
+
+.md-search-result mark {
+  color: var(--hg-crimson);
+  text-decoration: underline;
+  text-decoration-color: var(--hg-gold);
+  text-underline-offset: 0.2em;
+}
+
+.md-search-result__article--document .md-search-result__title {
+  font-family: var(--hg-display-font);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+@media screen and (max-width: 59.984375em) {
+  .md-search__overlay {
+    background-color: var(--hg-ground);
+  }
+}
+
+@media screen and (min-width: 60em) {
+  .md-search__overlay {
+    background-color: color-mix(in srgb, var(--hg-band-deep) 45%, transparent);
+  }
+}
+
+/* ---- Navigation ------------------------------------------------------ */
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active {
+  color: var(--hg-crimson);
+  font-weight: 600;
+}
+
+.md-nav__link:is(:hover, :focus-visible),
+.md-nav__item .md-nav__link:is(:hover, :focus-visible) {
+  color: var(--hg-crimson);
+}
+
+/* Section titles in the left sidebar read as labels: Jost, tracked caps. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav__link,
+  .md-nav--secondary > .md-nav__title {
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--hg-ink-muted);
+  }
+
+  .md-nav--secondary {
+    border-left: 1px solid var(--hg-hairline);
+  }
+
+  .md-nav--secondary > .md-nav__title {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* Drawer on small screens: an ivory panel, the title row as a teal band. */
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary .md-nav__title[for="__drawer"] {
+    background-color: var(--hg-surface-low);
+    color: var(--hg-ink);
+    border-bottom: 1px solid var(--hg-hairline);
+  }
+
+  .md-nav--primary .md-nav__title {
+    background-color: var(--hg-surface-low);
+    box-shadow: 0 1px 0 var(--hg-hairline);
+  }
+
+  .md-nav__source {
+    background-color: var(--hg-band);
+    color: var(--hg-band-ink);
+  }
+
+  .md-sidebar--primary {
+    background-color: var(--hg-ground);
+    border-right: 1px solid var(--hg-hairline);
+  }
+}
+
+.md-overlay {
+  background-color: color-mix(in srgb, var(--hg-band-deep) 55%, transparent);
+}
+
+/* ---- Content blocks -------------------------------------------------- */
+
+.md-content__button {
+  color: var(--hg-ink-quiet);
+}
+
+.md-content__button:hover {
+  color: var(--hg-crimson);
+}
+
+/* A short gold rule under the page title: gold marks. */
+.md-typeset h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin-top: 0.45em;
+  background-color: var(--hg-gold);
+}
+
+.md-typeset hr {
+  border-bottom: 1px solid var(--hg-hairline);
+}
+
+.md-typeset .headerlink {
+  color: var(--hg-ink-quiet);
+}
+
+.md-typeset .headerlink:is(:hover, :focus),
+.md-typeset :target > .headerlink {
+  color: var(--hg-crimson);
+}
+
+[dir] .md-typeset blockquote {
+  border-left: 2px solid var(--hg-gold);
+  color: var(--hg-ink-muted);
+}
+
+.md-typeset mark {
+  color: inherit;
+  padding: 0 0.15em;
+}
+
+/* Code */
+.md-typeset code {
+  border-radius: 0;
+}
+
+.md-typeset :not(pre) > code {
+  background-color: var(--hg-surface-low);
+  box-shadow: inset 0 0 0 1px var(--hg-hairline);
+  color: var(--hg-ink);
+  padding: 0.05em 0.35em;
+}
+
+.md-typeset a > code {
+  color: var(--hg-crimson);
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--hg-hairline);
+}
+
+.md-typeset .highlight .hll,
+.md-typeset .highlight .hl {
+  background-color: var(--md-code-hl-color--light);
+}
+
+.md-clipboard {
+  color: var(--hg-ink-quiet);
+}
+
+.md-clipboard:hover,
+.md-clipboard:focus {
+  color: var(--hg-crimson);
+}
+
+.md-typeset kbd {
+  border-radius: 0;
+}
+
+/* Tables: hairline grid, label-style headers, no banding. */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--hg-hairline);
+  border-radius: 0;
+  background-color: var(--hg-panel);
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--hg-surface-low);
+  color: var(--hg-ink-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--hg-hairline);
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--hg-hairline);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--hg-surface-low);
+  box-shadow: none;
+}
+
+/* Content tabs: label text, crimson marks the open tab. */
+.md-typeset .tabbed-set {
+  border-radius: 0;
+}
+
+.md-typeset .tabbed-labels {
+  box-shadow: 0 -1px var(--hg-hairline) inset;
+}
+
+.md-typeset .tabbed-labels > label {
+  color: var(--hg-ink-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.md-typeset .tabbed-labels > label:hover {
+  color: var(--hg-crimson);
+}
+
+.md-typeset .tabbed-set > input:nth-child(1):checked ~ .tabbed-labels > :nth-child(1),
+.md-typeset .tabbed-set > input:nth-child(2):checked ~ .tabbed-labels > :nth-child(2),
+.md-typeset .tabbed-set > input:nth-child(3):checked ~ .tabbed-labels > :nth-child(3),
+.md-typeset .tabbed-set > input:nth-child(4):checked ~ .tabbed-labels > :nth-child(4),
+.md-typeset .tabbed-set > input:nth-child(5):checked ~ .tabbed-labels > :nth-child(5),
+.md-typeset .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > :nth-child(6),
+.md-typeset .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > :nth-child(7),
+.md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8),
+.md-typeset .tabbed-set > input:nth-child(9):checked ~ .tabbed-labels > :nth-child(9),
+.md-typeset .tabbed-set > input:nth-child(10):checked ~ .tabbed-labels > :nth-child(10) {
+  color: var(--hg-ink);
+  font-weight: 600;
+}
+
+.js .md-typeset .tabbed-labels::before {
+  background-color: var(--hg-crimson);
+}
+
+/* Admonitions: a hairline panel with a tinted title row and a coloured
+   icon. No side bar, no shadow, square corners. */
+.md-typeset .admonition[class],
+.md-typeset details[class] {
+  --hg-adm: var(--hg-teal);
+  border: 1px solid var(--hg-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--hg-panel);
+  font-size: 0.8rem;
+}
+
+.md-typeset :is(.admonition, details):is(.tip, .hint, .important, .success, .check, .done) {
+  --hg-adm: var(--hg-green);
+}
+
+.md-typeset :is(.admonition, details):is(.warning, .caution, .attention, .question, .help, .faq) {
+  --hg-adm: var(--hg-ochre);
+}
+
+.md-typeset :is(.admonition, details):is(.danger, .error, .failure, .fail, .missing, .bug) {
+  --hg-adm: var(--hg-error);
+}
+
+.md-typeset :is(.admonition, details):is(.example, .quote, .cite) {
+  --hg-adm: var(--hg-plum);
+}
+
+.md-typeset .admonition[class] > .admonition-title,
+.md-typeset details[class] > summary {
+  background-color: color-mix(in srgb, var(--hg-adm) 9%, var(--hg-panel));
+  border: 0;
+  border-bottom: 1px solid var(--hg-hairline);
+  border-radius: 0;
+  color: var(--hg-ink);
+  font-weight: 600;
+}
+
+.md-typeset details[class]:not([open]) > summary {
+  border-bottom: 0;
+}
+
+.md-typeset .admonition[class] > .admonition-title::before,
+.md-typeset details[class] > summary::before {
+  background-color: var(--hg-adm);
+}
+
+.md-typeset details[class] > summary::after {
+  color: var(--hg-ink-muted);
+}
+
+/* Buttons: square crimson fill, white label; outline variant is a hairline. */
+.md-typeset .md-button {
+  border-radius: 0;
+  border: 1px solid var(--hg-input-stroke);
+  color: var(--hg-ink);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.md-typeset .md-button:is(:hover, :focus) {
+  background-color: transparent;
+  border-color: var(--hg-ink);
+  color: var(--hg-ink);
+}
+
+.md-typeset .md-button--primary {
+  background-color: var(--hg-crimson-fill);
+  border-color: var(--hg-crimson-fill);
+  color: #ffffff;
+}
+
+.md-typeset .md-button--primary:is(:hover, :focus) {
+  background-color: var(--hg-crimson-hover);
+  border-color: var(--hg-crimson-hover);
+  color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary:is(:hover, :focus) {
+  background-color: #a8372e;
+  border-color: #a8372e;
+}
+
+/* Images and diagrams sit on the page, framed by a hairline at most. */
+.md-typeset img {
+  border-radius: 0;
+}
+
+.md-typeset .mermaid {
+  border: 1px solid var(--hg-hairline);
+  background-color: var(--hg-panel);
+  padding: 1rem;
+}
+
+/* Back to top */
+.md-top {
+  background-color: var(--hg-panel);
+  border: 1px solid var(--hg-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--hg-ink);
+}
+
+.md-top:is(:hover, :focus) {
+  background-color: var(--hg-crimson-fill);
+  border-color: var(--hg-crimson-fill);
+  color: #ffffff;
+}
+
+/* ---- Footer: a Graph Teal band, teal frames ------------------------- */
+
+.md-footer {
+  border-top: 2px solid var(--hg-gold);
+}
+
+.md-footer__link:is(:hover, :focus) {
+  opacity: 1;
+  color: #ffffff;
+}
+
+.md-footer__title .md-ellipsis {
+  font-family: var(--hg-display-font);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.md-footer__direction {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 1;
+  color: var(--hg-band-ink-muted);
+}
+
+.md-footer-meta {
+  border-top: 1px solid color-mix(in srgb, var(--hg-band-ink) 12%, transparent);
+}
+
+.md-footer-meta.md-typeset a {
+  color: var(--hg-band-ink);
+}
+
+.md-footer-meta.md-typeset a:is(:hover, :focus) {
+  color: #ffffff;
+}

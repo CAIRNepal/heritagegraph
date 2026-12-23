@@ -16,6 +16,23 @@ theme:
   logo: images/logo.svg
   favicon: images/favicon.ico
   custom_dir: overrides
+  # Ivory and Night Teal palettes; colours are set in brand.css, so Material's
+  # own primary and accent hues are switched off with "custom".
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to the dark palette
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to the light palette
   # Brand faces are self-hosted in overrides/assets/fonts (see typography.css)
   font: false
   features:
@@ -32,9 +49,11 @@ theme:
     repo: fontawesome/brands/github
 
 edit_uri: edit/main/documentation/
+copyright: HeritageGraph by CAIR-Nepal
 
 extra_css:
   - assets/stylesheets/typography.css
+  - assets/stylesheets/brand.css
 
 plugins:
   - search
