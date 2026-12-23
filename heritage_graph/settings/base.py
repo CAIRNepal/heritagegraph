@@ -292,6 +292,9 @@ from corsheaders.defaults import default_headers as _cors_default_headers  # noq
 CORS_ALLOW_HEADERS = (
     *_cors_default_headers,
     "idempotency-key",
+    # The assistant widget sends its signed chat session on every call
+    # (apps/assistant/sessions.py HEADER); without it the browser blocks them all.
+    "x-hg-chat-session",
 )
 
 from celery.schedules import crontab  # noqa: E402

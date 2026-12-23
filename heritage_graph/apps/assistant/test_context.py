@@ -92,3 +92,18 @@ class StoryModeRouteTests(Base):
         self.assertEqual(
             story_mode_route("hg-monument-3", "").path, "/stories?tell=hg-monument-3"
         )
+
+
+class CorsTests(Base):
+    def test_browser_may_send_the_session_header(self):
+        """A cross-origin widget (the UI on :3000, the API on :8000) is blocked
+        unless the preflight allows the session header."""
+        for path in ("chat/", "context/", "session/verify/"):
+            r = self.client.options(
+                f"/api/v1/assistant/{path}",
+                HTTP_ORIGIN="http://localhost:3000",
+                HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+                HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type,x-hg-chat-session",
+            )
+            allowed = r.headers.get("Access-Control-Allow-Headers", "")
+            self.assertIn("x-hg-chat-session", allowed, path)
