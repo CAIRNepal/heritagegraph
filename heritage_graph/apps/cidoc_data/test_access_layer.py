@@ -528,8 +528,8 @@ class EntityPageTest(AccessLayerFixture):
         self.assertEqual(
             header["alternate_names"],
             [
-                {"lang": "en", "value": "Zpub Page Structure Alt"},
-                {"lang": "ne", "value": "Zpub नेपाली नाम"},
+                {"lang": "en", "dir": "ltr", "value": "Zpub Page Structure Alt"},
+                {"lang": "ne", "dir": "ltr", "value": "Zpub नेपाली नाम"},
             ],
         )
         chip_values = {c["value"] for c in header["chips"]}
@@ -776,6 +776,10 @@ NON_ENTITY_PREFIXES = (
     # its routes are listed with anonymous and forbidden cases in
     # apps/stories/tests/test_hardening.py (ROUTE_COVERAGE, LibraryAccessTest).
     "api/v1/stories/",
+    # Translation suggestions resolve their target only through public_catalog
+    # (published, public-tier rows) and decisions need a privileged curator;
+    # see apps/translation_review/tests/test_suggestions.py.
+    "api/v1/translations/",
     "auth/",
     "api/user/",
     "api/token/",

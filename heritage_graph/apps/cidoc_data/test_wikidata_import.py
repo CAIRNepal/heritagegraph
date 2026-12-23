@@ -222,3 +222,38 @@ class WikidataDefaultLabelTests(TestCase):
 
     def test_nepali_label_is_the_last_resort(self):
         self.assertEqual(self._run({"ne": "शिव"}).name, "शिव")
+
+    def test_turkish_label_names_a_record_with_no_english_or_nepali_one(self):
+        self.assertEqual(self._run({"tr": "Ayasofya"}).name, "Ayasofya")
+
+    def test_labels_keep_registered_languages_in_their_own_script(self):
+        deity = self._run({"en": "Shiva", "tr": "Şiva", "ne": "shiva", "xx": "?"})
+        self.assertEqual(deity.labels, {"en": "Shiva", "tr": "Şiva"})
+
+
+@override_settings(RDF_SYNC_ENABLED=False)
+class WikidataDescriptionTranslationTests(TestCase):
+    """Descriptions in other languages become translations of the field the
+    English description fills (ADR 0003)."""
+
+    def test_descriptions_become_translations_of_the_note(self):
+        ent = {
+            **_ent("festival", "Indra Jatra"),
+            "descriptions": {
+                "en": "Festival in Kathmandu",
+                "tr": "Katmandu'da bir festival",
+                "ne": "काठमाडौंको जात्रा",
+                "fr": "not a registered language",
+            },
+        }
+        snap = {"_provenance": {"retrieved": "2026-12-22"}, "entities": {"Q1": ent}, "media": {}}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            json.dump(snap, fh)
+        run_import(Path(fh.name), seeds={})
+        fest = Festival.objects.get()
+        self.assertEqual(fest.note, "Festival in Kathmandu")
+        self.assertEqual(fest.content_language, "en")
+        self.assertEqual(
+            fest.translations,
+            {"note": {"tr": "Katmandu'da bir festival", "ne": "काठमाडौंको जात्रा"}},
+        )

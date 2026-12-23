@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "apps.document_processing",
     "apps.assistant",
     "apps.stories",
+    "apps.translation_review",
     "apps.graph",
     "django_prometheus",
     # "djoser",
@@ -99,10 +100,21 @@ USE_I18N = True
 USE_L10N = True
 USE_TZ = True
 
-LANGUAGES = [
-    ("en", "English"),
-    ("ne", "नेपाली"),
-]
+# Interface languages come from the language registry (tools/languages.yaml,
+# ADR 0003): active ones (English, Turkish) and frozen ones (Nepali, kept but
+# getting no new strings). Content languages are a separate, longer list.
+def _interface_languages():
+    import languages
+
+    return [(lang.code, lang.native) for lang in languages.all_languages() if lang.interface != "none"]
+
+
+LANGUAGES = _interface_languages()
+
+# Machine translation drafts for reviewers (apps.translation_review). An
+# OpenRouter model id; empty turns the feature off. A draft is never published
+# until a reviewer accepts it (ADR 0003).
+MACHINE_TRANSLATION_MODEL = os.environ.get("MACHINE_TRANSLATION_MODEL", "").strip()
 
 LOCALE_PATHS = [
     BASE_DIR / "locale",
@@ -194,6 +206,8 @@ REST_FRAMEWORK = {
         "assistant_user_daily": os.environ.get(
             "THROTTLE_ASSISTANT_USER_DAILY", "200/day"
         ),
+        # Paid machine-translation drafts (reviewed before anything is published).
+        "translation_machine": os.environ.get("THROTTLE_TRANSLATION_MACHINE", "30/day"),
         # One bucket per /24 (IPv4) or /64 (IPv6) for chat requests.
         "assistant_subnet_daily": os.environ.get(
             "THROTTLE_ASSISTANT_SUBNET_DAILY", "150/day"

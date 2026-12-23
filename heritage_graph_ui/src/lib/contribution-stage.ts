@@ -6,6 +6,7 @@
  */
 
 import type { HgIconName } from "@/components/hg-icon";
+import { formatDate } from "@/lib/format";
 import type {
   ContributionKind,
   ContributionStage,
@@ -142,13 +143,7 @@ export function eventKey(event: string): string {
   return (KNOWN_EVENTS as readonly string[]).includes(event) ? event : "other";
 }
 
-/** A short date in the reader's locale; the raw value if it cannot be parsed. */
-export function formatDay(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+/** A short date in the interface locale; the raw value if it cannot be parsed. */
+export function formatDay(locale: string, iso: string): string {
+  return formatDate(locale, iso);
 }

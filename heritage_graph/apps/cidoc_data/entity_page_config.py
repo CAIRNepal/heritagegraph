@@ -12,9 +12,6 @@ CAROUSEL_PREVIEW_SIZE = 10
 #: Page size of the paginated "See all" list for one section.
 SEE_ALL_PAGE_SIZE = 24
 
-#: Languages shown as alternate names in the page header.
-ALTERNATE_NAME_LANGS = ("en", "ne")
-
 #: Signals shown next to the title: (signal key, model attribute / registry slot).
 SIGNAL_FIELDS = (
     ("vitality", "existence_status"),

@@ -1,5 +1,7 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
+import { formatDate } from '@/lib/format';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
@@ -67,7 +69,7 @@ const ICON_MAP: Record<string, { icon: typeof CheckCircle; cls: string; bg: stri
   conflict_resolved: { icon: Scale,         cls: 'text-primary',   bg: 'bg-primary/10' },
 };
 
-function relativeTime(d: string) {
+function relativeTime(d: string, locale: string) {
   const secs = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
   if (secs < 60) return 'just now';
   const mins = Math.floor(secs / 60);
@@ -77,7 +79,7 @@ function relativeTime(d: string) {
   const days = Math.floor(hrs / 24);
   if (days === 1) return 'yesterday';
   if (days < 30) return `${days}d ago`;
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDate(locale, d, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function fullName(u: UserInfo | null) {
   return u ? `${u.first_name} ${u.last_name}`.trim() || u.username : 'HeritageGraph';
@@ -101,6 +103,7 @@ function actionVerb(type: string) {
 }
 
 export default function ActivityLogPage() {
+  const { date, number, locale } = useFormat();
   const { data: session } = useSession();
   const router = useRouter();
   const [activities, setActivities] = useState<ActivityItem[]>([]);
@@ -169,7 +172,7 @@ export default function ActivityLogPage() {
   }, [load, page]);
 
   const grouped = activities.reduce<Record<string, ActivityItem[]>>((acc, a) => {
-    const day = new Date(a.created_at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const day = date(a.created_at, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     if (!acc[day]) acc[day] = [];
     acc[day].push(a);
     return acc;
@@ -227,7 +230,7 @@ export default function ActivityLogPage() {
         {/* Count */}
         <div className="flex items-center justify-between">
           <p className="text-sm text-primary dark:text-primary">
-            {total > 0 ? `Showing ${rangeFrom}–${rangeTo} of ${total.toLocaleString()}` : 'No results'}
+            {total > 0 ? `Showing ${rangeFrom}–${rangeTo} of ${number(total)}` : 'No results'}
             {totalPages > 0 ? ` · Page ${page} of ${totalPages}` : ''}
           </p>
           <Badge variant="outline" className="gap-1 border-primary/30 text-primary dark:text-primary">
@@ -302,7 +305,7 @@ export default function ActivityLogPage() {
                                 </div>
                               )}
                             </div>
-                            <span className="text-xs text-primary dark:text-primary whitespace-nowrap mt-0.5">{relativeTime(a.created_at)}</span>
+                            <span className="text-xs text-primary dark:text-primary whitespace-nowrap mt-0.5">{relativeTime(a.created_at, locale)}</span>
                           </div>
                         </div>
                       </div>

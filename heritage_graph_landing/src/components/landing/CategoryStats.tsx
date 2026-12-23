@@ -1,6 +1,8 @@
+import { N } from "@/components/N";
 import Link from "next/link";
 
 import { HgIcon } from "@/components/hg-icon";
+import { T } from "@/components/T";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES, exploreHref } from "@/lib/config";
@@ -17,10 +19,10 @@ export function CategoryStatsView({ counts }: CategoryStatsViewProps) {
   return (
     <section aria-labelledby="category-stats-h" className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
       <h2 id="category-stats-h" className="sr-only">
-        Records by category
+        <T k="home.categoryStats.heading" />
       </h2>
       <ul className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 lg:grid-cols-6" aria-busy={counts === undefined}>
-        {CATEGORIES.map(({ slug, label }) => {
+        {CATEGORIES.map(({ slug, labelKey }) => {
           const n = counts?.[slug as HeritageCategory];
           return (
             <li key={slug} className="bg-background">
@@ -30,12 +32,17 @@ export function CategoryStatsView({ counts }: CategoryStatsViewProps) {
               >
                 <span className="flex items-center gap-2.5 text-muted-foreground group-hover:text-foreground">
                   <HgIcon name={CATEGORY_ICON[slug as HeritageCategory]} size={22} className="shrink-0 text-primary" />
-                  <span className="label-caps">{label}</span>
+                  <span className="label-caps">
+                    <T k={labelKey} />
+                  </span>
                 </span>
                 {counts ? (
                   <span className="font-serif text-4xl tabular-nums leading-none">
-                    {(n ?? 0).toLocaleString("en-US")}
-                    <span className="sr-only"> records</span>
+                    <N value={n ?? 0} />
+                    <span className="sr-only">
+                      {" "}
+                      <T k="home.categoryStats.recordsSr" />
+                    </span>
                   </span>
                 ) : counts === undefined ? (
                   <span aria-hidden className="block h-9 w-16 bg-surface-high" />

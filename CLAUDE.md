@@ -153,7 +153,7 @@ export function MyComponent({ title, onAction }: MyComponentProps) {
 
 - Named exports; `interface` for props; destructure props in the signature.
 - Prefer server components. Add `"use client"` only when needed.
-- All user-visible strings come from `messages/en.json` through next-intl, not literals. **Nepali is paused:** Do not add any Nepali content or Nepali-facing feature for now: no new `ne.json` strings or keys, no new Nepali labels or translations, and no language switch or English-to-Nepali control in any UI. Keep the existing Nepali content as it is: do not remove or rewrite it, and leave `ne.json` and Nepali fields in the data untouched. Add new strings to `en.json` only. `check:locales` will report the missing `ne.json` keys; that is expected, so say so in the pull request instead of adding Nepali text.
+- All user-visible strings come from `messages/en.json` through next-intl, not literals. **Interface languages are English and Turkish; the Nepali interface is paused** ([ADR 0003](docs/adr/0003-multilingual-and-multimodal-graph.md)). Add new strings to `en.json` and `tr.json`. Do not add `ne.json` keys or a Nepali interface switch; keep the existing `ne.json` as it is. The landing site (`heritage_graph_landing`) has no next-intl: its strings are in `src/i18n/messages/{en,tr}/<area>.json`, read with `useT` or `<T>` (see AGENTS rule 13). Record *content* is a separate matter: Nepali, Turkish and other registry languages are allowed in data, and content in a right-to-left script (Ottoman, `ota`) gets `lang` and `dir` from the language registry.
 
 ### Styling
 

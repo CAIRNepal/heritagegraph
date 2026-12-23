@@ -37,12 +37,18 @@ UA = {
     "User-Agent": "HeritageGraph-importer/1.0 (https://github.com/CAIRNepal/heritagegraph)"
 }
 
-# "mul" is Wikidata's default label, used for every language without its own.
-# Many items now have it instead of an "en" label (Shiva, Q11378).
-LANGS = ["en", "mul", "ne", "new"]
-# Wikidata has Latin-script junk under "ne" ("gaijatra" on Pratap Malla).
-DEVANAGARI_LANGS = {"ne", "new"}
-DEVANAGARI = re.compile("[\u0900-\u097F]")
+# Languages come from the registry (tools/languages.yaml, ADR 0003). It includes
+# "mul", Wikidata's default label for every language without its own: many items
+# now have it instead of an "en" label (Shiva, Q11378).
+sys.path.insert(0, str(ROOT / "heritage_graph"))
+import languages  # noqa: E402
+
+LANGS = list(languages.wikidata_codes())
+
+
+def _script_ok(wikidata_code: str, text: str) -> bool:
+    """Wikidata has Latin-script junk under "ne" ("gaijatra" on Pratap Malla)."""
+    return languages.script_matches(languages.from_wikidata(wikidata_code), text)
 NEPAL = "Q837"
 
 # Statements the importer turns into edges or fields. Everything else is dropped.
@@ -173,7 +179,7 @@ def compact(entity: dict) -> dict:
         "labels": {
             k: v["value"]
             for k, v in entity.get("labels", {}).items()
-            if k not in DEVANAGARI_LANGS or DEVANAGARI.search(v["value"])
+            if _script_ok(k, v["value"])
         },
         "descriptions": {
             k: v["value"] for k, v in entity.get("descriptions", {}).items()

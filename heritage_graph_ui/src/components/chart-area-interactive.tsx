@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useFormat } from '@/hooks/use-format';
 
 export const description = 'An interactive area chart';
 
@@ -138,6 +139,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function ChartAreaInteractive() {
+  const { date: formatDay } = useFormat();
   const isMobile = useIsMobile();
   const [timeRange, setTimeRange] = React.useState('90d');
 
@@ -226,11 +228,7 @@ export function ChartAreaInteractive() {
               tickMargin={8}
               minTickGap={32}
               tickFormatter={(value) => {
-                const date = new Date(value);
-                return date.toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                });
+                return formatDay(value, { month: 'short', day: 'numeric' });
               }}
             />
             <ChartTooltip
@@ -239,10 +237,7 @@ export function ChartAreaInteractive() {
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                    });
+                    return formatDay(value, { month: 'short', day: 'numeric' });
                   }}
                   indicator="dot"
                 />

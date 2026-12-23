@@ -1,17 +1,20 @@
+"use client";
+
 import { ArchiveX, BookMarked, ExternalLink, ScrollText } from "lucide-react";
 
 import type { FieldProvenance, HeritageRecord, SourceCitation } from "@/lib/heritage-record";
+import { useT } from "@/lib/use-t";
 
 interface SourcesSectionProps {
   record: HeritageRecord;
 }
 
-function formatDate(iso?: string): string {
+function formatDate(iso: string | undefined, locale: string): string {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? ""
-    : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    : d.toLocaleDateString(locale === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /** Who and what a source is, in one line: author, year, kind, language, licence. */
@@ -20,27 +23,30 @@ export function sourceFacts(s: SourceCitation): string[] {
 }
 
 function SourceItem({ source }: { source: SourceCitation }) {
-  const title = source.name || "Cited on the record";
+  const t = useT("recordSections");
+  const title = source.name || t("sources.citedOnRecord");
   const facts = sourceFacts(source);
 
   if (source.removed) {
-    const when = formatDate(source.removedAt);
+    const when = formatDate(source.removedAt, t.locale);
     return (
       <li className="space-y-2 border border-dashed bg-surface-low p-4" data-removed>
         <p className="flex flex-wrap items-center gap-2">
           <span className="label-caps inline-flex items-center gap-1.5 border border-current px-2 py-0.5 text-muted-foreground">
             <ArchiveX className="size-3.5" aria-hidden />
-            Removed
+            {t("sources.removed")}
           </span>
           <span className="font-serif text-lg text-muted-foreground">{title}</span>
         </p>
         <p className="text-sm">
-          This source has been removed{when ? ` on ${when}` : ""}.
-          {source.removalReason ? ` Reason: ${source.removalReason}` : " No reason was recorded."}
+          {when ? t("sources.removedOn", { date: when }) : t("sources.removedPlain")}
+          {source.removalReason
+            ? ` ${t("sources.reason", { reason: source.removalReason })}`
+            : ` ${t("sources.noReason")}`}
         </p>
         {source.citation && (
           <p className="text-sm text-muted-foreground">
-            Kept as part of this record&apos;s provenance, as it was cited: <q>{source.citation}</q>
+            {t("sources.kept")} <q>{source.citation}</q>
           </p>
         )}
         {facts.length > 0 && <p className="text-xs text-muted-foreground">{facts.join(" · ")}</p>}
@@ -64,8 +70,8 @@ function SourceItem({ source }: { source: SourceCitation }) {
           className="inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
         >
           <ExternalLink className="size-3.5" aria-hidden />
-          Open the source
-          <span className="sr-only"> (opens in a new tab)</span>
+          {t("sources.open")}
+          <span className="sr-only"> ({t("sources.newTab")})</span>
         </a>
       )}
     </li>
@@ -73,9 +79,10 @@ function SourceItem({ source }: { source: SourceCitation }) {
 }
 
 function FieldRows({ rows }: { rows: FieldProvenance[] }) {
+  const t = useT("recordSections");
   return (
     <div className="space-y-2">
-      <h3 className="label-caps text-muted-foreground">Where individual fields came from</h3>
+      <h3 className="label-caps text-muted-foreground">{t("sources.fieldsHeading")}</h3>
       <dl className="divide-y border">
         {rows.map((r) => (
           <div key={r.field} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
@@ -95,24 +102,24 @@ function FieldRows({ rows }: { rows: FieldProvenance[] }) {
  * A record with no recorded source says so instead of showing nothing.
  */
 export function SourcesSection({ record }: SourcesSectionProps) {
+  const t = useT("recordSections");
   const sources = record.citations;
   const active = sources.filter((s) => !s.removed);
   const fields = record.fieldProvenance ?? [];
-  const updated = formatDate(record.updatedAt);
+  const updated = formatDate(record.updatedAt, t.locale);
 
   return (
     <div className="space-y-6">
       {sources.length === 0 ? (
         <p className="flex items-start gap-2 border border-dashed p-4 text-sm text-muted-foreground">
           <ScrollText className="mt-0.5 size-4 shrink-0" aria-hidden />
-          No source has been recorded for this record yet. Treat what it says as unverified until one is added.
+          {t("sources.none")}
         </p>
       ) : (
         <>
           {active.length === 0 && (
             <p role="status" className="border border-dashed p-4 text-sm">
-              Every source this record cited has been removed. It is kept below so the history is not lost, but
-              nothing currently supports this record.
+              {t("sources.allRemoved")}
             </p>
           )}
           <ol className="space-y-3">
@@ -128,17 +135,17 @@ export function SourcesSection({ record }: SourcesSectionProps) {
       <dl className="divide-y border text-sm">
         {record.dataLicence && (
           <div className="grid grid-cols-1 gap-1 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-            <dt className="label-caps text-muted-foreground">Data licence</dt>
+            <dt className="label-caps text-muted-foreground">{t("sources.dataLicence")}</dt>
             <dd className="min-w-0 break-words">{record.dataLicence}</dd>
           </div>
         )}
         <div className="grid grid-cols-1 gap-1 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-          <dt className="label-caps text-muted-foreground">Identifier</dt>
+          <dt className="label-caps text-muted-foreground">{t("sources.identifier")}</dt>
           <dd className="min-w-0 break-words">{record.wikidataId ?? record.slug}</dd>
         </div>
         {updated && (
           <div className="grid grid-cols-1 gap-1 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-            <dt className="label-caps text-muted-foreground">Last updated</dt>
+            <dt className="label-caps text-muted-foreground">{t("sources.lastUpdated")}</dt>
             <dd>{updated}</dd>
           </div>
         )}

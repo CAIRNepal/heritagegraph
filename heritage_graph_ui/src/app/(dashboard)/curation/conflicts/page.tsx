@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
@@ -26,6 +27,7 @@ interface ContributionsResponse { count: number; results: Contribution[]; }
 const API_BASE = getPublicApiUrl();
 
 export default function ConflictsPage() {
+  const { date } = useFormat();
   const { data: session } = useSession();
   const { isReviewer } = useUserRoles();
   const router = useRouter();
@@ -145,7 +147,7 @@ export default function ConflictsPage() {
                         {conflict.description && <p className="text-sm text-primary dark:text-primary line-clamp-2">{conflict.description}</p>}
                         <div className="flex items-center gap-4 text-xs text-primary dark:text-primary">
                           <span>Submitted by @{conflict.contributor.username}</span>
-                          <span>{new Date(conflict.created_at).toLocaleDateString()}</span>
+                          <span>{date(conflict.created_at)}</span>
                           <span>{conflict.days_in_review} days in review</span>
                           <Badge variant="destructive" className="text-[10px]">Conflict</Badge>
                         </div>

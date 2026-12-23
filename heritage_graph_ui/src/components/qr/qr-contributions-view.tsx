@@ -53,6 +53,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { cn } from '@/lib/utils';
+import { useLocale } from 'next-intl';
+import { formatDate, formatDateTime } from '@/lib/format';
 
 const API = getPublicApiUrl();
 const PAGE = 20;
@@ -170,16 +172,16 @@ const SUBMITTED_VIA: Record<string, string> = {
   field_survey: 'Field survey',
 };
 
-function relDate(d: string) {
+function relDate(d: string, locale: string) {
   const days = Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
   if (days < 7) return `${days} days ago`;
-  return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return formatDate(locale, d);
 }
 
-function fullDate(d: string) {
-  return new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+function fullDate(d: string, locale: string) {
+  return formatDateTime(locale, d);
 }
 
 interface QrContributionsViewProps {
@@ -592,6 +594,7 @@ interface NoteRowProps {
 }
 
 function NoteRow({ c, canReview, busy, onOpen, onApprove, onReject }: NoteRowProps) {
+  const locale = useLocale();
   const pending = c.status === 'pending';
   return (
     <article className="group flex flex-col border bg-card transition-colors hover:border-foreground/40 sm:flex-row">
@@ -619,8 +622,8 @@ function NoteRow({ c, canReview, busy, onOpen, onApprove, onReject }: NoteRowPro
               <User className="size-3" aria-hidden />
               {c.contributor_name || 'Anonymous'}
             </span>
-            <time dateTime={c.created_at} title={fullDate(c.created_at)}>
-              {relDate(c.created_at)}
+            <time dateTime={c.created_at} title={fullDate(c.created_at, locale)}>
+              {relDate(c.created_at, locale)}
             </time>
             <span>{SUBMITTED_VIA[c.submitted_via] ?? c.submitted_via}</span>
           </span>
@@ -681,6 +684,7 @@ function NotePanel({
   onSubmit,
   onClose,
 }: NotePanelProps) {
+  const locale = useLocale();
   const pending = c.status === 'pending';
   const chosen = DECISIONS.find((d) => d.value === decision)!;
   const hasGps = c.latitude && c.longitude;
@@ -724,7 +728,7 @@ function NotePanel({
             {c.contributor_name || 'Anonymous'}
           </Fact>
           <Fact label="Submitted" icon={Clock}>
-            <time dateTime={c.created_at}>{fullDate(c.created_at)}</time>
+            <time dateTime={c.created_at}>{fullDate(c.created_at, locale)}</time>
             <span className="text-muted-foreground"> · {SUBMITTED_VIA[c.submitted_via] ?? c.submitted_via}</span>
           </Fact>
           {canReview && c.contributor_email && (
@@ -762,7 +766,7 @@ function NotePanel({
             <p className="text-muted-foreground">
               {STATUS[c.status]?.label ?? c.status_display}
               {c.reviewed_by_username && <> by {c.reviewed_by_username}</>}
-              {c.reviewed_at && <> on {fullDate(c.reviewed_at)}</>}.
+              {c.reviewed_at && <> on {fullDate(c.reviewed_at, locale)}</>}.
             </p>
             {c.review_notes && <p className="bg-muted/50 p-3">{c.review_notes}</p>}
             {c.promoted_entity && (

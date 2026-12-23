@@ -14,7 +14,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { HgIcon } from "@/components/hg-icon";
@@ -167,6 +167,7 @@ function CopyRef({ value }: { value: string }) {
 
 function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boolean }) {
   const t = useTranslations("myContributions");
+  const locale = useLocale();
   const stage = asStage(item.stage);
   const meta = stageMeta(stage);
   const attention = needsAttention(stage);
@@ -200,7 +201,7 @@ function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boo
           <div className="flex flex-wrap items-center gap-3">
             <StageBadge stage={stage} />
             <span className="text-sm text-muted-foreground">
-              {t("submittedOn", { date: formatDay(item.submitted_at) })}
+              {t("submittedOn", { date: formatDay(locale, item.submitted_at) })}
             </span>
           </div>
         </div>
@@ -246,7 +247,7 @@ function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boo
                 {feedback.text}
               </blockquote>
               <p className="text-xs text-muted-foreground">
-                {t("detail.feedbackAt", { date: formatDay(feedback.at) })}
+                {t("detail.feedbackAt", { date: formatDay(locale, feedback.at) })}
               </p>
             </figure>
           ) : null}
@@ -274,7 +275,7 @@ function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boo
                       <p className="flex flex-wrap items-baseline gap-x-2">
                         <span className="font-medium">{t(`events.${eventKey(event.event)}`)}</span>
                         <span className="text-xs text-muted-foreground">
-                          {formatDay(event.at)} ·{" "}
+                          {formatDay(locale, event.at)} ·{" "}
                           {event.actor ? t("actor.by", { name: event.actor }) : t("actor.system")}
                         </span>
                       </p>
@@ -345,11 +346,11 @@ function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boo
               </div>
               <div className="flex items-center justify-between gap-3 py-2.5">
                 <dt className="text-muted-foreground">{t("detail.facts.submitted")}</dt>
-                <dd>{formatDay(item.submitted_at)}</dd>
+                <dd>{formatDay(locale, item.submitted_at)}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-2.5">
                 <dt className="text-muted-foreground">{t("detail.facts.updated")}</dt>
-                <dd>{formatDay(item.updated_at)}</dd>
+                <dd>{formatDay(locale, item.updated_at)}</dd>
               </div>
             </dl>
           </section>

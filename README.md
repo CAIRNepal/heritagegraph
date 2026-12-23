@@ -217,8 +217,8 @@ artifacts with `make generate` or `make ontology`.
 | Platform schema ([`ontology/HeritageGraph.yaml`](ontology/HeritageGraph.yaml)) | **1.3.0** |
 | Upstream HeritageGraph release merged | [v1.1.0](https://github.com/CAIRNepal/heritagegraphontology/releases/tag/v1.1.0) (2026-12-10), commit [`d8d03fc`](https://github.com/CAIRNepal/heritagegraphontology/commit/d8d03fc94df7210d88924d050c06f8a64bb4db64) |
 | Terms | 95 classes, 198 slots, 10 enumerations |
-| Schema sha256 | `a1d5fdde5ed6b83f` |
-| Form registry version | `8ce90fc5d03453da` |
+| Schema sha256 | `dc548238c2c53587` |
+| Form registry version | `50ad3da70809277a` |
 
 Upstream documentation: <https://cairnepal.github.io/heritagegraphontology/>. 
 The contribute forms are generated from the same schema and show this version. `make check` fails when this table, the forms or the schema disagree.

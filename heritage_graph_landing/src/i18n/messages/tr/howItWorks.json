@@ -1,0 +1,489 @@
+{
+  "journey": {
+    "sign-in": {
+      "title": "Giriş yapın",
+      "actor": "Siz",
+      "summary": "Google ile giriş yapın ve katkıda bulunan koşullarını kabul edin. Arşivi okumak için hesap gerekmez.",
+      "steps": [
+        "Giriş yap'a basın, ardından Google ile devam edin.",
+        "Katkıda bulunan koşullarını okuyup kabul edin.",
+        "Artık bir katkıcısınız."
+      ],
+      "visibility": "Henüz hiçbir şey oluşturulmaz.",
+      "linkLabel": "Giriş yap"
+    },
+    "write": {
+      "title": "Kaydı yazın",
+      "actor": "Siz",
+      "summary": "Neyi eklediğinizi seçin. Form miras ontolojisini izler; böylece her alanın net bir anlamı vardır.",
+      "steps": [
+        "Bir tür seçin: anıt, festival, tanrı, kişi, guthi, ritüel ve daha fazlası.",
+        "Bildiklerinizi doldurun, bilmediklerinizi boş bırakın.",
+        "Kaynağınızı belirtin. Kaynağı olmayan bir kayıt kabul edilemez."
+      ],
+      "visibility": "Taslağı yalnızca siz görebilirsiniz.",
+      "linkLabel": "Katkı merkezini aç"
+    },
+    "pending": {
+      "title": "İnceleme bekliyor",
+      "actor": "Platform",
+      "summary": "Gönderdiğinizde kayıt inceleme bekliyor olarak kaydedilir ve etkin tüm gözden geçirenlere bildirim gider.",
+      "steps": [
+        "Kaydınız ilk revizyonu ve bir denetim girdisiyle birlikte saklanır.",
+        "Gözden geçirenler bildirim alır.",
+        "Durumunu istediğiniz zaman izleyebilirsiniz."
+      ],
+      "visibility": "Siz ve gözden geçirenler. Herkese açık değil.",
+      "linkLabel": "Katkılarımı izle"
+    },
+    "review": {
+      "title": "Bir gözden geçiren kontrol eder",
+      "actor": "Gözden geçiren",
+      "summary": "Gözden geçiren, kaydınızı kaynağıyla yan yana okur ve bir karar verir.",
+      "steps": [
+        "Yazdıklarınızı belirttiğiniz kaynakla karşılaştırır.",
+        "İşaretleri, çelişkileri ve yinelenenleri kontrol eder.",
+        "Kabul eder, değişiklik ister, gerekçeyle reddeder ya da bir uzmana yönlendirir."
+      ],
+      "visibility": "Siz ve gözden geçirenler. Herkese açık değil.",
+      "linkLabel": "İnceleme kuyruğuna bak",
+      "branches": {
+        "0": {
+          "label": "Değişiklik istendi",
+          "text": "Notlarla birlikte size geri döner. Düzenleyip yeniden gönderin."
+        },
+        "1": {
+          "label": "Reddedildi",
+          "text": "Gerekçeyi görürsünüz. Kayıt asla herkese açılmaz."
+        },
+        "2": {
+          "label": "Üst düzeye aktarıldı",
+          "text": "Uzman bir küratör karar verir."
+        }
+      }
+    },
+    "accepted": {
+      "title": "Kabul edildi",
+      "actor": "Gözden geçiren",
+      "summary": "Kabul tek bir bölünmez adımdır: incelenen içerik kayda uygulanır ve bağlantıları kabul edilmiş iddialara dönüşür.",
+      "steps": [
+        "Kaydın durumu kabul edildi olur.",
+        "Önerdiğiniz bağlantılar, kaynağınızı belirten kabul edilmiş iddialara dönüşür.",
+        "Değişiklik, kimin ne zaman kabul ettiği ile birlikte günlüğe işlenir."
+      ],
+      "visibility": "Yayımlanmaya hazır."
+    },
+    "published": {
+      "title": "Herkese açık",
+      "actor": "Platform",
+      "summary": "Kabul edilen kayıt herkese açık bilgi grafiğine yansıtılır. Göz atma, arama, açık API ve bu sitede görünür.",
+      "steps": [
+        "Kayıt sayfalarında ve aramada görünür.",
+        "Herkese açık bilgi grafiğine ve ilişkilerine katılır.",
+        "Sonraki düzenlemeler ara aşamada tutulur: bir gözden geçiren değişikliği kabul edene kadar yayımlanmış sürüm yayında kalır."
+      ],
+      "visibility": "Herkes.",
+      "linkLabel": "Yayımlanan kayıtlara göz at"
+    },
+    "queue": {
+      "title": "Kuyruktan seçin",
+      "actor": "Gözden geçiren",
+      "summary": "Kuyruk dört şeride ayrılır; böylece önce özen isteyen öğeleri bulmak kolaylaşır.",
+      "steps": [
+        "Yeni iddialar: henüz kimse incelemedi.",
+        "Çelişkiler: iki iddia birbiriyle uyuşmuyor.",
+        "İşaretlenenler: topluluk bir endişe bildirdi.",
+        "Süresi dolmak üzere olanlar: bir inceleme 14 günden fazladır bekliyor."
+      ],
+      "visibility": "Gözden geçirenler ve ekip.",
+      "linkLabel": "Kuyruğu aç"
+    },
+    "read": {
+      "title": "Üç panelde okuyun",
+      "actor": "Gözden geçiren",
+      "summary": "Tek bir çalışma alanı, bir katkıyı değerlendirmek için gereken her şeyi barındırır; sayfa sayfa dolaşmak gerekmez.",
+      "steps": [
+        "Bağlam: kayıt, işaretleri, geçmişi ve önceki incelemeler.",
+        "Katkı: önerilen revizyon, verisi ve kimin gönderdiği.",
+        "Karar: hükmünüz, geri bildiriminiz ve varsa çelişki çözümü."
+      ],
+      "visibility": "Gözden geçirenler ve ekip."
+    },
+    "decide": {
+      "title": "Karar verin",
+      "actor": "Gözden geçiren",
+      "summary": "Beş sonuç gerçek durumların hepsini karşılar. Her karar kaydın geçmişinde saklanır.",
+      "steps": [
+        "Kabul: doğru ve kaynaklı.",
+        "Düzenlemeyle kabul: fikir doğru, küçük düzeltmeleri siz yaparsınız.",
+        "Değişiklik iste: katkıcı revize eder.",
+        "Reddet: gerekçe zorunludur ve katkıcıya gösterilir.",
+        "Üst düzeye aktar: uzman bir küratöre devret."
+      ],
+      "visibility": "Gözden geçirenler ve ekip. Katkıcı sonucu görür."
+    },
+    "conflict": {
+      "title": "Çelişkileri çözün",
+      "actor": "Alan uzmanı veya küratör",
+      "summary": "Aynı konudaki iki iddia uyuşmadığında uzman, birini silmek yerine aralarındaki ilişkiyi belirler.",
+      "steps": [
+        "Yerini alır: yeni iddia eskisinin yerine geçer.",
+        "Bir arada var olur: ikisi de doğrudur, örneğin farklı geleneklerde.",
+        "Mevcut olan geçerli kalır: yeni iddia reddedilir.",
+        "İnceltir: yeni iddia bir ayrıntı ekler.",
+        "Tartışmalı: daha fazla inceleme için açık bırakılır."
+      ],
+      "visibility": "Gözden geçirenler ve ekip.",
+      "linkLabel": "Çelişkileri aç"
+    },
+    "update": {
+      "title": "Grafik güncellenir",
+      "actor": "Platform",
+      "summary": "Kabul edildiğinde herkese açık grafik aynı adımda güncellenir. Reddedilen ya da geri çekilen kayıt grafikten kaldırılır.",
+      "steps": [
+        "Kabul edilen içerik göz atma, API ve grafikte yayına girer.",
+        "Reddedilen bir düzenleme yayımlanmış sürüme dokunmaz.",
+        "Bir küratörün geri çekmesi kaydı yayından kaldırır."
+      ],
+      "visibility": "Kabul edildikten sonra herkes."
+    }
+  },
+  "modes": {
+    "new-record": {
+      "name": "Yeni kayıt ekleyin",
+      "purpose": "Bir anıtı, festivali, tanrıyı, kişiyi, guthiyi, ritüeli ya da başka bir miras konusunu sıfırdan anlatın.",
+      "suits": "Elinde kaynağı olan herkes.",
+      "outcome": "Herkese açılmadan önce bir gözden geçirenin kontrol ettiği, bekleyen bir kayıt.",
+      "linkLabel": "Kayıt başlat"
+    },
+    "improve": {
+      "name": "Mevcut bir kaydı geliştirin",
+      "purpose": "Yayımlanmış bir şeyi düzeltin ya da genişletin: bir tarih, bir ad, eksik bir açıklama.",
+      "suits": "Bir eksik ya da hata görenler.",
+      "outcome": "Ara aşamada bir revizyon. Bir gözden geçiren sizinkini kabul edene kadar yayımlanmış sürüm yayında kalır.",
+      "linkLabel": "Geliştirilecek kaydı bul"
+    },
+    "connect": {
+      "name": "İki kaydı birbirine bağlayın",
+      "purpose": "İki kaydın nasıl ilişkili olduğunu, örneğin bir tanrıya adanmış bir tapınağı, kaynağı ve ne kadar emin olduğunuzla birlikte belirtin.",
+      "suits": "Araştırmacılar ve bağlantıları bilen herkes.",
+      "outcome": "Bir ilişki iddiası. Kabul edildiğinde iki kayıtta da görünür.",
+      "linkLabel": "Bağlantı öner"
+    },
+    "duplicate": {
+      "name": "Yinelenen kaydı işaretleyin",
+      "purpose": "İki kaydın aynı konuyu anlattığını bildirin; böylece birleştirilebilirler.",
+      "suits": "Göz atarken bir tekrar fark eden herkes.",
+      "outcome": "Gözden geçirenler için bir öneri. Kayıtlar asla sessizce birleştirilmez.",
+      "linkLabel": "Eşleşme öner"
+    },
+    "dataset": {
+      "name": "Veri kümesi yükleyin",
+      "purpose": "Çok sayıda kaydı, lisansı ve anılacak kurumla birlikte tek bir Turtle (.ttl) dosyası olarak gönderin.",
+      "suits": "Müzeler, arşivler, üniversiteler ve araştırma projeleri.",
+      "outcome": "Otomatik bir doğrulama raporu, ardından bir moderatörün kararı. Onaylanan kayıtlar kurumunuzu ve lisansınızı belirtir.",
+      "linkLabel": "Dosya yükle"
+    },
+    "qr": {
+      "name": "Yerinde QR kodu tarayın",
+      "purpose": "Bir anıtın önünde, orada basılı kodu tarayın ve gördüğünüz ya da bildiğiniz şey hakkında kısa bir not bırakın.",
+      "suits": "Ziyaretçiler ve yöre sakinleri. Hesap gerekmez.",
+      "outcome": "Gözden geçirenlerin kuyruğunda bir not. Bir gözden geçiren bunu düzgün bir kayıt taslağına dönüştürebilir."
+    },
+    "project": {
+      "name": "Proje olarak çalışın",
+      "purpose": "Bir sınıf ya da topluluk taraması gibi grup çalışmasını düzenleyin ve katkılarını birlikte gönderin.",
+      "suits": "Ekipler, okullar ve topluluk grupları.",
+      "outcome": "Proje gönderimleri kendi inceleme kuyruğuna girer.",
+      "linkLabel": "Proje başlat"
+    }
+  },
+  "roles": {
+    "visitor": {
+      "name": "Ziyaretçi",
+      "summary": "Arşivi okur, açık veriyi kullanır.",
+      "can": [
+        "Kayıtlara göz atın, arayın ve kaydedin",
+        "Herkese açık API'yi kullanın",
+        "QR kodla bir saha notu bırakın"
+      ],
+      "how": "Yapılacak bir şey yok. Hesap gerekmez."
+    },
+    "contributor": {
+      "name": "Katkıcı",
+      "summary": "Kayıt ekler ve geliştirir.",
+      "can": [
+        "Kendi katkılarınızı gönderin, düzenleyin ve izleyin",
+        "Bağlantı ve yinelenen kayıt önerin",
+        "Veri kümesi yükleyin ve proje yürütün"
+      ],
+      "how": "Google ile giriş yapıp koşulları kabul edin. Giriş yapan herkes katkıcıdır."
+    },
+    "community-reviewer": {
+      "name": "Topluluk gözden geçireni",
+      "summary": "Yeni katkıları kaynaklarıyla karşılaştırarak kontrol eder.",
+      "can": [
+        "İnceleme kuyruğunda çalışın",
+        "Kabul edin, değişiklik isteyin, reddedin ya da üst düzeye aktarın",
+        "Endişeleri işaretleyin"
+      ],
+      "how": "Geçmişinizi anlatan kısa bir notla gözden geçiren talebi gönderin. Ekip ya da uzman bir küratör karar verir."
+    },
+    "domain-expert": {
+      "name": "Alan uzmanı",
+      "summary": "Konusunda uzman, daha zor kararlara güvenilen bir gözden geçiren.",
+      "can": [
+        "Topluluk gözden geçirenin yaptığı her şey",
+        "Güven düzeyini geçersiz kılma",
+        "İddialar arasındaki çelişkileri çözme",
+        "Veri kümelerini denetleme"
+      ],
+      "how": "Uzman bir küratör tarafından atanır; uzmanlık alanlarınız kaydedilir."
+    },
+    "expert-curator": {
+      "name": "Uzman küratör",
+      "summary": "Gözden geçirenler topluluğunun sorumluluğunu üstlenir.",
+      "can": [
+        "Alan uzmanının yaptığı her şey",
+        "Gözden geçiren rollerini atama ve değiştirme",
+        "Üst düzeye aktarılan öğelere karar verme",
+        "Yayımlanmış bir kaydı geri çekme"
+      ],
+      "how": "Bir yönetici ya da başka bir uzman küratör tarafından atanır."
+    },
+    "moderator": {
+      "name": "Moderatör",
+      "summary": "Toplu içe aktarmaları ve ontolojinin yapısını korur.",
+      "can": [
+        "Veri kümesi yüklemelerini onaylayın ya da reddedin",
+        "Başarısız bir içe aktarmayı yeniden deneyin",
+        "Ontoloji genişletme önerilerini yönetin"
+      ],
+      "how": "Alan uzmanı ya da uzman küratör rolüyle otomatik olarak verilir ya da bir yönetici tarafından tanınır."
+    },
+    "admin": {
+      "name": "Yönetici",
+      "summary": "Platformu ve insanlarını yönetir.",
+      "can": [
+        "Yukarıdakilerin hepsi",
+        "Kullanıcıları ve rolleri yönetme",
+        "Dağıtımı işletme"
+      ],
+      "how": "CAIR-Nepal tarafından atanır. Başvuru yoktur."
+    }
+  },
+  "paths": {
+    "reviewer": {
+      "title": "Gözden geçiren olun",
+      "intro": "İncelemek, bir kaynağı dikkatle okuyabilen herkese açıktır. Siz başvurursunuz, kararı bir insan verir.",
+      "steps": {
+        "0": {
+          "title": "Giriş yapın",
+          "text": "Önce bir katkıcı hesabınız olmalı."
+        },
+        "1": {
+          "title": "Talep gönderin",
+          "text": "Gözden geçiren talebi sayfasını açın ve geçmişiniz ile ilgi alanlarınız hakkında kısaca yazın. Talebi sonra geri çekebilirsiniz."
+        },
+        "2": {
+          "title": "Ekip karar verir",
+          "text": "Ekip ya da uzman bir küratör notunuzu okuyup talebi onaylar veya reddeder. Talep sayfası ne aşamada olduğunu gösterir."
+        },
+        "3": {
+          "title": "Topluluk gözden geçireni olarak başlayın",
+          "text": "Rolünüz bildiğiniz alanları taşır. İnceleme kuyruğu ve araçlar size açılır."
+        }
+      },
+      "linkLabel": "Gözden geçiren erişimi iste"
+    },
+    "moderator": {
+      "title": "Moderatör olun",
+      "intro": "Moderatörler toplu içe aktarmaları korur; bu yüzden rol talep edilmez, verilir.",
+      "steps": {
+        "0": {
+          "title": "İyi inceleyin",
+          "text": "Bildiğiniz alanlarda gözden geçiren olarak bir geçmiş oluşturun."
+        },
+        "1": {
+          "title": "Önerilin",
+          "text": "Uzman bir küratör sizi, moderasyonu da kapsayan alan uzmanlığına yükseltebilir."
+        },
+        "2": {
+          "title": "Rol atanır",
+          "text": "Küratör, rolünüzü ve uzmanlık alanlarınızı platform yönetiminin Kullanıcılar sayfasından belirler."
+        }
+      },
+      "linkLabel": "Platform yönetimi (küratörler ve yöneticiler)"
+    },
+    "admin": {
+      "title": "Yönetici olun",
+      "intro": "Yöneticiler kullanıcıların, verinin ve dağıtımın anahtarını taşır; bu nedenle görev CAIR-Nepal tarafından atanır.",
+      "steps": {
+        "0": {
+          "title": "CAIR-Nepal tarafından atanır",
+          "text": "Herkese açık bir form yoktur ve yönetici erişimi talep etmenin bir yolu yoktur."
+        },
+        "1": {
+          "title": "Mevcut bir yönetici tanır",
+          "text": "Bir yönetici kişiye ekip erişimi verir; birini yönetici yapan da budur."
+        },
+        "2": {
+          "title": "İşe hazırlanır",
+          "text": "Yeni yöneticiye, incelemeleri ve kullanıcıları yürütmek için gereken küratör rolü ve gruplar verilir."
+        }
+      }
+    }
+  },
+  "trust": {
+    "0": {
+      "title": "Bir gözden geçiren kabul edene kadar hiçbir şey herkese açık olmaz",
+      "text": "Bekleyen, reddedilen ve geri çekilen kayıtlar göz atma, API ve grafiğin dışında kalır."
+    },
+    "1": {
+      "title": "Her kaydın bir kaynağı olmalı",
+      "text": "Kaynak belirtmeyen bir kayıt kabul edilemez."
+    },
+    "2": {
+      "title": "Düzenlemeler yerinde üzerine yazmaz",
+      "text": "Yayımlanmış bir kayıtta yapılan değişiklik ara aşamada tutulur. Okuduğunuz sürüm, değişiklik kabul edilene kadar yayında kalır."
+    },
+    "3": {
+      "title": "Hassas bilgi saklanır",
+      "text": "Kısıtlı ritüel ayrıntıları, kişisel veriler ya da risk altındaki alanların tam konumlarını içerdiği işaretlenen veri kümeleri yayımlanamaz."
+    },
+    "4": {
+      "title": "Anlaşmazlık silinmez, saklanır",
+      "text": "İddialar çeliştiğinde gözden geçirenler aralarındaki ilişkiyi kaydeder ve geçmişi korur."
+    }
+  },
+  "hero": {
+    "title": "HeritageGraph nasıl çalışır",
+    "lead": "Arşivi herkes okuyabilir. Giriş yapan herkes ona ekleme yapabilir. Bir gözden geçiren kaynağıyla karşılaştırıp kontrol edene kadar hiçbir şey herkese açık olmaz.",
+    "navLabel": "Nereden başlamalı",
+    "read": {
+      "title": "Okumak istiyorum",
+      "text": "Yayımlanan kayıtlara göz atın."
+    },
+    "add": {
+      "title": "Bildiklerimi eklemek istiyorum",
+      "text": "Katkıda bulunmanın yedi yolu."
+    },
+    "review": {
+      "title": "İncelemek istiyorum",
+      "text": "Kontrol nasıl yapılır, nasıl katılınır."
+    }
+  },
+  "journeySection": {
+    "title": "Bildiğinizden herkese açık bir kayda",
+    "lead": "Bir katkıyı girişten yayımlanmaya kadar izleyin. Okumak için bir adım seçin ya da kendiliğinden oynamasını bekleyin.",
+    "label": "Bir katkının yolculuğu",
+    "marker": "Kaydınız"
+  },
+  "ways": {
+    "title": "Katkıda bulunmanın yedi yolu",
+    "lead": "Elinizdekine en uygun olanı seçin. Hepsi aynı incelemeyle sonuçlanır; hangi kapıdan girerseniz girin ölçüt aynıdır.",
+    "signIn": "Giriş gerekir",
+    "noAccount": "Hesap gerekmez",
+    "suits": "Kime uygun",
+    "youGet": "Karşılığında",
+    "qrHint": "Katılımcı bir alanda basılı olan kodu tarayın."
+  },
+  "reviewing": {
+    "title": "Bir gözden geçiren katkıyı nasıl kontrol eder",
+    "lead": "Bir kayda güvenebilmenizin nedeni gözden geçirenlerdir. Tek bir kuyruk ve tek bir çalışma alanından çalışırlar; her karar kaydın geçmişinde saklanır.",
+    "label": "Bir gözden geçirenin yolculuğu",
+    "marker": "İnceleme",
+    "workspaceTitle": "İnceleme çalışma alanı",
+    "workspaceLead": "Üç panel yan yana durur; böylece kaynak, iddia ve karar birlikte görünür.",
+    "panels": {
+      "0": {
+        "title": "Bağlam",
+        "text": "Kayıt, işaretler, geçmiş"
+      },
+      "1": {
+        "title": "Katkı",
+        "text": "Önerilen veri, kimin gönderdiği"
+      },
+      "2": {
+        "title": "Karar",
+        "text": "Hüküm ve geri bildirim"
+      }
+    },
+    "openWorkspace": "İnceleme çalışma alanını aç",
+    "moderatorsTitle": "Toplu kuyrukları moderatörler yürütür",
+    "queues": {
+      "0": {
+        "title": "Veri kümesi yüklemeleri",
+        "text": "Doğrulama raporunu okuyun; lisansı, etiketleri ve yinelenenleri kontrol edin, sonra gerekçeyle onaylayın ya da reddedin."
+      },
+      "1": {
+        "title": "QR kodlardan gelen saha notları",
+        "text": "Bir ziyaretçinin notunu okuyun ve taslak bir kayda dönüştürün ya da reddedin."
+      },
+      "2": {
+        "title": "Ontoloji genişletmeleri",
+        "text": "Yeni kayıt türleri ya da alanlar ekleme önerilerini inceleyin, onaylananları yayımlayın."
+      }
+    }
+  },
+  "rolesSection": {
+    "title": "Kim ne yapabilir",
+    "lead": "Yedi rol var; her biri bir öncekine güven ve sorumluluk ekler. İlk üçünü talep edebilirsiniz. Gerisi atanır.",
+    "appointed": "Atanır",
+    "open": "Size açık"
+  },
+  "become": {
+    "title": "Daha fazlasını üstlenin",
+    "lead": "Yukarı çıkan üç yol ve her birinin sizden istedikleri."
+  },
+  "trustSection": {
+    "title": "Güvenilir kalmasını sağlayan kurallar"
+  },
+  "start": {
+    "title": "Katılmaya hazır mısınız?",
+    "lead": "İyi bildiğiniz tek bir kayıtla başlayın. İyi bir kaynak, uzun bir girdiden daha önemlidir.",
+    "contribute": "Katkıda bulunmaya başla",
+    "reviewer": "Gözden geçiren erişimi iste",
+    "browse": "Kayıtlara göz at"
+  },
+  "ui": {
+    "stepOf": "Adım {current} / {total}",
+    "pause": "Duraklat",
+    "play": "Oynat",
+    "whoCanSee": "Kimler görebilir: ",
+    "otherOutcomes": "Diğer sonuçlar"
+  },
+  "scene": {
+    "continueGoogle": "Google ile devam et",
+    "acceptTerms": "Koşulları kabul ediyorum",
+    "contributor": "Katkıcı",
+    "sourceCited": "Kaynak belirtildi",
+    "pendingReview": "İnceleme bekliyor",
+    "source": "Kaynak",
+    "accepted": "KABUL",
+    "browse": "Göz at",
+    "openApi": "Açık API",
+    "graph": "Grafik",
+    "lanes": {
+      "0": "Yeni",
+      "1": "Çelişki",
+      "2": "İşaretli",
+      "3": "Süresi dolan"
+    },
+    "yours": "İncelemek size düşer",
+    "context": "Bağlam",
+    "submission": "Katkı",
+    "decision": "Karar",
+    "decide": {
+      "0": "Kabul",
+      "1": "Düzenlemeyle kabul",
+      "2": "Değişiklik iste",
+      "3": "Reddet",
+      "4": "Üst düzeye aktar"
+    },
+    "claimA": "İddia A",
+    "claimB": "İddia B",
+    "coexist": "Bir arada",
+    "bothKept": "İkisi de, ilişkisiyle saklanır"
+  }
+}

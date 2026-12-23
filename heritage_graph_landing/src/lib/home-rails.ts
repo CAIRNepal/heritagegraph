@@ -4,7 +4,10 @@ import { CATEGORY_PLURAL } from "./page-layout";
 export interface HomeRail {
   key: string;
   title: string;
+  /** Message key for the title; `title` stays the English data value. */
+  titleKey: string;
   subtitle: string;
+  subtitleKey: string;
   href: string;
   items: RecordCard[];
 }
@@ -58,7 +61,9 @@ export function selectHomeRails(
     rails.push({
       key: category,
       title: CATEGORY_PLURAL[category],
+      titleKey: `home.categories.${category}`,
       subtitle: CATEGORY_SUBTITLE[category],
+      subtitleKey: `home.rails.subtitle.${category}`,
       href: `/explore?category=${category}`,
       items,
     });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
 import { dataApiPath } from "@/lib/api-paths";
 
 import { useCallback, useEffect, useState } from "react";
@@ -72,19 +73,8 @@ const CONFIDENCE_LABELS: Record<string, string> = {
   unlikely: "unlikely",
 };
 
-function formatDate(iso: string | null): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return d.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function AssertionCard({ row }: { row: AssertionRow }) {
+  const { dateTime } = useFormat();
   return (
     <div className={`${glassCard} p-4 space-y-2`}>
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -143,7 +133,7 @@ function AssertionCard({ row }: { row: AssertionRow }) {
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground">{formatDate(row.created_at)}</p>
+      <p className="text-xs text-muted-foreground">{row.created_at ? dateTime(row.created_at) : "—"}</p>
     </div>
   );
 }

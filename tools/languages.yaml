@@ -1,0 +1,145 @@
+# Language registry (ADR 0003, guides/multilingual-and-multimodal-plan.md).
+#
+# The one list of languages HeritageGraph knows. Run `make languages` after a
+# change; it writes heritage_graph/languages_generated.py and a
+# languages.generated.ts for each frontend.
+#
+# Keys
+#   code        BCP-47 tag used in `labels` maps and RDF literals (@code).
+#   name        English name.
+#   native      Name in the language itself.
+#   script      ISO 15924 script code.
+#   dir         ltr or rtl. Content in an rtl language is rendered with dir="rtl".
+#   content     May record text (labels, descriptions, notes) be written in it.
+#   interface   State as an interface language: active, frozen (kept but no new
+#               keys; the Nepali interface is paused) or none.
+#   normalizer  Search normaliser: latin, turkish, devanagari, arabic, tibetan.
+#   wikidata    Wikidata language code to import labels in, or null.
+#   font        Font binding key for :lang() rules: latin, devanagari, arabic, tibetan.
+
+default_content: en
+default_interface: en
+
+languages:
+  - code: en
+    name: English
+    native: English
+    script: Latn
+    dir: ltr
+    content: true
+    interface: active
+    normalizer: latin
+    wikidata: en
+    font: latin
+
+  - code: tr
+    name: Turkish
+    native: Türkçe
+    script: Latn
+    dir: ltr
+    content: true
+    interface: active
+    normalizer: turkish
+    wikidata: tr
+    font: latin
+
+  - code: ne
+    name: Nepali
+    native: नेपाली
+    script: Deva
+    dir: ltr
+    content: true
+    interface: frozen
+    normalizer: devanagari
+    wikidata: ne
+    font: devanagari
+
+  - code: ne-Latn
+    name: Nepali (romanised)
+    native: Nepali (romanised)
+    script: Latn
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: latin
+    wikidata: null
+    font: latin
+
+  - code: new
+    name: Newari
+    native: नेपाल भाषा
+    script: Deva
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: devanagari
+    wikidata: new
+    font: devanagari
+
+  - code: sa
+    name: Sanskrit
+    native: संस्कृतम्
+    script: Deva
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: devanagari
+    wikidata: sa
+    font: devanagari
+
+  - code: hi
+    name: Hindi
+    native: हिन्दी
+    script: Deva
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: devanagari
+    wikidata: hi
+    font: devanagari
+
+  - code: bo
+    name: Tibetan
+    native: བོད་ཡིག
+    script: Tibt
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: tibetan
+    wikidata: bo
+    font: tibetan
+
+  - code: ota
+    name: Ottoman Turkish
+    native: لسان عثمانى
+    script: Arab
+    dir: rtl
+    content: true
+    interface: none
+    normalizer: arabic
+    wikidata: ota
+    font: arabic
+
+  # Wikidata's default label, used for every language without its own (Shiva,
+  # Q11378, has "mul" and no "en"). Imported labels carry it.
+  - code: mul
+    name: Multiple languages
+    native: Multiple languages
+    script: Zyyy
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: latin
+    wikidata: mul
+    font: latin
+
+  - code: ota-Latn
+    name: Ottoman Turkish (transliterated)
+    native: Osmanlıca (Latin)
+    script: Latn
+    dir: ltr
+    content: true
+    interface: none
+    normalizer: turkish
+    wikidata: null
+    font: latin

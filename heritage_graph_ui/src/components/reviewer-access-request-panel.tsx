@@ -22,12 +22,14 @@ import {
   withdrawMyReviewerApplication,
   type ReviewerApplication,
 } from '@/lib/reviewer-applications-api';
+import { useFormat } from '@/hooks/use-format';
 
 interface ReviewerAccessRequestPanelProps {
   className?: string;
 }
 
 export function ReviewerAccessRequestPanel({ className }: ReviewerAccessRequestPanelProps) {
+  const { dateTime } = useFormat();
   const { data: session, status } = useSession();
   const [application, setApplication] = useState<ReviewerApplication | null>(null);
   const [loading, setLoading] = useState(true);
@@ -154,7 +156,7 @@ export function ReviewerAccessRequestPanel({ className }: ReviewerAccessRequestP
             </div>
             {application.created_at ? (
               <p className="text-xs text-muted-foreground mt-2">
-                Submitted {new Date(application.created_at).toLocaleString()}
+                Submitted {dateTime(application.created_at)}
               </p>
             ) : null}
             {application.status === 'pending' ? (

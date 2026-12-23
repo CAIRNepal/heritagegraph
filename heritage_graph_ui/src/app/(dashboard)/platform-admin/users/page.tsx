@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -49,6 +50,7 @@ function formatRole(role: string, t: ReturnType<typeof useTranslations<'platform
 }
 
 export default function PlatformAdminUsersPage() {
+  const { date } = useFormat();
   const { data: session, status } = useSession();
   const t = useTranslations('platformAdmin');
   const tNav = useTranslations('nav');
@@ -205,11 +207,7 @@ export default function PlatformAdminUsersPage() {
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                     {u.date_joined
-                      ? new Date(u.date_joined).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })
+                      ? date(u.date_joined)
                       : t('none')}
                   </TableCell>
                 </TableRow>

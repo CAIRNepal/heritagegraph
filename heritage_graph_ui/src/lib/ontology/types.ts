@@ -50,6 +50,8 @@ export interface OntologyField {
   inlineAuthoring?: boolean;
   /** Whether the field accepts multiple values */
   multivalued?: boolean;
+  /** The ontology marks this slot as translatable (ADR 0003): its text may be given in more languages. */
+  translatable?: boolean;
   /** Section/group this field belongs to (for form layout) */
   section?: string;
   /** Display order within section */

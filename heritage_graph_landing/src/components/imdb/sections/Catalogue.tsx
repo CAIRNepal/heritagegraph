@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/use-t";
 import type { LabelledValue } from "@/lib/heritage-record";
 
 interface CatalogueProps {
@@ -7,7 +10,8 @@ interface CatalogueProps {
 
 /** Labelled data rows, used for the catalogue record and conservation data. */
 export function Catalogue({ rows, sources = [] }: CatalogueProps) {
-  const all = sources.length > 0 ? [...rows, { label: "Sources", value: sources.join(" · ") }] : rows;
+  const t = useT("recordSections");
+  const all = sources.length > 0 ? [...rows, { label: t("catalogue.sources"), value: sources.join(" · ") }] : rows;
   return (
     <dl className="divide-y border">
       {all.map((d) => (

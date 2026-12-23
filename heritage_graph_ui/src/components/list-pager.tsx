@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { pageWindow } from '@/lib/page-window';
 import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/use-format';
 
 interface ListPagerProps {
   page: number;
@@ -32,6 +33,7 @@ const off = 'cursor-not-allowed text-muted-foreground/50';
 
 export function ListPager({ page, pages, onPage, total, pageSize, busy = false, className }: ListPagerProps) {
   const t = useTranslations('pager');
+  const { number } = useFormat();
   if (pages <= 1) return null;
 
   const canPrev = page > 1 && !busy;
@@ -53,9 +55,9 @@ export function ListPager({ page, pages, onPage, total, pageSize, busy = false, 
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {from !== undefined && to !== undefined && total !== undefined
           ? t.rich('range', {
-              from: from.toLocaleString('en-US'),
-              to: to.toLocaleString('en-US'),
-              total: total.toLocaleString('en-US'),
+              from: number(from),
+              to: number(to),
+              total: number(total),
               n: (chunks) => <span className="font-medium text-foreground tabular-nums">{chunks}</span>,
             })
           : t('pageOf', { page, pages })}

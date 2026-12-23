@@ -7,6 +7,7 @@ import { Poster } from "@/components/imdb/Poster";
 import { fetchCards } from "@/lib/client-records";
 import type { RecordCard } from "@/lib/heritage-record";
 import { useLocalStore } from "@/lib/use-local-store";
+import { useT } from "@/lib/use-t";
 
 const CHUNK = 12;
 
@@ -14,6 +15,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; ca
 
 /** The visitor's saved records. They live in this browser only; there is no account yet. */
 export function SavedList() {
+  const t = useT("chrome");
   const { saved } = useLocalStore();
   const key = saved.join("|");
   const [state, setState] = useState<State>({ status: "loading" });
@@ -37,12 +39,12 @@ export function SavedList() {
   if (saved.length === 0) {
     return (
       <div className="border bg-surface-low p-8 text-center">
-        <p className="font-serif text-xl">Nothing saved yet</p>
+        <p className="font-serif text-xl">{t("saved.emptyTitle")}</p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Use “Save to My Collection” on any record and it will appear here.
+          {t("saved.emptyBody")}
         </p>
         <Link href="/explore" className="mt-4 inline-block border px-4 py-2 text-sm hover:bg-surface-high">
-          Explore the collection
+          {t("saved.explore")}
         </Link>
       </div>
     );
@@ -50,11 +52,11 @@ export function SavedList() {
   if (state.status === "error") {
     return (
       <p role="alert" className="border border-error p-6">
-        Your saved records could not be loaded. Please try again shortly.
+        {t("saved.error")}
       </p>
     );
   }
-  if (state.status === "loading") return <p aria-busy="true">Loading…</p>;
+  if (state.status === "loading") return <p aria-busy="true">{t("saved.loading")}</p>;
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {state.cards.map((r) => (

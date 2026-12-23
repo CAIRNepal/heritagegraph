@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
 import { dataApiPath } from "@/lib/api-paths";
 
 import { useEffect, useState } from "react";
@@ -33,6 +34,7 @@ const STATUS_COLORS: Record<string, string> = {
 const PAGE_SIZE = 10;
 
 export default function MergeRequestsPage() {
+  const { date } = useFormat();
   const { data: session } = useSession();
   const [items, setItems] = useState<MergeRequestSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -93,7 +95,7 @@ export default function MergeRequestsPage() {
             </div>
             <p className="text-xs text-muted-foreground">
               Opened by {mr.opened_by_username} ·{" "}
-              {new Date(mr.opened_at).toLocaleDateString()}
+              {date(mr.opened_at)}
               {mr.conflict_diff?.added_count !== undefined && (
                 <> · {mr.conflict_diff.added_count} triples</>
               )}

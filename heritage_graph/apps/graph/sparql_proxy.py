@@ -74,7 +74,8 @@ def _oxigraph_query_endpoint() -> str:
     )
     if not raw:
         return ""
-    base = raw.replace("/update", "").replace("/sparql", "").rstrip("/")
+    # The setting may name the store root or any of its endpoints.
+    base = re.sub(r"/(query|update|sparql)$", "", raw.rstrip("/"))
     return f"{base}/query"
 
 

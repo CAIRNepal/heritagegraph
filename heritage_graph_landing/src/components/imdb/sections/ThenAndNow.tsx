@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Poster } from "@/components/imdb/Poster";
 import type { ThenAndNow as ThenAndNowData } from "@/lib/heritage-record";
+import { useT } from "@/lib/use-t";
 
 interface ThenAndNowProps {
   data: ThenAndNowData;
@@ -12,6 +13,7 @@ interface ThenAndNowProps {
 
 /** Before/after comparison. The range input gives native keyboard and touch control. */
 export function ThenAndNow({ data, name }: ThenAndNowProps) {
+  const t = useT("recordSections");
   const [position, setPosition] = useState(50);
   const { before, after } = data;
   return (
@@ -24,7 +26,7 @@ export function ThenAndNow({ data, name }: ThenAndNowProps) {
         <div aria-hidden className="absolute inset-y-0 w-0.5 bg-on-scrim" style={{ left: `${position}%` }} />
       </div>
       <label className="flex items-center gap-3 text-sm">
-        <span>Then</span>
+        <span>{t("thenAndNow.then")}</span>
         <input
           type="range"
           min={0}
@@ -32,14 +34,20 @@ export function ThenAndNow({ data, name }: ThenAndNowProps) {
           step={5}
           value={position}
           onChange={(e) => setPosition(Number(e.target.value))}
-          aria-label="Compare then and now"
-          aria-valuetext={`${position}% then`}
+          aria-label={t("thenAndNow.compare")}
+          aria-valuetext={t("thenAndNow.valueText", { position })}
           className="flex-1 accent-primary"
         />
-        <span>Now</span>
+        <span>{t("thenAndNow.now")}</span>
       </label>
       <figcaption className="text-xs text-muted-foreground">
-        {data.caption} Then: {before.credit} · {before.licence}. Now: {after.credit} · {after.licence}.
+        {data.caption}{" "}
+        {t("thenAndNow.credits", {
+          beforeCredit: before.credit,
+          beforeLicence: before.licence,
+          afterCredit: after.credit,
+          afterLicence: after.licence,
+        })}
       </figcaption>
     </figure>
   );

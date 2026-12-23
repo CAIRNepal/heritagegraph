@@ -88,7 +88,7 @@ Indexes (Postgres): `normalized text_pattern_ops` for prefix, GIN `gin_trgm_ops`
 
 Query order: exact match, then prefix, then word prefix, then trigram similarity above a threshold (start at 0.3, tune with the golden set). Ties break on `is_primary`, then `weight`. Results collapse to one row per record and show the matched alias ("Swoyambhu, also Swayambhunath").
 
-Existing Nepali labels stay searchable as they are today. Nepali work is paused, so this plan adds no Nepali UI, strings or language switch; it only keeps matching the data that is already there.
+Labels in every registry language (Nepali and Turkish included) are searchable. Per-language normalisation is planned in `guides/multilingual-and-multimodal-plan.md` (ADR 0003). The Nepali interface translation stays paused.
 
 ### D4. A search document per record for full search
 

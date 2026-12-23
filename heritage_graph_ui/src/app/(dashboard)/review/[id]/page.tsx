@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
 import { dataApiPath } from "@/lib/api-paths";
 
 import Link from "next/link";
@@ -75,6 +76,7 @@ const STATUS_COLORS: Record<string, string> = {
 // ── component ─────────────────────────────────────────────────────────────────
 
 export default function ReviewMergeRequestPage() {
+  const { date } = useFormat();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { data: session } = useSession();
@@ -180,7 +182,7 @@ export default function ReviewMergeRequestPage() {
           </div>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {mr.project_title} · Opened by {mr.opened_by_username} ·{" "}
-            {new Date(mr.opened_at).toLocaleDateString()}
+            {date(mr.opened_at)}
             {mr.reviewed_by_username && ` · Reviewer: ${mr.reviewed_by_username}`}
           </p>
         </div>

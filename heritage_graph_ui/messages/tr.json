@@ -1,0 +1,2834 @@
+{
+  "ontologyVersion": {
+    "note": "Alanlar, HeritageGraph ontolojisi {platform} (platform şeması) sürümünü izler ve <link>üst kaynak {upstream} sürümünü</link> birleştirir."
+  },
+  "pager": {
+    "label": "Sayfalama",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa",
+    "previousShort": "Önceki",
+    "nextShort": "Sonraki",
+    "goTo": "Sayfa {page}",
+    "pageOf": "Sayfa {page} / {pages}",
+    "range": "<n>{from}–{to}</n> / <n>{total}</n>"
+  },
+  "common": {
+    "appName": "HeritageGraph",
+    "loading": "Yükleniyor…",
+    "error": "Bir sorun oluştu",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "create": "Oluştur",
+    "search": "Ara",
+    "filter": "Filtrele",
+    "submit": "Gönder",
+    "confirm": "Onayla",
+    "back": "Geri",
+    "next": "İleri",
+    "previous": "Önceki",
+    "close": "Kapat",
+    "yes": "Evet",
+    "no": "Hayır",
+    "all": "Tümü",
+    "none": "Hiçbiri",
+    "actions": "İşlemler",
+    "status": "Durum",
+    "date": "Tarih",
+    "type": "Tür",
+    "name": "Ad",
+    "description": "Açıklama",
+    "viewAll": "Tümünü Görüntüle",
+    "noResults": "Sonuç bulunamadı",
+    "copyright": "© {year} HeritageGraph · Kod MIT · Görseller CC BY-SA",
+    "poweredBy": "CAIR-Nepal'in bir araştırma girişimi",
+    "scrollToTop": "Başa dön"
+  },
+  "metadata": {
+    "title": "HeritageGraph: Bilgi Grafikleriyle Kültürel Mirası ve Kimliği Korumak",
+    "description": "HeritageGraph, CAIR-Nepal'in yapay zekâ ve bilgi grafiklerini kullanarak kültürel mirası, tarihi, sanatı ve gelenekleri dijital olarak koruyan bir araştırma girişimidir; ortak kimliği gelecek kuşaklar için güvence altına alır."
+  },
+  "auth": {
+    "signIn": "Giriş Yap",
+    "signOut": "Çıkış Yap",
+    "signUp": "Kaydol",
+    "loginWith": "{provider} ile giriş yap",
+    "loginUsername": "Kullanıcı adı",
+    "loginPassword": "Parola",
+    "loginSubmit": "Giriş Yap",
+    "noAccount": "Hesabınız yok mu?",
+    "alreadyHaveAccount": "Zaten hesabınız var mı?",
+    "forgotPassword": "Parolanızı mı unuttunuz?",
+    "signInWithGoogle": "Google ile Giriş Yap"
+  },
+  "nav": {
+    "navigation": "Gezinme",
+    "home": "HeritageGraph ana sayfası",
+    "signIn": "Giriş yap",
+    "goToDashboard": "Panele git",
+    "dashboard": "Panel",
+    "graphVisualization": "Grafik Görselleştirme",
+    "heritageAtlas": "Miras Atlası",
+    "heritageMuseum": "Miras Müzesi",
+    "stories": "Hikâyeler",
+    "experimental": "Deneysel",
+    "storiesSoon": {
+      "eyebrow": "Deneysel",
+      "title": "Hikâyeler",
+      "body": "Bir kaydı bilgi grafiği boyunca izleyen hikâyeler hazırlanıyor. Yakında tekrar göz atın.",
+      "cta": "Miras Müzesini keşfedin"
+    },
+    "contribute": "Katkıda Bulun",
+    "progression": "İlerleme",
+    "leaderboard": "Sıralama",
+    "notifications": "Bildirimler",
+    "team": "Ekip",
+    "about": "Hakkında",
+    "knowledgebase": "Bilgi Tabanı",
+    "knowledgeHub": "Tüm varlıklar",
+    "browseByType": "Türe göre göz at",
+    "culturalEntity": "Kültürel Varlık",
+    "person": "Kişi",
+    "location": "Konum",
+    "event": "Olay",
+    "historicalPeriod": "Tarihsel Dönem",
+    "traditionPractice": "Gelenek / Uygulama",
+    "source": "Kaynak",
+    "deity": "Tanrı",
+    "guthi": "Guthi",
+    "structure": "Yapı",
+    "ritual": "Ritüel",
+    "festival": "Festival",
+    "iconography": "İkonografi",
+    "monument": "Anıt",
+    "curation": "Küratörlük",
+    "reviewerDashboard": "İnceleyen Paneli",
+    "reviewQueue": "İnceleme Kuyruğu",
+    "conflicts": "Çakışmalar",
+    "contributionsQueue": "Katkı Kuyruğu",
+    "activityLog": "Etkinlik Günlüğü",
+    "qrContributions": "QR Katkıları",
+    "platformAdmin": "Platform yönetimi",
+    "platformAdminUsers": "Kullanıcılar",
+    "community": "Topluluk",
+    "contributors": "Katkıda Bulunanlar",
+    "organizations": "Kuruluşlar",
+    "describe": "Keşfet",
+    "record": "Katkıda Bulun",
+    "claim": "Kimlik",
+    "verify": "Küratörlük",
+    "identityQueue": "Kimlik kuyruğu",
+    "truthClaims": "Doğruluk İddiaları",
+    "reviewWorkspace": "İnceleme çalışma alanı",
+    "methods": "Yöntemler ve veriler",
+    "myDatasets": "Veri kümesi yüklemelerim",
+    "datasetModeration": "Veri kümesi denetimi",
+    "mySubmissions": "Gönderimlerim",
+    "updateExisting": "Mevcut kaydı güncelle",
+    "myProjects": "Projelerim",
+    "evidenceSources": "Kanıt kaynakları",
+    "entityProposal": "Aynı şey iki kez mi?",
+    "relationshipProposal": "İki kaydı bağla",
+    "projectDossiers": "Proje dosyaları",
+    "mergeRequests": "Birleştirme istekleri",
+    "kgProposals": "Bilgi grafiği önerileri",
+    "staleLinks": "Eskimiş bağlantılar",
+    "explore": "Keşfet",
+    "reference": "Başvuru",
+    "dashboardGroup": "Panel",
+    "knowledgeHubShort": "Bilgi Merkezi",
+    "menu": "Menü",
+    "openMenu": "Menüyü aç",
+    "curatorWordmark": "Küratör",
+    "language": "Dil",
+    "accountMenu": "{name} için hesap menüsü",
+    "translationReview": "Çeviri incelemesi"
+  },
+  "user": {
+    "home": "Ana Sayfa",
+    "viewProfile": "Profili Görüntüle",
+    "accountSettings": "Hesap Ayarları",
+    "signOut": "Çıkış yap"
+  },
+  "platformAdmin": {
+    "title": "Platform yönetimi",
+    "usersTitle": "Kullanıcılar",
+    "userDetailTitle": "Kullanıcı",
+    "searchPlaceholder": "E-posta, kullanıcı adı veya ada göre arayın…",
+    "noUsers": "Aramanızla eşleşen kullanıcı yok.",
+    "loadError": "Kullanıcılar yüklenemedi.",
+    "dateJoined": "Katılma tarihi",
+    "reviewerRole": "İnceleyen rolü",
+    "groups": "Gruplar",
+    "none": "—",
+    "backToUsers": "Kullanıcılara dön",
+    "assignRole": "İnceleyen rolü",
+    "assignLabel": "İnceleyen profilini belirle",
+    "assignSubmit": "Rolü kaydet",
+    "assignSuccess": "İnceleyen rolü güncellendi.",
+    "assignError": "İnceleyen rolü güncellenemedi.",
+    "assignForbidden": "Yalnızca uzman küratörler ve personel rol atayabilir.",
+    "staffBadge": "Personel",
+    "superuserBadge": "Süper kullanıcı",
+    "activeBadge": "Etkin",
+    "inactiveBadge": "Etkin değil",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "pageStatus": "{from}–{to} / {total}",
+    "roleCommunity": "Topluluk inceleyicisi",
+    "roleDomain": "Alan uzmanı",
+    "roleCurator": "Uzman küratör"
+  },
+  "dashboard": {
+    "eyebrow": "Panel",
+    "title": "Panel",
+    "welcome": "Tekrar hoş geldiniz, {name}!",
+    "overview": "Genel Bakış",
+    "recentActivity": "Son Etkinlikler",
+    "totalContributions": "Toplam Katkı",
+    "pendingReviews": "Bekleyen İncelemeler",
+    "approvedEntities": "Onaylanan Varlıklar",
+    "greetingMorning": "Günaydın",
+    "greetingAfternoon": "İyi günler",
+    "greetingEvening": "İyi akşamlar",
+    "greetingFallback": "Hoş geldiniz",
+    "heroTitleAnonymous": "Kültürel mirasın bilgi grafiği",
+    "heroSubtitle": "Kültürel miras verilerine katkıda bulunmak, incelemek ve keşfetmek için çalışma alanınız.",
+    "heroSubtitleAnonymous": "Topluluk tarafından düzenlenen, CIDOC-CRM ile modellenen ve Bağlantılı Açık Veri olarak yayımlanan miras kayıtları. Hesap olmadan göz atın; katkıda bulunmak için giriş yapın.",
+    "exploreGraph": "Bilgi grafiğini keşfedin",
+    "methodsAndData": "Yöntemler ve veriler",
+    "corpusOverview": "Grafikte neler var",
+    "yourOverview": "Katkılarınız",
+    "yourProgress": "İlerlemeniz",
+    "browseByCategory": "Kategoriye göre göz atın",
+    "viewAllCategories": "Tüm kategorileri kenar çubuğunda görün",
+    "shortcuts": {
+      "culturalEntity": "Kültürel varlık",
+      "person": "Kişi",
+      "location": "Konum",
+      "event": "Olay",
+      "contributors": "Katkıda bulunanlar"
+    },
+    "corpus": {
+      "loading": "Bilgi grafiği istatistikleri yükleniyor…",
+      "unavailable": "Bilgi grafiği istatistikleri kullanılamıyor",
+      "storeUnhealthy": "Üçlü deposu yanıt vermiyor. Aşağıdaki rakamlar eksik olabilir.",
+      "notAvailable": "Mevcut değil",
+      "publicTriples": {
+        "label": "Yayımlanan üçlüler",
+        "hint": "Açık grafikteki ifadeler: müze, atlas ve SPARQL uç noktası tarafından sunulan, küratörlüğü yapılmış kayıtlar."
+      },
+      "totalTriples": {
+        "label": "Toplam üçlü",
+        "hint": "Küratörlü veri olarak asla sunulmayan dondurulmuş kaynak arşivi dahil tüm adlandırılmış grafikler."
+      },
+      "schemaTriples": {
+        "label": "Ontoloji üçlüleri",
+        "hint": "Verilerin doğrulandığı CIDOC-CRM ve HeritageGraph sınıf ve özellik tanımları."
+      },
+      "distinctTypes": {
+        "label": "Kullanılan farklı sınıflar",
+        "hint": "Açık grafikte en az bir örneği bulunan ontoloji sınıflarının sayısı.",
+        "hintCapped": "Açık grafikte en az bir örneği bulunan ontoloji sınıfları. Sorgu en fazla 200 satır döndürür; gerçek sayı daha yüksek olabilir."
+      },
+      "verify": "Bu rakamlar üçlü deposundan canlı olarak okunur. <methodsLink>Yöntemler ve kaynak bilgisi sayfasına</methodsLink> bakın ya da sorguyu <sparqlLink>açık SPARQL uç noktasında</sparqlLink> kendiniz çalıştırın.",
+      "histogramTitle": "Açık grafikteki varlık türleri",
+      "histogramSubtitle": "Aşağıdaki türlerde {total} kayıt",
+      "histogramShare": "Tüm kayıtlar içinde %{share}",
+      "histogramMore": "ve gösterilmeyen {count} tür daha",
+      "histogramEmpty": "Grafik henüz hiçbir varlık türü bildirmiyor. Açık grafiğe henüz hiçbir şey yayımlanmadı."
+    },
+    "stats": {
+      "noToken": "Oturumunuzda API belirteci yok. Çıkış yapıp yeniden giriş yapın.",
+      "loadFailed": "Katkı istatistikleriniz yüklenemedi",
+      "loading": "Katkı istatistikleriniz yükleniyor…",
+      "notYet": "—",
+      "noChange": "Değişiklik yok",
+      "submissions": {
+        "title": "Gönderimleriniz",
+        "basis": "Bu ay {thisMonth}, geçen ay {lastMonth}. Taslaklar sayılmaz.",
+        "unmeasured": "Geçen ay gönderim olmadığı için yüzde değişim hesaplanamaz."
+      },
+      "approval": {
+        "title": "Kabul oranı",
+        "basis": "İncelenen {reviewed} katkının {accepted} tanesi kabul edildi veya birleştirildi.",
+        "unmeasuredNoReviews": "Katkılarınızın hiçbiri henüz incelenmedi.",
+        "unmeasuredNoCohort": "Karşılaştırma için hem bu ay hem geçen ay incelenmiş katkı gerekir."
+      },
+      "rank": {
+        "title": "Katkıda bulunan sıralaması",
+        "basis": "Tüm katkıda bulunanlar arasında katkı puanına göre sıra.",
+        "unmeasured": "Sıralama değişimi önceki ay sonu anlık görüntüsüne göre ölçülür; henüz böyle bir görüntü yok."
+      },
+      "reviewed": {
+        "title": "İncelenen",
+        "basis": "Nihai inceleme kararı verilmiş katkılar.",
+        "pending": "{pending} katkı hâlâ inceleme bekliyor."
+      }
+    },
+    "home": {
+      "title": "Panel",
+      "greeting": "{greeting}, {name}",
+      "introSignedIn": "Kayıtlarınız, arşivde neler bulunduğu ve sizi neyin beklediği tek bir yerde.",
+      "introSignedOut": "Arşivde bugün neler var. Kendi kayıtlarınızı inceleme sürecinde izlemek için giriş yapın.",
+      "newContribution": "Yeni katkı",
+      "exploreGraph": "Grafiği keşfedin",
+      "catalogue": {
+        "title": "Yayımlanan katalog",
+        "total": "{total, plural, one {# yayımlanmış kayıt} other {# yayımlanmış kayıt}}",
+        "chartLabel": "Kategoriye göre yayımlanan kayıtlar",
+        "share": "Katalog içinde %{share}",
+        "gap": "Henüz yok",
+        "addFirst": "İlkini ekleyin",
+        "community": "Şimdiye kadar {contributors, plural, one {# katkıda bulunan} other {# katkıda bulunan}} · {reviews, plural, one {# inceleme} other {# inceleme}}",
+        "browse": "Müzeye göz atın",
+        "loadError": "Katalog sayıları yüklenemedi. Birazdan tekrar deneyin.",
+        "retry": "Tekrar dene"
+      },
+      "mine": {
+        "title": "Kayıtlarınız",
+        "viewAll": "Tüm gönderimleriniz",
+        "statusLabel": "Duruma göre kayıtlarınız",
+        "status": {
+          "pending": "İnceleme bekliyor",
+          "revise": "Değişiklik istendi",
+          "accepted": "Yayımlandı",
+          "draft": "Taslaklar",
+          "rejected": "Kabul edilmedi"
+        },
+        "latest": "Son güncellenenler",
+        "updated": "{when} güncellendi",
+        "empty": "Henüz bir kayıt eklemediniz. Gönderimleriniz, her birinin inceleme durumuyla birlikte burada görünür.",
+        "startFirst": "İlk kaydınızı ekleyin",
+        "partial": "{count} kaydınızın son {shown} tanesi sayılıyor.",
+        "loadError": "Kayıtlarınız yüklenemedi.",
+        "retry": "Tekrar dene",
+        "signInTitle": "Çalışmanızı izleyin",
+        "signInBody": "Kayıtlarınızı, her birinin inceleme durumunu, aylık rakamlarınızı ve bildirimlerinizi görmek için giriş yapın.",
+        "signIn": "Google ile giriş yap",
+        "thisMonth": "Bu ay gönderilen",
+        "thisMonthBasis": "Geçen ay {last}",
+        "acceptance": "Kabul oranı",
+        "acceptanceBasis": "İncelenen {reviewed} kayıttan {accepted} tanesi",
+        "acceptanceNone": "Henüz incelenen yok",
+        "total": "Toplam gönderilen"
+      },
+      "review": {
+        "title": "İnceleme kuyruğu",
+        "waiting": "{count, plural, =0 {Bekleyen yok} one {# gönderim bekliyor} other {# gönderim bekliyor}}",
+        "open": "Kuyruğu açın"
+      },
+      "progress": {
+        "title": "İlerlemeniz",
+        "points": "{points, plural, one {# puan} other {# puan}}",
+        "rankLine": "{tier} · Sıralamada #{rank}",
+        "tracks": {
+          "curation": "Küratörlük",
+          "annotation": "Açıklama ekleme",
+          "verification": "Doğrulama",
+          "exhibition": "Sergileme"
+        },
+        "trackValue": "{points} / {next}",
+        "details": "Puanlar nasıl işler"
+      },
+      "notifications": {
+        "title": "Bildirimler",
+        "empty": "Henüz bildirim yok.",
+        "unread": "Okunmamış",
+        "all": "Tüm bildirimler"
+      },
+      "recent": {
+        "title": "Son yayımlananlar",
+        "empty": "Henüz hiçbir şey yayımlanmadı.",
+        "loadError": "Son yayımlanan kayıtlar yüklenemedi."
+      },
+      "community": {
+        "title": "En çok katkıda bulunanlar",
+        "score": "{score, plural, one {# puan} other {# puan}}",
+        "records": "{count, plural, one {# kayıt} other {# kayıt}}",
+        "empty": "Henüz katkıda bulunan yok.",
+        "leaderboard": "Tüm sıralama"
+      },
+      "graph": {
+        "title": "Bağlantılı veri grafiği"
+      }
+    }
+  },
+  "contribute": {
+    "title": "Katkıda Bulun",
+    "newContribution": "Yeni Katkı",
+    "selectType": "Katkı türünü seçin",
+    "formInstructions": "Miras verisine katkıda bulunmak için aşağıdaki ayrıntıları doldurun.",
+    "submitSuccess": "Katkı başarıyla gönderildi!",
+    "submitError": "Katkı gönderilemedi.",
+    "sourcePrompt": {
+      "label": "Bunun kaynağı nedir?",
+      "help": "İnceleyenler yalnızca nereden geldiğini belirten bir kaydı yayımlayabilir. Kitap, yazıt, müze etiketi, görüşme, yerinde ziyaret veya kendi topluluk bilginiz geçerlidir.",
+      "registered": "HeritageGraph'ta zaten bulunan bir kaynak",
+      "registeredPlaceholder": "Kanıt kaynaklarında arayın…",
+      "citation": "Ya da tanımlayın",
+      "placeholder": "ör. Mart 2026'daki bir ziyarette okunan kuzey duvarındaki yazıt — ya da: tapınak guthisi tarafından bana anlatıldı",
+      "kind": "Kaynak türü",
+      "kindPlaceholder": "Bir tür seçin",
+      "kinds": {
+        "published": "Yayımlanmış kitap veya makale",
+        "archival": "Arşiv kaydı",
+        "inscription": "Yazıt",
+        "web": "Web sayfası",
+        "field_survey": "Saha araştırması",
+        "oral_history": "Sözlü tarih veya kişisel bilgi",
+        "image": "Fotoğraf veya görsel",
+        "pdf": "PDF belgesi"
+      },
+      "confidence": "Ne kadar eminsiniz?",
+      "confidencePlaceholder": "Birini seçin",
+      "confidenceLevels": {
+        "certain": "Kesin",
+        "likely": "Muhtemel",
+        "uncertain": "Belirsiz",
+        "speculative": "Varsayımsal"
+      },
+      "required": "Gerekli: bir kaynak belirtin (ya da tanımlayıp türünü seçin) ve ne kadar emin olduğunuzu söyleyin.",
+      "answered": "Teşekkürler — kaynak kayıtla birlikte yayımlanır ve eklediğiniz her bağlantıda atıf olarak gösterilir."
+    },
+    "terms": {
+      "version": "2026-11-18",
+      "title": "İlk katkınızdan önce",
+      "intro": "HeritageGraph katkılarınızı yayımlar. Lütfen bunun nasıl işlediğini okuyun ve kabul edin.",
+      "points": [
+        "Katkılarınız Creative Commons Atıf 4.0 lisansı (CC BY 4.0) ile açık olarak yayımlanır; böylece herkes atıfta bulunarak yeniden kullanabilir.",
+        "Katkılarınız, düzeltme geçmişi ve inceleme kararlarıyla birlikte, herkese açık ve kalıcı olarak kullanıcı adınızla ilişkilendirilir.",
+        "Gönderdiğiniz içeriği paylaşma hakkına sahip olduğunuzu ve paylaşmanın, içeriğin geldiği topluluğun isteklerine saygı gösterdiğini onaylarsınız.",
+        "Herkese açık sıralamadan istediğiniz zaman ayrılabilirsiniz. Katkıda bulunmayı bırakırsanız, katkıda bulunduğunuz her şeyde kullanıcı adınızın bir takma adla değiştirilmesini isteyebilirsiniz."
+      ],
+      "privacyLead": "Verilerinizi nasıl işliyoruz:",
+      "privacyLink": "gizlilik bildirimi",
+      "agree": "Kabul ediyorum",
+      "cancel": "Şimdi değil",
+      "error": "Onayınız kaydedilemedi. Lütfen tekrar deneyin.",
+      "qrLabel": "Gönderdiğim içeriğin CC BY 4.0 kapsamında yayımlanmasını kabul ediyorum ve bunu paylaşma hakkına sahibim.",
+      "account": {
+        "title": "Katkıda bulunan koşulları ve görünürlük",
+        "description": "Neyi kabul ettiğiniz ve herkese açık sıralamalarda görünüp görünmediğiniz.",
+        "accepted": "Katkıda bulunan koşullarını (sürüm {version}) {date} tarihinde kabul ettiniz.",
+        "notAccepted": "Güncel katkıda bulunan koşullarını henüz kabul etmediniz. Bir sonraki katkınızdan önce size sorulacak.",
+        "leaderboard": "Beni herkese açık sıralamada ve katkıda bulunanlar dizininde göster",
+        "leaderboardHelp": "Bunu kapatmak sizi sıralamalardan çıkarır. Katkılarınız kullanıcı adınızla ilişkili kalır.",
+        "erasure": "Adınızı katkıda bulunduğunuz her şeyden kaldırmak için küratörlerle iletişime geçin; kullanıcı adınız bir takma adla değiştirilir."
+      },
+      "termsLink": "koşulların tamamı"
+    }
+  },
+  "knowledge": {
+    "title": "Bilgi Tabanı",
+    "entity": {
+      "title": "Kültürel Varlıklar",
+      "description": "Somut ve somut olmayan kültürel miras öğeleri"
+    },
+    "person": {
+      "title": "Tarihî Kişiler",
+      "description": "Kültür tarihindeki önemli kişiler"
+    },
+    "location": {
+      "title": "Miras Alanları",
+      "description": "Kültürel önemi olan yerler"
+    },
+    "event": {
+      "title": "Kültürel Olaylar",
+      "description": "Tarihsel ve kültürel olaylar"
+    },
+    "period": {
+      "title": "Tarihsel Dönemler",
+      "description": "Kültür tarihindeki dönemler"
+    },
+    "tradition": {
+      "title": "Gelenekler ve Uygulamalar",
+      "description": "Yaşayan kültürel gelenekler ve uygulamalar"
+    },
+    "source": {
+      "title": "Belgesel Kaynaklar",
+      "description": "Başvuru materyalleri ve birincil kaynaklar"
+    },
+    "deity": {
+      "title": "Tanrılar",
+      "description": "Dinî ve kültürel tanrılar"
+    },
+    "guthi": {
+      "title": "Guthiler",
+      "description": "Geleneksel topluluk kuruluşları"
+    },
+    "structure": {
+      "title": "Yapılar",
+      "description": "Mimari miras yapıları"
+    },
+    "ritual": {
+      "title": "Ritüeller",
+      "description": "Kültürel ve dinî ritüeller"
+    },
+    "festival": {
+      "title": "Festivaller",
+      "description": "Kültürel kutlamalar ve festivaller"
+    },
+    "iconography": {
+      "title": "İkonografi",
+      "description": "Dinî ve kültürel ikonografik öğeler"
+    },
+    "monument": {
+      "title": "Anıtlar",
+      "description": "Miras anıtları ve simge yapılar"
+    }
+  },
+  "review": {
+    "title": "İnceleme",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "requestChanges": "Değişiklik İste",
+    "addComment": "Yorum Ekle",
+    "reviewHistory": "İnceleme Geçmişi",
+    "noItemsToReview": "İncelenecek öğe yok",
+    "decision": "Karar",
+    "reviewer": "İnceleyen",
+    "reviewDate": "İnceleme Tarihi"
+  },
+  "calendar": {
+    "bikramSambat": "Bikram Sambat",
+    "gregorian": "Miladi",
+    "today": "Bugün",
+    "todayBS": "Bugün (BS)",
+    "months": {
+      "1": "Baishakh",
+      "2": "Jestha",
+      "3": "Ashadh",
+      "4": "Shrawan",
+      "5": "Bhadra",
+      "6": "Ashwin",
+      "7": "Kartik",
+      "8": "Mangsir",
+      "9": "Poush",
+      "10": "Magh",
+      "11": "Falgun",
+      "12": "Chaitra"
+    },
+    "days": {
+      "sun": "Paz",
+      "mon": "Pzt",
+      "tue": "Sal",
+      "wed": "Çar",
+      "thu": "Per",
+      "fri": "Cum",
+      "sat": "Cmt"
+    }
+  },
+  "chat": {
+    "title": "HeritageGraph Asistanı",
+    "subtitle": "Sorun veya gezinin",
+    "open": "Sohbeti aç",
+    "close": "Sohbeti kapat",
+    "newConversation": "Yeni sohbet",
+    "empty": "Nepal kültürel mirası hakkında soru sorun veya HeritageGraph'ta gezinin.",
+    "placeholder": "Bir şey sorun...",
+    "send": "Mesajı gönder",
+    "tooLong": "Lütfen mesajlarınızı en fazla {max} karakterle sınırlayın.",
+    "noResponse": "Yanıt yok.",
+    "openPage": "{label} sayfasını aç",
+    "storiesHeading": "Rehberli hikâyeler",
+    "startStory": "Hikâyeyi başlat: {title}",
+    "listenStory": "{label} hikâyesini dinleyin",
+    "storyAsk": "Bana şunu anlat: {title}",
+    "storyStep": "Adım {step} / {of}: {title}",
+    "storyBack": "Geri",
+    "storyNext": "İleri",
+    "storyEnd": "Hikâyeyi bitir",
+    "storyNote": "Her adım yalnızca yayımlanmış kayıtlara dayanarak anlatılır.",
+    "remaining": "Bu sohbette {count} mesaj hakkınız kaldı",
+    "off": "Asistan şu anda kapalı.",
+    "captchaTitle": "Kısa bir doğrulama",
+    "captchaBody": "Devam etmek için lütfen bu doğrulamayı tamamlayın, ardından mesajınızı yeniden gönderin.",
+    "captchaUnavailable": "Doğrulama yüklenemedi. Lütfen daha sonra tekrar deneyin.",
+    "captchaFailed": "Doğrulama başarısız oldu. Lütfen tekrar deneyin.",
+    "sessionLimit": "Şimdilik mesaj sınırına ulaştınız. Yeni bir sohbet başlatın veya biraz sonra tekrar deneyin.",
+    "busy": "Asistan meşgul. Lütfen birkaç dakika sonra tekrar deneyin.",
+    "invalid": "Asistan bu mesajı işleyemedi. Lütfen farklı biçimde ifade edin.",
+    "network": "Asistana ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "unavailable": "Asistan geçici olarak kullanılamıyor. Lütfen tekrar deneyin."
+  },
+  "language": {
+    "switchTo": "Dili değiştir",
+    "english": "English",
+    "nepali": "नेपाली",
+    "current": "TR"
+  },
+  "heritageMuseum": {
+    "title": "Miras Müzesi",
+    "pageLede": "Nepal'den yerler, kişiler ve festivaller — her kayıt nereden geldiğini gösterir.",
+    "subtitle": "Nepal mirasını hikâyeler aracılığıyla keşfedin",
+    "stats": "{nodes} düğüm · {links} ilişki",
+    "dataSource": {
+      "loading": "Yükleniyor…",
+      "label": "Gösterilecek koleksiyon"
+    },
+    "views": {
+      "graph": "Bağlantılar",
+      "map": "Harita",
+      "xr": "Hikâyeler",
+      "regionLabel": "Görünüm ve kaynaklar"
+    },
+    "viewInXr": "Hikâye olarak görüntüle",
+    "backToGraph": "Bağlantılara dön",
+    "backToGallery": "Tüm hikâyeler",
+    "switchToXr": "Hikâyelere geç",
+    "liveBadge": "Canlı grafik",
+    "graphCapped": "{total} varlıktan en çok bağlantılı {shown} tanesi gösteriliyor — diğerlerine odaklanmak için arayın veya filtreleyin.",
+    "sparseLive": "Canlı grafikte {count} varlık var — derlem hâlâ büyüyor.",
+    "storiesLiveHint": "Hikâyeler, görselli yerleri öne çıkarır. Canlı {count} varlığın tümünü (fotoğrafı olmayan son içe aktarımlar dahil) görmek için Harita veya Grafik görünümüne geçin.",
+    "storiesLiveHintMap": "Haritayı aç",
+    "storiesLiveHintGraph": "Grafiği aç",
+    "sparseLiveContribute": "Katkıda bulun",
+    "unmappedLive": "{count, plural, one {# kayıt gösterilmiyor: türünün müzede henüz bir yeri yok.} other {# kayıt gösterilmiyor: türlerinin müzede henüz bir yeri yok.}}",
+    "export": {
+      "json": "JSON olarak dışa aktar",
+      "jsonAria": "Görünür alt grafiği JSON olarak indir"
+    },
+    "methods": {
+      "buttonLabel": "Kaynaklar",
+      "title": "Kaynaklar, yöntemler ve köken",
+      "standards": "Bu grafiğin izlediği standartlar",
+      "intro": "HeritageGraph, CIDOC-CRM ile uyumlu bir bilgi grafiği yayımlar. Canlı mod, yayın kapısından geçen varlıkları (scope=reviewed: kabul edilmiş, birleştirilmiş veya yayımlanmış kayıtlar) herkese açık Oxigraph bölümünden yansıtarak gösterir. Wikidata'dan içe aktarılan kayıtlar, içe aktaran tarafından kabul edilmiş olarak bu kapıdan geçer ve henüz incelenmemiş olarak işaretlenir.",
+      "datasetIdentity": "Veri kümesi kimliği",
+      "release": "Sürüm",
+      "scope": "Kapsam",
+      "scopeReviewed": "incelenmiş",
+      "license": "Lisanslar",
+      "licenseValue": "Kod: MIT · Küratörlü veri: CC BY 4.0",
+      "graphPartition": "Adlandırılmış grafik",
+      "counts": "Sayılar",
+      "nodes": "düğüm",
+      "edges": "kenar",
+      "withProvenance": "önerme kökeni olan kenar",
+      "fetched": "Alındı",
+      "copyCitation": "Atfı kopyala",
+      "citationCopied": "Atıf panoya kopyalandı.",
+      "livePipeline": "Canlı grafik işlem hattı",
+      "livePipelineBody": "Düğümler, LinkML ontoloji kayıt defterindeki rdf:type ile türlendirilir; kenarlar, türlendirilmiş kaynaklar arasında ileri sürülen üçlülerdir (istemci tarafı NLP değildir).",
+      "liveStep1": "Katkılar → epistemik inceleme → yayın politikası kapısı",
+      "liveStep2": "kg_publish / rdf_rebuild ile graph/public'e RDF yansıtması",
+      "liveStep3": "Müze GET /api/v1/cidoc/kg/graph/?scope=reviewed okur",
+      "liveStep4": "İlişki kenarları, mevcut olduğunda HeritageAssertion kökenine atıf yapar",
+      "reproducibility": "Yeniden üretilebilirlik",
+      "sparqlNote": "Herkese açık bölümü doğrudan sorgulayın (salt okunur SPARQL):",
+      "copySparql": "Örnek SPARQL'i kopyala",
+      "openSparql": "SPARQL uç noktasını aç",
+      "fullMethodsPage": "Tam yöntem belgeleri",
+      "doiPending": "Henüz depolanmadı"
+    },
+    "filters": {
+      "regionLabel": "Miras filtreleri",
+      "searchPlaceholder": "Yer ara…",
+      "searchAria": "Mirası ara",
+      "domain": "Göster",
+      "showAll": "Tümünü göster",
+      "clearSearch": "Aramayı temizle",
+      "showingCount": "{total} yerden {visible} tanesi",
+      "showingWithMedia": "{count} görselli",
+      "allKinds": "Tüm türler",
+      "anyPeriod": "Herhangi bir dönem",
+      "clear": "Filtreleri temizle"
+    },
+    "legend": {
+      "show": "Varlık türlerini göster",
+      "hide": "Varlık türlerini gizle",
+      "title": "Varlık türleri"
+    },
+    "map": {
+      "emptyTitle": "Geçerli görünümde coğrafi konumlu düğüm yok",
+      "emptyFilters": "Etkin filtrelerle eşleşen düğüm yok. Aramanızı genişletmeyi deneyin.",
+      "emptyNoCoords": "{count, plural, one {Görünümde # düğüm var, ancak henüz koordinatı yok. Varlık düzenleyicide koordinat ekleyin veya bir yere bağlayın.} other {Görünümde # düğüm var, ancak hiçbirinin geçerli koordinatı yok. Varlıkları yerlere bağlayın veya düzenleyicide koordinat ekleyin.}}",
+      "geoCount": "{total} düğümden {geo} tanesi coğrafi konumlu"
+    },
+    "timeline": {
+      "title": "Tarihsel zaman çizelgesi",
+      "emptyNoNodes": "Geçerli filtrede düğüm yok.",
+      "emptyUndated": "Görünür {count} düğümün hiçbirinde ayrıştırılabilir bir başlangıç yılı yok. Tarihsel dönemler ve yapım tarihi olan anıtlar tarihlendirildiğinde burada görünür.",
+      "licchavi": "Licchavi",
+      "malla": "Malla",
+      "shah": "Shah",
+      "ce": "MS {year}",
+      "coverage": "{total} düğümden {dated} tanesi eksende tarihli bir çapaya sahip",
+      "undatedExcluded": "{count} tarihsiz — gösterilmiyor (kayıtta başlangıç yılı yok)",
+      "uncertainCount": "{count} yaklaşık / belirsiz tarihli",
+      "methodsButton": "Tarihler nasıl çalışır",
+      "methodsTitle": "Bu zaman çizelgesi nasıl oluşturulur",
+      "methodsAxis": "Konum, her düğümün inceptionYear alanından ayrıştırılan ilk 1–4 basamaklı yılı kullanır (aksi belirtilmedikçe MS).",
+      "methodsPeriods": "Renkli bantlar referans aralıklarıdır (Licchavi, Malla, Shah); her varlık için kesin siyasi sınırlar değildir.",
+      "methodsUncertainty": "Kesikli halkalar, kaynak kayıttaki yaklaşık ifadeleri (c., ca., ~) işaretler — istatistiksel bir güven aralığı değildir.",
+      "methodsLanes": "Çakışan veya aynı yıla ait işaretler, hiçbiri gizlenmesin diye şeritler halinde istiflenir; rozetler bir yılı kaç varlığın paylaştığını gösterir.",
+      "methodsProvenance": "Tam anlatı, ontoloji eşlemesi ve kaynağa dayalı alanlar için varlık panelini açın.",
+      "axisRange": "Eksen aralığı: MS {min} – {max} (referans dönemleri ve içinde bulunulan yılı içerir).",
+      "periodInterval": "{label}: MS {start}–{end} (referans aralığı)",
+      "sameYearCluster": "{count} varlık MS {year} çapa yılını paylaşıyor",
+      "clusterBadge": "×{count}",
+      "markerLabel": "{name}, {when}",
+      "footerHint": "Bantlar = referans dönemleri · Kesikli halka = belirsiz tarih · Yoğun derlemlerde yatay kaydırın"
+    },
+    "errors": {
+      "liveLoad": "HeritageGraph API'sine ulaşılamadı.",
+      "loadTitle": "Miras verileri yüklenemedi",
+      "retry": "Tekrar dene",
+      "retrying": "Tekrar deneniyor…",
+      "dismiss": "Hatayı kapat",
+      "liveUnavailable": "Canlı bilgi grafiği şu anda kullanılamıyor. Görselli koleksiyon çalışmaya devam ediyor.",
+      "liveTimeout": "Canlı bilgi grafiğinin yanıt vermesi çok uzun sürüyor. Biraz sonra tekrar deneyin."
+    },
+    "empty": {
+      "filtersTitle": "Filtrelerinizle eşleşen miras düğümü yok",
+      "filtersBody": "Grafikte {total} düğüm var, ancak hiçbiri etkin arama ve filtrelerle eşleşmiyor.",
+      "resetFilters": "Filtreleri sıfırla"
+    },
+    "hints": {
+      "graph": "Bir düğüme tıklayın · Sürükleyin · Yakınlaştırmak için kaydırın"
+    },
+    "xr": {
+      "navCount": "{count} varlık",
+      "searchAria": "Hikâye gezgininde miras varlıklarını filtreleyin",
+      "searchNoMatch": "Bu filtreyle eşleşen varlık yok.",
+      "galleryTitle": "Miras hikâyeleri",
+      "gallerySubtitle": "Hikâyesini okumak için bir kartı açın. Canlı kayıtlar, bağlı görsel olmasa bile bağlantılarını ve kaynaklarını içerir.",
+      "galleryAll": "Tüm hikâyeler ({count})",
+      "galleryEmpty": "Aramanızla eşleşen bir şey yok. Tüm galeriyi görmek için filtreleri temizleyin.",
+      "galleryClearFilters": "Filtreleri temizle",
+      "galleryWithMedia": "{count} görselli",
+      "galleryTextOnly": "Metin kayıtları ({count})",
+      "mobilePickerAria": "Miras varlığı seçin",
+      "mobilePickerPlaceholder": "Varlık değiştir…",
+      "explore": "Keşfet",
+      "noMediaTitle": "Önizleme görseli yok",
+      "noMediaBody": "Bu kaydın anlatı metni var ancak henüz bağlı görseli yok. Medya katkısında bulunmak için tam kaydı açın.",
+      "paused": "Duraklatıldı",
+      "beatProgress": "{current} / {total}",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "storyHintAuto": "Durdurmak için duraklat düğmesini, atlamak için noktaları kullanın. Her 10 saniyede bir ilerler.",
+      "storyHintManual": "Hikâyede ilerlemek için Önceki / Sonraki düğmelerini veya noktaları kullanın",
+      "narrate": "Seslendir",
+      "stopNarration": "Seslendirmeyi durdur",
+      "transcriptShow": "Metni göster",
+      "transcriptHide": "Metni gizle",
+      "panoramaOpen": "Panorama görünümü",
+      "openMap": "Haritada aç",
+      "coords": "{lat}°K, {lng}°D",
+      "panoramaLoading": "{label} yükleniyor…",
+      "panoramaLoadError": "Sürükleyici görünüm yüklenemedi",
+      "panoramaLoadErrorBody": "Bu genellikle bir çapraz kaynak veya engellenmiş kaynak sorunudur. Tam kaydı ya da başka bir görseli açmayı deneyin.",
+      "panoramaSubtitleLoading": "Görsel yükleniyor…",
+      "panoramaSubtitleFlat": "Sürükleyici görüntüleyicide standart fotoğraf — gerçek bir 360° çekim değildir",
+      "panoramaSubtitleControls": "Etrafa bakmak için sürükleyin veya ok tuşlarını kullanın · yakınlaştırmak için kaydırın veya +/- kullanın",
+      "panoramaClose": "Sürükleyici görünümü kapat",
+      "panoramaExpand": "Hikâyeyi genişlet",
+      "panoramaCollapse": "Hikâyeyi küçült",
+      "panoramaTrue360": "Gerçek 360° eşdikdörtgen panorama",
+      "panoramaFlatDisclaimer": "Küreye yansıtılmış standart fotoğraf — 360° çekim değildir",
+      "panoramaPreparing": "Sürükleyici görünüm hazırlanıyor…",
+      "enterVr": "VR'ye gir",
+      "enterAr": "AR'ye gir",
+      "exitXr": "XR oturumundan çık",
+      "webXrUnavailable": "Bu tarayıcıda WebXR kullanılamıyor",
+      "badge360": "360°",
+      "badgeUnesco": "UNESCO",
+      "noPhotograph": "Kayıtlı fotoğraf yok",
+      "creditsLabel": "Görsel kaynağı",
+      "pause": "Duraklat",
+      "play": "Oynat",
+      "unsourcedBeat": "Kaynaksız — tanıtım metni"
+    },
+    "panel": {
+      "emptyTitle": "Bir yer veya hikâye seçin",
+      "emptyBody": "Hikâyesini okumak için herhangi bir düğümü seçin — Nepal'in yaşayan mirasından tapınaklar, tanrılar, festivaller ve çağlar.",
+      "emptyBodyConnections": "Hikâyesini okumak için grafikteki bir bağlantıya tıklayın.",
+      "emptyBodyMap": "Hikâyesini okumak için haritada bir yer seçin.",
+      "browseStories": "Hikâyelere göz atın",
+      "recordDetails": "Kayıt ayrıntıları",
+      "recordDetailsShow": "Göster",
+      "ontologyMapping": "Ontoloji eşlemesi",
+      "hgClass": "HG sınıfı",
+      "category": "Kategori",
+      "namespace": "Ad alanı",
+      "keyFacts": "Temel bilgiler",
+      "story": "Hikâye",
+      "history": "Tarihçe",
+      "culturalRole": "Kültürel rol",
+      "architecture": "Mimari",
+      "significance": "Önemi",
+      "rituals": "Ritüeller ve gelenekler",
+      "visitorGuide": "Ziyaretçi rehberi",
+      "connections": "Bağlantılar",
+      "mapLink": "Haritada aç",
+      "dynasty": "{name} hanedanı",
+      "inception": "y. MS {year}",
+      "openRecord": "Tam kaydı aç",
+      "viewOnGlobe": "Haritada göster",
+      "reviewedBadge": "Topluluk tarafından incelendi",
+      "provenance": "Önerme kökeni",
+      "provSource": "Kaynak: {value}",
+      "provConfidence": "Güven: {value}",
+      "provAgent": "İleri süren: {value}",
+      "provTemporal": "Zamansal kapsam: {value}",
+      "provDate": "Kaydedildi: {value}",
+      "noNarrativeRecorded": "Bu kayıt için anlatı kaydedilmemiş.",
+      "tier": {
+        "imported": "Wikidata'dan içe aktarıldı, henüz incelenmedi",
+        "reviewed": "Topluluk tarafından incelendi",
+        "curated": "Küratörlü derlemden",
+        "inReview": "İncelemede"
+      },
+      "showAll": "Tümünü göster ({count})",
+      "showFewer": "Daha az göster",
+      "onMap": "Haritada"
+    },
+    "ontologyBadges": {
+      "cidoc": "CIDOC-CRM",
+      "hg": "hg:",
+      "prov": "PROV‑O",
+      "jsonld": "JSON-LD"
+    },
+    "loadingGraph": "Miras grafiği yükleniyor",
+    "graphAriaLabel": "Etkileşimli miras bilgi grafiği",
+    "media": {
+      "narrate": "Hikâye seslendirmesini dinleyin",
+      "narrateShort": "Seslendir",
+      "stop": "Durdur"
+    },
+    "expand": {
+      "action": "Bağlantılı kayıtları göster",
+      "loading": "Bağlantılar yükleniyor…",
+      "title": "Bilgi grafiğinden bu kayda bağlı kayıtları ekleyin",
+      "none": "{name} için başka bağlantılı kayıt yok.",
+      "added": "{name} ile bağlantılı {count, plural, one {# kayıt} other {# kayıt}} eklendi.",
+      "failed": "{name} için bağlantılar yüklenemedi. Tekrar deneyin."
+    },
+    "exhibit": {
+      "railLede": "Nepal'den yerler, kişiler ve festivaller. Görmek, nerede olduğunu, hangi döneme ait olduğunu ve neyle bağlantılı olduğunu öğrenmek için birini seçin.",
+      "searchLabel": "Koleksiyonda ara",
+      "searchPlaceholder": "Yer, tanrı, festival ara",
+      "clearSearch": "Aramayı temizle",
+      "kindsLabel": "Türe göre filtrele",
+      "count": "{total} kayıttan {shown} tanesi · {withPhoto} fotoğraflı",
+      "noMatches": "Eşleşen bir şey yok.",
+      "resetFilters": "Aramayı ve filtreleri temizle",
+      "browseCollection": "Koleksiyona göz atın",
+      "resizeRail": "Koleksiyon sütununu yeniden boyutlandır (ok tuşları; Enter sıfırlar)",
+      "resizePanel": "Kayıt sütununu yeniden boyutlandır (ok tuşları; Enter sıfırlar)",
+      "graphView": "Grafik görünümü",
+      "closeCollection": "Koleksiyonu kapat",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "previousAria": "Önceki kayıt",
+      "nextAria": "Sonraki kayıt",
+      "photoAlt": "{name} fotoğrafı",
+      "noPhoto": "Bu kayıt için kaydedilmiş fotoğraf yok.",
+      "moreAbout": "{name} hakkında daha fazla",
+      "record": "Kayıt",
+      "where": "Nerede",
+      "when": "Ne zaman",
+      "connected": "Bağlantılı · {count}",
+      "openMap": "Tam haritayı aç",
+      "noLocation": "Kaydedilmiş konum yok.",
+      "noDate": "Kaydedilmiş tarih yok.",
+      "noConnections": "Henüz kaydedilmiş bağlantı yok.",
+      "close": "Kapat",
+      "mapAria": "Konumu belli {count} kayıt içeren Nepal haritası",
+      "yearCE": "MS {year}",
+      "yearBCE": "MÖ {year}",
+      "loadingRecord": "Koleksiyon yükleniyor…",
+      "relations": {
+        "out": {
+          "hasReligiousTradition": "Gelenek",
+          "P7_took_place_at": "Gerçekleştiği yer",
+          "P9i_forms_part_of": "Parçası olduğu",
+          "P55_has_current_location": "Bulunduğu yer",
+          "active_during": "Etkin olduğu dönem",
+          "associated_with": "İlişkili olduğu",
+          "based_in": "Merkezi",
+          "belongs_to_caste": "Kayıtlı kast",
+          "carried_out_by": "Gerçekleştiren",
+          "celebrated_at": "Kutlandığı yer",
+          "cites": "Atıf yaptığı",
+          "dedicated_to": "Adandığı",
+          "depicts": "Tasvir ettiği",
+          "embodies": "Somutlaştırdığı",
+          "has_component": "İçerdiği",
+          "has_current_location": "Bulunduğu yer",
+          "held_at": "Düzenlendiği yer",
+          "honors": "Onurlandırdığı",
+          "housed_in": "Barındığı yer",
+          "instance_of": "Bir örneği",
+          "invokes_deity": "Onurlandırdığı",
+          "is_component_of": "Parçası olduğu",
+          "located_at": "Bulunduğu yer",
+          "located_in": "Bulunduğu yer",
+          "member_of": "Üyesi olduğu",
+          "observed_by": "Gözeten",
+          "performed_at": "İcra edildiği yer",
+          "took_place_at": "Gerçekleştiği yer",
+          "was_derived_from_source": "Kaynağı",
+          "was_produced_by_event": "Yapıldığı dönem"
+        },
+        "in": {
+          "hasReligiousTradition": "Bu gelenekte",
+          "P7_took_place_at": "Burada gerçekleşti",
+          "P9i_forms_part_of": "İçerdiği",
+          "P55_has_current_location": "Burada bulunur",
+          "active_during": "Bu dönemde etkin",
+          "associated_with": "İlişkili olduğu",
+          "based_in": "Burada merkezli",
+          "belongs_to_caste": "Bu kasttan",
+          "carried_out_by": "Bunun gerçekleştirdiği",
+          "celebrated_at": "Burada kutlanır",
+          "cites": "Buna atıf yapan",
+          "dedicated_to": "Buna adanmış",
+          "depicts": "Bunu tasvir eden",
+          "embodies": "Bunu somutlaştıran",
+          "has_component": "Bunun parçası",
+          "has_current_location": "Burada bulunur",
+          "held_at": "Burada düzenlenir",
+          "honors": "Bunu onurlandıran",
+          "housed_in": "Burada barınır",
+          "instance_of": "Bunun bir örneği",
+          "invokes_deity": "Bunu onurlandıran",
+          "is_component_of": "İçerdiği",
+          "located_at": "Burada bulunur",
+          "located_in": "Burada bulunur",
+          "member_of": "Üye",
+          "observed_by": "Bu grubun gözettiği",
+          "performed_at": "Burada icra edilir",
+          "took_place_at": "Burada gerçekleşti",
+          "was_derived_from_source": "Bu kaynağa dayanan",
+          "was_produced_by_event": "Bu dönemde yapıldı"
+        }
+      },
+      "liveSourceLine": "Canlı bilgi grafiği: her biri kaynağına atıf yapan yayımlanmış kayıtlar. Wikidata'dan içe aktarılan kayıtlar henüz incelenmemiş olarak işaretlenir.",
+      "pauseNarration": "Seslendirmeyi duraklat",
+      "resumeNarration": "Seslendirmeyi sürdür"
+    },
+    "lenses": {
+      "label": "Koleksiyona bakmanın yolları",
+      "exhibit": "Sergi",
+      "map": "Harita",
+      "position": "{k} / {n}",
+      "announce": "{label}, {lens}, {k} / {n}",
+      "walk": "Zamanda yürüyüş",
+      "endWalk": "Yürüyüşü bitir"
+    },
+    "record": {
+      "openExhibit": "Sergiyi aç",
+      "readStory": "Hikâyesini okuyun",
+      "in": "İçinde",
+      "region": "Bölge",
+      "sources": "Kaynaklar",
+      "noSource": "Bu kayıt için henüz kaynak kaydedilmemiş.",
+      "suggest": "Düzeltme önerin",
+      "noOwnLocation": "Kendine ait bir konum kaydedilmemiş;",
+      "within": "{place} içinde yer alır"
+    },
+    "keys": {
+      "title": "Klavye",
+      "lenses": "Mercek değiştir: sergi veya harita",
+      "search": "Koleksiyonda ara",
+      "step": "Önceki veya sonraki kayıt (veya yürüyüşü durdur)",
+      "list": "Odaktayken listede gezinin",
+      "endWalk": "Zamanda yürüyüşü bitir"
+    },
+    "titleNe": "सम्पदा संग्रहालय"
+  },
+  "landing": {
+    "hero": {
+      "title": "Kültürel Mirası Bilgi Grafikleriyle Korumak",
+      "subtitle": "CAIR-Nepal'in kültürel mirası, tarihi, sanatı ve gelenekleri yapay zekâ ve bilgi grafikleriyle dijital olarak korumayı amaçlayan bir araştırma girişimi.",
+      "cta": "Başlayın",
+      "exploreDashboard": "Panoyu keşfedin"
+    },
+    "features": {
+      "title": "Neden HeritageGraph?",
+      "linkedData": {
+        "title": "Bağlantılı Açık Veri",
+        "description": "Kültürel miras verileri, CIDOC-CRM ontolojisiyle makinece okunabilir bağlantılı açık veri olarak yayımlanır."
+      },
+      "communityDriven": {
+        "title": "Topluluk Odaklı",
+        "description": "Dünyanın dört bir yanındaki yerel topluluklardan, araştırmacılardan ve kültür kurumlarından gelen katkılar."
+      },
+      "aiPowered": {
+        "title": "Yapay Zekâ Destekli",
+        "description": "Gelişmiş yapay zekâ ile akıllı veri çıkarımı ve bilgi grafiği oluşturma."
+      }
+    },
+    "faq": {
+      "title": "Sıkça Sorulan Sorular"
+    }
+  },
+  "landingHome": {
+    "hero": {
+      "title": "Kültürel Mirası Keşfedin",
+      "subtitle": "Dünyanın kültürel mirasını oluşturan kişileri, yerleri, olayları ve gelenekleri, açık bir bağlantılı veri grafiği üzerinden birbirine bağlı olarak keşfedin."
+    },
+    "search": {
+      "label": "Arşivde arayın",
+      "placeholder": "Anıt, festival, tanrı, kişi, guthi, ritüel arayın",
+      "submit": "Ara"
+    },
+    "categories": {
+      "title": "Kategoriye göre göz atın",
+      "loadError": "Kategori sayıları şu anda yüklenemedi.",
+      "browseAll": "Tüm kayıtlara göz atın",
+      "items": {
+        "monuments": "Anıtlar",
+        "festivals": "Festivaller",
+        "deities": "Tanrılar",
+        "persons": "Kişiler",
+        "guthis": "Guthiler",
+        "rituals": "Ritüeller"
+      }
+    },
+    "featured": {
+      "title": "Öne çıkan kayıtlar",
+      "viewAll": "Tümünü görün",
+      "loadError": "Öne çıkan kayıtlar şu anda yüklenemedi. Lütfen birazdan yeniden deneyin.",
+      "empty": "Henüz yayımlanmış kayıt yok.",
+      "browseMuseum": "Miras Müzesi'ni açın"
+    },
+    "provenance": {
+      "title": "Kaynaklar ve inceleme",
+      "intro1": "HeritageGraph, kültürel miras verilerini bağlantılı açık veri olarak yayımlamak için CAIR-Nepal tarafından geliştirilen bir platformdur. Kayıtlar CIDOC-CRM ontolojisine göre modellenir ve köken bilgisi için PROV‑O ile genişletilir.",
+      "intro2": "Yayımlanan veriler, bir kaynak daha kısıtlayıcı bir erişim düzeyine sahip olmadıkça Creative Commons Atıf 4.0 Uluslararası lisansı (CC BY 4.0) ile sunulur.",
+      "stepLabel": "Adım",
+      "steps": {
+        "submitted": {
+          "title": "Katkıda bulunanlar gönderir",
+          "body": "Katkıda bulunanlar oturum açar ve kayıtları ontoloji tabanlı formlarla gönderir. Her gönderim, katkıda bulunanın adını taşır ve inceleme bekleyen durumda başlar."
+        },
+        "sourced": {
+          "title": "Kaynak gösterilir ve derecelendirilir",
+          "body": "Her form, bilginin kaynağını (kayıtlı bir veri kaynağı ya da bir atıf) ve katkıda bulunanın güven düzeyini ister. Kaynağı olmayan bir kayıt kabul edilemez."
+        },
+        "reviewed": {
+          "title": "Yayımlanmadan önce incelenir",
+          "body": "İnceleyenler her gönderimi bir inceleme kuyruğunda değerlendirir. Yalnızca kabul edilen kayıtlar yayımlanır; bekleyen ve reddedilen kayıtlar bu sitede gösterilmez."
+        },
+        "revisions": {
+          "title": "Düzenlemeler de incelenir",
+          "body": "Yayımlanmış bir kayıt hiçbir zaman doğrudan düzenlenmez. Değişiklik, inceleme için yeni bir revizyon olarak hazırlanır ve onaylanana kadar kabul edilmiş içerik yayında kalır."
+        }
+      }
+    },
+    "contribute": {
+      "title": "Arşive katkıda bulunun",
+      "body": "Eksik bir anıt, festival, tanrı, kişi, guthi veya ritüel mi biliyorsunuz? Oturum açın, kaydı kaynağıyla birlikte ekleyin; kayıt burada yayımlanmadan önce incelemeye gönderilir.",
+      "cta": "Katkıda bulunmaya başlayın"
+    },
+    "ink": {
+      "pagoda": {
+        "alt": "Katmandu Vadisi'ne özgü bir anıt türü olan, çok çatılı bir Newar pagoda tapınağının mürekkep çizimi."
+      },
+      "stupa": {
+        "alt": "Kubbeli gövdesi ve kademeli kulesiyle, Budist ritüel ve hac yeri olan bir stupanın mürekkep çizimi."
+      }
+    }
+  },
+  "Atlas": {
+    "loadingAtlas": "Atlas yükleniyor…",
+    "loadErrorTitle": "Miras Atlası yüklenemedi.",
+    "loadErrorHint": "Sayfayı yenilemeyi deneyin. Sorun sürerse destek ekibiyle iletişime geçin.",
+    "loadErrorRetry": "Yeniden dene"
+  },
+  "about": {
+    "eyebrow": "Hakkında",
+    "hero": {
+      "titlePrefix": "Kültürel mirası koruyoruz:",
+      "titleHighlight": "bilgi grafikleriyle",
+      "description": "HeritageGraph, kültürel mirası belgelemek (özellikle Nepal ve Himalaya mirasını) ve onu CIDOC-CRM ile modellenmiş Bağlantılı Açık Veri olarak yayımlamak için CAIR-Nepal tarafından geliştirilen bir platformdur.",
+      "startContributing": "Katkıda bulunmaya başlayın",
+      "methods": "Yöntemler ve köken"
+    },
+    "mission": {
+      "title": "Misyonumuz",
+      "paragraph1": "Kültürel miras, toplulukların yaşayan belleğidir: bugünü geçmişe bağlayan gelenekler, eserler, anlatılar ve uygulamalar. Bu mirasın büyük bölümü hâlâ belgelenmemiş, kurumlar arasında dağınık ya da kaybolma tehlikesiyle karşı karşıyadır.",
+      "appName": "HeritageGraph",
+      "paragraph2": "bilgi grafiği teknolojileriyle bu mirasın birbirine bağlı dijital bir kaydını oluşturur. Miras verilerini CIDOC-CRM'e uygun Bağlantılı Açık Veri olarak yayımlamak; araştırmacıların, toplulukların ve kurumların bağlantıları izlemesine, kaynak göstermesine ve malzemeyi açık koşullar altında yeniden kullanmasına olanak tanır."
+    },
+    "sections": {
+      "coreFeatures": {
+        "prefix": "Temel",
+        "highlight": "özellikler"
+      },
+      "data": {
+        "prefix": "Veri,",
+        "highlight": "köken ve yeniden kullanım"
+      },
+      "standards": {
+        "prefix": "Standartlar",
+        "highlight": "ve sözlükler"
+      }
+    },
+    "features": {
+      "knowledgeGraph": {
+        "title": "Bilgi grafiği",
+        "desc": "Kayıtların birbirine nasıl bağlandığını gösteren, CIDOC-CRM modeli üzerinde etkileşimli grafik görünümü."
+      },
+      "linkedOpenData": {
+        "title": "Bağlantılı Açık Veri",
+        "desc": "Kalıcı cair-nepal.org tanımlayıcıları, RDF içerik anlaşması ve herkese açık bir SPARQL uç noktası."
+      },
+      "communityCuration": {
+        "title": "Topluluk küratörlüğü",
+        "desc": "Topluluk üyelerinden, akademisyenlerden ve kurumlardan gelen, her biri atıflı ve sürümlü katkılar."
+      },
+      "epistemicReview": {
+        "title": "Epistemik inceleme",
+        "desc": "İddialar kaynak ve güven düzeyi taşır; katkılar yayımlanmadan önce incelenir. Wikidata'dan içe aktarılan kayıtlar, bir kişi inceleyene kadar içe aktarılmış olarak işaretlenir. Bunun nasıl işlediği yöntemler sayfasında açıklanmıştır."
+      }
+    },
+    "data": {
+      "title": "Veriler nasıl yönetilir",
+      "description": "Bir okurun, inceleyenin veya yeniden kullanıcının bu kayıtlara güvenmeden önce bilmesi gerekenler.",
+      "provenance": {
+        "term": "Köken",
+        "definition": "İçe aktarılan kaynaklar dondurulmuş, ayrı adlandırılmış grafiklerde tutulur. Küratörlü iddialar bir veri kaynağı ve güven değeri taşır; böylece yayımlanan her ifadenin nereden geldiği izlenebilir."
+      },
+      "access": {
+        "term": "Erişim düzeyleri (CARE)",
+        "definition": "Kayıtlar herkese açık, kısıtlı, yalnızca topluluğa açık veya kültürel açıdan hassas olarak işaretlenebilir. SPARQL vekil sunucusu, kısıtlı malzemeyi gizlemeyi arayüze bırakmak yerine kendisi filtreler."
+      },
+      "licensing": {
+        "term": "Lisanslama",
+        "definition": "Yazılım MIT lisanslıdır. Veriler kaynağa özgü koşullar taşır: OpenStreetMap, Wikidata, UNESCO ve topluluk katkılarının koşulları farklıdır ve geçerli lisans her kaynakla birlikte taşınır."
+      },
+      "identifiers": {
+        "term": "Tanımlayıcılar",
+        "definition": "Varlıklar kalıcı cair-nepal.org IRI'leri alır. Dış eşleştirmeler sessizce birleştirilmek yerine açık bağlantılar olarak kaydedilir."
+      },
+      "methodsCta": "Yöntemler ve köken",
+      "licenseCta": "Veri lisansı koşulları"
+    },
+    "standards": {
+      "title": "Yayımlanmış standartlar üzerine kurulu",
+      "description": "Model kendine özgü değildir: verilerin diğer arşivlerle birlikte çalışabilmesi için yerleşik miras ve anlamsal web sözlüklerini yeniden kullanır.",
+      "cidoc": {
+        "name": "CIDOC-CRM",
+        "role": "Kültürel miras belgelemesi için temel ontoloji"
+      },
+      "crminf": {
+        "name": "CRMinf",
+        "role": "İnançlar, çıkarım ve kanıt için argümantasyon modeli"
+      },
+      "linkml": {
+        "name": "LinkML",
+        "role": "Ontolojiyi ve formları üreten şema kaynağı"
+      },
+      "shacl": {
+        "name": "SHACL",
+        "role": "Kayıtları yayımlanmadan önce doğrulayan şekil kısıtları"
+      },
+      "skos": {
+        "name": "SKOS",
+        "role": "Kontrollü sözlükler ve kavram şemaları"
+      },
+      "voidDcat": {
+        "name": "VoID / DCAT",
+        "role": "Keşif için makinece okunabilir veri kümesi tanımları"
+      }
+    },
+    "cair": {
+      "title": "CAIR-Nepal hakkında",
+      "subtitle": "Center for Artificial Intelligence Research Nepal",
+      "description": "CAIR-Nepal, Nepal'de ve daha geniş bölgede yapay zekâ araştırmalarını ve bunların toplumsal yarar için uygulamalarını ilerleten, kâr amacı gütmeyen bir araştırma kuruluşudur. HeritageGraph onun projelerinden biridir.",
+      "website": "Web sitesini ziyaret edin",
+      "contact": "İletişim"
+    },
+    "cta": {
+      "title": "Kayda katkıda bulunun",
+      "description": "Mirası belgelemek yavaş ve ortak yürütülen bir iştir. Bir kayıt ekleyin, bir kaynak gösterin ya da başka birinin katkısını inceleyin.",
+      "contribute": "Katkıda bulunun",
+      "browse": "Arşive göz atın"
+    },
+    "openSource": {
+      "title": "Açık kaynak",
+      "description": "HeritageGraph açık olarak geliştirilir. Sorun bildirimleri ve katkılar memnuniyetle karşılanır.",
+      "viewSource": "Kaynağı görüntüleyin",
+      "howToCite": "Nasıl atıf yapılır"
+    },
+    "graph": {
+      "prefix": "Bizim",
+      "highlight": "bilgi grafiğimiz",
+      "description": "Her kaydın arkasındaki model: varlık türleri, aralarında izin verilen ilişkiler ve şimdiye kadar yayımlananların canlı grafiği.",
+      "cta": "Tam grafik görünümünü açın",
+      "loading": "Grafik yükleniyor…"
+    }
+  },
+  "methods": {
+    "metaTitle": "Yöntemler · HeritageGraph",
+    "metaDescription": "HeritageGraph kültürel miras bilgi grafiği için yöntemler, köken, inceleme modeli, FAIR/CARE uyumu ve yeniden üretilebilirlik.",
+    "eyebrow": "HeritageGraph · yöntem belgeleri",
+    "title": "Yöntemler ve veriler",
+    "intro": "HeritageGraph'ın CIDOC-CRM ile uyumlu bir bilgi grafiğini nasıl oluşturduğu, incelediği ve yayımladığı; bir okurun bunların herhangi birini bağımsız olarak doğrulaması için neye ihtiyaç duyduğu.",
+    "release": {
+      "heading": "Yazılım sürümü",
+      "version": "Sürüm",
+      "doi": "DOI",
+      "doiPending": "Henüz kaydedilmedi; depoya ve aşağıdaki derlem SHA-256 değerine atıf yapın.",
+      "codeLicense": "Kod lisansı",
+      "dataLicense": "Veri lisansı",
+      "dataLicenseValue": "Küratörlü katman CC BY 4.0; üçüncü taraf katmanlar kaynak lisanslarını korur (matrise bakın)"
+    },
+    "review": {
+      "heading": "İnceleme modeli",
+      "intro": "Katkılar, üç inceleyen rolünden birine sahip kişilerce incelenir. Bu roller <code>ReviewerRole</code> üzerinde bir uzmanlık alanı ve etkinlik işaretiyle kaydedilir. Yetki birikimlidir: her rol, bir öncekinin yapabildiği her şeyi yapabilir.",
+      "tablePersona": "Rol",
+      "tableCan": "Yapabilir",
+      "tableCannot": "Yapamaz",
+      "personas": {
+        "communityReviewer": {
+          "name": "Topluluk inceleyeni",
+          "can": "Açık seçik katkıları onaylamak, değişiklik istemek, bir uzmana iletmek.",
+          "cannot": "Güven puanlarını değiştirmek veya çelişen iddiaları çözmek."
+        },
+        "domainExpert": {
+          "name": "Alan uzmanı",
+          "can": "İddiaları doğrulamak, güven düzeyini ayarlamak, çelişen kanıtları uzlaştırmak.",
+          "cannot": "Kayıtların yerine yenisini koymak, kilitli kimlikleri birleştirmek veya inceleyen rolleri atamak."
+        },
+        "expertCurator": {
+          "name": "Uzman küratör",
+          "can": "Kimlikleri uzlaştırmak, kayıtların yerine yenisini koymak, veri dışa aktarmak, doğrulamaları yönetmek, inceleyen rolleri atamak.",
+          "cannot": "Kendi açtığı bir birleştirme isteğini onaylamak."
+        }
+      },
+      "assignment": "<term>Atama</term>: roller başka bir kullanıcı tarafından verilir ve veren hesapla birlikte kaydedilir; böylece inceleyen yetkisinin kendisi de denetlenebilir.",
+      "separationOfDuties": "<term>Görevler ayrılığı</term>: <code>CannotApproveOwnMergeRequest</code>, bir birleştirme isteğini açan hesabın onu onaylamasını arayüzde değil, nesne izni düzeyinde engeller.",
+      "publicationGate": "<term>Yayın kapısı</term>: herkese açık grafiğe yalnızca <code>accepted</code>, <code>merged</code> ve <code>published</code> satırlar ulaşır. Bilinmeyen durum değerleri varsayılan olarak izin verilmek yerine geri tutulur.",
+      "labelGate": "<term>Etiket kapısı</term>: gerçek bir adı olmayan satır onaylanmış olsa bile geri tutulur; böylece yanlışlıkla basılan bir tuş grafikte bir düğüme veya atlasta bir işarete dönüşemez.",
+      "identityLock": "<term>Kimlik kilitleri</term>: kilitli bir kümeye ya da kayıtlı bir çelişkinin üzerine birleştirme yapmak için uzman küratör gerekir.",
+      "selectivityCaveat": "İnceleyen seçiciliği henüz nitelendirilmedi: mevcut derlemdeki kabul oranı bu örneklem büyüklüğünde anlamlı bir ölçü değildir ve inceleyenler arası uyum hesaplanmamıştır. Bu kurulumdaki kabul oranını inceleme titizliğinin kanıtı olarak göstermeyin."
+    },
+    "fair": {
+      "heading": "FAIR + CARE",
+      "findable": "<term>Bulunabilir</term>: cair-nepal.org kaynak IRI'leri; VoID/DCAT veri kümesi tanımı; derlem parmak izi (<code>manage.py corpus_fingerprint</code>).",
+      "accessible": "<term>Erişilebilir</term>: HTTPS ile çözümleme ve CARE'i gözeten salt okunur bir SPARQL uç noktası (<code>/sparql/</code>).",
+      "interoperable": "<term>Birlikte çalışabilir</term>: CIDOC-CRM, CRMinf, LinkML kayıt defteri, CRM köprüsü, SHACL şekilleri, SKOS sözlükleri.",
+      "reusable": "<term>Yeniden kullanılabilir</term>: aşağıdaki lisans matrisi; SHA-256 ile dondurulmuş L0 dökümü; idempotent L1 ETL; içe aktarma raporlarında ontoloji sabitlemesi.",
+      "care": "<term>CARE</term>: kaynaklarda <code>access_tier</code> ve TK etiketleri; hassas düzeyler yalnızca arayüzde gizlenmez, SPARQL vekil sunucusu tarafından filtrelenir. Topluluk onayı yönetişimi henüz yürürlükte değil; sınırlılıklara bakın.",
+      "checklist": "Makinece okunabilir tam kontrol listesi: <code>documentation/research/NATURE_KG_RIGOR.md</code>; etik ve onay durumu: <code>documentation/research/ETHICS_AND_CONSENT.md</code>."
+    },
+    "licenses": {
+      "heading": "Lisans matrisi",
+      "layer": "Katman",
+      "license": "Lisans",
+      "note": "Not",
+      "layers": {
+        "software": {
+          "name": "Yazılım",
+          "note": "Platform kaynak kodu (CITATION.cff / LICENSE)."
+        },
+        "curatedOverlay": {
+          "name": "Küratörlü katman (graph/public)",
+          "note": "İnceleme kapısından geçen önermeler; CARE düzeyleri bazı satırları herkese açık SPARQL'den geri tutabilir."
+        },
+        "openstreetmap": {
+          "name": "OpenStreetMap alt kümesi (L0/L1)",
+          "note": "© OSM katkıda bulunanları; veritabanı alt kümesinde atıf ve aynı lisansla paylaşım."
+        },
+        "wikidata": {
+          "name": "Wikidata alt kümesi (L0/L1)",
+          "note": "Olgusal ifadeler; medya ve site bağlantıları farklı olabilir."
+        },
+        "unesco": {
+          "name": "UNESCO WHC alt kümesi",
+          "note": "CC BY olduğu varsayılmaz; her kaynak sayfasında doğrulayın."
+        },
+        "intangible": {
+          "name": "CAIR küratörlü somut olmayan miras",
+          "note": "Yaşayan gelenekler: denetim yetkisi topluluğundur (uygulandığı yerlerde TK Etiketleri)."
+        }
+      }
+    },
+    "model": {
+      "heading": "Ontoloji ve grafik modeli",
+      "schema": "Şema: <code>ontology/HeritageGraph.yaml</code> dosyasından üretilen LinkML kayıt defteri (CIDOC-CRM köprüsü, SHACL şekilleri, SKOS sözlükleri).",
+      "namedGraph": "Yayımlanan örnekler <code>{graph}</code> adlı grafikte bulunur.",
+      "museumView": "Müze canlı görünümü: <code>GET /api/v1/cidoc/kg/graph/?scope=reviewed</code> üzerinden SPARQL izdüşümü. Düğümler <code>rdf:type</code> ile türlendirilir; kenarlar istemci tarafı sezgiler değil, beyan edilmiş üçlülerdir.",
+      "lux": "Harici Yale LUX toplu içe aktarımı <code>imported/lux</code> içinde kalır; müzede yalnızca <code>skos:exactMatch</code> ile bağlanmış varlıklar görünür. Bu, herkese açık bölüme bir birleştirme değil, bir bağlantı kümesidir.",
+      "twoLayer": "Büyük araştırma dökümleri (DANAM ile uyumlu N-Quads) iki katmanlı bir ilke izler: atıf ve SPARQL için dondurulmuş L0 adlandırılmış grafikler ve <code>graph/public</code> içine küratörlü L1 somutlaştırması. Bkz. <code>documentation/research/DANAM_CORPUS_INTEGRATION_REPORT.md</code>."
+    },
+    "corpusPin": {
+      "heading": "DANAM derlem sabitlemesi",
+      "dump": "Döküm",
+      "sha": "SHA-256",
+      "l0": "L0 yükleme",
+      "l0Value": "<code>manage.py rdf_load_imported_nq</code> (herkese açık grafiğe asla yazmaz)",
+      "l1": "L1 ETL",
+      "l1Value": "<code>manage.py import_danam_nq</code> (harici IRI'ye göre idempotent)",
+      "competency": "Yeterlilik SPARQL"
+    },
+    "pipeline": {
+      "heading": "Yayın hattı",
+      "save": "Katkılar Django'da kaydedilir: kültürel varlıklar, CIDOC üst verileri ve ilişki önermeleri.",
+      "review": "Yukarıda açıklandığı gibi yetkin bir rol tarafından inceleme; yayın kapısından yalnızca nihai onay durumları geçer.",
+      "project": "<code>kg_publish</code> / <code>rdf_rebuild</code> üçlüleri Oxigraph'a aktarır; köken bölümü faili ve kaynağı kaydeder.",
+      "integrity": "Bütünlük kapısı: <code>kg_rigor_audit</code> ad alanını, bağlantılılığı, kirliliği, L0 yalıtımını ve köken kapsamını denetler. Bir sürüm için <code>--strict</code> kullanın.",
+      "evaluate": "Değerlendirme: <code>kg_evaluate</code>, uzmanlarca hazırlanmış bir altın standarda karşı çalışır. Altın küme çok küçük veya yoksa çalıştırmalar kendilerini <code>reportable: false</code> olarak işaretler ve bu rakamlara atıf yapılmamalıdır."
+    },
+    "limitations": {
+      "heading": "Sınırlılıklar",
+      "corpusSize": "Derlem topluluk tarafından düzenlenir ve büyümektedir; eksiksiz bir ulusal envanter değildir.",
+      "temporal": "Zamansal kapsam (EDTF) birçok olay düğümünde eksiktir.",
+      "reconciliation": "DANAM <code>sameAs</code> dışındaki harici tanımlayıcı uzlaştırması (Wikidata, Getty) sürmektedir.",
+      "demoCorpus": "Müze tanıtım derlemi yalnızca örnek niteliğindedir; araştırma için canlı grafiğe, her kaydın kendi kaynağıyla birlikte atıf yapın.",
+      "doi": "Henüz bir Zenodo DOI'si alınmadı. Bu arada depoya ve yukarıdaki derlem SHA-256 değerine atıf yapın.",
+      "shacl": "Yazma sırasında SHACL doğrulaması isteğe bağlıdır (<code>RDF_SHACL_VALIDATE_ON_WRITE</code>); şekiller üretilmiştir ve çevrimdışı uygunluk raporları için kullanılabilir.",
+      "evaluation": "Henüz raporlanabilir bir kesinlik/duyarlılık değerlendirmesi yok: altın standart açıklanmadı. Şu anda üretilen tüm değerlendirme rakamları raporlanamaz olarak işaretlenir.",
+      "consent": "Resmî bir topluluk onayı süreci ve kurumsal etik incelemesi tamamlanmadı. Bu çalışma bitene kadar kültürel açıdan hassas sınıflar herkese açık sorgu sonuçlarından geri tutulur.",
+      "authorityImport": "Yayımlanan kayıtların çoğu, otomatik bir hatla Wikidata'dan (CC0) içe aktarıldı ve bir inceleyen tarafından değil, içe aktaran tarafından kabul edildi. Her biri Wikidata öğesine, revizyonuna ve alınma tarihine atıf yapar; müze onu henüz incelenmemiş olarak işaretler. Karşılığı olan bir HeritageGraph yüklemi bulunmayan Wikidata ifadeleri en yakın yükleme eşlenmek yerine atlandı."
+    },
+    "lux": {
+      "heading": "LUX atfı",
+      "body": "Yale University Art Gallery LUX verileri, bağlantılı harici bir otorite olarak kendi koşulları altında kullanılır. HeritageGraph <code>imported/lux</code> içinde yer tutucu kayıtlar saklar ve küratörlü varlıkları <code>skos:exactMatch</code> ile bağlar; Yale IRI'leri müze görünümünde ayrı bir döküm olarak sunulmaz."
+    },
+    "assistant": {
+      "heading": "HeritageGraph'ı bir yapay zekâ asistanından kullanın",
+      "intro": "HeritageGraph bir Model Context Protocol (MCP) sunucusu çalıştırır. Bunu Claude, Cursor veya VS Code gibi bir asistana bağlayın ve Nepal'in mirası hakkında gündelik dille soru sorun: asistan yayımlanmış bilgi grafiğinden yanıt verir ve her yanıtın arkasındaki SPARQL sorgusunu gösterir.",
+      "server": {
+        "heading": "Sunucu",
+        "url": "Sunucu URL'si",
+        "transport": "Aktarım",
+        "transportValue": "Streamable HTTP",
+        "auth": "Kimlik doğrulama",
+        "authValue": "Gerekmez. Sunucu herkese açıktır.",
+        "access": "Erişim",
+        "accessValue": "Salt okunur. Yalnızca yayımlanmış, herkese açık kayıtlar.",
+        "requestKey": "Anahtar gerekiyorsa",
+        "requestKeyValue": "Bir kurulumda anahtarlar etkinleştirilebilir. Bu kurulum anahtar isterse onu <code>Authorization: Bearer YOUR_KEY</code> olarak gönderin; anahtar talep etmek için adınızı, kurumunuzu ve kullanım amacınızı belirterek <link>info@cair-nepal.org</link> adresine yazın."
+      },
+      "connect": {
+        "heading": "İstemcinizi bağlayın",
+        "intro": "Anahtar gerekmez. İstemcinize uygun ayarı kopyalayın.",
+        "tabs": {
+          "claudeCode": "Claude Code",
+          "claudeDesktop": "Claude Desktop",
+          "cursor": "Cursor",
+          "vscode": "VS Code",
+          "other": "Diğer istemciler"
+        },
+        "claudeCode": "Bir terminalde çalıştırın:",
+        "claudeDesktop": "<code>claude_desktop_config.json</code> dosyasına ekleyin (Ayarlar, Geliştirici, Yapılandırmayı düzenle), ardından Claude'u yeniden başlatın. <code>npx</code> için Node.js gerekir.",
+        "cursor": "<code>~/.cursor/mcp.json</code> dosyasına ekleyin:",
+        "vscode": "Çalışma alanınızdaki <code>.vscode/mcp.json</code> dosyasına ekleyin:",
+        "other": "Streamable HTTP destekleyen her MCP istemcisi bağlanabilir: ona sunucu URL'sini verin.",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı"
+      },
+      "examples": {
+        "heading": "Şunları sormayı deneyin",
+        "items": {
+          "dedication": "Hangi tapınaklar Bhadrakali'ye adanmıştır?",
+          "place": "Lalitpur'da hangi miras kayıtlıdır?",
+          "count": "Kathmandu District içinde kaç yer var?",
+          "festival": "Hangi festivaller Tihar'ın parçasıdır?",
+          "tradition": "Hangi ibadet yerleri İslam'a aittir?"
+        }
+      },
+      "tools": {
+        "heading": "Araçlar",
+        "tool": "Araç",
+        "does": "Ne yapar",
+        "list": {
+          "hg_ask": "Gündelik dille sorulan bir soruyu yanıtlar. Uygun bir hazır sorgu varsa onu kullanır; yoksa ontolojiden yeni bir sorgu yazar ve çalıştırmadan önce denetler.",
+          "hg_search": "Kayıtları herhangi bir dildeki adlarına göre bulur.",
+          "hg_describe": "Grafiğin bir kayıt hakkında belirttiği her şey; sayfası ve kaynağıyla birlikte.",
+          "hg_qa_list": "Hazır soruları listeler.",
+          "hg_qa_run": "Hazır bir soruyu sizin parametrelerinizle çalıştırır.",
+          "hg_sparql": "Yayımlanmış grafikte kendi salt okunur SPARQL sorgunuzu çalıştırır.",
+          "hg_generate_sparql": "Bir soru için SPARQL sorgusu yazar, ancak çalıştırmaz.",
+          "hg_ontology": "HeritageGraph ontolojisindeki sınıfları ve özellikleri arar.",
+          "hg_learned_queries": "Sunucunun yazdığı ve bir küratörün incelemesini bekleyen sorguları listeler.",
+          "hg_status": "Sunucunun neye bağlı olduğunu ve sınırlarını gösterir.",
+          "hg_save_query": "Yalnızca küratörler: kitaplığa bir sorgu ekler veya bekleyen bir sorguyu onaylar."
+        },
+        "also": "Sunucu ayrıca iki kaynak (bir ontoloji özeti ve sorgu kataloğu) ile bir konuyu adım adım ele alan <code>explore_heritage</code> adlı bir istem sunar."
+      },
+      "answers": {
+        "heading": "Her yanıtın içerdikleri",
+        "points": {
+          "sparql": "Yanıtı üreten <term>SPARQL sorgusu</term>; böylece onu denetleyebilir veya yeniden çalıştırabilirsiniz.",
+          "records": "Bu sitede <term>her kaydın sayfasına bağlantı</term>.",
+          "review": "<term>İnceleme durumu.</term> Kayıtların çoğu Wikidata'dan içe aktarıldı ve bir kişi tarafından incelenmedi; yanıtlar bunu belirtir.",
+          "hidden": "<term>Kısıtlı kayıt yok.</term> Herkese açık olmayan kayıtlar yayımlanmış grafiğe hiç girmez, bu yüzden hiçbir yanıtta görünmez.",
+          "notes": "<term>Sorunun nasıl yorumlandığı</term>; bir adın hangi kaydı kastettiğinin varsayıldığı dahil."
+        }
+      },
+      "limits": {
+        "heading": "Sınırlar",
+        "points": {
+          "rate": "Varsayılan olarak anahtar başına dakikada: 120 arama, 30 SPARQL sorgusu ve 15 gündelik dil sorusu. Reddedilen bir çağrı ne zaman yeniden denenebileceğini belirtir.",
+          "rows": "Yanıt başına en fazla 500 satır.",
+          "llm": "Yeni yazılmış bir sorgu gerektiren sorular, günlük bir bütçe dahilinde bir dil modeli kullanır. Bütçe tükendiğinde yalnızca hazır sorgular yanıt verir."
+        }
+      },
+      "accuracy": {
+        "heading": "Ne kadar doğru",
+        "points": {
+          "measured": "<term>Test edildi.</term> Yayımlanmış grafikte, yanıtları bilinen sorularla: dil modeli olmadan, sunucunun üzerinde ayarlanmadığı 25 sorudan 20'si doğru yanıtlandı.",
+          "llm": "<term>Yazılan sorguları denetleyin.</term> Bir dil modelinin yazdığı sorgu hatalı olabilir; testlerde bazıları soruyla ilgisiz kayıtlar döndürdü. Böyle bir yanıta güvenmeden önce SPARQL'i okuyun.",
+          "names": "<term>Adlar.</term> Bazı tanrılar grafikte yalnızca Nepalce adlandırılmıştır (शिव, विष्णु); bu nedenle Türkçe veya İngilizce bir soru onları bulamayabilir.",
+          "scope": "<term>Kapsam.</term> Grafik tapınakları ve diğer yapıları, yerleri, festivalleri, tanrıları ve dinî gelenekleri içerir. Bir tapınağı kimin yaptığı gibi başka konulardaki soruların yanıtı burada yoktur.",
+          "details": "Yöntem ve tüm test çalıştırmaları: <code>heritagegraph_mcp/eval/platform</code>."
+        }
+      }
+    },
+    "cta": {
+      "museum": "Miras Müzesi'ni açın (canlı)",
+      "about": "HeritageGraph hakkında"
+    }
+  },
+  "graphview": {
+    "title": "Bilgi grafiği",
+    "tabs": {
+      "schema": "Şema",
+      "heritage": "Miras"
+    },
+    "subtitle": {
+      "instance": "Miras kayıtlarının birbirine nasıl bağlandığını keşfedin.",
+      "instanceCounts": "{entities} varlık · {links} bağlantı.",
+      "loading": "Yükleniyor…",
+      "clickHint": "İncelemek için bir düğüm seçin.",
+      "ontology": "HeritageGraph ontolojisinin şeması — LinkML kaynağından üretilmiş {classes} sınıf ve {properties} özellik."
+    },
+    "toolbar": {
+      "searchClasses": "Sınıflarda ara…",
+      "searchEntities": "Varlıklarda ara…",
+      "searchClassesLabel": "Ontoloji sınıflarında ara",
+      "searchEntitiesLabel": "Miras varlıklarında ara",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "fitAll": "Tümünü sığdır",
+      "exportPng": "Görseli köken bilgisi altbilgisiyle dışa aktar",
+      "exportJson": "Grafik verisini JSON olarak dışa aktar",
+      "showForks": "Çatalları göster",
+      "forksShown": "Çatallar gösteriliyor"
+    },
+    "layouts": {
+      "natural": {
+        "label": "Doğal",
+        "hint": "Kuvvet yönelimli kümeler"
+      },
+      "spacious": {
+        "label": "Geniş",
+        "hint": "Daha fazla boşluk"
+      },
+      "radial": {
+        "label": "Radyal",
+        "hint": "Merkezde ana düğümler"
+      },
+      "tree": {
+        "label": "Ağaç",
+        "hint": "Yukarıdan aşağı hiyerarşi"
+      }
+    },
+    "filters": {
+      "groupLabel": "Kategori filtreleri"
+    },
+    "loading": {
+      "instance": "Miras verileri getiriliyor…",
+      "ontology": "Grafik hazırlanıyor…"
+    },
+    "empty": {
+      "title": "Henüz miras kaydı yok",
+      "body": "Bir kayıt ekleyin, ardından yenileyin — derlem büyüdükçe grafik dolar.",
+      "contribute": "Katkıda bulunun"
+    },
+    "detail": {
+      "selectNode": "Bir düğüm seçin",
+      "hintInstance": "Hikâyesini okumak ve bağlantılarını izlemek için herhangi bir varlığı seçin.",
+      "hintOntology": "Hiyerarşiyi, eşlemeleri ve özellikleri görmek için bir sınıf seçin.",
+      "openRecord": "Kaydın tamamını aç"
+    },
+    "a11y": {
+      "listSummary": "{count} düğümün tümüne liste olarak göz atın (klavyeyle erişilebilir)"
+    },
+    "common": {
+      "retry": "Yeniden dene",
+      "close": "Kapat"
+    }
+  },
+  "progression": {
+    "title": "Katkı kaydı",
+    "intro": "Arşive neler kattığınız ve katkıların tam olarak nasıl puanlandığı. Puanlama, sürekli katılımı takdir etmeye yönelik bir mekanizmadır — bilimsel niteliğin ölçüsü değildir.",
+    "loadFailed": "Katkı verileri yüklenemedi",
+    "retry": "Yeniden dene",
+    "points": "puan",
+    "record": {
+      "heading": "Kaydınız",
+      "signInTitle": "Kaydınızı görmek için giriş yapın",
+      "signInBody": "Katkı sayılarınız ve puanınız yalnızca hesabınıza görünür.",
+      "signIn": "Giriş yap",
+      "empty": "Henüz katkı verisi yok. Bir kayıt gönderin, burada görünecektir.",
+      "submitted": "Gönderilen",
+      "submittedHint": "Oluşturduğunuz kültürel varlıklar, taslaklar hariç.",
+      "accepted": "Kabul edilen",
+      "acceptedHint": "İncelemeden sonra kabul edilen veya birleştirilen gönderiler.",
+      "revisions": "Düzeltmeler",
+      "revisionsHint": "Mevcut kayıtlarda yaptığınız düzenlemeler.",
+      "reviews": "İncelemeler",
+      "reviewsHint": "Başkalarının incelediğiniz katkıları.",
+      "byCategory": "Katkı kategorisine göre",
+      "byCategoryHint": "Her kategorideki puanlar ve o kategorinin bir sonraki eşiği."
+    },
+    "tracks": {
+      "curation": {
+        "name": "Küratörlük",
+        "desc": "Miras kayıtlarını göndermek ve sınıflandırmak."
+      },
+      "annotation": {
+        "name": "Açıklama",
+        "desc": "Mevcut kayıtlara köken, bağlam ve bilimsel notlar eklemek."
+      },
+      "verification": {
+        "name": "Doğrulama",
+        "desc": "Gönderileri incelemek ve kaynaklarla karşılaştırarak kontrol etmek."
+      },
+      "exhibition": {
+        "name": "Sergileme",
+        "desc": "Kayıtları kamuya açık koleksiyonlarda düzenlemek."
+      }
+    },
+    "tiers": {
+      "apprentice": "Çırak",
+      "scholar": "Araştırmacı",
+      "curator": "Küratör",
+      "archivist": "Arşivci",
+      "grandkeeper": "Baş Muhafız"
+    },
+    "medals": {
+      "gold": "Altın",
+      "silver": "Gümüş",
+      "bronze": "Bronz"
+    },
+    "scoring": {
+      "heading": "Puanlama nasıl işler",
+      "formulaTitle": "Puan formülü",
+      "formulaLead": "Her katkı, türüne göre bir temel puan kazanır. Ek süreden daha eski katkıların puanı üstel olarak azalır; böylece puan, tek seferlik bir yoğunluktan çok sürekli katılımı yansıtır.",
+      "terms": {
+        "t": {
+          "symbol": "t",
+          "meaning": "Katkının oluşturulmasından bu yana geçen gün sayısı."
+        },
+        "lambda": {
+          "symbol": "λ = 0.004",
+          "meaning": "Azalma sabiti. Azalma yalnızca ek süre aşıldıktan sonra uygulanır."
+        },
+        "grace": {
+          "symbol": "180 gün",
+          "meaning": "Ek süre. Bundan daha yeni katkılar temel puanlarının tamamını korur."
+        }
+      },
+      "tiersTitle": "Kademe eşikleri",
+      "tierCol": "Kademe",
+      "thresholdCol": "Toplam puan",
+      "medalsTitle": "Madalyalar",
+      "medalBand": "{medal} — güncel puana göre listenin en üst %{percentile} diliminde yer alan katkıda bulunanlara verilir.",
+      "caveat": "Madalyalar ve kademeler yalnızca sıralamadan ve puan toplamlarından türetilir. Katılımı kaydederler; hiçbir katkının doğruluğunu veya bilimsel değerini göstermezler — bunun için inceleme süreci vardır. Bir kademeyi veya madalyayı nitelik göstergesi olarak kullanmayın.",
+      "methodsCta": "Yöntemler ve veriler"
+    },
+    "register": {
+      "heading": "Topluluk listesi",
+      "title": "İlk 50 katkıda bulunan",
+      "description": "Azalma uygulanmış güncel puana göre sıralanmıştır.",
+      "empty": "Henüz katkıda bulunan yok.",
+      "rankCol": "#",
+      "contributorCol": "Katkıda bulunan",
+      "institutionCol": "Kurum",
+      "pointsCol": "Puan",
+      "footnote": "Liste ilk 50 katkıda bulunanı gösterir ve en fazla 5 dakikada bir yeniden hesaplanır. Sıralama, katkı niteliğini değil, katılımın hacmini ve güncelliğini yansıtır."
+    }
+  },
+  "leaderboard": {
+    "scoring": {
+      "title": "Bu sıralama nasıl puanlanır",
+      "lead": "Tüm zamanların katkı hacmi — her katkı, yaşına bakılmaksızın tam ağırlıkla sayılır. Bu ölçü, şurada yer alan güncel puandan farklıdır:",
+      "progressionLink": "katkı kaydınız",
+      "leadSuffix": "; orada zamana bağlı azalma uygulanır. İki sıralama birbirinden farklı olacaktır."
+    },
+    "columns": {
+      "contributor": "Katkıda bulunan",
+      "institution": "Kurum",
+      "breakdown": "Dağılım",
+      "score": "Puan"
+    },
+    "allInstitutions": "Tüm kurumlar"
+  },
+  "knowledgeList": {
+    "statusNote": "Her satır inceleme durumunu gösterir. Yalnızca kabul edilen ve birleştirilen kayıtlar kamuya açık grafikte yayımlanır; beklemedeki ve reddedilen satırlar şeffaflık için burada görünür, ancak atıf yapılabilir veri kümesinin parçası değildir.",
+    "methodsCta": "Yöntemler ve veriler",
+    "domains": {
+      "entity": {
+        "title": "Kültürel varlıklar",
+        "definition": "Belgelenmiş her türlü kültürel miras öğesi — bir nesne, yer, uygulama veya kayıt — CIDOC-CRM varlığı olarak modellenir. Bu, kayıt dizinindeki en kapsamlı sınıftır; aşağıdaki daha özel sınıflar onun alt kümeleridir."
+      },
+      "person": {
+        "title": "Tarihî kişiler",
+        "definition": "Miras kaydında yer alan bireyler: hükümdarlar, zanaatkârlar, bağışçılar, rahipler ve vakanüvisler. CIDOC-CRM E21 Person temel alınarak modellenmiştir."
+      },
+      "location": {
+        "title": "Miras alanları",
+        "definition": "Kayıtlı miras önemi taşıyan yerler; bilindiği durumlarda koordinatlarıyla birlikte. Koordinatların kaynağı her kayıtta belirtilir."
+      },
+      "event": {
+        "title": "Kültürel olaylar",
+        "definition": "Varlıkları dönemlere ve yerlere bağlayan, tarihlendirilebilir olaylar — inşa, kutsama, yıkım, restorasyon."
+      },
+      "period": {
+        "title": "Tarihî dönemler",
+        "definition": "Hanedan veya mimari dönemler gibi, varlıkları ve olayları tarihlendirmekte kullanılan adlandırılmış zaman aralıkları."
+      },
+      "tradition": {
+        "title": "Gelenekler ve uygulamalar",
+        "definition": "Yaşayan veya kayıt altına alınmış somut olmayan miras: ritüeller, zanaatlar, gösteri sanatları ve sözlü gelenek."
+      },
+      "source": {
+        "title": "Belge kaynakları",
+        "definition": "Grafikteki savlar için kanıt olarak atıf yapılan yayınlar, arşivler, el yazmaları, araştırmalar ve görüşmeler."
+      },
+      "deity": {
+        "title": "Tanrılar",
+        "definition": "Belgelenmiş alanlarda tapınılan ilahi figürler; onları anan varlıklara ve olaylara bağlıdır."
+      },
+      "guthi": {
+        "title": "Guthi",
+        "definition": "Miras alanlarının bakımından ve ritüel yaşamından sorumlu Newar topluluk vakıfları."
+      },
+      "structure": {
+        "title": "Mimari yapılar",
+        "definition": "Yapılı miras — tapınaklar, avlular, su sistemleri ve anıtlar — inşa ve durum geçmişleriyle birlikte."
+      },
+      "monument": {
+        "title": "Anıtlar",
+        "definition": "Anıt olarak tescil edilmiş veya kaydedilmiş yapılar; bilindiği durumlarda koruma statüleriyle birlikte."
+      },
+      "ritual": {
+        "title": "Ritüel olaylar",
+        "definition": "Belirli yerlere, tanrılara ve topluluklara bağlı, düzenli olarak tekrarlanan dinî törenler."
+      },
+      "festival": {
+        "title": "Festivaller",
+        "definition": "Yerleri, katılımcıları ve ilişkili uygulamalarıyla belgelenmiş takvim festivalleri."
+      },
+      "iconography": {
+        "title": "İkonografik nesneler",
+        "definition": "İkonografik içerikleri ve atıflarıyla tanımlanan görseller ve heykel programları."
+      }
+    }
+  },
+  "dataTable": {
+    "search": "Ara…",
+    "searchLabel": "Kayıtlarda ara",
+    "filter": "Filtrele…",
+    "columns": "Sütunlar",
+    "selectAll": "Tüm satırları seç",
+    "selectRow": "Satırı seç",
+    "dragToReorder": "Sıralamak için sürükleyin",
+    "noResults": "Bu filtrelerle eşleşen kayıt yok.",
+    "rowsSelected": "{total} satırdan {selected} tanesi seçildi.",
+    "export": {
+      "label": "Dışa aktar",
+      "csv": "CSV indir",
+      "json": "JSON indir"
+    },
+    "pagination": {
+      "rowsPerPage": "Sayfa başına satır",
+      "first": "İlk sayfaya git",
+      "previous": "Önceki sayfaya git",
+      "next": "Sonraki sayfaya git",
+      "last": "Son sayfaya git"
+    }
+  },
+  "contributePhotos": {
+    "title": "Fotoğraf ekle",
+    "intro": "Fotoğraflar, insanların bir yeri, bir tanrıyı veya bir ritüeli tanımasına yardımcı olur. Her fotoğraf yayımlanmadan önce incelenir ve kayıtta yeni bir sürüm olarak görünür; böylece önceki atıflar, atıf yaptıkları içeriği göstermeye devam eder.",
+    "record": {
+      "label": "Kayıt",
+      "photos": "{count, plural, =0 {henüz fotoğraf yok} one {# fotoğraf} other {# fotoğraf}}",
+      "version": "sürüm {number}",
+      "howItWorks": "Fotoğraflarınız önce bir inceleyene gider. Kabul edilene kadar hiçbiri kamuya açık olmaz. Telefonlar konumunuzu fotoğrafların içine kaydeder; kamuya açık kopyalar bu bilgi çıkarılarak yeniden kodlanır."
+    },
+    "files": {
+      "title": "Fotoğraflar",
+      "choose": "Fotoğraf seçin",
+      "hint": "JPEG, PNG veya WebP; her biri en fazla 20 MB, tek seferde en fazla {max} adet.",
+      "remove": "Kaldır",
+      "alt": "Fotoğrafta ne görünüyor",
+      "altHint": "Zorunlu. Görseli göremeyen kişilere sesli okunur; ör. \"Tapınağın üç katlı çatısı, avludan görünüm\".",
+      "caption": "Altyazı (isteğe bağlı)"
+    },
+    "rights": {
+      "title": "Künye ve izin",
+      "credit": "Fotoğrafçı veya hak sahibi",
+      "creditHint": "Zorunlu. Her fotoğrafın altında, tam olarak buraya yazdığınız biçimde gösterilir.",
+      "license": "Lisans",
+      "licenseHint": "Herkes, künye belirterek fotoğrafı bu lisans altında yeniden kullanabilir.",
+      "consent": "Bu fotoğraf neden yayımlanabilir?",
+      "consentOptions": {
+        "own_work": "Bu fotoğrafı ben çektim",
+        "licensed": "Fotoğrafçı yukarıdaki lisansı kabul etti",
+        "public_domain": "Kamu malıdır",
+        "community_consent": "Topluluk veya koruyucular yayımlanmasını kabul etti"
+      }
+    },
+    "submit": {
+      "label": "{count, plural, =0 {İncelemeye gönder} one {# fotoğrafı incelemeye gönder} other {# fotoğrafı incelemeye gönder}}",
+      "sending": "Gönderiliyor…"
+    },
+    "sent": {
+      "title": "İncelemeye gönderildi",
+      "body": "{count, plural, one {Fotoğrafınız} other {# fotoğrafınız}} bir inceleyeni bekliyor (düzeltme {revision}). Kabul edildiğinde {count, plural, one {kayıtta yeni bir sürüm olarak görünecek} other {kayıtta yeni bir sürüm olarak görünecekler}}.",
+      "track": "Katkılarım sayfasından takip edin",
+      "another": "Daha fazla fotoğraf ekle"
+    },
+    "errors": {
+      "noRecord": "Bu sayfa, fotoğraf eklenecek bir kayıt gerektirir.",
+      "findRecord": "Kayıt bul",
+      "noFiles": "En az bir fotoğraf seçin.",
+      "type": "Bu dosya bir JPEG, PNG veya WebP görseli değil.",
+      "size": "Bu dosya 20 MB'tan büyük.",
+      "consent": "Fotoğrafın neden yayımlanabileceğini seçin.",
+      "fix": "Bazı bilgiler eksik. İşaretli alanları kontrol edin.",
+      "pending": "Bu kayıtta incelemeyi bekleyen bir değişiklik zaten var. Karar verildikten sonra fotoğraf ekleyin.",
+      "notPublished": "Fotoğraflar yalnızca yayımlanmış kayıtlara eklenebilir. Bir taslağa eklemek için taslağı düzenleyin.",
+      "generic": "Fotoğraflar gönderilemedi. Lütfen yeniden deneyin."
+    }
+  },
+  "reviewPhotos": {
+    "title": "{count, plural, one {Önerilen fotoğraf} other {# önerilen fotoğraf}}",
+    "checklist": "Her fotoğrafın bu kaydı gösterdiğini, künyenin ve lisansın doğru olduğunu ve yayımlanmasının görüntülenen kişilere ve yere saygılı olduğunu kontrol edin. Kabul etmek, fotoğrafları kaydın yeni bir sürümü olarak yayımlar.",
+    "credit": "Künye",
+    "license": "Lisans",
+    "consent": "İzin",
+    "alt": "Açıklama",
+    "caption": "Altyazı",
+    "access": "Erişim düzeyi",
+    "size": "Boyut",
+    "checksum": "SHA-256",
+    "loading": "Yükleniyor…",
+    "unavailable": "Görsel kullanılamıyor",
+    "consentOptions": {
+      "own_work": "Katkıda bulunan çekti",
+      "licensed": "Fotoğrafçı lisansladı",
+      "public_domain": "Kamu malı",
+      "community_consent": "Topluluk veya koruyucular kabul etti"
+    }
+  },
+  "contributeHub": {
+    "addNew": "Yeni bir şey ekleyin",
+    "browseByKind": "Türe göre göz atın",
+    "popularStarts": "Popüler başlangıç noktaları",
+    "searchExisting": "Mevcut kayıtlarda ara",
+    "updateExisting": "Burada olan bir şeyi güncelleyin",
+    "whatAreYouAdding": "Ne ekliyorsunuz?",
+    "clearSearch": "Aramayı temizle",
+    "scrollLeft": "Sola kaydır",
+    "scrollRight": "Sağa kaydır",
+    "scrollHint": "Daha fazla tür görmek için kaydırın",
+    "swipeHint": "Kaydırın veya okları kullanın",
+    "searchTypesPlaceholder": "Türlerde arayın, ör. tapınak",
+    "journeys": {
+      "places": {
+        "label": "Yerler ve nesneler",
+        "hint": "Tapınaklar, sanat, tanrılar, yerler"
+      },
+      "people": {
+        "label": "Kişiler ve gruplar",
+        "hint": "Kişiler, Guthi, topluluklar"
+      },
+      "events": {
+        "label": "Olaylar ve ritüeller",
+        "hint": "Festivaller, ritüeller, tarih"
+      },
+      "sources": {
+        "label": "Kaynaklar",
+        "hint": "Kitaplar, yazıtlar, savlar"
+      }
+    },
+    "quick": {
+      "connect": "İki kaydı bağlayın",
+      "duplicate": "Aynı şey iki kez mi?",
+      "mySubmissions": "Gönderilerim",
+      "project": "Proje olarak çalışın"
+    },
+    "title": "Katkıda bulunun",
+    "intro": "Nepal’in miras kaydında eksik olanı ekleyin veya mevcut olanı iyileştirin. Her gönderi, yayımlanmadan önce bir inceleyen tarafından kontrol edilir.",
+    "waysLabel": "Katkı yolları",
+    "ways": {
+      "addBody": "Arşivde henüz bulunmayan bir tapınak, festival, tanrı, kişi veya kaynak.",
+      "quickLabel": "Çoğu kişi şununla başlar",
+      "allTypes": "{count} türün tümünü gör",
+      "updateBody": "Önce kaydı bulun, ardından bir ayrıntıyı düzeltin, kaynak ekleyin veya başka bir kayda bağlayın.",
+      "updateCta": "Kayıt bul",
+      "datasetCta": ".ttl dosyası yükle"
+    },
+    "process": {
+      "title": "Gönderdikten sonra ne olur",
+      "add": {
+        "title": "Siz tanımlarsınız",
+        "body": "Seçtiğiniz türün formunu doldurun."
+      },
+      "cite": {
+        "title": "Bir kaynak gösterirsiniz",
+        "body": "Bir kitap, yazıt, web sitesi veya sözlü tarih. Kaynağı olmayan bir kayıt kabul edilemez."
+      },
+      "review": {
+        "title": "Bir inceleyen kontrol eder",
+        "body": "Kabul edilen kayıtlar arşivde yayımlanır. Her birini Gönderilerim sayfasından takip edebilirsiniz."
+      }
+    },
+    "typesIntro": "En yakın eşleşmeyi seçin. Sonrasında kişilere, yerlere ve olaylara bağlayabilirsiniz.",
+    "typeCount": "{count, plural, one {# tür} other {# tür}}",
+    "showSpecialist": "{count, plural, one {# uzmanlık türünü göster} other {# uzmanlık türünü göster}}",
+    "hideSpecialist": "Uzmanlık türlerini gizle",
+    "matches": "“{query}” ile {count, plural, =0 {eşleşen tür yok} one {# tür eşleşiyor} other {# tür eşleşiyor}}",
+    "noMatch": "Eşleşen tür yok. Başka bir kelime deneyin veya kaydın zaten var olup olmadığını kontrol edin.",
+    "otherTitle": "Yardım etmenin diğer yolları",
+    "otherBodies": {
+      "connect": "Mevcut iki kaydın birbiriyle nasıl ilişkili olduğunu belirtin.",
+      "duplicate": "Aynı şeyi tanımlayan iki kaydı işaretleyin.",
+      "project": "Katkıları gruplayın ve başkalarıyla birlikte üzerinde çalışın."
+    },
+    "loadError": {
+      "title": "Katkı seçenekleri yüklenemedi",
+      "body": "Bu genellikle geçicidir. Biraz sonra yeniden deneyin.",
+      "bodySignedOut": "Bu genellikle geçicidir. Biraz sonra yeniden deneyin veya önce giriş yapın.",
+      "retry": "Yeniden dene"
+    }
+  },
+  "myContributions": {
+    "title": "Katkılarım",
+    "lead": "HeritageGraph’a gönderdiğiniz her şey: incelemede nerede olduğu, inceleyenlerin ne dediği ve nelerin zaten kamuya açık olduğu.",
+    "newContribution": "Katkıda bulunun",
+    "journey": {
+      "label": "Çalışmanızın durumu",
+      "received": "Alındı",
+      "receivedBody": "Belirtebileceğiniz bir referans numarasıyla kaydedildi.",
+      "review": "İnceleyenlerde",
+      "reviewBody": "Bir inceleyen kontrol eder ve sizden değişiklik isteyebilir.",
+      "published": "Yayımlandı",
+      "publishedBody": "Kamuya açık bilgi grafiğinde, sizin adınızla yayında.",
+      "count": "{count, plural, one {# öğe} other {# öğe}}"
+    },
+    "filters": {
+      "label": "Göster",
+      "all": "Tümü",
+      "needs_you": "Sizi bekliyor",
+      "in_review": "İncelemede",
+      "published": "Yayımlandı",
+      "closed": "Kapandı"
+    },
+    "waitingForYou": "Sizi bekleyenler",
+    "everythingElse": "Katkılarınız",
+    "noMatches": "Bu görünümde bir şey yok.",
+    "reviewer": "İnceleyen",
+    "emptyTitle": "Katkılarınız burada görünecek",
+    "emptyBody": "Bir kayıt, bağlantı veya fotoğraf ekleyin. Her birinin burada, incelemeden yayına kadar sürecini izleyen kendi sayfası olur.",
+    "startContributing": "Katkıya başlayın",
+    "loadFailed": "Katkılarınız yüklenemedi.",
+    "tryAgain": "Yeniden dene",
+    "signInPrompt": "Katkılarınızı görmek için giriş yapın.",
+    "untitled": "Başlıksız",
+    "empty": "Henüz bir katkıda bulunmadınız.",
+    "loadMore": "Daha fazla göster",
+    "submittedOn": "Gönderildi: {date}",
+    "wait": "İncelemeler genellikle {days, plural, one {# gün} other {# gün}} içinde sonuçlanır (son {sample} kararın medyanı).",
+    "kinds": {
+      "entity": "Kayıt",
+      "relationship": "Bağlantı",
+      "dataset": "Veri kümesi",
+      "photo": "Fotoğraf"
+    },
+    "steps": {
+      "received": "Alındı",
+      "review": "İnceleme",
+      "published": "Yayımlandı"
+    },
+    "stepState": {
+      "done": "Tamamlandı",
+      "current": "Sürüyor",
+      "action": "Sıra sizde",
+      "stopped": "Durduruldu",
+      "upcoming": "Henüz değil"
+    },
+    "stages": {
+      "draft": {
+        "label": "Taslak",
+        "hint": "Kaydedildi ancak henüz incelemeye gönderilmedi."
+      },
+      "in_review": {
+        "label": "İncelemede",
+        "hint": "Alındı ve bir inceleyeni bekliyor. Sizden bir şey gerekmiyor."
+      },
+      "needs_you": {
+        "label": "Sizi bekliyor",
+        "hint": "Bir inceleyen değişiklik istedi. Notunu okuyun, ardından düzeltip yeniden gönderin."
+      },
+      "processing": {
+        "label": "İşleniyor",
+        "hint": "Otomatik olarak kontrol ediliyor veya içe aktarılıyor. Sizden bir şey gerekmiyor."
+      },
+      "published": {
+        "label": "Yayımlandı",
+        "hint": "Kabul edildi ve kamuya açık bilgi grafiğinde yayında."
+      },
+      "not_accepted": {
+        "label": "Kabul edilmedi",
+        "hint": "Bir inceleyen bunu reddetti. Nedeni notunda açıklanıyor."
+      },
+      "superseded": {
+        "label": "Geçersiz kılındı",
+        "hint": "Daha yeni bir sürümle değiştirildi."
+      },
+      "withdrawn": {
+        "label": "Geri çekildi",
+        "hint": "Bu geri alındı ve artık gösterilmiyor."
+      },
+      "unknown": {
+        "label": "Durum bilinmiyor",
+        "hint": "Bunun nerede olduğunu belirleyemedik. Kaybolmadı; bir küratör inceleyebilir."
+      }
+    },
+    "events": {
+      "submitted": "İncelemeye gönderildi",
+      "accepted": "Kabul edildi",
+      "approved": "Onaylandı",
+      "rejected": "Reddedildi",
+      "changes_requested": "Değişiklik istendi",
+      "revised": "Düzeltildi",
+      "commented": "Yorum",
+      "escalated": "Bir uzmana iletildi",
+      "flagged": "İnceleme için işaretlendi",
+      "conflict_resolved": "Çakışma çözüldü",
+      "withdrawn": "Geri çekildi",
+      "validation_failed": "Otomatik kontrollerden geçemedi",
+      "pending_review": "Kontrollerden geçti, inceleme bekliyor",
+      "imported": "Grafiğe aktarıldı",
+      "import_failed": "Aktarım başarısız oldu, bir moderatör yeniden deniyor",
+      "other": "Güncelleme"
+    },
+    "actor": {
+      "system": "HeritageGraph",
+      "by": "{name} tarafından"
+    },
+    "detail": {
+      "back": "Tüm katkılarım",
+      "receiptTitle": "Katkınızı aldık",
+      "receiptBody": "Kaydedildi ve bir inceleyeni bekliyor. Bununla ilgili soru sormanız gerekirse {ref} referansını belirtin. İlerlemesini izlemek için bu sayfaya istediğiniz zaman dönebilirsiniz.",
+      "progress": "İlerleme",
+      "nextHeading": "Sırada ne var",
+      "feedbackHeading": "İnceleyenin notu",
+      "feedbackAt": "Bırakıldı: {date}",
+      "historyHeading": "Geçmiş",
+      "noHistory": "Henüz geçmiş kaydedilmedi.",
+      "viewLive": "Yayındaki sayfayı görüntüle",
+      "revise": "Düzelt ve yeniden gönder",
+      "openDataset": "Veri kümesi sayfasını aç",
+      "addAnother": "Daha fazla katkıda bulunun",
+      "notFoundTitle": "Bu katkıyı bulamadık",
+      "notFoundBody": "Başka birine ait olabilir veya bağlantı eski olabilir. Kendi katkılarınızın tümü önceki sayfada listelenir.",
+      "loadFailed": "Bu katkı yüklenemedi.",
+      "breadcrumb": "Katkılarım",
+      "copy": "Referansı kopyala",
+      "copied": "Referans kopyalandı",
+      "noteFrom": "{name} tarafından bırakılan not",
+      "noteInHistory": "Yukarıdaki nota bakın.",
+      "actionsHeading": "Neler yapabilirsiniz",
+      "facts": {
+        "heading": "Bu katkı hakkında",
+        "kind": "Tür",
+        "reference": "Referans",
+        "submitted": "Gönderildi",
+        "updated": "Son güncelleme"
+      }
+    }
+  },
+  "relationshipProposalForm": {
+    "title": "İki kaydı bağlayın",
+    "lead": "İki kaydın nasıl ilişkili olduğunu belirtin ve bunu gösteren kaynağı gösterin. Her bağlantı yayımlanmadan önce bir inceleyen tarafından kontrol edilir.",
+    "editingDraft": "{ref} taslağı düzenleniyor",
+    "newProposal": "Yeni bir bağlantı başlatın",
+    "loadingDraft": "Taslak yükleniyor...",
+    "notEditable": "Bu bağlantı gönderildi ve artık düzenlenemez.",
+    "signIn": "İki kaydı bağlamak için oturum açın.",
+    "signInButton": "Oturum aç",
+    "steps": {
+      "connection": "Bağlantı",
+      "connectionHint": "İki kaydı ve aralarındaki ilişkiyi seçin.",
+      "evidence": "Kanıt",
+      "evidenceHint": "Bu bağlantının gerçek olduğunu gösteren kaynak.",
+      "context": "Bağlam",
+      "contextHint": "Ne zaman geçerli olduğu ve ne kadar emin olduğunuz."
+    },
+    "from": "Kaynak kayıt",
+    "to": "Hedef kayıt",
+    "type": "Tür",
+    "relation": "Nasıl bağlantılılar",
+    "relationPlaceholder": "İlişki biçimini seçin",
+    "meaning": "Bunun anlamı",
+    "pickPlaceholder": "{type} arayın...",
+    "unknownType": "Bu tür aranamaz. Başka bir tür seçin.",
+    "mainEvidence": "Ana kanıt",
+    "required": "Zorunlu",
+    "optional": "İsteğe bağlı",
+    "mainEvidencePlaceholder": "Bu bağlantıyı destekleyen kaynağı seçin",
+    "extraEvidence": "Ek kanıt",
+    "removeSource": "{name} öğesini kaldır",
+    "when": "Ne zaman",
+    "whenPlaceholder": "Örneğin 1647, 17. yüzyıl veya bir tarih aralığı",
+    "confidence": "Ne kadar eminsiniz?",
+    "confidenceOptions": {
+      "certain": {
+        "label": "Kesin",
+        "hint": "Kaynak bunu doğrudan belirtiyor."
+      },
+      "likely": {
+        "label": "Muhtemel",
+        "hint": "Kaynak bunu güçlü biçimde düşündürüyor."
+      },
+      "uncertain": {
+        "label": "Belirsiz",
+        "hint": "Bazı kanıtlar var, ancak yanlış olabilir."
+      },
+      "speculative": {
+        "label": "Varsayımsal",
+        "hint": "Bilgiye dayalı bir tahmin. Notta açıklayın."
+      }
+    },
+    "note": "İnceleyenler için not",
+    "notePlaceholder": "İnceleyenin bu bağlantıyı değerlendirmesine yardımcı olacak her şey",
+    "preview": {
+      "heading": "Şöyle okunur",
+      "relationSlot": "nasıl ilişkili oldukları",
+      "pending": "Gönderildikten sonra bir inceleyeni bekler. Katkılarım bölümünden takip edebilirsiniz."
+    },
+    "readiness": {
+      "heading": "Göndermeden önce",
+      "connection": "İki kayıt ve aralarındaki ilişki",
+      "evidence": "Ana kanıt",
+      "confidence": "Ne kadar emin olduğunuz",
+      "done": "Tamam",
+      "missing": "Eksik"
+    },
+    "saveDraft": "Taslağı kaydet",
+    "submit": "İncelemeye gönder",
+    "back": "Katkıya geri dön",
+    "toasts": {
+      "notEditable": "Bu bağlantı artık düzenlenemez.",
+      "chooseRecords": "Her iki kaydı da listelerden seçin.",
+      "evidenceRequired": "Önce ana kanıtı ekleyin.",
+      "draftUpdated": "Taslak güncellendi.",
+      "draftSaved": "Taslak kaydedildi.",
+      "saveFailed": "Taslak kaydedilemedi.",
+      "submitted": "İncelemeye gönderildi.",
+      "submitFailed": "Gönderilemedi.",
+      "loadDraftFailed": "Taslak yüklenemedi.",
+      "predicatesFailed": "Bağlantı türleri yüklenemedi."
+    }
+  },
+  "typeScopes": {
+    "person": "Kişi",
+    "location": "Yer",
+    "event": "Olay",
+    "source": "Kaynak",
+    "guthi": "Guthi",
+    "deity": "Tanrı",
+    "monument": "Anıt",
+    "tradition": "Gelenek",
+    "historicalperiod": "Tarihsel dönem",
+    "architecturalstructure": "Bina veya yapı",
+    "ritualevent": "Ritüel",
+    "festival": "Festival",
+    "castegroup": "Kast grubu"
+  },
+  "unescoEntry": {
+    "eyebrow": "CAIR-Nepal",
+    "listSummary": "Nepal'in UNESCO Dünya Mirası Listesi'nde dört alanı var: ikisi kültürel, ikisi doğal.",
+    "culturalHeading": "Dünya Mirası Listesi'ndeki diğer alan",
+    "inscribedYear": "{year} yılında listeye alındı",
+    "criteriaLabel": "Kriterler",
+    "criteriaValue": "(iii), (iv), (vi)",
+    "typeCultural": "Kültürel",
+    "typeNatural": "Doğal",
+    "serialNote": "Yedi anıt bölgesinden oluşan seri bir alan.",
+    "zonesHeading": "Yedi anıt bölgesi",
+    "zonesCaution": "Bunlar tek bir alanın yedi anıt bölgesidir, yedi ayrı Dünya Mirası Alanı değildir.",
+    "boundaryConfirmed": "Bölge sınırları 2006'da Dünya Mirası Komitesi tarafından onaylandı.",
+    "dangerListing": "2003'te Tehlike Altındaki Dünya Mirası Listesi'ne alındı; 2007'de çıkarıldı.",
+    "scopeHeading": "Bu sayfanın kapsamadıkları",
+    "scopeBody": "Bu sayfa Nepal'in iki kültürel alanını kapsar. Sagarmatha Ulusal Parkı (1979) ve Chitwan Ulusal Parkı (1984) doğal alan olarak listeye alınmıştır ve kapsamı kültürel mirasla sınırlı bir kaydın dışında kalır.",
+    "alsoInscribed": "Listedeki diğer alanlar",
+    "naturalPropertyLine": "{name} — {year} yılında listeye alındı, doğal",
+    "graphBoundaryHeading": "UNESCO'nun listeledikleri ve bizim sakladığımız diğer şeyler",
+    "graphBoundaryBody": "Dünya Mirası Listesi, HeritageGraph'ın barındırdıklarının küçük bir parçasıdır. Guthi arazi vakıfları, festival takvimleri, Kumari'nin yaşamı, farklı yerlerde farklı adlarla tapınılan tanrılar: bunların çoğu hiçbir uluslararası listede yer almaz ve burada hiçbir şey öyle olduğunu ima etmez.",
+    "noPhotographRecorded": "Bu konu için kayıtlı fotoğraf yok.",
+    "notRecorded": "Kayıtlı değil",
+    "photographOf": "{name} fotoğrafı",
+    "openInMuseum": "Miras Müzesi'nde açın",
+    "openInAtlas": "Atlasta görün",
+    "browseKnowledge": "Elimizdeki her şeye göz atın",
+    "exploreGraph": "Bağlantıları keşfedin",
+    "allZones": "Yedi bölgenin tümü",
+    "provenanceNote": "Fotoğraflar Wikimedia Commons'tan, {date} tarihinde alındı. Her görsel kendi lisansını ve yazarını taşır.",
+    "factsSourceNote": "Bu sayfadaki liste bilgileri UNESCO Dünya Mirası Listesi'nden alınmıştır. Her yere ilişkin ayrıntılar, bir inceleyenin kontrol ettiği HeritageGraph kayıtlarından gelir.",
+    "zones": {
+      "hanuman-dhoka": "Hanuman Dhoka Durbar Meydanı",
+      "patan-durbar-square": "Patan Durbar Meydanı",
+      "bhaktapur-durbar-square": "Bhaktapur Durbar Meydanı",
+      "swayambhu": "Swayambhu",
+      "bauddhanath": "Bauddhanath",
+      "pashupati": "Pashupati",
+      "changu-narayan": "Changu Narayan"
+    },
+    "descriptors": {
+      "religiousEnsembleOldestStupa": "Dinî yapı topluluğu. Vadideki en eski Budist stupayı içerir.",
+      "religiousEnsembleLargestStupa": "Dinî yapı topluluğu. Nepal'in en büyük stupasını içerir.",
+      "hinduTemplePrecinct": "Geniş bir Hindu tapınak alanı.",
+      "newarSettlementEarliestInscription": "Geleneksel Newar yerleşimi ve Hindu tapınak kompleksi; Vadideki en eski yazıtlardan birini, MS beşinci yüzyıldan kalma bir yazıtı barındırır."
+    },
+    "properties": {
+      "kathmandu-valley": "Katmandu Vadisi",
+      "lumbini": "Lumbini, Buda'nın Doğum Yeri",
+      "sagarmatha-national-park": "Sagarmatha Ulusal Parkı",
+      "chitwan-national-park": "Chitwan Ulusal Parkı"
+    },
+    "directionA": {
+      "title": "Yedi anıt bölgesi, tek alan",
+      "lede": "Katmandu Vadisi, 1979'da tek bir seri alan olarak Dünya Mirası Listesi'ne girdi. Bunlar, bir bütün olarak okunan yedi bölgesidir."
+    },
+    "directionB": {
+      "title": "Dünya Mirası Listesi'nde Nepal",
+      "lede": "Dört alan. Bunların ikisi kültürel. Kayıt budur, ardında olanlar da burada.",
+      "registerHeading": "Sicil"
+    },
+    "statusMonumentZone": "Katmandu Vadisi Dünya Mirası alanının anıt bölgesi, {year} yılında listeye alındı",
+    "statusProperty": "UNESCO Dünya Mirası alanı, {year} yılında listeye alındı",
+    "statusMonumentZoneShort": "Anıt bölgesi · Katmandu Vadisi",
+    "statusPropertyShort": "Dünya Mirası alanı",
+    "facts": {
+      "heading": "Kayıtlı bilgiler",
+      "source": "Kaynak: Wikidata, {date} tarihinde alındı —",
+      "creditsHeading": "Görsel künyeleri",
+      "creditsRetrieved": "Tüm fotoğraflar Wikimedia Commons'tan, {date} tarihinde alındı.",
+      "labels": {
+        "worldHeritageId": "UNESCO referansı",
+        "instanceOf": "Tür",
+        "inception": "Kuruluş",
+        "partOf": "Parçası olduğu",
+        "locatedIn": "Bulunduğu yer",
+        "country": "Ülke",
+        "area": "Alan",
+        "architecturalStyle": "Mimari üslup",
+        "architect": "Mimar"
+      },
+      "descriptionHeading": "Açıklama",
+      "descriptionSource": "Wikipedia'dan alıntı, {date} tarihinde alındı —",
+      "descriptionTrimmed": "Dünya Mirası listelemesiyle ilgili {count} cümle çıkarıldı; yukarıdaki UNESCO referansına bakın."
+    },
+    "zonesLede": "1979'da tek bir Dünya Mirası alanı olarak birlikte listeye alınan yedi anıt bölgesi.",
+    "aboutTheProperty": "Alan hakkında",
+    "wordmark": "HeritageGraph",
+    "heroLede": "Nepal'in tapınakları, festivalleri ve onları yaşatan insanlar: yazıya geçirilmiş, birbirine bağlanmış ve bir kaynağa kadar izlenebilir.",
+    "introTitle": "Bir tapınak asla yalnızca bir tapınak değildir",
+    "introBody": "Kuşaklardır onu koruyan bir guthinin elindeki arazi üzerinde durur. Tarihi ay takvimine göre belirlenen bir festivalle uyanır. İçindeki tanrıya, vadinin öbür ucundaki bir sunakta başka bir adla tapınılır.",
+    "introBody2": "HeritageGraph bu bağlantıları yazıya geçirir. Her biri nereden geldiğini ve kimin kontrol ettiğini belirtir; böylece herkes onu izleyebilir, sorgulayabilir ya da üzerine bir şey inşa edebilir.",
+    "introCta": "Kayıt nasıl oluşturulur",
+    "constellationAlt": "Katmandu Vadisi'ndeki yedi anıt bölgesini birbirine bağlı gösteren hareketli bir diyagram. Aynı yedi bölge aşağıda bağlantı olarak listelenmiştir.",
+    "constellationHint": "İmlecinizi resmin üzerinde gezdirin. Buradaki her yer kendi sayfasını açar.",
+    "zonesHeadingPlain": "Yedi yer, tek bir Dünya Mirası Alanı",
+    "zonesPlainNote": "UNESCO 1979'da bu yedi yerin tümünü tek bir alan olarak birlikte Dünya Mirası Listesi'ne ekledi. Her biri bu alanın bir parçasıdır; yedi ayrı alan değildir.",
+    "nextTitle": "Buradan sonra nereye",
+    "nextBrowse": {
+      "title": "Şimdiye kadar neler olduğunu görün",
+      "desc": "Ne kadarının yazıya geçirildiği ve ne kadarının şimdiden kontrol edildiği.",
+      "cta": "Panoyu açın"
+    },
+    "nextContribute": {
+      "title": "Bildiklerinizi ekleyin",
+      "desc": "Bir festival tarihi, bir guthi, kimsenin yazıya geçirmediği bir sunak. Eklediklerinizde adınız kalır ve yayına girmeden önce biri tarafından kontrol edilir.",
+      "cta": "Katkıda bulunmaya başlayın"
+    },
+    "wordmarkFirst": "Heritage",
+    "wordmarkSecond": "Graph",
+    "lumbiniLede": "Nepal'in iki kültürel Dünya Mirası Alanı'ndan ikincisi; güneydeki ovalarda, Buda'nın doğduğu yer.",
+    "recordedDetails": "Kayıtlı ayrıntılar",
+    "how": {
+      "eyebrow": "Nasıl çalışır",
+      "heading": "Her seferinde üç adım",
+      "steps": {
+        "record": {
+          "title": "Biri kaydeder",
+          "desc": "Bir festival tarihi, bir sunak, araziyi elinde tutan guthi."
+        },
+        "check": {
+          "title": "Biri kontrol eder",
+          "desc": "Bir inceleyen kaynağı okur ve adıyla onaylar."
+        },
+        "connect": {
+          "title": "Grafiğe katılır",
+          "desc": "Dokunduğu her şeye bağlanır ve izlenmeye açıktır."
+        }
+      },
+      "cta": "Kayıt nasıl oluşturulur"
+    },
+    "photoCreditLine": "Fotoğraflar Wikimedia Commons'tan, her biri kendi lisansıyla.",
+    "photoCreditLink": "Künyeler ve lisanslar",
+    "exploreDoor": {
+      "title": "Koleksiyonu gezin",
+      "desc": "Kayıtlı her yer, kişi ve festival; kaynakları ve onları kontrol eden kişilerle birlikte.",
+      "cta": "Miras Müzesi'ni açın"
+    },
+    "heroPause": "Duraklat",
+    "heroPlay": "Oynat"
+  },
+  "entityRecord": {
+    "descriptionHeading": "Açıklama",
+    "factsHeading": "Kayıtlı bilgiler",
+    "descriptionSource": "Wikipedia'dan alıntı, {date} tarihinde alındı —",
+    "trimmed": "Dünya Mirası listelemesiyle ilgili {count} cümle çıkarıldı",
+    "factsSource": "Wikidata'dan bilgiler —",
+    "labels": {
+      "worldHeritageId": "UNESCO referansı",
+      "instanceOf": "Tür",
+      "heritageDesignation": "Statü",
+      "inception": "Kuruluş",
+      "startTime": "Başlangıç",
+      "endTime": "Bitiş",
+      "birth": "Doğum",
+      "death": "Ölüm",
+      "occupation": "Rol",
+      "title": "Unvan",
+      "citizenship": "Vatandaşlık",
+      "religion": "Din",
+      "venerated": "Saygı gördüğü gelenek",
+      "partOf": "Parçası olduğu",
+      "locatedIn": "Bulunduğu yer",
+      "country": "Ülke",
+      "period": "Dönem",
+      "area": "Alan",
+      "elevation": "Yükseklik",
+      "architecturalStyle": "Üslup",
+      "architect": "Mimar"
+    },
+    "typeGloss": {
+      "Place": "Adı olan bir konum: bir vadi, ilçe veya bölge.",
+      "Temple": "Bir tanrıya tapınılan yapı.",
+      "BuddhistMonument": "Bir stupa, chaitya veya manastır.",
+      "ArchitecturalStructure": "İnşa edilmiş bir yapı: saray, meydan veya kapı.",
+      "Settlement": "Bir kasaba veya şehir.",
+      "Deity": "Tapınılan bir tanrı veya tanrıça.",
+      "Festival": "Her yıl tekrarlanan halka açık bir kutlama.",
+      "TimeSpan": "Kayıtların bağlandığı bir zaman dilimi.",
+      "ReligiousTradition": "Bir topluluk içinde kuşaktan kuşağa aktarılan yaşayan bir uygulama.",
+      "SacredSite": "İnşa edilmiş ya da doğal, kutsal sayılan bir yer.",
+      "Person": "Yaşamış ve rolü burada kayıtlı olan biri.",
+      "Guthi": "Arazi tutan ve bir tapınağı ya da festivali sürdüren bir Newar vakfı.",
+      "IconographicObject": "Dinî anlam taşıyan bir oyma, heykel veya tasvir.",
+      "HistoricalPeriod": "Genellikle hüküm süren bir hanedana göre adlandırılan bir çağ.",
+      "Source": "Bir iddianın dayandığı kitap, yazıt veya belge.",
+      "HistoricalEvent": "Bir tarihe bağlı olarak gerçekleşmiş bir olay.",
+      "RitualEvent": "Belirli bir yerde icra edilen bir tören.",
+      "CasteGroup": "Gelenekte kayıtlı olduğu biçimiyle bir toplumsal grup.",
+      "LivingGoddessTenure": "Bir kızın Kumari olarak hizmet ettiği dönem.",
+      "SyncreticRelationship": "İki geleneğin bir tanrıyı veya bir yeri paylaştığı bağlantı.",
+      "HumanMadeObject": "Bir yerde saklanan veya sergilenen yapılmış bir nesne.",
+      "Group": "Bir kuruluş veya insan topluluğu.",
+      "Set": "Birlikte tutulan kayıtlardan oluşan bir grup."
+    }
+  },
+  "atlasMap": {
+    "title": "Miras Atlası",
+    "lede": "Nepal'in tapınaklarının, festivallerinin ve kutsal yerlerinin bulunduğu yerler. Haritadan veya listeden bir yer seçin.",
+    "searchLabel": "Yer arayın",
+    "searchPlaceholder": "Yer arayın",
+    "clearSearch": "Aramayı temizle",
+    "tour": "Zamanda gezinin, en eskiden başlayarak",
+    "tourTitle": "Zamanda geziniliyor",
+    "tourStop": "Durak {k} / {n}",
+    "tourPrev": "Önceki durak",
+    "tourNext": "Sonraki durak",
+    "tourEnd": "Turu bitir",
+    "count": "{shown} yer gösteriliyor · {unlocated} kaydın henüz konumu yok",
+    "groupValley": "Katmandu Vadisi",
+    "groupElsewhere": "Nepal'in diğer yerleri",
+    "noMatches": "Eşleşen yer yok.",
+    "reset": "Aramayı ve dönemi temizle",
+    "browsePlaces": "Yerlere göz atın",
+    "extentLabel": "Harita kapsamı",
+    "extentNepal": "Tüm Nepal",
+    "extentValley": "Katmandu Vadisi",
+    "basemapLabel": "Altlık harita",
+    "basemapTerrain": "Arazi",
+    "basemapStreets": "Sokaklar",
+    "colorBy": "Yerleri renklendirme ölçütü",
+    "byKind": "Türe göre",
+    "byPeriod": "Döneme göre",
+    "mapAria": "{count} yer içeren Nepal haritası",
+    "clusterAria": "Burada {count} yer var. Yakınlaştırın",
+    "whenTitle": "Ne zaman",
+    "whenHint": "tek bir dönemden yerleri gösterin",
+    "allPeriods": "Tüm dönemler · {count} yer",
+    "periodPlaces": "{period} döneminden {count} yer",
+    "eras": {
+      "early": "Licchavi öncesi",
+      "licchavi": "Licchavi",
+      "transitional": "Geçiş dönemi",
+      "malla": "Malla",
+      "shah": "Shah",
+      "undated": "Tarihsiz"
+    },
+    "spanTo": "MS {year} yılına kadar",
+    "spanFrom": "{year} yılından itibaren",
+    "noDate": "tarih yok",
+    "factsTitle": "Haritanın gösterdikleri",
+    "factValley": "{total} yerin {count} tanesi Katmandu Vadisi'nde",
+    "factOldest": "Tarihlenen en eski: {name}, {year}",
+    "factHighest": "En yüksek: {name}, yaklaşık {metres} m",
+    "factLowest": "En alçak: {name}, yaklaşık {metres} m",
+    "factGap": "{name} yerinin batısında henüz kayıtlı bir şey yok. Orada bir yer biliyor musunuz? Ekleyin",
+    "location": "Konum",
+    "altitude": "Rakım",
+    "altitudeValue": "deniz seviyesinden yaklaşık {metres} m yüksekte",
+    "period": "Dönem",
+    "regionValley": "Katmandu Vadisi",
+    "regionNepal": "Nepal",
+    "openInMuseum": "Müzede açın",
+    "knowledgeRecord": "Bilgi kaydı",
+    "showConnections": "Bağlantılarını haritada gösterin",
+    "atThisPlace": "Bu yerde · {count}",
+    "connected": "Bağlantılı · {count}",
+    "nearby": "Yakında, 15 km içinde · {count}",
+    "noConnections": "Henüz kayıtlı bağlantı yok.",
+    "noNearby": "15 km içinde kayıtlı başka yer yok.",
+    "notOnMap": "Haritada değil",
+    "away": "{distance} uzakta",
+    "sameSpot": "aynı nokta",
+    "noPhoto": "Kayıtlı fotoğraf yok",
+    "photoAlt": "{name} fotoğrafı",
+    "empty": "Bu koleksiyondaki kayıtların hiçbirinin henüz konumu yok.",
+    "attribution": "Rölyef: AWS Terrain Tiles (SRTM) · Sınır: Natural Earth",
+    "mapKey": "Harita açıklaması",
+    "unlocatedNote": "{count, plural, one {Buradaki # kaydın henüz konumu yok} other {Buradaki # kaydın henüz konumu yok}}"
+  },
+  "storyMode": {
+    "library": {
+      "eyebrow": "Dinleyin",
+      "title": "Dinleyebileceğiniz hikâyeler.",
+      "lead": "Bir kayıt seçin ve hikâyesini bölüm bölüm dinleyin. Her cümle yayımlanmış kayıtlara dayanır ve kaynaklar bir dokunuş uzağınızdadır.",
+      "continue": "Dinlemeye devam edin",
+      "chapterOf": "Bölüm {n} / {of}",
+      "forget": "{title} hikâyesini unut",
+      "all": "Tümü",
+      "length": "Uzunluk",
+      "anyLength": "Her uzunluk",
+      "search": "Hikâye arayın",
+      "error": "Hikâyeler yüklenemedi.",
+      "loading": "Hikâyeler yükleniyor...",
+      "empty": "Henüz eşleşen hikâye yok. Aşağıda bir tane anlatın.",
+      "tellNew": "Yeni bir hikâye anlatın",
+      "tellNewLead": "Yayımlanmış herhangi bir kaydı seçin. Hikâyesi daha önce anlatıldıysa kaydedilmiş anlatımı dinlersiniz.",
+      "findRecord": "Bir kayıt bulun",
+      "telling": "Anlatılıyor...",
+      "listen": "Dinle",
+      "tellFailed": "Bu hikâye şu anda anlatılamadı.",
+      "narratorSettings": "Anlatıcı ayarları",
+      "play": "Dinle",
+      "cardMeta": "{minutes} dk · {chapters} bölüm · {sources} kaynak",
+      "category": {
+        "monuments": "Anıtlar",
+        "festivals": "Festivaller",
+        "deities": "Tanrılar",
+        "persons": "Kişiler",
+        "guthis": "Guthiler",
+        "rituals": "Ritüeller"
+      },
+      "length_short": "Kısa",
+      "length_standard": "Standart",
+      "length_long": "Uzun"
+    },
+    "player": {
+      "coverAlt": "{title}",
+      "graphAlt": "Kayıt ile bu bölümde adı geçen kişiler ve yerler, anlatılan ilişkilerle birbirine bağlı",
+      "graphIdle": "Anlatılan ilişki burada vurgulanır",
+      "chapterN": "Bölüm {n}",
+      "toldTemplate": "Kayıtlardan, sade bir dille anlatıldı",
+      "toldLocal": "Cihazınızda anlatıldı",
+      "toldModel": "{model} tarafından ifade edildi",
+      "playFromHere": "Bu cümleden oynat",
+      "addSource": "Kaynak ekle",
+      "showSources": "Bu cümlenin kaynaklarını göster",
+      "tellingChapter": "Bölüm {n} anlatılıyor...",
+      "allStories": "Tüm hikâyeler",
+      "loadFailed": "Bu hikâye yüklenemedi.",
+      "loading": "Hikâye yükleniyor...",
+      "trail": "Hikâye izi",
+      "backToStory": "Dinlediğim hikâyeye geri dön",
+      "storyLabel": "Hikâye",
+      "category": {
+        "monuments": "Anıtlar",
+        "festivals": "Festivaller",
+        "deities": "Tanrılar",
+        "persons": "Kişiler",
+        "guthis": "Guthiler",
+        "rituals": "Ritüeller"
+      },
+      "meta": "{minutes} dk · {chapters} bölüm · {sources} kaynak",
+      "stale": "Bu anlatımın dayandığı bilgiler, anlatım oluşturulduktan sonra güncellendi.",
+      "ceilingHit": "Kendi modeliniz için ${amount} tavan belirlediniz ve bu tavana ulaşıldı. Devam edilsin mi?",
+      "ceilingRaise": "$0.05 artır",
+      "ceilingHouse": "Platform anlatıcısını kullan",
+      "openSetup": "Anlatıcı kurulumunu aç",
+      "usePlain": "Sade anlatımı kullan",
+      "announceChapter": "Bölüm {n}: {title}",
+      "threads": "İzler",
+      "threadsEmpty": "Adlar söylendikçe burada görünür. Hikâyesini dinlemek için birini seçin.",
+      "tellMeAbout": "Bana {name} hakkında anlat",
+      "whereNext": "Sırada ne var?",
+      "nothingNext": "Bu hikâye için kayıtlı başka iz yok.",
+      "howTold": "Bu hikâye nasıl anlatıldı",
+      "howNarrator": "Anlatıcı",
+      "howPlan": "Plan",
+      "howFacts": "Kullanılan bilgiler",
+      "howVersion": "İstem sürümü",
+      "howDate": "Anlatım tarihi",
+      "openRecord": "Kaydı aç",
+      "transport": "Oynatma",
+      "prevSentence": "Önceki cümle",
+      "pause": "Duraklat",
+      "play": "Oynat",
+      "nextSentence": "Sonraki cümle",
+      "chapters": "Bölümler",
+      "goToChapter": "{n}. bölüme git",
+      "speed": "Hız",
+      "captions": "Altyazılar",
+      "narratorSettings": "Anlatıcı ayarları",
+      "noSpeech": "Bu tarayıcı sesli okuyamıyor; hikâye altyazı olarak ilerler.",
+      "sourcesTitle": "Kaynaklar",
+      "noSourceNamed": "Bu bilgi için bir kaynak belirtilmemiş.",
+      "confidence": "Güven düzeyi: {level}",
+      "tone": {
+        "likely": "Kayıtlara göre",
+        "uncertain": "Bazı anlatımlara göre",
+        "speculative": "Bir öneri"
+      },
+      "threadsHere": "Bu bölümden izler"
+    },
+    "setup": {
+      "title": "Anlatıcınızı ayarlayın",
+      "lead": "Nasıl dinleyeceğinizi, ardından kimin anlatacağını seçin. Hikâye her iki durumda da oynatılır.",
+      "listening": "Dinleme",
+      "voice": "Ses",
+      "voiceAuto": "Kullanılabilir en iyi İngilizce ses",
+      "pace": "Hız: {rate}x",
+      "length": "Yeni anlatımın uzunluğu",
+      "lengthShort": "Yaklaşık 2 dakika",
+      "lengthStandard": "Yaklaşık 5 dakika",
+      "lengthLong": "Yaklaşık 10 dakika",
+      "narrator": "Anlatıcı",
+      "modeHouse": "Platform anlatıcısı",
+      "houseReady": "Kullanılabilir",
+      "houseResting": "Yarına kadar dinleniyor. Kaydedilmiş hikâyeler yine oynatılır.",
+      "modeTemplate": "Sade anlatım",
+      "templateDetail": "Doğrudan kayıtlardan oluşturulan cümleler. Her zaman kullanılabilir.",
+      "modeOwn": "Kendi modeliniz",
+      "ownDetail": "Seçtiğiniz bir sağlayıcıyla kendi anahtarınızı kullanın.",
+      "modeLocal": "Bu cihazdaki bir model",
+      "localDetail": "Ollama, LM Studio veya herhangi bir yerel sunucu. Tarayıcınızda anlatılır ve kaydedilmez.",
+      "provider": "Sağlayıcı",
+      "key": "Anahtar",
+      "keyKept": "Bu sekme için bir anahtar tutuluyor",
+      "keyNote": "Anahtarınız her bölüm için sağlayıcıya gönderilir; HeritageGraph tarafından saklanmaz veya günlüğe kaydedilmez.",
+      "remember": "Bu cihazda hatırla (bu tarayıcıda saklanır)",
+      "checking": "Kontrol ediliyor...",
+      "connect": "Bağlan",
+      "forget": "Anahtarı unut",
+      "checkFailed": "Bu şu anda kontrol edilemedi.",
+      "connected": "Bağlandı · {model} · hikâye başına yaklaşık ${cost}",
+      "model": "Model",
+      "localUrl": "Sunucu adresi",
+      "localUrlBad": "Bu cihazda veya kendi ağınızda bir adres kullanın; örneğin http://localhost:11434/v1.",
+      "localModel": "Model adı",
+      "localNote": "Tarayıcınız bu sunucuyla doğrudan iletişim kurar. Sunucunun bu siteden gelen isteklere izin vermesi gerekebilir.",
+      "ceiling": "Harcama tavanı",
+      "ceilingLead": "${amount} sonrasında duraklat ve bana sor",
+      "done": "Tamam",
+      "spent": "Bu ziyarette şimdiye kadar harcanan: ${amount}"
+    }
+  },
+  "stories": {
+    "indexEyebrow": "Her seferinde bir hikâyeyle müze deneyimi",
+    "indexTitle": "Her gelenek bir dünyanın kapısını açar.",
+    "indexLead": "Nesnenin ötesine geçin. Ona anlam veren yerlerle, uygulamalarla ve bağlantılarla tanışın. Her hikâye bilgi grafiğinde bir yürüyüştür ve her bağlantı kaynağını belirtir.",
+    "search": "Hikâyelerde ara",
+    "all": "Tümü",
+    "storyCount": "{count, plural, one {# hikâye} other {# hikâye}}",
+    "stops": "{count, plural, one {# durak} other {# durak}}",
+    "readStory": "Hikâyeyi okuyun",
+    "loading": "Bilgi grafiği yükleniyor…",
+    "error": "Bilgi grafiği yüklenemedi.",
+    "empty": "Bu aramayla eşleşen hikâye yok.",
+    "allStories": "Tüm hikâyeler",
+    "lead": "Bu hikâye, bilgi grafiğinde {label} izini sürüyor. Her durak, bir öncekinin doğurduğu bir soruyu yanıtlar. İlerledikçe haritanın dolduğunu izleyin.",
+    "mapSoFar": "Şimdiye kadarki harita",
+    "mapSoFarNe": "नक्सा",
+    "mapCount": "{records, plural, one {# kayıt} other {# kayıt}} · {links, plural, one {# bağlantı} other {# bağlantı}}",
+    "stop": "Durak {n}",
+    "alsoConnected": "Bağlantılı diğerleri",
+    "moreOnRecord": "Kayıt sayfasında {count} tane daha",
+    "source": "Kaynak",
+    "whereNext": "Sırada ne var?",
+    "whereNextTitle": "Buradaki her iz, başlı başına bir hikâye.",
+    "readItsStory": "Hikâyesini okuyun",
+    "openRecord": "Kaydı açın",
+    "tooShort": "Bu kaydın henüz bir hikâye için yeterli bağlantısı yok.",
+    "notFound": "Bu kayıt yayımlanmış grafikte yok.",
+    "yourPath": "Rotanız",
+    "everyRecord": "Her kaydın bir hikâyesi var",
+    "readStoryOf": "{label} hikâyesini okuyun",
+    "worldEyebrow": "Çevresindeki dünya",
+    "worldNe": "यसको संसार",
+    "threads": "{count, plural, one {Buradan # iz çıkıyor.} other {Buradan # iz çıkıyor.}}",
+    "pickOne": "Devam etmek için birini seçin.",
+    "goThere": "Oraya gidin",
+    "andMore": "ve {count} tane daha",
+    "sourcesEyebrow": "Kaynaklar",
+    "sourcesNe": "स्रोत",
+    "sourcesTitle": "Bu kaydın kaynağı",
+    "imported": "İçe aktarıldı",
+    "reviewed": "İncelendi",
+    "curated": "Küratörlü derlem",
+    "inReview": "İncelemede",
+    "image": "Görsel",
+    "noSource": "Bu kayıt için henüz kaynak kaydedilmemiş.",
+    "suggest": "Düzeltme önerin",
+    "noThreads": "Bu kayıt için henüz bağlantı kaydedilmemiş.",
+    "kind": {
+      "belief": "İnanç",
+      "place": "Yer",
+      "time": "Zaman",
+      "people": "Topluluk",
+      "part": "Parçası olduğu",
+      "tie": "Bağlantı"
+    },
+    "kindNe": {
+      "belief": "आस्था",
+      "place": "स्थान",
+      "time": "",
+      "people": "समुदाय",
+      "part": "",
+      "tie": ""
+    },
+    "titleSuffix": "Hikâyeler · HeritageGraph",
+    "noLinkSource": "Bu bağlantı için kaynak kaydedilmemiş",
+    "citedSources": "Neye atıf yapıyor?",
+    "citeTitle": "Bu hikâyeye atıf yapın",
+    "citation": "{label}. HeritageGraph kamuya açık bilgi grafiğinden (v{release}) oluşturulan hikâye, {date} tarihinde okundu. CAIR-Nepal. {url}",
+    "citeNote": "Hikâye grafikten hesaplanır, bu nedenle grafik değiştikçe değişir. Tarih, bu hikâyenin grafiğin hangi durumunu yansıttığını gösterir. Her bilgiye, yanında gösterilen kaynakla atıf yapın.",
+    "citeCopy": "Atfı kopyala",
+    "citeCopied": "Atıf kopyalandı",
+    "placeOnlyHidden": "{count, plural, one {Yalnızca bir şeyin nerede olduğunu söyleyen # hikâye listelenmiyor.} other {Yalnızca şeylerin nerede olduğunu söyleyen # hikâye listelenmiyor.}}",
+    "placeOnlyIncluded": "{count, plural, one {Yalnızca bir şeyin nerede olduğunu söyleyen # hikâye dahildir.} other {Yalnızca şeylerin nerede olduğunu söyleyen # hikâye dahildir.}}",
+    "placeOnlyShow": "Gösterin",
+    "placeOnlyHide": "Gizleyin"
+  },
+  "privacy": {
+    "title": "Gizlilik bildirimi",
+    "draft": "Taslak — CAIR-Nepal onayı bekleniyor. Platformun bugün ne yaptığını açıklar.",
+    "sections": [
+      {
+        "h": "Topladığımız bilgiler",
+        "p": [
+          "Google ile oturum açtığınızda: adınız, e-posta adresiniz ve profil fotoğrafınız.",
+          "Kötüye kullanımı tespit etmek için her oturum açma veya başarısız oturum açma girişimi; e-posta adresiniz, IP adresiniz, tarayıcınız ve zamanıyla birlikte kaydedilir.",
+          "Yaptığınız katkılar ve her inceleme kararı, geçmişleriyle birlikte.",
+          "Bir QR kodu tarayarak katkıda bulunursanız: vermeyi seçtiğiniz ad, e-posta veya telefon numarası (varsa)."
+        ]
+      },
+      {
+        "h": "Kamuya açık olanlar",
+        "p": [
+          "Katkılarınız, bunların revizyon geçmişi ve inceleme kararları, kullanıcı adınızla ilişkilendirilerek.",
+          "Hesap ayarlarınızdan kapatmadığınız sürece, liderlik tablosunda ve katkıda bulunanlar dizininde kullanıcı adınız.",
+          "E-posta adresiniz, IP adresiniz ve oturum açma geçmişiniz asla yayımlanmaz. QR iletişim bilgilerini yalnızca küratörler görür."
+        ]
+      },
+      {
+        "h": "Yapmadıklarımız",
+        "p": [
+          "Reklam veya üçüncü taraf analiz araçları kullanmayız; kişisel verileri satmayız veya paylaşmayız.",
+          "IP adresleri ayrıca istek hızını sınırlamak için kısa süreliğine kullanılır; bu kayıt saklanmaz."
+        ]
+      },
+      {
+        "h": "Ne kadar süre saklıyoruz",
+        "p": [
+          "Katkılar incelendiği, sürümlendiği ve atıf yapılabildiği için kalıcı olarak saklanır.",
+          "Oturum açma kayıtları için şu anda belirlenmiş bir saklama süresi yoktur."
+        ]
+      },
+      {
+        "h": "Seçenekleriniz",
+        "p": [
+          "Hesap ayarlarınızdan istediğiniz zaman kamuya açık liderlik tablosundan ayrılabilirsiniz.",
+          "Küratörlerden, katkıda bulunduğunuz her şeyde kullanıcı adınızı bir takma adla değiştirmelerini ve hesabınızı kapatmalarını isteyebilirsiniz."
+        ]
+      }
+    ],
+    "updated": "Son güncelleme: 2026-11-18 · CAIR-Nepal",
+    "thirdParties": "Oturum açma Google tarafından sağlanır. Dış otoritelere (Wikidata, Getty) verilen bağlantılar, kendi politikaları olan sitelere yönlendirir.",
+    "termsLead": "Ayrıca bkz.",
+    "termsLink": "Katkı Koşulları"
+  },
+  "entityPage": {
+    "overviewLabel": "Genel bakış",
+    "alternateNames": "Diğer adlar",
+    "types": "Türler",
+    "empty": "Bu kayıt için henüz başka ayrıntı yayımlanmadı.",
+    "signals": {
+      "heading": "Bir bakışta",
+      "vitality": "Varlık durumu",
+      "condition": "Koruma durumu"
+    },
+    "facts": {
+      "heading": "Temel bilgiler",
+      "fields": {
+        "existence_status": "Varlık durumu",
+        "has_architectural_style": "Mimari üslup",
+        "last_known_existence_date": "Bilinen son varlık tarihi",
+        "ritual_type": "Ritüel türü",
+        "lunar_date_tithi": "Ay takvimi tarihi (tithi)",
+        "recurrence_pattern": "Tekrarlanma",
+        "route_description": "Güzergâh"
+      }
+    }
+  },
+  "datasetContribute": {
+    "hubCard": {
+      "title": "Veri kümesi yükleyin (Turtle)",
+      "description": "Meta verilerinizi içeren tek bir .ttl dosyası yükleyin. Hemen doğrulanır, ardından bir moderatör tarafından incelenir.",
+      "cta": "Veri kümesi yükleyin"
+    }
+  },
+  "datasetModeration": {
+    "nav": "Veri kümesi moderasyonu",
+    "title": "Veri kümesi moderasyon kuyruğu",
+    "intro": "İnceleme bekleyen veri kümeleri ve içe aktarımı başarısız olan onaylanmış veri kümeleri. En eskisi önce.",
+    "loading": "Kuyruk yükleniyor…",
+    "empty": "İnceleme bekleyen bir şey yok.",
+    "loadError": "Moderasyon kuyruğu yüklenemedi.",
+    "notAuthorised": "Yetkiniz yok",
+    "notAuthorisedBody": "Veri kümesi moderasyonunu yalnızca moderatörler kullanabilir.",
+    "checkingAccess": "Erişiminiz denetleniyor…",
+    "cols": {
+      "title": "Başlık",
+      "institution": "Kurum",
+      "contributor": "Katkıda bulunan",
+      "submitted": "Gönderilme",
+      "records": "Kayıtlar",
+      "status": "Durum",
+      "flags": "Uyarılar"
+    },
+    "flagExisting": "Uyarı: mevcut kayıtları günceller",
+    "flagSensitive": "Uyarı: hassas olarak işaretlendi",
+    "flagNone": "Yok",
+    "review": "İncele",
+    "showingFirst": "{count} gönderiden ilk {shown} tanesi gösteriliyor.",
+    "back": "Kuyruğa dön",
+    "loadingOne": "Gönderi yükleniyor…",
+    "loadOneError": "Bu gönderi yüklenemedi.",
+    "submittedBy": "{name} tarafından {date} tarihinde gönderildi",
+    "detailsHeading": "Ayrıntılar",
+    "institution": "Kurum",
+    "licence": "Lisans",
+    "description": "Açıklama",
+    "rights": "Haklar beyanı",
+    "sensitiveField": "Hassas içerik",
+    "yes": "Evet",
+    "no": "Hayır",
+    "downloadTtl": "Turtle dosyasını indir",
+    "downloadError": "Dosya indirilemedi.",
+    "sensitiveBannerTitle": "Hassas içerik barındırdığı işaretlendi",
+    "sensitiveBannerBody": "Bu gönderi v1'de onaylanamaz. Bir gerekçeyle reddedebilirsiniz.",
+    "previewHeading": "Yayımlanacak kayıtlar",
+    "previewIntro": "Bu veri kümesi onaylanırsa bu katalog kayıtları oluşturulacak veya güncellenecek.",
+    "previewEmpty": "Bu veri kümesinden hiçbir katalog kaydı yayımlanmayacak.",
+    "previewLabel": "Etiket",
+    "previewKey": "Tür",
+    "previewAction": "İşlem",
+    "actionCreate": "Oluştur",
+    "actionUpdate": "Güncelle",
+    "existingHeading": "Uyarı: bu kayıtlar zaten mevcut",
+    "existingBody": "Onaylamak aşağıdaki mevcut kayıtları güncelleyecek.",
+    "existingSourceCatalog": "kamuya açık katalogda",
+    "existingSourceGraph": "grafikte",
+    "existingCheckFailed": "Bu veri kümesi doğrulanırken mevcut kayıt denetimi çalıştırılamadı. Onaylamak mevcut kayıtları güncelleyebilir.",
+    "acknowledge": "Bu mevcut kayıtların güncelleneceğini anlıyorum",
+    "actionsHeading": "Karar",
+    "approve": "Onayla",
+    "approving": "Onaylanıyor…",
+    "reject": "Reddet",
+    "rejectReasonLabel": "Ret gerekçesi (katkıda bulunana gösterilir)",
+    "rejectConfirm": "Reddi onayla",
+    "rejecting": "Reddediliyor…",
+    "rejectReasonRequired": "Bir gönderiyi reddetmek için gerekçe gereklidir.",
+    "cancel": "İptal",
+    "retry": "İçe aktarmayı yeniden dene",
+    "retrying": "Yeniden deneniyor…",
+    "selfApproval": "Kendi gönderinizi onaylayamazsınız; bunu başka bir moderatör yapmalıdır.",
+    "sensitiveBlocked": "Bu gönderi hassas içerik barındırdığı için işaretlendi ve v1'de onaylanamaz.",
+    "conflict": "Bu gönderi artık bu işleme izin veren bir durumda değil. Güncel durumunu görmek için sayfayı yenileyin.",
+    "forbidden": "Bunu yapmaya yetkiniz yok.",
+    "actionError": "İşlem başarısız oldu. Yeniden deneyin.",
+    "networkError": "Sunucuya ulaşılamadı. Yeniden deneyin.",
+    "importFailedHeading": "İçe aktarma başarısız oldu",
+    "importFailedBody": "Onay kabul edildi ancak içe aktarma tamamlanmadı. Hata:",
+    "importFailedNoNote": "Hata mesajı kaydedilmedi.",
+    "importIncompleteHeading": "İçe aktarma bitmedi",
+    "importIncompleteBody": "Bu gönderi onaylandı ancak içe aktarma bitmedi. Tamamlamak için içe aktarmayı yeniden deneyin.",
+    "approvedDone": "Onaylandı ve yayımlandı.",
+    "rejectedDone": "Gönderi reddedildi.",
+    "rejectionReason": "Ret gerekçesi",
+    "historyHeading": "Geçmiş",
+    "historyEntry": "{status}: {actor}, {date}",
+    "system": "sistem"
+  },
+  "siteFooter": {
+    "brandTagline": "İnsanları, kültürü ve tarihi birbirine bağlıyoruz",
+    "tagline": "Kültürel mirasın açık ve kaynaklı kaydı: yerleri, insanları, festivalleri ve gelenekleri.",
+    "projectOf": "Proje sahibi:",
+    "explore": "Keşfedin",
+    "contribute": "Katılın",
+    "about": "Hakkında",
+    "atlas": "Miras Müzesi",
+    "unesco": "UNESCO alanları",
+    "services": "Hizmetler",
+    "privacy": "Gizlilik",
+    "terms": "Koşullar",
+    "licence": "© {year} CAIR-Nepal. Kayıt verileri CC BY 4.0, kod MIT; her görsel kendi lisansını taşır.",
+    "github": "GitHub'da HeritageGraph",
+    "email": "CAIR-Nepal'e e-posta gönderin",
+    "legal": "Yasal"
+  },
+  "curatorSplash": {
+    "appName": "Küratör çalışma alanı",
+    "description": "Kültürel mirasa ilişkin kaynaklı kayıtlara katkıda bulunun, bunları inceleyin ve yayımlayın.",
+    "status": "Çalışma alanınız hazırlanıyor",
+    "initiative": "Bir <org>CAIR-Nepal</org> girişimi",
+    "standard": "CIDOC-CRM üzerinde bağlantılı açık veri"
+  },
+  "contributeIntent": {
+    "jump": "Alana git",
+    "edit": {
+      "title": "Düzenleme önerin",
+      "body": "Yanlış veya eksik olanı değiştirip kaydedin. İnceleyenler her değişikliği yayına girmeden önce kontrol eder; o zamana kadar yayımlanmış kayıt olduğu gibi kalır."
+    },
+    "photo": {
+      "title": "Fotoğraf ekleyin",
+      "body": "Bu formda henüz fotoğraf yükleme yok. Açıklamada her görsele (örneğin Wikimedia Commons'ta) yazarı ve lisansıyla birlikte bağlantı verin; bir inceleyen görseli kayda ekleyecektir."
+    },
+    "nepali": {
+      "title": "Nepalce adı ekleyin",
+      "body": "Nepalce ad için henüz ayrı bir alan yok. Adı açıklamanın başına Devanagari ile yazın, örneğin “नेपाली नाम: …”; bir inceleyen bunu kaydın adlarına ekleyecektir."
+    },
+    "date": {
+      "title": "Tarih ekleyin",
+      "body": "Ne zaman inşa edildiğini, kurulduğunu veya ilk kez kaydedildiğini belirtin. Yaklaşık bir tarih veya yüzyıl yeterlidir; bu bilgiyi veren kaynağı ekleyin."
+    },
+    "history": {
+      "title": "Tarihçe ve açıklama ekleyin",
+      "body": "Bildiklerinizi aşağıdaki açıklamaya kendi sözcüklerinizle yazın ve inceleyenlerin kontrol edebilmesi için nereden geldiğini belirtin."
+    },
+    "place": {
+      "title": "Konum ekleyin",
+      "body": "Yeri haritada işaretleyin veya ait olduğu yeri seçin."
+    },
+    "sources": {
+      "title": "Kaynak ekleyin",
+      "body": "Bu kaydın dayandığı kitaba, belgeye, araştırmaya veya web sitesine bağlantı verin."
+    },
+    "report": {
+      "title": "Sorun bildirin",
+      "body": "Açıklamanın başında, “Sorun:” ile başlayarak neyin yanlış olduğunu anlatın ve yapabiliyorsanız düzeltin. İnceleyenler herhangi bir şey değişmeden önce notunuzu okur."
+    }
+  },
+  "contributeLanguage": {
+    "recordLanguage": "Bu kaydın metninin dili",
+    "recordLanguageDefault": "İngilizce (varsayılan)",
+    "recordLanguageHelp": "Aşağıdaki alanları yazdığınız dil. İngilizce değilse seçin; örneğin Nepalce, Türkçe veya Osmanlı Türkçesi.",
+    "chipsLabel": "{field} için diğer diller",
+    "alsoIn": "Diğer diller",
+    "filled": "metin var",
+    "removeConfirm": "Girdiğiniz {language} metni kaldırılsın mı?",
+    "fieldIn": "{field}, {language}",
+    "placeholder": "{language} yazın"
+  },
+  "translationReview": {
+    "eyebrow": "Küratörlük",
+    "title": "Çeviri incelemesi",
+    "description": "Kişiler ve makine taslakları yayımlanmış kayıtların çevirilerini önerir. Bir inceleyen kabul edene kadar hiçbir şey yayımlanmaz; kendi önerinize siz karar veremezsiniz.",
+    "filterLabel": "Önerileri göster",
+    "filters": {
+      "pending": "Bekleyen",
+      "accepted": "Kabul edilen",
+      "rejected": "Reddedilen",
+      "all": "Tümü"
+    },
+    "loading": "Yükleniyor…",
+    "count": "{count, plural, =0 {Öneri yok} one {# öneri} other {# öneri}}",
+    "loadError": "Çeviri kuyruğu yüklenemedi.",
+    "retry": "Yeniden dene",
+    "empty": {
+      "pending": "İnceleme bekleyen bir şey yok.",
+      "other": "Burada öneri yok."
+    },
+    "fields": {
+      "description": "Açıklama",
+      "note": "Not",
+      "traditional_role": "Geleneksel rol",
+      "role_duty": "Rol ve görev",
+      "succession_rule": "Halefiyet kuralı",
+      "route_description": "Güzergâh açıklaması"
+    },
+    "source": "Kayıt metni",
+    "suggested": "Önerilen çeviri",
+    "origin": {
+      "human": "Katkıda bulunan",
+      "machine": "Makine taslağı ({engine})"
+    },
+    "status": {
+      "pending": "Bekliyor",
+      "accepted": "Kabul edildi",
+      "rejected": "Reddedildi"
+    },
+    "lengthWarning": "Çeviri özgün metinden çok daha kısa veya uzun. Eksik ya da fazla bir şey olmadığını kontrol edin.",
+    "suggestedBy": "{name} tarafından {date} tarihinde önerildi",
+    "decidedBy": "{status}: {name}, {date}",
+    "unknownUser": "bilinmeyen bir kullanıcı",
+    "noteLabel": "Kayıt için not (isteğe bağlı)",
+    "notePlaceholder": "Neden kabul ettiniz veya reddettiniz",
+    "ownHint": "Bunu siz önerdiniz; bu yüzden başka bir inceleyenin karar vermesi gerekir.",
+    "accept": "Kabul et ve yayımla",
+    "reject": "Reddet",
+    "working": "İşleniyor…",
+    "acceptedToast": "Çeviri kabul edildi ve yayımlandı.",
+    "rejectedToast": "Öneri reddedildi.",
+    "errors": {
+      "own_suggestion": "Kendi önerinize başka bir inceleyen karar vermelidir.",
+      "source_changed": "Kaydın metni bu öneriden sonra değişti. Öneriyi reddedin ve çeviriyi yeniden önerin.",
+      "not_pending": "Bu öneriye başka biri zaten karar verdi. Listeyi yenileyin.",
+      "forbidden": "Bir çeviriye yalnızca inceleyenler karar verebilir.",
+      "not_found": "Bu öneri artık yok.",
+      "generic": "Kararınız kaydedilemedi. Yeniden deneyin."
+    }
+  }
+}

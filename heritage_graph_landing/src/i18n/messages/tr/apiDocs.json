@@ -1,0 +1,60 @@
+{
+  "page": {
+    "title": "Herkese Açık API",
+    "intro": "Yayımlanmış HeritageGraph arşivi üzerinde salt okunur bir JSON API. Anahtar veya oturum açma gerekmez. Bekleyen, reddedilen ve yayımlanmamış kayıtlar döndürülmez.",
+    "baseUrl": "Temel URL",
+    "schema": "OpenAPI şeması",
+    "nav": "Uç noktalar",
+    "schemaHintPre": "JSON için",
+    "schemaHintPost": "ekleyin."
+  },
+  "card": {
+    "parameters": "Parametreler",
+    "name": "Ad",
+    "type": "Tür",
+    "description": "Açıklama",
+    "responseShape": "Yanıt biçimi"
+  },
+  "endpoints": {
+    "records": {
+      "title": "Kayıtlar",
+      "summary": "Yayımlanmış kataloğa göz atın ve arama yapın: bir sayfa kayıt kartı ve her kategorideki sonuç sayısı. Bu site bu uç nokta üzerine kuruludur.",
+      "params": {
+        "category": "İsteğe bağlı. Tüm kategoriler için boş bırakın. Bilinmeyen değerler 400 döndürür.",
+        "q": "İsteğe bağlı; adlarda (Nepalce etiketler dâhil) ve açıklamalarda metin araması.",
+        "has_image": "Yalnızca kaynağı belirtilmiş görseli olan kayıtlar.",
+        "sort": "Varsayılan name. recent, kategoriler genelinde en yeniden eskiye sıralar.",
+        "page": "1'den başlayan sayfa numarası.",
+        "page_size": "Varsayılan 24, en fazla 60. 600 sonuçtan derindeki sayfalar 400 döndürür: aramayı daraltın."
+      },
+      "notes": "counts, tüm kategorilerde geçerli q ve has_image değerlerini yansıtır. id, kaydın Wikidata QID'si varsa odur, yoksa yerel referansıdır; ref her zaman yerel referanstır."
+    },
+    "record": {
+      "title": "Kayıt",
+      "summary": "Yayımlanmış tek bir kayıt: anlatısı, katalog bilgileri, kaynağı belirtilmiş görselleri, kaynakları, ontoloji sınıfı ve yayımlanmış diğer kayıtlarla kabul edilmiş ilişkileri.",
+      "params": {
+        "id": "Bir Wikidata QID'si (Q1062530) veya yerel referans (hg-structure-12). Kanonik olmayan bir id, kanonik olana yönlendirilir (308)."
+      },
+      "notes": "Yayımlanmamış, kısıtlı ve bilinmeyen kayıtlar 404 döndürür. İlişkiler yalnızca diğer ucu da yayımlanmış olan kabul edilmiş iddialardan gelir."
+    },
+    "graph": {
+      "title": "Bilgi grafiği",
+      "summary": "İncelenmiş herkese açık bilgi grafiği; düğümler ve kenarlar olarak, ontoloji sınıfına göre türlenmiş ve bir iddiaya dayanan her kenar için köken bilgisiyle. Müze ve grafik görünümü bunu kullanır.",
+      "params": {
+        "include_lux": "Grafiğe bağlı Yale LUX koleksiyon kayıtlarını da döndürür. Varsayılan none.",
+        "node_limit": "Varsayılan 2000, en fazla 5000.",
+        "edge_limit": "Varsayılan 3000, en fazla 10000."
+      },
+      "notes": "Grafik değiştikçe yenilenen paylaşılan bir önbellekten sunulur; X-KG-Cache üst bilgisi hit, stale (yeniden oluşturulurken sunulan) veya built değerini verir. Aynı konu olduğu değerlendirilen kayıtlar tek düğümde birleştirilir."
+    },
+    "neighborhood": {
+      "title": "Komşuluk",
+      "summary": "Herkese açık grafikte bir kaynağa giren ve çıkan tüm kenarlar; bir düğümü genişletmek için.",
+      "params": {
+        "uri": "Kaynak IRI'si (grafikteki bir düğüm kimliği).",
+        "limit": "Varsayılan 50, en fazla 200.",
+        "include_lux": "Yale LUX kayıtlarına giden bağlantıları da izler."
+      }
+    }
+  }
+}

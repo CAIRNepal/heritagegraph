@@ -1,20 +1,29 @@
+"use client";
+
+import { useT } from "@/lib/use-t";
+
 export interface ApiParam {
   name: string;
   type: string;
   required?: boolean;
   description: string;
+  /** Message key for the description; `description` is the English text. */
+  descriptionKey?: string;
 }
 
 export interface Endpoint {
   id: string;
   title: string;
+  titleKey: string;
   path: string;
   summary: string;
+  summaryKey: string;
   params: ApiParam[];
   curl: string;
   fetch: string;
   response: string;
   notes?: string;
+  notesKey?: string;
 }
 
 interface CodeProps {
@@ -38,25 +47,26 @@ interface EndpointCardProps {
 }
 
 export function EndpointCard({ endpoint }: EndpointCardProps) {
+  const t = useT("apiDocs");
   return (
     <article id={endpoint.id} className="scroll-mt-24 border bg-background p-5 md:p-6">
-      <h2 className="text-2xl">{endpoint.title}</h2>
+      <h2 className="text-2xl">{t(endpoint.titleKey.replace("apiDocs.", ""))}</h2>
       <p className="mt-2 break-all font-mono text-sm text-accent">
         <span className="font-semibold">GET</span> {endpoint.path}
       </p>
-      <p className="mt-3 max-w-[65ch] text-muted-foreground">{endpoint.summary}</p>
+      <p className="mt-3 max-w-[65ch] text-muted-foreground">{t(endpoint.summaryKey.replace("apiDocs.", ""))}</p>
       {endpoint.notes ? (
-        <p className="mt-2 max-w-[65ch] text-sm text-muted-foreground">{endpoint.notes}</p>
+        <p className="mt-2 max-w-[65ch] text-sm text-muted-foreground">{endpoint.notesKey ? t(endpoint.notesKey.replace("apiDocs.", "")) : endpoint.notes}</p>
       ) : null}
 
-      <h3 className="label-caps mt-6 text-secondary">Parameters</h3>
+      <h3 className="label-caps mt-6 text-secondary">{t("card.parameters")}</h3>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b">
-              <th className="py-2 pr-4 font-semibold">Name</th>
-              <th className="py-2 pr-4 font-semibold">Type</th>
-              <th className="py-2 font-semibold">Description</th>
+              <th className="py-2 pr-4 font-semibold">{t("card.name")}</th>
+              <th className="py-2 pr-4 font-semibold">{t("card.type")}</th>
+              <th className="py-2 font-semibold">{t("card.description")}</th>
             </tr>
           </thead>
           <tbody>
@@ -67,7 +77,7 @@ export function EndpointCard({ endpoint }: EndpointCardProps) {
                   {p.required ? <span className="text-error"> *</span> : null}
                 </td>
                 <td className="py-2 pr-4 font-mono text-muted-foreground">{p.type}</td>
-                <td className="py-2 text-muted-foreground">{p.description}</td>
+                <td className="py-2 text-muted-foreground">{p.descriptionKey ? t(p.descriptionKey.replace("apiDocs.", "")) : p.description}</td>
               </tr>
             ))}
           </tbody>
@@ -79,7 +89,7 @@ export function EndpointCard({ endpoint }: EndpointCardProps) {
         <Code label="fetch">{endpoint.fetch}</Code>
       </div>
       <div className="mt-4">
-        <Code label="Response shape">{endpoint.response}</Code>
+        <Code label={t("card.responseShape")}>{endpoint.response}</Code>
       </div>
     </article>
   );

@@ -41,6 +41,8 @@ import {
 import type { OntologyClass, OntologyColumn } from "@/lib/ontology/types";
 import { apiFetch, getApiErrorMessage } from "@/lib/api-client";
 import { getPublicApiUrl } from "@/lib/api-base";
+import { useFormat } from '@/hooks/use-format';
+import { DATE_SHORT, formatDate } from '@/lib/format';
 
 // ---------------------------------------------------------------------------
 // CONSTANTS
@@ -149,6 +151,7 @@ function CellValue({
   column: OntologyColumn;
   value: any;
 }) {
+  const { locale } = useFormat();
   if (value === undefined || value === null || value === "") {
     return <span className="text-muted-foreground">—</span>;
   }
@@ -169,8 +172,7 @@ function CellValue({
       );
     case "date":
       try {
-        const d = new Date(value);
-        return <span>{isNaN(d.getTime()) ? String(value) : d.toLocaleDateString()}</span>;
+        return <span>{formatDate(locale, value, DATE_SHORT, String(value))}</span>;
       } catch {
         return <span>{String(value)}</span>;
       }

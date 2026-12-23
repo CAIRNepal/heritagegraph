@@ -6,6 +6,7 @@ Provides locale info and Bikram Sambat date data to the frontend.
 
 from datetime import date
 
+import languages
 from apps.heritage_data.bikram_sambat import (
     BS_MONTHS_EN,
     BS_MONTHS_NE,
@@ -29,9 +30,10 @@ def locale_info(request):
     Returns current locale, today's BS date, and available locales.
     Respects Accept-Language header.
     """
-    lang = request.GET.get("lang", get_language() or "en")
-    if lang not in ("en", "ne"):
-        lang = "en"
+    interface = languages.interface_codes()
+    lang = languages.canonical(request.GET.get("lang", get_language() or "")) or ""
+    if lang not in interface:
+        lang = languages.default_interface()
 
     activate(lang)
 
@@ -42,8 +44,15 @@ def locale_info(request):
         {
             "locale": lang,
             "available_locales": [
-                {"code": "en", "name": "English", "native_name": "English"},
-                {"code": "ne", "name": "Nepali", "native_name": "नेपाली"},
+                {
+                    "code": entry.code,
+                    "name": entry.name,
+                    "native_name": entry.native,
+                    "dir": entry.dir,
+                    "frozen": entry.interface == "frozen",
+                }
+                for entry in languages.all_languages()
+                if entry.code in interface
             ],
             "today": {
                 "ad": today.isoformat(),

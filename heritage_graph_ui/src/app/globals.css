@@ -324,6 +324,19 @@
   line-height: 1.7;
 }
 
+/*
+ * Right-to-left record content (ADR 0003). The interface stays left-to-right;
+ * only elements holding Ottoman Turkish text carry lang="ota" dir="rtl" (see
+ * src/lib/languages.ts). They get an Arabic-script face directly, since the
+ * inherited font-family was already resolved on an ancestor, and taller leading
+ * for the marks above and below the line. Letter-spacing breaks Arabic joining.
+ */
+:lang(ota):not(:lang(ota-Latn)) {
+  font-family: var(--font-arabic), var(--font-sans);
+  line-height: 1.9;
+  letter-spacing: normal;
+}
+
 
 /*
  * Editorial utilities (DESIGN.md typography):

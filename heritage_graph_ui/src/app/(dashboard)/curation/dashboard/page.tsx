@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
@@ -37,6 +38,7 @@ const API_BASE = getPublicApiUrl();
 const ROLE_LABELS: Record<string, string> = { community_reviewer: 'Community Reviewer', domain_expert: 'Domain Expert', expert_curator: 'Expert Curator' };
 
 export default function ReviewerDashboardPage() {
+  const { date } = useFormat();
   const { data: session } = useSession();
   const { isModerator } = useUserRoles();
   const router = useRouter();
@@ -213,7 +215,7 @@ export default function ReviewerDashboardPage() {
                         {activity.comment && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{activity.comment}</p>}
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                           <span>by @{activity.user}</span><span>·</span>
-                          <span>{new Date(activity.created_at).toLocaleDateString()}</span>
+                          <span>{date(activity.created_at)}</span>
                         </div>
                       </div>
                       <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />

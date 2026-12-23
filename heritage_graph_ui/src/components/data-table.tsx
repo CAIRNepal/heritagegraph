@@ -94,6 +94,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { useFormat } from '@/hooks/use-format';
 
 // ----- SCHEMA -----
 export const schema = z.object({
@@ -128,6 +129,11 @@ function DragHandle({ id }: { id: string }) {
 }
 
 // ----- COLUMNS -----
+function DateCell({ value, fallback }: { value?: string | null; fallback?: string }) {
+  const { date } = useFormat();
+  return <>{value ? date(value) : fallback}</>;
+}
+
 const columns: ColumnDef<z.infer<typeof schema>>[] = [
   {
     id: 'drag',
@@ -199,7 +205,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
   {
     accessorKey: 'created_at',
     header: 'Created At',
-    cell: ({ row }) => new Date(row.original.created_at).toLocaleDateString(),
+    cell: ({ row }) => <DateCell value={row.original.created_at} />,
   },
   {
     id: 'actions',
@@ -403,6 +409,7 @@ export function DataTable() {
 // ----- TABLE CELL VIEWER -----
 function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
   const isMobile = useIsMobile();
+  const { date } = useFormat();
 
   return (
     <Drawer direction={isMobile ? 'bottom' : 'right'}>
@@ -435,7 +442,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                   <div>
                     <p className="font-medium">Created At</p>
                     <p className="text-muted-foreground">
-                      {new Date(item.created_at).toLocaleDateString()}
+                      {date(item.created_at)}
                     </p>
                   </div>
                 </div>

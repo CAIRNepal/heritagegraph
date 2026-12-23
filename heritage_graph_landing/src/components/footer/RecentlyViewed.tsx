@@ -8,9 +8,11 @@ import { fetchCards } from "@/lib/client-records";
 import type { RecordCard } from "@/lib/heritage-record";
 import { clearRecent } from "@/lib/local-store";
 import { useLocalStore } from "@/lib/use-local-store";
+import { useT } from "@/lib/use-t";
 
 /** Footer strip of records the visitor opened recently; hidden when there are none. */
 export function RecentlyViewed() {
+  const t = useT("chrome");
   const { recent } = useLocalStore();
   const [resolved, setResolved] = useState<RecordCard[]>([]);
   const key = recent.join("|");
@@ -36,14 +38,14 @@ export function RecentlyViewed() {
     <section aria-labelledby="recently-viewed-title" className="border-b py-6">
       <div className="mb-3 flex items-center justify-between">
         <h2 id="recently-viewed-title" className="font-serif text-lg">
-          Recently viewed
+          {t("footer.recent.title")}
         </h2>
         <button
           type="button"
           onClick={clearRecent}
           className="text-sm text-muted-foreground hover:underline"
         >
-          Clear all
+          {t("footer.recent.clear")}
         </button>
       </div>
       <ul className="flex gap-4 overflow-x-auto pb-1">

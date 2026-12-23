@@ -1,4 +1,7 @@
+"use client";
+
 import { KATHMANDU, projector } from "@/lib/record-insights";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 interface LocatorMapProps {
@@ -17,6 +20,7 @@ const W = 640;
  * needs no map tiles, no script and no third-party request.
  */
 export function LocatorMap({ lat, lng, label, className }: LocatorMapProps) {
+  const t = useT("record.locator");
   const { height, project, outline } = projector(W);
   const [x, y] = project(lng, lat);
   const [kx, ky] = project(KATHMANDU.lng, KATHMANDU.lat);
@@ -28,7 +32,7 @@ export function LocatorMap({ lat, lng, label, className }: LocatorMapProps) {
     <svg
       viewBox={`-8 -40 ${W + 16} ${height + 56}`}
       role="img"
-      aria-label={`Map of Nepal marking ${label}`}
+      aria-label={t("label", { label })}
       className={cn("block h-auto w-full", className)}
     >
       <polygon points={outline} className="fill-surface-high stroke-outline" strokeWidth={1.25} strokeLinejoin="round" />

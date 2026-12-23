@@ -9,13 +9,17 @@ import { fetchMySubmissions } from "@/lib/dataset-submission/api";
 import type { DatasetSubmissionListItem } from "@/lib/dataset-submission/types";
 
 import { SubmissionStatusLabel } from "./ValidationReport";
+import { useLocale } from "next-intl";
+import { formatDateTime } from "@/lib/format";
 
-export function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+export function formatDate(iso: string, locale?: string): string {
+  // Callers outside a component may omit the locale; <html lang> follows the interface locale.
+  const lang = locale ?? (typeof document !== "undefined" ? document.documentElement.lang : "");
+  return formatDateTime(lang || "en", iso, iso);
 }
 
 export function MySubmissionsList() {
+  const locale = useLocale();
   const { data: session } = useSession();
   const [rows, setRows] = useState<DatasetSubmissionListItem[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -67,7 +71,7 @@ export function MySubmissionsList() {
                 <Link href={`/contribute/dataset/${r.id}`} className="font-medium underline">
                   {r.title}
                 </Link>
-                <span className="text-sm text-muted-foreground">{formatDate(r.created_at)}</span>
+                <span className="text-sm text-muted-foreground">{formatDate(r.created_at, locale)}</span>
               </div>
               <SubmissionStatusLabel status={r.status} />
             </li>

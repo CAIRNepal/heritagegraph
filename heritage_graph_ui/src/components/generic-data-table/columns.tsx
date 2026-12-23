@@ -34,18 +34,15 @@ import type {
   DataTableConfig,
 } from './types';
 import { culturalEntityViewHref } from '@/lib/knowledge/cultural-entity-view-href';
+import { useFormat } from '@/hooks/use-format';
 
 // ============================================
 // HELPER FUNCTIONS
 // ============================================
 
-function formatDate(dateString?: string): string {
-  if (!dateString) return '-';
-  try {
-    return new Date(dateString).toLocaleDateString();
-  } catch {
-    return dateString;
-  }
+function DateCell({ value }: { value?: string }) {
+  const { date } = useFormat();
+  return <>{value ? date(value) : '-'}</>;
 }
 
 export function getStatusColor(status?: string): string {
@@ -180,7 +177,7 @@ export const personColumns: ColumnDef<PersonRecord>[] = [
     header: 'Created',
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
-        {formatDate(row.original.created_at)}
+        <DateCell value={row.original.created_at} />
       </span>
     ),
   },
@@ -627,7 +624,7 @@ export const culturalEntityColumns: ColumnDef<CulturalEntityRecord>[] = [
     header: 'Created',
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
-        {formatDate(row.original.created_at)}
+        <DateCell value={row.original.created_at} />
       </span>
     ),
   },
@@ -636,7 +633,7 @@ export const culturalEntityColumns: ColumnDef<CulturalEntityRecord>[] = [
     header: 'Updated',
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
-        {formatDate(row.original.updated_at)}
+        <DateCell value={row.original.updated_at} />
       </span>
     ),
   },

@@ -27,6 +27,7 @@ import { RecordThumb } from '../exhibit/CollectionRail';
 import { MiniTimeline, NepalMiniMap } from '../exhibit/MiniViews';
 import { coordsOf, heroImageOf, placeOf, sizedImage, useExhibitWords, yearOf, type Connection } from '../exhibit/exhibit-utils';
 import { ImageAttribution } from '../ImageAttribution';
+import { useFormat } from '@/hooks/use-format';
 
 /** Edges that put the other record AT this one: what stands, happens or is kept here. */
 const HERE_PREDICATES = new Set([
@@ -170,6 +171,7 @@ export function RecordPanel({
   const tp = useTranslations('heritageMuseum.panel');
   const tr = useTranslations('heritageMuseum.record');
   const { t: ta, eraName, km } = useAtlasWords();
+  const { number } = useFormat();
   const words = useExhibitWords();
   const cfg = NODE_TYPE_CONFIG[node.nodeType];
   // A borrowed point is the containing record's; say so instead of printing it as this one's.
@@ -291,7 +293,7 @@ export function RecordPanel({
             {altitude != null ? (
               <>
                 <dt className="text-muted-foreground">{ta('altitude')}</dt>
-                <dd className="m-0">{ta('altitudeValue', { metres: roundAltitude(altitude).toLocaleString() })}</dd>
+                <dd className="m-0">{ta('altitudeValue', { metres: number(roundAltitude(altitude)) })}</dd>
               </>
             ) : null}
           </dl>

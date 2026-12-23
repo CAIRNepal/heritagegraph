@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
@@ -69,6 +70,7 @@ export default function ReviewQueuePage() {
 }
 
 function ReviewQueuePageInner() {
+  const { date } = useFormat();
   const { data: session } = useSession();
   const { isReviewer, isModerator, isLoading: rolesLoading } = useUserRoles();
   const router = useRouter();
@@ -249,7 +251,7 @@ function ReviewQueuePageInner() {
     };
     return <Badge variant="secondary" className={colors[category] || colors.other}>{category.charAt(0).toUpperCase() + category.slice(1)}</Badge>;
   };
-  const formatDate = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const formatDate = (d: string) => date(d, { year: 'numeric', month: 'short', day: 'numeric' });
   const formatUserName = (u: UserInfo) => `${u.first_name} ${u.last_name}`.trim() || u.username;
   const getRevisionInfo = (c: Contribution) => c.latest_revision ? `Rev. ${c.latest_revision.revision_number}` : '—';
 

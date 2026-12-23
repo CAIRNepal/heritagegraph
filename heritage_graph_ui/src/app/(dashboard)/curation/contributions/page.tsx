@@ -1,5 +1,7 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
+import { formatDate } from '@/lib/format';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -76,17 +78,18 @@ const STAT: Record<string, { label: string; cls: string }> = {
   pending_revision: { label: 'Revision', cls: 'bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary' },
 };
 
-function relDate(d: string) {
+function relDate(d: string, locale: string) {
   const days = Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
   if (days === 0) return 'Today';
   if (days === 1) return 'Yesterday';
   if (days < 7) return `${days}d ago`;
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDate(locale, d, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function initials(u: UserInfo) { return (u.first_name?.[0] || u.username[0]).toUpperCase(); }
 function fullName(u: UserInfo) { return `${u.first_name} ${u.last_name}`.trim() || u.username; }
 
 export default function ContributionQueuePage() {
+  const { locale } = useFormat();
   const { data: session } = useSession();
   const { isStaff, isReviewer, reviewerApplication, isLoading: rolesLoading, refetch: refetchRoles } =
     useUserRoles();
@@ -493,7 +496,7 @@ export default function ContributionQueuePage() {
                             </TableCell>
                             <TableCell>
                               <span className="flex items-center gap-1.5 text-sm text-primary dark:text-primary">
-                                <Calendar className="h-3.5 w-3.5" /> {relDate(c.created_at)}
+                                <Calendar className="h-3.5 w-3.5" /> {relDate(c.created_at, locale)}
                                 {c.days_in_review > 14 && <Badge variant="outline" className="text-[10px] text-warning border-warning/30">{c.days_in_review}d</Badge>}
                               </span>
                             </TableCell>

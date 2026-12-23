@@ -30,6 +30,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
+import languages
+from apps.cidoc_data import translations
 from apps.cidoc_data.list_visibility import published_metadata_q
 from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
@@ -439,6 +441,36 @@ def labels_of(obj: Any) -> dict[str, str]:
     return {str(k): _text(v) for k, v in raw.items() if _text(v)}
 
 
+def content_language_of(obj: Any) -> str:
+    """The registered tag of the record's own text, or "" when it states none."""
+    tag = _text(getattr(obj, "content_language", ""))
+    return languages.canonical(tag) if tag and languages.is_known(tag) else ""
+
+
+def translations_of(obj: Any) -> dict[str, dict[str, str]]:
+    """Published translations, ``{slot: {lang: text}}``, for this model's slots only.
+
+    Re-checked on the way out, so a row edited outside the serializers can
+    never put an unregistered tag or a stray slot into the public API.
+    """
+    raw = getattr(obj, "translations", None)
+    if not isinstance(raw, dict):
+        return {}
+    allowed = translations.translatable_fields(type(obj))
+    out: dict[str, dict[str, str]] = {}
+    for slot, by_lang in raw.items():
+        if slot not in allowed or not isinstance(by_lang, dict):
+            continue
+        kept = {
+            languages.canonical(str(lang)): _text(text)
+            for lang, text in by_lang.items()
+            if languages.is_known(str(lang)) and _text(text)
+        }
+        if kept:
+            out[slot] = kept
+    return out
+
+
 def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
     media = media_items(obj)
     labels = labels_of(obj)
@@ -454,6 +486,8 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
         "country": _text(getattr(obj, "country", "")),
         "name": _text(obj.name),
         "name_ne": labels.get("ne", ""),
+        "labels": labels,
+        "content_language": content_language_of(obj),
         "summary": _summary(kind, obj),
         "type": _text(getattr(obj, kind.type_field, "")) if kind.type_field else "",
         "location": _text(getattr(obj, kind.location_field, ""))
@@ -824,6 +858,33 @@ def long_text(kind: Kind, obj: Any) -> list[str]:
     return seen
 
 
+def paragraphs_by_language(kind: Kind, obj: Any) -> dict[str, list[dict[str, str]]]:
+    """The narrative in each language that has a published translation of it.
+
+    ``{lang: [{"text", "lang"}]}``. A field with no translation in ``lang`` keeps
+    its own text, tagged with the record's language, so a reader gets a whole
+    narrative and each paragraph says what language it is in.
+    """
+    own = content_language_of(obj)
+    translated = translations_of(obj)
+    langs = sorted({lang for by_lang in translated.values() for lang in by_lang})
+    out: dict[str, list[dict[str, str]]] = {}
+    for lang in langs:
+        seen: list[str] = []
+        paragraphs: list[dict[str, str]] = []
+        for field in kind.summary_fields:
+            original = _text(getattr(obj, field, ""))
+            text, tag = translated.get(field, {}).get(lang, ""), lang
+            if not text:
+                text, tag = original, own
+            if text and text not in seen:
+                seen.append(text)
+                paragraphs.append({"text": text, "lang": tag})
+        if any(p["lang"] == lang for p in paragraphs):
+            out[lang] = paragraphs
+    return out
+
+
 DEFAULT_LICENCE = "Record data: CC BY 4.0 (CAIR-Nepal). Images carry their own licences."
 LICENCE_LABELS = {
     "https://creativecommons.org/publicdomain/zero/1.0/": "CC0 1.0",
@@ -888,7 +949,6 @@ def versions(obj: Any) -> list[dict[str, Any]]:
 def record(kind: Kind, obj: Any) -> dict[str, Any]:
     qid = qids_for(kind.model, [obj.pk]).get(str(obj.pk))
     base = card(kind, obj, qid)
-    labels = labels_of(obj)
     updated = getattr(obj, "updated_at", None) or getattr(obj, "created_at", None)
     external = {}
     if qid:
@@ -899,8 +959,9 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
         external["wikipedia"] = wikipedia_url(dbpedia)
     return {
         **base,
-        "labels": labels,
+        "translations": translations_of(obj),
         "paragraphs": long_text(kind, obj),
+        "paragraphs_by_language": paragraphs_by_language(kind, obj),
         "facts": facts(kind, obj),
         "coordinates": coordinates(obj),
         "media": media_items(obj),

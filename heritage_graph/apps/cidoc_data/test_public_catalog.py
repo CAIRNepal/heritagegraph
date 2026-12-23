@@ -197,6 +197,50 @@ class PublicCatalogTest(APITestCase):
             self.assertEqual(self.get(f"{LIST}{ref}/").status_code, 404, ref)
 
 
+class PublicCatalogLanguageTest(APITestCase):
+    """The record states its own language and any published translations (ADR 0003)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.ota = Deity.objects.create(
+            name="Ayasofya",
+            status="accepted",
+            content_language="ota",
+            description="Ottoman inscription text",
+            translations={
+                "description": {"tr": "Osmanlica yazit", "xx": "unregistered", "en": " "},
+                "name": {"tr": "never exposed"},
+                "bogus_slot": {"tr": "never exposed"},
+            },
+        )
+        cls.plain = Deity.objects.create(name="Plain", status="accepted")
+
+    def test_record_states_content_language_and_clean_translations(self):
+        body = self.client.get(f"{LIST}hg-deity-{self.ota.pk}/").json()
+        self.assertEqual(body["content_language"], "ota")
+        self.assertEqual(body["translations"], {"description": {"tr": "Osmanlica yazit"}})
+
+    def test_cards_carry_content_language(self):
+        cards = self.client.get(f"{LIST}?category=deities").json()["results"]
+        by_name = {c["name"]: c for c in cards}
+        self.assertEqual(by_name["Ayasofya"]["content_language"], "ota")
+        self.assertEqual(by_name["Plain"]["content_language"], "")
+
+    def test_narrative_is_offered_in_each_translated_language(self):
+        body = self.client.get(f"{LIST}hg-deity-{self.ota.pk}/").json()
+        self.assertEqual(body["paragraphs"], ["Ottoman inscription text"])
+        self.assertEqual(
+            body["paragraphs_by_language"],
+            {"tr": [{"text": "Osmanlica yazit", "lang": "tr"}]},
+        )
+
+    def test_record_without_language_has_empty_defaults(self):
+        body = self.client.get(f"{LIST}hg-deity-{self.plain.pk}/").json()
+        self.assertEqual(body["content_language"], "")
+        self.assertEqual(body["translations"], {})
+        self.assertEqual(body["paragraphs_by_language"], {})
+
+
 class PublicCatalogLicenceTest(APITestCase):
     def test_record_without_data_source_licence_keeps_the_default_line(self):
         obj = Deity.objects.create(name="Plain Deity", status="accepted")

@@ -1,6 +1,7 @@
 "use client";
 
 import { History } from "lucide-react";
+import { useLocale } from "next-intl";
 import type { ContributorPresentation } from "@/lib/knowledge/entity-view-utils";
 import { formatDate } from "@/lib/knowledge/entity-view-utils";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ export function EntityProvenanceCard({
   contributor,
   className,
 }: EntityProvenanceCardProps) {
+  const locale = useLocale();
   const showUpdated = updatedAt && updatedAt !== createdAt;
   if (!createdAt && !contributor) {
     return null;
@@ -26,9 +28,9 @@ export function EntityProvenanceCard({
   const who = contributor?.label?.trim();
   const primaryLine =
     createdAt && who
-      ? `Created by ${who} on ${formatDate(createdAt)}`
+      ? `Created by ${who} on ${formatDate(locale, createdAt)}`
       : createdAt
-        ? `Created on ${formatDate(createdAt)}`
+        ? `Created on ${formatDate(locale, createdAt)}`
         : who
           ? `Contributor: ${who}`
           : null;
@@ -41,7 +43,7 @@ export function EntityProvenanceCard({
       </h3>
       {primaryLine ? <p className="text-sm text-foreground">{primaryLine}</p> : null}
       {showUpdated ? (
-        <p className="mt-1.5 text-xs text-muted-foreground">Updated {formatDate(updatedAt!)}</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">Updated {formatDate(locale, updatedAt!)}</p>
       ) : null}
       {contributor?.email ? (
         <p className="mt-1 truncate text-xs text-muted-foreground">{contributor.email}</p>

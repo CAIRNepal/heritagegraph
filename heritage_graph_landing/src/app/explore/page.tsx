@@ -1,6 +1,10 @@
+import { N } from "@/components/N";
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Search } from "lucide-react";
+import { T } from "@/components/T";
+import { Labelled, ExploreSearchField } from "./explore-labels";
 import { Poster } from "@/components/imdb/Poster";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { HgIcon } from "@/components/hg-icon";
@@ -8,7 +12,7 @@ import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES } from "@/lib/config";
 import { countryName } from "@/lib/countries";
 import { isHeritageCategory, type HeritageCategory } from "@/lib/heritage-record";
-import { PERIOD_LABELS, buildExploreHref, parseExploreParams } from "@/lib/explore-params";
+import { PERIOD_LABEL_KEYS, buildExploreHref, parseExploreParams } from "@/lib/explore-params";
 import type { BrowseResult } from "@/lib/record-source";
 import { recordSource } from "@/lib/record-source-instance";
 import { cn } from "@/lib/utils";
@@ -42,10 +46,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
     unavailable = true;
   }
 
-  const tab = (category: HeritageCategory | undefined, label: string, count?: number) => {
+  const tab = (category: HeritageCategory | undefined, label: ReactNode, key: string, count?: number) => {
     const active = category === params.category;
     return (
-      <li key={label}>
+      <li key={key}>
         <Link
           href={buildExploreHref({ ...params, category, page: 1 })}
           aria-current={active ? "page" : undefined}
@@ -57,7 +61,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           <span className="inline-flex items-center gap-2">
             <HgIcon name={category ? CATEGORY_ICON[category] : "heritage-site"} size={18} />
             {label}
-            {count !== undefined && <span className="tabular-nums opacity-70">{count.toLocaleString("en-US")}</span>}
+            {count !== undefined && <span className="tabular-nums opacity-70"><N value={count} /></span>}
           </span>
         </Link>
       </li>
@@ -68,44 +72,40 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
-      <h1 className="text-display">Explore</h1>
+      <h1 className="text-display">
+        <T k="explore.title" />
+      </h1>
 
       {/* A plain GET form: works without JavaScript and keeps the query in the URL. */}
       <form role="search" action="/explore" className="mt-8 flex max-w-2xl border border-outline bg-surface-low focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
+        <ExploreSearchField defaultValue={params.q}>
         {params.category && <input type="hidden" name="category" value={params.category} />}
         {params.place && <input type="hidden" name="place" value={params.place} />}
         {params.type && <input type="hidden" name="type" value={params.type} />}
         {params.period && <input type="hidden" name="period" value={params.period} />}
         {params.country && <input type="hidden" name="country" value={params.country} />}
-        <label htmlFor="explore-q" className="sr-only">
-          Search records
-        </label>
-        <input
-          id="explore-q"
-          name="q"
-          defaultValue={params.q}
-          placeholder="Search monuments, festivals, people…"
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none placeholder:text-muted-foreground"
-        />
+        </ExploreSearchField>
         <button type="submit" className="label-caps flex items-center gap-2 bg-primary-fill px-5 text-primary-fill-foreground">
-          <Search className="size-4" aria-hidden /> Search
+          <Search className="size-4" aria-hidden /> <T k="explore.search.button" />
         </button>
       </form>
 
-      <nav aria-label="Category" className="mt-8">
+      <Labelled as="nav" labelKey="explore.nav.category" className="mt-8">
         <ul className="flex flex-wrap gap-2">
-          {tab(undefined, "All", allCount)}
+          {tab(undefined, <T k="explore.tabs.all" />, "all", allCount)}
           {CATEGORIES.filter((c) => isHeritageCategory(c.slug)).map((c) =>
-            tab(c.slug as HeritageCategory, c.label, result?.counts[c.slug as HeritageCategory]),
+            tab(c.slug as HeritageCategory, <T k={`explore.categories.${c.slug}`} />, c.slug, result?.counts[c.slug as HeritageCategory]),
           )}
         </ul>
-      </nav>
+      </Labelled>
 
       {result && (result.countries.length > 0 || params.country) && (
-        <nav aria-label="Country" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="label-caps text-muted-foreground">Country</span>
+        <Labelled as="nav" labelKey="explore.nav.country" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="label-caps text-muted-foreground">
+            <T k="explore.country.heading" />
+          </span>
           <ul className="flex flex-wrap gap-2">
-            {[{ code: undefined as string | undefined, label: "All countries", count: undefined as number | undefined }, ...result.countries.map((c) => ({ code: c.code, label: countryName(c.code), count: c.count }))].map(
+            {[{ code: undefined as string | undefined, label: <T k="explore.country.all" /> as ReactNode, count: undefined as number | undefined }, ...result.countries.map((c) => ({ code: c.code, label: countryName(c.code) as ReactNode, count: c.count }))].map(
               ({ code, label, count }) => {
                 const active = code === params.country;
                 return (
@@ -121,19 +121,19 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                       )}
                     >
                       {label}
-                      {count !== undefined && <span className="tabular-nums opacity-70">{count.toLocaleString("en-US")}</span>}
+                      {count !== undefined && <span className="tabular-nums opacity-70"><N value={count} /></span>}
                     </Link>
                   </li>
                 );
               },
             )}
           </ul>
-        </nav>
+        </Labelled>
       )}
 
       {result && (params.place || params.type || params.period || params.country) && (
-        <ul aria-label="Active filters" className="mt-4 flex flex-wrap gap-2">
-          {[
+        <Labelled as="ul" labelKey="explore.filters.active" className="mt-4 flex flex-wrap gap-2">
+          {([
             params.country && {
               key: "country",
               label: countryName(params.country),
@@ -143,49 +143,56 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             params.type && { key: "type", label: params.type, href: buildExploreHref({ ...params, type: undefined, page: 1 }) },
             params.period && {
               key: "period",
-              label: PERIOD_LABELS[params.period],
+              label: <T k={PERIOD_LABEL_KEYS[params.period]} />,
               href: buildExploreHref({ ...params, period: undefined, page: 1 }),
             },
-          ]
-            .filter((f): f is { key: string; label: string; href: string } => !!f)
+          ] as (false | "" | undefined | { key: string; label: ReactNode; href: string })[])
+            .filter((f): f is { key: string; label: ReactNode; href: string } => !!f)
             .map((f) => (
               <li key={f.key}>
                 <Link href={f.href} className="label-caps inline-flex items-center gap-2 border bg-surface-high px-3 py-1">
                   {f.label}
-                  <span className="sr-only">Remove filter</span>
+                  <span className="sr-only">
+                    <T k="explore.filters.remove" />
+                  </span>
                   <span aria-hidden>x</span>
                 </Link>
               </li>
             ))}
-        </ul>
+        </Labelled>
       )}
 
       {result && (result.facets.place.length > 0 || result.facets.type.length > 0 || result.facets.period.length > 0) && (
         <details className="mt-4 border bg-surface-low" open={!!(params.place || params.type || params.period)}>
-          <summary className="label-caps cursor-pointer px-4 py-2">Narrow by place, type or period</summary>
+          <summary className="label-caps cursor-pointer px-4 py-2">
+            <T k="explore.facets.summary" />
+          </summary>
           <div className="grid gap-6 border-t p-4 sm:grid-cols-3">
             <FacetGroup
-              title="Place"
+              title={<T k="explore.facets.place" />}
+              labelKey="explore.facets.place"
               items={result.facets.place.map((f) => ({
-                label: f.value,
+                label: f.value as ReactNode,
                 count: f.count,
                 href: buildExploreHref({ ...params, place: f.value, page: 1 }),
                 active: f.value === params.place,
               }))}
             />
             <FacetGroup
-              title="Type"
+              title={<T k="explore.facets.type" />}
+              labelKey="explore.facets.type"
               items={result.facets.type.map((f) => ({
-                label: f.value,
+                label: f.value as ReactNode,
                 count: f.count,
                 href: buildExploreHref({ ...params, type: f.value, page: 1 }),
                 active: f.value === params.type,
               }))}
             />
             <FacetGroup
-              title="Period"
+              title={<T k="explore.facets.period" />}
+              labelKey="explore.facets.period"
               items={result.facets.period.map((f) => ({
-                label: PERIOD_LABELS[f.value],
+                label: <T k={PERIOD_LABEL_KEYS[f.value]} />,
                 count: f.count,
                 href: buildExploreHref({ ...params, period: f.value, page: 1 }),
                 active: f.value === params.period,
@@ -197,23 +204,25 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
       {unavailable ? (
         <div role="alert" className="mt-8 border border-error p-6">
-          <p className="font-serif text-xl">The collection is temporarily unavailable.</p>
+          <p className="font-serif text-xl"><T k="explore.unavailable.message" /></p>
           <Link href={buildExploreHref(params)} className="label-caps mt-3 inline-block border px-4 py-2 hover:bg-surface-high">
-            Try again
+            <T k="explore.unavailable.retry" />
           </Link>
         </div>
       ) : result && result.items.length === 0 ? (
         <div className="mt-8 border bg-surface-low p-8 text-center">
-          <p className="font-serif text-xl">No records found</p>
+          <p className="font-serif text-xl">
+            <T k="explore.empty.title" />
+          </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Try a different spelling, a shorter search, or another category.
+            <T k="explore.empty.hint" />
           </p>
         </div>
       ) : result ? (
         <>
           <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
-            {result.total} {result.total === 1 ? "record" : "records"}
-            {params.q && ` for “${params.q}”`}
+            <T k="explore.results.count" values={{ count: result.total }} />
+            {params.q && <>{" "}<T k="explore.results.forQuery" values={{ q: params.q }} /></>}
           </p>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {result.items.map((r) => (
@@ -234,20 +243,20 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           </ul>
 
           {result.totalPages > 1 && (
-            <nav className="mt-8 flex items-center justify-between" aria-label="Pagination">
+            <Labelled as="nav" labelKey="explore.nav.pagination" className="mt-8 flex items-center justify-between">
               {result.page > 1 ? (
                 <Link
                   href={buildExploreHref({ ...params, page: result.page - 1 })}
                   rel="prev"
                   className="label-caps border px-4 py-2 hover:bg-surface-high"
                 >
-                  Previous
+                  <T k="explore.pagination.previous" />
                 </Link>
               ) : (
                 <span />
               )}
               <span className="text-sm text-muted-foreground">
-                Page {result.page} of {result.totalPages}
+                <T k="explore.pagination.page" values={{ page: result.page, total: result.totalPages }} />
               </span>
               {result.page < result.totalPages ? (
                 <Link
@@ -255,12 +264,12 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   rel="next"
                   className="label-caps border px-4 py-2 hover:bg-surface-high"
                 >
-                  Next
+                  <T k="explore.pagination.next" />
                 </Link>
               ) : (
                 <span />
               )}
-            </nav>
+            </Labelled>
           )}
         </>
       ) : null}
@@ -269,31 +278,31 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 }
 
 interface FacetItem {
-  label: string;
+  label: ReactNode;
   count: number;
   href: string;
   active: boolean;
 }
 
-function FacetGroup({ title, items }: { title: string; items: FacetItem[] }) {
+function FacetGroup({ title, labelKey, items }: { title: ReactNode; labelKey: string; items: FacetItem[] }) {
   if (items.length === 0) return null;
   return (
-    <section aria-label={title}>
+    <Labelled as="section" labelKey={labelKey}>
       <h2 className="label-caps text-muted-foreground">{title}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {items.slice(0, 12).map((i) => (
-          <li key={i.label}>
+          <li key={i.href}>
             <Link
               href={i.href}
               aria-current={i.active ? "true" : undefined}
               className={cn("flex justify-between gap-3 py-1 hover:underline", i.active && "font-medium")}
             >
               <span className="truncate">{i.label}</span>
-              <span className="tabular-nums text-muted-foreground">{i.count.toLocaleString("en-US")}</span>
+              <span className="tabular-nums text-muted-foreground"><N value={i.count} /></span>
             </Link>
           </li>
         ))}
       </ul>
-    </section>
+    </Labelled>
   );
 }

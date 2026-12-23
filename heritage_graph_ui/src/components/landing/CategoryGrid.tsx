@@ -7,6 +7,7 @@ import { HgIcon, type HgIconName } from '@/components/hg-icon';
 import { useLandingData } from '@/hooks/use-landing-data';
 import { fetchCategoryCounts, type CategoryCounts, type LoadState } from '@/lib/landing-api';
 import { LANDING_CATEGORIES, landingCategoryHref, landingViewAllHref } from '@/lib/landing-routes';
+import { useFormat } from '@/hooks/use-format';
 
 const CATEGORY_ICON: Record<(typeof LANDING_CATEGORIES)[number], HgIconName> = {
   monuments: 'temple',
@@ -23,6 +24,7 @@ interface CategoryGridViewProps {
 
 export function CategoryGridView({ state }: CategoryGridViewProps) {
   const t = useTranslations('landingHome.categories');
+  const { number } = useFormat();
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-12 md:px-8">
@@ -54,7 +56,7 @@ export function CategoryGridView({ state }: CategoryGridViewProps) {
                       <span className="label-caps">{t(`items.${slug}`)}</span>
                     </span>
                     <span className="font-serif text-4xl">
-                      {(state.data[slug] ?? 0).toLocaleString('en-US')}
+                      {number(state.data[slug] ?? 0)}
                     </span>
                   </Link>
                 )}

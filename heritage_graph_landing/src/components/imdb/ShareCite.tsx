@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { RecordActions } from "@/components/imdb/RecordActions";
 import { CITATION_STYLES, formatCitation, type CitationStyle } from "@/lib/cite";
+import { useT } from "@/lib/use-t";
 
 interface ShareCiteProps {
   title: string;
@@ -26,6 +27,7 @@ const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:underline";
 
 /** Share (Web Share API, copy-link fallback) and Cite this (APA, MLA, Chicago). */
 export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceRemoved, version, citePath }: ShareCiteProps) {
+  const t = useT("record.share");
   const [status, setStatus] = useState("");
   const [citeOpen, setCiteOpen] = useState(false);
   const [style, setStyle] = useState<CitationStyle>("apa");
@@ -72,12 +74,12 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
     });
   };
 
-  async function copy(text: string, message: string) {
+  async function copy(text: string, messageKey: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setStatus(message);
+      setStatus(t(messageKey));
     } catch {
-      setStatus("Could not copy");
+      setStatus(t("copyFailed"));
     }
   }
 
@@ -91,13 +93,13 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
         if (e instanceof DOMException && e.name === "AbortError") return;
       }
     }
-    await copy(url, "Link copied");
+    await copy(url, "linkCopied");
   }
 
   return (
     <div ref={root} className="relative z-[35] flex flex-wrap items-center gap-2">
       <button type="button" className={BUTTON} onClick={share}>
-        Share
+        {t("share")}
       </button>
       <button
         ref={citeButton}
@@ -107,7 +109,7 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
         aria-controls="cite-panel"
         onClick={() => setCiteOpen((o) => !o)}
       >
-        Cite this
+        {t("cite")}
       </button>
       <div data-slot="record-actions" className="contents">
         {slug && <RecordActions slug={slug} />}
@@ -120,10 +122,10 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
         <div
           id="cite-panel"
           role="dialog"
-          aria-label="Cite this record"
+          aria-label={t("citeDialog")}
           className="absolute left-0 top-full md:left-auto md:right-0 mt-2 w-[min(32rem,calc(100vw-2.5rem))] max-h-[70svh] space-y-3 overflow-y-auto border bg-background p-4 text-foreground shadow-lg"
         >
-          <div role="group" aria-label="Citation style" className="flex gap-2">
+          <div role="group" aria-label={t("styleGroup")} className="flex gap-2">
             {CITATION_STYLES.map((s) => (
               <button
                 key={s.style}
@@ -139,15 +141,15 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
           <p className="whitespace-pre-wrap break-words font-sans text-sm">{citation()}</p>
           {sourceRemoved && (
             <p className="text-xs text-muted-foreground">
-              One source this record cited has been removed; the citation says so.
+              {t("sourceRemovedNote")}
             </p>
           )}
           <button
             type="button"
             className="border px-3 py-1 text-sm hover:underline"
-            onClick={() => copy(citation(), "Citation copied")}
+            onClick={() => copy(citation(), "citationCopied")}
           >
-            Copy citation
+            {t("copyCitation")}
           </button>
         </div>
       )}

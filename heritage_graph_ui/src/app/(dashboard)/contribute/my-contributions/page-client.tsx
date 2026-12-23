@@ -3,7 +3,7 @@
 import { IconArrowRight, IconChevronRight, IconMessage2, IconPencilPlus } from "@tabler/icons-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HgIcon, type HgIconName } from "@/components/hg-icon";
@@ -38,6 +38,7 @@ function inFilter(item: MyWorkItem, filter: Filter): boolean {
 
 function WorkRow({ item }: { item: MyWorkItem }) {
   const t = useTranslations("myContributions");
+  const locale = useLocale();
   const stage = asStage(item.stage);
   const attention = needsAttention(stage);
 
@@ -67,7 +68,7 @@ function WorkRow({ item }: { item: MyWorkItem }) {
       <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-start">
         <StageBadge stage={stage} />
         <span className="text-xs text-muted-foreground">
-          {t("submittedOn", { date: formatDay(item.submitted_at) })}
+          {t("submittedOn", { date: formatDay(locale, item.submitted_at) })}
         </span>
         <IconChevronRight
           aria-hidden

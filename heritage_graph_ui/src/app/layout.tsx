@@ -5,6 +5,7 @@ import {
   Geist_Mono,
   Noto_Sans_Devanagari,
   Noto_Serif_Devanagari,
+  Noto_Naskh_Arabic,
 } from 'next/font/google';
 import './globals.css';
 import NextAuthSessionProvider from './SessionProvider';
@@ -19,13 +20,14 @@ import { getLocale, getMessages } from 'next-intl/server';
 // which globals.css maps onto --font-sans / --font-serif.
 const jost = Jost({
   variable: '--font-jost',
-  subsets: ['latin'],
+  // latin-ext carries the Turkish letters (ğ ş İ ı) of the Turkish interface.
+  subsets: ['latin', 'latin-ext'],
   display: 'swap',
 });
 
 const cormorant = Cormorant_Garamond({
   variable: '--font-cormorant',
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   weight: ['500', '600', '700'],
   display: 'swap',
 });
@@ -48,6 +50,18 @@ const notoSerifDevanagari = Noto_Serif_Devanagari({
   subsets: ['devanagari'],
   weight: ['400', '600', '700'],
   display: 'swap',
+});
+
+// Arabic script, for record content in Ottoman Turkish (`ota`, right-to-left).
+// The interface is never Arabic-script, so this face is bound only to content
+// marked :lang(ota) in globals.css and is not preloaded; the browser fetches it
+// the first time such text is on screen.
+const notoNaskhArabic = Noto_Naskh_Arabic({
+  variable: '--font-arabic',
+  subsets: ['arabic'],
+  weight: ['400', '600'],
+  display: 'swap',
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -87,7 +101,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${jost.variable} ${cormorant.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}
+      className={`${jost.variable} ${cormorant.variable} ${geistMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable} ${notoNaskhArabic.variable}`}
       suppressHydrationWarning
     >
       <body

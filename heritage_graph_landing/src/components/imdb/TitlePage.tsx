@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RecordNarrative } from "@/components/RecordNarrative";
 import { DocumentariesSection } from "@/components/imdb/sections/DocumentariesSection";
 import { GallerySection } from "@/components/imdb/sections/GallerySection";
 import { PeopleSection } from "@/components/imdb/sections/PeopleSection";
@@ -14,37 +15,24 @@ import {
   HelpImprove,
   VisitorsAlsoExplored,
 } from "@/components/imdb/sections/ContextSection";
-import { SectionFrame as Frame } from "@/components/imdb/sections/SectionFrame";
+import { SectionFrame } from "@/components/imdb/RecordSectionFrame";
+import { T } from "@/components/T";
 import { WhereSection } from "@/components/imdb/sections/WhereSection";
 import type { HeritageRecord, RecordCard, RecordVersion } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
 import { placeOf } from "@/lib/record-insights";
 
-interface SectionFrameProps {
-  section: LayoutSection;
-  aside?: string;
-  children: React.ReactNode;
-}
-
-function SectionFrame({ section, aside, children }: SectionFrameProps) {
-  return (
-    <Frame id={section.id} title={section.title} aside={aside}>
-      {children}
-    </Frame>
-  );
-}
-
 interface RowsProps {
-  rows: { label: string; value: string }[];
+  rows: { labelKey: string; value: string }[];
 }
 
 function Rows({ rows }: RowsProps) {
   return (
     <dl className="divide-y border">
       {rows.map((d) => (
-        <div key={d.label} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-          <dt className="label-caps text-muted-foreground">{d.label}</dt>
+        <div key={d.labelKey} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+          <dt className="label-caps text-muted-foreground"><T k={d.labelKey} /></dt>
           <dd className="min-w-0 break-words">{d.value}</dd>
         </div>
       ))}
@@ -63,15 +51,15 @@ function SectionBody({ section, record }: SectionBodyProps) {
       const visit = record.visit;
       const visitRows = visit
         ? [
-            { label: "Held by", value: visit.holder },
-            { label: "Where", value: visit.room ?? "" },
-            { label: "Hours", value: visit.hours ?? "" },
-            { label: "Directions", value: visit.directions ?? "" },
+            { labelKey: "record.titlePage.heldBy", value: visit.holder },
+            { labelKey: "record.titlePage.room", value: visit.room ?? "" },
+            { labelKey: "record.titlePage.hours", value: visit.hours ?? "" },
+            { labelKey: "record.titlePage.directions", value: visit.directions ?? "" },
           ].filter((r) => r.value)
         : [];
       return (
         <SectionFrame section={section}>
-          <p className="max-w-[65ch] font-sans text-lg">{record.summary}</p>
+          <RecordNarrative narrative={record.narrative} part="lead" className="max-w-[65ch] font-sans text-lg" />
           {visitRows.length > 0 && <Rows rows={visitRows} />}
         </SectionFrame>
       );

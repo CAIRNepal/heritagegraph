@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/use-format';
 
 /**
  * Distribution of entity types in the public graph.
@@ -46,6 +47,7 @@ export function TypeHistogramChart({
   className?: string;
 }) {
   const t = useTranslations('dashboard.corpus');
+  const { number } = useFormat();
 
   // Real empty state. An empty histogram is a fact about the graph, not a
   // loading glitch, and it must not render as an axis with nothing on it.
@@ -76,7 +78,7 @@ export function TypeHistogramChart({
       <figcaption className="mb-4">
         <h3 className="text-sm font-semibold text-foreground">{t('histogramTitle')}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {t('histogramSubtitle', { total: total.toLocaleString() })}
+          {t('histogramSubtitle', { total: number(total) })}
         </p>
       </figcaption>
 
@@ -101,7 +103,7 @@ export function TypeHistogramChart({
                 className="min-w-[3.5rem] text-right font-mono text-xs tabular-nums text-muted-foreground"
                 title={t('histogramShare', { share: share.toFixed(1) })}
               >
-                {row.count.toLocaleString()}
+                {number(row.count)}
               </span>
             </li>
           );

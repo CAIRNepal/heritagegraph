@@ -80,11 +80,14 @@ export class AssistantError extends Error {
   readonly captcha: boolean;
   /** True when the assistant is switched off. */
   readonly off: boolean;
+  /** Message key in the `chat` area, set when the text is ours rather than the server's. */
+  readonly key: string | undefined;
 
-  constructor(message: string, flags: { captcha?: boolean; off?: boolean } = {}) {
+  constructor(message: string, flags: { captcha?: boolean; off?: boolean; key?: string } = {}) {
     super(message);
     this.captcha = flags.captcha ?? false;
     this.off = flags.off ?? false;
+    this.key = flags.key;
   }
 }
 
@@ -111,7 +114,9 @@ async function send(
     });
   } catch (err) {
     if (signal.aborted) throw err;
-    throw new AssistantError("Could not reach the assistant. Check your connection and try again.");
+    throw new AssistantError("Could not reach the assistant. Check your connection and try again.", {
+      key: "errors.network",
+    });
   }
   let body: Body = {};
   try {
@@ -124,15 +129,28 @@ async function send(
 
 function toError(status: number, body: Body): AssistantError {
   const detail = typeof body.detail === "string" ? body.detail : null;
-  if (status === 428) return new AssistantError("Please complete the check to continue.", { captcha: true });
-  if (status === 503) return new AssistantError(detail ?? "The assistant is switched off for now.", { off: true });
+  if (status === 428) {
+    return new AssistantError("Please complete the check to continue.", { captcha: true, key: "errors.check" });
+  }
+  if (status === 503) {
+    return new AssistantError(detail ?? "The assistant is switched off for now.", {
+      off: true,
+      key: detail ? undefined : "errors.off",
+    });
+  }
   if (status === 429) {
-    return new AssistantError(detail ?? "Too many messages. Please wait a moment and try again.");
+    return new AssistantError(detail ?? "Too many messages. Please wait a moment and try again.", {
+      key: detail ? undefined : "errors.rateLimit",
+    });
   }
   if (status === 400 || status === 413 || status === 415) {
-    return new AssistantError("The assistant could not process that message. Please rephrase it.");
+    return new AssistantError("The assistant could not process that message. Please rephrase it.", {
+      key: "errors.rejected",
+    });
   }
-  return new AssistantError("The assistant is temporarily unavailable. Please try again.");
+  return new AssistantError("The assistant is temporarily unavailable. Please try again.", {
+    key: "errors.unavailable",
+  });
 }
 
 async function ensureSession(signal: AbortSignal): Promise<string> {
@@ -186,7 +204,7 @@ export async function askAssistant(message: string, options: AskOptions = {}): P
       }
       if (status !== 200) throw toError(status, body);
       const content = (body.message as { content?: string } | undefined)?.content;
-      if (!content) throw new AssistantError("The assistant returned an empty reply. Please try again.");
+      if (!content) throw new AssistantError("The assistant returned an empty reply. Please try again.", { key: "errors.empty" });
       return {
         content,
         sources: Array.isArray(body.sources) ? (body.sources as AssistantSource[]) : [],
@@ -194,7 +212,9 @@ export async function askAssistant(message: string, options: AskOptions = {}): P
         story: parseStoryInfo(body.story),
       };
     }
-    throw new AssistantError("The assistant is temporarily unavailable. Please try again.");
+    throw new AssistantError("The assistant is temporarily unavailable. Please try again.", {
+      key: "errors.unavailable",
+    });
   } finally {
     done();
   }

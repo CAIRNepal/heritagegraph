@@ -21,6 +21,7 @@ import AuthButtons from '@/components/AuthButtons';
 import { BrandLockup } from '@/components/brand-lockup';
 import { BrandMark } from '@/components/brand-mark';
 import { CommandMenuTrigger } from '@/components/command-menu';
+import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { useHeroSearchInView } from '@/hooks/use-hero-search-in-view';
@@ -70,6 +71,8 @@ export function HeaderControls() {
           <CommandMenuTrigger variant="icon" />
         </div>
         {authed ? <NotificationBell /> : null}
+        {/* English and Turkish (ADR 0003). Below lg the switch lives in the menu. */}
+        <LanguageToggle className="hidden lg:inline-flex" />
         <ThemeToggle />
         <SiteCta />
         {authed ? <AuthButtons /> : null}

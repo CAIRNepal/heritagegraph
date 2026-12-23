@@ -26,6 +26,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { replayBrandMotion } from '@/lib/brand-motion';
 import { HgIcon, type HgIconName } from '@/components/hg-icon';
 import { Wordmark } from '@/components/wordmark';
+import { LanguageToggle } from '@/components/language-switcher';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -150,6 +151,19 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
                 </ul>
               </section>
             ))}
+
+            {/* Below lg the bar drops the language switch; it lives here instead.
+                (The sheet is portalled out of the bar, so this keys to the
+                viewport, as the bar's own switch does.) */}
+            <section aria-labelledby="menu-language" className="grid justify-items-start pt-6 lg:hidden">
+              <h2
+                id="menu-language"
+                className="label-caps mb-2.5 flex w-full items-center gap-3 text-muted-foreground after:h-px after:flex-1 after:bg-border"
+              >
+                {t('language')}
+              </h2>
+              <LanguageToggle />
+            </section>
           </nav>
         </SheetContent>
       </Sheet>

@@ -5,7 +5,7 @@ import asyncio
 import httpx
 import pytest
 
-from heritagegraph_mcp.llm import AnthropicLLM, LLMUnavailable, OpenAICompatibleLLM
+from heritagegraph_mcp.llm import AnthropicLLM, LLMUnavailable, OpenAICompatibleLLM, SamplingLLM
 
 
 def _openai(handler, **kw):
@@ -169,3 +169,28 @@ def test_make_llm_applies_the_retry_settings(monkeypatch):
         monkeypatch.setenv(k, v)
     llm = make_llm(Settings())
     assert (llm.retries, llm.max_wait) == (5, 20.0)
+
+
+class _Session:
+    def __init__(self, can_sample):
+        self.can_sample, self.sent = can_sample, []
+
+    def check_client_capability(self, capability):
+        return self.can_sample
+
+    async def create_message(self, **kwargs):
+        self.sent.append(kwargs)
+        return type("R", (), {"content": type("C", (), {"text": "SELECT 1"})()})()
+
+
+def test_sampling_is_not_requested_from_a_client_that_cannot_answer():
+    session = _Session(can_sample=False)
+    with pytest.raises(LLMUnavailable, match="does not support sampling"):
+        run(SamplingLLM(session, 7).complete("sys", "user"))
+    assert session.sent == []
+
+
+def test_sampling_request_travels_with_the_tool_call():
+    session = _Session(can_sample=True)
+    assert run(SamplingLLM(session, 7).complete("sys", "user")) == "SELECT 1"
+    assert session.sent[0]["related_request_id"] == 7

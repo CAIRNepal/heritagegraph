@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
+import { formatDate as formatDateIntl } from "@/lib/format";
 import { dataApiPath } from "@/lib/api-paths";
 
 import { useCallback, useEffect, useState } from "react";
@@ -71,13 +73,9 @@ const ISSUE_COLORS: Record<string, string> = {
   supersession: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
 };
 
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, locale: string): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return formatDateIntl(locale, iso, { year: "numeric", month: "short", day: "numeric" });
 }
 
 interface AlertCardProps {
@@ -88,6 +86,7 @@ interface AlertCardProps {
 }
 
 function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProps) {
+  const { locale } = useFormat();
   const link = alert.reconciled_link_detail;
   const [busy, setBusy] = useState(false);
 
@@ -139,7 +138,7 @@ function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProp
           )}
           <p className="text-xs text-muted-foreground">{alert.detail}</p>
           <p className="text-xs text-muted-foreground">
-            Detected: {formatDate(alert.detected_at)}
+            Detected: {formatDate(alert.detected_at, locale)}
           </p>
         </div>
         <Badge className={ISSUE_COLORS[alert.issue_type] ?? ""}>

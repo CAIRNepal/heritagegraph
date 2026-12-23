@@ -101,6 +101,7 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 import { useState } from 'react';
+import { useFormat } from '@/hooks/use-format';
 
 // --- 1. UPDATED SCHEMA TO MATCH API RESPONSE ---
 export const schema = z.object({
@@ -146,6 +147,11 @@ const fuzzyFilter: FilterFn<unknown> = (row, columnId, value, addMeta) => {
 };
 
 // --- 2. UPDATED COLUMNS DEFINITION ---
+function DateCell({ value, fallback }: { value?: string | null; fallback?: string }) {
+  const { date } = useFormat();
+  return <>{value ? date(value) : fallback}</>;
+}
+
 const columns: ColumnDef<z.infer<typeof schema>>[] = [
   {
     id: 'drag',
@@ -247,16 +253,11 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
   {
     accessorKey: 'created_at',
     header: 'Created At',
-    cell: ({ row }) => {
-      const date = new Date(row.original.created_at);
-      return date.toLocaleDateString();
-    },
+    cell: ({ row }) => <DateCell value={row.original.created_at} />,
     enableColumnFilter: true,
     filterFn: (row, columnId, value: string) => {
-      const cellValue = new Date(
-        row.getValue<string>(columnId)
-      ).toLocaleDateString();
-      return cellValue.includes(value);
+      // Match against the stored ISO date: the displayed text depends on the interface locale.
+      return String(row.getValue<string>(columnId) ?? '').includes(value);
     },
   },
   // Added Actions Button back for direct access
@@ -668,6 +669,7 @@ export function DataTable() {
 // --- 4. UPDATED DETAIL VIEWER ---
 function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
   const isMobile = useIsMobile();
+  const { date } = useFormat();
   const [open, setOpen] = useState(false);
 
   return (
@@ -746,7 +748,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                     <div>
                       <p className="font-medium">Created At</p>
                       <p className="text-muted-foreground">
-                        {new Date(item.created_at).toLocaleDateString()}
+                        {date(item.created_at)}
                       </p>
                     </div>
                      <div>

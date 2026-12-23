@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 
 import { BrandLockup } from "@/components/BrandLockup";
 import { RecentlyViewed } from "@/components/footer/RecentlyViewed";
 import { APP_URL } from "@/lib/config";
 import { FOOTER_COLUMNS } from "@/lib/footer-links";
+import { useT } from "@/lib/use-t";
 
 interface FooterLinkItemProps {
   href: string;
@@ -28,6 +31,7 @@ function FooterLinkItem({ href, label, className = "text-sm" }: FooterLinkItemPr
 const LEGAL_TITLE = "Legal";
 
 export function Footer() {
+  const t = useT("chrome");
   const columns = FOOTER_COLUMNS.filter((c) => c.title !== LEGAL_TITLE);
   const legal = FOOTER_COLUMNS.find((c) => c.title === LEGAL_TITLE)?.links ?? [];
 
@@ -42,10 +46,10 @@ export function Footer() {
         >
           <div>
             <h2 id="join-title" className="font-serif text-2xl md:text-3xl">
-              Help build the record
+              {t("footer.join.title")}
             </h2>
             <p className="mt-2 max-w-md text-pretty text-sm text-muted-foreground">
-              HeritageGraph is open data, built by its contributors. Add what you know, with a source.
+              {t("footer.join.body")}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -53,28 +57,27 @@ export function Footer() {
               href={`${APP_URL}/contribute`}
               className="label-caps inline-flex h-11 items-center bg-primary-fill px-5 text-primary-fill-foreground hover:bg-primary-container"
             >
-              Contribute
+              {t("footer.join.contribute")}
             </a>
             <a
               href={`${APP_URL}/auth/login`}
               className="label-caps inline-flex h-11 items-center border px-5 hover:border-foreground"
             >
-              Create an account
+              {t("footer.join.createAccount")}
             </a>
           </div>
         </section>
 
         <div className="grid gap-x-10 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
           <div className="max-w-sm sm:col-span-2 lg:col-span-1">
-            <Link href="/" aria-label="HeritageGraph home" className="inline-flex items-center gap-3">
-              <BrandLockup tagline="Connecting people, culture, and history" />
+            <Link href="/" aria-label={t("header.homeAria")} className="inline-flex items-center gap-3">
+              <BrandLockup tagline={t("footer.tagline")} />
             </Link>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
-              An open, sourced record of cultural heritage: its places, people, festivals and
-              traditions.
+              {t("footer.description")}
             </p>
             <p className="mt-5 text-sm text-muted-foreground">
-              A project of{" "}
+              {t("footer.projectOf")}{" "}
               <a
                 href="https://www.cair-nepal.org/"
                 className="font-medium text-foreground underline decoration-outline underline-offset-4 hover:decoration-foreground"
@@ -85,12 +88,12 @@ export function Footer() {
           </div>
 
           {columns.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <h2 className="label-caps text-foreground">{col.title}</h2>
+            <nav key={col.title} aria-label={t(col.titleKey)}>
+              <h2 className="label-caps text-foreground">{t(col.titleKey)}</h2>
               <ul className="mt-4 flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <FooterLinkItem href={l.href} label={l.label} />
+                    <FooterLinkItem href={l.href} label={t(l.labelKey)} />
                   </li>
                 ))}
               </ul>
@@ -100,13 +103,12 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t py-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} CAIR-Nepal. Record data is open under CC BY 4.0; images carry the
-            licence shown with each one. Nepali names appear where available.
+            {t("footer.copyright", { year: new Date().getFullYear() })}
           </p>
           {legal.length > 0 && (
-            <nav aria-label={LEGAL_TITLE} className="flex items-center gap-5">
+            <nav aria-label={t("footer.groups.legal")} className="flex items-center gap-5">
               {legal.map((l) => (
-                <FooterLinkItem key={l.label} href={l.href} label={l.label} className="text-xs" />
+                <FooterLinkItem key={l.label} href={l.href} label={t(l.labelKey)} className="text-xs" />
               ))}
             </nav>
           )}

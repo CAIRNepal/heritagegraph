@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import React, { useEffect, useCallback, useState } from 'react';
 import ReactFlow, {
   MiniMap,
@@ -158,6 +159,7 @@ const groupForms = (data: FormVersion[]) => {
 
 // Custom node component
 const CustomNode = ({ data }: { data: any }) => {
+  const { date } = useFormat();
   const statusColors = {
     draft: 'bg-muted text-foreground',
     submitted: 'bg-primary/10 text-primary',
@@ -207,7 +209,7 @@ const CustomNode = ({ data }: { data: any }) => {
         )}
         <div className="flex items-center mt-2 text-xs">
           <Clock className="w-3 h-3 mr-1" />
-          {data.timestamp.toLocaleDateString()}
+          {date(data.timestamp)}
         </div>
       </div>
     </div>
@@ -219,6 +221,7 @@ const nodeTypes = {
 };
 
 export default function FormVersionViewer() {
+  const { date } = useFormat();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(
@@ -720,7 +723,7 @@ export default function FormVersionViewer() {
                     <div>
                       <Label className="text-muted-foreground">Date</Label>
                       <p className="text-foreground">
-                        {selectedNode.data.timestamp.toLocaleDateString()}
+                        {date(selectedNode.data.timestamp)}
                       </p>
                     </div>
                   </div>
