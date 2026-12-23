@@ -33,6 +33,21 @@ _ROUTES: tuple[Route, ...] = (
     Route("knowledge.event", "/knowledge/event", "Events"),
     Route("knowledge.tradition", "/knowledge/tradition", "Traditions"),
     Route("knowledge.source", "/knowledge/source", "Sources"),
+    Route("knowledge.deity", "/knowledge/deity", "Deities"),
+    Route("stories", "/stories", "Story mode: the story library"),
+    Route("atlas", "/atlas", "Heritage Atlas (map)"),
+    Route("museum", "/heritage-museum", "Heritage Museum"),
+    Route("methods", "/methods", "Methods and data access"),
+    Route("team", "/team", "Team"),
+    Route("dashboard", "/dashboard", "Dashboard (signed in)"),
+    Route(
+        "contribute.mine",
+        "/contribute/my-contributions",
+        "My contributions (signed in)",
+    ),
+    Route("curation.review", "/curation/review", "Review queue (reviewers)"),
+    Route("leaderboard", "/leaderboard", "Contributor leaderboard"),
+    Route("account", "/account", "Account settings (signed in)"),
 )
 
 ROUTES_BY_ID: dict[str, Route] = {r.route_id: r for r in _ROUTES}
@@ -83,11 +98,28 @@ def record_route(ref: object, label: str, surface: str | None) -> Route | None:
     return None
 
 
+def story_mode_route(ref: object, label: str) -> Route | None:
+    """Story mode telling the story of one record (``/stories?tell=<ref>``).
+
+    Like :func:`record_route`, the caller must already know *ref* came from
+    retrieval; this checks the shape and builds the path.
+    """
+    if not isinstance(ref, str) or not RECORD_REF_RE.match(ref):
+        return None
+    name = (label or "").strip()[:120] or "this record"
+    return Route("tell", f"/stories?tell={ref}", f"Story of {name}", (("ref", ref),))
+
+
 def route_menu() -> str:
     """The route list shown to the model, one line per route."""
     lines = [f"- {r.route_id}: {r.label}" for r in _ROUTES]
     lines.append(
         "- record:<ref>: one record named in the graph excerpts, written with the "
         "ref shown beside it, for example `record:Q123`"
+    )
+    lines.append(
+        "- tell:<ref>: open story mode to hear the story of one record named in "
+        "the graph excerpts, for example `tell:Q123`; use it when the visitor asks "
+        "to hear or be told a story about that record"
     )
     return "\n".join(lines)

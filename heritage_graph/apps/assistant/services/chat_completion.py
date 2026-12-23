@@ -6,7 +6,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from apps.assistant.anchors import Anchor, resolve_anchor
-from apps.assistant.routes import Route, record_route, resolve_route, route_menu
+from apps.assistant.routes import (
+    ROUTES_BY_ID,
+    Route,
+    record_route,
+    resolve_route,
+    route_menu,
+    story_mode_route,
+)
 from apps.assistant.services.openrouter import openrouter_chat_completion
 from apps.assistant.services.retrieval import build_graph_context
 from apps.assistant.services.routing import model_id_for_tier, select_tier
@@ -178,17 +185,34 @@ def _missing_record_text(step: StoryStep) -> str:
     )
 
 
-def _story_turn(
-    messages: list[dict[str, str]],
-    story_pos: dict,
-    *,
-    authenticated: bool,
-    surface: str | None = None,
-) -> AssistantTurnResult:
+@dataclass(frozen=True, slots=True)
+class PreparedTurn:
+    """One turn up to the model call: the prompt and what the reply may resolve to.
+
+    Shared by the server-model chat and by the bring-your-own-key flow, where
+    the browser calls the visitor's model with this prompt. When ``notice`` is
+    set the turn needs no model call and ``notice`` is the reply.
+    """
+
+    system: str
+    messages: list[dict[str, str]]
+    sources: list[dict[str, str]]
+    last_user_text: str = ""
+    notice: str | None = None
+    # Story turns: where the visitor is, and the page the step links to. The
+    # page comes from the step, never from the model.
+    story: dict | None = None
+    story_route: Route | None = None
+    highlights: tuple[Anchor, ...] = ()
+
+
+def _prepare_story_turn(
+    messages: list[dict[str, str]], story_pos: dict, surface: str | None
+) -> PreparedTurn:
     story = get_story(story_pos["id"])
     step = story.step(story_pos["step"]) if story else None
     if story is None or step is None:  # the serializer checked; keep this defensive
-        return AssistantTurnResult("That story step is not available.", None, [])
+        return PreparedTurn("", [], [], notice="That story step is not available.")
     number = story_pos["step"]
     info = {
         "id": story.story_id,
@@ -200,8 +224,13 @@ def _story_turn(
     # Retrieval is the published-only view and is chosen by the story, not the visitor.
     graph_text, graph_sources = build_graph_context(step.query)
     if not graph_sources:
-        return AssistantTurnResult(
-            _missing_record_text(step), step.route, [], story=info
+        return PreparedTurn(
+            "",
+            [],
+            [],
+            notice=_missing_record_text(step),
+            story=info,
+            story_route=step.route,
         )
     # Link to the record itself when it is clearly the one the step is about and
     # this surface has a page for it; otherwise the step's listing page.
@@ -215,33 +244,124 @@ def _story_turn(
             for a in (resolve_anchor(i, surface) for i in step.anchors)
             if a is not None
         )
-    ua = _user_assistant_messages(messages)
-    model = model_id_for_tier(
-        select_tier(
-            last_user_len=len(_last_user_text(messages)),
-            messages=ua,
-            source_count=len(graph_sources),
-        )
-    )
-    raw_text, usage = openrouter_chat_completion(
-        model=model,
+    return PreparedTurn(
         system=_story_instructions(story, step, number, graph_text),
-        user_assistant_messages=ua,
-        max_tokens=_max_output_tokens(authenticated),
-        temperature=_temperature(),
-    )
-    # The model was told to write no trailer lines. If it does anyway, drop them:
-    # the page comes from the step, never from the model.
-    narration, _ = _parse_route_trailer(raw_text)
-    narration, _ = _parse_story_trailer(narration)
-    return AssistantTurnResult(
-        text=narration.strip() or "I could not form a response.",
-        route=route,
+        messages=_user_assistant_messages(messages),
         sources=graph_sources,
-        usage=usage,
+        last_user_text=_last_user_text(messages),
         story=info,
+        story_route=route,
         highlights=highlights,
     )
+
+
+def prepare_turn(
+    messages: list[dict[str, str]],
+    *,
+    story: dict | None = None,
+    surface: str | None = None,
+) -> PreparedTurn:
+    """Retrieve and build the prompt for the latest user message."""
+    if not messages:
+        return PreparedTurn("", [], [], notice="Please send a message first.")
+    last_q = _last_user_text(messages)
+    if not last_q:
+        return PreparedTurn(
+            "", [], [], notice="Please type a message so I can search the graph."
+        )
+    if story:
+        return _prepare_story_turn(messages, story, surface)
+    site = _read_grounding_copy()
+    # Retrieval is always the anonymous, published-only view, even for a signed-in
+    # caller: nothing the assistant says can include unpublished claims.
+    graph_text, graph_sources = build_graph_context(last_q)
+    ua = _user_assistant_messages(messages)
+    if not ua:
+        return PreparedTurn(
+            "", [], [], notice="I could not read the conversation. Try again."
+        )
+    return PreparedTurn(
+        system=_system_instructions_with_context(site, graph_text),
+        messages=ua,
+        sources=graph_sources,
+        last_user_text=last_q,
+    )
+
+
+def finish_turn(
+    raw_text: str,
+    prepared: PreparedTurn,
+    *,
+    surface: str | None = None,
+    usage: dict | None = None,
+) -> AssistantTurnResult:
+    """Turn a model reply into text plus a route and story offer from the registries."""
+    if prepared.story is not None:
+        # The model was told to write no trailer lines. If it does anyway, drop
+        # them: the page comes from the step, never from the model.
+        narration, _ = _parse_route_trailer(raw_text)
+        narration, _ = _parse_story_trailer(narration)
+        return AssistantTurnResult(
+            text=narration.strip() or "I could not form a response.",
+            route=prepared.story_route,
+            sources=prepared.sources,
+            usage=usage or {},
+            story=prepared.story,
+            highlights=prepared.highlights,
+        )
+    text, route_raw = _parse_route_trailer(raw_text)
+    text, story_raw = _parse_story_trailer(text)
+    route = (
+        resolve_route(route_raw)
+        or _record_from_trailer(route_raw, prepared.sources, surface)
+        or _story_mode_from_trailer(route_raw, prepared.sources)
+    )
+    offer = get_story(story_raw)
+    miss = bool((route_raw and route is None) or (story_raw and offer is None))
+    if miss:
+        logger.info("assistant dropped an unregistered route or story id")
+    return AssistantTurnResult(
+        text=text.strip() or "I could not form a response.",
+        route=route,
+        sources=prepared.sources,
+        usage=usage or {},
+        route_miss=miss,
+        story_offer=offer,
+    )
+
+
+def _story_mode_from_trailer(
+    raw: str | None, sources: list[dict[str, str]]
+) -> Route | None:
+    """``tell:<ref>`` opens story mode for a ref the retrieval step returned."""
+    if not raw or not raw.lower().startswith("tell:"):
+        return None
+    ref = raw.split(":", 1)[1].strip()
+    for src in sources:
+        if src.get("id") == ref:
+            return story_mode_route(ref, src.get("title", ""))
+    return None
+
+
+def allowed_routes(
+    sources: list[dict[str, str]], surface: str | None
+) -> dict[str, Route]:
+    """Every route a reply to this turn may name, keyed by the id the model writes.
+
+    The bring-your-own-key flow resolves the model's ``ROUTE:`` line in the
+    browser against this table, so the browser, like the server, only follows
+    paths the registry built.
+    """
+    table: dict[str, Route] = dict(ROUTES_BY_ID)
+    for src in sources:
+        ref = src.get("id", "")
+        record = record_route(ref, src.get("title", ""), surface)
+        if record is not None:
+            table[f"record:{ref}"] = record
+        telling = story_mode_route(ref, src.get("title", ""))
+        if telling is not None:
+            table[f"tell:{ref}"] = telling
+    return table
 
 
 def _max_output_tokens(authenticated: bool) -> int:
@@ -280,64 +400,31 @@ def run_assistant_turn(
     story: dict | None = None,
     surface: str | None = None,
 ) -> AssistantTurnResult:
-    if not messages:
-        return AssistantTurnResult("Please send a message first.", None, [])
-
-    last_q = _last_user_text(messages)
-    if not last_q:
+    prepared = prepare_turn(messages, story=story, surface=surface)
+    if prepared.notice:
         return AssistantTurnResult(
-            "Please type a message so I can search the graph.", None, []
+            prepared.notice,
+            prepared.story_route,
+            [],
+            story=prepared.story,
         )
-    if story:
-        return _story_turn(
-            messages, story, authenticated=authenticated, surface=surface
-        )
-    site = _read_grounding_copy()
-    # Retrieval is always the anonymous, published-only view, even for a signed-in
-    # caller: nothing the assistant says can include unpublished claims.
-    graph_text, graph_sources = build_graph_context(last_q)
-
-    system = _system_instructions_with_context(site, graph_text)
-    ua = _user_assistant_messages(messages)
-    if not ua:
-        return AssistantTurnResult(
-            "I could not read the conversation. Try again.", None, []
-        )
-
-    source_n = len(graph_sources)
     tier = select_tier(
-        last_user_len=len(last_q),
-        messages=ua,
-        source_count=source_n,
+        last_user_len=len(prepared.last_user_text),
+        messages=prepared.messages,
+        source_count=len(prepared.sources),
     )
     model = model_id_for_tier(tier)
     logger.info(
         "assistant tier=%s openrouter_model=%s sources=%s",
         tier.value,
         model,
-        source_n,
+        len(prepared.sources),
     )
     raw_text, usage = openrouter_chat_completion(
         model=model,
-        system=system,
-        user_assistant_messages=ua,
+        system=prepared.system,
+        user_assistant_messages=prepared.messages,
         max_tokens=_max_output_tokens(authenticated),
         temperature=_temperature(),
     )
-
-    text, route_raw = _parse_route_trailer(raw_text)
-    text, story_raw = _parse_story_trailer(text)
-    route = resolve_route(route_raw) or _record_from_trailer(
-        route_raw, graph_sources, surface
-    )
-    offer = get_story(story_raw)
-    if (route_raw and route is None) or (story_raw and offer is None):
-        logger.info("assistant dropped an unregistered route or story id")
-    return AssistantTurnResult(
-        text=text.strip() or "I could not form a response.",
-        route=route,
-        sources=graph_sources,
-        usage=usage,
-        route_miss=bool((route_raw and route is None) or (story_raw and offer is None)),
-        story_offer=offer,
-    )
+    return finish_turn(raw_text, prepared, surface=surface, usage=usage)

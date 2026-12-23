@@ -19,7 +19,7 @@ import {
   type StorySummary,
 } from '@/lib/stories/api';
 import { forgetProgress, loadProgress, type Progress } from '@/lib/stories/progress';
-import { getKey, loadSettings, saveSettings, DEFAULTS, type NarratorSettings } from '@/lib/stories/settings';
+import { getKey, hasKey, loadSettings, saveSettings, DEFAULTS, type NarratorSettings } from '@/lib/stories/settings';
 import { rankVoices } from '@/lib/stories/speech';
 import { archivalPrimaryButton, archivalSecondaryButton } from '@/lib/shell-styles';
 import { cn } from '@/lib/utils';
@@ -50,6 +50,7 @@ export function StoryLibrary({ tellRef }: { tellRef?: string }) {
   const [tellError, setTellError] = useState('');
   const started = useRef(false);
   const [sheet, setSheet] = useState(false);
+  const [sheetFocus, setSheetFocus] = useState<'own' | undefined>(undefined);
   const [prefs, setPrefs] = useState<NarratorSettings>(DEFAULTS);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
@@ -107,6 +108,15 @@ export function StoryLibrary({ tellRef }: { tellRef?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per arrival
   }, [tellRef]);
 
+  const ownKeySet = prefs.mode === 'own' && hasKey();
+  // A new telling falls back to the house narrator when "own" has no key yet.
+  const narratorName = ownKeySet
+    ? t('ownModelActive', { model: prefs.model || prefs.provider })
+    : prefs.mode === 'template'
+      ? t('narratorTemplate')
+      : prefs.mode === 'local'
+        ? t('narratorLocal')
+        : t('narratorHouse');
   const hero = stories?.slice(0, 4) ?? [];
   const rest = stories?.slice(4) ?? [];
 
@@ -116,6 +126,27 @@ export function StoryLibrary({ tellRef }: { tellRef?: string }) {
         <Eyebrow>{t('eyebrow')}</Eyebrow>
         <h1 className="mt-4 max-w-3xl font-serif text-5xl font-semibold leading-[1.05] md:text-6xl">{t('title')}</h1>
         <p className="mt-4 max-w-2xl text-lg text-story-ink-soft">{t('lead')}</p>
+        {/* Who tells a new story, and the way to tell it with the visitor's own key. */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="inline-flex items-center gap-2 text-sm text-story-ink-soft" aria-live="polite">
+            <HgIcon name="oral-history" size={18} className="text-primary" aria-hidden />
+            {t('toldBy', { name: narratorName })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={cn('gap-2', archivalSecondaryButton)}
+            onClick={() => {
+              if (prefs.mode !== 'own') setPrefs({ ...prefs, mode: 'own' });
+              setSheetFocus('own');
+              setSheet(true);
+            }}
+          >
+            <HgIcon name="settings" size={14} aria-hidden />
+            {ownKeySet ? t('changeOwnModel') : t('ownModel')}
+          </Button>
+        </div>
       </StoryContainer>
 
       {progress.length > 0 && (
@@ -188,10 +219,10 @@ export function StoryLibrary({ tellRef }: { tellRef?: string }) {
             ))}
           </ul>
         )}
-        <Button type="button" variant="outline" className={cn('mt-6', archivalSecondaryButton)} onClick={() => setSheet(true)}>
+        <Button type="button" variant="outline" className={cn('mt-6', archivalSecondaryButton)} onClick={() => { setSheetFocus(undefined); setSheet(true); }}>
           {t('narratorSettings')}
         </Button>
-        <NarratorSheet open={sheet} onOpenChange={setSheet} settings={prefs} onChange={(n) => { setPrefs(n); saveSettings(n); }} voices={voices} />
+        <NarratorSheet open={sheet} onOpenChange={setSheet} focus={sheetFocus} settings={prefs} onChange={(n) => { setPrefs(n); saveSettings(n); }} voices={voices} />
       </StoryContainer>
     </StoryShell>
   );

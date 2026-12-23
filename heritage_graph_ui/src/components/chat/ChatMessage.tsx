@@ -58,14 +58,24 @@ export function ChatMessage({ message, onStartStory }: ChatMessageProps) {
         className={cn(
           'max-w-[85%] px-3.5 py-2.5 text-[13px] leading-relaxed',
           isUser
-            ? 'bg-primary text-primary-foreground'
+            ? 'bg-primary-fill text-primary-fill-foreground'
             : 'bg-muted text-foreground'
         )}
       >
         <ParsedContent content={message.content} />
       </div>
 
-      {message.actions?.map((action) =>
+      {message.navigatedTo && (
+        <p role="status" className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <ArrowRight size={10} aria-hidden />
+          {t('navigated', { label: message.navigatedTo })}
+        </p>
+      )}
+
+      {message.actions
+        // The page the panel already opened needs no second button.
+        ?.filter((a) => !(a.type === 'navigate' && message.navigatedTo === a.label))
+        .map((action) =>
         action.type === 'story_offer' ? (
           onStartStory && (
             <button

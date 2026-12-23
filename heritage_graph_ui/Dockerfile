@@ -55,6 +55,8 @@ ARG NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL
 ARG NEXT_PUBLIC_SHOW_FORM_GRAPH
 # The hosted MCP server (/methods shows how to use it only when this is set).
 ARG NEXT_PUBLIC_MCP_URL
+# Extra model-provider origins for the bring-your-own-key CSP (next.config.ts).
+ARG BYOK_EXTRA_CONNECT_ORIGINS
 
 # Server-side placeholders (real values injected at runtime via compose environment).
 ENV NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
@@ -71,6 +73,7 @@ ENV NEXT_PUBLIC_CESIUM_ION_ACCESS_TOKEN=${NEXT_PUBLIC_CESIUM_ION_ACCESS_TOKEN:-}
 ENV NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL=${NEXT_PUBLIC_ATLAS_SHOW_ERROR_DETAIL:-false}
 ENV NEXT_PUBLIC_SHOW_FORM_GRAPH=${NEXT_PUBLIC_SHOW_FORM_GRAPH:-false}
 ENV NEXT_PUBLIC_MCP_URL=${NEXT_PUBLIC_MCP_URL:-}
+ENV BYOK_EXTRA_CONNECT_ORIGINS=${BYOK_EXTRA_CONNECT_ORIGINS:-}
 
 # `npm run build` runs prebuild (copy-cesium-assets + viz config). Do not use plain `next build`
 # without copying Cesium into public/cesium — Heritage Atlas would fail at runtime.

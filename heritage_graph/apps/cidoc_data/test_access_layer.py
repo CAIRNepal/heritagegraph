@@ -747,6 +747,7 @@ ROUTE_COVERAGE.update(
         "LodResourceView": "exempt: RDF store, PUBLIC graph only (projection gate)",
         "VoidDatasetView": "exempt: dataset description, no records",
         "chat_completion": "exempt: assistant corpus is the published catalog (test_public_surface_visibility)",
+        "chat_context": "exempt: same retrieval as chat_completion, published catalog only",
     }
 )
 
