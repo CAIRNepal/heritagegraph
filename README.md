@@ -89,6 +89,19 @@ make prod-up           # Start in production mode
 If you want to contribute :-) \
 Here is a guide for setting up frontend and backend.
 
+## Command line
+
+`hg` is the platform from a terminal, for people, scripts and AI agents. Install it with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv tool install "git+https://github.com/CAIRNepal/heritagegraph#subdirectory=cli"
+hg search nyatapola
+```
+
+From a checkout, `uv run --project cli hg --help` runs it without installing. Signing in needs server endpoints that are not released yet. See the [command line guide](guides/command-line.md).
+
+---
+
 ## 🖥️ Frontend
 
 The frontend is built with **Next.js** and uses **shadcn** components.

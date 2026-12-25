@@ -19,6 +19,7 @@ Only incremental feature and minor changes are allowed. Theme, brand, structure 
 | `documentation/`, `docs/`, `specs/` | Guides (index in [`DOCS.md`](DOCS.md)), design notes and ADRs, feature specs 001 to 007 |
 | `tests/`, `infra/`, `evaluation/` | E2E runners, proxy and DB config, gold data for `kg_evaluate` |
 | `heritagegraph_mcp/` | MCP server for AI assistants (Python 3.10+, its own `pyproject.toml` and venv, not in the Django requirements). Reads `graph/public` through the CARE SPARQL proxy. Guide: `heritagegraph_mcp/README.md` |
+| `cli/` | The `hg` command line (Python 3.11+, Typer, its own `pyproject.toml` and lockfile). Tests: `cd cli && uv run pytest`. Guide: `guides/command-line.md` |
 
 Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigraph; Redis is the cache and optional Celery broker.
 
