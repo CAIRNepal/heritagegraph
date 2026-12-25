@@ -22,8 +22,8 @@ Run:  python -m heritagegraph_mcp            (stdio, for local clients)
 import functools
 import hmac
 import inspect
-import re
 import logging
+import re
 import time
 from typing import Any, Dict, List, Optional
 
@@ -40,7 +40,15 @@ from .logs import log_call
 from .metrics import METRICS, outcome_of
 from .nlq import NLQueryEngine, simplify_rows
 from .ontology import OntologyIndex, compact
-from .platform import TIER_LABELS, RecordSources, provenance_tier, record_page_url, PlatformAPI, PlatformError, record_iri
+from .platform import (
+    TIER_LABELS,
+    PlatformAPI,
+    PlatformError,
+    RecordSources,
+    provenance_tier,
+    record_iri,
+    record_page_url,
+)
 from .qa_queries import build_registry
 from .ratelimit import DailyBudget, InflightTracker, TokenBucketLimiter, caller_key
 from .sparql_guard import QueryRejected, SparqlGuard
