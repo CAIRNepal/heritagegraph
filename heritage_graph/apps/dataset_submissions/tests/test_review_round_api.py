@@ -2,10 +2,10 @@
 
 from apps.heritage_data.models import Notification
 
-from ..models import DatasetSubmission, DatasetWithdrawalRequest
-from ..models import SubmissionStatus as S
-from ..transitions import transition
-from .test_upload_api import URL, DatasetSubmissionApiTests
+from apps.dataset_submissions.models import DatasetSubmission, DatasetWithdrawalRequest
+from apps.dataset_submissions.models import SubmissionStatus as S
+from apps.dataset_submissions.transitions import transition
+from apps.dataset_submissions.tests.test_upload_api import URL, DatasetSubmissionApiTests
 
 
 class ReviewRoundTests(DatasetSubmissionApiTests):
