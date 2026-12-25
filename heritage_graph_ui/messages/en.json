@@ -2637,6 +2637,25 @@
   },
   "datasetModeration": {
     "nav": "Dataset moderation",
+    "requestChanges": "Request changes",
+    "withdrawalsHeading": "Withdrawal requests",
+    "withdrawalNote": "Note on your decision for {title}",
+    "withdrawalApprove": "Take it down",
+    "withdrawalRefuse": "Keep it published",
+    "withdrawalError": "Could not load or decide withdrawal requests. Another moderator must decide your own.",
+    "commentSubject": "Record address (optional)",
+    "commentProperty": "Property (optional)",
+    "commentText": "What to fix",
+    "commentAdd": "Add a comment on one record",
+    "commentRemove": "Remove",
+    "attachmentsHeading": "Sent with the dataset",
+    "attachment": {
+      "review_summary": "Review summary",
+      "evidence": "Evidence",
+      "rights": "Rights"
+    },
+    "sendingBack": "Sending back…",
+    "changesDone": "Sent back to the contributor with your note.",
     "title": "Dataset moderation queue",
     "intro": "Datasets waiting for review, and approved datasets whose import failed. Oldest first.",
     "loading": "Loading the queue…",
@@ -2838,5 +2857,35 @@
       "chip": "Machine-written · not reviewed",
       "byline": "{model}, {date}"
     }
+  },
+  "device": {
+    "title": "Connect the command line",
+    "description": "Approve a sign-in you started with hg auth login.",
+    "codeLabel": "Code shown in your terminal",
+    "continue": "Continue",
+    "asking": "{client} is asking to use your account. It will be able to:",
+    "scopes": {
+      "read": "Read everything your account can read",
+      "contribute": "Create and edit your contributions, upload and comment",
+      "review": "Review contributions and resolve duplicates",
+      "moderate": "Approve or reject datasets, proposals and merge requests",
+      "admin": "Manage reviewer roles and users"
+    },
+    "warning": "Approve only if you started this yourself and the code matches your terminal.",
+    "approve": "Approve",
+    "deny": "Deny",
+    "approved": "Approved. You can return to your terminal.",
+    "denied": "Refused. Nothing was granted.",
+    "invalidCode": "That code is unknown or has expired."
+  },
+  "apiTokens": {
+    "title": "Command line access",
+    "description": "Sign-ins made with the hg command line.",
+    "empty": "No command line sign-ins.",
+    "meta": "Access: {scopes}. Expires {expires}.",
+    "revoke": "Revoke",
+    "revoked": "Access revoked.",
+    "confirmTitle": "Revoke this sign-in?",
+    "confirmDescription": "The tool using it will stop working at once."
   }
 }

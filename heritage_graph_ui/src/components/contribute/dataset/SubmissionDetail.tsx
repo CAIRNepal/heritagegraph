@@ -13,12 +13,13 @@ import type { DatasetSubmissionDetail } from "@/lib/dataset-submission/types";
 import { DatasetUploadForm, VALIDATION_POLL_MS } from "./DatasetUploadForm";
 import { formatDate } from "./MySubmissionsList";
 import { SubmissionStatusLabel, ValidationReport } from "./ValidationReport";
+import { WithdrawalPanel } from "./WithdrawalPanel";
 
 interface SubmissionDetailProps {
   id: string;
 }
 
-const CORRECTABLE = ["VALIDATION_FAILED", "REJECTED"];
+const CORRECTABLE = ["VALIDATION_FAILED", "CHANGES_REQUESTED", "REJECTED"];
 
 /** All contributed text is rendered as React text nodes, so it is escaped. */
 export function SubmissionDetail({ id }: SubmissionDetailProps) {
@@ -146,6 +147,24 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
         </Alert>
       ) : null}
 
+      {sub.status === "CHANGES_REQUESTED" ? (
+        <Alert>
+          <AlertDescription>
+            <span className="font-semibold">A moderator asked for changes. See the history below for the note.</span>
+            {sub.review_comments?.length ? (
+              <ul className="mt-2 list-disc pl-5">
+                {sub.review_comments.map((c, i) => (
+                  <li key={i}>
+                    {c.subject ? <span className="break-all font-mono">{c.subject} </span> : null}
+                    <span className="whitespace-pre-wrap">{c.comment}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {sub.status === "IMPORTED" ? (
         <Alert>
           <AlertDescription>
@@ -196,6 +215,8 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
       </section>
 
       {sub.validation_report && !checking ? <ValidationReport report={sub.validation_report} status={sub.status} /> : null}
+
+      {sub.status === "IMPORTED" && token ? <WithdrawalPanel id={sub.id} token={token} /> : null}
 
       <section aria-labelledby="ds-history" className="flex flex-col gap-2">
         <h2 id="ds-history" className="text-lg font-semibold">

@@ -4,6 +4,7 @@ export type SubmissionStatus =
   | "SUBMITTED"
   | "VALIDATION_FAILED"
   | "PENDING_REVIEW"
+  | "CHANGES_REQUESTED"
   | "REJECTED"
   | "APPROVED"
   | "IMPORTED"
@@ -15,6 +16,30 @@ export interface ShaclViolation {
   message: string;
   severity: string;
   value: string | null;
+}
+
+export interface ReviewComment {
+  subject: string;
+  property: string;
+  comment: string;
+}
+
+export type AttachmentName = "review_summary" | "evidence" | "rights";
+
+export interface SubmissionAttachment {
+  name: AttachmentName;
+  filename: string;
+  size: number;
+}
+
+export interface WithdrawalRequest {
+  id: string;
+  submission: string;
+  submission_title: string;
+  reason: string;
+  status: "pending" | "approved" | "refused";
+  decision_note: string;
+  created_at: string;
 }
 
 export interface NamespaceError {
@@ -83,6 +108,8 @@ export interface DatasetSubmissionListItem {
 }
 
 export interface DatasetSubmissionDetail extends DatasetSubmission {
+  review_comments?: ReviewComment[];
+  attachments?: SubmissionAttachment[];
   description: string;
   institution: string;
   licence: string;

@@ -80,10 +80,19 @@ Open your submission to see its status:
 
 - `PENDING_REVIEW`: waiting for a moderator.
 - `IMPORTED`: published. The records are public and credit your institution and licence.
+- `CHANGES_REQUESTED`: read the moderator's note, fix the file and resubmit.
 - `REJECTED`: read the moderator's reason.
 - `IMPORT_FAILED`: a moderator can retry; nothing is half published.
 - `VALIDATION_FAILED`: fix and resubmit.
 
 ## Resubmitting
 
-From a `VALIDATION_FAILED` or `REJECTED` submission, upload a corrected file and mark it as a resubmission (the API field is `resubmission_of`). Only your own failed or rejected submissions can be resubmitted. A file with exactly the same bytes as an earlier upload is refused, so the corrected file must differ.
+From a `VALIDATION_FAILED`, `CHANGES_REQUESTED` or `REJECTED` submission, upload a corrected file and mark it as a resubmission (the API field is `resubmission_of`). Only your own submissions in those states can be resubmitted. A file with exactly the same bytes as an earlier upload is refused, so the corrected file must differ.
+
+## Withdrawing a published dataset
+
+Ask with `hg submission withdraw <id> --reason "..."` (`POST .../{id}/withdrawal/`). A moderator decides and you are notified.
+
+## Files for the moderator
+
+With the dataset you can send three text files: a summary of what you checked, the evidence list and the rights statement (`hg submit --review-summary notes.md`; a pipeline run sends its `evidence.json` and `rights.json` by itself). Only you and moderators can read them. They are never published.

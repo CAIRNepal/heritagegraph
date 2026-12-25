@@ -74,6 +74,8 @@ urlpatterns = [
     path("api/v1/assistant/", include("apps.assistant.urls")),
     path("api/v1/stories/", include("apps.stories.urls")),
     path("api/v1/search/", include("apps.search.urls")),
+    # Device sign-in and API tokens for tools such as the hg command line
+    path("api/v1/auth/", include("apps.users.auth_urls")),
 
     # Authentication: Google is the only public login. Logout stays public-API.
     path("auth/logout/", LogoutView.as_view(), name="logout"),

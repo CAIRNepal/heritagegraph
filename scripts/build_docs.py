@@ -41,6 +41,9 @@ DOCS_MAP = [
 ]
 # docs/agents/ is tooling config for coding agents, not reader documentation.
 
+# Pages kept in the top-level guides/ directory, published beside docs/en/guides.
+ROOT_GUIDES = ["command-line.md"]
+
 
 # original repo file -> assembled file, used to rewrite links afterwards
 MAPPING: dict[Path, Path] = {}
@@ -106,6 +109,13 @@ def main() -> int:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
             MAPPING[src.resolve()] = dst.resolve()
+
+    for name in ROOT_GUIDES:
+        src = ROOT / "guides" / name
+        dst = OUT / "guides" / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        MAPPING[src.resolve()] = dst.resolve()
 
     rewrite_links()
 

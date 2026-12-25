@@ -1,4 +1,7 @@
 import { PUBLIC_API_URL } from "@/lib/config";
+import { parseTrailers, resolveRoute, resolveStoryOffer } from "./chat/assistant-reply";
+import { byokChat, type ByokMessage } from "./chat/byok-client";
+import type { ByokConfig } from "./chat/byok-store";
 
 const BASE = `${PUBLIC_API_URL}/api/v1/assistant`;
 const SESSION_HEADER = "X-HG-Chat-Session";
@@ -67,6 +70,8 @@ export interface AssistantReply {
   /** Only action types this client knows; others are ignored. */
   actions: AssistantAction[];
   story: StoryInfo | null;
+  /** Messages left in this conversation, when the server says. */
+  remaining?: number;
 }
 
 export interface AskOptions {
@@ -192,12 +197,91 @@ export async function askAssistant(message: string, options: AskOptions = {}): P
         sources: Array.isArray(body.sources) ? (body.sources as AssistantSource[]) : [],
         actions: (Array.isArray(body.actions) ? body.actions : []).filter(isKnownAction),
         story: parseStoryInfo(body.story),
+        ...remainingOf(body),
       };
     }
     throw new AssistantError("The assistant is temporarily unavailable. Please try again.");
   } finally {
     done();
   }
+}
+
+function remainingOf(body: Body): { remaining?: number } {
+  const left = (body.session as { remaining?: unknown } | undefined)?.remaining;
+  return typeof left === "number" ? { remaining: left } : {};
+}
+
+/** Messages of the visitor's own transcript sent to their model; matches the server's MAX_HISTORY. */
+const BYOK_HISTORY = 12;
+
+/**
+ * One turn on the visitor's own model. The server checks the session and limits
+ * and returns the prompt with the routes and stories a reply may name; the
+ * browser then calls the visitor's provider, so the key never reaches us.
+ */
+export async function askOwnModel(
+  message: string,
+  config: ByokConfig,
+  history: ByokMessage[],
+  options: AskOptions = {},
+): Promise<AssistantReply> {
+  const { signal, done } = withTimeout(options.signal, TIMEOUT_MS);
+  let body: Body | null = null;
+  try {
+    for (let attempt = 0; attempt < 2 && !body; attempt++) {
+      const token = await ensureSession(signal);
+      const res = await send(
+        "/context/",
+        {
+          method: "POST",
+          headers: { [SESSION_HEADER]: token },
+          body: JSON.stringify({
+            message,
+            context: { surface: "public" },
+            ...(options.story ? { story: options.story } : {}),
+          }),
+        },
+        signal,
+      );
+      if (res.status === 401 && res.body.code === "session_required" && attempt === 0) {
+        sessionToken = null;
+        continue;
+      }
+      if (res.status !== 200) throw toError(res.status, res.body);
+      body = res.body;
+    }
+  } finally {
+    done();
+  }
+  if (!body) throw new AssistantError("The assistant is temporarily unavailable. Please try again.");
+
+  const fixed = (Array.isArray(body.actions) ? body.actions : []).filter(isKnownAction);
+  const base = {
+    sources: Array.isArray(body.sources) ? (body.sources as AssistantSource[]) : [],
+    story: parseStoryInfo(body.story),
+    ...remainingOf(body),
+  };
+  if (typeof body.notice === "string" && body.notice) return { ...base, content: body.notice, actions: fixed };
+  if (typeof body.system !== "string" || !body.system) {
+    throw new AssistantError("The assistant is temporarily unavailable. Please try again.");
+  }
+  const raw = await byokChat({
+    config,
+    system: body.system,
+    messages: [...history.slice(-BYOK_HISTORY), { role: "user", content: message }],
+    maxTokens: 1200,
+    temperature: 0.25,
+    signal: options.signal,
+  });
+  const { text, route, story } = parseTrailers(raw);
+  // A story step's page comes from the step, never from the model.
+  if (base.story) return { ...base, content: text || "No response.", actions: fixed };
+  const table = <T,>(value: unknown) => (value && typeof value === "object" ? (value as Record<string, T>) : {});
+  const actions = [
+    resolveRoute(route, table<NavigateAction>(body.routes)),
+    resolveStoryOffer(story, table<StoryOfferAction>(body.stories)),
+  ].filter((a): a is NavigateAction | StoryOfferAction => isKnownAction(a));
+  return { ...base, content: text || "No response.", actions };
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

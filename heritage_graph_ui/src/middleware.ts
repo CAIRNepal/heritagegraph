@@ -16,6 +16,7 @@ function pathRequiresLogin(pathname: string): boolean {
     '/platform-admin',
     '/moderation',
     '/account',
+    '/device',
     '/progression',
     '/community/reviewer-request',
     // /contribute is gated in (dashboard)/contribute/layout.tsx (RequireAuth) so Edge

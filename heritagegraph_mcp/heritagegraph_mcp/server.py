@@ -22,6 +22,7 @@ Run:  python -m heritagegraph_mcp            (stdio, for local clients)
 import functools
 import hmac
 import inspect
+import re
 import logging
 import time
 from typing import Any, Dict, List, Optional
@@ -39,7 +40,7 @@ from .logs import log_call
 from .metrics import METRICS, outcome_of
 from .nlq import NLQueryEngine, simplify_rows
 from .ontology import OntologyIndex, compact
-from .platform import TIER_LABELS, RecordSources, provenance_tier, record_page_url
+from .platform import TIER_LABELS, RecordSources, provenance_tier, record_page_url, PlatformAPI, PlatformError, record_iri
 from .qa_queries import build_registry
 from .ratelimit import DailyBudget, InflightTracker, TokenBucketLimiter, caller_key
 from .sparql_guard import QueryRejected, SparqlGuard
@@ -129,6 +130,7 @@ class State:
             except OSError as e:
                 log.warning("graph profile not loaded (%s): %s", S.graph_profile, e)
         self.registry = build_registry(S.cq_file, S.query_packs)
+        self.platform = PlatformAPI(S.platform_api_url)
         self.store = LearnedStore(S.learned_store)
         self.store.register_approved(self.registry)
         deprecated = {i: self.ontology.terms[i].replaced_by for i in self.ontology.deprecated}
@@ -204,6 +206,20 @@ def _err(status: int, detail: str, **extra: Any) -> Dict[str, Any]:
     return {"error": True, "status_code": status, "detail": detail, **extra}
 
 
+# Contributor addresses are recorded in provenance; they never leave through a tool.
+_EMAIL = re.compile(r"(?:mailto:)?[A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+
+
+def redact_emails(value: Any) -> Any:
+    if isinstance(value, str):
+        return _EMAIL.sub("[email removed]", value) if "@" in value or "%40" in value else value
+    if isinstance(value, dict):
+        return {redact_emails(k): redact_emails(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact_emails(v) for v in value]
+    return value
+
+
 def guarded(bucket: str, cost: float = 1.0, admin: bool = False):
     """Auth + per-caller rate limit + in-flight cap around an async tool.
     The tool must take `ctx: Context` (FastMCP injects it)."""
@@ -212,7 +228,7 @@ def guarded(bucket: str, cost: float = 1.0, admin: bool = False):
         @functools.wraps(fn)
         async def wrapper(*args, **kwargs):
             started = time.monotonic()
-            result = await checked(*args, **kwargs)
+            result = redact_emails(await checked(*args, **kwargs))
             elapsed, outcome = time.monotonic() - started, outcome_of(result)
             METRICS.record(fn.__name__, outcome, elapsed)
             ctx = kwargs.get("ctx")
@@ -317,6 +333,11 @@ async def hg_ask(question: str, limit: int = 0, allow_generation: bool = True,
     st = state()
     llm = _llm_for(ctx)
     out = await st.engine.ask(question.strip(), llm, _limit(limit), allow_generation, summarize)
+    if not out.get("ok") and not out.get("sparql"):
+        # No model to write a query (or none that fits): offer what can be run as it is.
+        out["closest_queries"] = [
+            {**q.describe(), "score": round(score, 2)} for score, q in st.registry.rank(question, 5) if score > 0
+        ]
     return await anyio.to_thread.run_sync(annotate_records, out)
 
 
@@ -399,8 +420,79 @@ async def hg_search(text: str, limit: int = 25, ctx: Context = None) -> Dict[str
     the text, in any language. Returns IRIs to use with hg_describe or query parameters."""
     if not text.strip():
         return _err(400, "Empty search text.")
-    q = state().registry.get("find_entities")
+    st = state()
+    if st.platform.enabled:
+        try:
+            found = await _platform("GET", "search/", params={"q": text.strip(), "page_size": min(max(1, limit), 50)})
+        except PlatformError as e:
+            log.warning("platform search failed, using the graph: %s", e.detail)
+        else:
+            rows = [
+                {"name": h.get("title"), "kind": h.get("kind"), "ref": h.get("ref"), "iri": record_iri(h.get("ref")),
+                 "snippet": h.get("snippet"), "page": _page(h.get("url"))}
+                for h in found.get("results", [])
+            ]
+            return {"source": "platform search", "row_count": len(rows), "total": found.get("total"),
+                    "rows": rows, "did_you_mean": found.get("did_you_mean", [])}
+    q = st.registry.get("find_entities")
     return await _run(q.render({"text": text.strip(), "limit": min(max(1, limit), 200)}), 200)
+
+
+async def _platform(method: str, path: str, **kwargs: Any) -> Any:
+    return await anyio.to_thread.run_sync(functools.partial(state().platform.request, method, path, **kwargs))
+
+
+def _page(path: Optional[str]) -> Optional[str]:
+    return f"{S.site_url.rstrip('/')}{path}" if S.site_url and path else None
+
+
+async def _feed(method: str, path: str, **kwargs: Any) -> Dict[str, Any]:
+    try:
+        return await _platform(method, path, **kwargs)
+    except PlatformError as e:
+        return _err(e.status, e.detail)
+
+
+@mcp.tool()
+@guarded("read")
+async def hg_match(names: List[Dict[str, Any]], limit: int = 5, ctx: Context = None) -> Dict[str, Any]:
+    """Is each of these already in the graph? Give up to 100 items with name and, when known,
+    kind, place, lat and lon. Returns scored candidates with reasons. A match is a suggestion,
+    not proof, and no match does not mean absent."""
+    return await _feed("POST", "search/match/", json={"names": names, "limit": min(max(1, limit), 10)})
+
+
+@mcp.tool()
+@guarded("read")
+async def hg_gaps(kind: str, field: str = "", limit: int = 50, ctx: Context = None) -> Dict[str, Any]:
+    """Published records of one kind (monument, deity, festival, ...) that lack a fact,
+    with a count per field."""
+    params = {"kind": kind, "limit": _limit(limit), **({"field": field} if field else {})}
+    return await _feed("GET", "graph/gaps/", params=params)
+
+
+@mcp.tool()
+@guarded("read")
+async def hg_changes(since: str, kind: str = "", limit: int = 100, ctx: Context = None) -> Dict[str, Any]:
+    """Published records created or updated since a date (YYYY-MM-DD) or timestamp."""
+    params = {"since": since, "limit": _limit(limit), **({"kind": kind} if kind else {})}
+    return await _feed("GET", "graph/changes/", params=params)
+
+
+@mcp.tool()
+@guarded("read")
+async def hg_snapshot(ctx: Context = None) -> Dict[str, Any]:
+    """Download link, checksum and date of the whole public graph as N-Triples. Use it instead
+    of paging through the graph with queries."""
+    return await _feed("GET", "graph/snapshot/")
+
+
+@mcp.tool()
+@guarded("read")
+async def hg_connections(ref: str, depth: int = 2, ctx: Context = None) -> Dict[str, Any]:
+    """What is one or two steps from a record. Takes a reference (hg-monument-12) or its IRI."""
+    iri = record_iri(ref) or ref
+    return await _feed("GET", "cidoc/kg/neighborhood/", params={"uri": iri, "depth": min(max(1, depth), 2)})
 
 
 def record_info(iri: str) -> Dict[str, Any]:

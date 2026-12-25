@@ -17,6 +17,11 @@ Each feature is listed with:
 
 ## Authentication & Authorization
 
+### Command line sign-in and API tokens — Working
+
+- OAuth device flow with approval on `/device`; scoped, expiring `hgu_` tokens, listed and revoked on `/account`.
+- Code: `apps/users/tokens.py`, `token_auth.py`, `token_views.py`; tests: `apps/users/test_api_tokens.py`.
+
 ### Google OAuth Login — Working
 
 | Layer | Files |
@@ -459,3 +464,5 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 | WebSocket real-time updates | Planned | ASGI configured but no consumers |
 | Full-text search (Elasticsearch/Meilisearch) | Planned | Currently using Django ORM `icontains` |
 | Review system admin panel | Planned | ReviewerRole assignment via API only, no admin UI yet |
+- Public feeds for programs: graph snapshot, changes since a date, missing facts and batch name matching.
+- The `hg` command line as a local MCP server (`hg mcp serve`).

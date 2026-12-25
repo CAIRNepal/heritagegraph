@@ -28,6 +28,7 @@ export const STATUS_LABELS: Record<SubmissionStatus, string> = {
   SUBMITTED: "Being checked",
   VALIDATION_FAILED: "Failed validation",
   PENDING_REVIEW: "Waiting for review",
+  CHANGES_REQUESTED: "Changes requested",
   REJECTED: "Rejected",
   APPROVED: "Approved, import in progress",
   IMPORTED: "Published",

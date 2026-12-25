@@ -198,7 +198,7 @@ def _cache_put(token: str, claims: dict) -> None:
 
 def _is_foreign_token(token: str) -> bool:
     """True for bearer tokens clearly not Google's (let other backends try)."""
-    if token.startswith(("gho_", "ghp_", "ghu_", "ghs_", "github_pat_")):
+    if token.startswith(("hgu_", "gho_", "ghp_", "ghu_", "ghs_", "github_pat_")):
         return True
     parts = token.split(".")
     if len(parts) != 3:

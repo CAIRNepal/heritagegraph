@@ -127,8 +127,12 @@ describe('/ (landing home)', () => {
 
   it('adds no chat widget of its own; the shared layout provides the single assistant', () => {
     expect(html.toLowerCase()).not.toContain('chat');
-    const layout = readFileSync(path.join(APP_DIR, '(site)', 'layout.tsx'), 'utf8');
+    const layout = readFileSync(path.join(APP_DIR, 'layout.tsx'), 'utf8');
     expect(layout.match(/<ChatContextWrapper[\s>]/g)).toHaveLength(1);
+    // Group layouts must not mount their own: that remounts the panel on navigation.
+    for (const group of ['(site)', '(dashboard)']) {
+      expect(readFileSync(path.join(APP_DIR, group, 'layout.tsx'), 'utf8')).not.toContain('ChatContextWrapper');
+    }
     const page = readFileSync(path.join(APP_DIR, '(site)', 'page.tsx'), 'utf8');
     expect(page).not.toMatch(/chat/i);
   });

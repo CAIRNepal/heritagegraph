@@ -6,7 +6,7 @@
 
 Reading published records without signing in works against the public server: `hg search`, `hg find`, `hg record list` and `hg record view`.
 
-`hg auth login`, and so every command that needs an account, needs server endpoints that are not released yet. The same applies to `hg changes`, `hg gaps`, `hg snapshot` and the attachment, change request and withdrawal commands. Until the server is updated they answer "not found".
+`hg auth login`, and so every command that needs an account, needs server endpoints that are not deployed to the public server yet. The same applies to `hg changes`, `hg gaps`, `hg snapshot` and the attachment, change request and withdrawal commands. Until the server is updated they answer "not found".
 
 ## Install
 
@@ -102,6 +102,10 @@ hg api data/my-work/             # any endpoint
 | 7 | checks failed or questions are blocking |
 | 8 | still in progress |
 | 9 | offline, rate limited or server error |
+
+## How sign-in works
+
+Approval happens in the browser, and each sign-in gets a scoped token that expires. See [sign-in and tokens](../documentation/auth/COMMAND_LINE.md).
 
 ## Another server
 
