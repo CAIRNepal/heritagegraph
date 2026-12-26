@@ -186,21 +186,25 @@ else
     log_warn "RDF_SYNC_ENABLED is not 'true'; skipping triplestore bootstrap."
 fi
 
-# Identity resolution: singleton clusters for new rows, refresh duplicate candidates,
-# auto-merge high-confidence same-type label pairs. Runs on every deploy/restart;
-# skips work already done. Non-fatal so API always starts.
-log_info "Bootstrapping identity clusters (idempotent)..."
-python manage.py bootstrap_identity_clusters \
-    || log_warn "bootstrap_identity_clusters failed (continuing)."
-log_info "Running entity resolution (candidates + safe auto-merge)..."
-python manage.py refresh_identity_candidates --auto-merge \
-    || log_warn "refresh_identity_candidates --auto-merge failed (continuing)."
-
-log_info "Backfilling assertion provenance (idempotent)..."
-python manage.py backfill_assertion_provenance \
-    || log_warn "backfill_assertion_provenance failed (continuing)."
-python manage.py kg_rigor_audit \
-    || log_warn "kg_rigor_audit reported violations (see above)."
+# Upkeep whose cost grows with the number of records. It runs beside the server, so
+# the API answers at once instead of being down until every record was visited.
+# Idempotent and non-fatal.
+#
+# Merging duplicates is deliberately not here: refresh_identity_candidates and
+# merge_similar_identity_clusters compare every pair of names, and a name alone does
+# not prove identity (thousands of inventory records are called "Sivil Mimarlık
+# Örneği"). A curator runs them by hand, limited with --type-scope.
+(
+    log_info "Upkeep: identity clusters for new records..."
+    nice -n 10 python manage.py bootstrap_identity_clusters \
+        || log_warn "bootstrap_identity_clusters failed."
+    log_info "Upkeep: assertion provenance..."
+    nice -n 10 python manage.py backfill_assertion_provenance \
+        || log_warn "backfill_assertion_provenance failed."
+    nice -n 10 python manage.py kg_rigor_audit \
+        || log_warn "kg_rigor_audit reported violations (see above)."
+    log_info "Upkeep finished."
+) &
 
 # ================================================================
 # Start the application
