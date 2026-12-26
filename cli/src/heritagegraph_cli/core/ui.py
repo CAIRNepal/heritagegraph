@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 from typer.core import TyperGroup
 
 from .. import __version__
-from . import config
+from . import brand, config
 
 PANELS = {
     "Start here": ("auth", "status", "doctor", "help"),
@@ -23,7 +24,7 @@ PANELS = {
 }  # fmt: skip
 
 EXAMPLES = {
-    "search": ('hg search "Nyatapola temple"', 'hg search stupa --json'),
+    "search": ('hg search "Nyatapola temple"', "hg search stupa --json"),
     "find": ('hg find "Nyatapola" --kind monument', "hg find --file names.csv --json"),
     "submit": ("hg submit my_run --dry-run", "hg submit data.ttl --title Temples --licence cc-by"),
     "gaps": ("hg gaps --kind monument --missing point",),
@@ -41,7 +42,7 @@ GLOBAL_OPTIONS = {
 }
 
 EPILOG = (
-    "Global options, anywhere on the line: [bold]--json  --jq  --host  --no-input[/bold]\n\n"
+    "Global options go anywhere on the line, for example [bold]hg search stupa --json[/bold].\n\n"
     "For agents and scripts: [bold]hg help --json[/bold] lists every command, argument and exit code."
 )
 
@@ -77,21 +78,23 @@ def epilog_for(command: str) -> str | None:
 
 def home_data() -> dict:
     host = config.current_host()
+    signed_in = bool(config.get_token(host))
+    commands = [row for row in HOME_COMMANDS if not (signed_in and row[0] == "hg auth login")]
     return {
         "version": __version__,
         "host": host,
-        "signed_in": bool(config.get_token(host)),
-        "start": [{"command": c, "help": h} for c, h in HOME_COMMANDS],
+        "signed_in": signed_in,
+        "start": [{"command": c, "help": h} for c, h in commands],
     }
 
 
 def home(console: Console, data: dict) -> None:
-    console.print(f"[bold]HeritageGraph[/bold] [dim]hg {data['version']}[/dim]")
+    brand.show_banner(console)
     state = "[green]signed in[/green]" if data["signed_in"] else "[yellow]not signed in[/yellow]"
-    console.print(f"{data['host']}  {state}\n", soft_wrap=True)
-    table = Table(box=None, show_header=False, pad_edge=False)
-    table.add_column(style="bold cyan", no_wrap=True)
+    console.print(f"\n  [hg.muted]hg {data['version']}[/]  {data['host']}  {state}\n", soft_wrap=True)
+    table = Table(box=None, show_header=False, padding=(0, 2))
+    table.add_column(style="hg.command", no_wrap=True)
     table.add_column()
     for row in data["start"]:
-        table.add_row(row["command"], row["help"])
+        table.add_row(escape(row["command"]), row["help"])
     console.print(table)

@@ -11,23 +11,45 @@ from typer.main import get_command
 
 from .commands import api, auth, dates, mcp, misc, operations, records, refs, remote, runs, submit  # noqa: F401
 from .commands.tree import CONTEXT, Tree
-from .core import config, errors, ui
+from .core import brand, config, errors, ui
 from .core.errors import HgError
 from .core.output import emit, emit_error
 from .core.state import options, take_global_options
 
 HELP = """HeritageGraph from the command line.
 
-Sign in with 'hg auth login'. Every command takes --json, --jq, --host and --no-input.
+Sign in with 'hg auth login'. Run 'hg doctor' if something does not work.
 """
+GLOBAL = "Global options"
 MODULES = (auth, records, dates, submit, remote, misc, api, mcp)
 
 
+def _print_version(wanted: bool) -> None:
+    if wanted:
+        misc.version()
+        raise typer.Exit()
+
+
+def root(
+    version: bool = typer.Option(
+        False, "--version", "-V", callback=_print_version, is_eager=True, help="The installed version."
+    ),
+    json: bool = typer.Option(False, "--json", help=ui.GLOBAL_OPTIONS["--json"], rich_help_panel=GLOBAL),
+    jq: str = typer.Option("", "--jq", metavar="FILTER", help=ui.GLOBAL_OPTIONS["--jq FILTER"], rich_help_panel=GLOBAL),
+    host: str = typer.Option("", "--host", metavar="URL", help=ui.GLOBAL_OPTIONS["--host URL"], rich_help_panel=GLOBAL),
+    no_input: bool = typer.Option(False, "--no-input", help=ui.GLOBAL_OPTIONS["--no-input"], rich_help_panel=GLOBAL),
+) -> None:
+    # Declared so help and completion list them; take_global_options has already read them.
+    pass
+
+
 def build() -> typer.Typer:
+    brand.style_help()
     app = typer.Typer(
         help=HELP, epilog=ui.EPILOG, rich_markup_mode="rich", context_settings=CONTEXT,
         no_args_is_help=True, pretty_exceptions_enable=False, cls=ui.OrderedGroup,
     )  # fmt: skip
+    app.callback(help=HELP, epilog=ui.EPILOG)(root)
     tree = Tree(app)
     for module in MODULES:
         for name, function in module.COMMANDS.items():

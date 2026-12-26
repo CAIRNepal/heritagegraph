@@ -8,17 +8,20 @@ import sys
 import webbrowser
 
 import typer
+from rich.markup import escape
+from rich.table import Table
 
 from .. import __version__
 from ..client.http import Client
 from ..core import config, errors, prompts, ui
 from ..core.errors import HgError
-from ..core.output import emit, note, rows_of
+from ..core.output import details, emit, note, render, rows_of
 from ..core.state import options
 from . import refs, runs
+from .records import record_url
 
 SETTINGS = {"host": "current_host"}
-CURATOR_PAGES = {"queue": "/curation/review", "tokens": "/account", "notifications": "/notifications", "home": "/"}
+CURATOR_PAGES = {"queue": "/curation/review", "tokens": "/account", "notifications": "/dashboard", "home": "/"}
 
 
 def status():
@@ -46,7 +49,26 @@ def status():
         else:
             total = found.get("count", len(rows)) if isinstance(found, dict) else len(rows)
             overview[name] = {"count": total, "latest": rows[:5]}
-    emit("status", overview)
+    emit("status", overview, human=lambda console: _show_status(console, overview))
+
+
+def _show_status(console, overview: dict) -> None:
+    summary, lists = {}, {}
+    for name, value in overview.items():
+        if isinstance(value, dict) and "error" in value:
+            summary[name] = f"unavailable: {value['error']}"
+        elif isinstance(value, dict) and "latest" in value:
+            summary[name] = value["count"]
+            if value["latest"]:
+                lists[name] = value["latest"]
+        elif isinstance(value, dict) and len(value) == 1:  # {"unread_count": 3}
+            summary[name] = next(iter(value.values()))
+        else:
+            summary[name] = value
+    details(console, summary)
+    for name, rows in lists.items():
+        console.print(f"\n[hg.title]{escape(name.replace('_', ' ').capitalize())}[/]")
+        render(rows)
 
 
 def open_page(
@@ -54,21 +76,13 @@ def open_page(
     no_browser: bool = typer.Option(False, "--no-browser", help="Only print the address."),
 ):
     """Open the web page for something."""
-    web = os.environ.get("HG_WEB_URL") or config.load().get("web_url")
-    if not web:
-        host = config.current_host()
-        if "localhost" in host or "127.0.0.1" in host:
-            web = "http://localhost:3000"
-        else:
-            web = host.replace("://api.", "://", 1)
+    host = config.current_host()
     if what in CURATOR_PAGES:
-        path = CURATOR_PAGES[what]
+        url = config.app_url(host, CURATOR_PAGES[what])
     elif what.startswith("/") and not what.startswith("//"):
-        path = what
+        url = config.app_url(host, what)
     else:
-        ref = refs.parse(what)
-        path = f"/knowledge/{ref.kind}/{ref.token}"
-    url = web.rstrip("/") + path
+        url = record_url(host, refs.parse(what))
     if not no_browser and prompts.interactive():
         webbrowser.open(url)
     emit("open", {"url": url}, human=lambda c: c.print(url, soft_wrap=True))
@@ -149,6 +163,13 @@ def doctor():
         check("server", True, host)
     except HgError as exc:
         check("server", False, f"{host}: {exc.message}", "hg config set host <address>")
+    try:
+        Client(host, anonymous=True).get("auth/tokens/")
+        can_sign_in = True
+    except HgError as exc:  # asking for a sign-in is the healthy answer
+        can_sign_in = exc.exit_code == errors.NOT_SIGNED_IN
+    check("browser sign-in", can_sign_in, "supported" if can_sign_in else "not offered by this server",
+          "The server needs an update; reading works without an account.")  # fmt: skip
     if token:
         try:
             me = Client(host).get("data/user/me/")
@@ -156,7 +177,7 @@ def doctor():
         except HgError as exc:
             check("sign-in", False, exc.message, "hg auth login")
     else:
-        check("sign-in", False, "not signed in", "hg auth login")
+        check("sign-in", False, "not signed in", "hg auth login" if can_sign_in else "")
     check("token storage", config._keyring() is not None, "system keyring" if config._keyring() else "file",
           "No keyring here; the token is kept in a file only you can read.")  # fmt: skip
     try:
@@ -164,9 +185,33 @@ def doctor():
         check("run commands", True, "available")
     except HgError as exc:
         check("run commands", False, "heritagegraph-skills not installed", exc.command)
-    emit("doctor", checks)
+    emit("doctor", checks, human=lambda console: _show_checks(console, checks))
     if not all(c["ok"] for c in checks if c["check"] in ("python", "server")):
         raise typer.Exit(errors.FAILURE)
+
+
+def _show_checks(console, checks: list[dict]) -> None:
+    table = Table(box=None, show_header=False, pad_edge=False, padding=(0, 2, 0, 0))
+    table.add_column(no_wrap=True)
+    table.add_column(style="bold", no_wrap=True)
+    table.add_column(overflow="fold")
+    for row in checks:
+        table.add_row("[green]ok[/]" if row["ok"] else "[hg.error]no[/]", row["check"], escape(row["detail"]))
+        if row.get("fix"):
+            table.add_row("", "", f"[hg.label]Fix:[/] {escape(row['fix'])}")
+    console.print(table)
+
+
+def _show_commands(console, rows: list[dict]) -> None:
+    """Every command, under the same headings as ``hg --help``."""
+    width = max(len(r["command"]) for r in rows)
+    for panel in ui.PANELS:
+        found = [r for r in rows if ui.panel_of(r["command"].split()[0]) == panel]
+        if found:
+            console.print(f"\n[hg.title]{panel}[/]")
+        for row in found:
+            name = escape(f"{row['command']:<{width}}")
+            console.print(f"  [hg.command]{name}[/]  {escape(row['help'])}", soft_wrap=True)
 
 
 def help_catalogue(topic: list[str] = typer.Argument(None, help="Command to describe.")):
@@ -181,9 +226,7 @@ def help_catalogue(topic: list[str] = typer.Argument(None, help="Command to desc
             raise HgError(f"No command '{prefix}'.", code="not_found", exit_code=errors.NOT_FOUND)
     if not options.json:
         rows = [{"command": r["command"], "help": r["help"]} for r in rows]
-        width = max(len(r["command"]) for r in rows)
-        text = "\n".join(f"{r['command']:<{width}}  {r['help']}" for r in rows)
-        emit("help", rows, human=lambda c: c.print(text, markup=False, soft_wrap=True))
+        emit("help", rows, human=lambda console: _show_commands(console, rows))
         note("Pipeline commands (hg next, hg decide, ...) need the run package; see hg doctor.")
         return
     emit("help", {"commands": rows, "exit_codes": errors.EXIT_CODES,

@@ -1,6 +1,6 @@
 # Command line access
 
-The `hg` command line tool uses the platform API with a token tied to your account. The tool lives in its own repository; this page covers the platform side.
+The `hg` command line tool uses the platform API with a token tied to your account. The tool lives in `cli/`; this page covers the platform side.
 
 ## Signing in
 
@@ -9,6 +9,8 @@ The `hg` command line tool uses the platform API with a token tied to your accou
 1. The tool asks `POST /api/v1/auth/device/code/` for a one-time code.
 2. You open `/device` in the web app, sign in, check the code and approve it.
 3. The tool receives an `hgu_` token from `POST /api/v1/auth/device/token/`.
+
+Both the API and the web app must be deployed with these routes. `hg doctor` reports whether the API has them.
 
 A token cannot approve another sign-in. Set `CURATOR_APP_URL` on the backend so the approval link points at your web app.
 

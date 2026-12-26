@@ -154,6 +154,10 @@ class Client:
                 hint = "Your account may lack the role this needs."
         elif status == 404:
             exit_code = errors.NOT_FOUND
+            if body is None:  # the API answers in JSON, so the route itself is missing
+                code = "endpoint_missing"
+                message = f"{self.host} does not offer {response.request.url.path}."
+                hint = f"The server may be older than hg {__version__}. Update it, or use another with --host."
         elif status in (409, 410):
             exit_code = errors.CONFLICT
         elif status == 429 or status >= 500:

@@ -11,7 +11,7 @@ from pathlib import Path
 import typer
 
 from ..client.http import Client, segment
-from ..core import errors, prompts
+from ..core import config, errors, prompts
 from ..core.errors import HgError
 from ..core.output import emit, note
 from . import names, refs
@@ -36,14 +36,11 @@ CLASSES = {
 }
 
 
-def web_url(client: Client, path: str) -> str:
-    """The curator app page. ``HG_WEB_URL`` wins; else the API host without ``api.``."""
-    import os
-
-    base = os.environ.get("HG_WEB_URL") or client.host.replace("://api.", "://")
-    if "localhost:8000" in base or "127.0.0.1:8000" in base:
-        base = "http://localhost:3000"
-    return base.rstrip("/") + path
+def record_url(host: str, target: refs.Ref) -> str:
+    """The record's page: in the curator app, or on the public site when only an id is known."""
+    if target.kind:
+        return config.app_url(host, f"/records/{target.kind}/{target.token}")
+    return config.public_url(host, f"/heritage/{target.token}")
 
 
 def search(
@@ -161,7 +158,7 @@ def record_view(
     target = refs.parse(ref)
     client = Client()
     if web:
-        url = web_url(client, f"/records/{target.kind}/{target.token}" if target.kind else f"/heritage/{target.token}")
+        url = record_url(client.host, target)
         webbrowser.open(url)
         emit("record.view", {"url": url})
         return

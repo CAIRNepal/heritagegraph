@@ -6,7 +6,7 @@
 
 Reading published records without signing in works against the public server: `hg search`, `hg find`, `hg record list` and `hg record view`.
 
-`hg auth login`, and so every command that needs an account, needs server endpoints that are not deployed to the public server yet. The same applies to `hg changes`, `hg gaps`, `hg snapshot` and the attachment, change request and withdrawal commands. Until the server is updated they answer "not found".
+`hg auth login`, and so every command that needs an account, needs server endpoints that are not deployed to the public server yet. The same applies to `hg changes`, `hg gaps`, `hg snapshot` and the attachment, change request and withdrawal commands. Until the server is updated they say that it does not offer them, and `hg doctor` shows whether it supports sign-in.
 
 ## Install
 
@@ -88,6 +88,8 @@ hg api data/my-work/             # any endpoint
 
 - `--json` prints `{"schema": "hg.<kind>/1", "data": ..., "next": ...}`, and `--jq` filters it.
 - `--no-input` never prompts.
+- Animations run only at a terminal. `HG_NO_ANIMATION`, `NO_COLOR`, `CI`, `--json` and `--no-input` turn them off.
+- A server that lacks a feature gives the error code `endpoint_missing`, or `sign_in_unavailable` for `hg auth login`.
 - `HG_TOKEN` and `HG_HOST` configure it without signing in. The token is only sent to that host.
 
 | Exit | Meaning |

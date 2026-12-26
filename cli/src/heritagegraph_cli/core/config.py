@@ -71,6 +71,24 @@ def current_host() -> str:
     return normalise_host(value)
 
 
+def _web_base(host: str, name: str) -> str:
+    """The web address that belongs to an API host: ``api.example.org`` -> ``<name>example.org``."""
+    if urlsplit(host).hostname in LOCAL_NAMES:
+        return "http://localhost:3000"
+    return host.replace("://api.", f"://{name}", 1)
+
+
+def app_url(host: str, path: str) -> str:
+    """A page of the curator app. ``HG_WEB_URL`` or the saved ``web_url`` wins."""
+    base = os.environ.get("HG_WEB_URL") or load().get("web_url") or _web_base(host, "app.")
+    return base.rstrip("/") + path
+
+
+def public_url(host: str, path: str) -> str:
+    """A page of the public site, which serves ``/heritage/<id>``."""
+    return _web_base(host, "").rstrip("/") + path
+
+
 def _keyring():
     if os.environ.get("HG_NO_KEYRING"):
         return None
