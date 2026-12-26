@@ -12,6 +12,7 @@ from ..client.http import Client, segment
 from ..core import errors, prompts
 from ..core.errors import HgError
 from ..core.output import emit, note
+from ..runs import check as checker
 from ..runs import convert as converter
 from . import runs
 
@@ -122,8 +123,8 @@ def submit(
             if code:
                 raise HgError("The run has open problems.", code="checks_failed", exit_code=errors.CHECKS_FAILED,
                               command=f"hg next {source}", details=(output or "").strip()[:2000] or None)  # fmt: skip
-    graph, report = converter.convert(converter.load(data, format), _rules(client),
-                                      include_restricted=include_restricted)  # fmt: skip
+    rules = {**converter.DEFAULT_RULES, **_rules(client)}
+    graph, report = converter.convert(converter.load(data, format), rules, include_restricted=include_restricted)
     if include_restricted and not dry_run:
         prompts.require_person("Uploading restricted material, which becomes public if approved")
     turtle = graph.serialize(format="turtle").encode("utf-8")
@@ -134,6 +135,10 @@ def submit(
     if not report["records"]:
         raise HgError("Nothing here can be published.", code="nothing_to_submit", exit_code=errors.CHECKS_FAILED,
                       details=report["left_out"])  # fmt: skip
+    report["checks"] = checker.check(turtle, rules, client.host)
+    checker.enforce(report["checks"])
+    if report["checks"]["conforms"]:
+        note("Upload checks passed on this computer; the server checks again.")
     if dry_run:
         if server_check:
             prompts.confirm("Send this content to the server to check it?", yes=yes)

@@ -17,6 +17,7 @@ import { fetchContributorConsent, type ContributorConsent } from "@/lib/contribu
 import { fetchSubmission } from "@/lib/dataset-submission/api";
 import { LICENCES } from "@/lib/dataset-submission/constants";
 import { countryName } from "@/lib/dataset-submission/country";
+import { useLocalCheck } from "@/lib/dataset-submission/local-check/use-local-check";
 import { isTurtleFilename, uploadDatasetSubmission, type UploadProgress } from "@/lib/dataset-submission/upload";
 import type { DatasetSubmission } from "@/lib/dataset-submission/types";
 
@@ -70,6 +71,9 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
   const [consent, setConsent] = useState<ContributorConsent | null>(null);
   const [termsOpen, setTermsOpen] = useState(false);
   const accessToken = session?.accessToken;
+  // The file is checked in the browser as soon as it is chosen.
+  const check = useLocalCheck(file && isTurtleFilename(file.name) ? file : null);
+  const blocked = check.kind === "checking" || check.kind === "failed";
 
   // Once every byte is sent the server checks the file: inside the request for a
   // small file, in the background for a large one (status SUBMITTED until done).
@@ -116,6 +120,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
     if (!file) return setFileError("Choose a .ttl file.");
     if (!isTurtleFilename(file.name)) return setFileError("Only .ttl (Turtle) files are accepted.");
     if (!accessToken) return setError("You need to be signed in to upload.");
+    if (blocked) return;
     void upload(file, accessToken);
   }
 
@@ -249,6 +254,40 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
           {fileError ? <p className="text-sm text-destructive">{fileError}</p> : null}
         </div>
 
+        {check.kind === "checking" ? (
+          <div className="flex flex-col gap-1.5" role="status" aria-live="polite">
+            <Progress aria-label={t("localCheck.label")} className="animate-pulse" value={100} />
+            <p className="text-sm text-muted-foreground">{t(`localCheck.${check.stage}`)}</p>
+          </div>
+        ) : null}
+        {check.kind === "unavailable" ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("localCheck.unavailable")}
+          </p>
+        ) : null}
+        {check.kind === "failed" ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {check.problem
+                ? t(`localCheck.${check.problem.code}`, {
+                    format: check.problem.code === "notTurtle" ? check.problem.format : "",
+                    size: check.problem.code === "tooLarge" ? formatMb(check.problem.limit) : "",
+                    limit: check.problem.code === "tooManyTriples" ? check.problem.limit : 0,
+                  })
+                : t("localCheck.failed")}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        {check.kind === "passed" ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("localCheck.passed")}
+          </p>
+        ) : null}
+        {/* Replaced by the server's report once the file has been sent. */}
+        {!submission && (check.kind === "passed" || check.kind === "failed") && check.report ? (
+          <ValidationReport report={check.report} />
+        ) : null}
+
         {error ? (
           <Alert variant="destructive">
             <AlertDescription>{error}</AlertDescription>
@@ -293,7 +332,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
         ) : null}
 
         <div>
-          <Button type="submit" disabled={loading || queuedId !== null}>
+          <Button type="submit" disabled={loading || queuedId !== null || blocked}>
             {loading || queuedId ? "Uploading and validating…" : "Upload dataset"}
           </Button>
         </div>

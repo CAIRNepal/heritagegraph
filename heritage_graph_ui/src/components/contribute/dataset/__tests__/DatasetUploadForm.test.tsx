@@ -8,6 +8,12 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { accessToken: "tok-123" }, status: "authenticated" }),
 }));
 
+// jsdom has no Web Worker; each test says what the check found.
+const startLocalCheck = vi.fn();
+vi.mock("@/lib/dataset-submission/local-check", () => ({
+  startLocalCheck: (...args: unknown[]) => startLocalCheck(...args),
+}));
+
 import messages from "../../../../../messages/en.json";
 import { DatasetUploadForm } from "../DatasetUploadForm";
 
@@ -73,6 +79,8 @@ beforeEach(() => {
   // jsdom lacks ResizeObserver (used by the Radix checkbox).
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   fetchMock.mockReset();
+  startLocalCheck.mockReset();
+  startLocalCheck.mockImplementation(() => ({ result: Promise.resolve({ kind: "unavailable" }), cancel: vi.fn() }));
   FakeXHR.all = [];
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("XMLHttpRequest", FakeXHR);
@@ -276,5 +284,54 @@ describe("DatasetUploadForm", () => {
     expect(await screen.findByText("Waiting for review")).toBeTruthy();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(String(fetchMock.mock.calls[0][0])).toMatch(new RegExp(`dataset-submissions/${SUBMISSION.id}/$`));
+  });
+});
+
+describe("DatasetUploadForm local check", () => {
+  const found = (result: unknown) => ({ result: Promise.resolve(result), cancel: vi.fn() });
+
+  it("shows the problems and does not send a file that fails", async () => {
+    const report = {
+      ...SUBMISSION.validation_report,
+      conforms: false,
+      shacl: {
+        violations: [
+          { focus_node: "urn:x", path: "http://www.w3.org/2000/01/rdf-schema#label", message: "Missing required property label", severity: "Violation", value: null },
+        ],
+      },
+    };
+    startLocalCheck.mockReturnValue(found({ kind: "failed", report }));
+    renderForm();
+    await fillAndSubmit();
+
+    expect(screen.getByText(/has not been sent/i)).toBeTruthy();
+    expect(screen.getByText(/Missing required property label/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: /upload dataset/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(FakeXHR.all).toHaveLength(0);
+  });
+
+  it("says so and still uploads when the check cannot run", async () => {
+    renderForm();
+    await fillAndSubmit();
+
+    expect(screen.getByText(/could not be checked on your computer/i)).toBeTruthy();
+    await upload();
+  });
+
+  it("blocks while checking and cancels the check when the file changes", async () => {
+    const cancel = vi.fn();
+    startLocalCheck.mockReturnValueOnce({ result: new Promise(() => {}), cancel });
+    startLocalCheck.mockReturnValueOnce(found({ kind: "failed", problem: { code: "tooLarge", limit: 1048576 } }));
+    renderForm();
+    const user = userEvent.setup();
+    const button = () => screen.getByRole("button", { name: /upload dataset/i }) as HTMLButtonElement;
+
+    await user.upload(screen.getByLabelText(/Turtle file/), new File(["a"], "a.ttl"));
+    expect(button().disabled).toBe(true);
+    expect(cancel).not.toHaveBeenCalled();
+
+    await user.upload(screen.getByLabelText(/Turtle file/), new File(["b"], "b.ttl"));
+    expect(cancel).toHaveBeenCalled();
+    expect(await screen.findByText(/larger than the 1.0 MB limit/)).toBeTruthy();
   });
 });

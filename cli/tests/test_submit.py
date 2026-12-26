@@ -37,7 +37,7 @@ def test_dry_run_uploads_nothing(hg, server, tmp_path):
     code, out, _ = hg("submit", str(source), "--dry-run", "--json")
     assert code == 0
     assert len(out["data"]["records"]) == 3
-    assert [r.method for r in server.requests] == ["GET"]
+    assert [r.method for r in server.requests] == ["GET", "GET"]  # the rules and the shapes
 
 
 def test_upload_needs_confirmation_then_sends(hg, server, tmp_path):

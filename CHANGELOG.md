@@ -7,6 +7,9 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
 ## [Unreleased]
 
 ### Added
+- **Dataset checks on the contributor's computer:** the upload page and `hg submit`
+  (CLI 0.3.0) check size, Turtle syntax, triple count, namespace and SHACL before
+  sending a file. The server checks every upload as before.
 - **MCP server** (`heritagegraph_mcp/`, the `mcp` service on Dokploy): lets AI
   assistants query the published graph through the CARE SPARQL proxy, with
   record links and review status in every answer. A `SPARQL_SERVICE_KEY` gives
