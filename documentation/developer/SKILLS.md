@@ -338,9 +338,10 @@ Photos of published records go through review; each accepted change becomes a nu
 
 | Layer | Files |
 |-------|-------|
-| Component | `heritage_graph_ui/src/components/data-table.tsx` (806 lines, TanStack + dnd-kit) |
-| Alt component | `heritage_graph_ui/src/components/data-table-alt.tsx` |
-| Features | Sorting, filtering, pagination, column visibility, drag-and-drop rows, drawer detail |
+| Table | `heritage_graph_ui/src/components/generic-data-table/` (TanStack; server search, tabs, column visibility, export) |
+| Pager | `heritage_graph_ui/src/components/list-pager.tsx`: the only pager of the app. Page, size and filters live in the URL through `hooks/use-list-state.ts` |
+| Loading a page | `hooks/use-paged-list.ts` for lists the API pages; `components/client-paged-list.tsx` for a list inside a larger answer |
+| Search, filters, states | `components/list-controls.tsx` (`ListSearch`, `ListFilter`), `components/list-states.tsx` (skeleton, empty, no matches, error) |
 
 ### Curator design language — Working
 

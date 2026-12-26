@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +26,12 @@ import { IconSparkles } from '@tabler/icons-react';
 import { fadeInUp, staggerContainer, glassCard } from '@/lib/design';
 import { apiFetch, apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { dataApiPath } from '@/lib/api-paths';
-import { limitOffsetSearchParams, totalPages, type PaginatedResponse } from '@/lib/drf-pagination';
+import { ListPager } from '@/components/list-pager';
+import { ListEmpty, ListError, ListNoMatches, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { ListFilter, ListSearch } from '@/components/list-controls';
+import { limitOffsetSearchParams, type PaginatedResponse } from '@/lib/drf-pagination';
 import { submitReviewerApplication as postReviewerApplication } from '@/lib/reviewer-applications-api';
 import { useUserRoles } from '@/hooks/use-user-roles';
 import {
@@ -98,20 +104,14 @@ export default function ContributionQueuePage() {
     contribution: Contribution;
     action: 'accept' | 'reject';
   } | null>(null);
-  const [items, setItems] = useState<Contribution[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
+  const t = useTranslations('list');
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { tab: 'all', category: 'all', search: '', sort: '-created_at' },
+  });
+  const tab = filters.tab as QueueTab;
+  const cat = filters.category as CategoryType;
+  const { search: q, sort } = filters;
   const [counts, setCounts] = useState({ all: 0, new_claims: 0, conflicts: 0, flagged: 0, expiring: 0, forks: 0 });
-  const [tab, setTab] = useState<QueueTab>('all');
-  const [cat, setCat] = useState<CategoryType>('all');
-  const [q, setQ] = useState('');
-  const [sortField, setSortField] = useState<SortField>('created_at');
-  const [sortAsc, setSortAsc] = useState(false);
-  const perPage = 20;
-  const pages = totalPages(total, perPage);
-
   const showApplyCta =
     !rolesLoading &&
     !isStaff &&
@@ -170,40 +170,31 @@ export default function ContributionQueuePage() {
     }
   }, [headers]);
 
-  const load = useCallback(async (p = 1) => {
-    setLoading(true); setError(null);
-    try {
-      const sp = limitOffsetSearchParams(p, perPage, {
-        ordering: `${sortAsc ? '' : '-'}${sortField}`,
-        ...(cat !== 'all' ? { category: cat } : {}),
-        ...(q ? { search: q } : {}),
-        ...(tab !== 'all' ? { queue_tab: tab } : {}),
-      });
-      const data = await apiFetchJson<PaginatedResponse<Contribution>>(
-        `${dataApiPath('contribution-queue')}?${sp}`,
-        { headers: headers() },
-      );
-      void loadCounts();
-      setItems(data.results);
-      setTotal(data.count);
-      setPage(p);
-    } catch (e) {
-      const msg = getApiErrorMessage(e, 'Could not load the contribution queue.');
-      setError(msg);
-      toast.error(msg);
-    }
-    finally { setLoading(false); }
-  }, [headers, tab, cat, q, sortField, sortAsc, perPage, loadCounts]);
-
-  useEffect(() => { load(1); }, [session, tab, cat, sortField, sortAsc]);
+  const load = useCallback(() => {
+    const sp = limitOffsetSearchParams(page, pageSize, {
+      ordering: sort,
+      ...(cat !== 'all' ? { category: cat } : {}),
+      ...(q ? { search: q } : {}),
+      ...(tab !== 'all' ? { queue_tab: tab } : {}),
+    });
+    return apiFetchJson<PaginatedResponse<Contribution>>(`${dataApiPath('contribution-queue')}?${sp}`, {
+      headers: headers(),
+    });
+  }, [headers, tab, cat, q, sort, page, pageSize]);
+  const { rows: items, total, loading, error, reload } = usePagedList(load);
+  useEffect(() => { void loadCounts(); }, [loadCounts]);
+  const refresh = () => {
+    void reload();
+    void loadCounts();
+  };
 
   const moderate = async (c: Contribution, action: 'accept' | 'reject') => {
     try {
-      await apiFetch(dataApiPath('contribution-queue', c.entity_id, 'moderate'), {
+      await apiFetch(`${dataApiPath('contribution-queue', c.entity_id, 'moderate')}/`, {
         method: 'POST', headers: headers(), body: JSON.stringify({ action }),
       });
       toast.success(`${action === 'accept' ? 'Accepted' : 'Rejected'}: ${c.name}`);
-      load(page);
+      refresh();
     } catch (err) {
       toast.error(
         getApiErrorMessage(
@@ -352,7 +343,7 @@ export default function ContributionQueuePage() {
 
         {/* Queue tabs */}
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
-          <Tabs value={tab} onValueChange={(v) => { setTab(v as QueueTab); setPage(1); }}>
+          <Tabs value={tab} onValueChange={(value) => setFilters({ tab: value })}>
             <TabsList className="h-auto p-1 gap-1 flex-wrap bg-muted border border-primary/30">
               <TabsTrigger value="all" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Inbox className="h-4 w-4" /> All Queue <Badge variant="secondary" className="ml-1 text-xs">{counts.all}</Badge>
@@ -380,52 +371,45 @@ export default function ContributionQueuePage() {
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <div className={`${glassCard} p-4`}>
             <div className="flex flex-col sm:flex-row gap-3 items-end">
-              <form onSubmit={(e) => { e.preventDefault(); load(1); }} className="flex-1 flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
-                  <Input placeholder="Search entities…" value={q} onChange={e => setQ(e.target.value)} className="pl-10 border-primary/30" />
-                </div>
-                <Button type="submit" size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Search</Button>
-              </form>
-              <Select value={cat} onValueChange={(v) => { setCat(v as CategoryType); setPage(1); }}>
-                <SelectTrigger className="w-44 border-primary/30"><SelectValue placeholder="Category" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {Object.entries(CAT).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Button variant="outline" size="icon" className="h-9 w-9 border-primary/30 text-primary dark:text-primary" onClick={() => load(page)}>
+              <ListSearch
+                value={q}
+                onChange={(search) => setFilters({ search })}
+                label={t('searchRecords')}
+                className="sm:max-w-none sm:flex-1"
+              />
+              <ListFilter
+                label={t('category')}
+                value={cat}
+                onChange={(category) => setFilters({ category })}
+                options={[
+                  { value: 'all', label: 'All Categories' },
+                  ...Object.entries(CAT).map(([value, v]) => ({ value, label: v.label })),
+                ]}
+              />
+              <Button variant="outline" size="icon" aria-label={t('refresh')} disabled={loading} className="size-11 border-primary/30 text-primary dark:text-primary" onClick={refresh}>
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </motion.div>
 
-        {/* Count summary */}
-        <p className="text-sm text-primary dark:text-primary">
-          {total > 0 ? `${(page - 1) * perPage + 1}–${Math.min(page * perPage, total)} of ${total} displayed` : 'No items in queue'}
-        </p>
-
         {/* Table */}
-        <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeInUp}>
+        <motion.div id="contribution-queue" initial="hidden" animate="show" variants={fadeInUp}>
           <div className={glassCard}>
             <div className="p-0">
-              {loading ? (
-                <div className="text-center py-20">
-                  <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary/30 border-r-transparent" />
-                  <p className="mt-3 text-primary dark:text-primary">Loading queue…</p>
-                </div>
-              ) : error ? (
-                <div className="text-center py-20">
-                  <p className="text-destructive mb-2">{error}</p>
-                  <Button onClick={() => load(1)} className="bg-primary text-primary-foreground hover:bg-primary/90">Retry</Button>
-                </div>
+              {error ? (
+                <ListError
+                  message={getApiErrorMessage(error, 'Could not load the contribution queue.')}
+                  onRetry={() => void reload()}
+                />
+              ) : items === null ? (
+                <ListSkeleton rows={8} />
               ) : items.length === 0 ? (
-                <div className="text-center py-20">
-                  <Inbox className="h-12 w-12 mx-auto mb-3 text-primary" />
-                  <h3 className="font-semibold mb-1 text-primary dark:text-primary">Queue empty</h3>
-                  <p className="text-sm text-primary dark:text-primary">No contributions match your filters.</p>
-                </div>
+                q || cat !== 'all' ? (
+                  <ListNoMatches onClear={() => setFilters({ search: '', category: 'all' })} />
+                ) : (
+                  <ListEmpty title="Queue empty" />
+                )
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
@@ -433,7 +417,7 @@ export default function ContributionQueuePage() {
                       <TableRow className="bg-primary/10 border-primary/30">
                         <TableHead className="w-20 text-primary dark:text-primary">Status</TableHead>
                         <TableHead className="text-primary dark:text-primary">
-                          <button onClick={() => { if (sortField === 'name') setSortAsc(!sortAsc); else { setSortField('name'); setSortAsc(true); } }} className="flex items-center gap-1 hover:text-primary">
+                          <button onClick={() => setFilters({ sort: sort === 'name' ? '-name' : 'name' })} className="flex items-center gap-1 hover:text-primary">
                             Entity <ArrowUpDown className="h-3 w-3" />
                           </button>
                         </TableHead>
@@ -442,7 +426,7 @@ export default function ContributionQueuePage() {
                         <TableHead className="text-center text-primary dark:text-primary">Rev</TableHead>
                         <TableHead className="text-center text-primary dark:text-primary">Flags</TableHead>
                         <TableHead className="text-primary dark:text-primary">
-                          <button onClick={() => { if (sortField === 'created_at') setSortAsc(!sortAsc); else { setSortField('created_at'); setSortAsc(false); } }} className="flex items-center gap-1 hover:text-primary">
+                          <button onClick={() => setFilters({ sort: sort === '-created_at' ? 'created_at' : '-created_at' })} className="flex items-center gap-1 hover:text-primary">
                             Submitted <ArrowUpDown className="h-3 w-3" />
                           </button>
                         </TableHead>
@@ -522,18 +506,15 @@ export default function ContributionQueuePage() {
           </div>
         </motion.div>
 
-        {/* Pagination */}
-        {pages > 1 && (
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-primary dark:text-primary">Page {page} of {pages}</p>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => load(page - 1)}
-                className="border-primary/30 text-primary dark:text-primary">Previous</Button>
-              <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => load(page + 1)}
-                className="border-primary/30 text-primary dark:text-primary">Next</Button>
-            </div>
-          </div>
-        )}
+        <ListPager
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPage={setPage}
+          onPageSize={setPageSize}
+          listId="contribution-queue"
+          busy={loading}
+        />
       </div>
     </>
   );

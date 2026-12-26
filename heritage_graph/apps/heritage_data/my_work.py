@@ -11,6 +11,10 @@ at most ``limit + 1`` rows after the cursor, so the cost per page is constant
 and no family is loaded in full. Related rows are prefetched or batched per
 page; there is no per-row query.
 
+``page_my_work`` serves numbered pages for the web list: it reads a light index
+(timestamp, kind, id, stage) of the caller's rows, counts and filters on it, and
+builds full rows only for the requested page.
+
 Everything here is scoped to ``user``: a caller only ever sees their own work.
 """
 
@@ -393,6 +397,129 @@ def list_my_work(user, *, limit: int = DEFAULT_LIMIT, cursor: str | None = None)
         ts, kind, pk = page[-1]["_sort"]
         next_cursor = encode_cursor(ts, kind, pk)
     return [_public(i) for i in page], next_cursor
+
+
+def _index(user, search: str = "") -> list[tuple[datetime, str, Any, Stage]]:
+    """``(timestamp, kind, pk, stage)`` of every row, newest first."""
+    from apps.dataset_submissions.models import DatasetSubmission
+
+    from .models import CulturalEntity, Media, RelationshipProposal
+
+    entities = CulturalEntity.objects.filter(contributor=user)
+    datasets = DatasetSubmission.objects.filter(contributor=user)
+    photos = Media.objects.filter(
+        uploaded_by=user, record_content_type__isnull=False
+    ).select_related("cultural_entity")
+    proposals = RelationshipProposal.objects.filter(author=user)
+    if search:
+        entities = entities.filter(name__icontains=search)
+        datasets = datasets.filter(title__icontains=search)
+        photos = photos.filter(cultural_entity__name__icontains=search)
+        # A proposal has no title of its own: its sentence is built from labels.
+        found = list(proposals.select_related("predicate"))
+        labels = _resolve_labels(found)
+        needle = search.lower()
+        proposal_rows = [
+            (p.updated_at, p.pk, p.status)
+            for p in found
+            if needle in _relationship_item(p, labels)["title"].lower()
+        ]
+    else:
+        proposal_rows = proposals.values_list("updated_at", "pk", "status")
+
+    rows = [
+        (ts, KIND_ENTITY, pk, entity_stage(st))
+        for ts, pk, st in entities.values_list("updated_at", "pk", "status")
+    ]
+    rows += [
+        (ts, KIND_RELATIONSHIP, pk, relationship_stage(st))
+        for ts, pk, st in proposal_rows
+    ]
+    rows += [
+        (ts, KIND_DATASET, pk, dataset_stage(st))
+        for ts, pk, st in datasets.values_list("updated_at", "pk", "status")
+    ]
+    photo_rows = list(photos)
+    published = _published_photo_ids(photo_rows)
+    for m in photo_rows:
+        stage = Stage(_photo_item(m, published)["stage"])
+        rows.append((m.created_at, KIND_PHOTO, m.pk, stage))
+    rows.sort(key=lambda r: r[:3], reverse=True)
+    return rows
+
+
+def _build(rows) -> list[dict[str, Any]]:
+    """Full items for index rows, in the order given."""
+    from apps.dataset_submissions.models import DatasetSubmission
+
+    from .models import Activity, CulturalEntity, Media, RelationshipProposal
+
+    ids: dict[str, list[Any]] = defaultdict(list)
+    for _ts, kind, pk, _stage in rows:
+        ids[kind].append(pk)
+    built: dict[tuple[str, Any], dict[str, Any]] = {}
+    if ids[KIND_ENTITY]:
+        for e in CulturalEntity.objects.filter(
+            pk__in=ids[KIND_ENTITY]
+        ).prefetch_related(
+            Prefetch("activities", queryset=Activity.objects.select_related("user"))
+        ):
+            built[KIND_ENTITY, e.pk] = _entity_item(e)
+    if ids[KIND_RELATIONSHIP]:
+        proposals = list(
+            RelationshipProposal.objects.filter(
+                pk__in=ids[KIND_RELATIONSHIP]
+            ).select_related("predicate")
+        )
+        labels = _resolve_labels(proposals)
+        for p in proposals:
+            built[KIND_RELATIONSHIP, p.pk] = _relationship_item(p, labels)
+    if ids[KIND_DATASET]:
+        for d in DatasetSubmission.objects.filter(pk__in=ids[KIND_DATASET]):
+            built[KIND_DATASET, d.pk] = _dataset_item(d)
+    if ids[KIND_PHOTO]:
+        photos = list(
+            Media.objects.filter(pk__in=ids[KIND_PHOTO]).select_related(
+                "cultural_entity"
+            )
+        )
+        published = _published_photo_ids(photos)
+        for m in photos:
+            built[KIND_PHOTO, m.pk] = _photo_item(m, published)
+    return [
+        _public(built[kind, pk])
+        for _ts, kind, pk, _stage in rows
+        if (kind, pk) in built
+    ]
+
+
+def page_my_work(
+    user,
+    *,
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
+    stages: set[str] | None = None,
+    search: str = "",
+) -> dict[str, Any]:
+    """One numbered page of ``user``'s work.
+
+    ``count`` is the number of rows matching ``stages`` and ``search``;
+    ``stage_counts`` covers every stage for the same search, so filter labels
+    stay correct whichever filter is on.
+    """
+    limit = max(1, min(int(limit), MAX_LIMIT))
+    offset = max(0, int(offset))
+    rows = _index(user, search.strip())
+    stage_counts: dict[str, int] = defaultdict(int)
+    for row in rows:
+        stage_counts[row[3].value] += 1
+    if stages:
+        rows = [r for r in rows if r[3].value in stages]
+    return {
+        "count": len(rows),
+        "stage_counts": dict(stage_counts),
+        "results": _build(rows[offset : offset + limit]),
+    }
 
 
 def get_my_work_item(user, kind: str, pk: str) -> dict[str, Any] | None:

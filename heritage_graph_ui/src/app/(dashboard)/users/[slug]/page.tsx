@@ -1,10 +1,15 @@
 'use client';
 
 import { getPublicApiUrl } from '@/lib/api-base';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { ListPager } from '@/components/list-pager';
+import { ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
+import { limitOffsetSearchParams } from '@/lib/drf-pagination';
 import { resolveMediaSrc } from '@/lib/resolve-media-src';
 import {
   Card,
@@ -194,19 +199,15 @@ export default function UserProfilePage() {
 
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activities, setActivities] = useState<ActivityItem[]>([]);
-  const [contributions, setContributions] = useState<CulturalEntityListItem[]>([]);
-  const [profileComments, setProfileComments] = useState<ProfileComment[]>([]);
-  const [reviewDecisions, setReviewDecisions] = useState<ReviewProfileItem[]>([]);
-  const [tabDataLoading, setTabDataLoading] = useState(false);
-  const [activityLoading, setActivityLoading] = useState(false);
-  /** Per-tab load failures: one failing endpoint must not blank the others. */
-  const [tabErrors, setTabErrors] = useState<Partial<Record<TabKey, string>>>({});
-  const [reloadKey, setReloadKey] = useState(0);
+  const view = useListState({ filters: { tab: 'contributions' } });
+  const tab = view.filters.tab as TabKey;
+  const contributionList = useListState({ prefix: 'contributions' });
+  const reviewList = useListState({ prefix: 'reviews' });
+  const commentList = useListState({ prefix: 'comments' });
+  const activityList = useListState({ prefix: 'activity' });
   const [updating, setUpdating] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [tab, setTab] = useState('contributions');
   const [resolvedSlug, setResolvedSlug] = useState<string>(slug);
   const imgRef = useRef<HTMLInputElement>(null);
   // The tabs must be fetched as the signed-in viewer: anonymously the API only
@@ -218,8 +219,6 @@ export default function UserProfilePage() {
     [accessToken],
   );
   const profileAbortRef = useRef<AbortController | null>(null);
-  const activityAbortRef = useRef<AbortController | null>(null);
-  const tabDataAbortRef = useRef<AbortController | null>(null);
 
   const [editingHandle, setEditingHandle] = useState(false);
   const [handleDraft, setHandleDraft] = useState('');
@@ -283,82 +282,54 @@ export default function UserProfilePage() {
     return () => profileAbortRef.current?.abort();
   }, [slug]);
 
-  // Activity: record activity, plus dataset-upload history when the viewer may see it.
-  useEffect(() => {
-    if (!user?.username) return;
-    activityAbortRef.current?.abort();
-    const controller = new AbortController();
-    activityAbortRef.current = controller;
-    const { signal } = controller;
-    (async () => {
-      setActivityLoading(true);
-      const sp = new URLSearchParams({ limit: '20', username: user.username });
-      const [records, datasets] = await Promise.allSettled([
-        apiFetchJson<{ results?: ActivityItem[] }>(`${API}/data/api/activities/?${sp}`, { headers: authHeaders, signal }),
-        accessToken
-          ? apiFetchJson<{ results?: ActivityItem[] }>(`${API}/api/v1/data/dataset-submissions/activity/?${sp}`, { headers: authHeaders, signal })
-          : Promise.resolve({ results: [] as ActivityItem[] }),
-      ]);
-      if (signal.aborted) return;
-      const rows = [
-        ...(records.status === 'fulfilled' ? records.value.results ?? [] : []),
-        ...(datasets.status === 'fulfilled' ? datasets.value.results ?? [] : []),
-      ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-      setActivities(rows.slice(0, 30));
-      setTabErrors((prev) => ({
-        ...prev,
-        activity: records.status === 'rejected' ? getApiErrorMessage(records.reason, 'Activity could not be loaded.') : undefined,
-      }));
-      setActivityLoading(false);
-    })();
-    return () => controller.abort();
-  }, [slug, user?.username, authHeaders, accessToken, reloadKey]);
+  // Each tab loads its own page when it is opened, and shows its own error.
+  const uid = user?.user_id;
+  const username = user?.username;
+  const profilePage = useCallback(
+    async <T,>(path: string, who: Record<string, string>, page: number, pageSize: number) =>
+      toListPage(
+        await apiFetchJson<{ results?: T[]; count?: number } | T[]>(
+          `${API}${path}?${limitOffsetSearchParams(page, pageSize, who)}`,
+          { headers: authHeaders },
+        ),
+      ),
+    [authHeaders],
+  );
+  const loadContributions = useCallback(
+    () => profilePage<CulturalEntityListItem>('/data/api/cultural-entities/', { contributor: String(uid) }, contributionList.page, contributionList.pageSize),
+    [profilePage, uid, contributionList.page, contributionList.pageSize],
+  );
+  const loadReviews = useCallback(
+    () => profilePage<ReviewProfileItem>('/data/api/review-decisions-profile/', { reviewer: String(uid) }, reviewList.page, reviewList.pageSize),
+    [profilePage, uid, reviewList.page, reviewList.pageSize],
+  );
+  const loadComments = useCallback(
+    () => profilePage<ProfileComment>('/data/api/comments/', { user_id: String(uid) }, commentList.page, commentList.pageSize),
+    [profilePage, uid, commentList.page, commentList.pageSize],
+  );
+  // Record activity, plus dataset-upload history when the viewer may see it.
+  // Each feed is asked for its first page * pageSize rows, then merged and cut.
+  const loadActivity = useCallback(async () => {
+    const want = activityList.page * activityList.pageSize;
+    const who = { username: String(username) };
+    const [records, datasets] = await Promise.allSettled([
+      profilePage<ActivityItem>('/data/api/activities/', who, 1, want),
+      accessToken
+        ? profilePage<ActivityItem>('/api/v1/data/dataset-submissions/activity/', who, 1, want)
+        : Promise.resolve({ results: [] as ActivityItem[], count: 0 }),
+    ]);
+    if (records.status === 'rejected') throw records.reason;
+    const extra = datasets.status === 'fulfilled' ? datasets.value : { results: [], count: 0 };
+    const merged = [...records.value.results, ...extra.results].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
+    return { results: merged.slice(want - activityList.pageSize, want), count: records.value.count + extra.count };
+  }, [profilePage, username, accessToken, activityList.page, activityList.pageSize]);
 
-  // Contributions, comments, and review decisions (profile detail tabs).
-  // allSettled: each tab shows its own data or its own error.
-  useEffect(() => {
-    if (!user?.user_id) return;
-    tabDataAbortRef.current?.abort();
-    const controller = new AbortController();
-    tabDataAbortRef.current = controller;
-    const { signal } = controller;
-    const uid = encodeURIComponent(user.user_id);
-    (async () => {
-      setTabDataLoading(true);
-      const [cRes, comRes, revRes] = await Promise.allSettled([
-        apiFetchJson<{ results?: CulturalEntityListItem[] }>(
-          `${API}/data/api/cultural-entities/?contributor=${uid}&limit=20&offset=0`,
-          { headers: authHeaders, signal },
-        ),
-        apiFetchJson<{ results?: ProfileComment[] }>(
-          `${API}/data/api/comments/?user_id=${uid}&limit=20&offset=0`,
-          { headers: authHeaders, signal },
-        ),
-        apiFetchJson<{ results?: ReviewProfileItem[] } | ReviewProfileItem[]>(
-          `${API}/data/api/review-decisions-profile/?reviewer=${uid}&limit=20&offset=0`,
-          { headers: authHeaders, signal },
-        ),
-      ]);
-      if (signal.aborted) return;
-      const err = (r: PromiseSettledResult<unknown>, what: string) =>
-        r.status === 'rejected' ? getApiErrorMessage(r.reason, `${what} could not be loaded.`) : undefined;
-      setContributions(cRes.status === 'fulfilled' ? cRes.value.results ?? [] : []);
-      setProfileComments(comRes.status === 'fulfilled' ? comRes.value.results ?? [] : []);
-      if (revRes.status === 'fulfilled') {
-        setReviewDecisions(Array.isArray(revRes.value) ? revRes.value : revRes.value.results ?? []);
-      } else {
-        setReviewDecisions([]);
-      }
-      setTabErrors((prev) => ({
-        ...prev,
-        contributions: err(cRes, 'Contributions'),
-        comments: err(comRes, 'Comments'),
-        reviews: err(revRes, 'Reviews'),
-      }));
-      setTabDataLoading(false);
-    })();
-    return () => controller.abort();
-  }, [user?.user_id, authHeaders, reloadKey]);
+  const contributions = usePagedList(uid && tab === 'contributions' ? loadContributions : null);
+  const reviewDecisions = usePagedList(uid && tab === 'reviews' ? loadReviews : null);
+  const profileComments = usePagedList(uid && tab === 'comments' ? loadComments : null);
+  const activities = usePagedList(username && tab === 'activity' ? loadActivity : null);
 
   const copyEmail = () => {
     if (user?.email) {
@@ -818,8 +789,8 @@ export default function UserProfilePage() {
           <div className="flex-1 min-w-0">
             <Card>
               <CardContent className="pt-6">
-                <Tabs value={tab} onValueChange={setTab}>
-                  <TabsList className="mb-4">
+                <Tabs id="profile-tabs" value={tab} onValueChange={(next) => view.setFilters({ tab: next })}>
+                  <TabsList className="mb-4 h-auto max-w-full flex-wrap justify-start">
                     <TabsTrigger value="contributions" className="gap-1.5">
                       <FileText className="h-4 w-4" /> Contributions
                     </TabsTrigger>
@@ -835,13 +806,11 @@ export default function UserProfilePage() {
                   </TabsList>
 
                   <TabsContent value="contributions">
-                    {tabDataLoading ? (
-                      <div className="flex justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : contributions.length > 0 ? (
+                    {contributions.error == null && contributions.rows === null ? (
+                      <ListSkeleton />
+                    ) : contributions.error == null && contributions.rows?.length ? (
                       <div className="space-y-2">
-                        {contributions.map(c => (
+                        {contributions.rows.map(c => (
                           <div key={c.entity_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <div className="flex-1 min-w-0">
                               <Link
@@ -864,18 +833,29 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <TabState error={tabErrors.contributions} onRetry={() => setReloadKey((k) => k + 1)} label="contributions" />
+                      <TabState
+                        error={contributions.error == null ? undefined : getApiErrorMessage(contributions.error, 'Contributions could not be loaded.')}
+                        onRetry={() => void contributions.reload()}
+                        label="contributions"
+                      />
                     )}
+                    <ListPager
+                      page={contributionList.page}
+                      pageSize={contributionList.pageSize}
+                      total={contributions.total}
+                      onPage={contributionList.setPage}
+                      onPageSize={contributionList.setPageSize}
+                      listId="profile-tabs"
+                      busy={contributions.loading}
+                    />
                   </TabsContent>
 
                   <TabsContent value="reviews">
-                    {tabDataLoading ? (
-                      <div className="flex justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : reviewDecisions.length > 0 ? (
+                    {reviewDecisions.error == null && reviewDecisions.rows === null ? (
+                      <ListSkeleton />
+                    ) : reviewDecisions.error == null && reviewDecisions.rows?.length ? (
                       <div className="space-y-2">
-                        {reviewDecisions.map(r => (
+                        {reviewDecisions.rows.map(r => (
                           <div key={r.id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <div className="flex-1 min-w-0">
                               <Link
@@ -895,18 +875,29 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <TabState error={tabErrors.reviews} onRetry={() => setReloadKey((k) => k + 1)} label="reviews" />
+                      <TabState
+                        error={reviewDecisions.error == null ? undefined : getApiErrorMessage(reviewDecisions.error, 'Reviews could not be loaded.')}
+                        onRetry={() => void reviewDecisions.reload()}
+                        label="reviews"
+                      />
                     )}
+                    <ListPager
+                      page={reviewList.page}
+                      pageSize={reviewList.pageSize}
+                      total={reviewDecisions.total}
+                      onPage={reviewList.setPage}
+                      onPageSize={reviewList.setPageSize}
+                      listId="profile-tabs"
+                      busy={reviewDecisions.loading}
+                    />
                   </TabsContent>
 
                   <TabsContent value="comments">
-                    {tabDataLoading ? (
-                      <div className="flex justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : profileComments.length > 0 ? (
+                    {profileComments.error == null && profileComments.rows === null ? (
+                      <ListSkeleton />
+                    ) : profileComments.error == null && profileComments.rows?.length ? (
                       <div className="space-y-3">
-                        {profileComments.map(c => (
+                        {profileComments.rows.map(c => (
                           <div key={c.comment_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <div className="flex-1 min-w-0">
                               <Link
@@ -924,18 +915,29 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <TabState error={tabErrors.comments} onRetry={() => setReloadKey((k) => k + 1)} label="comments" />
+                      <TabState
+                        error={profileComments.error == null ? undefined : getApiErrorMessage(profileComments.error, 'Comments could not be loaded.')}
+                        onRetry={() => void profileComments.reload()}
+                        label="comments"
+                      />
                     )}
+                    <ListPager
+                      page={commentList.page}
+                      pageSize={commentList.pageSize}
+                      total={profileComments.total}
+                      onPage={commentList.setPage}
+                      onPageSize={commentList.setPageSize}
+                      listId="profile-tabs"
+                      busy={profileComments.loading}
+                    />
                   </TabsContent>
 
                   <TabsContent value="activity">
-                    {activityLoading && activities.length === 0 ? (
-                      <div className="flex justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : activities.length > 0 ? (
+                    {activities.error == null && activities.rows === null ? (
+                      <ListSkeleton />
+                    ) : activities.error == null && activities.rows?.length ? (
                       <div className="space-y-3">
-                        {activities.map(a => (
+                        {activities.rows.map(a => (
                           <div key={a.activity_id} className="flex items-start gap-3 p-3 bg-muted/30">
                             <Badge variant="secondary" className="text-xs mt-0.5 shrink-0 max-w-[8rem] truncate" title={a.activity_type}>
                               {a.kind === 'dataset'
@@ -973,8 +975,21 @@ export default function UserProfilePage() {
                         ))}
                       </div>
                     ) : (
-                      <TabState error={tabErrors.activity} onRetry={() => setReloadKey((k) => k + 1)} label="activity" />
+                      <TabState
+                        error={activities.error == null ? undefined : getApiErrorMessage(activities.error, 'Activity could not be loaded.')}
+                        onRetry={() => void activities.reload()}
+                        label="activity"
+                      />
                     )}
+                    <ListPager
+                      page={activityList.page}
+                      pageSize={activityList.pageSize}
+                      total={activities.total}
+                      onPage={activityList.setPage}
+                      onPageSize={activityList.setPageSize}
+                      listId="profile-tabs"
+                      busy={activities.loading}
+                    />
                   </TabsContent>
                 </Tabs>
               </CardContent>

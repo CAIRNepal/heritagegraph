@@ -1,14 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { toast } from "sonner";
 import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
 import { getPublicApiUrl } from "@/lib/api-base";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ListPager } from "@/components/list-pager";
+import { ListEmpty, ListError, ListSkeleton } from "@/components/list-states";
+import { useListState } from "@/hooks/use-list-state";
+import { toListPage, usePagedList } from "@/hooks/use-paged-list";
 
 type QueueRow = {
   entity_id: string;
@@ -26,53 +29,23 @@ type QueueRow = {
 export default function ReviewWorkspacePage() {
   const { data: session, status } = useSession();
   const token = (session as { accessToken?: string } | null)?.accessToken;
-  const [rows, setRows] = useState<QueueRow[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [filter, setFilter] = useState("all");
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { queue: "all" },
+  });
+  const filter = filters.queue;
 
   const load = useCallback(async () => {
-    if (!token) {
-      setRows([]);
-      setLoading(false);
-      return;
-    }
-    const base = getPublicApiUrl();
-    setLoading(true);
-    try {
-      const qs = new URLSearchParams();
-      qs.set("limit", "80");
-      if (filter !== "all") qs.set("queue_type", filter);
-      const data = await apiFetchJson<{ results?: QueueRow[] } | QueueRow[]>(
-        `${base}/api/v1/data/review-queue/?${qs.toString()}`,
-        {
-          headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-        }
-      );
-      const list = Array.isArray(data) ? data : data.results ?? [];
-      setRows(list);
-    } catch (e) {
-      toast.error(getApiErrorMessage(e, "Could not load review queue."));
-      setRows([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, token]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.target && (e.target as HTMLElement).closest("input,textarea,select")) return;
-      if (e.key === "j" || e.key === "J") {
-        /* reserved: focus next */
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    const qs = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+    if (filter !== "all") qs.set("queue_type", filter);
+    return toListPage(
+      await apiFetchJson<{ results?: QueueRow[]; count?: number } | QueueRow[]>(
+        `${getPublicApiUrl()}/api/v1/data/review-queue/?${qs}`,
+        { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } },
+      ),
+    );
+  }, [filter, token, page, pageSize]);
+  const { rows, total, loading, error, reload } = usePagedList(token ? load : null);
 
   const toggle = (id: string) => {
     setSelected((prev) => {
@@ -119,7 +92,11 @@ export default function ReviewWorkspacePage() {
               type="button"
               size="sm"
               variant={filter === q ? "default" : "outline"}
-              onClick={() => setFilter(q)}
+              aria-pressed={filter === q}
+              onClick={() => {
+                setSelected(new Set());
+                setFilters({ queue: q });
+              }}
             >
               {q.replace(/_/g, " ")}
             </Button>
@@ -127,8 +104,8 @@ export default function ReviewWorkspacePage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Button type="button" size="sm" variant="secondary" onClick={() => void load()} disabled={loading}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" size="sm" variant="secondary" onClick={() => void reload()} disabled={loading}>
           Refresh
         </Button>
         <Button
@@ -142,12 +119,17 @@ export default function ReviewWorkspacePage() {
         </Button>
       </div>
 
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Loading queue…</p>
+      {error ? (
+        <ListError
+          message={getApiErrorMessage(error, "Could not load review queue.")}
+          onRetry={() => void reload()}
+        />
+      ) : rows === null ? (
+        <ListSkeleton rows={8} />
       ) : !rows.length ? (
-        <p className="text-sm text-muted-foreground">No items in this queue filter.</p>
+        <ListEmpty title="No items in this queue filter." />
       ) : (
-        <ul className="divide-y border bg-card">
+        <ul id="review-workspace-list" className="divide-y border bg-card">
           {rows.map((r) => (
             <li key={r.entity_id} className="flex flex-wrap items-center gap-3 px-3 py-3">
               <Checkbox
@@ -174,6 +156,15 @@ export default function ReviewWorkspacePage() {
           ))}
         </ul>
       )}
+      <ListPager
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPage={setPage}
+        onPageSize={setPageSize}
+        listId="review-workspace-list"
+        busy={loading}
+      />
     </div>
   );
 }

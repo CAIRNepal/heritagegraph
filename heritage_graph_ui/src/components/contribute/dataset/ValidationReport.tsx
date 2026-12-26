@@ -1,11 +1,10 @@
+import { ClientPagedList } from "@/components/client-paged-list";
 import { cn } from "@/lib/utils";
 import { STATUS_LABELS } from "@/lib/dataset-submission/constants";
-import {
-  existingSubjectIri,
-  groupViolations,
-  propertyLabel,
-} from "@/lib/dataset-submission/report";
+import { existingSubjectIri } from "@/lib/dataset-submission/report";
 import type { SubmissionStatus, ValidationReportData } from "@/lib/dataset-submission/types";
+
+import { ValidationIssues } from "./ValidationIssues";
 
 interface SubmissionStatusLabelProps {
   status: SubmissionStatus;
@@ -39,7 +38,6 @@ interface ValidationReportProps {
  */
 export function ValidationReport({ report, status, className }: ValidationReportProps) {
   const violations = report.shacl?.violations ?? [];
-  const groups = groupViolations(violations);
   const namespaceErrors = report.namespace_errors ?? [];
   const existing = report.existing_subjects ?? [];
 
@@ -53,11 +51,11 @@ export function ValidationReport({ report, status, className }: ValidationReport
       <dl className="grid grid-cols-2 gap-4 sm:max-w-sm">
         <div>
           <dt className="text-sm text-muted-foreground">Triples</dt>
-          <dd className="text-xl font-semibold">{report.counts?.triples ?? 0}</dd>
+          <dd className="text-xl font-semibold">{(report.counts?.triples ?? 0).toLocaleString("en-US")}</dd>
         </div>
         <div>
           <dt className="text-sm text-muted-foreground">Records</dt>
-          <dd className="text-xl font-semibold">{report.counts?.subjects ?? 0}</dd>
+          <dd className="text-xl font-semibold">{(report.counts?.subjects ?? 0).toLocaleString("en-US")}</dd>
         </div>
       </dl>
 
@@ -72,40 +70,22 @@ export function ValidationReport({ report, status, className }: ValidationReport
         </div>
       ) : null}
 
-      {groups.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <h3 className="font-medium">Problems found in {groups.length === 1 ? "1 record" : `${groups.length} records`}</h3>
-          {groups.map((group) => (
-            <div
-              key={group.focusNode}
-              role="group"
-              aria-label={`Record ${group.focusNode}`}
-              className="border p-3"
-            >
-              <p className="break-all font-mono text-sm">{group.focusNode}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-                {group.violations.map((v, i) => (
-                  <li key={i}>
-                    <strong>{propertyLabel(v.path)}</strong>: {v.message}
-                    {v.value ? <span className="text-muted-foreground"> (value: {v.value})</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      ) : null}
+      {violations.length > 0 ? <ValidationIssues violations={violations} /> : null}
 
       {namespaceErrors.length > 0 ? (
         <div className="flex flex-col gap-2">
           <h3 className="font-medium">Identifiers outside the HeritageGraph namespace</h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {namespaceErrors.map((e, i) => (
-              <li key={i}>
-                <span className="break-all font-mono">{e.subject}</span>: {e.message}
-              </li>
-            ))}
-          </ul>
+          <ClientPagedList items={namespaceErrors} prefix="outside">
+            {(visible) => (
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                {visible.map((e, i) => (
+                  <li key={i}>
+                    <span className="break-all font-mono">{e.subject}</span>: {e.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ClientPagedList>
         </div>
       ) : null}
 
@@ -115,20 +95,24 @@ export function ValidationReport({ report, status, className }: ValidationReport
           <p className="text-sm text-muted-foreground">
             If this dataset is approved, these existing records will be updated.
           </p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-            {existing.map((entry, i) => {
-              const iri = existingSubjectIri(entry);
-              return (
-                <li key={`${iri}-${i}`} className="break-all font-mono">
-                  {iri}
-                </li>
-              );
-            })}
-          </ul>
+          <ClientPagedList items={existing} prefix="existing">
+            {(visible) => (
+              <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm">
+                {visible.map((entry, i) => {
+                  const iri = existingSubjectIri(entry);
+                  return (
+                    <li key={`${iri}-${i}`} className="break-all font-mono">
+                      {iri}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </ClientPagedList>
         </div>
       ) : null}
 
-      {report.conforms && groups.length === 0 && namespaceErrors.length === 0 ? (
+      {report.conforms && violations.length === 0 && namespaceErrors.length === 0 ? (
         <p className="text-sm">No problems found.</p>
       ) : null}
     </section>

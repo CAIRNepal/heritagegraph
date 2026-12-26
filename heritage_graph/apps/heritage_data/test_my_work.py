@@ -247,6 +247,49 @@ class MyWorkTest(APITestCase):
         self.assertEqual(len(seen), 6)
         self.assertEqual(len(set(seen)), 6)
 
+    # numbered pages ---------------------------------------------------------
+
+    def test_numbered_pages_cover_everything_once_with_a_total(self):
+        expected = self.make_mixed(4)  # 12 rows
+        self.entity(user=self.other, name="Theirs")
+        self.client.force_authenticate(self.me)
+        seen = []
+        for offset in (0, 5, 10):
+            body = self.client.get(URL, {"limit": 5, "offset": offset}).json()
+            self.assertEqual(body["count"], 12)
+            self.assertIsNone(body["next"])
+            seen += [i["id"] for i in body["results"]]
+        self.assertEqual(seen, expected)
+        beyond = self.client.get(URL, {"limit": 5, "offset": 50}).json()
+        self.assertEqual((beyond["count"], beyond["results"]), (12, []))
+
+    def test_numbered_pages_filter_by_stage_and_search(self):
+        self.entity(name="Red temple", status_="pending_revision")
+        self.entity(name="Blue temple", status_="accepted")
+        self.dataset(title="Red census", status_="CHANGES_REQUESTED")
+        self.photo(self.entity(name="Red shrine", status_="accepted"))
+        self.proposal()  # "Agni - was built by - Agni"
+        self.client.force_authenticate(self.me)
+        body = self.client.get(URL, {"offset": 0, "stage": "needs_you"}).json()
+        self.assertEqual(
+            {i["title"] for i in body["results"]}, {"Red temple", "Red census"}
+        )
+        self.assertEqual(body["count"], 2)
+        # Counts keep every stage, whichever filter is on.
+        self.assertEqual(
+            body["stage_counts"],
+            {"needs_you": 2, "published": 2, "in_review": 1, "not_accepted": 1},
+        )
+        red = self.client.get(URL, {"offset": 0, "search": "red"}).json()
+        self.assertEqual(red["count"], 4)
+        agni = self.client.get(URL, {"offset": 0, "search": "built by"}).json()
+        self.assertEqual([i["kind"] for i in agni["results"]], ["relationship"])
+
+    def test_numbered_pages_need_sign_in_and_a_numeric_offset(self):
+        self.assertIn(self.client.get(URL, {"offset": 0}).status_code, (401, 403))
+        self.client.force_authenticate(self.me)
+        self.assertEqual(self.client.get(URL, {"offset": "x"}).status_code, 400)
+
     def test_bad_cursor_and_limit(self):
         self.client.force_authenticate(self.me)
         self.assertEqual(self.client.get(URL, {"cursor": "!!"}).status_code, 400)

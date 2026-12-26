@@ -2,14 +2,16 @@
 
 import { dataApiPath } from "@/lib/api-paths";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { toast } from "sonner";
+import { ListPager } from "@/components/list-pager";
+import { ListEmpty, ListError, ListSkeleton } from "@/components/list-states";
+import { useListState } from "@/hooks/use-list-state";
+import { toListPage, usePagedList } from "@/hooks/use-paged-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -19,10 +21,6 @@ import {
 } from "@/components/ui/select";
 import {
   IconArrowLeft,
-  IconArrowRight,
-  IconChevronLeft,
-  IconChevronRight,
-  IconLoader2,
   IconReplace,
   IconCheck,
   IconCircleDashed,
@@ -153,38 +151,19 @@ export default function ProjectHistoryPage() {
   const { data: session } = useSession();
   const token = (session as { accessToken?: string } | null)?.accessToken;
 
-  const [rows, setRows] = useState<AssertionRow[]>([]);
-  const [count, setCount] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize] = useState(20);
-  const [loading, setLoading] = useState(true);
-  const [entityTypeFilter, setEntityTypeFilter] = useState("all");
+  const { page, pageSize, filters, setPage, setFilters } = useListState({ pageSizes: [20], filters: { type: "all" } });
+  const entityTypeFilter = filters.type;
 
   const load = useCallback(async () => {
-    if (!token || !slug) return;
-    setLoading(true);
     const params = new URLSearchParams({ project_slug: slug, page: String(page) });
     if (entityTypeFilter !== "all") params.set("entity_type", entityTypeFilter);
-    try {
-      const data = await apiFetchJson<HistoryResponse>(
-        `${dataApiPath("project-assertion-history")}/?${params}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setRows(data.results ?? []);
-      setCount(data.count ?? 0);
-    } catch (e) {
-      toast.error(getApiErrorMessage(e, "Could not load assertion history."));
-      setRows([]);
-    } finally {
-      setLoading(false);
-    }
+    return toListPage(
+      await apiFetchJson<HistoryResponse>(`${dataApiPath("project-assertion-history")}/?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    );
   }, [token, slug, page, entityTypeFilter]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const totalPages = Math.max(1, Math.ceil(count / pageSize));
+  const { rows, total: count, loading, error, reload } = usePagedList(token && slug ? load : null);
 
   return (
     <motion.div
@@ -215,10 +194,7 @@ export default function ProjectHistoryPage() {
       <div className="flex items-center gap-3">
         <Select
           value={entityTypeFilter}
-          onValueChange={(v) => {
-            setEntityTypeFilter(v);
-            setPage(1);
-          }}
+          onValueChange={(type) => setFilters({ type })}
         >
           <SelectTrigger className="w-44 h-8 text-xs">
             <SelectValue placeholder="All entity types" />
@@ -236,50 +212,31 @@ export default function ProjectHistoryPage() {
       </div>
 
       {/* List */}
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <IconLoader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
+      {error ? (
+        <ListError
+          message={getApiErrorMessage(error, "Could not load assertion history.")}
+          onRetry={() => void reload()}
+        />
+      ) : rows === null ? (
+        <ListSkeleton />
       ) : rows.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground text-sm">
-            No assertions recorded yet for this project.
-          </CardContent>
-        </Card>
+        <ListEmpty title="No assertions recorded yet for this project." />
       ) : (
-        <div className="space-y-3">
+        <div id="assertion-history" className="space-y-3">
           {rows.map((row) => (
             <AssertionCard key={row.id} row={row} />
           ))}
         </div>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            <IconChevronLeft className="w-4 h-4 mr-1" />
-            Older
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Page {page} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Newer
-            <IconChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        </div>
-      )}
+      <ListPager
+        page={page}
+        pageSize={pageSize}
+        total={count}
+        onPage={setPage}
+        listId="assertion-history"
+        busy={loading}
+      />
     </motion.div>
   );
 }

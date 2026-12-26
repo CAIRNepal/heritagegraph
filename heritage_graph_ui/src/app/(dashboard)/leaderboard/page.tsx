@@ -6,22 +6,19 @@ import {
   Table, TableHead, TableHeader, TableBody, TableRow, TableCell,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select';
 import {
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {
-  Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious,
-} from '@/components/ui/pagination';
+import { ListPager } from '@/components/list-pager';
+import { ListError, TableSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { ListFilter, ListSearch } from '@/components/list-controls';
 import { SimpleRankAvatar, type TierType } from '@/components/rank-avatar';
 import { cn } from '@/lib/utils';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
-  IconTrophy, IconMedal, IconStar, IconSearch, IconFileText,
+  IconTrophy, IconMedal, IconStar, IconFileText,
   IconChecks, IconEye, IconGitBranch, IconUsers,
 } from '@tabler/icons-react';
 
@@ -38,8 +35,6 @@ const staggerContainer = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
 };
-
-const ITEMS_PER_PAGE = 20;
 
 interface LeaderboardEntry {
   rank: number;
@@ -90,28 +85,19 @@ function getTierFromScore(score: number): TierType {
 export default function LeaderboardPage() {
   const t = useTranslations('leaderboard');
   const [data, setData] = useState<LeaderboardEntry[]>([]);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const tList = useTranslations('list');
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { search: '', institution: 'all' },
+  });
+  const { search, institution: institutionFilter } = filters;
   const [filteredCount, setFilteredCount] = useState(0);
   const [institutions, setInstitutions] = useState<string[]>([]);
   const [stats, setStats] = useState<LeaderboardStats>({
     total_contributors: 0, total_score: 0, total_entities: 0, total_reviews: 0,
   });
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
-  const [institutionFilter, setInstitutionFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const abortRef = useRef<AbortController | null>(null);
-
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
 
   const fetchLeaderboard = useCallback(async (params?: {
     page?: number;
@@ -127,7 +113,7 @@ export default function LeaderboardPage() {
     try {
       const sp = new URLSearchParams();
       sp.set('page', String(params?.page ?? 1));
-      sp.set('page_size', String(params?.pageSize ?? ITEMS_PER_PAGE));
+      sp.set('page_size', String(params?.pageSize ?? 20));
       if (params?.search) sp.set('search', params.search);
       if (params?.institution && params.institution !== 'all') sp.set('institution', params.institution);
 
@@ -143,7 +129,6 @@ export default function LeaderboardPage() {
         signal: controller.signal,
       });
       setData(json.results ?? []);
-      setTotalPages(json.total_pages ?? 1);
       setFilteredCount(json.count ?? 0);
       setInstitutions(json.institutions ?? []);
       setStats(json.stats ?? { total_contributors: 0, total_score: 0, total_entities: 0, total_reviews: 0 });
@@ -152,18 +137,18 @@ export default function LeaderboardPage() {
       const message = getApiErrorMessage(err, 'Could not load the leaderboard.');
       setError(message);
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     fetchLeaderboard({
       page,
-      pageSize: ITEMS_PER_PAGE,
+      pageSize,
       search,
       institution: institutionFilter,
     });
-  }, [page, search, institutionFilter, fetchLeaderboard]);
+  }, [page, pageSize, search, institutionFilter, fetchLeaderboard]);
 
   useEffect(() => {
     return () => abortRef.current?.abort();
@@ -245,34 +230,21 @@ export default function LeaderboardPage() {
           className="border bg-card p-4"
         >
           <div className="flex flex-col sm:flex-row items-center gap-3">
-            <div className="relative w-full sm:max-w-xs">
-              <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by name..."
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-            <Select
+            <ListSearch
+              value={search}
+              onChange={(value) => setFilters({ search: value })}
+              label={tList('searchPeople')}
+              className="sm:max-w-xs"
+            />
+            <ListFilter
+              label={t('columns.institution')}
               value={institutionFilter}
-              onValueChange={(v) => {
-                setInstitutionFilter(v);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-[220px]">
-                <SelectValue placeholder="Filter by Institution" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('allInstitutions')}</SelectItem>
-                {institutions.map((inst) => (
-                  <SelectItem key={inst} value={inst}>
-                    {inst}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(institution) => setFilters({ institution })}
+              options={[
+                { value: 'all', label: t('allInstitutions') },
+                ...institutions.map((name) => ({ value: name, label: name })),
+              ]}
+            />
             <div className="ml-auto text-sm text-muted-foreground hidden sm:block">
               {filteredCount} contributor{filteredCount !== 1 ? 's' : ''}
             </div>
@@ -287,22 +259,12 @@ export default function LeaderboardPage() {
           variants={fadeInUp}
           className="border bg-card"
         >
-          <div className="p-6">
-            {loading ? (
-              <div className="text-center py-16">
-                <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-r-transparent" />
-                <p className="mt-3 text-muted-foreground">Loading leaderboard...</p>
-              </div>
-            ) : error ? (
-              <div className="text-center py-16 space-y-3">
-                <p className="text-destructive font-medium">{error}</p>
-                <button
-                  onClick={() => fetchLeaderboard({ page, pageSize: ITEMS_PER_PAGE, search, institution: institutionFilter })}
-                  className="text-sm text-primary underline underline-offset-4 hover:text-primary/80"
-                >
-                  Try again
-                </button>
-              </div>
+          <div id="leaderboard-table" className="p-6">
+            {error ? (
+              <ListError
+                message={error}
+                onRetry={() => void fetchLeaderboard({ page, pageSize, search, institution: institutionFilter })}
+              />
             ) : (
               <>
                 <Table>
@@ -316,7 +278,9 @@ export default function LeaderboardPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {data.length === 0 ? (
+                    {loading && data.length === 0 ? (
+                      <TableSkeleton columns={5} />
+                    ) : data.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
                           No contributors found.
@@ -437,33 +401,15 @@ export default function LeaderboardPage() {
                   </TableBody>
                 </Table>
 
-                {totalPages > 1 && (
-                  <div className="mt-4 flex justify-center">
-                    <Pagination>
-                      <PaginationContent>
-                        <PaginationItem>
-                          <PaginationPrevious
-                            onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                            aria-disabled={page === 1}
-                            className={cn(page === 1 && 'pointer-events-none opacity-50')}
-                          />
-                        </PaginationItem>
-                        <PaginationItem>
-                          <span className="text-sm text-muted-foreground px-3">
-                            Page {page} of {totalPages}
-                          </span>
-                        </PaginationItem>
-                        <PaginationItem>
-                          <PaginationNext
-                            onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-                            aria-disabled={page === totalPages}
-                            className={cn(page === totalPages && 'pointer-events-none opacity-50')}
-                          />
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
-                  </div>
-                )}
+                <ListPager
+                  page={page}
+                  pageSize={pageSize}
+                  total={filteredCount}
+                  onPage={setPage}
+                  onPageSize={setPageSize}
+                  listId="leaderboard-table"
+                  busy={loading}
+                />
               </>
             )}
           </div>

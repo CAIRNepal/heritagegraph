@@ -1578,9 +1578,10 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = ContributionQueueSerializer
-    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["category", "status"]
     search_fields = ["name", "description"]
+    ordering_fields = ["created_at", "name"]
 
     def get_permissions(self):
         """
@@ -3058,7 +3059,7 @@ class OrganizationViewSet(viewsets.ModelViewSet):
     """
 
     filter_backends = [SearchFilter, OrderingFilter]
-    search_fields = ["name", "short_name", "description"]
+    search_fields = ["name", "short_name", "description", "country"]
     ordering_fields = ["name", "created_at"]
     ordering = ["name"]
 

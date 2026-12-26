@@ -1,5 +1,6 @@
 "use client";
 
+import { ClientPagedList } from "@/components/client-paged-list";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -400,8 +401,10 @@ export default function ProjectDetailPage() {
           {project.entities.length === 0 ? (
             <p className="text-center py-10 text-muted-foreground text-sm">No entities linked yet.</p>
           ) : (
+            <ClientPagedList items={project.entities} prefix="entities">
+              {(rows) => (
             <div className="space-y-2">
-              {project.entities.map((e) => (
+              {rows.map((e) => (
                 <ProjectEntityRow
                   key={e.id}
                   slug={slug}
@@ -412,6 +415,8 @@ export default function ProjectDetailPage() {
                 />
               ))}
             </div>
+              )}
+            </ClientPagedList>
           )}
         </TabsContent>
 
@@ -426,8 +431,10 @@ export default function ProjectDetailPage() {
           {project.assets.length === 0 ? (
             <p className="text-center py-10 text-muted-foreground text-sm">No assets uploaded yet.</p>
           ) : (
+            <ClientPagedList items={project.assets} prefix="assets">
+              {(rows) => (
             <div className="grid gap-3 sm:grid-cols-2">
-              {project.assets.map((a) => (
+              {rows.map((a) => (
                 <ProjectAssetCard
                   key={a.id}
                   slug={slug}
@@ -438,6 +445,8 @@ export default function ProjectDetailPage() {
                 />
               ))}
             </div>
+              )}
+            </ClientPagedList>
           )}
         </TabsContent>
 
@@ -451,9 +460,9 @@ export default function ProjectDetailPage() {
         </TabsContent>
 
         <TabsContent value="comments" className="mt-4 space-y-4">
-          {comments.map((c) => (
-            <CommentThread key={c.comment_id} comment={c} />
-          ))}
+          <ClientPagedList items={comments} prefix="comments">
+            {(rows) => rows.map((c) => <CommentThread key={c.comment_id} comment={c} />)}
+          </ClientPagedList>
           <div className={`${glassCard} p-4 space-y-3`}>
             <Textarea
               value={commentText}
@@ -477,7 +486,10 @@ export default function ProjectDetailPage() {
           {activity.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-6">No activity yet.</p>
           ) : (
-            activity.map((a) => (
+            <ClientPagedList items={activity} prefix="activity">
+              {(rows) => (
+                <div className="space-y-2">
+                  {rows.map((a) => (
               <div key={a.id} className={`${glassCard} p-3 flex items-start gap-3 text-sm`}>
                 <span className="w-2 h-2 rounded-full bg-primary/10 mt-1.5 shrink-0" />
                 <div className="flex-1 min-w-0">
@@ -488,7 +500,10 @@ export default function ProjectDetailPage() {
                   {new Date(a.created_at).toLocaleDateString()}
                 </span>
               </div>
-            ))
+                  ))}
+                </div>
+              )}
+            </ClientPagedList>
           )}
         </TabsContent>
       </Tabs>

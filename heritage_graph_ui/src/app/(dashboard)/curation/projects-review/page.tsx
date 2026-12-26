@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
@@ -13,36 +13,31 @@ import { useUserRoles } from "@/hooks/use-user-roles";
 import {
   listProjectsPage,
   PROJECT_STATE_LABELS,
-  type ProjectSummary,
 } from "@/lib/projects-api";
+import { ListPager } from "@/components/list-pager";
+import { ListEmpty, ListError, ListSkeleton } from "@/components/list-states";
+import { useListState } from "@/hooks/use-list-state";
+import { toListPage, usePagedList } from "@/hooks/use-paged-list";
 
 export default function ProjectsReviewQueuePage() {
   const { data: session, status } = useSession();
   const { isReviewer, isModerator, isLoading: rolesLoading } = useUserRoles();
-  const [rows, setRows] = useState<ProjectSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const token = (session as { accessToken?: string } | null)?.accessToken;
-    if (rolesLoading || status === "loading") return;
-    if (!token || !(isReviewer || isModerator)) return;
-    setLoading(true);
-    setError(null);
-    listProjectsPage(token, { state: "in_review", ordering: "submitted_at" })
-      .then((page) => setRows(page.results))
-      .catch((e) => setError(getApiErrorMessage(e)))
-      .finally(() => setLoading(false));
-  }, [session, status, rolesLoading, isReviewer, isModerator]);
+  const token = (session as { accessToken?: string } | null)?.accessToken;
+  const { page, pageSize, setPage, setPageSize } = useListState();
+  const load = useCallback(
+    async () =>
+      toListPage(await listProjectsPage(token, { state: "in_review", ordering: "submitted_at", page, pageSize })),
+    [token, page, pageSize],
+  );
+  const ready = !rolesLoading && !!token && (isReviewer || isModerator);
+  const { rows, total, loading, error, reload } = usePagedList(ready ? load : null);
 
   if (!rolesLoading && status === "authenticated" && !(isReviewer || isModerator)) {
     return <AccessDenied requiredRole="reviewer" userEmail={session?.user?.email} />;
   }
 
-  const tokenReady = !!(session as { accessToken?: string } | null)?.accessToken;
-
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div id="project-review-queue" className="space-y-6 max-w-4xl mx-auto">
       <motion.div initial="hidden" animate="show" variants={fadeInUp} className="space-y-1">
         <h1 className="text-2xl font-bold">Project dossiers — in review</h1>
         <p className="text-sm text-muted-foreground">
@@ -51,22 +46,13 @@ export default function ProjectsReviewQueuePage() {
         </p>
       </motion.div>
 
-      {error && (
-        <div className="border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-          {error}
-        </div>
-      )}
-
-      {(loading || !tokenReady || rolesLoading) && (
-        <p className="text-sm text-muted-foreground py-8 text-center">Loading queue…</p>
-      )}
-      {!loading && tokenReady && !error && rows.length === 0 && (
-        <p className="text-sm text-muted-foreground py-8 text-center border bg-muted/20">
-          No projects are awaiting review right now.
-        </p>
-      )}
-      {!loading &&
-        rows.length > 0 &&
+      {error ? (
+        <ListError message={getApiErrorMessage(error)} onRetry={() => void reload()} />
+      ) : rows === null ? (
+        <ListSkeleton />
+      ) : rows.length === 0 ? (
+        <ListEmpty title="No projects are awaiting review right now." />
+      ) : (
         rows.map((p) => (
           <motion.div
             key={p.id}
@@ -90,7 +76,17 @@ export default function ProjectsReviewQueuePage() {
               <Link href={`/contribute/projects/${encodeURIComponent(p.slug)}`}>Open</Link>
             </Button>
           </motion.div>
-        ))}
+        ))
+      )}
+      <ListPager
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPage={setPage}
+        onPageSize={setPageSize}
+        listId="project-review-queue"
+        busy={loading}
+      />
     </div>
   );
 }

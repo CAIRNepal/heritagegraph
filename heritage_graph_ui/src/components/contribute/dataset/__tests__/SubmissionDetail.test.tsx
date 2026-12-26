@@ -7,6 +7,8 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { accessToken: "tok-123" }, status: "authenticated" }),
 }));
 
+vi.mock("next-intl", async () => (await import("@/components/moderation/__tests__/testkit")).nextIntlMock());
+
 import { SubmissionDetail } from "../SubmissionDetail";
 
 const fetchMock = vi.fn();

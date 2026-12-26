@@ -1,20 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plus } from 'lucide-react';
-import { toast } from 'sonner';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useUserRoles } from '@/hooks/use-user-roles';
 import { ListPager } from '@/components/list-pager';
-import { limitOffsetSearchParams, totalPages } from '@/lib/drf-pagination';
-
-const PAGE_SIZE = 10;
+import { ListEmpty, ListError, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
+import { limitOffsetSearchParams } from '@/lib/drf-pagination';
 
 interface ProposalRow {
   id: string;
@@ -28,10 +28,7 @@ export default function SchemaExtensionsListPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const { isReviewer } = useUserRoles();
-  const [rows, setRows] = useState<ProposalRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const { page, pageSize, setPage, setPageSize } = useListState({ pageSize: 10 });
   const api = getPublicApiUrl();
 
   const headers = useCallback((): HeadersInit => {
@@ -41,31 +38,19 @@ export default function SchemaExtensionsListPage() {
     return h;
   }, [session]);
 
-  const load = useCallback(async () => {
-    if (!api) return;
-    try {
-      setLoading(true);
-      const data = await apiFetchJson<
-        ProposalRow[] | { count?: number; results?: ProposalRow[] }
-      >(
-        `${api}/data/api/schema-extension-proposals/?${limitOffsetSearchParams(page, PAGE_SIZE)}`,
-        { headers: headers() },
-      );
-      const list = Array.isArray(data) ? data : (data.results ?? []);
-      setRows(list);
-      setTotal(
-        Array.isArray(data) ? list.length : ((data as { count?: number }).count ?? list.length),
-      );
-    } catch (e) {
-      toast.error(getApiErrorMessage(e, 'Could not load proposals.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [api, headers, page]);
-
-  useEffect(() => {
-    if (status === 'authenticated') void load();
-  }, [status, load]);
+  const load = useCallback(
+    async () =>
+      toListPage(
+        await apiFetchJson<ProposalRow[] | { count?: number; results?: ProposalRow[] }>(
+          `${api}/data/api/schema-extension-proposals/?${limitOffsetSearchParams(page, pageSize)}`,
+          { headers: headers() },
+        ),
+      ),
+    [api, headers, page, pageSize],
+  );
+  const { rows, total, loading, error, reload } = usePagedList(
+    api && status === 'authenticated' ? load : null,
+  );
 
   if (status === 'loading' || !session) {
     return (
@@ -102,12 +87,17 @@ export default function SchemaExtensionsListPage() {
           <CardDescription>Moderators see all submitted items; others see their own drafts and submissions.</CardDescription>
         </CardHeader>
         <CardContent>
-          {loading ? (
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          {error ? (
+            <ListError
+              message={getApiErrorMessage(error, 'Could not load proposals.')}
+              onRetry={() => void reload()}
+            />
+          ) : rows === null ? (
+            <ListSkeleton />
           ) : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No proposals yet.</p>
+            <ListEmpty title="No proposals yet." />
           ) : (
-            <ul className="divide-y">
+            <ul id="schema-proposals" className="divide-y">
               {rows.map((r) => (
                 <li key={r.id} className="py-3 flex justify-between gap-2">
                   <button
@@ -124,10 +114,11 @@ export default function SchemaExtensionsListPage() {
           )}
           <ListPager
             page={page}
-            pages={totalPages(total, PAGE_SIZE)}
-            onPage={setPage}
+            pageSize={pageSize}
             total={total}
-            pageSize={PAGE_SIZE}
+            onPage={setPage}
+            onPageSize={setPageSize}
+            listId="schema-proposals"
             busy={loading}
           />
         </CardContent>

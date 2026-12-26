@@ -81,6 +81,18 @@ class ModerationApiTests(APITestCase):
         self.assertEqual(ids, [a, c, b])
         self.assertNotIn(failed, ids)
 
+    def test_queue_and_own_list_can_be_searched(self):
+        self.upload()
+        second = self.upload()  # "Dataset 2"
+        mine = self.client.get(URL, {"search": "dataset 2"}).data
+        self.assertEqual([x["id"] for x in mine["results"]], [second])
+        waiting = self.client.get(URL, {"status": "PENDING_REVIEW"}).data
+        self.assertEqual(waiting["count"], 2)
+        self.assertEqual(self.client.get(URL, {"status": "REJECTED"}).data["count"], 0)
+        self.client.force_authenticate(self.mod)
+        found = self.client.get(f"{URL}queue/", {"search": "dataset 2"}).data
+        self.assertEqual([x["id"] for x in found["results"]], [second])
+
     def test_queue_excludes_other_statuses(self):
         sid = self.upload()
         transition(DatasetSubmission.objects.get(pk=sid), "REJECTED", actor=self.mod, note="no")

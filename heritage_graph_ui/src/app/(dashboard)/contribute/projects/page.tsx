@@ -1,22 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   IconPlus,
-  IconSearch,
   IconFolders,
   IconGitFork,
   IconArrowRight,
@@ -31,6 +23,11 @@ import {
   PROJECT_STATE_LABELS,
   type ProjectSummary,
 } from "@/lib/projects-api";
+import { ListPager } from "@/components/list-pager";
+import { ListError } from "@/components/list-states";
+import { useListState } from "@/hooks/use-list-state";
+import { toListPage, usePagedList } from "@/hooks/use-paged-list";
+import { ListFilter, ListSearch } from "@/components/list-controls";
 import { ProjectCardSkeleton } from "@/components/projects/project-card-skeleton";
 
 const STATE_COLORS: Record<string, string> = {
@@ -198,82 +195,30 @@ const STATE_FILTER_LABELS: Record<StateFilter, string> = {
 export default function ProjectsListPage() {
   const router = useRouter();
   const { data: session, status: authStatus } = useSession();
-  const [projects, setProjects] = useState<ProjectSummary[]>([]);
-  const [nextUrl, setNextUrl] = useState<string | null>(null);
-  const [listScope, setListScope] = useState<ListScope>("mine");
-  const [stateFilter, setStateFilter] = useState<StateFilter>("all");
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const t = useTranslations("list");
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { scope: "mine", state: "all", search: "" },
+  });
+  const listScope: ListScope = filters.scope === "public" ? "public" : "mine";
+  const { state: stateFilter, search } = filters;
 
   const token = (session as { accessToken?: string } | null)?.accessToken;
 
-  const fetchFirstPage = useCallback(async () => {
-    if (!token && authStatus !== "loading") return;
-    if (!token) return;
-
-    setLoading(true);
-    setError(null);
-    try {
-      const opts: Parameters<typeof listProjectsPage>[1] = {};
-      if (listScope === "public") opts.visibility = "public";
-      if (stateFilter !== "all") opts.state = stateFilter;
-
-      const page = await listProjectsPage(token, opts);
-      setProjects(page.results);
-      setNextUrl(page.next);
-    } catch (e) {
-      setError(getApiErrorMessage(e));
-      setProjects([]);
-      setNextUrl(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [token, authStatus, listScope, stateFilter]);
-
-  useEffect(() => {
-    if (authStatus === "loading") {
-      setLoading(true);
-      return;
-    }
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    void fetchFirstPage();
-  }, [token, authStatus, listScope, stateFilter, fetchFirstPage]);
-
-  const loadMore = async () => {
-    if (!token || !nextUrl || loadingMore) return;
-    setLoadingMore(true);
-    setError(null);
-    try {
-      const opts: Parameters<typeof listProjectsPage>[1] = { nextUrl };
-      if (listScope === "public") opts.visibility = "public";
-      if (stateFilter !== "all") opts.state = stateFilter;
-
-      const page = await listProjectsPage(token, opts);
-      setProjects((prev) => {
-        const seen = new Set(prev.map((p) => p.id));
-        const appended = page.results.filter((p) => !seen.has(p.id));
-        return [...prev, ...appended];
-      });
-      setNextUrl(page.next);
-    } catch (e) {
-      setError(getApiErrorMessage(e));
-    } finally {
-      setLoadingMore(false);
-    }
-  };
-
-  const filtered = projects.filter(
-    (p) =>
-      !search.trim() ||
-      p.title.toLowerCase().includes(search.toLowerCase()) ||
-      (p.abstract ?? "").toLowerCase().includes(search.toLowerCase()) ||
-      (p.tags ?? []).some((t) => t.toLowerCase().includes(search.toLowerCase()))
+  const load = useCallback(
+    async () =>
+      toListPage(
+        await listProjectsPage(token, {
+          page,
+          pageSize,
+          search,
+          visibility: listScope === "public" ? "public" : undefined,
+          state: stateFilter === "all" ? undefined : stateFilter,
+        }),
+      ),
+    [token, page, pageSize, search, listScope, stateFilter],
   );
+  const { rows: projects, total, loading, error, reload } = usePagedList(token ? load : null);
+  const signedOut = authStatus !== "loading" && !token;
 
   const skeletonGrid = (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -311,7 +256,8 @@ export default function ProjectsListPage() {
                     ? "bg-card text-primary hover:bg-primary/10"
                     : "bg-hero-foreground/15 text-hero-foreground border-hero-foreground/30 hover:bg-hero-foreground/25"
                 }
-                onClick={() => setListScope("mine")}
+                aria-pressed={listScope === "mine"}
+                onClick={() => setFilters({ scope: "mine" })}
               >
                 My projects
               </Button>
@@ -324,7 +270,8 @@ export default function ProjectsListPage() {
                     ? "bg-card text-primary hover:bg-primary/10"
                     : "bg-hero-foreground/15 text-hero-foreground border-hero-foreground/30 hover:bg-hero-foreground/25"
                 }
-                onClick={() => setListScope("public")}
+                aria-pressed={listScope === "public"}
+                onClick={() => setFilters({ scope: "public" })}
               >
                 Public projects
               </Button>
@@ -345,44 +292,25 @@ export default function ProjectsListPage() {
         variants={fadeInUp}
         className="flex flex-col sm:flex-row gap-3"
       >
-        <div className="relative flex-1">
-          <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Search projects..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-11"
-          />
-        </div>
-        <Select
+        <ListSearch
+          value={search}
+          onChange={(value) => setFilters({ search: value })}
+          label={t("searchProjects")}
+          className="sm:max-w-none sm:flex-1"
+        />
+        <ListFilter
+          label={t("status")}
           value={stateFilter}
-          onValueChange={(v) => setStateFilter(v as StateFilter)}
-        >
-          <SelectTrigger className="h-11 w-full sm:w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(STATE_FILTER_LABELS) as StateFilter[]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {STATE_FILTER_LABELS[key]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(state) => setFilters({ state })}
+          options={Object.entries(STATE_FILTER_LABELS).map(([value, label]) => ({ value, label }))}
+        />
       </motion.div>
 
-      {error && (
-        <div className="border border-destructive/30 bg-destructive/10 p-4 flex items-center justify-between gap-3">
-          <p className="text-sm text-destructive">{error}</p>
-          <Button size="sm" variant="outline" onClick={() => void fetchFirstPage()}>
-            Retry
-          </Button>
-        </div>
-      )}
-
-      {loading ? (
+      {error ? (
+        <ListError message={getApiErrorMessage(error)} onRetry={() => void reload()} />
+      ) : projects === null && !signedOut ? (
         skeletonGrid
-      ) : filtered.length === 0 ? (
+      ) : !projects?.length ? (
         <div className="text-center py-16 space-y-3">
           <IconFolders className="w-12 h-12 mx-auto text-muted-foreground/40" />
           <p className="text-muted-foreground">
@@ -401,22 +329,25 @@ export default function ProjectsListPage() {
       ) : (
         <>
           <motion.div
+            id="project-list"
             initial="hidden"
             animate="show"
             variants={staggerContainer}
             className="grid gap-4 sm:grid-cols-2"
           >
-            {filtered.map((p) => (
+            {projects.map((p) => (
               <ProjectCard key={p.id} project={p} />
             ))}
           </motion.div>
-          {nextUrl && (
-            <div className="flex justify-center pt-2">
-              <Button variant="outline" disabled={loadingMore} onClick={() => void loadMore()}>
-                {loadingMore ? "Loading…" : "Load more"}
-              </Button>
-            </div>
-          )}
+          <ListPager
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPage={setPage}
+            onPageSize={setPageSize}
+            listId="project-list"
+            busy={loading}
+          />
         </>
       )}
     </div>

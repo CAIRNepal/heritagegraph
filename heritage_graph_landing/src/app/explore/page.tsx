@@ -1,3 +1,4 @@
+import { PageLinks } from "@/components/PageLinks";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
@@ -8,7 +9,7 @@ import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES } from "@/lib/config";
 import { countryName } from "@/lib/countries";
 import { isHeritageCategory, type HeritageCategory } from "@/lib/heritage-record";
-import { PERIOD_LABELS, buildExploreHref, parseExploreParams } from "@/lib/explore-params";
+import { PERIOD_LABELS, buildExploreHref, parseExploreParams, MAX_PAGE } from "@/lib/explore-params";
 import type { BrowseResult } from "@/lib/record-source";
 import { recordSource } from "@/lib/record-source-instance";
 import { cn } from "@/lib/utils";
@@ -233,35 +234,18 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             ))}
           </ul>
 
-          {result.totalPages > 1 && (
-            <nav className="mt-8 flex items-center justify-between" aria-label="Pagination">
-              {result.page > 1 ? (
-                <Link
-                  href={buildExploreHref({ ...params, page: result.page - 1 })}
-                  rel="prev"
-                  className="label-caps border px-4 py-2 hover:bg-surface-high"
-                >
-                  Previous
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-sm text-muted-foreground">
-                Page {result.page} of {result.totalPages}
-              </span>
-              {result.page < result.totalPages ? (
-                <Link
-                  href={buildExploreHref({ ...params, page: result.page + 1 })}
-                  rel="next"
-                  className="label-caps border px-4 py-2 hover:bg-surface-high"
-                >
-                  Next
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          )}
+          <div className="mt-8 space-y-3">
+            <PageLinks
+              page={result.page}
+              pages={Math.min(result.totalPages, MAX_PAGE)}
+              href={(page) => buildExploreHref({ ...params, page })}
+            />
+            {result.totalPages > MAX_PAGE && (
+              <p className="text-sm text-muted-foreground">
+                Only the first {MAX_PAGE} pages can be opened. Search or narrow the list to reach the other records.
+              </p>
+            )}
+          </div>
         </>
       ) : null}
     </section>

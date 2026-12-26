@@ -6,6 +6,8 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { accessToken: "tok-123" }, status: "authenticated" }),
 }));
 
+vi.mock("next-intl", async () => (await import("@/components/moderation/__tests__/testkit")).nextIntlMock());
+
 import { MySubmissionsList } from "../MySubmissionsList";
 
 const fetchMock = vi.fn();
@@ -26,13 +28,13 @@ const row = (id: string, title: string, status: string, created_at: string) => (
 });
 
 describe("MySubmissionsList", () => {
-  it("lists submissions newest first with status in words and a link to the detail page", async () => {
+  it("lists submissions in the server order with status in words and a link to the detail page", async () => {
     fetchMock.mockResolvedValue(
       new Response(
         JSON.stringify([
-          row("a", "Older upload", "VALIDATION_FAILED", "2026-01-01T10:00:00Z"),
           row("b", "<b>Newest</b>", "PENDING_REVIEW", "2026-03-01T10:00:00Z"),
           row("c", "Published one", "IMPORTED", "2026-02-01T10:00:00Z"),
+          row("a", "Older upload", "VALIDATION_FAILED", "2026-01-01T10:00:00Z"),
         ]),
         { status: 200 },
       ),
@@ -47,7 +49,7 @@ describe("MySubmissionsList", () => {
     expect(screen.getByText("Failed validation")).toBeTruthy();
     expect(screen.getByText("Published")).toBeTruthy();
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toMatch(/\/api\/v1\/data\/dataset-submissions\/$/);
+    expect(String(url)).toMatch(/\/api\/v1\/data\/dataset-submissions\/\?limit=20&offset=0$/);
     expect(init.headers.Authorization).toBe("Bearer tok-123");
   });
 

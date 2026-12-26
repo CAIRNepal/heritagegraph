@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it , vi } from "vitest";
+
+vi.mock("next-intl", async () => (await import("@/components/moderation/__tests__/testkit")).nextIntlMock());
 
 import { ValidationReport } from "../ValidationReport";
 import type { ValidationReportData } from "@/lib/dataset-submission/types";

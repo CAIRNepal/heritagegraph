@@ -14,7 +14,7 @@ export interface ExploreParams {
 
 const MAX_Q = 80;
 // The backend refuses windows deeper than 600 rows; stay well inside it.
-const MAX_PAGE = 25;
+export const MAX_PAGE = 25;
 const MAX_FACET = 100;
 
 function first(v: string | string[] | undefined): string {

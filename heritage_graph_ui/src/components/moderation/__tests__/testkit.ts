@@ -1,3 +1,4 @@
+import { createTranslator } from "use-intl";
 import en from "../../../../messages/en.json";
 
 /** next-intl stand-in that resolves real English messages with {var} interpolation. */
@@ -8,6 +9,19 @@ export function makeTranslator(ns: string) {
       .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], en);
     if (typeof value !== "string") throw new Error(`missing message ${ns}.${key}`);
     return value.replace(/\{(\w+)\}/g, (_, k) => String(vals?.[k] ?? ""));
+  };
+}
+
+const translators = new Map<string, unknown>();
+/** `vi.mock("next-intl", ...)` body with the real formatter, for components that use plurals or `t.rich`. */
+export function nextIntlMock() {
+  return {
+    useTranslations: (namespace: string) => {
+      if (!translators.has(namespace)) {
+        translators.set(namespace, createTranslator({ locale: "en", messages: en, namespace: namespace as never }));
+      }
+      return translators.get(namespace);
+    },
   };
 }
 

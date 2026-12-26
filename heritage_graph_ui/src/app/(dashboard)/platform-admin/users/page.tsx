@@ -2,13 +2,17 @@
 
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { ListPager } from '@/components/list-pager';
+import { ListError, TableSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { limitOffsetSearchParams } from '@/lib/drf-pagination';
+import { ListSearch } from '@/components/list-controls';
 import {
   Table,
   TableBody,
@@ -17,8 +21,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-
-const PAGE_SIZE = 20;
 
 export interface PlatformAdminUserRow {
   id: string;
@@ -52,96 +54,38 @@ export default function PlatformAdminUsersPage() {
   const { data: session, status } = useSession();
   const t = useTranslations('platformAdmin');
   const tNav = useTranslations('nav');
-  const tCommon = useTranslations('common');
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [offset, setOffset] = useState(0);
-  const [data, setData] = useState<Paginated<PlatformAdminUserRow> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { search: '' },
+  });
+  const { search } = filters;
+  const token = status === 'authenticated' ? session?.accessToken : undefined;
 
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setDebouncedSearch(search.trim());
-      setOffset(0);
-    }, 320);
-    return () => clearTimeout(id);
-  }, [search]);
-
-  const load = useCallback(async () => {
-    if (status !== 'authenticated' || !session?.accessToken) return;
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams({
-        limit: String(PAGE_SIZE),
-        offset: String(offset),
-        ordering: '-date_joined',
-      });
-      if (debouncedSearch) params.set('search', debouncedSearch);
-      const json = await apiFetchJson<Paginated<PlatformAdminUserRow>>(
-        `${getPublicApiUrl()}/data/api/platform-admin/users/?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          signal: controller.signal,
-        }
-      );
-      setData(json);
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') return;
-      setError(getApiErrorMessage(err, t('loadError')));
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [session?.accessToken, status, offset, debouncedSearch, t]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    return () => abortRef.current?.abort();
-  }, []);
-
-  const from = data && data.results.length ? offset + 1 : 0;
-  const to = data ? offset + data.results.length : 0;
-  const total = data?.count ?? 0;
+  const load = useCallback(() => {
+    const params = limitOffsetSearchParams(page, pageSize, { ordering: '-date_joined', search });
+    return apiFetchJson<Paginated<PlatformAdminUserRow>>(
+      `${getPublicApiUrl()}/data/api/platform-admin/users/?${params}`,
+      { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } },
+    );
+  }, [token, page, pageSize, search]);
+  const { rows, total, loading, error, reload } = usePagedList(token ? load : null);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
       <div>
         <p className="text-sm text-muted-foreground">{tNav('platformAdmin')}</p>
         <h1 className="text-2xl font-semibold tracking-tight">{t('usersTitle')}</h1>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Input
-          placeholder={t('searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-md"
-          aria-label={t('searchPlaceholder')}
-        />
-        <div className="text-xs text-muted-foreground">
-          {data ? t('pageStatus', { from, to, total }) : null}
-        </div>
-      </div>
+      <ListSearch
+        value={search}
+        onChange={(value) => setFilters({ search: value })}
+        label={t('searchPlaceholder')}
+        className="sm:max-w-md"
+      />
 
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <ListError message={getApiErrorMessage(error, t('loadError'))} onRetry={() => void reload()} /> : null}
 
-      <div className="border bg-card">
+      <div id="platform-users" className="border bg-card" aria-busy={loading}>
         <Table>
           <TableHeader>
             <TableRow>
@@ -152,20 +96,16 @@ export default function PlatformAdminUsersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={4} className="text-muted-foreground">
-                  {tCommon('loading')}
-                </TableCell>
-              </TableRow>
-            ) : !data?.results.length ? (
+            {rows === null ? (
+              error ? null : <TableSkeleton columns={4} />
+            ) : !rows.length ? (
               <TableRow>
                 <TableCell colSpan={4} className="text-muted-foreground">
                   {t('noUsers')}
                 </TableCell>
               </TableRow>
             ) : (
-              data.results.map((u) => (
+              rows.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell>
                     <Link
@@ -219,26 +159,15 @@ export default function PlatformAdminUsersPage() {
         </Table>
       </div>
 
-      {data && data.count > PAGE_SIZE ? (
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!data.previous || loading}
-            onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-          >
-            {t('prev')}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!data.next || loading}
-            onClick={() => setOffset(offset + PAGE_SIZE)}
-          >
-            {t('next')}
-          </Button>
-        </div>
-      ) : null}
+      <ListPager
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPage={setPage}
+        onPageSize={setPageSize}
+        listId="platform-users"
+        busy={loading}
+      />
     </div>
   );
 }

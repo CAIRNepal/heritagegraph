@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -21,7 +21,6 @@ import {
   MapPin,
   QrCode,
   RefreshCw,
-  Search,
   ShieldCheck,
   Sparkles,
   User,
@@ -32,7 +31,6 @@ import {
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -53,9 +51,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { cn } from '@/lib/utils';
+import { ListSearch } from '@/components/list-controls';
+import { ListPager } from '@/components/list-pager';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
+import { limitOffsetSearchParams } from '@/lib/drf-pagination';
 
 const API = getPublicApiUrl();
-const PAGE = 20;
 
 interface PublicContribution {
   id: string;
@@ -200,18 +202,12 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
   const { data: session } = useSession();
   const token = session?.accessToken;
 
-  const [items, setItems] = useState<PublicContribution[]>([]);
-  const [count, setCount] = useState(0);
-  const [nextUrl, setNextUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { page, pageSize, filters: applied, setPage, setPageSize, setFilters } = useListState({
+    filters: { status: 'pending', kind: 'all', search: '' },
+  });
+  const statusFilter = applied.status as StatusFilter;
+  const { kind: typeFilter, search } = applied;
   const [stats, setStats] = useState<Stats | null>(null);
-
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
 
   const [selected, setSelected] = useState<PublicContribution | null>(null);
   const [decision, setDecision] = useState<Decision>('approved');
@@ -220,17 +216,11 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
   const [submitting, setSubmitting] = useState<string | null>(null);
 
   const canReview = stats?.can_review ?? false;
-  const requestId = useRef(0);
 
   const headers = useMemo<HeadersInit>(
     () => ({ 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }),
     [token],
   );
-
-  useEffect(() => {
-    const id = setTimeout(() => setDebouncedQuery(query.trim()), 300);
-    return () => clearTimeout(id);
-  }, [query]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -240,56 +230,24 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
     }
   }, [headers]);
 
-  const fetchList = useCallback(async () => {
-    const id = ++requestId.current;
-    setLoading(true);
-    setError(null);
-    const params = new URLSearchParams({ limit: String(PAGE) });
-    if (statusFilter !== 'all') params.set('status', statusFilter);
-    if (typeFilter !== 'all') params.set('contribution_type', typeFilter);
-    if (debouncedQuery) params.set('search', debouncedQuery);
-    try {
-      const data = await apiFetchJson<Page | PublicContribution[]>(
-        `${API}/data/api/public-contributions/?${params}`,
-        { headers },
-      );
-      if (id !== requestId.current) return;
-      const rows = Array.isArray(data) ? data : data.results ?? [];
-      setItems(rows);
-      setCount(Array.isArray(data) ? rows.length : data.count ?? rows.length);
-      setNextUrl(Array.isArray(data) ? null : data.next ?? null);
-    } catch (err) {
-      if (id !== requestId.current) return;
-      setError(getApiErrorMessage(err, 'Could not load QR contributions.'));
-    } finally {
-      if (id === requestId.current) setLoading(false);
-    }
-  }, [headers, statusFilter, typeFilter, debouncedQuery]);
-
-  const loadMore = async () => {
-    if (!nextUrl) return;
-    setLoadingMore(true);
-    try {
-      const data = await apiFetchJson<Page>(nextUrl, { headers });
-      setItems((prev) => [...prev, ...(data.results ?? [])]);
-      setNextUrl(data.next ?? null);
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Could not load more contributions.'));
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  const load = useCallback(async () => {
+    const params = limitOffsetSearchParams(page, pageSize, {
+      status: statusFilter === 'all' ? undefined : statusFilter,
+      contribution_type: typeFilter === 'all' ? undefined : typeFilter,
+      search,
+    });
+    return toListPage(
+      await apiFetchJson<Page | PublicContribution[]>(`${API}/data/api/public-contributions/?${params}`, { headers }),
+    );
+  }, [headers, page, pageSize, statusFilter, typeFilter, search]);
+  const { rows: items, total, loading, error, reload } = usePagedList(token ? load : null);
 
   useEffect(() => {
     if (token) fetchStats();
   }, [token, fetchStats]);
 
-  useEffect(() => {
-    if (token) fetchList();
-  }, [token, fetchList]);
-
   const refresh = () => {
-    fetchList();
+    void reload();
     fetchStats();
   };
 
@@ -349,7 +307,7 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
     { value: 'all', label: 'All', n: stats?.total },
   ];
 
-  const filtered = typeFilter !== 'all' || debouncedQuery !== '';
+  const filtered = typeFilter !== 'all' || search !== '';
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-12">
@@ -398,7 +356,7 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
               type="button"
               role="tab"
               aria-selected={on}
-              onClick={() => setStatusFilter(f.value)}
+              onClick={() => setFilters({ status: f.value })}
               className={cn(
                 'inline-flex min-h-10 shrink-0 items-center gap-2 border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                 on
@@ -423,18 +381,13 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            type="search"
-            aria-label="Search notes"
-            placeholder="Search by site, note or contributor"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="h-10 pl-9"
-          />
-        </div>
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
+        <ListSearch
+          value={search}
+          onChange={(value) => setFilters({ search: value })}
+          label="Search by site, note or contributor"
+          className="h-10 sm:max-w-none sm:flex-1"
+        />
+        <Select value={typeFilter} onValueChange={(kind) => setFilters({ kind })}>
           <SelectTrigger aria-label="Filter by kind of note" className="h-10 w-full sm:w-52">
             <SelectValue />
           </SelectTrigger>
@@ -451,32 +404,26 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
       </div>
 
       <section aria-live="polite" aria-busy={loading}>
-        {loading ? (
-          <ListSkeleton />
-        ) : error ? (
+        {error ? (
           <div className="flex flex-col items-center gap-3 border border-destructive/40 bg-destructive/5 px-6 py-10 text-center">
             <XCircle className="size-6 text-destructive" aria-hidden />
-            <p className="font-medium">{error}</p>
+            <p className="font-medium">{getApiErrorMessage(error, 'Could not load QR contributions.')}</p>
             <Button variant="outline" onClick={refresh}>
               <RefreshCw className="size-4" aria-hidden />
               Try again
             </Button>
           </div>
+        ) : items === null ? (
+          <ListSkeleton />
         ) : items.length === 0 ? (
           <EmptyState
             filtered={filtered}
             status={statusFilter}
-            onClear={() => {
-              setQuery('');
-              setTypeFilter('all');
-            }}
+            onClear={() => setFilters({ search: '', kind: 'all' })}
           />
         ) : (
           <>
-            <p className="mb-2 text-xs text-muted-foreground">
-              Showing {items.length} of {count}
-            </p>
-            <ul className="flex flex-col gap-2">
+            <ul id="qr-notes" className="flex flex-col gap-2">
               {items.map((c) => (
                 <li key={c.id}>
                   <NoteRow
@@ -490,14 +437,15 @@ export function QrContributionsView({ from }: QrContributionsViewProps) {
                 </li>
               ))}
             </ul>
-            {nextUrl && (
-              <div className="mt-4 flex justify-center">
-                <Button variant="outline" onClick={loadMore} disabled={loadingMore}>
-                  {loadingMore && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                  Show more
-                </Button>
-              </div>
-            )}
+            <ListPager
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPage={setPage}
+              onPageSize={setPageSize}
+              listId="qr-notes"
+              busy={loading}
+            />
           </>
         )}
       </section>

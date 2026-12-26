@@ -71,6 +71,8 @@ class DatasetSubmissionViewSet(
     )
     permission_classes = [permissions.IsAuthenticated, IsOwnerOrModerator]
     parser_classes = [MultiPartParser]
+    # ``?search=`` on the caller's own list and on the moderator queue.
+    search_fields = ["title", "institution"]
 
     def get_permissions(self):
         if self.action in ("rules", "shapes"):
@@ -97,7 +99,9 @@ class DatasetSubmissionViewSet(
     def get_queryset(self):
         qs = super().get_queryset()
         if self.action == "list":
-            return qs.filter(contributor=self.request.user)
+            qs = qs.filter(contributor=self.request.user)
+            wanted = (self.request.query_params.get("status") or "").strip()
+            return qs.filter(status=wanted) if wanted else qs
         return qs
 
     def handle_exception(self, exc):
@@ -300,6 +304,7 @@ class DatasetSubmissionViewSet(
                 SubmissionStatus.IMPORT_FAILED,
             ]
         ).order_by("created_at")
+        qs = self.filter_queryset(qs)
         page = self.paginate_queryset(qs)
         serializer = self.get_serializer(page if page is not None else qs, many=True)
         if page is not None:

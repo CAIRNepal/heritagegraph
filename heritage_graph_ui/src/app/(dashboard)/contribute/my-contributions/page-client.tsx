@@ -4,21 +4,28 @@ import { IconArrowRight, IconChevronRight, IconMessage2, IconPencilPlus } from "
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useId, useState } from "react";
 
 import { HgIcon, type HgIconName } from "@/components/hg-icon";
 import { KindTile } from "@/components/contribute/work/kind-tile";
 import { ProgressTimeline } from "@/components/contribute/work/progress-timeline";
 import { StageBadge } from "@/components/contribute/work/stage-badge";
+import { ListSearch } from "@/components/list-controls";
+import { ListPager } from "@/components/list-pager";
+import { ListEmpty, ListError, ListNoMatches, ListSkeleton } from "@/components/list-states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useListState } from "@/hooks/use-list-state";
+import { usePagedList } from "@/hooks/use-paged-list";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { asStage, formatDay, needsAttention } from "@/lib/contribution-stage";
 import { fetchMyWork } from "@/lib/my-work-api";
 import { archivalPrimaryButton, archivalSecondaryButton } from "@/lib/shell-styles";
-import type { ContributionStage, MyWorkItem, TypicalWait } from "@/lib/types/contribution";
+import type { ContributionStage, MyWorkItem, MyWorkPage, TypicalWait } from "@/lib/types/contribution";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 50;
+/** The API returns at most 50 rows a page. */
+const PAGE_SIZES = [10, 20, 50] as const;
 
 type Filter = "all" | "needs_you" | "in_review" | "published" | "closed";
 const FILTERS: Filter[] = ["all", "needs_you", "in_review", "published", "closed"];
@@ -29,10 +36,6 @@ const FILTER_STAGES: Record<Exclude<Filter, "all">, ContributionStage[]> = {
   published: ["published"],
   closed: ["not_accepted", "withdrawn", "superseded", "unknown"],
 };
-
-function inFilter(item: MyWorkItem, filter: Filter): boolean {
-  return filter === "all" || FILTER_STAGES[filter].includes(asStage(item.stage));
-}
 
 // ── one contribution ───────────────────────────────────────────────────────
 
@@ -189,52 +192,53 @@ export default function MyContributionsClient() {
   const { data: session, status: sessionStatus } = useSession();
   const token = (session as { accessToken?: string } | null)?.accessToken;
 
-  const [items, setItems] = useState<MyWorkItem[] | null>(null);
-  const [next, setNext] = useState<string | null>(null);
+  const listId = useId();
+  const { page, pageSize, pageSizes, filters, setPage, setPageSize, setFilters } = useListState({
+    pageSizes: PAGE_SIZES,
+    filters: { q: "", show: "all" },
+  });
+  const { q } = filters;
+  const filter: Filter = FILTERS.find((f) => f === filters.show) ?? "all";
+
+  const [stageCounts, setStageCounts] = useState<MyWorkPage["stage_counts"] | null>(null);
   const [wait, setWait] = useState<TypicalWait | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [filter, setFilter] = useState<Filter>("all");
+  // The journey band describes everything sent, so a search must not change it.
+  const [journeyStages, setJourneyStages] = useState<MyWorkPage["stage_counts"] | null>(null);
 
-  const load = useCallback(
-    async (cursor: string | null) => {
-      if (!token) return;
-      setError(null);
-      try {
-        const page = await fetchMyWork(token, { cursor, limit: PAGE_SIZE });
-        setItems((prev) => (cursor && prev ? [...prev, ...page.results] : page.results));
-        setNext(page.next);
-        if (!cursor) setWait(page.typical_wait ?? null);
-      } catch (err) {
-        setError(getApiErrorMessage(err, t("loadFailed")));
-        setItems((prev) => prev ?? []);
+  const load = useCallback(async () => {
+    const work = await fetchMyWork(token ?? "", {
+      page,
+      pageSize,
+      stages: filter === "all" ? undefined : FILTER_STAGES[filter],
+      search: q,
+    });
+    setStageCounts(work.stage_counts);
+    if (!q) setJourneyStages(work.stage_counts);
+    setWait(work.typical_wait ?? null);
+    return work;
+  }, [token, page, pageSize, filter, q]);
+  const {
+    rows: items,
+    total,
+    loading,
+    error,
+    reload,
+  } = usePagedList<MyWorkItem>(sessionStatus === "authenticated" && token ? load : null);
+
+  const sum = (counts: MyWorkPage["stage_counts"], stages: readonly ContributionStage[]) =>
+    stages.reduce((n, stage) => n + (counts[stage] ?? 0), 0);
+  const everyStage = (counts: MyWorkPage["stage_counts"]) => Object.values(counts).reduce((n, c) => n + c, 0);
+
+  const journeyCounts = journeyStages
+    ? {
+        received: everyStage(journeyStages) - (journeyStages.draft ?? 0),
+        review: sum(journeyStages, ["in_review", "processing", "needs_you"]),
+        published: journeyStages.published ?? 0,
       }
-    },
-    [token, t],
-  );
-
-  useEffect(() => {
-    if (sessionStatus === "authenticated") void load(null);
-  }, [sessionStatus, load]);
-
-  const all = useMemo(() => items ?? [], [items]);
-  // Counts appear only once every page is loaded, so they are never partial.
-  const complete = items !== null && next === null;
-
-  const journeyCounts = useMemo(() => {
-    if (!complete) return null;
-    const stages = all.map((i) => asStage(i.stage));
-    return {
-      received: stages.filter((s) => s !== "draft").length,
-      review: stages.filter((s) => s === "in_review" || s === "processing" || s === "needs_you").length,
-      published: stages.filter((s) => s === "published").length,
-    };
-  }, [all, complete]);
-
-  const filterCount = (f: Filter) => all.filter((i) => inFilter(i, f)).length;
-  const visible = all.filter((i) => inFilter(i, filter));
-  const needsYou = filter === "all" ? visible.filter((i) => needsAttention(asStage(i.stage))) : [];
-  const rest = filter === "all" ? visible.filter((i) => !needsAttention(asStage(i.stage))) : visible;
+    : null;
+  const filterCount = (f: Filter) =>
+    !stageCounts ? null : f === "all" ? everyStage(stageCounts) : sum(stageCounts, FILTER_STAGES[f]);
+  const anything = q !== "" || (filterCount("all") ?? 0) > 0;
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-10 pb-16">
@@ -261,114 +265,98 @@ export default function MyContributionsClient() {
         <section className="border border-border bg-card p-8 text-center">
           <p className="text-muted-foreground">{t("signInPrompt")}</p>
         </section>
-      ) : items === null ? (
-        <ul className="divide-y divide-border border border-border bg-card" aria-busy="true">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="flex gap-4 p-5">
-              <span className="size-11 animate-pulse bg-muted" />
-              <span className="flex-1 space-y-2">
-                <span className="block h-3 w-24 animate-pulse bg-muted" />
-                <span className="block h-4 w-2/3 animate-pulse bg-muted" />
-                <span className="block h-3 w-1/2 animate-pulse bg-muted" />
-              </span>
-            </li>
-          ))}
-        </ul>
+      ) : items === null && !error ? (
+        <ListSkeleton rows={6} />
       ) : (
         <>
           {error ? (
-            <section role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-destructive/40 bg-destructive/5 p-5">
-              <p className="text-sm text-foreground">{error}</p>
-              <Button size="sm" variant="outline" onClick={() => void load(null)}>
-                {t("tryAgain")}
-              </Button>
-            </section>
+            <ListError message={getApiErrorMessage(error, t("loadFailed"))} onRetry={() => void reload()} />
           ) : null}
 
-          {all.length === 0 && !error ? (
-            <section className="flex flex-col items-center gap-4 border border-dashed border-border bg-card px-6 py-14 text-center">
-              <span className="flex size-14 items-center justify-center border border-border bg-secondary text-secondary-foreground">
-                <HgIcon name="contribute" className="size-7" />
-              </span>
-              <h2 className="font-serif text-2xl font-semibold">{t("emptyTitle")}</h2>
-              <p className="max-w-md text-pretty text-muted-foreground">{t("emptyBody")}</p>
-              <Button asChild className={cn(archivalPrimaryButton, "h-11 px-5")}>
-                <Link href="/contribute">{t("startContributing")}</Link>
-              </Button>
-            </section>
+          {!anything && !error ? (
+            <ListEmpty
+              icon="contribute"
+              title={t("emptyTitle")}
+              description={t("emptyBody")}
+              action={
+                <Button asChild className={cn(archivalPrimaryButton, "h-11 px-5")}>
+                  <Link href="/contribute">{t("startContributing")}</Link>
+                </Button>
+              }
+            />
           ) : null}
 
-          {all.length > 0 ? (
-            <div role="group" aria-label={t("filters.label")} className="flex flex-wrap gap-2">
-              {FILTERS.map((f) => {
-                const active = filter === f;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(f)}
-                    className={cn(
-                      "inline-flex h-9 items-center gap-2 border px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                      active
-                        ? "border-primary-fill bg-primary-fill text-primary-fill-foreground"
-                        : "border-border bg-card text-foreground hover:border-foreground",
-                    )}
-                  >
-                    {t(`filters.${f}`)}
-                    {complete ? (
-                      <span className={cn("text-xs tabular-nums", active ? "opacity-85" : "text-muted-foreground")}>
-                        {filterCount(f)}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-
-          {needsYou.length > 0 ? (
-            <section aria-labelledby="needs-you-heading" className="space-y-4">
-              <h2 id="needs-you-heading" className="flex items-center gap-3 font-serif text-2xl font-semibold">
-                {t("waitingForYou")}
-                <span className="inline-flex h-7 min-w-7 items-center justify-center bg-warning-soft px-2 font-sans text-sm text-warning-on-soft">
-                  {needsYou.length}
-                </span>
-              </h2>
-              <WorkList items={needsYou} tone="action" />
-            </section>
-          ) : null}
-
-          {all.length > 0 ? (
-            <section aria-labelledby="all-heading" className="space-y-4">
+          {anything ? (
+            <section aria-labelledby="all-heading" className="flex flex-col gap-4">
               <h2 id="all-heading" className="font-serif text-2xl font-semibold">
-                {filter === "all" ? t("everythingElse") : t(`filters.${filter}`)}
+                {filter === "all" ? t("everythingElse") : filter === "needs_you" ? t("waitingForYou") : t(`filters.${filter}`)}
               </h2>
-              {rest.length > 0 ? (
-                <WorkList items={rest} />
-              ) : (
-                <p className="border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                  {t("noMatches")}
-                </p>
-              )}
-            </section>
-          ) : null}
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div role="group" aria-label={t("filters.label")} className="flex flex-wrap gap-2">
+                  {FILTERS.map((f) => {
+                    const active = filter === f;
+                    const count = filterCount(f);
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setFilters({ show: f })}
+                        className={cn(
+                          "inline-flex h-9 items-center gap-2 border px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                          active
+                            ? "border-primary-fill bg-primary-fill text-primary-fill-foreground"
+                            : f === "needs_you" && count
+                              ? "border-warning bg-warning-soft text-warning-on-soft hover:border-foreground"
+                              : "border-border bg-card text-foreground hover:border-foreground",
+                        )}
+                      >
+                        {t(`filters.${f}`)}
+                        {count !== null ? (
+                          <span className="text-xs tabular-nums opacity-85">{count.toLocaleString("en-US")}</span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                <ListSearch
+                  value={q}
+                  onChange={(next) => setFilters({ q: next })}
+                  label={t("search")}
+                  className="lg:max-w-72"
+                />
+              </div>
 
-          {next ? (
-            <div className="text-center">
-              <Button
-                variant="outline"
-                className="h-11 px-6"
-                disabled={loadingMore}
-                onClick={async () => {
-                  setLoadingMore(true);
-                  await load(next);
-                  setLoadingMore(false);
-                }}
-              >
-                {t("loadMore")}
-              </Button>
-            </div>
+              {filter === "all" && (filterCount("needs_you") ?? 0) > 0 ? (
+                <Alert className="border-warning bg-warning-soft text-warning-on-soft">
+                  <IconMessage2 aria-hidden />
+                  <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-warning-on-soft">
+                    {t("needsYouCallout", { count: filterCount("needs_you") ?? 0 })}
+                    <Button type="button" variant="outline" size="sm" onClick={() => setFilters({ show: "needs_you" })}>
+                      {t("needsYouShow")}
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+
+              {items && items.length > 0 ? (
+                <div id={listId} aria-busy={loading} className={cn(loading && "opacity-60")}>
+                  <WorkList items={items} tone={filter === "needs_you" ? "action" : "default"} />
+                </div>
+              ) : total === 0 && !loading && !error ? (
+                <ListNoMatches onClear={() => setFilters({ q: "", show: "all" })} />
+              ) : null}
+              <ListPager
+                page={page}
+                pageSize={pageSize}
+                pageSizes={pageSizes}
+                total={total}
+                onPage={setPage}
+                onPageSize={setPageSize}
+                listId={listId}
+                busy={loading}
+              />
+            </section>
           ) : null}
         </>
       )}

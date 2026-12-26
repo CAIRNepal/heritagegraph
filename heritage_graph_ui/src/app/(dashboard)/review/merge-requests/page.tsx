@@ -2,15 +2,18 @@
 
 import { dataApiPath } from "@/lib/api-paths";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { fadeInUp } from "@/lib/design";
 import { ListPager } from "@/components/list-pager";
-import { limitOffsetSearchParams, totalPages } from "@/lib/drf-pagination";
+import { ListEmpty, ListError, ListSkeleton } from "@/components/list-states";
+import { useListState } from "@/hooks/use-list-state";
+import { toListPage, usePagedList } from "@/hooks/use-paged-list";
+import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
+import { limitOffsetSearchParams } from "@/lib/drf-pagination";
 
 interface MergeRequestSummary {
   id: string;
@@ -30,32 +33,24 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: "bg-destructive/10 text-destructive",
 };
 
-const PAGE_SIZE = 10;
-
 export default function MergeRequestsPage() {
   const { data: session } = useSession();
-  const [items, setItems] = useState<MergeRequestSummary[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!session?.accessToken) return;
-    setLoading(true);
-    fetch(`${dataApiPath("merge-requests")}/?${limitOffsetSearchParams(page, PAGE_SIZE)}`, {
-      headers: { Authorization: `Bearer ${session.accessToken}` },
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        const list = Array.isArray(d) ? d : d.results ?? [];
-        setItems(list);
-        setTotal(Array.isArray(d) ? list.length : d.count ?? list.length);
-      })
-      .finally(() => setLoading(false));
-  }, [session, page]);
+  const token = session?.accessToken;
+  const { page, pageSize, setPage, setPageSize } = useListState({ pageSize: 10 });
+  const load = useCallback(
+    async () =>
+      toListPage(
+        await apiFetchJson<MergeRequestSummary[] | { count?: number; results?: MergeRequestSummary[] }>(
+          `${dataApiPath("merge-requests")}/?${limitOffsetSearchParams(page, pageSize)}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        ),
+      ),
+    [token, page, pageSize],
+  );
+  const { rows, total, loading, error, reload } = usePagedList(token ? load : null);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6">
+    <div id="merge-requests" className="mx-auto max-w-3xl space-y-6 p-6">
       <motion.div variants={fadeInUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-bold">Merge Requests</h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -63,19 +58,18 @@ export default function MergeRequestsPage() {
         </p>
       </motion.div>
 
-      {loading && (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-20 w-full" />
-          ))}
-        </div>
-      )}
+      {error ? (
+        <ListError
+          message={getApiErrorMessage(error, "Could not load merge requests.")}
+          onRetry={() => void reload()}
+        />
+      ) : rows === null ? (
+        <ListSkeleton />
+      ) : rows.length === 0 ? (
+        <ListEmpty title="No merge requests found." />
+      ) : null}
 
-      {!loading && items.length === 0 && (
-        <p className="text-sm text-muted-foreground">No merge requests found.</p>
-      )}
-
-      {!loading && items.map((mr, i) => (
+      {!error && rows?.map((mr, i) => (
         <motion.div
           key={mr.id}
           variants={fadeInUp}
@@ -107,10 +101,11 @@ export default function MergeRequestsPage() {
 
       <ListPager
         page={page}
-        pages={totalPages(total, PAGE_SIZE)}
-        onPage={setPage}
+        pageSize={pageSize}
         total={total}
-        pageSize={PAGE_SIZE}
+        onPage={setPage}
+        onPageSize={setPageSize}
+        listId="merge-requests"
         busy={loading}
       />
     </div>

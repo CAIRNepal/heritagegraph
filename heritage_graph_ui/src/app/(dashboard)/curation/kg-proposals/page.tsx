@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { Loader2 } from 'lucide-react';
@@ -14,10 +14,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useUserRoles } from '@/hooks/use-user-roles';
-import { limitOffsetSearchParams, totalPages, type PaginatedResponse } from '@/lib/drf-pagination';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
+import { limitOffsetSearchParams, type PaginatedResponse } from '@/lib/drf-pagination';
 import { ListPager } from '@/components/list-pager';
-
-const PAGE_SIZE = 10;
+import { ListEmpty, ListError, ListSkeleton } from '@/components/list-states';
 
 type EntityProposalRow = {
   id: string;
@@ -45,49 +46,33 @@ export default function KgProposalsModerationPage() {
   const token = (session as { accessToken?: string } | null)?.accessToken;
   const base = getPublicApiUrl();
 
-  const [tab, setTab] = useState('entity');
-  const [entities, setEntities] = useState<EntityProposalRow[]>([]);
-  const [relations, setRelations] = useState<RelationshipProposalRow[]>([]);
-  const [entityTotal, setEntityTotal] = useState(0);
-  const [relationTotal, setRelationTotal] = useState(0);
-  const [entityPage, setEntityPage] = useState(1);
-  const [relationPage, setRelationPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const view = useListState({ filters: { tab: 'entity' } });
+  const entityList = useListState({ prefix: 'entity', pageSize: 10 });
+  const relationList = useListState({ prefix: 'relation', pageSize: 10 });
   const [rejectComment, setRejectComment] = useState('');
 
-  const load = useCallback(async () => {
-    if (!token || !isModerator) return;
-    setLoading(true);
-    try {
-      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
-      const eQuery = limitOffsetSearchParams(entityPage, PAGE_SIZE, { status: 'submitted' });
-      const rQuery = limitOffsetSearchParams(relationPage, PAGE_SIZE, { status: 'submitted' });
-      const [eList, rList] = await Promise.all([
-        apiFetchJson<PaginatedResponse<EntityProposalRow>>(
-          `${base}/api/v1/data/entity-proposals/?${eQuery}`,
-          { headers },
-        ),
-        apiFetchJson<PaginatedResponse<RelationshipProposalRow>>(
-          `${base}/api/v1/data/relationship-proposals/?${rQuery}`,
-          { headers },
-        ),
-      ]);
-      setEntities(eList.results ?? []);
-      setEntityTotal(eList.count ?? 0);
-      setRelations(rList.results ?? []);
-      setRelationTotal(rList.count ?? 0);
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Could not load proposals.'));
-      setEntities([]);
-      setRelations([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [base, isModerator, token, entityPage, relationPage]);
-
-  useEffect(() => {
-    if (token && isModerator) void load();
-  }, [load, token, isModerator]);
+  const loadPage = useCallback(
+    async <T,>(resource: string, page: number, pageSize: number) => {
+      const qs = limitOffsetSearchParams(page, pageSize, { status: 'submitted' });
+      return toListPage(
+        await apiFetchJson<PaginatedResponse<T>>(`${base}/api/v1/data/${resource}/?${qs}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        }),
+      );
+    },
+    [base, token],
+  );
+  const loadEntities = useCallback(
+    () => loadPage<EntityProposalRow>('entity-proposals', entityList.page, entityList.pageSize),
+    [loadPage, entityList.page, entityList.pageSize],
+  );
+  const loadRelations = useCallback(
+    () => loadPage<RelationshipProposalRow>('relationship-proposals', relationList.page, relationList.pageSize),
+    [loadPage, relationList.page, relationList.pageSize],
+  );
+  const allowed = Boolean(token && isModerator);
+  const entities = usePagedList(allowed ? loadEntities : null);
+  const relations = usePagedList(allowed ? loadRelations : null);
 
   const approveEntity = async (id: string) => {
     if (!token) return;
@@ -102,7 +87,7 @@ export default function KgProposalsModerationPage() {
         body: JSON.stringify({ comment: '' }),
       });
       toast.success('Entity proposal approved.');
-      void load();
+      void entities.reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, 'Approve failed.'));
     }
@@ -125,7 +110,7 @@ export default function KgProposalsModerationPage() {
       });
       toast.success('Rejected.');
       setRejectComment('');
-      void load();
+      void entities.reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, 'Reject failed.'));
     }
@@ -144,7 +129,7 @@ export default function KgProposalsModerationPage() {
         body: JSON.stringify({ comment: '' }),
       });
       toast.success('Relationship proposal approved.');
-      void load();
+      void relations.reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, 'Approve failed.'));
     }
@@ -167,7 +152,7 @@ export default function KgProposalsModerationPage() {
       });
       toast.success('Rejected.');
       setRejectComment('');
-      void load();
+      void relations.reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, 'Reject failed.'));
     }
@@ -206,18 +191,23 @@ export default function KgProposalsModerationPage() {
         </LabelledRow>
       </div>
 
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs id="kg-proposals" value={view.filters.tab} onValueChange={(tab) => view.setFilters({ tab })}>
         <TabsList>
-          <TabsTrigger value="entity">Entity ({entityTotal})</TabsTrigger>
-          <TabsTrigger value="relationship">Relationship ({relationTotal})</TabsTrigger>
+          <TabsTrigger value="entity">Entity ({entities.total})</TabsTrigger>
+          <TabsTrigger value="relationship">Relationship ({relations.total})</TabsTrigger>
         </TabsList>
         <TabsContent value="entity" className="mt-4 space-y-3">
-          {loading ? (
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          ) : !entities.length ? (
-            <p className="text-sm text-muted-foreground">No submitted entity proposals.</p>
+          {entities.error ? (
+            <ListError
+              message={getApiErrorMessage(entities.error, 'Could not load proposals.')}
+              onRetry={() => void entities.reload()}
+            />
+          ) : entities.rows === null ? (
+            <ListSkeleton />
+          ) : !entities.rows.length ? (
+            <ListEmpty title="No submitted entity proposals." />
           ) : (
-            entities.map((r) => (
+            entities.rows.map((r) => (
               <Card key={r.id}>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">{r.canonical_label}</CardTitle>
@@ -237,21 +227,27 @@ export default function KgProposalsModerationPage() {
             ))
           )}
           <ListPager
-            page={entityPage}
-            pages={totalPages(entityTotal, PAGE_SIZE)}
-            onPage={setEntityPage}
-            total={entityTotal}
-            pageSize={PAGE_SIZE}
-            busy={loading}
+            page={entityList.page}
+            pageSize={entityList.pageSize}
+            total={entities.total}
+            onPage={entityList.setPage}
+            onPageSize={entityList.setPageSize}
+            listId="kg-proposals"
+            busy={entities.loading}
           />
         </TabsContent>
         <TabsContent value="relationship" className="mt-4 space-y-3">
-          {loading ? (
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          ) : !relations.length ? (
-            <p className="text-sm text-muted-foreground">No submitted relationship proposals.</p>
+          {relations.error ? (
+            <ListError
+              message={getApiErrorMessage(relations.error, 'Could not load proposals.')}
+              onRetry={() => void relations.reload()}
+            />
+          ) : relations.rows === null ? (
+            <ListSkeleton />
+          ) : !relations.rows.length ? (
+            <ListEmpty title="No submitted relationship proposals." />
           ) : (
-            relations.map((r) => (
+            relations.rows.map((r) => (
               <Card key={r.id}>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">
@@ -274,12 +270,13 @@ export default function KgProposalsModerationPage() {
             ))
           )}
           <ListPager
-            page={relationPage}
-            pages={totalPages(relationTotal, PAGE_SIZE)}
-            onPage={setRelationPage}
-            total={relationTotal}
-            pageSize={PAGE_SIZE}
-            busy={loading}
+            page={relationList.page}
+            pageSize={relationList.pageSize}
+            total={relations.total}
+            onPage={relationList.setPage}
+            onPageSize={relationList.setPageSize}
+            listId="kg-proposals"
+            busy={relations.loading}
           />
         </TabsContent>
       </Tabs>

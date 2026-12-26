@@ -68,6 +68,7 @@ _RELATIONSHIP: dict[str, Stage] = {
 _DATASET: dict[str, Stage] = {
     "SUBMITTED": Stage.PROCESSING,  # being validated
     "VALIDATION_FAILED": Stage.NEEDS_YOU,  # fix the file and resubmit
+    "CHANGES_REQUESTED": Stage.NEEDS_YOU,  # a moderator sent it back
     "PENDING_REVIEW": Stage.IN_REVIEW,
     "REJECTED": Stage.NOT_ACCEPTED,
     "APPROVED": Stage.PROCESSING,  # being imported

@@ -28,6 +28,10 @@ import { useUserRoles } from '@/hooks/use-user-roles';
 import { AccessDenied } from '@/components/access-denied';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
+import { ListPager } from '@/components/list-pager';
+import { ListError, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { usePagedList } from '@/hooks/use-paged-list';
 
 interface UserInfo { id: number; username: string; email: string; first_name: string; last_name: string; }
 interface Revision { revision_id: string; revision_number: number; data: Record<string, unknown>; created_by: UserInfo; created_at: string; }
@@ -75,49 +79,33 @@ function ReviewQueuePageInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const API_BASE = useMemo(() => getPublicApiUrl(), []);
-  const [contributions, setContributions] = useState<Contribution[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [activeTab, setActiveTab] = useState<QueueTab>('all');
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('all');
+  // Everything but the search text lives in the URL, so a queue view can be shared.
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    pageSize: 10,
+    filters: {
+      queue_type: 'all',
+      category: 'all',
+      ordering: '-triage_priority',
+      stale_days: '',
+      contradictions_only: '',
+      min_worst_source_rank: '',
+      my_domain: '',
+    },
+  });
+  const activeTab = filters.queue_type as QueueTab;
+  const selectedCategory = filters.category as CategoryType;
+  const { ordering, stale_days: appliedStaleDays, min_worst_source_rank: appliedRank } = filters;
+  const contradictionsOnly = filters.contradictions_only === 'true';
+  const myDomainOnly = filters.my_domain === 'true';
   const [searchQuery, setSearchQuery] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [queueCounts, setQueueCounts] = useState<QueueCounts>({ new_claims: 0, conflicts: 0, flagged: 0, expiring: 0, total: 0 });
-  const pageSize = 10;
 
-  const [ordering, setOrdering] = useState('-triage_priority');
-  const [staleDays, setStaleDays] = useState('');
-  const [contradictionsOnly, setContradictionsOnly] = useState(false);
-  const [minWorstSourceRank, setMinWorstSourceRank] = useState('');
-  const [myDomainOnly, setMyDomainOnly] = useState(false);
-
-  const pushQuery = useCallback(
-    (next: Record<string, string | undefined>) => {
-      const q = new URLSearchParams(searchParams.toString());
-      Object.entries(next).forEach(([k, v]) => {
-        if (v === undefined || v === '') q.delete(k);
-        else q.set(k, v);
-      });
-      router.replace(`${pathname}?${q.toString()}`, { scroll: false });
-    },
-    [pathname, router, searchParams],
-  );
-
-  // Hooks must run unconditionally — gate rendering after all hooks below.
-  useEffect(() => {
-    const qt = (searchParams.get('queue_type') || 'all') as QueueTab;
-    if (['all', 'new_claims', 'conflicts', 'flagged', 'expiring'].includes(qt)) setActiveTab(qt);
-    setOrdering(searchParams.get('ordering') || '-triage_priority');
-    setStaleDays(searchParams.get('stale_days') || '');
-    setContradictionsOnly(searchParams.get('contradictions_only') === 'true');
-    setMinWorstSourceRank(searchParams.get('min_worst_source_rank') || '');
-    setMyDomainOnly(searchParams.get('my_domain') === 'true');
-    const p = parseInt(searchParams.get('page') || '1', 10);
-    if (!Number.isNaN(p) && p >= 1) setCurrentPage(p);
-  }, [searchParams]);
+  // Typed values are applied when the field loses focus.
+  const [staleDays, setStaleDays] = useState(appliedStaleDays);
+  const [minWorstSourceRank, setMinWorstSourceRank] = useState(appliedRank);
+  useEffect(() => setStaleDays(appliedStaleDays), [appliedStaleDays]);
+  useEffect(() => setMinWorstSourceRank(appliedRank), [appliedRank]);
 
   const categoryOptions: { value: CategoryType; label: string }[] = [
     { value: 'all', label: 'All Categories' }, { value: 'monument', label: 'Monument' },
@@ -145,71 +133,37 @@ function ReviewQueuePageInner() {
     }
   }, [getHeaders]);
 
-  const fetchContributions = useCallback(async (
-    page = 1,
-    queueType: QueueTab = 'all',
-    category: CategoryType = 'all',
-    search = '',
-    opts?: {
-      ordering?: string;
-      staleDays?: string;
-      contradictionsOnly?: boolean;
-      minWorstSourceRank?: string;
-      myDomain?: boolean;
-    },
-  ) => {
-    try {
-      setIsLoading(true); setError(null);
-      if (!API_BASE) {
-        setError('API URL is not configured (NEXT_PUBLIC_API_URL).');
-        return;
-      }
-      const o = opts ?? {};
-      let url = `${API_BASE}/data/api/review-queue/?page=${page}&limit=${pageSize}`;
-      if (queueType !== 'all') url += `&queue_type=${queueType}`;
-      if (category !== 'all') url += `&category=${category}`;
-      if (search) url += `&search=${encodeURIComponent(search)}`;
-      const ord = o.ordering ?? ordering;
-      url += `&ordering=${encodeURIComponent(ord)}`;
-      if (o.staleDays ?? staleDays) url += `&stale_days=${encodeURIComponent((o.staleDays ?? staleDays).trim())}`;
-      if ((o.contradictionsOnly ?? contradictionsOnly)) url += '&contradictions_only=true';
-      const m = (o.minWorstSourceRank ?? minWorstSourceRank).trim();
-      if (m) url += `&min_worst_source_rank=${encodeURIComponent(m)}`;
-      if ((o.myDomain ?? myDomainOnly)) url += '&my_domain=true';
-      const data = await apiFetchJson<ContributionsResponse>(url, { headers: getHeaders() });
-      setContributions(data.results); setTotalCount(data.count);
-      setTotalPages(Math.max(1, Math.ceil(data.count / pageSize))); setCurrentPage(page);
-    } catch (err) {
-      const message = getApiErrorMessage(err, 'Could not load the review queue.');
-      setError(message); toast.error(message);
-    } finally { setIsLoading(false); }
-  }, [API_BASE, contradictionsOnly, getHeaders, minWorstSourceRank, myDomainOnly, ordering, staleDays]);
+  const load = useCallback(() => {
+    if (!API_BASE) return Promise.reject(new Error('API URL is not configured (NEXT_PUBLIC_API_URL).'));
+    const qs = new URLSearchParams({ page: String(page), limit: String(pageSize), ordering });
+    if (activeTab !== 'all') qs.set('queue_type', activeTab);
+    if (selectedCategory !== 'all') qs.set('category', selectedCategory);
+    if (appliedSearch) qs.set('search', appliedSearch);
+    if (appliedStaleDays) qs.set('stale_days', appliedStaleDays);
+    if (contradictionsOnly) qs.set('contradictions_only', 'true');
+    if (appliedRank) qs.set('min_worst_source_rank', appliedRank);
+    if (myDomainOnly) qs.set('my_domain', 'true');
+    return apiFetchJson<ContributionsResponse>(`${API_BASE}/data/api/review-queue/?${qs}`, { headers: getHeaders() });
+  }, [API_BASE, getHeaders, page, pageSize, activeTab, selectedCategory, appliedSearch, ordering, appliedStaleDays, contradictionsOnly, appliedRank, myDomainOnly]);
+  const allowed = Boolean(session) && isReviewer;
+  const { rows: contributions, total, loading, error, reload } = usePagedList(allowed ? load : null);
 
   useEffect(() => {
-    if (!session || !isReviewer) return;
-    fetchContributions(currentPage, activeTab, selectedCategory, appliedSearch);
-    fetchQueueCounts();
-  }, [session, isReviewer, currentPage, activeTab, selectedCategory, appliedSearch, ordering, staleDays, contradictionsOnly, minWorstSourceRank, myDomainOnly, fetchContributions, fetchQueueCounts]);
+    if (allowed) void fetchQueueCounts();
+  }, [allowed, fetchQueueCounts]);
 
-  const handleTabChange = (tab: string) => {
-    setActiveTab(tab as QueueTab); setCurrentPage(1);
-    pushQuery({ queue_type: tab === 'all' ? undefined : tab, page: '1' });
-  };
-  const handleCategoryChange = (value: CategoryType) => { setSelectedCategory(value); setCurrentPage(1); };
+  const handleTabChange = (queue_type: string) => setFilters({ queue_type });
+  const handleCategoryChange = (category: string) => setFilters({ category });
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setAppliedSearch(searchQuery);
-    setCurrentPage(1);
+    setAppliedSearch(searchQuery.trim());
+    setPage(1, { replace: true });
   };
   const handleRefresh = () => {
-    fetchContributions(currentPage, activeTab, selectedCategory, appliedSearch);
-    fetchQueueCounts();
+    void reload();
+    void fetchQueueCounts();
   };
   const handleOpenReview = (c: Contribution) => { router.push(`/curation/review/${c.entity_id}`); };
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    pushQuery({ page: String(page) });
-  };
 
   const copyShareLink = () => {
     if (appliedSearch.trim()) {
@@ -291,13 +245,13 @@ function ReviewQueuePageInner() {
               </p>
             </div>
             <div className="flex gap-2 flex-wrap">
-              <Button onClick={() => router.push('/curation/dashboard')} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20">Dashboard</Button>
+              <Button onClick={() => router.push('/curation/dashboard')} variant="outline" className="bg-transparent border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20">Dashboard</Button>
               {(isModerator || isReviewer) && (
-                <Button onClick={() => router.push('/curation/schema-extensions')} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20">
+                <Button onClick={() => router.push('/curation/schema-extensions')} variant="outline" className="bg-transparent border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20">
                   Schema extensions
                 </Button>
               )}
-              <Button onClick={handleRefresh} variant="outline" className="border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2"><RefreshCw className="h-4 w-4" /> Refresh</Button>
+              <Button onClick={handleRefresh} variant="outline" className="bg-transparent border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2"><RefreshCw className="h-4 w-4" /> Refresh</Button>
             </div>
           </motion.div>
         </motion.div>
@@ -347,11 +301,7 @@ function ReviewQueuePageInner() {
                   <Label className="text-xs text-muted-foreground">Sort</Label>
                   <Select
                     value={ordering}
-                    onValueChange={(v) => {
-                      setOrdering(v);
-                      setCurrentPage(1);
-                      pushQuery({ ordering: v, page: '1' });
-                    }}
+                    onValueChange={(v) => setFilters({ ordering: v })}
                   >
                     <SelectTrigger className="w-[200px] border-primary/30"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -372,10 +322,7 @@ function ReviewQueuePageInner() {
                     placeholder="e.g. 7"
                     value={staleDays}
                     onChange={(e) => setStaleDays(e.target.value.replace(/\D/g, ''))}
-                    onBlur={() => {
-                      pushQuery({ stale_days: staleDays || undefined, page: '1' });
-                      setCurrentPage(1);
-                    }}
+                    onBlur={() => staleDays !== appliedStaleDays && setFilters({ stale_days: staleDays })}
                   />
                 </div>
                 <div className="space-y-1">
@@ -386,21 +333,14 @@ function ReviewQueuePageInner() {
                     placeholder="0–6"
                     value={minWorstSourceRank}
                     onChange={(e) => setMinWorstSourceRank(e.target.value.replace(/\D/g, ''))}
-                    onBlur={() => {
-                      pushQuery({ min_worst_source_rank: minWorstSourceRank || undefined, page: '1' });
-                      setCurrentPage(1);
-                    }}
+                    onBlur={() => minWorstSourceRank !== appliedRank && setFilters({ min_worst_source_rank: minWorstSourceRank })}
                   />
                 </div>
                 <div className="flex items-center gap-2 pt-6">
                   <Switch
                     id="contradictions-only"
                     checked={contradictionsOnly}
-                    onCheckedChange={(c) => {
-                      setContradictionsOnly(c);
-                      setCurrentPage(1);
-                      pushQuery({ contradictions_only: c ? 'true' : undefined, page: '1' });
-                    }}
+                    onCheckedChange={(c) => setFilters({ contradictions_only: c ? 'true' : '' })}
                   />
                   <Label htmlFor="contradictions-only" className="text-sm cursor-pointer">Contradictions only</Label>
                 </div>
@@ -408,11 +348,7 @@ function ReviewQueuePageInner() {
                   <Switch
                     id="my-domain"
                     checked={myDomainOnly}
-                    onCheckedChange={(c) => {
-                      setMyDomainOnly(c);
-                      setCurrentPage(1);
-                      pushQuery({ my_domain: c ? 'true' : undefined, page: '1' });
-                    }}
+                    onCheckedChange={(c) => setFilters({ my_domain: c ? 'true' : '' })}
                   />
                   <Label htmlFor="my-domain" className="text-sm cursor-pointer">My domain only</Label>
                 </div>
@@ -445,17 +381,13 @@ function ReviewQueuePageInner() {
                     </p>
                   </div>
                   <div className="px-6 pb-6">
-                    {isLoading ? (
-                      <div className="text-center py-12">
-                        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary/30 border-r-transparent" />
-                        <p className="mt-2 text-primary dark:text-primary">Loading review queue...</p>
-                      </div>
-                    ) : error ? (
-                      <div className="text-center py-12">
-                        <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
-                        <p className="text-primary dark:text-primary mb-4">{error}</p>
-                        <Button onClick={handleRefresh} className="bg-primary text-primary-foreground hover:bg-primary/90">Try Again</Button>
-                      </div>
+                    {error ? (
+                      <ListError
+                        message={getApiErrorMessage(error, 'Could not load the review queue.')}
+                        onRetry={handleRefresh}
+                      />
+                    ) : contributions === null ? (
+                      <ListSkeleton rows={6} />
                     ) : contributions.length === 0 ? (
                       <div className="text-center py-12">
                         <CheckCircle className="h-12 w-12 text-success mx-auto mb-4" />
@@ -463,27 +395,23 @@ function ReviewQueuePageInner() {
                         <p className="text-primary dark:text-primary">No items need review in this category.</p>
                       </div>
                     ) : (
-                      <div className="space-y-3">
+                      <div id="review-queue" className="space-y-3">
                         {contributions.map((c) => (
                           <QueueRow key={c.entity_id} contribution={c} onReview={handleOpenReview}
                             getCategoryBadge={getCategoryBadge} formatDate={formatDate}
                             formatUserName={formatUserName} getRevisionInfo={getRevisionInfo} />
                         ))}
-                        {totalPages > 1 && (
-                          <div className="flex items-center justify-between mt-6">
-                            <p className="text-sm text-primary dark:text-primary">
-                              Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalCount)} of {totalCount}
-                            </p>
-                            <div className="flex gap-2">
-                              <Button variant="outline" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}
-                                className="border-primary/30 text-primary dark:text-primary">Previous</Button>
-                              <Button variant="outline" size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}
-                                className="border-primary/30 text-primary dark:text-primary">Next</Button>
-                            </div>
-                          </div>
-                        )}
                       </div>
                     )}
+                    <ListPager
+                      page={page}
+                      pageSize={pageSize}
+                      total={total}
+                      onPage={setPage}
+                      onPageSize={setPageSize}
+                      listId="review-queue"
+                      busy={loading}
+                    />
                   </div>
                 </div>
               </TabsContent>

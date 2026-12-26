@@ -1,13 +1,13 @@
 'use client';
 
 import { getPublicApiUrl } from '@/lib/api-base';
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, ArrowLeft, Scale, Eye, RefreshCw, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Scale, Eye, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { IconSparkles } from '@tabler/icons-react';
@@ -15,6 +15,10 @@ import { fadeInUp, staggerContainer, scaleIn, glassCard } from '@/lib/design';
 import { useUserRoles } from '@/hooks/use-user-roles';
 import { AccessDenied } from '@/components/access-denied';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
+import { ListPager } from '@/components/list-pager';
+import { ListError, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { usePagedList } from '@/hooks/use-paged-list';
 
 interface UserInfo { id: number; username: string; email: string; first_name: string; last_name: string; }
 interface Contribution {
@@ -29,9 +33,7 @@ export default function ConflictsPage() {
   const { data: session } = useSession();
   const { isReviewer } = useUserRoles();
   const router = useRouter();
-  const [conflicts, setConflicts] = useState<Contribution[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { page, pageSize, setPage, setPageSize } = useListState();
 
   const getHeaders = useCallback(() => {
     const token = (session as unknown as Record<string, unknown>)?.accessToken as string | undefined;
@@ -40,21 +42,15 @@ export default function ConflictsPage() {
     return headers;
   }, [session]);
 
-  const fetchConflicts = useCallback(async () => {
-    try {
-      setIsLoading(true); setError(null);
-      const data = await apiFetchJson<ContributionsResponse>(
-        `${API_BASE}/data/api/review-queue/?queue_type=conflicts`,
-        { headers: getHeaders() }
-      );
-      setConflicts(data.results);
-    } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load conflicts.'));
-    }
-    finally { setIsLoading(false); }
-  }, [getHeaders]);
-
-  useEffect(() => { if (session) fetchConflicts(); }, [session, fetchConflicts]);
+  const load = useCallback(
+    () =>
+      apiFetchJson<ContributionsResponse>(
+        `${API_BASE}/data/api/review-queue/?queue_type=conflicts&page=${page}&limit=${pageSize}`,
+        { headers: getHeaders() },
+      ),
+    [getHeaders, page, pageSize],
+  );
+  const { rows: conflicts, total, loading, error, reload } = usePagedList(session && isReviewer ? load : null);
 
   // Every hook above runs unconditionally; the access gate returns only
   // after them so hook order is stable across renders.
@@ -88,7 +84,7 @@ export default function ConflictsPage() {
               </p>
             </div>
             <div className="mt-4">
-              <Button onClick={fetchConflicts} variant="outline" className="bg-transparent border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2">
+              <Button onClick={() => void reload()} disabled={loading} variant="outline" className="bg-transparent border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/20 gap-2">
                 <RefreshCw className="h-4 w-4" /> Refresh
               </Button>
             </div>
@@ -111,17 +107,10 @@ export default function ConflictsPage() {
         </motion.div>
 
         {/* Conflicts list */}
-        {isLoading ? (
-          <div className="text-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2 text-primary" />
-            <p className="text-primary dark:text-primary">Loading conflicts...</p>
-          </div>
-        ) : error ? (
-          <div className="text-center py-12">
-            <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
-            <p className="text-primary dark:text-primary mb-4">{error}</p>
-            <Button onClick={fetchConflicts} className="bg-primary text-primary-foreground hover:bg-primary/90">Try Again</Button>
-          </div>
+        {error ? (
+          <ListError message={getApiErrorMessage(error, 'Could not load conflicts.')} onRetry={() => void reload()} />
+        ) : conflicts === null ? (
+          <ListSkeleton />
         ) : conflicts.length === 0 ? (
           <motion.div initial="hidden" animate="show" variants={scaleIn} className={`${glassCard} py-12 px-6 text-center`}>
             <Scale className="h-12 w-12 text-success mx-auto mb-4" />
@@ -129,7 +118,7 @@ export default function ConflictsPage() {
             <p className="text-primary dark:text-primary">All assertion conflicts have been resolved. Great work!</p>
           </motion.div>
         ) : (
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={staggerContainer} className="space-y-4">
+          <motion.div id="conflict-list" key={page} initial="hidden" animate="show" variants={staggerContainer} className="space-y-4">
             {conflicts.map((conflict) => (
               <motion.div key={conflict.entity_id} variants={scaleIn} className="group">
                 <div className={`${glassCard} border-l-4 border-l-amber-500 hover:bg-muted transition-all duration-500 cursor-pointer overflow-hidden`}
@@ -161,6 +150,15 @@ export default function ConflictsPage() {
             ))}
           </motion.div>
         )}
+        <ListPager
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPage={setPage}
+          onPageSize={setPageSize}
+          listId="conflict-list"
+          busy={loading}
+        />
       </div>
     </>
   );

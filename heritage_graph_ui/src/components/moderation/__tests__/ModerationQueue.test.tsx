@@ -41,7 +41,7 @@ describe("ModerationQueue", () => {
 
   it("renders rows with links, escaped text and warning markers", async () => {
     fetchMock.mockImplementation(async (url: string) => {
-      if (url.endsWith("/queue/")) {
+      if (new URL(url, "http://x").pathname.endsWith("/queue/")) {
         return jsonResponse({
           count: 2,
           results: [row("a1", "Plain set"), row("b2", "Flagged <i>set</i>", "IMPORT_FAILED")],
