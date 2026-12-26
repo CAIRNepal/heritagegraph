@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useRef, useEffect, useId } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,6 +51,12 @@ interface EntitySearchProps {
   createHref?: string;
   /** Label of the target class, used in the "Create new {createLabel}" link. */
   createLabel?: string;
+  /**
+   * Open the target class's form in place (drawer) instead of following
+   * `createHref`, so the contribution in progress stays on screen. Receives
+   * what was typed in the search box.
+   */
+  onCreateNew?: (query: string) => void;
 }
 
 const API_BASE = getPublicApiUrl();
@@ -70,8 +77,10 @@ export function EntitySearch({
   searchHint,
   createHref,
   createLabel,
+  onCreateNew,
 }: EntitySearchProps) {
   const { data: session } = useSession();
+  const tSearch = useTranslations("contribute.entitySearch");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -254,6 +263,12 @@ export function EntitySearch({
           aria-haspopup="listbox"
           className={hasError ? "ring-2 ring-destructive border-destructive/30" : ""}
         />
+        {query.trim() ? (
+          // Typed text is only a search: say so, so it is not mistaken for an answer.
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {tSearch("unpickedHint")}
+          </p>
+        ) : null}
 
         {showDropdown && query.length >= 2 && (
           <div
@@ -280,6 +295,19 @@ export function EntitySearch({
                     onClick={() => openCreateDialog(query)}
                   >
                     + Create &quot;{query}&quot;
+                  </Button>
+                ) : onCreateNew ? (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="mt-1"
+                    onClick={() => {
+                      setShowDropdown(false);
+                      onCreateNew(query);
+                    }}
+                  >
+                    + Create new {createLabel || "record"}
                   </Button>
                 ) : createHref ? (
                   <Button

@@ -123,6 +123,18 @@ export const CONTRIBUTE_FIELD_PLAIN_COPY: Readonly<Record<string, PlainFieldCopy
     label: 'Places on the route',
     description: 'Stops or neighbourhoods along a procession or journey.',
   },
+  // `note` is published as the record's public description.
+  note: { label: 'Description' },
+  structure_type: {
+    label: 'What kind of structure is it?',
+    description: 'Pick the closest type. Choose Other if none fits.',
+  },
+  place_coordinates: { label: 'Where is it on the map?' },
+  existence_status: { label: 'Does it still exist?' },
+  last_known_existence_date: { label: 'Last known to exist' },
+  hypothesized_location: { label: 'Possible original location' },
+  managed_by_guthi: { label: 'Looked after by (Guthi)' },
+  participates_in_ritual: { label: 'Used in rituals' },
   // Relation slots: the registry label is the ontology property name
   // ("Is Enshrined Through Event"). The generated descriptions are already
   // plain, so only the label is replaced.
@@ -178,18 +190,82 @@ export const CONTRIBUTE_FIELD_PLAIN_COPY: Readonly<Record<string, PlainFieldCopy
   supersedes_assertion: { label: 'Replaces claim' },
 };
 
+/**
+ * The registry calls every record's label slot just "Name", which reads as the
+ * contributor's own name. Name the thing being described instead.
+ */
+const NAME_SUBJECT_OVERRIDES: Readonly<Record<string, string>> = {
+  entity: 'the heritage item',
+  syncretism: 'this shared deity',
+};
+
+function nameFieldCopy(classKey: string | undefined): PlainFieldCopy {
+  const plainClass = classKey ? CONTRIBUTE_CLASS_PLAIN_LABELS[classKey] : undefined;
+  const thing =
+    (classKey && NAME_SUBJECT_OVERRIDES[classKey]) ??
+    (plainClass ? `this ${plainClass.toLowerCase()}` : 'the heritage item');
+  return {
+    label: `Name of ${thing}`,
+    description: `The name people know it by. Not your own name: you are already signed in.`,
+  };
+}
+
+/**
+ * Fields asked before all others on the contribute form, whatever their
+ * registry order: say what the record is about before linking it to anything.
+ */
+const CONTRIBUTE_FIELDS_FIRST: readonly string[] = ['name'];
+
+/** Sort key for the contribute form: fields named above first, then registry order. */
+export function contributeFieldRank(field: OntologyField): number {
+  const i = CONTRIBUTE_FIELDS_FIRST.indexOf(field.key);
+  return i >= 0 ? i - CONTRIBUTE_FIELDS_FIRST.length : 0;
+}
+
+/**
+ * The structure API stores `structure_type` as one value from a fixed list and
+ * rejects anything else, while the ontology models it as an open relation. Ask
+ * it as a single choice from that list so a contribution cannot fail on it.
+ * Keep in step with STRUCTURE_TYPE_CHOICES in apps/cidoc_data/models.py.
+ */
+const STRUCTURE_TYPE_OPTIONS: NonNullable<OntologyField['options']> = [
+  { value: 'Temple', label: 'Temple' },
+  { value: 'Stupa', label: 'Stupa' },
+  { value: 'Chaitya', label: 'Chaitya' },
+  { value: 'Pati', label: 'Pati (open pavilion)' },
+  { value: 'Sattal', label: 'Sattal (multi-storey rest house)' },
+  { value: 'Dharmashala', label: 'Dharmashala (pilgrim lodge)' },
+  { value: 'DhungeDhara', label: 'Dhunge dhara (stone spout)' },
+  { value: 'Pokhari', label: 'Pokhari (pond or tank)' },
+  { value: 'Other', label: 'Other' },
+];
+
+/** Contribute-form shape changes for a field of one class, applied after the copy. */
+function contributeFieldShape(field: OntologyField, classKey: string | undefined): OntologyField {
+  if (classKey === 'structure' && field.key === 'structure_type') {
+    return { ...field, type: 'select', multivalued: false, options: STRUCTURE_TYPE_OPTIONS };
+  }
+  return field;
+}
+
 /** Apply plain-language overrides for contribute UI. */
 export function withContributePlainCopy(
   field: OntologyField,
-  opts?: { showExpertFields?: boolean },
+  opts?: { showExpertFields?: boolean; classKey?: string },
 ): OntologyField | null {
-  const plain = CONTRIBUTE_FIELD_PLAIN_COPY[field.key];
-  if (!plain) return field;
+  const plain =
+    field.key === 'name'
+      ? nameFieldCopy(opts?.classKey)
+      : CONTRIBUTE_FIELD_PLAIN_COPY[field.key];
+  if (!plain) return contributeFieldShape(field, opts?.classKey);
   if (plain.hideByDefault && !opts?.showExpertFields) return null;
-  return {
-    ...field,
-    label: plain.label ?? field.label,
-    description: plain.description ?? field.description,
-    help: plain.help ?? field.help,
-  };
+  return contributeFieldShape(
+    {
+      ...field,
+      label: plain.label ?? field.label,
+      description: plain.description ?? field.description,
+      help: plain.help ?? field.help,
+    },
+    opts?.classKey,
+  );
 }
