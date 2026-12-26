@@ -44,6 +44,11 @@ export const PERIOD_LABELS: Record<PeriodKey, string> = {
   "after-1950": "After 1950",
 };
 
+/** Everything but the search words and the category cleared. */
+export function clearedFilters(p: ExploreParams): ExploreParams {
+  return { q: p.q, category: p.category, page: 1 };
+}
+
 export function buildExploreHref(p: Partial<ExploreParams>): string {
   const sp = new URLSearchParams();
   if (p.q) sp.set("q", p.q);

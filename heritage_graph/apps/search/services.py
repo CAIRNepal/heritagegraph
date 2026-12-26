@@ -17,7 +17,8 @@ from typing import Any, Literal
 
 from apps.cidoc_data import public_catalog as cat
 from django.core.cache import cache
-from django.db.models import Count, Q
+from django.db.models import CharField, Count, Q
+from django.db.models.functions import Cast
 
 from . import versioning
 from .backends import get_backend
@@ -330,17 +331,33 @@ def _did_you_mean(nq: str, kinds: tuple[str, ...]) -> list[str]:
     return labels[:3]
 
 
-def filter_ids(
-    kind_key: str, *, place: str = "", type_: str = "", period: str = ""
-) -> list[str]:
-    """Record ids of one kind that satisfy the facet filters (published index rows)."""
+def filter_ids(kind_key: str, *, place: str = "", type_: str = "", period: str = ""):
+    """Record ids (as text) of one kind that satisfy the facet filters.
+
+    A lazy queryset, for use as a subquery: a period can hold most of the
+    catalog, so the ids are never listed or cut off here.
+    """
     qs = _filtered(
         kinds=(kind_key,),
         place=clean_query(place, 200),
         type_=clean_query(type_, 100),
         period=period,
     )
-    return list(qs.values_list("object_id", flat=True)[:5000])
+    return qs.order_by().values("object_id")
+
+
+def _in_country(kinds: tuple[str, ...], country: str) -> Q:
+    """Index rows whose published record is in ``country``; the index has no country column."""
+    match = Q(pk__in=[])
+    for key in kinds:
+        records = (
+            cat.published(cat.KIND_BY_KEY[key])
+            .filter(country=country)
+            .order_by()
+            .annotate(_ref=Cast("pk", CharField()))
+        )
+        match |= Q(kind=key, object_id__in=records.values("_ref"))
+    return match
 
 
 def facets_for(
@@ -350,14 +367,18 @@ def facets_for(
     place: str = "",
     type_: str = "",
     period: str = "",
+    country: str = "",
 ) -> dict[str, Any]:
     """Facet counts for a query and filters, as ``search`` would return them."""
+    kinds = _kind_keys(category=category)
     qs = _filtered(
-        kinds=_kind_keys(category=category),
+        kinds=kinds,
         place=clean_query(place, 200),
         type_=clean_query(type_, 100),
         period=period,
     )
+    if country:
+        qs = qs.filter(_in_country(kinds, country))
     nq = normalize(clean_query(q))
     if nq:
         qs = SearchDocument.objects.filter(

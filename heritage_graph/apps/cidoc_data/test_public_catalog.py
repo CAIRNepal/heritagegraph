@@ -13,6 +13,7 @@ from apps.cidoc_data.models import (
     LodExternalIdentity,
     Person,
 )
+from apps.search import indexing
 from datetime import timedelta
 
 from django.contrib.contenttypes.models import ContentType
@@ -159,6 +160,36 @@ class PublicCatalogTest(APITestCase):
         # local_only (a Person) was created after the temple and the deity.
         self.assertLess(names.index("Local Person"), names.index("Test Temple"))
         self.assertLess(names.index("Test Deity"), names.index("Test Temple"))
+
+    def test_names_that_do_not_start_with_a_letter_come_last(self):
+        for name in ("(unnamed record)", '"T" plan', "12 Numbered", "\u0130stanbul", "Zeta"):
+            ArchitecturalStructure.objects.create(name=name, status="accepted")
+        rows = self.get(f"{LIST}?category=monuments&page_size=60").json()["results"]
+        names = [r["name"] for r in rows]
+        self.assertEqual(names[-3:], ['"T" plan', "(unnamed record)", "12 Numbered"])
+        # Each page is cut in the same order as the whole list.
+        paged = [
+            self.get(f"{LIST}?category=monuments&page_size=1&page={i + 1}").json()["results"][0]["name"]
+            for i in range(len(names))
+        ]
+        self.assertEqual(paged, names)
+
+    def test_facets_and_filters_follow_the_country(self):
+        for name, place, country in (
+            ("A Hamam", "Fatih", "TR"), ("B Hamam", "Fatih", "TR"), ("A Stupa", "Patan", "NP"),
+        ):  # fmt: skip
+            ArchitecturalStructure.objects.create(
+                name=name, location_name=place, country=country, status="accepted"
+            )
+        indexing.reindex()
+        body = self.get(f"{LIST}?country=TR&facets=1").json()
+        self.assertEqual(body["facets"]["place"], [{"place": "Fatih", "count": 2}])
+        body = self.get(f"{LIST}?country=NP&facets=1&q=stupa").json()
+        self.assertEqual(body["facets"]["place"], [{"place": "Patan", "count": 1}])
+        body = self.get(f"{LIST}?country=TR&place=Fatih&facets=1").json()
+        self.assertEqual((body["total"], len(body["results"])), (2, 2))
+        both = self.get(f"{LIST}?facets=1").json()["facets"]["place"]
+        self.assertEqual({p["place"] for p in both}, {"Fatih", "Patan"})
 
     def test_cards_carry_the_local_reference(self):
         row = next(

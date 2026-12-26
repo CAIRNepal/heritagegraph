@@ -8,6 +8,13 @@ const names =
     ? new Intl.DisplayNames(["en"], { type: "region", fallback: "none" })
     : null;
 
+/** A place label without its trailing country, for lists already limited to that country. */
+export function placeWithin(place: string, country: string | undefined): string {
+  if (!country) return place;
+  const suffix = `, ${countryName(country)}`;
+  return place.endsWith(suffix) ? place.slice(0, -suffix.length) : place;
+}
+
 /** English country name for a code; falls back to the code itself. */
 export function countryName(code: string): string {
   const upper = code.toUpperCase();

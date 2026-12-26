@@ -11,7 +11,7 @@ const HERO_SELECTOR = `[${HERO_SEARCH_ATTR}]`;
 const HEADER_HEIGHT_PX = 64;
 
 /** Pages that carry a hero search. Used so the server render already hides the header's search there. */
-const HERO_PATHS = new Set(["/"]);
+const HERO_PATHS = new Set(["/", "/explore"]);
 
 /**
  * True while the page's own search (`[data-hero-search]`) is on screen. The header hides its search

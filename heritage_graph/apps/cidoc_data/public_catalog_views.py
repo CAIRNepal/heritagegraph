@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import re
+
 from apps.cidoc_data import public_catalog as cat
 from apps.search import services as search_services
 from apps.search.dates import PERIOD_BY_KEY
-from django.db.models import Count
+from django.db.models import Case, CharField, Count, IntegerField, When
+from django.db.models.functions import Cast
 from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
@@ -34,8 +37,24 @@ def _int(request, name: str, default: int) -> int | None:
         return None
 
 
+# A name that does not start with a letter: "(unnamed record)", quotes, house numbers.
+# Such records are listed after the named ones. Same pattern in SQL and in Python.
+NOT_A_LETTER_FIRST = r"^[ -@\[-`{-~]"
+_not_a_letter_first = re.compile(NOT_A_LETTER_FIRST)
+
+
+def _name_key(name: str) -> tuple[bool, str]:
+    return (bool(_not_a_letter_first.match(name)), name.casefold())
+
+
 def _order(qs, sort: str):
-    return qs.order_by("-created_at", "-id") if sort == "recent" else qs.order_by("name", "id")
+    if sort == "recent":
+        return qs.order_by("-created_at", "-id")
+    return qs.annotate(
+        _symbol_first=Case(
+            When(name__regex=NOT_A_LETTER_FIRST, then=1), default=0, output_field=IntegerField()
+        )
+    ).order_by("_symbol_first", "name", "id")
 
 
 @extend_schema(
@@ -50,7 +69,7 @@ def _order(qs, sort: str):
         OpenApiParameter("period", str, description="before-1000, 1000-1500, 1500-1768, 1768-1950 or after-1950."),
         OpenApiParameter("facets", bool, description="Include facet counts for the current search."),
         OpenApiParameter("country", str, description="Only records of this country (ISO 3166-1 alpha-2, e.g. NP, TR)."),
-        OpenApiParameter("sort", str, description="name (default) or recent."),
+        OpenApiParameter("sort", str, description="name (default; names not starting with a letter come last) or recent."),
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description=f"Default {DEFAULT_PAGE_SIZE}, maximum {MAX_PAGE_SIZE}."),
     ],
@@ -105,7 +124,9 @@ def public_records(request):
                 conditions[("facet", kind.key)] = search_services.filter_ids(
                     kind.key, place=place, type_=type_, period=period
                 )
-            qs = qs.filter(pk__in=conditions[("facet", kind.key)])
+            qs = qs.annotate(_ref=Cast("pk", CharField())).filter(
+                _ref__in=conditions[("facet", kind.key)]
+            )
         if has_image:
             qs = qs.exclude(media=[])
         return qs
@@ -138,18 +159,23 @@ def public_records(request):
     window = page * size
 
     keyed: list[tuple] = []
+    sources = 0
     for kind in kinds:
         objs = list(_order(queryset(kind), sort)[:window])
+        sources += bool(objs)
         for obj, row in zip(objs, cat.cards(kind, objs)):
             # "recent" merges kinds by when each record was created; ids are
             # QIDs or hg- refs and say nothing about age across models.
             key = (
-                (row["name"].casefold(), row["id"])
+                (*_name_key(row["name"]), row["id"])
                 if sort == "name"
                 else (-(obj.created_at.timestamp() if obj.created_at else 0), row["id"])
             )
             keyed.append((key, row))
-    keyed.sort(key=lambda kr: kr[0])
+    # One source is already in database order. Sorting it again by Python's rules,
+    # which place letters such as "İ" differently, would repeat or drop records between pages.
+    if sources > 1:
+        keyed.sort(key=lambda kr: kr[0])
     rows = [row for _, row in keyed]
     results = rows[(page - 1) * size : window]
 
@@ -171,7 +197,7 @@ def public_records(request):
     if want_facets:
         # Additive: only present when asked for, so existing clients see no change.
         payload["facets"] = search_services.facets_for(
-            q, category=category, place=place, type_=type_, period=period
+            q, category=category, place=place, type_=type_, period=period, country=country
         )
     return Response(payload)
 

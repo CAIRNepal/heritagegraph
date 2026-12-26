@@ -21,7 +21,7 @@ import { SavedLink } from "./SavedLink";
 export function Header() {
   const searchRef = useRef<HTMLInputElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  // On the home page the hero already carries a search; the bar's steps aside while it is on screen.
+  // The home and Explore pages carry their own search; the bar's steps aside while it is on screen.
   const heroInView = useHeroSearchInView();
   const heroInViewRef = useRef(heroInView);
   heroInViewRef.current = heroInView;
