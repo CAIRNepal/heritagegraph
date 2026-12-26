@@ -138,8 +138,8 @@ export function QuestionFlow({
 
   if (!current) return null;
 
-  const okLabel =
-    !current.answered && !current.required ? (
+  const isSkip = !isLast && !current.answered && !current.required;
+  const okLabel = isSkip ? (
       <>
         {t("skip")}
         <ArrowRight aria-hidden className="h-4 w-4" />
@@ -177,7 +177,7 @@ export function QuestionFlow({
             </p>
             <div className="flex gap-3">
               <span
-                className="mt-1.5 inline-flex shrink-0 items-center gap-1 font-mono text-sm text-primary"
+                className="inline-flex h-[2.0625rem] shrink-0 items-center gap-1 self-start font-mono text-sm text-primary md:h-[2.578rem]"
                 aria-label={t("questionNumber", { number: safeIndex + 1 })}
               >
                 {safeIndex + 1}
@@ -193,22 +193,32 @@ export function QuestionFlow({
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3 pl-8">
+            <div className="mt-8 flex flex-wrap items-center gap-2 pl-8">
               <Button
                 type="button"
                 onClick={advance}
                 disabled={isLast && submitDisabled}
+                variant={isSkip ? "outline" : "default"}
                 className="min-w-24"
+                // Page translators turn "OK" into the wrong word (often "Skip").
+                translate="no"
               >
                 {isLast ? submitLabel : okLabel}
               </Button>
               {!isLast || !submitDisabled ? (
-                <span className="text-xs text-muted-foreground">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={advance}
+                  className="gap-1 text-xs font-normal text-muted-foreground"
+                  translate="no"
+                >
                   {t("press")}{" "}
-                  <kbd className="font-sans font-semibold text-foreground">
+                  <kbd className="border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-semibold text-foreground">
                     {current.multiline ? t("ctrlEnterKey") : t("enterKey")}
                   </kbd>
-                </span>
+                </Button>
               ) : null}
             </div>
           </motion.div>
