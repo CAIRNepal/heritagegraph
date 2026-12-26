@@ -25,6 +25,7 @@ import {
   retryImport,
 } from "@/lib/dataset-submission/api";
 import { LICENCES, STATUS_LABELS } from "@/lib/dataset-submission/constants";
+import { moderationErrorKey } from "@/lib/dataset-submission/moderation";
 import {
   existingSubjectIri,
   importFailureNote,
@@ -78,17 +79,6 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     };
   }, [token, id]);
 
-  function errorMessage(result: Extract<ModerationActionResult, { kind: "error" | "network_error" }>): string {
-    if (result.kind === "network_error") return t("networkError");
-    if (result.status === 403) {
-      return result.code === "self_approval" || /own submission/i.test(result.message)
-        ? t("selfApproval")
-        : t("forbidden");
-    }
-    if (result.status === 409) return result.code === "sensitive_blocked" ? t("sensitiveBlocked") : t("conflict");
-    return t("actionError");
-  }
-
   async function run(kind: Exclude<Busy, null>, call: (token: string) => Promise<ModerationActionResult>) {
     if (!token || busy) return;
     setBusy(kind);
@@ -97,7 +87,7 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     const result = await call(token);
     setBusy(null);
     if (result.kind !== "ok") {
-      setError(errorMessage(result));
+      setError(t(moderationErrorKey(result)));
       return;
     }
     const next = result.submission;

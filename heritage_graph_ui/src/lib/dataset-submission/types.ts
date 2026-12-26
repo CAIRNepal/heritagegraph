@@ -107,6 +107,15 @@ export interface DatasetSubmissionListItem {
   triple_count?: number;
 }
 
+/** A moderator queue row: the list item plus what decides whether it can be approved. */
+export interface ModerationQueueItem extends DatasetSubmissionListItem {
+  contains_sensitive?: boolean;
+  /** Uploaded by the signed-in moderator, who may not approve it. */
+  is_own?: boolean;
+  existing_count?: number;
+  needs_acknowledgement?: boolean;
+}
+
 export interface DatasetSubmissionDetail extends DatasetSubmission {
   review_comments?: ReviewComment[];
   attachments?: SubmissionAttachment[];

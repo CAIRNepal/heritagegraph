@@ -99,6 +99,55 @@ class ModerationApiTests(APITestCase):
         self.client.force_authenticate(self.mod)
         self.assertEqual(self.client.get(f"{URL}queue/").data["results"], [])
 
+    def test_queue_rows_say_what_blocks_approval(self):
+        plain, sensitive, existing, unchecked = (self.upload() for _ in range(4))
+        subs = DatasetSubmission.objects
+        subs.filter(pk=sensitive).update(contains_sensitive=True)
+        # The fixtures share subjects, so set each report explicitly.
+        ok = {"ok": True, "error": None}
+        for sid, subjects, check in (
+            (plain, [], ok),
+            (sensitive, [], ok),
+            (existing, [{"subject": "s", "source": "catalog"}], ok),
+            (unchecked, [], {"ok": False, "error": "down"}),
+        ):
+            subs.filter(pk=sid).update(
+                validation_report={"existing_subjects": subjects, "existing_check": check}
+            )
+        self.client.force_authenticate(self.mod)
+        rows = {x["id"]: x for x in self.client.get(f"{URL}queue/").data["results"]}
+        self.assertEqual(
+            [rows[i]["contains_sensitive"] for i in (plain, sensitive)], [False, True]
+        )
+        self.assertEqual(
+            [
+                (rows[i]["existing_count"], rows[i]["needs_acknowledgement"])
+                for i in (plain, existing, unchecked)
+            ],
+            [(0, False), (1, True), (0, True)],
+        )
+        self.assertFalse(rows[plain]["is_own"])
+        self.assertNotIn("validation_report", rows[plain])
+        subs.filter(pk=plain).update(contributor=self.mod)
+        rows = {x["id"]: x for x in self.client.get(f"{URL}queue/").data["results"]}
+        self.assertTrue(rows[plain]["is_own"])
+
+    def test_queue_reads_a_report_without_the_existing_keys(self):
+        sid = self.upload()
+        DatasetSubmission.objects.filter(pk=sid).update(validation_report={})
+        self.client.force_authenticate(self.mod)
+        row = self.client.get(f"{URL}queue/").data["results"][0]
+        self.assertEqual((row["existing_count"], row["needs_acknowledgement"]), (0, False))
+
+    def test_queue_can_be_narrowed_to_one_status(self):
+        a = self.upload()
+        b = self.upload()
+        transition(DatasetSubmission.objects.get(pk=b), "APPROVED", actor=self.mod)
+        self.client.force_authenticate(self.mod)
+        for wanted, ids in (("PENDING_REVIEW", [a]), ("APPROVED", [b]), ("REJECTED", [])):
+            found = self.client.get(f"{URL}queue/", {"status": wanted}).data["results"]
+            self.assertEqual([x["id"] for x in found], ids)
+
     def test_queue_forbidden_for_non_moderators(self):
         self.upload()
         self.client.force_authenticate(self.user)

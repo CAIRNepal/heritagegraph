@@ -34,6 +34,32 @@ class SubmissionListSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class QueueSerializer(SubmissionListSerializer):
+    """A queue row with what decides whether it can be approved, so a client does
+    not fetch each submission's full validation report to find out."""
+
+    is_own = serializers.SerializerMethodField()
+    existing_count = serializers.SerializerMethodField()
+    needs_acknowledgement = serializers.SerializerMethodField()
+
+    class Meta(SubmissionListSerializer.Meta):
+        fields = [
+            *SubmissionListSerializer.Meta.fields,
+            "contains_sensitive", "is_own", "existing_count", "needs_acknowledgement",
+        ]  # fmt: skip
+        read_only_fields = fields
+
+    def get_is_own(self, obj):
+        return obj.contributor_id == self.context["request"].user.id
+
+    def get_existing_count(self, obj):
+        return len(obj.existing_subjects or [])
+
+    def get_needs_acknowledgement(self, obj):
+        """Same rule as ``_existing_acknowledgement_note`` on approve."""
+        return bool(obj.existing_subjects) or not (obj.existing_check or {}).get("ok", True)
+
+
 class DatasetActivitySerializer(serializers.Serializer):
     """One status change of a dataset submission, shaped like an Activity row.
 

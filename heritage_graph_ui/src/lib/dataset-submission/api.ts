@@ -6,6 +6,7 @@ import type {
   DatasetSubmissionDetail,
   DatasetSubmissionListItem,
   ModerationActionResult,
+  ModerationQueueItem,
   ReviewComment,
   SubmissionAttachment,
   WithdrawalRequest,
@@ -115,8 +116,22 @@ export function decideWithdrawal(accessToken: string, requestId: string, decisio
 export function fetchModerationQueue(
   accessToken: string,
   query: ListQuery,
-): Promise<ListPage<DatasetSubmissionListItem>> {
+): Promise<ListPage<ModerationQueueItem>> {
   return getList(accessToken, listUrl(dataApiPath("dataset-submissions", "queue"), query));
+}
+
+/** Every queue row matching the filters, across all pages. */
+export async function fetchWholeModerationQueue(
+  accessToken: string,
+  filters: Pick<ListQuery, "search" | "status">,
+): Promise<ModerationQueueItem[]> {
+  const pageSize = 100;
+  const rows: ModerationQueueItem[] = [];
+  for (let page = 1; ; page += 1) {
+    const { results, count } = await fetchModerationQueue(accessToken, { ...filters, page, pageSize });
+    rows.push(...results);
+    if (results.length === 0 || rows.length >= count) return rows;
+  }
 }
 
 async function postAction(

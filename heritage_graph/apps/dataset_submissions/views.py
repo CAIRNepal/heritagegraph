@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.db.models import Q
+from django.db.models.fields.json import KeyTransform
 from django.http import Http404, HttpResponse
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import mixins, permissions, status, viewsets
@@ -32,6 +33,7 @@ from .models import (
 from .permissions import IsModerator, IsOwnerOrModerator, is_moderator
 from .serializers import (
     DatasetActivitySerializer,
+    QueueSerializer,
     ReviewCommentSerializer,
     SubmissionCreateSerializer,
     SubmissionDetailSerializer,
@@ -83,7 +85,9 @@ class DatasetSubmissionViewSet(
         return super().get_permissions()
 
     def get_serializer_class(self):
-        if self.action in ("list", "queue"):
+        if self.action == "queue":
+            return QueueSerializer
+        if self.action == "list":
             return SubmissionListSerializer
         return SubmissionDetailSerializer
 
@@ -299,14 +303,30 @@ class DatasetSubmissionViewSet(
 
     @action(detail=False, methods=["get"])
     def queue(self, request):
-        """Moderator queue: waiting, stranded-approved and failed-import submissions, oldest first."""
-        qs = self.get_queryset().filter(
-            status__in=[
-                SubmissionStatus.PENDING_REVIEW,
-                SubmissionStatus.APPROVED,
-                SubmissionStatus.IMPORT_FAILED,
-            ]
-        ).order_by("created_at")
+        """Moderator queue: waiting, stranded-approved and failed-import submissions, oldest first.
+
+        ``?status=`` narrows it to one of those three.
+        """
+        statuses = [
+            SubmissionStatus.PENDING_REVIEW,
+            SubmissionStatus.APPROVED,
+            SubmissionStatus.IMPORT_FAILED,
+        ]
+        wanted = (request.query_params.get("status") or "").strip()
+        if wanted:
+            statuses = [s for s in statuses if s == wanted]
+        # The report of a large dataset is megabytes; read only the two parts a row shows.
+        qs = (
+            self.get_queryset()
+            .prefetch_related(None)
+            .filter(status__in=statuses)
+            .defer("validation_report")
+            .annotate(
+                existing_subjects=KeyTransform("existing_subjects", "validation_report"),
+                existing_check=KeyTransform("existing_check", "validation_report"),
+            )
+            .order_by("created_at", "id")
+        )
         qs = self.filter_queryset(qs)
         page = self.paginate_queryset(qs)
         serializer = self.get_serializer(page if page is not None else qs, many=True)

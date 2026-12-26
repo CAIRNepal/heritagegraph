@@ -6,7 +6,13 @@ You need the `Moderators` group (or staff). The group is created by `python mana
 
 `/moderation` lists submissions in `PENDING_REVIEW`, `IMPORT_FAILED` and `APPROVED` (import not finished), oldest first. `VALIDATION_FAILED` ones never appear: the contributor must fix them. Open one at `/moderation/<id>` to read the metadata, validation report, records to be published, event history, and to download the original Turtle.
 
-The API behind it is `GET /api/v1/data/dataset-submissions/queue/`.
+The API behind it is `GET /api/v1/data/dataset-submissions/queue/` (paginated; `search` and `status` narrow it). Each row says what decides an approval: `is_own`, `contains_sensitive`, `existing_count` and `needs_acknowledgement`.
+
+### Approve several at once
+
+Tick datasets in the queue, or use "Select all that can be approved" to take every matching dataset on all pages, then choose Approve and import. Your own uploads, sensitive datasets and datasets already being imported cannot be selected. If any selected dataset updates existing records, you must confirm that first. A selected dataset whose import failed is retried.
+
+The page sends one ordinary `approve` (or `retry-import`) request per dataset, in order, so every check below still applies to each one. Keep the page open until it finishes; Stop ends it after the current dataset. Datasets that failed or were not tried stay selected. Do the checklist below first: bulk approval saves clicks, not the review.
 
 ## Checklist (beyond SHACL)
 
