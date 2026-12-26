@@ -3,7 +3,9 @@
 Small files are validated inside the upload request. Large ones (see
 ``DATASET_BACKGROUND_VALIDATION_MIN_BYTES``) are stored as SUBMITTED and
 validated later by ``validate_pending`` (the ``validate_submissions`` command),
-because checking a big file takes minutes and would tie up a web worker.
+because checking a big file takes minutes and would tie up a web worker. The
+same threshold and worker apply to importing them after approval
+(``import_pending``).
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import logging
 from django.conf import settings
 from django.db import IntegrityError, transaction
 
-from . import storage
+from . import importer, storage
 from .exceptions import (
     DuplicateSubmission,
     SubmissionValidationError,
@@ -112,9 +114,9 @@ def run_validation(
     submission: DatasetSubmission, data: bytes, budget: float | None = None
 ) -> DatasetSubmission:
     """SUBMITTED -> PENDING_REVIEW or VALIDATION_FAILED."""
-    from .importer import graph_iri_for
-
-    report = validate_turtle(data, own_graph=graph_iri_for(submission), budget=budget)
+    report = validate_turtle(
+        data, own_graph=importer.graph_iri_for(submission), budget=budget
+    )
     parsed = report["parse"]["ok"]
     ok = report["conforms"]
     return transition(
@@ -206,4 +208,79 @@ def validate_pending(limit: int | None = None) -> int:
             logger.exception(
                 "Background validation of submission %s failed", submission.pk
             )
+    return done
+
+
+def _import_attempts(submission: DatasetSubmission) -> int:
+    """Background attempts since the submission was last approved or retried."""
+    events = DatasetSubmissionEvent.objects.filter(
+        submission=submission, to_status=S.APPROVED
+    )
+    approved = events.exclude(from_status=S.APPROVED).order_by("-created_at").first()
+    return events.filter(
+        from_status=S.APPROVED,
+        note=importer.IMPORT_ATTEMPT_NOTE,
+        created_at__gte=approved.created_at,
+    ).count()
+
+
+def import_one(pk) -> DatasetSubmission | None:
+    """Import one APPROVED submission, or None if it is not ours to import.
+
+    Like validation, each start is committed first, so a file that kills the
+    worker ends as IMPORT_FAILED after ``DATASET_BACKGROUND_MAX_ATTEMPTS``.
+    A submission another process is importing is locked and left alone.
+    """
+    max_attempts = settings.DATASET_BACKGROUND_MAX_ATTEMPTS
+    with transaction.atomic():
+        submission = (
+            DatasetSubmission.objects.select_for_update(skip_locked=True)
+            .filter(pk=pk, status=S.APPROVED)
+            .first()
+        )
+        if submission is None:
+            return None
+        if _import_attempts(submission) >= max_attempts:
+            return transition(
+                submission,
+                S.IMPORT_FAILED,
+                None,
+                f"Import failed: it could not finish after {max_attempts} attempts.",
+            )
+        DatasetSubmissionEvent.objects.create(
+            submission=submission,
+            from_status=S.APPROVED,
+            to_status=S.APPROVED,
+            note=importer.IMPORT_ATTEMPT_NOTE,
+        )
+    return importer.import_locked(pk, skip_locked=True)
+
+
+def import_pending(limit: int | None = None) -> int:
+    """Import large APPROVED submissions, oldest first; return how many were finished.
+
+    Smaller ones are imported inside the approving request, so they are left alone.
+    """
+    threshold = settings.DATASET_BACKGROUND_VALIDATION_MIN_BYTES
+    if threshold <= 0:
+        return 0
+    pending = (
+        DatasetSubmission.objects.filter(status=S.APPROVED, size_bytes__gte=threshold)
+        .order_by("created_at")
+        .values_list("pk", flat=True)
+    )
+    if limit:
+        pending = pending[:limit]
+    done = 0
+    for pk in list(pending):
+        try:
+            submission = import_one(pk)
+            if submission is None:
+                continue
+            done += 1
+            logger.info("Imported dataset submission %s: %s", pk, submission.status)
+        except TransitionConflict:
+            continue
+        except Exception:  # noqa: BLE001 — logged; retried on the next pass
+            logger.exception("Background import of submission %s failed", pk)
     return done

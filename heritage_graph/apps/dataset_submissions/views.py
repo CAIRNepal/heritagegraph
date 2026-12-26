@@ -1,7 +1,6 @@
 import logging
 
 from django.conf import settings
-from django.db import transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from rest_framework.exceptions import PermissionDenied
@@ -285,6 +284,10 @@ class DatasetSubmissionViewSet(
                 SubmissionStatus.IMPORT_FAILED,
             ],
         }
+        # A background import attempt is not a status change.
+        qs = qs.exclude(
+            from_status=SubmissionStatus.APPROVED, to_status=SubmissionStatus.APPROVED
+        )
         if wanted:
             qs = qs.filter(to_status__in=status_for.get(wanted, []))
         qs = qs.order_by("-created_at")
@@ -502,39 +505,39 @@ class DatasetSubmissionViewSet(
             )
 
     def _approve_and_import(self, request, submission, *, retry):
+        """Approve (or retry) and import: here for a small file, in the background
+        worker for a large one (``validates_in_background``), which then answers
+        APPROVED at once."""
         pk = submission.pk
+        background = services.validates_in_background(submission.size_bytes)
         self._check_importable(request, submission, retry=retry)
         if retry and submission.status == SubmissionStatus.APPROVED:
             # Stranded APPROVED (the process died between approval and import): no
-            # new transition, just run the import. The row lock makes a concurrent
-            # retry wait, then see IMPORTED and get a 409.
-            with transaction.atomic():
-                locked = DatasetSubmission.objects.select_for_update().get(pk=submission.pk)
-                self._check_importable(request, locked, retry=True)
-                if locked.status != SubmissionStatus.APPROVED:
-                    # Became IMPORT_FAILED while we waited: take the normal path below.
-                    submission = locked
-                else:
-                    logger.info(
-                        "Moderator %s resumed the import of approved submission %s",
-                        request.user.pk, locked.pk,
-                    )
-                    importer.import_submission(locked)
-                    submission = None
-            if submission is None:
-                submission = self.get_queryset().get(pk=pk)
-                self._log_import_outcome(submission)
-                return Response(self.get_serializer(submission).data)
+            # new transition, just run the import. For a large file the worker does
+            # that by itself.
+            logger.info(
+                "Moderator %s asked to resume the import of submission %s", request.user.pk, pk
+            )
+            if background or importer.import_locked(pk) is not None:
+                return self._import_response(pk)
+            # Someone else finished it while we waited for the lock: 409 if it was
+            # imported, otherwise (IMPORT_FAILED) take the normal path below.
+            submission = self.get_queryset().get(pk=pk)
+            self._check_importable(request, submission, retry=True)
         note = "Retry import"
         if not retry:
             note = "Approved" + self._existing_acknowledgement_note(request, submission)
         transition(submission, SubmissionStatus.APPROVED, actor=request.user, note=note)
         logger.info(
             "Moderator %s %s submission %s",
-            request.user.pk, "retried the import of" if retry else "approved", submission.pk,
+            request.user.pk, "retried the import of" if retry else "approved", pk,
         )
-        importer.import_submission(submission)
-        submission = self.get_queryset().get(pk=submission.pk)
+        if not background:
+            importer.import_locked(pk)
+        return self._import_response(pk)
+
+    def _import_response(self, pk):
+        submission = self.get_queryset().get(pk=pk)
         self._log_import_outcome(submission)
         return Response(self.get_serializer(submission).data)
 
@@ -551,9 +554,10 @@ class DatasetSubmissionViewSet(
     def approve(self, request, pk=None):
         """Approve and import into the submission's own named graph.
 
-        Answers 200 with the submission once approval was accepted; a failed
-        import shows as status IMPORT_FAILED with the error in the last event's
-        note (use retry-import).
+        Answers 200 with the submission once approval was accepted. A large file
+        is imported by the background worker: the status is APPROVED until it
+        finishes. A failed import shows as status IMPORT_FAILED with the error in
+        the last event's note (use retry-import).
         """
         return self._approve_and_import(request, self.get_object(), retry=False)
 
@@ -565,5 +569,6 @@ class DatasetSubmissionViewSet(
     )
     def retry_import(self, request, pk=None):
         """IMPORT_FAILED -> APPROVED, then run the import again; for a stranded APPROVED
-        submission just run the import (409 for any other status)."""
+        submission just run the import (409 for any other status). A large file is
+        imported by the background worker, as on approve."""
         return self._approve_and_import(request, self.get_object(), retry=True)

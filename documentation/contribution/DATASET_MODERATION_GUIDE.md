@@ -4,7 +4,7 @@ You need the `Moderators` group (or staff). The group is created by `python mana
 
 ## The queue
 
-`/moderation` lists submissions in `PENDING_REVIEW` and `IMPORT_FAILED`, oldest first. `VALIDATION_FAILED` ones never appear: the contributor must fix them. Open one at `/moderation/<id>` to read the metadata, validation report, records to be published, event history, and to download the original Turtle.
+`/moderation` lists submissions in `PENDING_REVIEW`, `IMPORT_FAILED` and `APPROVED` (import not finished), oldest first. `VALIDATION_FAILED` ones never appear: the contributor must fix them. Open one at `/moderation/<id>` to read the metadata, validation report, records to be published, event history, and to download the original Turtle.
 
 The API behind it is `GET /api/v1/data/dataset-submissions/queue/`.
 
@@ -31,6 +31,10 @@ Approve moves `PENDING_REVIEW` to `APPROVED`, then:
 
 Any error rolls back and gives `IMPORT_FAILED`. The response is still HTTP 200, so read `status` and the last event note. With RDF sync enabled, the normal save hooks project the records into `graph/public`.
 
+### Large files are imported in the background
+
+A file of at least `DATASET_BACKGROUND_VALIDATION_MIN_BYTES` (production: 2 MB) is not imported inside the request. Approve answers at once with status `APPROVED`, and the `datasetvalidator` service (`manage.py validate_submissions --loop`) imports approved files, oldest first. Reload the page, or run `hg submission view <id>`, until the status is `IMPORTED` or `IMPORT_FAILED`. Each attempt is recorded in the history; after `DATASET_BACKGROUND_MAX_ATTEMPTS` (default 3) attempts that never finished, the status becomes `IMPORT_FAILED`. With the graph projection on, the records can appear in `graph/public` and in search shortly after the status reads `IMPORTED`. If it stays `APPROVED`, check that the service is running.
+
 ## Reject
 
 A reason is required. The contributor sees it and can resubmit.
@@ -41,7 +45,7 @@ Use this when the dataset can be fixed. A note is required; the API also takes p
 
 ## Retry import
 
-For `IMPORT_FAILED`, use Retry import (`POST .../{id}/retry-import/`). Import replaces rather than appends, so a retry converges and creates no duplicates. If it keeps failing, read the event note and the server log.
+For `IMPORT_FAILED`, or a small file left in `APPROVED`, use Retry import (`POST .../{id}/retry-import/`). A large file is queued for the background service again. Import replaces rather than appends, so a retry converges and creates no duplicates. If it keeps failing, read the event note and the server log.
 
 ## Withdrawal requests
 

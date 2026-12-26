@@ -24,6 +24,9 @@ logger = logging.getLogger(__name__)
 DEFAULT_GRAPH_NAMESPACE = "https://cair-nepal.org/heritagegraph/graph/submission/"
 HG = "https://cair-nepal.org/heritagegraph/"
 
+# Note on the event that marks one background import attempt (APPROVED -> APPROVED).
+IMPORT_ATTEMPT_NOTE = "Background import started"
+
 
 def graph_iri_for(submission: DatasetSubmission) -> str:
     base = getattr(settings, "DATASET_GRAPH_NAMESPACE", DEFAULT_GRAPH_NAMESPACE)
@@ -80,6 +83,7 @@ def load_original(submission: DatasetSubmission) -> int:
 def _approval_time(submission: DatasetSubmission):
     event = (
         DatasetSubmissionEvent.objects.filter(submission=submission, to_status=S.APPROVED)
+        .exclude(from_status=S.APPROVED)  # background attempts are not approvals
         .order_by("-created_at")
         .first()
     )
@@ -108,15 +112,35 @@ def write_provenance(submission: DatasetSubmission) -> None:
     _replace(KnowledgeGraphStore(), provenance_graph_iri(submission), g)
 
 
+def import_locked(pk, *, skip_locked: bool = False) -> DatasetSubmission | None:
+    """Import submission ``pk`` if it is still APPROVED, holding its row lock.
+
+    Every import goes through here, so two processes never import the same
+    submission at once: the second one waits for the lock (or, with
+    ``skip_locked``, gives up) and then sees the new status. Returns None when
+    there was nothing to import. The database drops the lock if the process dies.
+    """
+    with transaction.atomic():
+        submission = (
+            DatasetSubmission.objects.select_for_update(skip_locked=skip_locked)
+            .filter(pk=pk)
+            .first()
+        )
+        if submission is None or submission.status != S.APPROVED:
+            return None
+        return import_submission(submission)
+
+
 def import_submission(submission: DatasetSubmission) -> DatasetSubmission:
     """APPROVED -> IMPORTED, or IMPORT_FAILED with the error in the event note.
 
     Never raises for import problems; the caller inspects the final status.
+    Call it through ``import_locked``.
     """
     try:
-        load_original(submission)
-        write_provenance(submission)
         with transaction.atomic():
+            load_original(submission)
+            write_provenance(submission)
             sync_catalog(submission)  # hook for ticket #161
             return transition(
                 submission, S.IMPORTED, None, "Imported", graph_iri=graph_iri_for(submission)

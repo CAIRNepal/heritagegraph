@@ -116,12 +116,12 @@ def document_row(
     }
 
 
-def _write_vector(doc_id) -> None:
+def _write_vector(**lookup) -> None:
     if connection.vendor != "postgresql":
         return
     from django.contrib.postgres.search import SearchVector
 
-    SearchDocument.objects.filter(pk=doc_id).update(
+    SearchDocument.objects.filter(**lookup).update(
         search_vector=SearchVector(
             "title_norm", "aliases_norm", weight="A", config="simple"
         )
@@ -172,10 +172,56 @@ def index_record(kind: cat.Kind, obj: Any, *, bump: bool = True) -> bool:
     doc, _ = SearchDocument.objects.update_or_create(
         kind=kind.key, object_id=oid, defaults=document_row(kind, obj, names)
     )
-    _write_vector(doc.pk)
+    _write_vector(pk=doc.pk)
     if bump:
         versioning.bump()
     return True
+
+
+@transaction.atomic
+def index_records(kind: cat.Kind, objs: list[Any]) -> None:
+    """``index_record`` for many records of one kind, with a few queries in all."""
+    published = set(
+        kind.model.objects.filter(pk__in=[obj.pk for obj in objs])
+        .filter(published_metadata_q())
+        .values_list("pk", flat=True)
+    )
+    ids = [str(obj.pk) for obj in objs]
+    live = [str(obj.pk) for obj in objs if obj.pk in published]
+    hidden = [str(obj.pk) for obj in objs if obj.pk not in published]
+    SearchDocument.objects.filter(kind=kind.key, object_id__in=hidden).delete()
+    SearchSuggestion.objects.filter(kind=kind.key, object_id__in=hidden).delete()
+
+    stored = SearchSuggestion.objects.filter(kind=kind.key, object_id__in=ids)
+    curated = set(
+        stored.filter(source="curated").values_list("object_id", "normalized")
+    )
+    stored.exclude(source="curated").delete()
+    suggestions: list[SearchSuggestion] = []
+    documents: list[SearchDocument] = []
+    defaults: dict[str, Any] = {}
+    for obj in objs:
+        if obj.pk not in published:
+            continue
+        oid = str(obj.pk)
+        names = suggestion_rows(kind, obj)
+        suggestions.extend(
+            SearchSuggestion(kind=kind.key, object_id=oid, **row)
+            for row in names
+            if (oid, row["normalized"]) not in curated
+        )
+        defaults = document_row(kind, obj, names)
+        documents.append(SearchDocument(kind=kind.key, object_id=oid, **defaults))
+    SearchSuggestion.objects.bulk_create(suggestions)
+    if documents:
+        SearchDocument.objects.bulk_create(
+            documents,
+            update_conflicts=True,
+            unique_fields=["kind", "object_id"],
+            update_fields=[*defaults, "updated_at"],
+        )
+        _write_vector(kind=kind.key, object_id__in=live)
+    versioning.bump()
 
 
 def reindex(

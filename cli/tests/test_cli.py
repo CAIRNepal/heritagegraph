@@ -86,6 +86,17 @@ def test_reserved_decisions_need_a_person(hg, monkeypatch):
     assert out["error"]["code"] == "human_required"
 
 
+def test_approve_says_when_the_import_runs_in_the_background(hg, server, monkeypatch):
+    monkeypatch.setattr(prompts, "require_person", lambda action: None)
+    path = "/api/v1/data/dataset-submissions/abc/approve/"
+    server.add("POST", path, {"id": "abc", "status": "APPROVED"})
+    code, _, err = hg("submission", "approve", "abc")
+    assert code == 0
+    assert "running in the background" in " ".join(err.split())
+    server.add("POST", path, {"id": "abc", "status": "IMPORTED"})
+    assert "background" not in hg("submission", "approve", "abc")[2]
+
+
 def test_alias(hg, server):
     server.add("GET", "/api/v1/data/notifications/unread_count/", {"unread_count": 0})
     assert hg("alias", "set", "n", "notification count")[0] == 0

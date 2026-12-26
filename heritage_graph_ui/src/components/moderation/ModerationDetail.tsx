@@ -106,6 +106,7 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     setReason("");
     // A failed import is HTTP 200 with status IMPORT_FAILED: never report it as success.
     if (next.status === "IMPORTED") setNotice(t("approvedDone"));
+    else if (next.status === "APPROVED") setNotice(t("approvedQueued"));
     else if (next.status === "REJECTED") setNotice(t("rejectedDone"));
     else if (next.status === "CHANGES_REQUESTED") setNotice(t("changesDone"));
   }
@@ -176,9 +177,10 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
   const sensitive = Boolean(sub.contains_sensitive);
   const licenceLabel = LICENCES.find((l) => l.iri === sub.licence)?.label ?? sub.licence;
   const canApprove = sub.status === "PENDING_REVIEW";
-  // APPROVED is only seen when the import never finished (the process died after approval).
-  const stranded = sub.status === "APPROVED";
-  const canRetry = sub.status === "IMPORT_FAILED" || stranded;
+  // APPROVED: a large file waiting for or in the background import, or an import
+  // that never finished (the process died after approval). Retry is safe for both.
+  const importing = sub.status === "APPROVED";
+  const canRetry = sub.status === "IMPORT_FAILED" || importing;
   const approveDisabled = busy !== null || sensitive || (needsAck && !acknowledged);
   const contributor = typeof sub.contributor === "string" ? sub.contributor : "";
   const failureNote = canRetry ? importFailureNote(sub.events) : "";
@@ -208,11 +210,14 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
       ) : null}
 
       {canRetry ? (
-        <section aria-labelledby="ds-import-failed" className="flex flex-col gap-1 border border-destructive p-3">
+        <section
+          aria-labelledby="ds-import-failed"
+          className={`flex flex-col gap-1 border p-3 ${importing ? "border-border" : "border-destructive"}`}
+        >
           <h2 id="ds-import-failed" className="text-lg font-semibold">
-            {stranded ? t("importIncompleteHeading") : t("importFailedHeading")}
+            {importing ? t("importIncompleteHeading") : t("importFailedHeading")}
           </h2>
-          {stranded ? (
+          {importing ? (
             <p className="text-sm">{t("importIncompleteBody")}</p>
           ) : (
             <>

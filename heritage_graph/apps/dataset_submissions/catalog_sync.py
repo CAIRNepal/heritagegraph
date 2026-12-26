@@ -28,6 +28,7 @@ from apps.cidoc_data.models import (
     HeritageAssertion,
     LodExternalIdentity,
 )
+from apps.search.signals import batched_reindex
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
@@ -44,6 +45,7 @@ CRM = cat.CRM
 GEO_WKT = "http://www.opengis.net/ont/geosparql#asWKT"
 P3_NOTE = URIRef(CRM + "P3_has_note")
 IMPORT_PASS = "dataset_submission"
+CHUNK_SIZE = 500  # records looked up and written together
 DCTERMS_SPATIAL = "http://purl.org/dc/terms/spatial"
 DCTERMS_CREATED = "http://purl.org/dc/terms/created"
 DCTERMS_SOURCE = URIRef("http://purl.org/dc/terms/source")
@@ -351,45 +353,115 @@ def ensure_data_source(submission: DatasetSubmission) -> DataSource:
     return source
 
 
-def _upsert_row(plan: PlannedSubject, submission, source):
-    model = cat.KIND_BY_KEY[plan.key].model
-    row = find_row(plan.key, plan.iri, plan.token)
-    created = row is None
-    if created:
-        values = dict(plan.fields)
-        for fname in REQUIRED_CHOICE_FIELDS:
-            if hasattr(model, fname):
-                values.setdefault(fname, "Other")
-        row = model(name=plan.name, contributor=submission.contributor.get_username(), **values)
-    else:
-        row.name = plan.name
-        for fname, value in plan.fields.items():
-            setattr(row, fname, value)
-    if plan.labels:
-        row.labels = plan.labels
-    row.status = "accepted"
-    row.access_tier = "public"
-    row.source = source
-    # The dataset is credited by ``source``; the record's own citation names where it came from.
-    row.source_citation = "\n".join(plan.sources) or citation_for(submission)
-    if submission.country:
-        row.country = submission.country
-    row.save()
-    if created:
-        DatasetCreatedRow.objects.get_or_create(
-            submission=submission, content_type=_ct(model), object_id=str(row.pk)
-        )
-        # A stale identity (its row is gone) is re-pointed at the new row.
-        LodExternalIdentity.objects.update_or_create(
-            external_iri=plan.iri,
-            defaults={
-                "content_type": _ct(model),
-                "object_id": str(row.pk),
-                "source_batch_sha256": submission.sha256,
-                "import_pass": IMPORT_PASS,
-            },
-        )
-    return row
+def _existing_rows(subjects: list[PlannedSubject]) -> tuple[dict, dict]:
+    """``find_row`` for many subjects with one query per table.
+
+    Returns ``({iri: row or None}, {model: {pk: row}})``; a new row is added to the
+    second so a later all-digit token naming its pk finds it.
+    """
+    iris = [p.iri for p in subjects]
+    identities = {
+        i.external_iri: i
+        for i in LodExternalIdentity.objects.filter(external_iri__in=iris)
+    }
+    wanted: dict[type, set] = {}
+    bound: dict[str, Any] = {}  # iri -> pk named by its identity
+    for p in subjects:
+        model = cat.KIND_BY_KEY[p.key].model
+        pks = wanted.setdefault(model, set())
+        identity = identities.get(p.iri)
+        if identity is not None and identity.content_type_id == _ct(model).id:
+            bound[p.iri] = model._meta.pk.to_python(identity.object_id)
+            pks.add(bound[p.iri])
+        if p.token.isdigit():
+            pks.add(int(p.token))
+    by_pk = {
+        model: model.objects.in_bulk(pks) if pks else {}
+        for model, pks in wanted.items()
+    }
+    rows = {}
+    for p in subjects:
+        cache = by_pk[cat.KIND_BY_KEY[p.key].model]
+        row = cache.get(bound.get(p.iri))
+        if row is None and p.token.isdigit():
+            row = cache.get(int(p.token))
+        rows[p.iri] = row
+    return rows, by_pk
+
+
+def _upsert_rows(subjects: list[PlannedSubject], submission, source) -> dict[str, Any]:
+    """Create or update the rows of ``subjects``; returns ``{iri: row}``.
+
+    Each row is still saved on its own (``save()`` and its signals); only the
+    lookups and the bookkeeping rows are batched.
+    """
+    existing, by_pk = _existing_rows(subjects)
+    rows: dict[str, Any] = {}
+    created: list[DatasetCreatedRow] = []
+    identities: list[LodExternalIdentity] = []
+    contributor = submission.contributor.get_username()
+    citation = citation_for(submission)
+    for plan in subjects:
+        model = cat.KIND_BY_KEY[plan.key].model
+        row = existing[plan.iri]
+        if row is None and plan.token.isdigit():
+            row = by_pk[model].get(int(plan.token))  # created earlier in this chunk
+        is_new = row is None
+        if is_new:
+            values = dict(plan.fields)
+            for fname in REQUIRED_CHOICE_FIELDS:
+                if hasattr(model, fname):
+                    values.setdefault(fname, "Other")
+            row = model(name=plan.name, contributor=contributor, **values)
+        else:
+            row.name = plan.name
+            for fname, value in plan.fields.items():
+                setattr(row, fname, value)
+        if plan.labels:
+            row.labels = plan.labels
+        row.status = "accepted"
+        row.access_tier = "public"
+        row.source = source
+        # The dataset is credited by ``source``; the record's own citation names
+        # where it came from.
+        row.source_citation = "\n".join(plan.sources) or citation
+        if submission.country:
+            row.country = submission.country
+        row.save()
+        rows[plan.iri] = row
+        if is_new:
+            by_pk[model][row.pk] = row
+            created.append(
+                DatasetCreatedRow(
+                    submission=submission,
+                    content_type=_ct(model),
+                    object_id=str(row.pk),
+                )
+            )
+            identities.append(
+                LodExternalIdentity(
+                    external_iri=plan.iri,
+                    content_type=_ct(model),
+                    object_id=str(row.pk),
+                    source_batch_sha256=submission.sha256,
+                    import_pass=IMPORT_PASS,
+                )
+            )
+    DatasetCreatedRow.objects.bulk_create(created, ignore_conflicts=True)
+    # A stale identity (its row is gone) is re-pointed at the new row.
+    LodExternalIdentity.objects.bulk_create(
+        identities,
+        update_conflicts=True,
+        unique_fields=["external_iri"],
+        update_fields=[
+            "content_type",
+            "object_id",
+            "source_batch_sha256",
+            "import_pass",
+            "updated_at",
+        ],
+    )
+    return rows
 
 
 def _predicate_slots() -> dict[tuple[str, str], str]:
@@ -465,6 +537,10 @@ def sync_catalog(submission: DatasetSubmission) -> dict[str, int]:
     if not plan.subjects:
         return {"rows": 0, "edges": 0}
     source = ensure_data_source(submission)
-    rows = {p.iri: _upsert_row(p, submission, source) for p in plan.subjects}
-    edges = _sync_relations(graph, plan, rows, submission, source)
+    rows: dict[str, Any] = {}
+    with batched_reindex():
+        for start in range(0, len(plan.subjects), CHUNK_SIZE):
+            chunk = plan.subjects[start : start + CHUNK_SIZE]
+            rows.update(_upsert_rows(chunk, submission, source))
+        edges = _sync_relations(graph, plan, rows, submission, source)
     return {"rows": len(rows), "edges": edges}

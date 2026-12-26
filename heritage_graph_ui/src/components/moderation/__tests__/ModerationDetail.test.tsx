@@ -163,9 +163,18 @@ describe("ModerationDetail", () => {
   it("offers Retry import for a stranded APPROVED submission, with a note", async () => {
     load(detail({ status: "APPROVED" }));
     render(<ModerationDetail id={ID} />);
-    expect(await screen.findByRole("heading", { name: "Import did not finish" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Import not finished" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry import" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
+  it("says a large import is running in the background after approval", async () => {
+    load(detail());
+    render(<ModerationDetail id={ID} />);
+    fetchMock.mockResolvedValueOnce(jsonResponse(detail({ status: "APPROVED" })));
+    await userEvent.click(await screen.findByRole("button", { name: "Approve" }));
+    expect(await screen.findByText("Approved. The import is running in the background.")).toBeTruthy();
+    expect(screen.queryByText("Approved and published.")).toBeNull();
   });
 
   it("retries an import", async () => {

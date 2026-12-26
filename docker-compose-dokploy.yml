@@ -304,11 +304,12 @@ services:
         max-file: "3"
 
   # ---------------------------------------------------------------
-  # Background validation of large dataset (.ttl) uploads
+  # Background validation and import of large dataset (.ttl) uploads
   # (manage.py validate_submissions). The backend stores an upload of at least
   # DATASET_BACKGROUND_VALIDATION_MIN_BYTES as SUBMITTED and answers at once; this
   # service checks it (parse, SHACL, namespaces, existing subjects) and moves it to
-  # PENDING_REVIEW or VALIDATION_FAILED. Same image as the backend; the entrypoint
+  # PENDING_REVIEW or VALIDATION_FAILED. Once approved, it also imports it
+  # (APPROVED -> IMPORTED or IMPORT_FAILED). Same image as the backend; the entrypoint
   # is skipped so this never runs migrations. SHACL on ~350k triples needs ~600 MB.
   # ---------------------------------------------------------------
   datasetvalidator:
@@ -344,11 +345,17 @@ services:
       RDF_QUERY_URL: http://oxigraph:7878/query
       RDF_RESOURCE_BASE_URI: ${RDF_RESOURCE_BASE_URI:-https://api.heritagegraph.xyz}
       DATASET_BACKGROUND_TIMEOUT_SECONDS: ${DATASET_BACKGROUND_TIMEOUT_SECONDS:-900}
+      # Must equal the backend's value: the worker imports only files this large.
+      DATASET_BACKGROUND_VALIDATION_MIN_BYTES: ${DATASET_BACKGROUND_VALIDATION_MIN_BYTES:-2097152}
+      DATASET_BACKGROUND_MAX_ATTEMPTS: ${DATASET_BACKGROUND_MAX_ATTEMPTS:-3}
+      # The import maps records with the same ontology registry as the backend.
+      HERITAGEGRAPH_SCHEMA_EXTENSION_PATH: ${HERITAGEGRAPH_SCHEMA_EXTENSION_PATH:-/app/schema-overlay/extensions.yaml}
     depends_on:
       backend:
         condition: service_healthy
     volumes:
       - backend-bundles:/app/private_bundles
+      - backend-schema-overlay:/app/schema-overlay
     networks:
       - internal
     deploy:
