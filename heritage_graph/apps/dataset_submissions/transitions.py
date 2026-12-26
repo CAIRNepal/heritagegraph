@@ -17,6 +17,7 @@ TRANSITIONS: dict[tuple[str | None, str], str] = {
     (S.SUBMITTED, S.VALIDATION_FAILED): SYSTEM,
     (S.SUBMITTED, S.PENDING_REVIEW): SYSTEM,
     (S.PENDING_REVIEW, S.REJECTED): MODERATOR,
+    (S.PENDING_REVIEW, S.CHANGES_REQUESTED): MODERATOR,
     (S.PENDING_REVIEW, S.APPROVED): MODERATOR,
     (S.APPROVED, S.IMPORTED): SYSTEM,
     (S.APPROVED, S.IMPORT_FAILED): SYSTEM,
@@ -67,6 +68,10 @@ def transition(
                     details={"reason": ["This field is required."]},
                 )
             fields.setdefault("rejection_reason", note.strip())
+        if new_status == S.CHANGES_REQUESTED and not note.strip():
+            raise SubmissionValidationError(
+                "Say what needs to change.", details={"note": ["This field is required."]}
+            )
 
         for name, value in fields.items():
             setattr(submission, name, value)

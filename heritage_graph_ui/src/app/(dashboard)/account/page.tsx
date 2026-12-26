@@ -20,6 +20,7 @@ import { User, KeyRound, MonitorSmartphone } from 'lucide-react';
 
 import { glassCard } from '@/lib/design';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
+import { ApiTokensCard } from '@/components/account/api-tokens-card';
 import { ContributorVisibilityCard } from '@/components/account/contributor-visibility-card';
 
 export default function MyAccount() {
@@ -118,6 +119,8 @@ export default function MyAccount() {
       </Card>
 
       <ContributorVisibilityCard token={(session as { accessToken?: string } | null)?.accessToken} />
+
+      <ApiTokensCard token={(session as { accessToken?: string } | null)?.accessToken} />
 
       <Card className={glassCard}>
         <CardHeader>

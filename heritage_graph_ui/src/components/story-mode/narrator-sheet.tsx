@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -17,6 +17,8 @@ interface Props {
   settings: NarratorSettings;
   onChange: (next: NarratorSettings) => void;
   voices: SpeechSynthesisVoice[];
+  /** Open on the "your own model" fields instead of the top of the sheet. */
+  focus?: 'own';
 }
 
 const LENGTHS: { id: NarratorSettings['length']; key: 'lengthShort' | 'lengthStandard' | 'lengthLong' }[] = [
@@ -31,16 +33,20 @@ const field = 'w-full border border-border bg-background px-3 py-2 text-sm';
  * "Set up your narrator" (spec 010 D12): listening first, then who tells it, then a ceiling.
  * Every visitor sees step one, so the sheet reads as audio setup and not a payment wall.
  */
-export function NarratorSheet({ open, onOpenChange, settings, onChange, voices }: Props) {
+export function NarratorSheet({ open, onOpenChange, settings, onChange, voices, focus }: Props) {
   const t = useTranslations('storyMode.setup');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
+      <DialogContent
+        className="max-h-[90vh] max-w-xl overflow-y-auto"
+        // The body moves focus to the key fields itself when opened for them.
+        onOpenAutoFocus={focus === 'own' ? (e) => e.preventDefault() : undefined}
+      >
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl font-semibold">{t('title')}</DialogTitle>
           <DialogDescription>{t('lead')}</DialogDescription>
         </DialogHeader>
-        <NarratorSheetBody open={open} onDone={() => onOpenChange(false)} settings={settings} onChange={onChange} voices={voices} />
+        <NarratorSheetBody open={open} onDone={() => onOpenChange(false)} settings={settings} onChange={onChange} voices={voices} focus={focus} />
       </DialogContent>
     </Dialog>
   );
@@ -52,10 +58,11 @@ interface BodyProps {
   settings: NarratorSettings;
   onChange: (next: NarratorSettings) => void;
   voices: SpeechSynthesisVoice[];
+  focus?: 'own';
 }
 
 /** The three steps. Step one (listening) is always shown; the key field exists only for "your own model". */
-export function NarratorSheetBody({ open, onDone, settings, onChange, voices }: BodyProps) {
+export function NarratorSheetBody({ open, onDone, settings, onChange, voices, focus }: BodyProps) {
   const t = useTranslations('storyMode.setup');
   const [providers, setProviders] = useState<ProvidersReply | null>(null);
   const [keyInput, setKeyInput] = useState('');
@@ -63,6 +70,25 @@ export function NarratorSheetBody({ open, onDone, settings, onChange, voices }: 
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [keyKept, setKeyKept] = useState(false);
+  const ownRef = useRef<HTMLDivElement>(null);
+  const providerRef = useRef<HTMLSelectElement>(null);
+  const focused = useRef(false);
+
+  // Arriving from "Use your own model and API key": show those fields, once per opening.
+  useEffect(() => {
+    if (!open) {
+      focused.current = false;
+      return;
+    }
+    if (focus !== 'own' || settings.mode !== 'own' || focused.current) return;
+    // The flag is set when the move happens, so a cancelled frame (Strict Mode) retries.
+    const id = requestAnimationFrame(() => {
+      focused.current = true;
+      ownRef.current?.scrollIntoView({ block: 'center' });
+      providerRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [open, focus, settings.mode]);
 
   useEffect(() => {
     if (!open) return;
@@ -154,10 +180,10 @@ export function NarratorSheetBody({ open, onDone, settings, onChange, voices }: 
           </div>
 
           {settings.mode === 'own' && (
-            <div className="space-y-3 border border-border p-3">
+            <div ref={ownRef} className="space-y-3 border border-border p-3">
               <label className="block text-sm">
                 <span className="mb-1 block text-muted-foreground">{t('provider')}</span>
-                <select className={field} value={settings.provider} onChange={(e) => { set({ provider: e.target.value, model: '' }); setChecked(null); }}>
+                <select ref={providerRef} className={field} value={settings.provider} onChange={(e) => { set({ provider: e.target.value, model: '' }); setChecked(null); }}>
                   {(providers?.providers ?? [{ id: settings.provider, name: settings.provider, default_model: '', price: { input: 0, output: 0 } }]).map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}

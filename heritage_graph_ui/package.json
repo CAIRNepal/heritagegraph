@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/run-python.mjs ../tools/gen_heritage_viz_config.py",
-    "prebuild": "node scripts/run-python.mjs ../tools/gen_heritage_viz_config.py",
+    "predev": "node scripts/patch-next-font.mjs && node scripts/run-python.mjs ../tools/gen_heritage_viz_config.py",
+    "prebuild": "node scripts/patch-next-font.mjs && node scripts/run-python.mjs ../tools/gen_heritage_viz_config.py",
     "dev": "next dev",
     "dev:clean": "rm -rf .next && next dev",
     "build": "next build",

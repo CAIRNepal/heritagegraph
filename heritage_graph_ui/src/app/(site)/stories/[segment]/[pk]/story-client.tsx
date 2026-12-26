@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 import { Chip, Eyebrow, Marker, Nepali, StoryContainer, StoryShell } from '@/components/story/story-chrome';
+import { StoryAiRetelling } from '@/components/story/story-ai-retelling';
 import { StoryFigure } from '@/components/story/story-figure';
 import { StoryMap, type StoryMapItem } from '@/components/story/story-map';
 import { useStoryGraph } from '@/hooks/use-story-graph';
@@ -126,6 +127,10 @@ export function StoryClient({ segment, pk }: StoryClientProps) {
               onRecordPage={recordHref(focus)}
             />
           ))}
+          <section className="relative border-b border-story-rule-soft py-14 pl-10 md:pl-14">
+            <Marker className="absolute top-[3.9rem] left-0" />
+            <StoryAiRetelling story={story} />
+          </section>
           {story.sources.length > 0 && <SourcesSection sources={story.sources} />}
           <CiteStory label={focus.label} fetchedAt={fetchedAt} />
           {next.length > 0 && (

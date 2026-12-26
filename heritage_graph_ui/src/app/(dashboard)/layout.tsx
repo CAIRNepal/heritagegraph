@@ -7,7 +7,6 @@ import { HeaderControls, SiteBar, SiteFooter } from '@/components/site-chrome';
 import { SiteNav } from '@/components/site-nav';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
-import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import { ApiBaseWarning } from '@/components/api-base-warning';
 import { CommandMenu } from '@/components/command-menu';
 import { WelcomeDialog } from '@/components/welcome-dialog';
@@ -104,10 +103,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {/* One-time username choice for new accounts; existing users are never prompted. */}
       <UsernameGate />
 
-      {/* Chat Widget */}
-      <ChatContextWrapper surface="dashboard">
-        <></>
-      </ChatContextWrapper>
     </SidebarProvider>
     </OntologyProvider>
   );

@@ -23,3 +23,10 @@ def read_original(key: str) -> bytes:
 def delete_original(key: str) -> None:
     if key:
         bundle_storage().delete(key)
+
+
+ATTACHMENT_NAMES = ("review_summary", "evidence", "rights")
+
+
+def save_attachment(submission_id, name: str, data: bytes) -> str:
+    return bundle_storage().save(f"submissions/{submission_id}/{name}", ContentFile(data))

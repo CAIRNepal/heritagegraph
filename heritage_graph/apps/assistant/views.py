@@ -3,10 +3,16 @@ from __future__ import annotations
 import logging
 
 from apps.assistant import captcha, guard, sessions
+from apps.assistant.anchors import Anchor
 from apps.assistant.permissions import AssistantGate
+from apps.assistant.routes import Route
 from apps.assistant.serializers import ChatRequestSerializer, VerifyRequestSerializer
-from apps.assistant.services.chat_completion import run_assistant_turn
-from apps.assistant.stories import all_stories, story_summary
+from apps.assistant.services.chat_completion import (
+    allowed_routes,
+    prepare_turn,
+    run_assistant_turn,
+)
+from apps.assistant.stories import Story, all_stories, story_summary
 from apps.assistant.throttles import (
     AssistantBurstThrottle,
     AssistantDailyThrottle,
@@ -58,22 +64,56 @@ def _gate(serializer_class=None):
     return wrap
 
 
+def _navigate_action(route: Route) -> dict:
+    return {
+        "type": "navigate",
+        "route_id": route.route_id,
+        "params": dict(route.params),
+        "path": route.path,
+        "label": route.label,
+    }
+
+
+def _story_offer_action(story: Story) -> dict:
+    # The visitor decides: the widget shows a button, nothing starts on its own.
+    return {
+        "type": "story_offer",
+        "story_id": story.story_id,
+        "title": story.title,
+        "steps": len(story.steps),
+    }
+
+
+def _actions(
+    route: Route | None, highlights: tuple[Anchor, ...], offer: Story | None
+) -> list[dict]:
+    actions = [_navigate_action(route)] if route else []
+    actions.extend(
+        {"type": "highlight", "anchor_id": a.anchor_id, "label": a.label}
+        for a in highlights
+    )
+    if offer:
+        actions.append(_story_offer_action(offer))
+    return actions
+
+
+_THROTTLES = [
+    # Replacing throttle_classes drops the project defaults, so keep them.
+    AnonOrTrustedServerRateThrottle,
+    UserRateThrottle,
+    AssistantBurstThrottle,
+    AssistantDailyThrottle,
+    AssistantSubnetThrottle,
+    AssistantSessionThrottle,
+    AssistantGlobalDailyThrottle,
+]
+
+
 @_gate(ChatRequestSerializer)
 @api_view(["POST"])
 @parser_classes([JSONParser])
 @permission_classes([AssistantGate])
-@throttle_classes(
-    [
-        # Replacing throttle_classes drops the project defaults, so keep them.
-        AnonOrTrustedServerRateThrottle,
-        UserRateThrottle,
-        AssistantBurstThrottle,
-        AssistantDailyThrottle,
-        AssistantSubnetThrottle,
-        AssistantSessionThrottle,
-        AssistantGlobalDailyThrottle,
-    ]
-)
+@throttle_classes(_THROTTLES)
 def chat_completion(request: Request) -> Response:
     data = request.assistant_data
     session: sessions.Session = request.assistant_session
@@ -126,31 +166,7 @@ def chat_completion(request: Request) -> Response:
         sessions.add_risk(session, 1)
     sessions.commit_turn(session, text_in, r.text)
 
-    actions = []
-    if r.route:
-        actions.append(
-            {
-                "type": "navigate",
-                "route_id": r.route.route_id,
-                "params": dict(r.route.params),
-                "path": r.route.path,
-                "label": r.route.label,
-            }
-        )
-    for anchor in r.highlights:
-        actions.append(
-            {"type": "highlight", "anchor_id": anchor.anchor_id, "label": anchor.label}
-        )
-    if r.story_offer:
-        # The visitor decides: the widget shows a button, nothing starts on its own.
-        actions.append(
-            {
-                "type": "story_offer",
-                "story_id": r.story_offer.story_id,
-                "title": r.story_offer.title,
-                "steps": len(r.story_offer.steps),
-            }
-        )
+    actions = _actions(r.route, r.highlights, r.story_offer)
     body = {
         "message": {"role": "assistant", "content": r.text},
         "actions": actions,
@@ -161,6 +177,57 @@ def chat_completion(request: Request) -> Response:
     }
     if r.story:
         body["story"] = r.story
+    return Response(body)
+
+
+@_gate(ChatRequestSerializer)
+@api_view(["POST"])
+@parser_classes([JSONParser])
+@permission_classes([AssistantGate])
+@throttle_classes(_THROTTLES)
+def chat_context(request: Request) -> Response:
+    """One turn for the visitor's own model (bring your own key).
+
+    Runs the same gate, session, limits and published-only retrieval as
+    ``chat/`` but calls no model: it returns the grounded system prompt and
+    the routes and stories a reply may name. The browser sends the prompt and
+    its own transcript to the visitor's provider, so the key never reaches this
+    server, and resolves the reply's ``ROUTE:`` and ``STORY:`` lines only
+    against these tables. Story turns carry their actions already, since the
+    page comes from the step, not the model.
+    """
+    data = request.assistant_data
+    session: sessions.Session = request.assistant_session
+    surface = (data.get("context") or {}).get("surface")
+    text_in = data["message"]
+    try:
+        prepared = prepare_turn(
+            [{"role": "user", "content": text_in}],
+            story=data.get("story"),
+            surface=surface,
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("Assistant context failure")
+        return Response(
+            {"code": "assistant_unavailable", "detail": _UNAVAILABLE},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    sessions.spend_message(session)
+    body: dict = {
+        "system": "" if prepared.notice else prepared.system,
+        "notice": prepared.notice,
+        "sources": prepared.sources,
+        "session": {"remaining": sessions.remaining(session)},
+    }
+    if prepared.story is not None:
+        body["story"] = prepared.story
+        body["actions"] = _actions(prepared.story_route, prepared.highlights, None)
+    else:
+        body["routes"] = {
+            key: _navigate_action(route)
+            for key, route in allowed_routes(prepared.sources, surface).items()
+        }
+        body["stories"] = {s.story_id: _story_offer_action(s) for s in all_stories()}
     return Response(body)
 
 

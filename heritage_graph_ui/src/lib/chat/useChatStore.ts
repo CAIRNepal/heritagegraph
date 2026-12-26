@@ -7,6 +7,8 @@ export interface Message {
   content: string;
   /** Pages the assistant suggests; the visitor chooses whether to open one. */
   actions?: AssistantAction[];
+  /** Set when the panel opened a page because the visitor asked to go there. */
+  navigatedTo?: string;
   timestamp: Date;
 }
 

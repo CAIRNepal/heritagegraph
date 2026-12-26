@@ -1,4 +1,8 @@
 import { apiUrl } from "@/lib/api-client";
+import { byokChat, type ByokMessage } from "@/lib/llm/byok-client";
+import type { ByokConfig } from "@/lib/llm/byok-store";
+
+import { parseTrailers, resolveRoute, resolveStoryOffer } from "./assistant-reply";
 
 const BASE = "/api/v1/assistant";
 const SESSION_HEADER = "X-HG-Chat-Session";
@@ -201,6 +205,100 @@ export async function postAssistantChat({
   } finally {
     done();
   }
+}
+
+/** Messages of the visitor's own transcript sent to their model; matches the server's MAX_HISTORY. */
+const BYOK_HISTORY = 12;
+
+type ByokPostArgs = PostArgs & {
+  config: ByokConfig;
+  /** The conversation so far, oldest first, without the new message. */
+  history: ByokMessage[];
+};
+
+/**
+ * One turn on the visitor's own model (bring your own key). The server checks
+ * the session and limits, retrieves published records and returns the prompt
+ * with the routes and stories a reply may name; the browser then calls the
+ * visitor's provider, so the key never reaches HeritageGraph.
+ */
+export async function postByokAssistantChat({
+  message,
+  story,
+  accessToken,
+  context,
+  history,
+  config,
+  signal: outer,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+}: ByokPostArgs): Promise<AssistantReply> {
+  const { signal, done } = withTimeout(outer, timeoutMs);
+  let body: Body | null = null;
+  try {
+    for (let attempt = 0; attempt < 2 && !body; attempt++) {
+      const token = await ensureSession(accessToken, signal);
+      const res = await send(
+        "/context/",
+        {
+          method: "POST",
+          headers: { ...authHeaders(accessToken), [SESSION_HEADER]: token },
+          body: JSON.stringify({
+            message,
+            ...(context ? { context } : {}),
+            ...(story ? { story } : {}),
+          }),
+        },
+        signal,
+      );
+      if (res.status === 401 && res.body.code === "session_required" && attempt === 0) {
+        sessionToken = null;
+        continue;
+      }
+      if (res.status !== 200) throw toError(res.status, res.body);
+      body = res.body;
+    }
+  } finally {
+    done();
+  }
+  if (!body) throw new AssistantError("unavailable");
+
+  const session = body.session as { remaining?: number } | undefined;
+  const base = {
+    sources: Array.isArray(body.sources) ? (body.sources as SourceAttribution[]) : [],
+    remaining: typeof session?.remaining === "number" ? session.remaining : null,
+    story: parseStoryInfo(body.story),
+  };
+  const fixedActions = (Array.isArray(body.actions) ? body.actions : []).filter(isKnownAction);
+  if (typeof body.notice === "string" && body.notice) {
+    return { ...base, content: body.notice, actions: fixedActions };
+  }
+  if (typeof body.system !== "string" || !body.system) throw new AssistantError("unavailable");
+
+  const raw = await byokChat({
+    config,
+    system: body.system,
+    messages: [...history.slice(-BYOK_HISTORY), { role: "user", content: message }],
+    maxTokens: 1200,
+    temperature: 0.25,
+    signal: outer,
+  });
+  const { text, route, story: storyId } = parseTrailers(raw);
+  if (base.story) {
+    // A story step's page comes from the step, never from the model.
+    return { ...base, content: text || "No response.", actions: fixedActions };
+  }
+  const routes = isRecord(body.routes) ? (body.routes as Record<string, NavigateAction>) : {};
+  const stories = isRecord(body.stories) ? (body.stories as Record<string, StoryOfferAction>) : {};
+  const actions: AssistantAction[] = [];
+  const nav = resolveRoute(route, routes);
+  if (nav && isKnownAction(nav)) actions.push(nav);
+  const offer = resolveStoryOffer(storyId, stories);
+  if (offer && isKnownAction(offer)) actions.push(offer);
+  return { ...base, content: text || "No response.", actions };
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === "object" && !Array.isArray(v);
 }
 
 function parseReply(body: Body): AssistantReply {

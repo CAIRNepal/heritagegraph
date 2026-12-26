@@ -1,10 +1,17 @@
 'use client';
 
 import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { X, Send, RotateCcw, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Send, RotateCcw, BookOpen, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { HgIcon } from '@/components/hg-icon';
+import { useByokErrorMessage } from '@/components/llm/use-byok-error-message';
+import { followUpFor } from '@/lib/chat/assistant-reply';
 import { useChatStore } from '@/lib/chat/useChatStore';
+import { ByokError } from '@/lib/llm/byok-client';
+import { activeByokConfig, useByokStore } from '@/lib/llm/byok-store';
+import { cn } from '@/lib/utils';
 import { useChatContext } from '@/providers/ChatContextProvider';
 import {
   AssistantError,
@@ -12,11 +19,13 @@ import {
   fetchStories,
   getAssistantStatus,
   postAssistantChat,
+  postByokAssistantChat,
   verifyAssistantCaptcha,
   type AssistantErrorCode,
   type StoryPosition,
   type StorySummary,
 } from '@/lib/chat/assistantClient';
+import { AssistantModelSettings } from './AssistantModelSettings';
 import { ChatMessage, TypingIndicator } from './ChatMessage';
 import { SuggestionChips } from './SuggestionChips';
 import { TurnstileChallenge } from './TurnstileChallenge';
@@ -41,6 +50,10 @@ interface ActiveStory {
 
 export function ChatPanel() {
   const t = useTranslations('chat');
+  const router = useRouter();
+  const byokError = useByokErrorMessage();
+  const byok = useByokStore((s) => activeByokConfig(s));
+  const [view, setView] = useState<'chat' | 'settings'>('chat');
   const { data: session } = useSession();
   const accessToken = (session as { accessToken?: string } | null)?.accessToken;
   const { surface, entityType } = useChatContext();
@@ -85,18 +98,30 @@ export function ChatPanel() {
     return () => controller.abort();
   }, []);
 
+  // A guided story the visitor asked for, started once the reply has landed.
+  const [pendingStory, setPendingStory] = useState<string | null>(null);
+
   const submit = useCallback(
-    async (text: string, story?: StoryPosition) => {
+    async (text: string, story?: StoryPosition, followUp = false) => {
       setLoading(true);
       try {
         // This app's record pages differ from the public site's, so say which one
         // this is: the server only links to a page that exists here.
-        const res = await postAssistantChat({
-          message: text,
-          accessToken,
-          story,
-          context: { surface: 'dashboard' },
-        });
+        const context = { surface: 'dashboard' as const };
+        const res = byok
+          ? await postByokAssistantChat({
+              message: text,
+              accessToken,
+              story,
+              context,
+              config: byok,
+              // The transcript so far, without the message being sent now.
+              history: useChatStore
+                .getState()
+                .messages.slice(0, -1)
+                .map((m) => ({ role: m.role, content: m.content })),
+            })
+          : await postAssistantChat({ message: text, accessToken, story, context });
         setRemaining(res.remaining);
         if (res.story) {
           const told = res.story;
@@ -104,13 +129,23 @@ export function ChatPanel() {
             cur && cur.summary.id === told.id ? { ...cur, step: told.step } : cur
           );
         }
+        // Move the visitor only when they asked to be moved.
+        const next = followUp ? followUpFor(text, res.actions) : null;
         addMessage({
           role: 'assistant',
           content: res.content || t('noResponse'),
           actions: res.actions,
+          navigatedTo: next?.kind === 'navigate' ? next.action.label : undefined,
         });
+        if (next?.kind === 'navigate') {
+          router.push(next.action.path);
+        } else if (next?.kind === 'story') {
+          setPendingStory(next.action.story_id);
+        }
       } catch (e) {
-        if (e instanceof AssistantError) {
+        if (e instanceof ByokError) {
+          addMessage({ role: 'assistant', content: byokError(e) });
+        } else if (e instanceof AssistantError) {
           if (e.code === 'captcha_required') {
             setChallengeError(null);
             setChallenge({ text, story });
@@ -125,7 +160,7 @@ export function ChatPanel() {
         setLoading(false);
       }
     },
-    [accessToken, addMessage, setLoading, t]
+    [accessToken, addMessage, setLoading, t, byok, byokError, router]
   );
 
   const handleSend = useCallback(
@@ -141,7 +176,7 @@ export function ChatPanel() {
       }
       addMessage({ role: 'user', content: trimmed });
       setInput('');
-      void submit(trimmed);
+      void submit(trimmed, undefined, true);
     },
     [isLoading, offMessage, challenge, addMessage, submit, t]
   );
@@ -167,6 +202,12 @@ export function ChatPanel() {
     },
     [stories, tellStep]
   );
+
+  useEffect(() => {
+    if (!pendingStory || isLoading) return;
+    setPendingStory(null);
+    startStory(pendingStory);
+  }, [pendingStory, isLoading, startStory]);
 
   const handleToken = useCallback(
     async (token: string) => {
@@ -212,29 +253,56 @@ export function ChatPanel() {
   const inputDisabled = !!offMessage || !!challenge;
 
   return (
-    <div className="w-[320px] max-h-[480px] flex flex-col bg-card border border-border overflow-hidden">
+    <div className="w-[min(340px,calc(100vw-2rem))] max-h-[min(540px,calc(100dvh-7rem))] flex flex-col bg-card border border-border overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 h-12 border-b border-border shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-[10px]">
-            🕯️
+      <div className="flex items-center justify-between px-4 h-14 border-b border-border shrink-0">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="w-7 h-7 shrink-0 rounded-full bg-primary-fill text-primary-fill-foreground flex items-center justify-center">
+            <HgIcon name="oral-history" size={15} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[12px] font-semibold text-foreground leading-tight">
               {t('title')}
             </p>
-            <p className="text-[10px] text-muted-foreground leading-tight">
-              {t('subtitle')}
-            </p>
+            {/* The model selector: says which model answers, and opens the settings. */}
+            <button
+              type="button"
+              onClick={() => setView(view === 'settings' ? 'chat' : 'settings')}
+              aria-expanded={view === 'settings'}
+              title={t('modelSettings')}
+              className="mt-0.5 flex max-w-[200px] items-center gap-1 text-[11px] leading-tight text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span
+                aria-hidden
+                className={cn('size-1.5 shrink-0 rounded-full', byok ? 'bg-primary' : 'bg-success')}
+              />
+              <span className="truncate font-mono">
+                {byok ? byok.model : t('siteModel')}
+              </span>
+              <ChevronDown size={10} aria-hidden className="shrink-0" />
+            </button>
           </div>
         </div>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setView(view === 'settings' ? 'chat' : 'settings')}
+            aria-label={t('modelSettings')}
+            aria-pressed={view === 'settings'}
+            title={t('modelSettings')}
+            className={cn(
+              'w-7 h-7 flex items-center justify-center hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+              view === 'settings' || byok ? 'text-primary' : 'text-muted-foreground'
+            )}
+          >
+            <HgIcon name="settings" size={14} />
+          </button>
           {messages.length > 0 && (
             <button
               onClick={startOver}
               aria-label={t('newConversation')}
               title={t('newConversation')}
-              className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted transition-colors"
+              className="w-7 h-7 flex items-center justify-center hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <RotateCcw size={13} className="text-muted-foreground" />
             </button>
@@ -242,21 +310,35 @@ export function ChatPanel() {
           <button
             onClick={close}
             aria-label={t('close')}
-            className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted transition-colors"
+            className="w-7 h-7 flex items-center justify-center hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <X size={14} className="text-muted-foreground" />
           </button>
         </div>
       </div>
 
+      {view === 'settings' ? (
+        <AssistantModelSettings onClose={() => setView('chat')} />
+      ) : (
+      <>
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2.5">
         {messages.length === 0 && (
           <div className="text-center py-6 space-y-3">
-            <div className="text-2xl">🕯️</div>
-            <p className="text-[12px] text-muted-foreground max-w-[240px] mx-auto leading-relaxed">
+            <HgIcon name="oral-history" size={28} className="mx-auto text-primary" />
+            <p className="text-[12px] text-muted-foreground max-w-[260px] mx-auto leading-relaxed">
               {t('empty')}
             </p>
+            {!byok && (
+              <button
+                type="button"
+                onClick={() => setView('settings')}
+                className="inline-flex items-center gap-1.5 text-[11px] text-foreground underline decoration-primary underline-offset-[3px] hover:text-primary"
+              >
+                <HgIcon name="settings" size={12} />
+                {t('useOwnKey')}
+              </button>
+            )}
           </div>
         )}
 
@@ -349,7 +431,7 @@ export function ChatPanel() {
               title: activeStory.summary.steps[activeStory.step - 1]?.title ?? '',
             })}
           </p>
-          <p className="text-[10px] text-muted-foreground">{t('storyNote')}</p>
+          <p className="text-[11px] text-muted-foreground">{t('storyNote')}</p>
           <div className="mt-1.5 flex items-center gap-1.5">
             <button
               type="button"
@@ -385,7 +467,7 @@ export function ChatPanel() {
       )}
 
       {remaining !== null && remaining <= 5 && (
-        <p className="px-3 pb-1 text-[10px] text-muted-foreground">
+        <p className="px-3 pb-1 text-[11px] text-muted-foreground">
           {t('remaining', { count: remaining })}
         </p>
       )}
@@ -408,11 +490,13 @@ export function ChatPanel() {
           onClick={() => handleSend(input)}
           aria-label={t('send')}
           disabled={!input.trim() || isLoading || inputDisabled}
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-30 hover:bg-primary/90 transition-colors shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-primary-fill text-primary-fill-foreground disabled:opacity-30 hover:opacity-90 transition-opacity shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Send size={14} />
         </button>
       </div>
+      </>
+      )}
     </div>
   );
 }

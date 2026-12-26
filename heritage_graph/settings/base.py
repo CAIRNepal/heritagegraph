@@ -134,7 +134,7 @@ AUTH_USER_MODEL = "users.User"
 
 REST_FRAMEWORK = {
     # Auth classes are set per-environment in development.py / production.py
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "apps.heritage_data.schema.AutoSchema",
     # Fail closed: a view that forgets to declare permissions is read-only to
     # anonymous callers, never writable (DRF's own default is AllowAny).
     "DEFAULT_PERMISSION_CLASSES": [
@@ -178,7 +178,14 @@ REST_FRAMEWORK = {
         "project_create": "10/hour",
         "project_asset_upload": "50/day",
         "dataset_upload": os.environ.get("THROTTLE_DATASET_UPLOAD", "20/day"),
+        "open_data": os.environ.get("THROTTLE_OPEN_DATA", "30/min"),
+        "search_match": os.environ.get("THROTTLE_SEARCH_MATCH", "20/min"),
+        "dataset_validate": os.environ.get("THROTTLE_DATASET_VALIDATE", "60/hour"),
         "token_obtain": "10/min",
+        # Device sign-in for the hg command line (per IP, per IP, per user).
+        "device_code": os.environ.get("THROTTLE_DEVICE_CODE", "10/min"),
+        "device_token": os.environ.get("THROTTLE_DEVICE_TOKEN", "60/min"),
+        "device_approve": "20/min",
         "register": "5/hour",
         "dev_login": "20/hour",
         # Anonymous QR submissions (AllowAny POST) — per-IP abuse guard.
@@ -208,6 +215,9 @@ REST_FRAMEWORK = {
     # production.py defaults this to 1 (Traefik); set 2 behind Cloudflare too.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
 }
+
+# Where the curator app lives; the device sign-in page is <this>/device.
+CURATOR_APP_URL = os.environ.get("CURATOR_APP_URL", "http://localhost:3000")
 
 # Shared secret the landing site's server sends as X-HeritageGraph-Server-Key
 # to get the trusted_server throttle scope. Empty disables it (anon rules).
@@ -292,6 +302,9 @@ from corsheaders.defaults import default_headers as _cors_default_headers  # noq
 CORS_ALLOW_HEADERS = (
     *_cors_default_headers,
     "idempotency-key",
+    # The assistant widget sends its signed chat session on every call
+    # (apps/assistant/sessions.py HEADER); without it the browser blocks them all.
+    "x-hg-chat-session",
 )
 
 from celery.schedules import crontab  # noqa: E402
@@ -413,6 +426,13 @@ OXIGRAPH_URL = os.environ.get("OXIGRAPH_URL", "http://localhost:7878")
 HERITAGE_NAMESPACE = os.environ.get(
     "HERITAGE_NAMESPACE", "https://cair-nepal.org/heritagegraph/"
 )
+# Other spellings of the same namespace. Uploads using them are stored under
+# HERITAGE_NAMESPACE, so there is one address per entity in the graph.
+HERITAGE_NAMESPACE_ALIASES = [
+    ns for ns in os.environ.get(
+        "HERITAGE_NAMESPACE_ALIASES", "https://w3id.org/heritagegraph/"
+    ).split(",") if ns
+]
 HERITAGE_RESOURCE_NS = os.environ.get(
     "HERITAGE_RESOURCE_NS",
     "https://cair-nepal.org/heritagegraph/resource/",
@@ -556,6 +576,9 @@ BUNDLE_MAX_QUADS = 500_000
 DATASET_MAX_UPLOAD_BYTES = int(os.environ.get("DATASET_MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
 # Triple cap and parse/validation time budget (seconds, cooperative; see turtle.py).
 DATASET_MAX_TRIPLES = int(os.environ.get("DATASET_MAX_TRIPLES", 500_000))
+DATASET_MAX_ATTACHMENT_BYTES = int(
+    os.environ.get("DATASET_MAX_ATTACHMENT_BYTES", 5 * 1024 * 1024)
+)
 DATASET_PARSE_TIMEOUT_SECONDS = float(os.environ.get("DATASET_PARSE_TIMEOUT_SECONDS", 30))
 # Files of at least this many bytes are stored as SUBMITTED and validated later by
 # `manage.py validate_submissions --loop` instead of inside the upload request.

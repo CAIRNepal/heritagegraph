@@ -35,13 +35,21 @@ Any error rolls back and gives `IMPORT_FAILED`. The response is still HTTP 200, 
 
 A reason is required. The contributor sees it and can resubmit.
 
+## Request changes
+
+Use this when the dataset can be fixed. A note is required; the API also takes per-fact comments (`POST .../{id}/request-changes/` with `note` and `comments`, each a `subject`, `property` and `comment`). The status becomes `CHANGES_REQUESTED`, the contributor is notified and uploads a corrected file.
+
 ## Retry import
 
 For `IMPORT_FAILED`, use Retry import (`POST .../{id}/retry-import/`). Import replaces rather than appends, so a retry converges and creates no duplicates. If it keeps failing, read the event note and the server log.
 
+## Withdrawal requests
+
+The uploader of a published dataset can ask for it to be taken down, for example when consent is withdrawn. A moderator other than the requester decides, with `hg submission withdrawals` and `hg submission withdrawal-decide`, or `POST .../withdrawals/{request_id}/decide/` with `decision` (`approve` or `refuse`). Approving does what the unpublish command below does. There is no page for this yet.
+
 ## Unpublish
 
-There is no button. Ops run:
+Operators can also unpublish directly:
 
 ```
 python manage.py unpublish_dataset <submission_uuid> --dry-run
@@ -55,6 +63,6 @@ It drops the dataset's graphs, sets the rows created only by this submission to 
 - Seven catalog classes only; other triples stay in the named graph.
 - Sensitive material cannot be published.
 - No edit in place: a corrected file is a new submission.
-- Unpublish is a command, not a UI action.
+- Withdrawal requests and unpublishing have no page in the web app.
 - Updates overwrite fields present in the file, including on records other people created.
 - Images, dates and several relations have no mapping yet (see the gaps list in `DATASET_SUBMISSION_MAPPING.md`).

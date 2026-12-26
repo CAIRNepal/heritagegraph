@@ -14,9 +14,11 @@ import { formatDate } from "@/components/contribute/dataset/MySubmissionsList";
 import { SubmissionStatusLabel, ValidationReport } from "@/components/contribute/dataset/ValidationReport";
 import {
   approveSubmission,
+  downloadAttachment,
   downloadOriginal,
   fetchSubmission,
   rejectSubmission,
+  requestChanges,
   retryImport,
 } from "@/lib/dataset-submission/api";
 import { LICENCES, STATUS_LABELS } from "@/lib/dataset-submission/constants";
@@ -25,15 +27,21 @@ import {
   importFailureNote,
   needsExistingAcknowledgement,
 } from "@/lib/dataset-submission/report";
-import type { DatasetSubmissionDetail, ModerationActionResult } from "@/lib/dataset-submission/types";
+import type {
+  DatasetSubmissionDetail,
+  ModerationActionResult,
+  ReviewComment,
+  SubmissionAttachment,
+} from "@/lib/dataset-submission/types";
 
 import { CatalogPreviewTable } from "./CatalogPreviewTable";
+import { ReviewCommentEditor } from "./ReviewCommentEditor";
 
 interface ModerationDetailProps {
   id: string;
 }
 
-type Busy = "approve" | "reject" | "retry" | null;
+type Busy = "approve" | "changes" | "reject" | "retry" | null;
 
 /** Moderator view of one submission. All contributed text is rendered as escaped React text. */
 export function ModerationDetail({ id }: ModerationDetailProps) {
@@ -50,6 +58,7 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
+  const [comments, setComments] = useState<ReviewComment[]>([]);
 
   useEffect(() => {
     if (!token) return;
@@ -95,6 +104,7 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     // A failed import is HTTP 200 with status IMPORT_FAILED: never report it as success.
     if (next.status === "IMPORTED") setNotice(t("approvedDone"));
     else if (next.status === "REJECTED") setNotice(t("rejectedDone"));
+    else if (next.status === "CHANGES_REQUESTED") setNotice(t("changesDone"));
   }
 
   function onApprove() {
@@ -112,6 +122,26 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     }
     setReasonError(false);
     return run("reject", (tk) => rejectSubmission(tk, id, reason.trim()));
+  }
+
+  function onRequestChanges() {
+    if (!reason.trim()) {
+      setReasonError(true);
+      return;
+    }
+    setReasonError(false);
+    const filled = comments.filter((c) => c.comment.trim());
+    return run("changes", (tk) => requestChanges(tk, id, reason.trim(), filled));
+  }
+
+  async function onDownloadAttachment(file: SubmissionAttachment) {
+    if (!token || !sub) return;
+    setDownloadError(false);
+    try {
+      await downloadAttachment(token, sub.id, file);
+    } catch {
+      setDownloadError(true);
+    }
   }
 
   async function onDownload() {
@@ -203,6 +233,23 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
         <Alert>
           <AlertDescription>{notice}</AlertDescription>
         </Alert>
+      ) : null}
+
+      {sub.attachments?.length ? (
+        <section aria-labelledby="ds-attachments" className="flex flex-col gap-2 border border-border p-3">
+          <h2 id="ds-attachments" className="text-lg font-semibold">
+            {t("attachmentsHeading")}
+          </h2>
+          <ul className="flex flex-wrap gap-3">
+            {sub.attachments.map((file) => (
+              <li key={file.name}>
+                <Button type="button" variant="outline" onClick={() => onDownloadAttachment(file)}>
+                  {t(`attachment.${file.name}`)}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <section aria-labelledby="ds-meta" className="flex flex-col gap-1">
@@ -325,7 +372,11 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
                 aria-invalid={reasonError}
               />
               {reasonError ? <p className="text-sm text-destructive">{t("rejectReasonRequired")}</p> : null}
+              <ReviewCommentEditor comments={comments} onChange={setComments} />
               <div className="flex gap-3">
+                <Button type="button" disabled={busy !== null} onClick={onRequestChanges}>
+                  {busy === "changes" ? t("sendingBack") : t("requestChanges")}
+                </Button>
                 <Button type="button" variant="destructive" disabled={busy !== null} onClick={onConfirmReject}>
                   {busy === "reject" ? t("rejecting") : t("rejectConfirm")}
                 </Button>

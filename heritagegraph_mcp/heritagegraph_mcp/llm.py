@@ -152,29 +152,37 @@ class SamplingLLM:
 
     name = "sampling"
 
-    def __init__(self, session: Any):
+    def __init__(self, session: Any, request_id: Any = None):
         self._session = session
+        self._request_id = request_id
 
     async def complete(self, system: str, user: str, max_tokens: int = 1500) -> str:
-        from mcp.types import SamplingMessage, TextContent
+        from mcp.types import ClientCapabilities, SamplingCapability, SamplingMessage, TextContent
+
+        # A client that cannot sample may never answer the request, which would
+        # leave the tool call hanging.
+        if not self._session.check_client_capability(ClientCapabilities(sampling=SamplingCapability())):
+            raise LLMUnavailable("This MCP client does not support sampling")
         try:
             res = await self._session.create_message(
                 messages=[SamplingMessage(role="user", content=TextContent(type="text", text=user))],
-                system_prompt=system, max_tokens=max_tokens, temperature=0)
+                system_prompt=system, max_tokens=max_tokens, temperature=0,
+                # Send on the tool call's own stream; clients need not open another.
+                related_request_id=self._request_id)
         except Exception as e:  # client lacks sampling, or user declined
             raise LLMUnavailable(f"MCP client did not complete the sampling request: {e}") from e
         content = getattr(res, "content", None)
         return getattr(content, "text", "") or ""
 
 
-def make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
-    llm = _make_llm(settings, session)
+def make_llm(settings, session: Optional[Any] = None, request_id: Any = None) -> Optional[LLM]:
+    llm = _make_llm(settings, session, request_id)
     if llm is not None and hasattr(llm, "retries"):
         llm.retries, llm.max_wait = settings.llm_retries, settings.llm_retry_max_wait_s
     return llm
 
 
-def _make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
+def _make_llm(settings, session: Optional[Any] = None, request_id: Any = None) -> Optional[LLM]:
     p = settings.llm_provider
     if p == "anthropic":
         return AnthropicLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
@@ -186,5 +194,5 @@ def _make_llm(settings, session: Optional[Any] = None) -> Optional[LLM]:
         return OpenAICompatibleLLM(settings.llm_api_key, settings.llm_model, settings.llm_base_url,
                                    settings.llm_timeout_s)
     if p == "sampling":
-        return SamplingLLM(session) if session is not None else None
+        return SamplingLLM(session, request_id) if session is not None else None
     return None

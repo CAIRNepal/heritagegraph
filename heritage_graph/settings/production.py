@@ -110,6 +110,8 @@ if not os.environ.get("REDIS_URL", "").strip():
 # chain to fall through gracefully.
 # --------------------------------------------------------------------
 REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] = (  # noqa: F405
+    # First: the Google backend claims any bearer token it does not recognise.
+    "apps.users.token_auth.ApiTokenAuthentication",
     "apps.heritage_data.authentication.GoogleTokenAuthentication",
     "apps.heritage_data.authentication.SafeJWTAuthentication",
 )

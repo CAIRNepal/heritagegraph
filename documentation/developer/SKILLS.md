@@ -17,6 +17,11 @@ Each feature is listed with:
 
 ## Authentication & Authorization
 
+### Command line sign-in and API tokens — Working
+
+- OAuth device flow with approval on `/device`; scoped, expiring `hgu_` tokens, listed and revoked on `/account`.
+- Code: `apps/users/tokens.py`, `token_auth.py`, `token_views.py`; tests: `apps/users/test_api_tokens.py`.
+
 ### Google OAuth Login — Working
 
 | Layer | Files |
@@ -359,6 +364,7 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 | Design tokens | `heritage_graph_landing/src/app/globals.css` (DESIGN.md tokens; components use token utilities only) |
 | API client | `src/lib/api.ts` (discovery, featured, record, related), `src/lib/config.ts` (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, build-time) |
 | Chat (API) | `src/components/chat/ChatWidget.tsx`, `src/lib/assistant-client.ts` (assistant to `POST /api/v1/assistant/chat/`) |
+| Bring your own AI key (curator app) | `heritage_graph_ui/src/lib/llm/` (vendor presets, browser-only key store, client) and `src/components/llm/ByokSettingsForm.tsx` (provider, base URL, API key, model), shown inside the assistant panel by `src/components/chat/AssistantModelSettings.tsx` and in `ByokSettingsDialog.tsx` on story pages. With a key, the chat gets its grounded prompt and allowed routes from `POST /api/v1/assistant/context/`, calls the visitor's provider from the browser and resolves the reply in `src/lib/chat/assistant-reply.ts`; stories add an optional cited retelling (`src/components/story/story-ai-retelling.tsx`, `src/lib/stories/story-prompt.ts`) |
 | Public API | `apps/cidoc_data/views.py` (`public_discovery`, `public_featured`, `related_entities`), `openapi_public.py` (`/schema/`) |
 | Smoke check | `tests/run_landing_smoke.py` (see `tests/README.md`) |
 
@@ -458,3 +464,5 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 | WebSocket real-time updates | Planned | ASGI configured but no consumers |
 | Full-text search (Elasticsearch/Meilisearch) | Planned | Currently using Django ORM `icontains` |
 | Review system admin panel | Planned | ReviewerRole assignment via API only, no admin UI yet |
+- Public feeds for programs: graph snapshot, changes since a date, missing facts and batch name matching.
+- The `hg` command line as a local MCP server (`hg mcp serve`).

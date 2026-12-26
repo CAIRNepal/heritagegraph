@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 import path from 'path';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+import { BYOK_CONNECT_ORIGINS } from './src/lib/llm/byok-providers';
 import { LEAFLET_TILE_CSP_HOSTS } from './src/lib/map-tiles';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -42,6 +43,20 @@ function buildContentSecurityPolicy(): string {
   // Wikimedia image credits + the XR panorama loader may resolve Special:FilePath
   // URLs via the MediaWiki API to obtain a direct upload.wikimedia.org URL.
   connectSrc.push('https://*.wikipedia.org', 'https://*.wikimedia.org');
+  // Bring-your-own-key chat and story retellings: the browser calls the
+  // visitor's model provider directly, so the key never reaches our server.
+  // BYOK_EXTRA_CONNECT_ORIGINS (comma-separated origins) admits other
+  // OpenAI-compatible hosts at build time.
+  connectSrc.push(...BYOK_CONNECT_ORIGINS);
+  for (const raw of (process.env.BYOK_EXTRA_CONNECT_ORIGINS ?? '').split(',')) {
+    const value = raw.trim();
+    if (!value) continue;
+    try {
+      connectSrc.push(new URL(value).origin);
+    } catch {
+      /* ignore an invalid origin at build time */
+    }
+  }
 
   return [
     "default-src 'self'",

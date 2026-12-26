@@ -17,6 +17,7 @@ class SubmissionStatus(models.TextChoices):
     SUBMITTED = "SUBMITTED", "Submitted"
     VALIDATION_FAILED = "VALIDATION_FAILED", "Failed validation"
     PENDING_REVIEW = "PENDING_REVIEW", "Waiting for review"
+    CHANGES_REQUESTED = "CHANGES_REQUESTED", "Changes requested"
     REJECTED = "REJECTED", "Rejected"
     APPROVED = "APPROVED", "Approved"
     IMPORTED = "IMPORTED", "Imported"
@@ -24,7 +25,7 @@ class SubmissionStatus(models.TextChoices):
 
 
 # A file's bytes may be in at most one submission in these statuses (duplicate check).
-# VALIDATION_FAILED and REJECTED are terminal, so resubmitting corrected bytes (or the
+# VALIDATION_FAILED, CHANGES_REQUESTED and REJECTED are terminal, so resubmitting corrected bytes (or the
 # same bytes after a rejection) stays possible.
 LIVE_STATUSES = [
     SubmissionStatus.SUBMITTED,
@@ -65,6 +66,11 @@ class DatasetSubmission(models.Model):
     subject_count = models.PositiveIntegerField(null=True, blank=True)
     graph_iri = models.CharField(max_length=500, blank=True)
     rejection_reason = models.TextField(blank=True)
+    # [{"subject": iri, "property": iri, "comment": text}] from "request changes".
+    review_comments = models.JSONField(default=list, blank=True)
+    # {"review_summary"|"evidence"|"rights": {filename, size, sha256, storage_key}}.
+    # For moderators and the uploader only; never imported into the graph.
+    attachments = models.JSONField(default=dict, blank=True)
     resubmission_of = models.ForeignKey(
         "self",
         null=True,
@@ -175,5 +181,45 @@ class DatasetCreatedRow(models.Model):
             models.UniqueConstraint(
                 fields=["submission", "content_type", "object_id"],
                 name="uniq_dataset_created_row",
+            )
+        ]
+
+
+class WithdrawalStatus(models.TextChoices):
+    PENDING = "pending", "Waiting"
+    APPROVED = "approved", "Withdrawn"
+    REFUSED = "refused", "Refused"
+
+
+class DatasetWithdrawalRequest(models.Model):
+    """A contributor asking for a published dataset to be taken down (consent withdrawn)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="withdrawal_requests"
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=10, choices=WithdrawalStatus.choices, default=WithdrawalStatus.PENDING
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_withdrawal_request"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["submission"],
+                condition=models.Q(status="pending"),
+                name="uniq_pending_dataset_withdrawal",
             )
         ]
