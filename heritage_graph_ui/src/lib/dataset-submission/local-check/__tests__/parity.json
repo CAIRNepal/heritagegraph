@@ -1,0 +1,1423 @@
+{
+ "cases": [
+  {
+   "base64": "QHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpAcHJlZml4IGhnOiA8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoLz4gLgoKPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9zdHJ1Y3R1cmUvb2s+IGEgaGc6QXJjaGl0ZWN0dXJhbFN0cnVjdHVyZSA7CiAgICByZGZzOmxhYmVsICJIYXMgYSBsYWJlbCIgLgoKPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9zdHJ1Y3R1cmUvbmFtZWxlc3M+IGEgaGc6QXJjaGl0ZWN0dXJhbFN0cnVjdHVyZSA7CiAgICByZGZzOmNvbW1lbnQgIk5vIGxhYmVsIGhlcmUiIC4KCjxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvZGVpdHkvbmFtZWxlc3M+IGEgaGc6RGVpdHkgOwogICAgcmRmczpjb21tZW50ICJBbHNvIG5vIGxhYmVsIiAuCg==",
+   "name": "fixture:missing_label.ttl",
+   "server": {
+    "counts": {
+     "subjects": 3,
+     "triples": 6
+    },
+    "namespace_errors": [],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/deity/nameless",
+      "message": "Missing required property label",
+      "path": "http://www.w3.org/2000/01/rdf-schema#label",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/structure/nameless",
+      "message": "Missing required property label",
+      "path": "http://www.w3.org/2000/01/rdf-schema#label",
+      "severity": "Violation",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpAcHJlZml4IGhnOiA8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoLz4gLgoKPGh0dHBzOi8vZXhhbXBsZS5vcmcvc3RydWN0dXJlL2Vsc2V3aGVyZT4gYSBoZzpBcmNoaXRlY3R1cmFsU3RydWN0dXJlIDsKICAgIHJkZnM6bGFiZWwgIldyb25nIG5hbWVzcGFjZSIgLgo8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlL3N0cnVjdHVyZS9iYWReY2hhcj4gYSBoZzpBcmNoaXRlY3R1cmFsU3RydWN0dXJlIDsKICAgIHJkZnM6bGFiZWwgIkJhZCBjaGFyYWN0ZXIiIC4KPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9zdHJ1Y3R1cmUvZmluZT4gYSBoZzpBcmNoaXRlY3R1cmFsU3RydWN0dXJlIDsKICAgIHJkZnM6bGFiZWwgIkZpbmUiIC4K",
+   "name": "fixture:out_of_namespace.ttl",
+   "server": {
+    "counts": {
+     "subjects": 3,
+     "triples": 6
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject IRI contains a character that is not allowed (whitespace, control characters, backslash or any of < > \" { } | ^ `)",
+      "subject": "https://cair-nepal.org/heritagegraph/resource/structure/bad^char"
+     },
+     {
+      "message": "Subject is outside the HeritageGraph resource namespace https://cair-nepal.org/heritagegraph/resource/",
+      "subject": "https://example.org/structure/elsewhere"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "IyBTYW1wbGUgZGF0YXNldCBmb3IgdGhlIGRhdGFzZXQtc3VibWlzc2lvbiBmbG93IChzcGVjICMxNTIsIHNwaWtlICMxNjApLgojCiMgSUxMVVNUUkFUSVZFOiBkZXJpdmVkIGZyb20gdGhlIGZyb3plbiBXaWtpZGF0YSBzbmFwc2hvdAojIChkYXRhL3dpa2lkYXRhL2hlcml0YWdlLXNuYXBzaG90Lmpzb246IFExNTEzODkyLCBRODU0Njk5LCBRMjA3MDQyNTcsIFE4NTQ3MzApCiMgcGx1cyBjb21tb24ga25vd2xlZGdlIG9mIFRhdW1hZGhpIFRvbGUsIEJoYWt0YXB1ci4gSXQgaXMgTk9UIHRoZSByZWFsIHBpbG90CiMgZmlsZS4gRmFjdHMgYXJlIG1pbmltYWwgYW5kIHVucmV2aWV3ZWQ7IGRvIG5vdCBwdWJsaXNoIHRoaXMgdG8gcHJvZHVjdGlvbi4KIwojIENvbnZlbnRpb25zIHNob3duIGhlcmUgKHNlZSBkb2N1bWVudGF0aW9uL2NvbnRyaWJ1dGlvbi9EQVRBU0VUX1NVQk1JU1NJT05fTUFQUElORy5tZCk6CiMgICAqIGV2ZXJ5IHN1YmplY3QgaXMgaHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlLzxyZWdpc3RyeSBrZXk+Lzx0b2tlbj4KIyAgICogPHJlZ2lzdHJ5IGtleT4gaXMgb25lIG9mIHN0cnVjdHVyZSwgbW9udW1lbnQsIGZlc3RpdmFsLCBkZWl0eSwgcGVyc29uLCBndXRoaSwgcml0dWFsCiMgICAqIDx0b2tlbj4gaXMgYW4gb3BhcXVlIGRhdGFzZXQtY2hvc2VuIGlkIChsZXR0ZXJzLCBkaWdpdHMsIC0gXyAuKSwgbm90IGEgZGF0YWJhc2UgbnVtYmVyCiMgICAqIGVhY2ggc3ViamVjdCBoYXMgZXhhY3RseSBvbmUgY2F0YWxvZyBjbGFzcyAocmRmOnR5cGUpIGFuZCBhbiByZGZzOmxhYmVsIChlbiBhbmQgbmUpCgpAcHJlZml4IHJkZnM6IDxodHRwOi8vd3d3LnczLm9yZy8yMDAwLzAxL3JkZi1zY2hlbWEjPiAuCkBwcmVmaXggeHNkOiAgPGh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hIz4gLgpAcHJlZml4IGdlbzogIDxodHRwOi8vd3d3Lm9wZW5naXMubmV0L29udC9nZW9zcGFycWwjPiAuCkBwcmVmaXggY3JtOiAgPGh0dHA6Ly93d3cuY2lkb2MtY3JtLm9yZy9jaWRvYy1jcm0vPiAuCkBwcmVmaXggaGc6ICAgPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBzdHJ1Y3R1cmU6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2Uvc3RydWN0dXJlLz4gLgpAcHJlZml4IGZlc3RpdmFsOiAgPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9mZXN0aXZhbC8+IC4KQHByZWZpeCBkZWl0eTogICAgIDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvZGVpdHkvPiAuCgpzdHJ1Y3R1cmU6Ymhha3RhcHVyLW55YXRhcG9sYSBhIGhnOkFyY2hpdGVjdHVyYWxTdHJ1Y3R1cmUgOwogICAgcmRmczpsYWJlbCAiTnlhdGFwb2xhIFRlbXBsZSJAZW4gLCAi4KSo4KWN4KSv4KS+4KSk4KSq4KWL4KSyIOCkruCkqOCljeCkpuCkv+CksCJAbmUgOwogICAgY3JtOlAzX2hhc19ub3RlICJGaXZlLXN0b3JleSBwYWdvZGEtc3R5bGUgdGVtcGxlIGluIFRhdW1hZGhpIFRvbGUsIEJoYWt0YXB1ci4iQGVuIDsKICAgIGhnOmhhc0FyY2hpdGVjdHVyYWxTdHlsZSAiUGFnb2RhIiA7CiAgICBoZzpleGlzdGVuY2VTdGF0dXMgIkV4dGFudCIgOwogICAgZ2VvOmFzV0tUICJQT0lOVCg4NS40MjkzIDI3LjY3MTQpIl5eZ2VvOndrdExpdGVyYWwgLgoKc3RydWN0dXJlOmJoYWt0YXB1ci1iaGFpcmF2bmF0aCBhIGhnOkFyY2hpdGVjdHVyYWxTdHJ1Y3R1cmUgOwogICAgcmRmczpsYWJlbCAiQmhhaXJhdm5hdGggVGVtcGxlIkBlbiAsICLgpK3gpYjgpLDgpLXgpKjgpL7gpKUg4KSu4KSo4KWN4KSm4KS/4KSwIkBuZSA7CiAgICBjcm06UDNfaGFzX25vdGUgIlRlbXBsZSBvZiBCaGFpcmF2YSBmYWNpbmcgTnlhdGFwb2xhIGluIFRhdW1hZGhpIFRvbGUsIEJoYWt0YXB1ci4iQGVuIDsKICAgIGhnOmhhc0FyY2hpdGVjdHVyYWxTdHlsZSAiUGFnb2RhIiA7CiAgICBoZzpleGlzdGVuY2VTdGF0dXMgIkV4dGFudCIgOwogICAgZ2VvOmFzV0tUICJQT0lOVCg4NS40Mjk1Mjc3OCAyNy42NzEwNTU1NikiXl5nZW86d2t0TGl0ZXJhbCA7CiAgICBoZzpwYXJ0aWNpcGF0ZXNJblJpdHVhbCBmZXN0aXZhbDpiaXNrZXQtamF0cmEgLgoKZmVzdGl2YWw6Ymlza2V0LWphdHJhIGEgaGc6RmVzdGl2YWwgOwogICAgcmRmczpsYWJlbCAiQmlza2V0IEphdHJhIkBlbiAsICLgpLXgpL/gpLjgpY3gpJXgpYfgpJ8g4KSc4KS+4KSk4KWN4KSw4KS+IkBuZSA7CiAgICBjcm06UDNfaGFzX25vdGUgIkFubnVhbCBOZXcgWWVhciBmZXN0aXZhbCBvZiBCaGFrdGFwdXIsIHdpdGggY2hhcmlvdCBwcm9jZXNzaW9ucyBmcm9tIFRhdW1hZGhpIFRvbGUuIkBlbiA7CiAgICBoZzppbnZva2VzRGVpdHkgZGVpdHk6YmhhaXJhdmEgLgoKZGVpdHk6YmhhaXJhdmEgYSBoZzpEZWl0eSA7CiAgICByZGZzOmxhYmVsICJCaGFpcmF2YSJAZW4gLCAi4KSt4KWI4KSw4KS1IkBuZSA7CiAgICBjcm06UDNfaGFzX25vdGUgIkZpZXJjZSBmb3JtIG9mIFNoaXZhLCB3b3JzaGlwcGVkIGluIEhpbmR1IGFuZCBOZXdhciBCdWRkaGlzdCB0cmFkaXRpb25zLiJAZW4gLgo=",
+   "name": "fixture:sample_bhaktapur.ttl",
+   "server": {
+    "counts": {
+     "subjects": 4,
+     "triples": 24
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpAcHJlZml4IGhnOiA8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoLz4gLgoKPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9zdHJ1Y3R1cmUvb25lPiBhIGhnOkFyY2hpdGVjdHVyYWxTdHJ1Y3R1cmUgOwogICAgcmRmczpsYWJlbCAidW50ZXJtaW5hdGVkIC4K",
+   "name": "fixture:syntax_error.ttl",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgoKPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS90aGluZy8xPiBhIDxodHRwczovL2V4YW1wbGUub3JnL01vbnVtZW50PiA7CiAgICByZGZzOmxhYmVsICJOb3QgYSBjYXRhbG9nIGNsYXNzIiAuCg==",
+   "name": "fixture:unsupported_class.ttl",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/thing/1",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpAcHJlZml4IGhnOiA8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoLz4gLgoKPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9zdHJ1Y3R1cmUvbnlhdGFwb2xhPiBhIGhnOkFyY2hpdGVjdHVyYWxTdHJ1Y3R1cmUgOwogICAgcmRmczpsYWJlbCAiTnlhdGFwb2xhIiA7CiAgICByZGZzOmNvbW1lbnQgIkZpdmUtc3RvcmV5IHRlbXBsZSIgLgoKPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC9yZXNvdXJjZS9zdHJ1Y3R1cmUvYmhhaXJhYm5hdGg+IGEgaGc6QnVkZGhpc3RNb251bWVudCA7CiAgICByZGZzOmxhYmVsICJCaGFpcmFibmF0aCIgLgo=",
+   "name": "fixture:valid.ttl",
+   "server": {
+    "counts": {
+     "subjects": 2,
+     "triples": 5
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAiQmhhaXJhYiIgLgo=",
+   "name": "good",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IC4K",
+   "name": "missing label",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 1
+    },
+    "namespace_errors": [],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Missing required property label",
+      "path": "http://www.w3.org/2000/01/rdf-schema#label",
+      "severity": "Violation",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8aHR0cHM6Ly9leGFtcGxlLm9yZy94PiBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgLgo=",
+   "name": "wrong namespace",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject is outside the HeritageGraph resource namespace https://cair-nepal.org/heritagegraph/resource/",
+      "subject": "https://example.org/x"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJ4IiAuCg==",
+   "name": "unsupported class",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6cDAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEzIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxNCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDE2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxNyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDE5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyMCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDIyIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyMyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDI1IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyNiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDI4IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyOSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDMxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAzMiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDM0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAzNSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDM3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAzOCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA0MSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQzIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA0NCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQ2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA0NyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQ5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1MCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDUyIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1MyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDU1IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1NiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDU4IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1OSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDYxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA2MiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDY0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA2NSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDY3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA2OCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDcwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA3MSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDczIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA3NCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDc2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA3NyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDc5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4MCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDgyIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4MyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDg1IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4NiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDg4IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4OSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDkxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA5MiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDk0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA5NSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDk3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA5OCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwMCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTAxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwMyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTA0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwNiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTA3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwOSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTEwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExMiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTEzIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExNSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTE2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExOCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTE5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4K",
+   "name": "many unsupported",
+   "server": {
+    "counts": {
+     "subjects": 120,
+     "triples": 240
+    },
+    "namespace_errors": [],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p0",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p1",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p10",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p100",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p101",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p102",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p103",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p104",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p105",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p106",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p107",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p108",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p109",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p11",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p110",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p111",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p112",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p113",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p114",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p115",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p116",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p117",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p118",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p119",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p12",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p13",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p14",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p15",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p16",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p17",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p18",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p19",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p2",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p20",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p21",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p22",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p23",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p24",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p25",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p26",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p27",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p28",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p29",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p3",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p30",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p31",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p32",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p33",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p34",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p35",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p36",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p37",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p38",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p39",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p4",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p40",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p41",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p42",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p43",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p44",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p45",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p46",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p47",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p48",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p49",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p5",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p50",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p51",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p52",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p53",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p54",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p55",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p56",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p57",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p58",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p59",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p6",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p60",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p61",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p62",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p63",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p64",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p65",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p66",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p67",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p68",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p69",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p7",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p70",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p71",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p72",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p73",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p74",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p75",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p76",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p77",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p78",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p79",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p8",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p80",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p81",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p82",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p83",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p84",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p85",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p86",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p87",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p88",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p89",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p9",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p90",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p91",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p92",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p93",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p94",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p95",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p96",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p97",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p98",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p99",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsKICByZGZzOmxhYmVsICJ4IgpoZ3I6eSBhIGhnOkRlaXR5IC4K",
+   "name": "syntax error",
+   "server": {
+    "line": 7,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgOyAK",
+   "name": "truncated",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIG5vcGU6VGhpbmcgLgo=",
+   "name": "unknown prefix",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkFyY2hpdGVjdHVyYWxTdHJ1Y3R1cmUgOyByZGZzOmxhYmVsICJ4IiA7IGNybTpQNTVfaGFzX2N1cnJlbnRfbG9jYXRpb24gInNxdWFyZSIgLgo=",
+   "name": "literal where an IRI is needed",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 3
+    },
+    "namespace_errors": [],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Value is not of Node Kind sh:IRI",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P55_has_current_location",
+      "severity": "Violation",
+      "value": "_:"
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZzpQYWxhY2UgcmRmczpzdWJDbGFzc09mIGhnOkFyY2hpdGVjdHVyYWxTdHJ1Y3R1cmUgLgpoZ3I6eCBhIGhnOlBhbGFjZSA7IGNybTpQNTVfaGFzX2N1cnJlbnRfbG9jYXRpb24gInNxdWFyZSIgLgo=",
+   "name": "subclass of a shaped class",
+   "server": {
+    "counts": {
+     "subjects": 2,
+     "triples": 3
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject is outside the HeritageGraph resource namespace https://cair-nepal.org/heritagegraph/resource/",
+      "subject": "https://cair-nepal.org/heritagegraph/Palace"
+     }
+    ],
+    "verdict": "failed",
+    "violations": [
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Value is not of Node Kind sh:IRI",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P55_has_current_location",
+      "severity": "Violation",
+      "value": "_:"
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Missing required property label",
+      "path": "http://www.w3.org/2000/01/rdf-schema#label",
+      "severity": "Violation",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8aHR0cHM6Ly93M2lkLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlL3g+IGEgPGh0dHBzOi8vdzNpZC5vcmcvaGVyaXRhZ2VncmFwaC9EZWl0eT4gOyByZGZzOmxhYmVsICJ4IiAuCg==",
+   "name": "alias namespace",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8eD4gYSBoZzpEZWl0eSA7IHJkZnM6bGFiZWwgIngiIC4K",
+   "name": "relative subject",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject is outside the HeritageGraph resource namespace https://cair-nepal.org/heritagegraph/resource/",
+      "subject": "file:///upload/x"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlLz4gYSBoZzpEZWl0eSA7IHJkZnM6bGFiZWwgIngiIC4K",
+   "name": "bare namespace subject",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject is outside the HeritageGraph resource namespace https://cair-nepal.org/heritagegraph/resource/",
+      "subject": "https://cair-nepal.org/heritagegraph/resource/"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlL2FcdTAwN0NiPiBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgLgo=",
+   "name": "bad character in subject",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject IRI contains a character that is not allowed (whitespace, control characters, backslash or any of < > \" { } | ^ `)",
+      "subject": "https://cair-nepal.org/heritagegraph/resource/a|b"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlL2HCoGI+IGEgaGc6RGVpdHkgOyByZGZzOmxhYmVsICJ4IiAuCg==",
+   "name": "no-break space in subject",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject IRI contains a character that is not allowed (whitespace, control characters, backslash or any of < > \" { } | ^ `)",
+      "subject": "https://cair-nepal.org/heritagegraph/resource/a\u00a0b"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpbXSBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgLgo=",
+   "name": "blank node record",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAiQmhhaXJhYiIgLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAiQmhhaXJhYiIgLgo=",
+   "name": "duplicate triples",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpQUkVGSVggeDogPGh0dHA6Ly9leGFtcGxlLm9yZy8+Cmhncjp4IGEgaGc6RGVpdHkgOyByZGZzOmxhYmVsICJCaGFpcmFiIiAuCg==",
+   "name": "sparql prefix",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAiIiJ0d28KbGluZXMiIiIgOyBoZzpoZWlnaHQgMy41LCAyLCB0cnVlIDsgLgo=",
+   "name": "long string and numbers",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 5
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6w4dhdGFsaMO2ecO8ayBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAi4KSt4KWI4KSw4KS1IkBuZSAuCg==",
+   "name": "unicode",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgOyByZGZzOnNlZUFsc28gPGh0dHA6Ly9leGFtcGxlLm9yZy9hIGI+IC4K",
+   "name": "space in object IRI",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 3
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgOyByZGZzOnNlZUFsc28gPGh0dHA6Ly9leGFtcGxlLm9yZy9hfGI+IC4K",
+   "name": "pipe in object IRI",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 3
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAic2VlIDxhIGI+IiA7IHJkZnM6c2VlQWxzbyA8aHR0cDovL2V4YW1wbGUub3JnL2EgYj4sIDxodHRwOi8vZXhhbXBsZS5vcmcve2F9XHUwMDdDYj4gLiAjIDxjIGQ+Cg==",
+   "name": "forbidden characters in web addresses",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 4
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgo8aHR0cHM6Ly9jYWlyLW5lcGFsLm9yZy9oZXJpdGFnZWdyYXBoL3Jlc291cmNlL2EgYj4gYSBoZzpEZWl0eSA7IHJkZnM6bGFiZWwgIngiIC4K",
+   "name": "space in subject",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [
+     {
+      "message": "Subject IRI contains a character that is not allowed (whitespace, control characters, backslash or any of < > \" { } | ^ `)",
+      "subject": "https://cair-nepal.org/heritagegraph/resource/a b"
+     }
+    ],
+    "verdict": "failed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAiYQpiIiAuCg==",
+   "name": "newline in string",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCI=",
+   "name": "missing final full stop",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6YS5iIGEgaGc6RGVpdHkgOyByZGZzOmxhYmVsICJ4IiAuCg==",
+   "name": "dot in local name",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6YVwvYiBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgLgo=",
+   "name": "slash in local name",
+   "server": {
+    "counts": {
+     "subjects": 1,
+     "triples": 2
+    },
+    "namespace_errors": [],
+    "verdict": "passed",
+    "violations": []
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6ZGVpdHkveCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAieCIgLgo=",
+   "name": "unescaped slash in local name",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6ZyB7IGhncjp4IGEgaGc6RGVpdHkgOyByZGZzOmxhYmVsICJCaGFpcmFiIiAuCn0K",
+   "name": "named graph",
+   "server": {
+    "verdict": "notTurtle"
+   }
+  },
+  {
+   "base64": "77u/QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAiQmhhaXJhYiIgLgo=",
+   "name": "byte order mark",
+   "server": {
+    "line": 1,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGhnOkRlaXR5IDsgcmRmczpsYWJlbCAi6SIgLgo=",
+   "name": "not utf-8",
+   "server": {
+    "line": 5,
+    "verdict": "parse"
+   }
+  },
+  {
+   "base64": "eyJAaWQiOiAieCJ9",
+   "name": "json-ld",
+   "server": {
+    "verdict": "notTurtle"
+   }
+  },
+  {
+   "base64": "PD94bWwgdmVyc2lvbj0iMS4wIj8+PHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIi8+",
+   "name": "rdf/xml",
+   "server": {
+    "verdict": "notTurtle"
+   }
+  }
+ ],
+ "rules": {
+  "accepted_namespaces": [
+   "https://w3id.org/heritagegraph/"
+  ],
+  "max_bytes": 20971520,
+  "max_triples": 500000,
+  "resource_ns": "https://cair-nepal.org/heritagegraph/resource/"
+ }
+}

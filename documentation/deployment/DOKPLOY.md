@@ -269,7 +269,7 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 
 **To revive OCR:** restore the `ocr-worker` service in compose, build the `ocr-worker` Docker target, set `OCR_ENABLED=true`, and add `ANTHROPIC_API_KEY` for Claude Vision rescue. See [`../pipelines/OCR.md`](../pipelines/OCR.md).
 
-**Identity bootstrap:** `heritage_graph/entrypoint.sh` runs `bootstrap_identity_clusters` and `refresh_identity_candidates --auto-merge` on every backend start (idempotent).
+**Identity bootstrap:** `heritage_graph/entrypoint.sh` runs `bootstrap_identity_clusters` in the background on every backend start (idempotent). Duplicate detection and merging (`refresh_identity_candidates`) are run by hand.
 
 ## Migrations
 

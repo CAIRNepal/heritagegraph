@@ -110,7 +110,7 @@ When a contributor submits via any CIDOC contribute route (`ContributionFlowMixi
 
 **Contributor UX:** `DuplicateContributionAlert` (`src/components/contribute/duplicate-contribution-alert.tsx`) is mounted in `OntologyForm`. Before submit it can call `GET /api/v1/cidoc/entity-clusters/suggest-duplicates/?q=…&type_scope=…` and recommend **edit existing** when a richer canonical member exists (`canonical_record_selection`).
 
-**Ops:** `make identity-candidates` or deploy entrypoint runs `refresh_identity_candidates --auto-merge` for safe same-label merges.
+**Ops:** `make identity-candidates` runs `refresh_identity_candidates --auto-merge` for same-label merges. It is run by hand, never on deploy.
 
 **Edit existing records:** append `?id=<pk>` to `/contribute/<domain>` (same as knowledge view → Edit).
 

@@ -214,6 +214,18 @@ export function MyDataComponent() {
 - Networks: `proxy` (routed) and `backend` (internal).
 - Variable naming: `UPPER_SNAKE_CASE`; `NEXT_PUBLIC_` for browser-visible frontend values (inlined at build time); `DJANGO_` and `DB_` prefixes for Django and database; `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for OAuth.
 
+## Deploying
+
+Production runs on Dokploy from `docker-compose-dokploy.yml` on `main`. Deploy when the user asks for it, or as part of a task they said may be deployed.
+
+1. Push to `main` and check that CI has no new failures.
+2. If the change has a migration or a bulk data import follows, back up the database first (`pg_dump -Fc` in the `postgres` container).
+3. Run `python scripts/deploy_production.py --check` to see which commit will deploy, then `python scripts/deploy_production.py`. It triggers Dokploy's webhook and waits for the API to come back.
+4. Check the change on the live site. The script proves only that the API restarted.
+
+- The API is unavailable while the backend container restarts, so group changes instead of deploying each one. Keep work that grows with the number of records out of the blocking part of `heritage_graph/entrypoint.sh`.
+- The webhook address is a secret and this repository is public. The script reads it from `DOKPLOY_WEBHOOK_URL`, `.env.deploy` (ignored by git) or `~/.config/heritagegraph/deploy.env`. Never write the address, the server login or any passphrase into a tracked file, a commit message or a pull request.
+
 ## Git
 
 - Commit messages: imperative mood ("Add feature"), a short subject, a body that explains why.

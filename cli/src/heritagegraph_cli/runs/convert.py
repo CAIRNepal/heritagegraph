@@ -180,6 +180,7 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
         if str(p).endswith("/accessRights") and str(o).lower() not in ("public", "open")
     }  # fmt: skip
     mapping: dict = {}
+    taken: set = set()  # the targets, for a collision check that stays linear
     types: dict = {}
     narrower: dict = {}
     for subject in sorted(set(graph.subjects()), key=str):
@@ -220,9 +221,10 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
             elif token.isdigit() and not existing:
                 token = f"new-{token}"  # a bare number would claim an existing record
         target = URIRef(f"{resource_ns}{kind}/{token}")
-        if target in mapping.values():
+        if target in taken:
             target = URIRef(f"{target}-{hashlib.sha256(str(subject).encode()).hexdigest()[:8]}")
         mapping[subject] = target
+        taken.add(target)
         types[subject] = URIRef(type_iri)
 
     out = rdflib.Graph()
