@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T12:00:00+00:00",
+  "generatedAt": "2026-12-26T13:55:05+00:00",
   "title": "Design System: HeritageGraph",
   "extensions": {
     "colorMeta": {
@@ -609,9 +609,19 @@
         "purpose": "Header search fading in once the hero search scrolls away."
       },
       {
+        "name": "brand-orbit",
+        "value": "1200ms cubic-bezier(0.45, 0, 0.15, 1)",
+        "purpose": "Header mark only: the six nodes orbit the hub once while their pictograms stay upright. Plays on load and on hover or focus of the logo link; never loops."
+      },
+      {
+        "name": "brand-spotlight",
+        "value": "800ms cubic-bezier(0.16, 1, 0.3, 1), from 1150ms, 450ms apart",
+        "purpose": "After the orbit, each node swells to 1.5x in turn, clockwise from the monument."
+      },
+      {
         "name": "reduced-motion",
         "value": "prefers-reduced-motion: reduce",
-        "purpose": "Walkthrough animations removed, timer hidden, atlas transitions snapped."
+        "purpose": "Walkthrough and brand mark animations removed, timer hidden, atlas transitions snapped."
       }
     ],
     "breakpoints": [
@@ -639,8 +649,10 @@
       "scrollbar": "color-mix(in oklab, var(--brand-line) 35%, transparent) transparent"
     },
     "brandMark": {
-      "simpleBelowPx": 64,
-      "detailedFromPx": 64,
+      "default": "detailed",
+      "plain": "detailed={false}, only for a deliberate plain mark",
+      "compact": "compact (curator app): heavier lines and solid gold nodes, for marks under about 48px",
+      "lockup": "BrandLockup (footer): symbol, gold rule, wordmark, tagline",
       "faviconBelowPx": 32,
       "assets": [
         "public/brand/hg-logo-horizontal.svg",
@@ -727,8 +739,8 @@
       "name": "Header",
       "kind": "nav",
       "refersTo": "",
-      "description": "Sticky 64px ivory bar: simple symbol plus two-tone wordmark, square controls, crimson Curator access, hairline base.",
-      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 200 200\" width=\"36\" height=\"36\" aria-hidden=\"true\"><path d=\"M108 20.4A80 80 0 0 1 107 179.69M93 179.69A80 80 0 0 1 92 20.4\" fill=\"none\" stroke=\"#0e3b43\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M90 51.5L110 51.5M90 148.5L110 148.5M62 100L86 100M114 100L138 100M81 67.09L93 87.88M119 67.09L107 87.88M81 132.91L93 112.12M119 132.91L107 112.12\" fill=\"none\" stroke=\"#0e3b43\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"72\" cy=\"51.5\" r=\"15\" fill=\"#9e2b25\"/><circle cx=\"44\" cy=\"100\" r=\"15\" fill=\"#9e2b25\"/><circle cx=\"72\" cy=\"148.5\" r=\"15\" fill=\"#9e2b25\"/><circle cx=\"128\" cy=\"51.5\" r=\"15\" fill=\"#c79a3b\"/><circle cx=\"156\" cy=\"100\" r=\"15\" fill=\"#c79a3b\"/><circle cx=\"128\" cy=\"148.5\" r=\"15\" fill=\"#c79a3b\"/><circle cx=\"100\" cy=\"100\" r=\"11\" fill=\"#0e3b43\"/></svg><span class=\"ds-wm\"><span class=\"ds-wm-h\">Heritage</span><span class=\"ds-wm-g\">Graph</span></span></a><nav class=\"ds-nav\"><a href=\"#\">Explore</a><a href=\"#\">How it works</a></nav><a class=\"ds-btn-fill-sm\" href=\"#\">Curator access</a></header>",
+      "description": "Sticky 64px ivory bar: symbol with pictograms plus two-tone wordmark, square controls, crimson Curator access, hairline base.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 200 200\" width=\"36\" height=\"36\" aria-hidden=\"true\"><path d=\"M107.4 20.34A80 80 0 0 1 106.4 179.74M93.6 179.74A80 80 0 0 1 92.6 20.34\" fill=\"none\" stroke=\"var(--brand-line,#0e3b43)\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M83.56 38.5L95.08 25.53M116.44 38.5L104.92 25.53M83.56 161.5L95.75 175.22M116.44 161.5L104.25 175.22\" fill=\"none\" stroke=\"var(--brand-line,#0e3b43)\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M89.4 51.5L110.6 51.5M89.4 148.5L110.6 148.5M61.4 100L86.6 100M113.4 100L138.6 100M63.3 66.57L52.7 84.93M136.7 66.57L147.3 84.93M52.7 115.07L63.3 133.43M147.3 115.07L136.7 133.43M80.7 66.57L93.3 88.4M119.3 66.57L106.7 88.4M80.7 133.43L93.3 111.6M119.3 133.43L106.7 111.6\" fill=\"none\" stroke=\"var(--brand-line,#0e3b43)\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><circle cx=\"72\" cy=\"51.5\" r=\"15\" fill=\"var(--brand-crimson,#9e2b25)\"/><path d=\"M12 3.6 3.6 8.4V10h16.8V8.4z M5.4 11h2.6v6.4H5.4z M10.7 11h2.6v6.4h-2.6z M16 11h2.6v6.4H16z M3.6 18.4h16.8V20.4H3.6z\" transform=\"translate(63.5 43) scale(0.71)\" fill=\"var(--brand-ivory,#f7f3ea)\"/><circle cx=\"128\" cy=\"51.5\" r=\"14\" fill=\"var(--background,#f7f3ea)\" stroke=\"var(--brand-gold,#c79a3b)\" stroke-width=\"2\"/><path d=\"M12 3.2c1.9 2.6 3 4.6 3 6.4a3 3 0 0 1-6 0c0-1.8 1.1-3.8 3-6.4z M3.6 14h16.8c-.8 3.5-4.1 5.9-8.4 5.9S4.4 17.5 3.6 14z\" transform=\"translate(119.5 43) scale(0.71)\" fill=\"var(--brand-gold,#c79a3b)\"/><circle cx=\"156\" cy=\"100\" r=\"14\" fill=\"var(--background,#f7f3ea)\" stroke=\"var(--brand-gold,#c79a3b)\" stroke-width=\"2\"/><path d=\"M12.5 17.2V4.6c2.4.9 4.6 2.4 5.3 5\" transform=\"translate(147.5 91.5) scale(0.71)\" fill=\"none\" stroke=\"var(--brand-gold,#c79a3b)\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 17.8a3.4 2.6-20 1 0 6.8-1.2 3.4 2.6-20 1 0-6.8 1.2z\" transform=\"translate(147.5 91.5) scale(0.71)\" fill=\"var(--brand-gold,#c79a3b)\"/><circle cx=\"128\" cy=\"148.5\" r=\"14\" fill=\"var(--background,#f7f3ea)\" stroke=\"var(--brand-gold,#c79a3b)\" stroke-width=\"2\"/><path d=\"M4 5h16v11h-8.6L7.2 19.8V16H4z M8 9h8 M8 12.4h5.6\" transform=\"translate(119.5 140) scale(0.71)\" fill=\"none\" stroke=\"var(--brand-gold,#c79a3b)\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"72\" cy=\"148.5\" r=\"15\" fill=\"var(--brand-crimson,#9e2b25)\"/><path d=\"M8.6 3.4h6.8v1.9h-1.4v1.9c3.4.8 5.8 3.6 5.8 6.9 0 3.9-3.4 6.6-7.8 6.6s-7.8-2.7-7.8-6.6c0-3.3 2.4-6.1 5.8-6.9V5.3H8.6z\" transform=\"translate(63.5 140) scale(0.71)\" fill=\"var(--brand-ivory,#f7f3ea)\"/><circle cx=\"44\" cy=\"100\" r=\"15\" fill=\"var(--brand-crimson,#9e2b25)\"/><path d=\"M2.8 6.4c3.2-.9 6.3-.5 8.4 1.1V19c-2.1-1.5-5.2-1.9-8.4-1.1z M21.2 6.4c-3.2-.9-6.3-.5-8.4 1.1V19c2.1-1.5 5.2-1.9 8.4-1.1z\" transform=\"translate(35.5 91.5) scale(0.71)\" fill=\"var(--brand-ivory,#f7f3ea)\"/><circle cx=\"100\" cy=\"100\" r=\"11\" fill=\"var(--brand-teal,#0e3b43)\"/><path d=\"M12 2.6 13.9 10.1 21.4 12 13.9 13.9 12 21.4 10.1 13.9 2.6 12 10.1 10.1z\" transform=\"translate(92.5 92.5) scale(0.62)\" fill=\"var(--brand-gold,#c79a3b)\"/><path d=\"M100 15A5 5 0 0 0 100 25z\" fill=\"var(--brand-crimson,#9e2b25)\"/><path d=\"M100 15A5 5 0 0 1 100 25z\" fill=\"var(--brand-gold,#c79a3b)\"/><circle cx=\"100\" cy=\"180\" r=\"4\" fill=\"var(--brand-teal,#0e3b43)\"/></svg><span class=\"ds-wm\"><span class=\"ds-wm-h\">Heritage</span><span class=\"ds-wm-g\">Graph</span></span></a><nav class=\"ds-nav\"><a href=\"#\">Explore</a><a href=\"#\">How it works</a></nav><a class=\"ds-btn-fill-sm\" href=\"#\">Curator access</a></header>",
       "css": ".ds-header{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;background:var(--background,#f7f3ea);border-bottom:1px solid var(--border,#ded4c1)}.ds-brand{display:flex;align-items:center;gap:10px;text-decoration:none}.ds-wm{font-family:var(--font-serif,'Cormorant Garamond',Georgia,serif);font-weight:600;font-size:1.5rem;letter-spacing:-.025em;line-height:1}.ds-wm-h{color:var(--brand-crimson,#9e2b25)}.ds-wm-g{color:var(--wordmark-graph,#0e3b43)}.ds-nav{display:flex;gap:20px;margin-left:auto}.ds-nav a{color:var(--foreground,#0c2b31);font:500 .75rem/1rem var(--font-sans,Jost,sans-serif);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;text-underline-offset:4px}.ds-nav a:hover{text-decoration:underline}.ds-nav a:focus-visible{outline:2px solid var(--foreground,#0c2b31);outline-offset:2px}.ds-btn-fill-sm:focus-visible{outline:2px solid var(--primary,#9e2b25);outline-offset:2px}.ds-btn-fill-sm{display:inline-flex;align-items:center;height:44px;padding:0 16px;background:var(--primary-fill,#9e2b25);color:var(--primary-fill-foreground,#fff);font:500 .75rem/1rem var(--font-sans,Jost,sans-serif);letter-spacing:.14em;text-transform:uppercase;text-decoration:none}.ds-btn-fill-sm:hover{background:var(--primary-container,#7c1f1a)}"
     },
     {
@@ -756,7 +768,7 @@
       "Ivory ground in light mode, Night Teal ground in dark mode. Dark mode is designed as its own palette, not an inversion.",
       "Cormorant Garamond SemiBold for headings and display, Jost for prose and interface text, tracked uppercase labels on controls.",
       "Square, hairline, flat: no corner radius and no shadows in either app.",
-      "A brand symbol that drops its pictograms at small sizes."
+      "A brand symbol drawn with its pictograms at every size (use `detailed={false}` only for a deliberate plain mark)."
     ],
     "rules": [
       {
@@ -812,7 +824,8 @@
       "**Do** use Temple Gold only for marks, small chips and progress rules.",
       "**Do** set h1 to h3, display and text-xl-and-up decks in Cormorant Garamond at 600, prose at text-lg and below in Jost, and button, chip and table header text as tracked capitals (0.14em, weight 500).",
       "**Do** keep every corner square and separate surfaces with 1px hairlines and stepped ivory tones.",
-      "**Do** use BrandMark without `detailed` below 64px, `detailed` at 64px and above, and favicon.svg below 32px.",
+      "**Do** use BrandMark as is (detailed) and favicon.svg below 32px; use BrandLockup in the footer.",
+      "**Do** put `animated` on the header mark only (one per page). It orbits once and spotlights each node, plays on load and on hover or focus of the logo link via `replayBrandMotion`, never loops, and is off under reduced motion.",
       "**Do** take every colour from the theme tokens in globals.css and run `npm run check:contrast` in the curator app after changing a value."
     ],
     "donts": [
@@ -823,7 +836,7 @@
       "**Don't** round corners; the only curve is `rounded-full`.",
       "**Don't** use pure black, pure grey or untinted white surfaces; neutrals are teal or ivory.",
       "**Don't** set Cormorant Garamond below SemiBold, or use it for running prose at text-lg and below.",
-      "**Don't** draw the symbol's pictograms below 64px.",
+      "**Don't** hand-draw a lockup; use BrandLockup.",
       "**Don't** let Error stand in for crimson, or show it without an icon or message."
     ]
   }
