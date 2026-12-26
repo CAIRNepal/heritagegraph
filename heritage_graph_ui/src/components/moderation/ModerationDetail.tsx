@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { countryName } from "@/lib/dataset-submission/country";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -261,6 +262,8 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
           <dd>{sub.institution}</dd>
           <dt className="text-muted-foreground">{t("licence")}</dt>
           <dd>{licenceLabel}</dd>
+          <dt className="text-muted-foreground">{t("country")}</dt>
+          <dd>{sub.country ? countryName(sub.country) : t("countryMissing")}</dd>
           {sub.description ? (
             <>
               <dt className="text-muted-foreground">{t("description")}</dt>

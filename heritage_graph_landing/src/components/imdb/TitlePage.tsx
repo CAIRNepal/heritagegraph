@@ -159,7 +159,7 @@ export function TitlePage({ record, picks, nearby = [], versions = [] }: TitlePa
       <RecordHero record={record} layout={layout} versions={versions} />
       {anchors.length > 0 && <SubNav anchors={anchors} />}
 
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
         <div className="space-y-14">
           {first.map((s) => (
             <SectionBody key={s.key} section={s} record={record} />

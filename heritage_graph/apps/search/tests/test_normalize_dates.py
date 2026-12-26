@@ -11,6 +11,10 @@ class NormalizeTest(SimpleTestCase):
         self.assertEqual(normalize("Pāṭan"), "patan")
         self.assertEqual(normalize("Kraków"), "krakow")
 
+    def test_turkish_names_meet_an_english_keyboard(self):
+        self.assertEqual(normalize("İstanbul"), "istanbul")
+        self.assertEqual(normalize("Aydın Kapısı"), "aydin kapisi")
+
     def test_devanagari_is_left_intact(self):
         word = "इन्द्रजात्रा"
         self.assertEqual(normalize(word), word)

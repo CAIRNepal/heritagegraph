@@ -121,7 +121,10 @@ export function holdings(record: HeritageRecord): Holding[] {
     { key: "photo", label: "Photographs", detail: photos ? plural(photos, "photograph", "photographs") : undefined },
     { key: "place", label: "Location", detail: record.coordinates ? "Mapped" : placeOf(record) || undefined },
     { key: "date", label: "Date", detail: record.period || undefined },
-    { key: "nepali", label: "Name in Nepali", detail: record.nameNe || undefined },
+    // Asked only of records that may be Nepali: elsewhere it is not a gap.
+    ...(!record.country || record.country === "NP"
+      ? [{ key: "nepali", label: "Name in Nepali", detail: record.nameNe || undefined }]
+      : []),
     { key: "history", label: "History and description", detail: described ? plural(paragraphs, "paragraph", "paragraphs") : undefined },
     {
       key: "links",

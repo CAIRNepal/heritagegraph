@@ -112,6 +112,8 @@ export interface DatasetSubmissionDetail extends DatasetSubmission {
   attachments?: SubmissionAttachment[];
   description: string;
   institution: string;
+  /** ISO 3166-1 alpha-2 code; empty when the uploader gave none. */
+  country?: string;
   licence: string;
   rights_statement: string;
   contains_sensitive: boolean;

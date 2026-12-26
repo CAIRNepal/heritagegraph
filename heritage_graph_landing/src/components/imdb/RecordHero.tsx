@@ -194,6 +194,11 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                   {record.nameNe}
                 </p>
               )}
+              {record.nameLocal && (
+                <p className="font-serif text-xl opacity-85" lang={record.nameLocalLang}>
+                  {record.nameLocal}
+                </p>
+              )}
               {record.summary && <p className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90">{record.summary}</p>}
             </div>
 

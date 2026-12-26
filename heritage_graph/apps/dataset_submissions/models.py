@@ -48,6 +48,8 @@ class DatasetSubmission(models.Model):
     institution = models.CharField(max_length=300)
     licence = models.URLField(max_length=200)
     rights_statement = models.TextField(blank=True)
+    # ISO 3166-1 alpha-2 country of the records; copied to each catalog row on import.
+    country = models.CharField(max_length=2, blank=True, default="")
     contains_sensitive = models.BooleanField(default=False)
 
     original_filename = models.CharField(max_length=255, blank=True)  # display only

@@ -59,7 +59,7 @@ hg auth logout
 ```
 hg record create structure -f name="Test chaitya" --dry-run
 hg submit data.ttl --dry-run     # report only, uploads nothing
-hg submit data.ttl --title "Patan chaityas" --institution "Your institution" --licence cc-by
+hg submit data.ttl --title "Patan chaityas" --institution "Your institution" --licence cc-by --country NP
 hg submission list
 hg submission view <id>
 hg submission withdraw <id> --reason "The community withdrew consent"

@@ -17,6 +17,7 @@ You can contribute many records at once by uploading one Turtle (`.ttl`) file at
 |---|---|
 | Title, description | Shown to moderators. |
 | Institution | Credited on every record you publish. |
+| Country | Two-letter code of the records' country, such as `NP` or `TR` (`hg submit --country TR`). Without it the records are listed under no country. |
 | Licence | One of CC0 1.0, CC BY 4.0, CC BY-SA 4.0. Shown on each record's page. |
 | Rights statement | Optional free text on who holds rights and any conditions. |
 | Contains sensitive material | Tick if in doubt. See below. |

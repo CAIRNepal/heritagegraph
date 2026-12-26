@@ -77,6 +77,8 @@ def _print_report(report: dict) -> None:
     note(f"{len(report['records'])} record(s) will be submitted ({updates} update existing ones).")
     for item in report["left_out"]:
         note(f"  left out: {item['label'] or item['subject']} ({item['reason']})")
+    for name, count in report["published_as_parent_class"].items():
+        note(f"  {count} {name} record(s) are listed as their parent class, architectural structure")
     for name, count in report["links_left_out"].items():
         note(f"  left out: {count} '{name}' link(s) to things the catalog cannot show")
     if report["restricted_left_out"]:
@@ -90,6 +92,7 @@ def submit(
     licence: str = typer.Option("", "--licence", help="cc0, cc-by, cc-by-sa or the licence address."),
     description: str = typer.Option("", "--description", help="What the dataset holds."),
     rights: str = typer.Option("", "--rights-statement", help="Who holds rights, and any limits."),
+    country: str = typer.Option("", "--country", help="Two-letter country code of the records (NP, TR)."),
     sensitive: bool = typer.Option(False, "--contains-sensitive", help="Flagged sets cannot be approved yet."),
     resubmission_of: str = typer.Option("", "--resubmission-of", help="Id of the submission this corrects."),
     include_restricted: bool = typer.Option(
@@ -154,6 +157,10 @@ def submit(
         "contains_sensitive": "true" if sensitive else "false",
     }
     meta["licence"] = LICENCES.get(meta["licence"].lower(), meta["licence"])
+    if country:
+        meta["country"] = country.strip().upper()
+    else:
+        note("No --country given: these records will not be listed under any country.")
     if resubmission_of:
         meta["resubmission_of"] = resubmission_of
     if skip_checks and source.is_dir():

@@ -54,7 +54,7 @@ function SourceItem({ source }: { source: SourceCitation }) {
         <BookMarked className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 break-words">{title}</span>
       </p>
-      {source.citation && <p className="break-words text-sm">{source.citation}</p>}
+      {source.citation && <p className="whitespace-pre-line break-words text-sm">{source.citation}</p>}
       {facts.length > 0 && <p className="text-xs text-muted-foreground">{facts.join(" · ")}</p>}
       {source.url && (
         <a

@@ -72,6 +72,13 @@ describe("where", () => {
 });
 
 describe("holdings", () => {
+  it("asks for a Nepali name only where the record may be Nepali", () => {
+    const keys = (country: string) => holdings(makeRecord({ country })).map((h) => h.key);
+    expect(keys("TR")).not.toContain("nepali");
+    expect(keys("NP")).toContain("nepali");
+    expect(keys("")).toContain("nepali");
+  });
+
   it("lists what a thin record has and what it lacks", () => {
     const record = makeRecord({
       name_ne: "",

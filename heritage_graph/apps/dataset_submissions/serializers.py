@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from rest_framework import serializers
 
@@ -26,7 +28,7 @@ class SubmissionListSerializer(serializers.ModelSerializer):
     class Meta:
         model = DatasetSubmission
         fields = [
-            "id", "title", "institution", "licence", "status", "contributor",
+            "id", "title", "institution", "licence", "country", "status", "contributor",
             "triple_count", "subject_count", "created_at", "updated_at",
         ]  # fmt: skip
         read_only_fields = fields
@@ -112,12 +114,19 @@ class SubmissionCreateSerializer(serializers.Serializer):
     licence = serializers.CharField()
     rights_statement = serializers.CharField(required=False, allow_blank=True, default="")
     contains_sensitive = serializers.BooleanField(required=False, default=False)
+    country = serializers.CharField(required=False, allow_blank=True, default="", max_length=2)
     resubmission_of = serializers.UUIDField(required=False, allow_null=True, default=None)
 
     def validate_licence(self, value):
         allowed = settings.DATASET_ALLOWED_LICENCES
         if value not in allowed:
             raise serializers.ValidationError("Choose one of: " + ", ".join(allowed))
+        return value
+
+    def validate_country(self, value):
+        value = value.upper()
+        if value and not re.fullmatch(r"[A-Z]{2}", value):
+            raise serializers.ValidationError("Use a two-letter ISO 3166-1 code, such as NP or TR.")
         return value
 
 

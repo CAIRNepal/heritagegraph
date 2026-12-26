@@ -245,10 +245,26 @@ def _text(value: Any) -> str:
 def format_edtf(value: str) -> str:
     """Show plain years as years ("0325" -> "325"); leave other EDTF untouched."""
     v = value.strip()
+    years = re.fullmatch(r"(\d{4})/(\d{4})", v)
+    if years:
+        return f"{int(years[1])} to {int(years[2])}"
     if re.fullmatch(r"-?\d{1,4}", v):
         n = int(v)
         return f"{abs(n)} BCE" if n < 0 else str(n)
     return v
+
+
+# The second name a record is shown with, by its country. Nepali has its own ``name_ne``.
+LOCAL_LANGUAGES = {"TR": "tr"}
+# "Other" in a type or style list says nothing to a reader, so it is not stated.
+UNSPECIFIED = "Other"
+
+
+def local_name(obj: Any, labels: dict[str, str]) -> tuple[str, str]:
+    """``(name, language)`` in the record's own language, when it differs from the title."""
+    lang = LOCAL_LANGUAGES.get(_text(getattr(obj, "country", "")), "")
+    name = labels.get(lang, "") if lang else ""
+    return (name, lang) if name and name != _text(obj.name) else ("", "")
 
 
 def truncate(text: str, limit: int = SUMMARY_CHARS) -> str:
@@ -442,6 +458,8 @@ def labels_of(obj: Any) -> dict[str, str]:
 def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
     media = media_items(obj)
     labels = labels_of(obj)
+    other_name, other_lang = local_name(obj, labels)
+    type_value = _text(getattr(obj, kind.type_field, "")) if kind.type_field else ""
     return {
         "id": public_id(kind, obj.pk, qid),
         "wikidata_id": qid,
@@ -454,8 +472,10 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
         "country": _text(getattr(obj, "country", "")),
         "name": _text(obj.name),
         "name_ne": labels.get("ne", ""),
+        "name_local": other_name,
+        "name_local_lang": other_lang,
         "summary": _summary(kind, obj),
-        "type": _text(getattr(obj, kind.type_field, "")) if kind.type_field else "",
+        "type": "" if type_value == UNSPECIFIED else type_value,
         "location": _text(getattr(obj, kind.location_field, ""))
         if kind.location_field
         else "",
@@ -754,12 +774,13 @@ def source_entry(src: Any) -> dict[str, Any]:
 
 def inline_source_entry(citation: str) -> dict[str, Any]:
     """A citation written on the record itself, with no registered source behind it."""
+    link = re.search(r"https?://[^\s<>\"]+", citation)
     return {
         "kind": "inline",
         "id": "",
         "name": "",
         "citation": citation,
-        "url": "",
+        "url": link.group(0).rstrip(".,;:)") if link else "",
         "author": "",
         "year": "",
         "source_type": "",
@@ -804,7 +825,7 @@ def facts(kind: Kind, obj: Any) -> list[dict[str, str]]:
     out = []
     for field, label in kind.facts:
         value = _text(getattr(obj, field, ""))
-        if not value:
+        if not value or value == UNSPECIFIED:
             continue
         if "date" in field or field == "construction_date":
             value = format_edtf(value)

@@ -72,7 +72,7 @@ class CatalogSyncApiTests(APITestCase):
 
     # -- helpers -----------------------------------------------------------
 
-    def upload(self, ttl: bytes, licence=CC_BY, title=None):
+    def upload(self, ttl: bytes, licence=CC_BY, title=None, **extra):
         self.n += 1
         self.client.force_authenticate(self.user)
         r = self.client.post(
@@ -82,6 +82,7 @@ class CatalogSyncApiTests(APITestCase):
                 "institution": "Bhaktapur Museum",
                 "licence": licence,
                 "file": SimpleUploadedFile("d.ttl", ttl + f"\n# {self.n}\n".encode()),
+                **extra,
             },
             format="multipart",
         )
@@ -116,6 +117,67 @@ class CatalogSyncApiTests(APITestCase):
         self.fail(f"{name} is not in the public catalog")
 
     # -- tests -------------------------------------------------------------
+
+    def turkish_record(self, **extra):
+        ttl = (
+            HEAD
+            + "@prefix dcterms: <http://purl.org/dc/terms/> .\n"
+            + f"<{R}/structure/fener> a hg:ArchitecturalStructure ;\n"
+            + '    rdfs:label "Lighthouse"@en, "İğneada Feneri"@tr ;\n'
+            + '    crm:P3_has_note "Adres: İğneada"@tr, "Kırklareli ilinde bir deniz feneri"@tr ;\n'
+            + '    dcterms:spatial "İğneada, Kırklareli" ;\n'
+            + '    dcterms:created "1801/1900" ;\n'
+            + '    dcterms:source "Inventory, retrieved 2026-12-15. https://example.org/file.csv",\n'
+            + '        "http://www.wikidata.org/entity/Q1" .\n'
+        )
+        self.publish(ttl.encode(), **extra)
+        return self.record_named("Lighthouse")
+
+    def test_country_sources_dates_and_turkish_name_reach_the_anonymous_record(self):
+        record = self.turkish_record(country="tr")
+        self.assertEqual(record["country"], "TR")
+        self.assertEqual(self.records(country="TR")["countries"], {"TR": 1})
+        self.assertEqual((record["name_local"], record["name_local_lang"]), ("İğneada Feneri", "tr"))
+        self.assertEqual(record["location"], "İğneada, Kırklareli")
+        facts = {f["label"]: f["value"] for f in record["facts"]}
+        self.assertEqual(facts["Built"], "1801 to 1900")
+        self.assertNotIn("Type", facts)  # "Other" says nothing
+        self.assertEqual(record["type"], "")
+        self.assertEqual(record["paragraphs"], ["Adres: İğneada\n\nKırklareli ilinde bir deniz feneri"])
+        dataset, cited = record["sources"]
+        self.assertIn("Bhaktapur Museum", dataset["citation"])
+        self.assertIn("https://example.org/file.csv", cited["citation"])
+        self.assertEqual(cited["url"], "http://www.wikidata.org/entity/Q1")
+
+    def test_without_a_country_the_record_has_none(self):
+        record = self.turkish_record()
+        self.assertEqual(record["country"], "")
+        self.assertEqual(record["name_local"], "")
+
+    def test_title_without_english_is_the_turkish_label(self):
+        ttl = HEAD + (
+            f"<{R}/structure/han> a hg:ArchitecturalStructure ;\n"
+            '    rdfs:label "Altunapa Hanı"@tr, "Altunapa Han"@de .\n'
+        )
+        self.publish(ttl.encode(), country="TR")
+        self.assertEqual(self.record_named("Altunapa Hanı")["name_local"], "")
+
+    def test_country_must_be_a_two_letter_code(self):
+        self.client.force_authenticate(self.user)
+        r = self.client.post(
+            URL,
+            {
+                "title": "x",
+                "institution": "y",
+                "licence": CC_BY,
+                "country": "T1",
+                "file": SimpleUploadedFile("d.ttl", SAMPLE),
+            },
+            format="multipart",
+        )
+        self.assertEqual(r.status_code, 400, r.data)
+        anon = APIClient().post(URL, {"country": "TR"}, format="multipart")
+        self.assertIn(anon.status_code, (401, 403))
 
     def test_contributor_name_is_not_in_the_public_record(self):
         self.user.first_name, self.user.last_name = "Zxqwv", "Plorbnik"

@@ -44,6 +44,14 @@ CRM = cat.CRM
 GEO_WKT = "http://www.opengis.net/ont/geosparql#asWKT"
 P3_NOTE = URIRef(CRM + "P3_has_note")
 IMPORT_PASS = "dataset_submission"
+DCTERMS_SPATIAL = "http://purl.org/dc/terms/spatial"
+DCTERMS_CREATED = "http://purl.org/dc/terms/created"
+DCTERMS_SOURCE = URIRef("http://purl.org/dc/terms/source")
+# The language a country's records are usually named in, tried when there is no English or
+# Nepali label, so a title is not picked alphabetically across many languages.
+FALLBACK_LANGUAGES = ("tr",)
+# A year or a range of years, the only date form a file supplies.
+YEARS_RE = re.compile(r"\d{4}(/\d{4})?")
 
 CLASS_KEY = {
     HG + "ArchitecturalStructure": "structure",
@@ -64,16 +72,21 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
         (HG + "hasArchitecturalStyle", "architectural_style", "enum"),
         (HG + "existenceStatus", "existence_status", "enum"),
         (GEO_WKT, "point", "wkt"),
+        (DCTERMS_CREATED, "construction_date", "years"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P55_has_current_location", "location_name", "iri_label"),
     ),
     "monument": (
         (HG + "existenceStatus", "existence_status", "enum"),
         (GEO_WKT, "point", "wkt"),
+        (DCTERMS_CREATED, "construction_date", "years"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P55_has_current_location", "location_name", "iri_label"),
     ),
     "festival": (
         (HG + "ritualType", "festival_type", "text"),
         (HG + "routeDescription", "route_description", "text"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P7_took_place_at", "location_name", "iri_label"),
     ),
     "ritual": (
@@ -81,6 +94,7 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
         (HG + "lunarDateTithi", "lunar_date_tithi", "text"),
         (HG + "recurrencePattern", "recurrence_pattern", "text"),
         (HG + "routeDescription", "route_description", "text"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P7_took_place_at", "location_name", "iri_label"),
         (CRM + "P14_carried_out_by", "performed_by", "literal"),
     ),
@@ -102,6 +116,7 @@ class PlannedSubject:
     labels: dict[str, str]
     fields: dict[str, Any]
     warnings: list[str] = field(default_factory=list)
+    sources: list[str] = field(default_factory=list)  # where the file says this record came from
 
 
 @dataclass
@@ -184,14 +199,26 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
         warnings.append(f"{iri}: IRI key '{parsed[0]}' does not match its class ({key}); not published")
         return None
     labels = _labels(graph, subject)
-    name = labels.get("en") or labels.get("ne") or next(iter(labels.values()), "")
+    preferred = ("en", "ne", *FALLBACK_LANGUAGES)
+    name = next((labels[lang] for lang in preferred if lang in labels), "") or next(
+        iter(labels.values()), ""
+    )
     if len(name) < 2:
         warnings.append(f"{iri}: no usable label; not published")
         return None
     plan = PlannedSubject(iri, key, parsed[1], _fit(key, "name", name), labels, {})
+    # A bare address names the item itself, so it goes first and becomes the record's link.
+    plan.sources = sorted(
+        {str(o).strip() for o in graph.objects(subject, DCTERMS_SOURCE) if str(o).strip()},
+        key=lambda line: (not line.startswith("http"), line),
+    )
     notes = _literals(graph, subject, P3_NOTE)
     if notes:
-        plan.fields[NOTE_FIELD.get(key, "note")] = str(notes[0]).strip()
+        # Every note in the best language present: a file often splits address and description.
+        best = _lang_rank(notes[0])[0]
+        plan.fields[NOTE_FIELD.get(key, "note")] = "\n\n".join(
+            str(n).strip() for n in notes if _lang_rank(n)[0] == best
+        )
     for predicate, fname, mode in FIELD_MAP.get(key, ()):
         value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
         if value:
@@ -224,6 +251,9 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
         if point is None:
             plan.warnings.append(f"{plan.iri}: unreadable coordinates '{text}'; skipped")
         return point
+    if mode == "years" and not YEARS_RE.fullmatch(text):
+        plan.warnings.append(f"{plan.iri}: '{text}' is not a year or year range; skipped")
+        return None
     if mode == "enum":
         allowed = {str(c[0]) for c in _model_field(key, fname).choices}
         if text not in allowed:
@@ -340,7 +370,10 @@ def _upsert_row(plan: PlannedSubject, submission, source):
     row.status = "accepted"
     row.access_tier = "public"
     row.source = source
-    row.source_citation = citation_for(submission)
+    # The dataset is credited by ``source``; the record's own citation names where it came from.
+    row.source_citation = "\n".join(plan.sources) or citation_for(submission)
+    if submission.country:
+        row.country = submission.country
     row.save()
     if created:
         DatasetCreatedRow.objects.get_or_create(

@@ -29,6 +29,11 @@ function Rail({ title, subtitle, items, href }: RailProps) {
                     {r.nameNe}
                   </p>
                 )}
+                {r.nameLocal && (
+                  <p lang={r.nameLocalLang} className="text-xs text-muted-foreground">
+                    {r.nameLocal}
+                  </p>
+                )}
                 <p className="text-xs text-muted-foreground">{r.type}</p>
               </div>
             </Link>

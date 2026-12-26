@@ -123,6 +123,8 @@ class ExistingEndpointsKeepTheirShapeTest(ApiTestCase):
             "class_label",
             "name",
             "name_ne",
+            "name_local",
+            "name_local_lang",
             "type",
             "location",
             "image",

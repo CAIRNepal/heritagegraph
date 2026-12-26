@@ -2,7 +2,10 @@
 
 Index rows and queries must be normalised by the same function, or a stored
 "patan" would never meet a typed "Pāṭan". Latin diacritics are removed and case
-is folded. Devanagari (and any other script) is left intact: its vowel signs
+is folded. The Turkish dotless i, which has no decomposition, is read as "i" so that
+"Aydin" meets "Aydın".
+
+Devanagari (and any other script) is left intact: its vowel signs
 and the virama are combining marks, and stripping them would destroy the word.
 """
 
@@ -24,7 +27,8 @@ def normalize(text: str | None) -> str:
         return ""
     decomposed = unicodedata.normalize("NFKD", str(text))
     stripped = _LATIN_ACCENTS.sub("", decomposed)
-    return _SPACES.sub(" ", unicodedata.normalize("NFC", stripped).casefold()).strip()
+    folded = unicodedata.normalize("NFC", stripped).casefold().replace("ı", "i")
+    return _SPACES.sub(" ", folded).strip()
 
 
 def clean_query(text: str | None, limit: int = MAX_QUERY_CHARS) -> str:

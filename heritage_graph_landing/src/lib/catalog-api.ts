@@ -62,6 +62,9 @@ export interface ApiCard {
   class_label: string;
   name: string;
   name_ne: string;
+  /** The name in the record's own language, when it differs from ``name``. */
+  name_local?: string;
+  name_local_lang?: string;
   summary: string;
   type: string;
   location: string;

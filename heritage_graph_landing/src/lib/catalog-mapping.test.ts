@@ -26,6 +26,12 @@ const relation = (over: RelationOverrides = {}): ApiRelation => ({
 });
 
 describe("toCard", () => {
+  it("keeps the local name and its language", () => {
+    const c = makeCard({ name_local: "İğneada Feneri", name_local_lang: "tr" });
+    expect([c.nameLocal, c.nameLocalLang]).toEqual(["İğneada Feneri", "tr"]);
+    expect(makeCard().nameLocal).toBeUndefined();
+  });
+
   it("uses the Wikidata id as the url id and humanises the type", () => {
     const c = makeCard();
     expect(c.slug).toBe("Q380384");

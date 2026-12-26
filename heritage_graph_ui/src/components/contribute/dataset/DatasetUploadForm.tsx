@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { ContributorTermsDialog } from "@/components/contribute/contributor-term
 import { fetchContributorConsent, type ContributorConsent } from "@/lib/contributor-consent";
 import { fetchSubmission } from "@/lib/dataset-submission/api";
 import { LICENCES } from "@/lib/dataset-submission/constants";
+import { countryName } from "@/lib/dataset-submission/country";
 import { isTurtleFilename, uploadDatasetSubmission, type UploadProgress } from "@/lib/dataset-submission/upload";
 import type { DatasetSubmission } from "@/lib/dataset-submission/types";
 
@@ -26,6 +28,7 @@ export interface DatasetUploadInitialValues {
   description: string;
   institution: string;
   licence: string;
+  country?: string;
   rightsStatement: string;
   containsSensitive: boolean;
 }
@@ -47,10 +50,12 @@ function formatMb(bytes: number): string {
 
 export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: DatasetUploadFormProps = {}) {
   const { data: session } = useSession();
+  const t = useTranslations("datasetUpload");
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [description, setDescription] = useState(initialValues?.description ?? "");
   const [institution, setInstitution] = useState(initialValues?.institution ?? "");
   const [licence, setLicence] = useState(initialValues?.licence ?? "");
+  const [country, setCountry] = useState(initialValues?.country ?? "");
   const [rightsStatement, setRightsStatement] = useState(initialValues?.rightsStatement ?? "");
   const [containsSensitive, setContainsSensitive] = useState(initialValues?.containsSensitive ?? false);
   const [file, setFile] = useState<File | null>(null);
@@ -126,6 +131,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
       description,
       institution,
       licence,
+      country,
       rightsStatement,
       containsSensitive,
       resubmissionOf,
@@ -199,6 +205,20 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
               </option>
             ))}
           </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="ds-country">{t("country")}</Label>
+          <Input
+            id="ds-country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value.toUpperCase())}
+            maxLength={2}
+            aria-describedby="ds-country-hint"
+            className="w-24"
+          />
+          <p id="ds-country-hint" className="text-sm text-muted-foreground">
+            {country.length === 2 ? countryName(country) : t("countryHint")}
+          </p>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds-rights">Rights statement (optional)</Label>
