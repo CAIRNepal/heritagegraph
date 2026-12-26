@@ -1,5 +1,17 @@
 {
   "datasetUpload": {
+    "localCheck": {
+      "label": "Checking the file",
+      "reading": "Checking on your computer: reading the file...",
+      "parsing": "Checking on your computer: reading the Turtle...",
+      "shapes": "Checking on your computer: checking every record. A large file can take a minute.",
+      "passed": "Checked on your computer. The server checks it again after upload.",
+      "failed": "This file would fail the upload checks, so it has not been sent. Fix the problems below and choose the file again.",
+      "unavailable": "The file could not be checked on your computer. You can still upload it; the server checks it.",
+      "tooLarge": "The file is larger than the {size} limit, so it has not been sent. Split it into smaller .ttl files.",
+      "tooManyTriples": "The file has more than {limit, number} triples, so it has not been sent. Split it into smaller .ttl files.",
+      "notTurtle": "This looks like {format}. Only Turtle (.ttl) files are accepted."
+    },
     "country": "Country code",
     "countryHint": "Two letters, for example NP for Nepal or TR for Türkiye."
   },

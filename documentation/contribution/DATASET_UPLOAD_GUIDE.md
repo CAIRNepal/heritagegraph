@@ -56,6 +56,13 @@ Other classes are kept in the dataset's graph but do not become catalog records.
 
 An object-valued predicate between two of your subjects (for example `hg:participatesInRitual` from a temple to a festival) becomes a relation shown on both records.
 
+## Checks on your computer
+
+The upload page and `hg submit` check the file before sending it, so a file that would fail is not uploaded. They check the size, the Turtle syntax (the upload page shows the line), the triple count, the resource namespace and the SHACL shapes, using the limits from `GET rules/` and the shapes from `GET shapes/`. The server checks every upload again and its result is the one that counts. Whether records already exist, and the catalog preview, are only known to the server.
+
+- **Upload page:** the check starts when you choose the file and runs in your browser. A file that fails cannot be uploaded. If the check cannot run (the shapes cannot be fetched, or the browser cannot run it), the page says so and lets you upload.
+- **`hg submit`:** the converted Turtle is checked, with `--dry-run` too. A failure stops with exit code 7; `--json` lists every problem. The SHACL part needs `pyshacl` from the `runs` extra (`uv tool install "heritagegraph-cli[runs]"`). The last fetched shapes are saved and used when the server cannot send them. If SHACL could not be checked, the command says so and does not report a pass. `--skip-checks` only waives a pipeline run's open questions, not these checks.
+
 ## Reading the validation report
 
 After upload you see a report. Status `PENDING_REVIEW` means it passed; `VALIDATION_FAILED` means it did not.
