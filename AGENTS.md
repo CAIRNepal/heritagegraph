@@ -34,6 +34,8 @@ Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigra
 | Regenerate from the ontology | `make generate`; verify with `make check` |
 | Rebuild the public graph | `make rdf-rebuild`, then `python manage.py kg_purge_orphans --apply` |
 | Link records to DBpedia | `python manage.py reconcile_dbpedia` (dry run), then `--apply` |
+| Add images to records imported from Wikidata | `python tools/fetch_wikidata_images.py QIDS.txt OUT.json`, then `python manage.py apply_wikidata_images --snapshot OUT.json` (dry run), then `--apply` |
+| Add photographs to DANAM monuments | `python tools/fetch_heidicon_images.py CODES.json OUT.json`, then `python manage.py apply_record_images --snapshot OUT.json` (dry run), then `--apply` |
 | Docs site | `make docs-serve` |
 | MCP server | `make mcp-test`, `make mcp-image`, `make mcp-smoke MCP_URL=... MCP_KEY=...`, `make mcp-eval LABEL=...` (answers on the platform graph, `heritagegraph_mcp/eval/platform/`); vocabulary from the ontology: `make mcp-vocab` |
 

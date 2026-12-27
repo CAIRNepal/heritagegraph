@@ -134,6 +134,8 @@ Guided contributor paths and the LinkML-driven **`OntologyForm`** share the **sc
 | Client | `graph/reconciliation/dbpedia.py` (exact `owl:sameAs` by Wikidata item, one resource, scored name search, Commons licence lookup) |
 | Linking | `cidoc_data/dbpedia_enrichment.py`: identifier on the identity cluster, empty image and label fields filled with per-field provenance |
 | Batch | `manage.py reconcile_dbpedia [--apply] [--kind] [--limit] [--candidates REF]` |
+| Images by exact Q-ID | `manage.py apply_wikidata_images --snapshot FILE [--apply] [--limit]` |
+| Images by source IRI (heidICON, DANAM code) | `manage.py apply_record_images --snapshot FILE [--apply] [--limit]` |
 | Curator API | `GET /cidoc/dbpedia/candidates/`, `POST /cidoc/dbpedia/link/` (`IsPrivilegedCurator`) |
 | Public | `external_ids.dbpedia` and `external_ids.wikipedia` on `/cidoc/public/records/<ref>/`; shown in the landing record's "About this record" |
 | Tests | `cidoc_data/test_dbpedia.py` (no network) |

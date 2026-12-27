@@ -70,8 +70,9 @@ function buildContentSecurityPolicy(): string {
     // Wikimedia hosts power the heritage-museum demo corpus (Special:FilePath on
     // *.wikipedia.org redirects to upload.wikimedia.org); they feed both the <img>
     // heroes/thumbnails and the WebGL panorama texture in the XR view.
+    // heidICON serves the photographs of the DANAM monuments.
     // LEAFLET_TILE_CSP_HOSTS serve the map basemaps (museum map, atlas Streets).
-    `img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googleusercontent.com https://i.imgur.com https://*.wikipedia.org https://*.wikimedia.org ${LEAFLET_TILE_CSP_HOSTS.join(' ')}`,
+    `img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googleusercontent.com https://i.imgur.com https://*.wikipedia.org https://*.wikimedia.org https://heidicon.ub.uni-heidelberg.de ${LEAFLET_TILE_CSP_HOSTS.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
     "font-src 'self' data:",
