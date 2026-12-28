@@ -358,6 +358,15 @@ def _is_truthy(value: Any) -> bool:
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
+def _slot_is_translatable(annotations: Any) -> bool:
+    """Whether a slot carries ``annotations: {translatable: true}`` (ADR 0003)."""
+    ann = annotations or {}
+    if "translatable" not in ann:
+        return False
+    value = ann["translatable"]
+    return _is_truthy(getattr(value, "value", value))
+
+
 def _slot_ui_overrides(slot: Any) -> dict[str, Any]:
     ann = getattr(slot, "annotations", None) or {}
     out: dict[str, Any] = {}
@@ -499,6 +508,10 @@ def build_classes(
                 field["description"] = str(desc)
             if slot_uri:
                 field["slot_uri"] = str(slot_uri)
+            # Free text that may be written in several languages (ADR 0003): the
+            # record keeps one value per language in `translations`.
+            if _slot_is_translatable(getattr(slot, "annotations", None)):
+                field["translatable"] = True
             if field_type == "relation" and isinstance(range_name, str):
                 # Default relationTo is the LinkML class; UI will use registry mapping for endpoints.
                 field["relationTo"] = range_name
@@ -777,6 +790,8 @@ def build_classes_pyyaml(
                 field["description"] = str(desc)
             if slot_uri:
                 field["slot_uri"] = str(slot_uri)
+            if _slot_is_translatable(sdef.get("annotations")):
+                field["translatable"] = True
             if field_type == "relation" and isinstance(range_name, str):
                 field["relationTo"] = range_name
                 related = linkml_to_ui.get(range_name)

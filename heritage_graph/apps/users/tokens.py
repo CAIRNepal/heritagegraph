@@ -71,6 +71,8 @@ _WRITE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ),
         (CONTRIBUTE, rf"^{_PROPOSALS}/"),
         (CONTRIBUTE, r"^stories/[^/]+/(?:played|chapters)/"),
+        (REVIEW, r"^translations/suggestions/[^/]+/(?:accept|reject)/"),
+        (CONTRIBUTE, r"^translations/suggestions/"),
     )
 )
 

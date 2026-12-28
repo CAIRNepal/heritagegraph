@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 /**
- * Assert that every locale carries exactly the same message keys.
+ * Assert that every active interface locale carries exactly the same message keys.
+ *
+ * Which locales are active comes from the language registry (tools/languages.yaml,
+ * via src/lib/languages.generated.ts). A `frozen` locale (Nepali, ADR 0003) gets
+ * no new keys: its gaps fall back to English at runtime, so they are reported
+ * as a count and do not fail the check.
  *
  * Parity is currently perfect and nothing protected it, so the first PR to add
  * an English string without its Nepali counterpart would have shipped a page
@@ -17,7 +22,16 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'messages');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIR = path.join(ROOT, 'messages');
+
+/** Interface status per locale code, read from the generated registry module. */
+async function interfaceStatus() {
+  const src = await readFile(path.join(ROOT, 'src', 'lib', 'languages.generated.ts'), 'utf8');
+  const json = src.slice(src.indexOf('= {', src.indexOf('LANGUAGE_REGISTRY')) + 2, src.lastIndexOf('}') + 1);
+  return Object.fromEntries(JSON.parse(json).languages.map((l) => [l.code, l.interface]));
+}
+const status = await interfaceStatus();
 /** The locale every other locale is compared against. */
 const BASE = 'en';
 
@@ -51,10 +65,26 @@ if (!locales[BASE]) {
 const base = locales[BASE];
 let failed = false;
 
+for (const [locale, code] of Object.entries(status)) {
+  if (code === 'active' && !locales[locale]) {
+    failed = true;
+    console.error(`\n  ${locale}: active interface language in the registry but no messages/${locale}.json`);
+  }
+}
+
 for (const [locale, keys] of Object.entries(locales)) {
   if (locale === BASE) continue;
   const missing = [...base].filter((k) => !keys.has(k)).sort();
   const extra = [...keys].filter((k) => !base.has(k)).sort();
+  if (status[locale] === 'frozen') {
+    console.log(`  ${locale}: frozen, ${missing.length} keys fall back to ${BASE}, ${extra.length} stale keys (not checked)`);
+    continue;
+  }
+  if (status[locale] !== 'active') {
+    failed = true;
+    console.error(`\n  ${locale}: messages/${locale}.json exists but the registry has no active or frozen interface language ${locale}`);
+    continue;
+  }
   if (missing.length === 0 && extra.length === 0) {
     console.log(`  ${locale}: ${keys.size} keys — parity with ${BASE}`);
     continue;

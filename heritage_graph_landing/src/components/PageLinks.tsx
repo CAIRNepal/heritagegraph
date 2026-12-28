@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Labelled } from "@/app/explore/explore-labels";
+import { T } from "@/components/T";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { pageWindow } from "@/lib/page-window";
 import { cn } from "@/lib/utils";
@@ -17,8 +19,12 @@ const cell =
 /** Page numbers as plain links, so they work without JavaScript. Matches the signed-in app's pager. */
 export function PageLinks({ page, pages, href, compact = false }: PageLinksProps) {
   if (pages <= 1) return null;
-  const step = (label: string, target: number, rel: "prev" | "next") => {
-    const text = <span className={compact ? "sr-only" : undefined}>{label}</span>;
+  const step = (label: "previous" | "next", target: number, rel: "prev" | "next") => {
+    const text = (
+      <span className={compact ? "sr-only" : undefined}>
+        <T k={`explore.pagination.${label}`} />
+      </span>
+    );
     const body = (
       <>
         {rel === "prev" && <ArrowLeft className="size-4" aria-hidden />}
@@ -41,9 +47,9 @@ export function PageLinks({ page, pages, href, compact = false }: PageLinksProps
     );
   };
   return (
-    <nav aria-label={compact ? "Pagination, top of the list" : "Pagination"}>
+    <Labelled as="nav" labelKey={compact ? "explore.pagination.topLabel" : "explore.nav.pagination"}>
       <ul className="flex w-fit divide-x border bg-background">
-        {step("Previous", page - 1, "prev")}
+        {step("previous", page - 1, "prev")}
         {!compact &&
           pageWindow(page, pages).map((slot, i) =>
             slot === "gap" ? (
@@ -54,23 +60,25 @@ export function PageLinks({ page, pages, href, compact = false }: PageLinksProps
               <li key={slot} className="hidden md:block">
                 <Link
                   href={href(slot)}
-                  aria-label={`Page ${slot}`}
                   aria-current={slot === page ? "page" : undefined}
                   className={cn(
                     cell,
                     slot === page ? "bg-primary-fill font-medium text-primary-fill-foreground" : "hover:bg-surface-high",
                   )}
                 >
-                  {slot}
+                  <span className="sr-only">
+                    <T k="explore.pagination.goTo" values={{ page: slot }} />
+                  </span>
+                  <span aria-hidden>{slot}</span>
                 </Link>
               </li>
             ),
           )}
         <li className={cn(cell, "whitespace-nowrap", !compact && "md:hidden")}>
-          Page {page} of {pages}
+          <T k="explore.pagination.page" values={{ page, total: pages }} />
         </li>
-        {step("Next", page + 1, "next")}
+        {step("next", page + 1, "next")}
       </ul>
-    </nav>
+    </Labelled>
   );
 }

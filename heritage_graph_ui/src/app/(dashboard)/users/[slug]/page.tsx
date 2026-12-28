@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale } from 'next-intl';
+import { formatDate } from '@/lib/format';
 import { getPublicApiUrl } from '@/lib/api-base';
 import React, { useCallback, useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
@@ -178,18 +180,19 @@ const SOCIAL_ICONS: Record<string, typeof Twitter> = {
   instagram: Instagram,
 };
 
-function relTime(d: string) {
+function relTime(locale: string, d: string) {
   const days = Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
   if (days === 0) return 'Today';
   if (days === 1) return 'Yesterday';
   if (days < 7) return `${days}d ago`;
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDate(locale, d);
 }
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 export default function UserProfilePage() {
+  const locale = useLocale();
   const params = useParams();
   const router = useRouter();
   const slug = params.slug as string;
@@ -827,7 +830,7 @@ export default function UserProfilePage() {
                               </div>
                             </div>
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
-                              {relTime(c.created_at)}
+                              {relTime(locale, c.created_at)}
                             </span>
                           </div>
                         ))}
@@ -869,7 +872,7 @@ export default function UserProfilePage() {
                               </p>
                             </div>
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
-                              {relTime(r.created_at)}
+                              {relTime(locale, r.created_at)}
                             </span>
                           </div>
                         ))}
@@ -909,7 +912,7 @@ export default function UserProfilePage() {
                               <p className="text-sm text-muted-foreground mt-1 line-clamp-4">{c.comment}</p>
                             </div>
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
-                              {relTime(c.created_at)}
+                              {relTime(locale, c.created_at)}
                             </span>
                           </div>
                         ))}
@@ -969,7 +972,7 @@ export default function UserProfilePage() {
                               )}
                             </div>
                             <span className="text-xs text-muted-foreground whitespace-nowrap">
-                              {relTime(a.created_at)}
+                              {relTime(locale, a.created_at)}
                             </span>
                           </div>
                         ))}

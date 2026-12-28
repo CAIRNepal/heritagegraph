@@ -37,6 +37,7 @@ import {
   IconFingerprint,
   IconLink,
   IconAlertTriangle,
+  IconLanguage,
   IconFolders,
   IconBriefcase,
   IconClipboardList,
@@ -327,6 +328,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             : []),
           ...(isReviewer
             ? [{ title: t('staleLinks'), url: '/curation/stale-links', icon: IconAlertTriangle }]
+            : []),
+          ...(isReviewer
+            ? [{ title: t('translationReview'), url: '/curation/translations', icon: IconLanguage }]
             : []),
           ...(isReviewer
             ? [{ title: t('qrContributions'), url: '/curation/qr-contributions', icon: IconQrcode }]

@@ -12,6 +12,7 @@ import { surfaceCard } from '@/lib/design';
 import { publicSparqlEndpoint, sparqlForPublicSubgraph } from '@/lib/provenance';
 import { cn } from '@/lib/utils';
 import { TypeHistogramChart, type TypeCount } from './type-histogram-chart';
+import { useFormat } from '@/hooks/use-format';
 
 /**
  * Live state of the knowledge graph, read from the public `kg/stats/` endpoint.
@@ -67,6 +68,7 @@ function Figure({
 
 export function CorpusSummary() {
   const t = useTranslations('dashboard.corpus');
+  const { number: formatCount } = useFormat();
   const [stats, setStats] = useState<KgStats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,7 +126,7 @@ export function CorpusSummary() {
   const distinctTypes = stats.type_histogram?.length ?? null;
   const typesSaturated = distinctTypes === TYPE_HISTOGRAM_LIMIT;
 
-  const format = (n: number) => n.toLocaleString();
+  const format = (n: number) => formatCount(n);
 
   // Rows arrive as SPARQL bindings with string counts; drop anything without a
   // usable type or a numeric count rather than charting a NaN.

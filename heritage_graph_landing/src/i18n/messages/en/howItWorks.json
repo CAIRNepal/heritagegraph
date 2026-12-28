@@ -1,0 +1,489 @@
+{
+  "journey": {
+    "sign-in": {
+      "title": "Sign in",
+      "actor": "You",
+      "summary": "Sign in with Google and accept the contributor terms. Reading the archive never needs an account.",
+      "steps": [
+        "Choose Sign in, then continue with Google.",
+        "Read and accept the contributor terms.",
+        "You are now a contributor."
+      ],
+      "visibility": "Nothing is created yet.",
+      "linkLabel": "Sign in"
+    },
+    "write": {
+      "title": "Write it up",
+      "actor": "You",
+      "summary": "Pick what you are adding. The form follows the heritage ontology, so each field has a clear meaning.",
+      "steps": [
+        "Choose a type: monument, festival, deity, person, guthi, ritual and more.",
+        "Fill what you know. Leave out what you do not.",
+        "Name your source. A record with no source cannot be accepted."
+      ],
+      "visibility": "Only you can see your draft.",
+      "linkLabel": "Open the contribute hub"
+    },
+    "pending": {
+      "title": "Waiting for review",
+      "actor": "The platform",
+      "summary": "On submit the record is saved as pending review and every active reviewer is notified.",
+      "steps": [
+        "Your record is saved, with a first revision and an audit entry.",
+        "Reviewers get a notification.",
+        "You can follow its status any time."
+      ],
+      "visibility": "You and reviewers. Not public.",
+      "linkLabel": "Track my contributions"
+    },
+    "review": {
+      "title": "A reviewer checks it",
+      "actor": "A reviewer",
+      "summary": "A reviewer reads your record next to its source and records a decision.",
+      "steps": [
+        "They compare what you wrote with the source you named.",
+        "They check for flags, conflicts and duplicates.",
+        "They accept, ask for changes, reject with a reason, or pass it to an expert."
+      ],
+      "visibility": "You and reviewers. Not public.",
+      "linkLabel": "See the review queue",
+      "branches": {
+        "0": {
+          "label": "Changes requested",
+          "text": "It comes back to you with notes. Edit and resubmit."
+        },
+        "1": {
+          "label": "Rejected",
+          "text": "You see the reason. It never becomes public."
+        },
+        "2": {
+          "label": "Escalated",
+          "text": "An expert curator decides."
+        }
+      }
+    },
+    "accepted": {
+      "title": "Accepted",
+      "actor": "A reviewer",
+      "summary": "Acceptance is one atomic step: the reviewed content is applied to the record and its links become accepted claims.",
+      "steps": [
+        "The record's status becomes accepted.",
+        "Links you proposed become accepted claims that cite your source.",
+        "The change is logged with who accepted it and when."
+      ],
+      "visibility": "Ready to publish."
+    },
+    "published": {
+      "title": "Public",
+      "actor": "The platform",
+      "summary": "The accepted record is projected into the public knowledge graph. It appears in browse, search, the open API and this site.",
+      "steps": [
+        "It shows on the record pages and in search.",
+        "It joins the public knowledge graph and its relations.",
+        "Later edits are staged: the published version stays live until a reviewer accepts the change."
+      ],
+      "visibility": "Everyone.",
+      "linkLabel": "Browse published records"
+    },
+    "queue": {
+      "title": "Pick from the queue",
+      "actor": "Reviewer",
+      "summary": "The queue is sorted into four lanes so the items that need care first are easy to find.",
+      "steps": [
+        "New claims: nobody has reviewed them yet.",
+        "Conflicts: two claims disagree.",
+        "Flagged: the community raised a concern.",
+        "Expiring: a review has waited more than 14 days."
+      ],
+      "visibility": "Reviewers and staff.",
+      "linkLabel": "Open the queue"
+    },
+    "read": {
+      "title": "Read in three panels",
+      "actor": "Reviewer",
+      "summary": "One workspace holds everything needed to judge a contribution, so nobody has to hunt across pages.",
+      "steps": [
+        "Context: the record, its flags, history and earlier reviews.",
+        "Submission: the proposed revision, its data and who sent it.",
+        "Decision: your verdict, feedback and any conflict resolution."
+      ],
+      "visibility": "Reviewers and staff."
+    },
+    "decide": {
+      "title": "Decide",
+      "actor": "Reviewer",
+      "summary": "Five outcomes cover the real cases. Every decision is kept in the record's history.",
+      "steps": [
+        "Accept: it is correct and sourced.",
+        "Accept with edits: right idea, small fixes made by you.",
+        "Request changes: the contributor revises.",
+        "Reject: a reason is required and shown to the contributor.",
+        "Escalate: hand it to an expert curator."
+      ],
+      "visibility": "Reviewers and staff. The contributor sees the outcome."
+    },
+    "conflict": {
+      "title": "Settle conflicts",
+      "actor": "Domain expert or curator",
+      "summary": "When two claims about the same thing disagree, an expert picks how they relate rather than deleting one.",
+      "steps": [
+        "Supersedes: the new claim replaces the old one.",
+        "Coexist: both are true, for example in different traditions.",
+        "Existing stands: the new claim is dismissed.",
+        "Refines: the new claim adds nuance.",
+        "Disputed: left open for further review."
+      ],
+      "visibility": "Reviewers and staff.",
+      "linkLabel": "Open conflicts"
+    },
+    "update": {
+      "title": "The graph updates",
+      "actor": "The platform",
+      "summary": "On accept, the public graph is updated in the same step. A rejected or withdrawn record is removed from it.",
+      "steps": [
+        "Accepted content goes live in browse, the API and the graph.",
+        "A rejected edit leaves the published version untouched.",
+        "A curator withdrawal unpublishes the record."
+      ],
+      "visibility": "Everyone, once accepted."
+    }
+  },
+  "modes": {
+    "new-record": {
+      "name": "Add a new record",
+      "purpose": "Describe a monument, festival, deity, person, guthi, ritual or another kind of heritage subject from scratch.",
+      "suits": "Anyone with a source in hand.",
+      "outcome": "A pending record that a reviewer checks before it goes public.",
+      "linkLabel": "Start a record"
+    },
+    "improve": {
+      "name": "Improve an existing record",
+      "purpose": "Fix or extend something already published: a date, a name, a missing description.",
+      "suits": "Anyone who spots a gap or an error.",
+      "outcome": "A staged revision. The published version stays live until a reviewer accepts yours.",
+      "linkLabel": "Find a record to improve"
+    },
+    "connect": {
+      "name": "Connect two records",
+      "purpose": "Say how two records relate, such as a temple dedicated to a deity, with the source and how sure you are.",
+      "suits": "Researchers and anyone who knows the links.",
+      "outcome": "A relationship claim. Once accepted it shows on both records.",
+      "linkLabel": "Propose a link"
+    },
+    "duplicate": {
+      "name": "Flag a duplicate",
+      "purpose": "Tell us that two records describe the same subject so they can be reconciled.",
+      "suits": "Anyone browsing who notices a repeat.",
+      "outcome": "A proposal for reviewers. Records are never merged silently.",
+      "linkLabel": "Propose a match"
+    },
+    "dataset": {
+      "name": "Upload a dataset",
+      "purpose": "Send many records at once as one Turtle (.ttl) file, with its licence and the institution to credit.",
+      "suits": "Museums, archives, universities and research projects.",
+      "outcome": "An automatic validation report, then a moderator's decision. Approved records credit your institution and licence.",
+      "linkLabel": "Upload a file"
+    },
+    "qr": {
+      "name": "Scan a QR code on site",
+      "purpose": "Standing at a monument, scan the code printed there and leave a short note about what you see or know.",
+      "suits": "Visitors and local residents. No account needed.",
+      "outcome": "A note in the reviewers' queue. A reviewer can promote it into a proper record draft."
+    },
+    "project": {
+      "name": "Work as a project",
+      "purpose": "Organise a group effort, such as a class or a community survey, and send its contributions together.",
+      "suits": "Teams, schools and community groups.",
+      "outcome": "Project submissions get their own review queue.",
+      "linkLabel": "Start a project"
+    }
+  },
+  "roles": {
+    "visitor": {
+      "name": "Visitor",
+      "summary": "Reads the archive and uses the open data.",
+      "can": [
+        "Browse, search and save records",
+        "Use the public API",
+        "Leave a site note by QR code"
+      ],
+      "how": "Nothing to do. No account needed."
+    },
+    "contributor": {
+      "name": "Contributor",
+      "summary": "Adds and improves records.",
+      "can": [
+        "Submit, edit and track your own contributions",
+        "Propose links and duplicates",
+        "Upload datasets and run projects"
+      ],
+      "how": "Sign in with Google and accept the terms. Every signed-in person is a contributor."
+    },
+    "community-reviewer": {
+      "name": "Community reviewer",
+      "summary": "Checks new contributions against their sources.",
+      "can": [
+        "Work the review queue",
+        "Accept, request changes, reject or escalate",
+        "Flag concerns"
+      ],
+      "how": "Send a reviewer request with a short note on your background. Staff or an expert curator decides."
+    },
+    "domain-expert": {
+      "name": "Domain expert",
+      "summary": "A reviewer with subject expertise, trusted with harder calls.",
+      "can": [
+        "Everything a community reviewer does",
+        "Override confidence",
+        "Resolve conflicts between claims",
+        "Moderate datasets"
+      ],
+      "how": "Appointed by an expert curator, with your areas of expertise recorded."
+    },
+    "expert-curator": {
+      "name": "Expert curator",
+      "summary": "Stewards the review community.",
+      "can": [
+        "Everything a domain expert does",
+        "Assign and change reviewer roles",
+        "Decide escalated items",
+        "Withdraw a published record"
+      ],
+      "how": "Appointed by an admin or another expert curator."
+    },
+    "moderator": {
+      "name": "Moderator",
+      "summary": "Guards bulk imports and the shape of the ontology.",
+      "can": [
+        "Approve or reject dataset uploads",
+        "Retry a failed import",
+        "Manage ontology extension proposals"
+      ],
+      "how": "Given automatically with the domain expert or expert curator role, or granted by an admin."
+    },
+    "admin": {
+      "name": "Admin",
+      "summary": "Runs the platform and its people.",
+      "can": [
+        "Everything above",
+        "Manage users and roles",
+        "Operate the deployment"
+      ],
+      "how": "Appointed by CAIR-Nepal. There is no application."
+    }
+  },
+  "paths": {
+    "reviewer": {
+      "title": "Become a reviewer",
+      "intro": "Reviewing is open to anyone who can read a source carefully. You apply, and a person decides.",
+      "steps": {
+        "0": {
+          "title": "Sign in",
+          "text": "You need a contributor account first."
+        },
+        "1": {
+          "title": "Send a request",
+          "text": "Open the reviewer request page and say a little about your background and interests. You can withdraw it later."
+        },
+        "2": {
+          "title": "Staff decide",
+          "text": "Staff or an expert curator reads your note and approves or declines it. The request page shows where it stands."
+        },
+        "3": {
+          "title": "Start as a community reviewer",
+          "text": "Your role carries the areas you know. The review queue and tools open to you."
+        }
+      },
+      "linkLabel": "Request reviewer access"
+    },
+    "moderator": {
+      "title": "Become a moderator",
+      "intro": "Moderators protect bulk imports, so the role is granted rather than requested.",
+      "steps": {
+        "0": {
+          "title": "Review well",
+          "text": "Build a record as a reviewer in the areas you know."
+        },
+        "1": {
+          "title": "Get recommended",
+          "text": "An expert curator can raise you to domain expert, which includes moderation."
+        },
+        "2": {
+          "title": "Role assigned",
+          "text": "The curator sets your role and areas of expertise on the Users page of the platform admin."
+        }
+      },
+      "linkLabel": "Platform admin (curators and admins)"
+    },
+    "admin": {
+      "title": "Become an admin",
+      "intro": "Admins hold the keys to users, data and deployment, so the post is appointed by CAIR-Nepal.",
+      "steps": {
+        "0": {
+          "title": "Appointed by CAIR-Nepal",
+          "text": "There is no public form and no way to request admin access."
+        },
+        "1": {
+          "title": "Granted by an existing admin",
+          "text": "An admin gives the person staff access, which is what makes someone an admin."
+        },
+        "2": {
+          "title": "Set up for the work",
+          "text": "The new admin is given the curator role and groups they need to run reviews and users."
+        }
+      }
+    }
+  },
+  "trust": {
+    "0": {
+      "title": "Nothing is public until a reviewer accepts it",
+      "text": "Pending, rejected and withdrawn records stay out of browse, the API and the graph."
+    },
+    "1": {
+      "title": "Every record needs a source",
+      "text": "A record that names no source cannot be accepted."
+    },
+    "2": {
+      "title": "Edits never overwrite in place",
+      "text": "A change to a published record is staged. The version you can read stays live until the change is accepted."
+    },
+    "3": {
+      "title": "Sensitive knowledge is withheld",
+      "text": "Datasets flagged as containing restricted ritual detail, personal data or exact locations of at-risk sites cannot be published."
+    },
+    "4": {
+      "title": "Disagreement is kept, not erased",
+      "text": "When claims conflict, reviewers record how they relate and keep the history."
+    }
+  },
+  "hero": {
+    "title": "How HeritageGraph works",
+    "lead": "Anyone can read the archive. Anyone who signs in can add to it. Nothing becomes public until a reviewer has checked it against a source.",
+    "navLabel": "Where to start",
+    "read": {
+      "title": "I want to read",
+      "text": "Browse the published records."
+    },
+    "add": {
+      "title": "I want to add what I know",
+      "text": "Seven ways to contribute."
+    },
+    "review": {
+      "title": "I want to review",
+      "text": "How checking works, and how to join."
+    }
+  },
+  "journeySection": {
+    "title": "From what you know to a public record",
+    "lead": "Follow one contribution from sign-in to publication. Pick any step to read it, or let it play.",
+    "label": "A contribution's journey",
+    "marker": "Your record"
+  },
+  "ways": {
+    "title": "Seven ways to contribute",
+    "lead": "Pick the one that fits what you have. All of them end in the same review, so the standard is the same whichever door you use.",
+    "signIn": "Sign-in needed",
+    "noAccount": "No account needed",
+    "suits": "Suits",
+    "youGet": "You get",
+    "qrHint": "Scan the code printed at a participating site."
+  },
+  "reviewing": {
+    "title": "How a reviewer checks a contribution",
+    "lead": "Reviewers are the reason you can trust a record. They work from one queue and one workspace, and every decision is kept in the record’s history.",
+    "label": "A reviewer's journey",
+    "marker": "The review",
+    "workspaceTitle": "The review workspace",
+    "workspaceLead": "Three panels sit side by side, so the source, the claim and the verdict are in view together.",
+    "panels": {
+      "0": {
+        "title": "Context",
+        "text": "Record, flags, history"
+      },
+      "1": {
+        "title": "Submission",
+        "text": "Proposed data, who sent it"
+      },
+      "2": {
+        "title": "Decision",
+        "text": "Verdict and feedback"
+      }
+    },
+    "openWorkspace": "Open the review workspace",
+    "moderatorsTitle": "Moderators run the bulk queues",
+    "queues": {
+      "0": {
+        "title": "Dataset uploads",
+        "text": "Read the validation report, check licence, labels and duplicates, then approve or reject with a reason."
+      },
+      "1": {
+        "title": "Site notes from QR codes",
+        "text": "Read a visitor's note and promote it into a draft record, or decline it."
+      },
+      "2": {
+        "title": "Ontology extensions",
+        "text": "Review proposals to add new kinds of records or fields, then publish the approved ones."
+      }
+    }
+  },
+  "rolesSection": {
+    "title": "Who can do what",
+    "lead": "Seven roles, each adding trust and responsibility to the one before. You can ask for the first three. The rest are appointed.",
+    "appointed": "Appointed",
+    "open": "Open to you"
+  },
+  "become": {
+    "title": "Taking on more",
+    "lead": "The three paths up, and what each one asks of you."
+  },
+  "trustSection": {
+    "title": "The rules that keep it trustworthy"
+  },
+  "start": {
+    "title": "Ready to take part?",
+    "lead": "Start with one record you know well. A good source matters more than a long entry.",
+    "contribute": "Start contributing",
+    "reviewer": "Request reviewer access",
+    "browse": "Browse records"
+  },
+  "ui": {
+    "stepOf": "Step {current} of {total}",
+    "pause": "Pause",
+    "play": "Play",
+    "whoCanSee": "Who can see it: ",
+    "otherOutcomes": "Other outcomes"
+  },
+  "scene": {
+    "continueGoogle": "Continue with Google",
+    "acceptTerms": "I accept the terms",
+    "contributor": "Contributor",
+    "sourceCited": "Source cited",
+    "pendingReview": "Pending review",
+    "source": "Source",
+    "accepted": "ACCEPTED",
+    "browse": "Browse",
+    "openApi": "Open API",
+    "graph": "Graph",
+    "lanes": {
+      "0": "New",
+      "1": "Conflicts",
+      "2": "Flagged",
+      "3": "Expiring"
+    },
+    "yours": "Yours to review",
+    "context": "Context",
+    "submission": "Submission",
+    "decision": "Decision",
+    "decide": {
+      "0": "Accept",
+      "1": "Accept with edits",
+      "2": "Request changes",
+      "3": "Reject",
+      "4": "Escalate"
+    },
+    "claimA": "Claim A",
+    "claimB": "Claim B",
+    "coexist": "Coexist",
+    "bothKept": "Both kept, with how they relate"
+  }
+}

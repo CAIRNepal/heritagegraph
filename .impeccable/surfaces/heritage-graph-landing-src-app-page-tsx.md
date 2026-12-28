@@ -2,25 +2,23 @@
 version: 1
 slug: "heritage-graph-landing-src-app-page-tsx"
 primary_target: "heritage_graph_landing/src/app/page.tsx"
-related_targets: ["heritage_graph_ui/src/app/globals.css","heritage_graph_landing/src/app/globals.css"]
+related_targets: ["heritage_graph_landing/src/app/globals.css"]
 ---
 
-# Platform theme: HeritageGraph brand sheet
+# Landing homepage: the World Heritage Tree
 
-Scope: the shared visual system of both apps (landing `heritage_graph_landing`, curator `heritage_graph_ui`): tokens, fonts, logo, favicon. Modes: landing is Persuade/Read, curator app is Operate. Layouts and copy unchanged.
-
-Source: the brand sheet image and horizontal logo the user supplied (.cursor/delme/image.png, Horizontal2x.png). Confirmed answers: crimson does action work with teal ink; dark mode on Night Teal; Jost UI + Cormorant Garamond display.
+Scope: `heritage_graph_landing` home route. Mode: Persuade/Experience (public visitors meet the graph as a living tree). Inherits the platform theme (ivory and Night Teal grounds, `--ink` silhouettes, crimson for things that act, Jost and Cormorant SemiBold, square corners, hairlines). Spec: the user's plan "World heritage tree homepage cluster slider plan" (2026-12-23), phase 1: tree SVG, slider, list view, deep links, graft chips with placeholder cards. Redesign agreed on Discord.
 
 ## Direction contract
 
-THESIS: One graph, two heritages. Crimson (tangible, "Heritage") and gold (intangible) meet at a teal hub ("Graph"); the theme refuses the previous neutral-black and oxblood archive look.
+THESIS: The homepage is one ink banyan: eleven geographic clusters as equal branches, twelve documented grafts drawn as crimson lines between them. It refuses the hero-plus-card-rails landing; the tree is the first thing a visitor sees and moves through.
 
-OWN-WORLD: Ivory #F7F3EA ground, Night Teal #0C2B31 ink and dark ground, Graph Teal #0E3B43 hero bands, Heritage Crimson #9E2B25 for buttons, links, focus and selection, Temple Gold #C79A3B only for accents and marks. Cormorant Garamond SemiBold display (headings, decks text-xl and up), Jost body, prose and tracked labels. Hairlines, flat, square geometry (unchanged).
+OWN-WORLD: Ivory paper (Night Teal at night) ground; tree in `--ink` only, drawn as tapered brush polygons (ink-sketch technique: swelling, tapering strokes, broken outlines, stipple leaves, fine aerial-root strokes, a rough displacement filter); inactive branches at 20% ink, the active branch at full ink. Crimson (`--primary`) appears only on grafts, knots and graft chips: solid 2px for exchange, dashed 6/4 for conquest or enslavement, ring knot inside one branch. Square hairline label plates with live text; one silhouette figure per branch tip.
 
-STORY: A visitor sees the brand mark and two-tone wordmark, recognises HeritageGraph, reads in calm ivory/teal, and acts through crimson controls.
+STORY: A visitor sees the whole tree, searches or picks a branch, glides to it, reads two sentences, follows a graft chip to the branch it joins, and learns that cultures grew into one another.
 
-FIRST VIEWPORT: Unchanged composition; header carries the ring symbol plus crimson/teal wordmark; hero heading in Cormorant; search submit in teal; primary actions (Curator access, Sign in, Ask) crimson; featured band in Graph Teal.
+FIRST VIEWPORT: A compact band with the h1 and the search box on top (search stays the primary action), then a full-width stage: the tree in the left two-thirds, the slide panel (cluster name, own-language names, intro, graft chips, Explore action) in the right third. Prev and Next arrows with twelve named dots under it, "Tour the tree" and "View as list" toggles. On phones: a scrollable branch tab strip, the tree above, the text below.
 
-FORM: seed: none (pinned) — "This picture has every detail that you need for the theme. I want to migrate the theme of our platform to this".
+FORM: seed: none (pinned) — "Use this pdf for details" (the World Heritage Tree plan) plus the supplied banyan reference image; signature interaction: camera glide along the tree to the chosen branch (about 900 ms; cross-fade with reduced motion).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

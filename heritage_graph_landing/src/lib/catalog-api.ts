@@ -65,6 +65,10 @@ export interface ApiCard {
   /** The name in the record's own language, when it differs from ``name``. */
   name_local?: string;
   name_local_lang?: string;
+  /** Names by BCP-47 tag (ADR 0003); absent from backends older than the language registry. */
+  labels?: Record<string, string>;
+  /** The registered tag of the record's own text ("ota" for Ottoman Turkish); empty when not stated. */
+  content_language?: string;
   summary: string;
   type: string;
   location: string;
@@ -116,7 +120,11 @@ export interface ApiRelation {
 
 export interface ApiRecord extends ApiCard {
   labels: Record<string, string>;
+  /** Published translations, `{field: {lang: text}}`. */
+  translations?: Record<string, Record<string, string>>;
   paragraphs: string[];
+  /** The narrative in each language that has a published translation, each paragraph tagged with its language. */
+  paragraphs_by_language?: Record<string, { text: string; lang: string }[]>;
   facts: { label: string; value: string }[];
   coordinates: { lat: number; lng: number } | null;
   media: ApiImage[];

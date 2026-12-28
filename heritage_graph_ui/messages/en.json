@@ -197,7 +197,8 @@
     "openMenu": "Open menu",
     "curatorWordmark": "Curator",
     "language": "Language",
-    "accountMenu": "Account menu for {name}"
+    "accountMenu": "Account menu for {name}",
+    "translationReview": "Translation review"
   },
   "user": {
     "home": "Home",
@@ -2990,5 +2991,75 @@
     "revoked": "Access revoked.",
     "confirmTitle": "Revoke this sign-in?",
     "confirmDescription": "The tool using it will stop working at once."
+  },
+  "contributeLanguage": {
+    "recordLanguage": "Language of this record's text",
+    "recordLanguageDefault": "English (default)",
+    "recordLanguageHelp": "The language you write the fields below in. Choose it when it is not English, for example Nepali, Turkish or Ottoman Turkish.",
+    "chipsLabel": "Other languages for {field}",
+    "alsoIn": "Also in",
+    "filled": "has text",
+    "removeConfirm": "Remove the {language} text you entered?",
+    "fieldIn": "{field} in {language}",
+    "placeholder": "Write it in {language}"
+  },
+  "translationReview": {
+    "eyebrow": "Curation",
+    "title": "Translation review",
+    "description": "People and machine drafts propose translations of published records. Nothing is published until a reviewer accepts it, and you cannot decide a suggestion you made yourself.",
+    "filterLabel": "Show suggestions",
+    "filters": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "loading": "Loading…",
+    "count": "{count, plural, =0 {No suggestions} one {# suggestion} other {# suggestions}}",
+    "loadError": "Could not load the translation queue.",
+    "retry": "Try again",
+    "empty": {
+      "pending": "Nothing is waiting for review.",
+      "other": "No suggestions here."
+    },
+    "fields": {
+      "description": "Description",
+      "note": "Note",
+      "traditional_role": "Traditional role",
+      "role_duty": "Role and duty",
+      "succession_rule": "Succession rule",
+      "route_description": "Route description"
+    },
+    "source": "Record text",
+    "suggested": "Suggested translation",
+    "origin": {
+      "human": "Contributor",
+      "machine": "Machine draft ({engine})"
+    },
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "lengthWarning": "The translation is much shorter or longer than the original. Check that nothing is missing or added.",
+    "suggestedBy": "Suggested by {name} on {date}",
+    "decidedBy": "{status} by {name} on {date}",
+    "unknownUser": "an unknown user",
+    "noteLabel": "Note for the record (optional)",
+    "notePlaceholder": "Why you accepted or rejected it",
+    "ownHint": "You suggested this, so another reviewer has to decide it.",
+    "accept": "Accept and publish",
+    "reject": "Reject",
+    "working": "Working…",
+    "acceptedToast": "Translation accepted and published.",
+    "rejectedToast": "Suggestion rejected.",
+    "errors": {
+      "own_suggestion": "Another reviewer has to decide your own suggestion.",
+      "source_changed": "The record's text changed after this was suggested. Reject it and suggest the translation again.",
+      "not_pending": "Someone else already decided this suggestion. Reload the list.",
+      "forbidden": "Only reviewers can decide a translation.",
+      "not_found": "This suggestion no longer exists.",
+      "generic": "Could not save your decision. Try again."
+    }
   }
 }

@@ -2451,11 +2451,15 @@ slots:
     slot_uri: heritageGraph:routeDescription
     range: string
     description: "Text description of the procession route"
+    annotations:
+      translatable: true
 
   name:
     slot_uri: rdfs:label
     range: string
     description: "Primary name or label"
+    annotations:
+      translatable: true
 
   is_component_of:
     slot_uri: crm:P46i_forms_part_of
@@ -2468,6 +2472,8 @@ slots:
     range: string
     multivalued: true
     description: "Free-text note (description, reason, verification notes)"
+    annotations:
+      translatable: true
 
     # ============================================================================
   # LIVING GODDESS (KUMARI) SLOTS
@@ -3114,6 +3120,8 @@ slots:
     slot_uri: heritageGraph:traditionalRole
     range: string
     description: "Hereditary occupation or ritual duty"
+    annotations:
+      translatable: true
 
   # --- CONDITION ASSESSMENT ---
 
@@ -3712,6 +3720,8 @@ slots:
     slot_uri: heritageGraph:roleDuty
     range: string
     description: "The ritual duty held (e.g. building the festival chariot, performing the daily worship)."
+    annotations:
+      translatable: true
   duty_for:
     slot_uri: heritageGraph:dutyFor
     range: RitualEvent
@@ -3725,6 +3735,8 @@ slots:
     slot_uri: heritageGraph:successionRule
     range: string
     description: "Rule by which the duty passes on (e.g. eldest son of the lineage; within the caste group)."
+    annotations:
+      translatable: true
   succeeds:
     slot_uri: heritageGraph:succeeds
     range: HereditaryRoleTenure
@@ -3816,6 +3828,8 @@ slots:
     slot_uri: schema:description
     range: string
     description: "Long-form narrative description"
+    annotations:
+      translatable: true
 
   has_provenance_assertion:
     slot_uri: heritageGraph:has_provenance_assertion

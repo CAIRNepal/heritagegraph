@@ -8,7 +8,8 @@ export interface EntityPageChip {
 
 export interface HeaderSectionData {
   name: string;
-  alternate_names: { lang: string; value: string }[];
+  /** Names in other content languages; `dir` comes from the language registry (rtl for Ottoman). */
+  alternate_names: { lang: string; dir?: 'ltr' | 'rtl'; value: string }[];
   domain: string | null;
   chips: EntityPageChip[];
 }

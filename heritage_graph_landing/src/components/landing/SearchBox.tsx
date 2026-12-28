@@ -4,8 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
 
+import { useT } from "@/lib/use-t";
+
 export function SearchBox() {
   const router = useRouter();
+  const t = useT("home");
   const [query, setQuery] = useState("");
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -26,15 +29,15 @@ export function SearchBox() {
         name="q"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search the collection"
-        aria-label="Search the archive"
+        placeholder={t("search.placeholder")}
+        aria-label={t("search.label")}
         className="min-w-0 flex-1 bg-transparent px-3 py-3.5 outline-none placeholder:text-muted-foreground"
       />
       <button
         type="submit"
         className="label-caps m-1.5 bg-foreground px-5 py-2.5 text-background hover:bg-primary-container hover:text-primary-fill-foreground"
       >
-        Search
+        {t("search.submit")}
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
@@ -83,6 +84,7 @@ function getTierFromScore(score: number): TierType {
 }
 
 export default function LeaderboardPage() {
+  const { number } = useFormat();
   const t = useTranslations('leaderboard');
   const [data, setData] = useState<LeaderboardEntry[]>([]);
   const tList = useTranslations('list');
@@ -214,7 +216,7 @@ export default function LeaderboardPage() {
                   <stat.icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stat.value.toLocaleString()}</p>
+                  <p className="text-2xl font-bold">{number(stat.value)}</p>
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
                 </div>
               </div>

@@ -281,10 +281,11 @@ def _target_model_class(relation_to: str) -> Any:
 
 
 def _default_language() -> str:
-    """Optional BCP-47 language tag applied to natural-language labels.
+    """BCP-47 tag for natural-language text whose language the record does not state.
 
-    Off by default — set ``RDF_DEFAULT_LANGUAGE`` (e.g. ``"ne"`` or ``"en"``)
-    to emit ``rdfs:label`` as a language-tagged literal instead of a plain one.
+    ``RDF_DEFAULT_LANGUAGE`` (default ``ne-Latn``, romanised Nepali). Set it to
+    an empty string to emit such text as plain literals instead. A record's own
+    ``content_language`` always wins (ADR 0003).
     """
     from django.conf import settings
 
@@ -297,20 +298,34 @@ def _label_literal(text: str) -> tuple[str, str]:
     return (text, f"@{lang}") if lang else (text, "")
 
 
+def _own_text_literal(instance: Any, text: str, *, is_label: bool = True) -> tuple[str, str]:
+    """A literal for the record's own text, tagged with its ``content_language``.
+
+    When the record states no language, a label takes the corpus default
+    (romanised names, ``RDF_DEFAULT_LANGUAGE``) and prose stays a plain
+    literal: notes are not romanised Nepali.
+    """
+    import languages
+
+    own = languages.canonical(getattr(instance, "content_language", "") or "")
+    if own:
+        return (text, f"@{own}")
+    return _label_literal(text) if is_label else (text, "")
+
+
 def _language_labels(instance: Any, label: str) -> tuple[tuple[str, str], list[tuple[str, str]]]:
     """The main label and any further per-language labels a record carries.
 
-    `labels` holds labels whose language is known (authority imports). When the
-    record's name is its English label it is tagged @en, not the corpus default:
-    "Pashupatinath Temple" is English, not romanised Nepali.
+    `labels` holds labels whose language is known. When the record's name is
+    one of them it takes that tag ("Pashupatinath Temple" is English, not
+    romanised Nepali); otherwise it takes the record's ``content_language``,
+    then the corpus default.
     """
-    labels = {
-        str(k): str(v).strip()
-        for k, v in (getattr(instance, "labels", None) or {}).items()
-        if v and str(v).strip()
-    }
+    import languages
+
+    labels = languages.clean_map(getattr(instance, "labels", None))
     main_lang = next((lang for lang, text in labels.items() if text == label), None)
-    main = (label, f"@{main_lang}") if main_lang else _label_literal(label)
+    main = (label, f"@{main_lang}") if main_lang else _own_text_literal(instance, label)
     others = [(text, f"@{lang}") for lang, text in sorted(labels.items()) if lang != main_lang]
     return main, others
 
@@ -435,12 +450,43 @@ def build_entity_projection(
                 triples.append(_Triple(subject_uri, slot_uri_full, obj_uri, None))
             continue
 
+        if field.get("translatable") and slot_uri_full != RDF_PREFIXES["rdfs"] + "label":
+            triples.extend(
+                _Triple(subject_uri, slot_uri_full, None, lit)
+                for lit in _translatable_literals(instance, fk, raw)
+            )
+            continue
+
         lit = _literal_for_registry_field(str(ft), raw)
         if not lit:
             continue
         triples.append(_Triple(subject_uri, slot_uri_full, None, lit))
 
     return triples, predicates
+
+
+def _translatable_literals(instance: Any, field_key: str, raw: Any) -> list[tuple[str, str]]:
+    """Language-tagged literals for a translatable slot (ADR 0003).
+
+    The record's own value is tagged with its ``content_language`` (or the
+    default); each entry in ``translations[field_key]`` becomes its own
+    ``"text"@lang`` literal. A translation in the own value's language is skipped.
+    """
+    import languages
+
+    out: list[tuple[str, str]] = []
+    own = str(raw).strip() if raw is not None else ""
+    own_tag = ""
+    if own:
+        lit = _own_text_literal(instance, own, is_label=False)
+        out.append(lit)
+        own_tag = lit[1].removeprefix("@")
+    per_lang = languages.clean_map(((getattr(instance, "translations", None) or {}).get(field_key)))
+    for tag, text in sorted(per_lang.items()):
+        if tag == own_tag:
+            continue
+        out.append((text, f"@{tag}"))
+    return out
 
 
 def sparql_insert_for_triples(

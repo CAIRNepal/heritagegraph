@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 interface SectionFrameProps {
   id: string;
-  title: string;
+  title: React.ReactNode;
   aside?: string;
   className?: string;
   children: React.ReactNode;

@@ -79,6 +79,7 @@ import {
 } from "@/lib/ontology/form-graph";
 import { OntologyFormGraphPreview } from "@/components/ontology-form/form-graph-preview";
 import { OntologyFormPreviewCard } from "@/components/ontology-form/preview-card";
+import { FieldLanguageChips, RecordLanguageField } from "@/components/ontology-form/language-fields";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Sparkles } from "lucide-react";
@@ -270,8 +271,10 @@ function FieldRenderer({
         <div className="space-y-1">
           {labelEl}
           {descEl}
+          {/* dir="auto": Ottoman typed in Arabic script runs right-to-left (ADR 0003). */}
           <Textarea
             id={id}
+            dir="auto"
             value={value || ""}
             onChange={(e) => onChange(field.key, e.target.value)}
             placeholder={field.placeholder}
@@ -801,6 +804,7 @@ function FieldRenderer({
           {descEl}
           <Input
             id={id}
+            dir="auto"
             value={value || ""}
             onChange={(e) => onChange(field.key, e.target.value)}
             placeholder={field.placeholder}
@@ -878,6 +882,20 @@ export default function OntologyForm({
     Boolean((session as { accessToken?: string } | null)?.accessToken) &&
     ontologyClass.apiEndpoint.startsWith("/cidoc/");
   const [formData, setFormData] = useState<Record<string, any>>({});
+
+  /** Fields whose text can also be given in other languages (ADR 0003). `name` lives in `labels`. */
+  const canTranslate = (field: OntologyField) =>
+    Boolean(field.translatable) &&
+    !field.multivalued &&
+    (field.type === "text" || field.type === "textarea");
+  const languageValues = (field: OntologyField): Record<string, string> =>
+    (field.key === "name" ? formData.labels : formData.translations?.[field.key]) ?? {};
+  const setLanguageValues = (field: OntologyField, next: Record<string, string>) =>
+    setFormData((prev) =>
+      field.key === "name"
+        ? { ...prev, labels: next }
+        : { ...prev, translations: { ...(prev.translations ?? {}), [field.key]: next } },
+    );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -2239,6 +2257,13 @@ export default function OntologyForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {sortedFields.some(canTranslate) ? (
+              <RecordLanguageField
+                value={formData.content_language ?? ""}
+                onChange={(next) => updateField("content_language", next)}
+                disabled={!isSignedIn}
+              />
+            ) : null}
             {visibleSortedFields.map((field) => (
               <div
                 key={field.key}
@@ -2262,6 +2287,16 @@ export default function OntologyForm({
                 getFullFormRelationHref={getFullFormRelationHref}
                 apiBaseUrl={baseUrl}
               />
+              {canTranslate(field) ? (
+                <FieldLanguageChips
+                  fieldLabel={field.label}
+                  recordLanguage={formData.content_language ?? ""}
+                  values={languageValues(field)}
+                  onChange={(next) => setLanguageValues(field, next)}
+                  multiline={field.type === "textarea"}
+                  disabled={!isSignedIn}
+                />
+              ) : null}
               </div>
             ))}
             {visibleSortedFields.length === 0 ? (
@@ -2444,6 +2479,13 @@ export default function OntologyForm({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
+              {currentSectionIndex === 0 && sortedFields.some(canTranslate) ? (
+                <RecordLanguageField
+                  value={formData.content_language ?? ""}
+                  onChange={(next) => updateField("content_language", next)}
+                  disabled={!isSignedIn}
+                />
+              ) : null}
               {currentSectionFields.map((field) => (
                 <div
                   key={field.key}
@@ -2467,6 +2509,16 @@ export default function OntologyForm({
                     getFullFormRelationHref={getFullFormRelationHref}
                     apiBaseUrl={baseUrl}
                   />
+                  {canTranslate(field) ? (
+                    <FieldLanguageChips
+                      fieldLabel={field.label}
+                      recordLanguage={formData.content_language ?? ""}
+                      values={languageValues(field)}
+                      onChange={(next) => setLanguageValues(field, next)}
+                      multiline={field.type === "textarea"}
+                      disabled={!isSignedIn}
+                    />
+                  ) : null}
                 </div>
               ))}
               {currentSectionFields.length === 0 && (

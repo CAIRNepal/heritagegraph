@@ -16,6 +16,7 @@ const translators = new Map<string, unknown>();
 /** `vi.mock("next-intl", ...)` body with the real formatter, for components that use plurals or `t.rich`. */
 export function nextIntlMock() {
   return {
+    useLocale: () => "en",
     useTranslations: (namespace: string) => {
       if (!translators.has(namespace)) {
         translators.set(namespace, createTranslator({ locale: "en", messages: en, namespace: namespace as never }));

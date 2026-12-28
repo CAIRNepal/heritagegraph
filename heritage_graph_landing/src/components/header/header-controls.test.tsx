@@ -42,13 +42,26 @@ describe("LanguageToggle", () => {
     expect(ne.getAttribute("aria-pressed")).toBe("true");
     expect(getLanguage()).toBe("ne");
   });
+
+  it("switches the interface to Turkish and relabels itself", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <LanguageToggle />
+        <SavedLink />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Türkçe" }));
+    expect(getLanguage()).toBe("tr");
+    expect(screen.getByRole("group", { name: "Dil" })).toBeTruthy();
+  });
 });
 
 describe("Header", () => {
-  it("has a logo home link, sign-in link and the menu button", () => {
+  it("has a logo home link, curator link and the menu button", () => {
     render(<Header />);
     expect(screen.getByRole("link", { name: /heritagegraph home/i }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("link", { name: /sign in/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /curator access/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /open menu/i })).toBeTruthy();
   });
 

@@ -19,6 +19,11 @@ export function dataApiPath(...segments: string[]): string {
   return join(getPublicApiUrl(), "api", "v1", "data", ...segments);
 }
 
+/** Browser-facing translation review routes (`/api/v1/translations/...`). */
+export function translationsApiPath(...segments: string[]): string {
+  return join(getPublicApiUrl(), "api", "v1", "translations", ...segments);
+}
+
 /** Browser-facing CIDOC routes (`/api/v1/cidoc/...`). */
 export function cidocApiPath(...segments: string[]): string {
   return join(getPublicApiUrl(), "api", "v1", "cidoc", ...segments);

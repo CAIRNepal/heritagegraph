@@ -1,6 +1,7 @@
 "use client";
 
 import { ClientPagedList } from "@/components/client-paged-list";
+import { useFormat } from "@/hooks/use-format";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -76,13 +77,14 @@ const TRANSITION_VARIANT: Record<string, "default" | "outline" | "destructive"> 
 };
 
 function CommentThread({ comment, depth = 0 }: { comment: ProjectCommentRow; depth?: number }) {
+  const { date } = useFormat();
   return (
     <div className={depth > 0 ? "ml-6 border-l border-primary/30 dark:border-primary/30 pl-4" : ""}>
       <div className={`${glassCard} p-3 mb-2`}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-xs font-medium">{comment.user.username}</span>
           <span className="text-[10px] text-muted-foreground">
-            {new Date(comment.created_at).toLocaleDateString()}
+            {date(comment.created_at)}
           </span>
         </div>
         <p className="text-sm text-foreground/90 whitespace-pre-wrap">{comment.comment}</p>
@@ -95,6 +97,7 @@ function CommentThread({ comment, depth = 0 }: { comment: ProjectCommentRow; dep
 }
 
 export default function ProjectDetailPage() {
+  const { date } = useFormat();
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const {
@@ -497,7 +500,7 @@ export default function ProjectDetailPage() {
                   <span className="text-muted-foreground ml-1">{a.action.replace(/_/g, " ")}</span>
                 </div>
                 <span className="text-xs text-muted-foreground shrink-0">
-                  {new Date(a.created_at).toLocaleDateString()}
+                  {date(a.created_at)}
                 </span>
               </div>
                   ))}

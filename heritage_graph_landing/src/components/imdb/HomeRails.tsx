@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Poster } from "@/components/imdb/Poster";
+import { TLabelled } from "@/components/landing/LocalizedBits";
+import { T } from "@/components/T";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { CATEGORIES_IN_ORDER, type RecordCard } from "@/lib/heritage-record";
 import { dayNumber, imagesFirst, selectHomeRails, type HomeRail } from "@/lib/home-rails";
@@ -8,14 +10,20 @@ import { recordSource } from "@/lib/record-source-instance";
 
 type RailProps = Omit<HomeRail, "key">;
 
-function Rail({ title, subtitle, items, href }: RailProps) {
+function Rail({ titleKey, subtitleKey, items, href }: RailProps) {
   if (items.length === 0) return null;
   return (
     <section className="mx-auto max-w-7xl px-5 pb-10 md:px-8 md:pb-12">
       <Link href={href} className="group mb-4 flex items-center gap-3 border-l-4 border-accent pl-3">
-        <h2 className="text-2xl group-hover:underline md:text-3xl">{title}</h2>
+        <h2 className="text-2xl group-hover:underline md:text-3xl">
+          <T k={titleKey} />
+        </h2>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
-        {subtitle && <span className="hidden text-sm text-muted-foreground sm:inline">{subtitle}</span>}
+        {subtitleKey && (
+          <span className="hidden text-sm text-muted-foreground sm:inline">
+            <T k={subtitleKey} />
+          </span>
+        )}
       </Link>
       <ul className="flex snap-x gap-4 overflow-x-auto pb-3">
         {items.map((r) => (
@@ -66,8 +74,10 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
             </p>
           )}
         </div>
-        <aside aria-label="Up next" className="hidden md:block">
-          <h2 className="label-caps mb-3 opacity-80">Up next</h2>
+        <TLabelled as="aside" labelKey="home.rails.upNext" className="hidden md:block">
+          <h2 className="label-caps mb-3 opacity-80">
+            <T k="home.rails.upNext" />
+          </h2>
           <ul className="space-y-3">
             {upNext.map((r) => (
               <li key={r.slug}>
@@ -81,7 +91,7 @@ function FeaturedHero({ record, upNext }: FeaturedHeroProps) {
               </li>
             ))}
           </ul>
-        </aside>
+        </TLabelled>
       </div>
     </section>
   );
@@ -107,9 +117,11 @@ export async function HomeRails() {
     console.error("[home] catalog unavailable:", e.message);
     return (
       <section className="mx-auto max-w-3xl px-5 py-12 text-center md:px-8">
-        <p className="font-serif text-xl">The collection is temporarily unavailable.</p>
+        <p className="font-serif text-xl">
+          <T k="home.rails.unavailableTitle" />
+        </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Search and browsing will return shortly. Please try again in a few minutes.
+          <T k="home.rails.unavailableBody" />
         </p>
       </section>
     );

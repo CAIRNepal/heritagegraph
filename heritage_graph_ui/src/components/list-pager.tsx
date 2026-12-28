@@ -16,6 +16,7 @@ import { PAGE_SIZES } from '@/hooks/use-list-state';
 import { totalPages } from '@/lib/drf-pagination';
 import { pageWindow } from '@/lib/page-window';
 import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/use-format';
 
 interface ListPagerProps {
   page: number;
@@ -80,6 +81,7 @@ function PagerStrip({
 }: ListPagerProps & { pages: number; canResize: boolean }) {
   const t = useTranslations('pager');
   const sizeId = useId();
+  const { number } = useFormat();
 
   const canPrev = page > 1 && !busy;
   const canNext = page < pages && !busy;
@@ -105,9 +107,9 @@ function PagerStrip({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {t.rich('range', {
-            from: from.toLocaleString('en-US'),
-            to: to.toLocaleString('en-US'),
-            total: total.toLocaleString('en-US'),
+            from: number(from),
+            to: number(to),
+            total: number(total),
             n: (chunks) => <span className="font-medium text-foreground tabular-nums">{chunks}</span>,
           })}
         </p>

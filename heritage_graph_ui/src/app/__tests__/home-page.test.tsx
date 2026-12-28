@@ -11,6 +11,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: (ns: string) => (key: string) => {
     const value = `${ns}.${key}`
       .split('.')

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LayoutText } from "@/components/LayoutText";
 import { Poster } from "@/components/imdb/Poster";
 import type { ConnectedPerson } from "@/lib/heritage-record";
 import { CATEGORY_LABEL } from "@/lib/page-layout";
@@ -23,7 +24,7 @@ export function PeopleSection({ people }: PeopleSectionProps) {
                 {c.role}
                 {c.dates ? ` · ${c.dates}` : ""}
               </span>
-              <span className="label-caps text-outline">{CATEGORY_LABEL[c.category]}</span>
+              <span className="label-caps text-outline"><LayoutText text={CATEGORY_LABEL[c.category]} /></span>
             </span>
           </>
         );

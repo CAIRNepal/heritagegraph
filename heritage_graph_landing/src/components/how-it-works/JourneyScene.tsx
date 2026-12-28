@@ -1,4 +1,8 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
+
+import { useT } from "@/lib/use-t";
 
 import s from "./scene.module.css";
 
@@ -75,8 +79,10 @@ function Graph({ delay, nodes }: { delay: number; nodes: [number, number][] }) {
   );
 }
 
-const SCENES: Record<string, () => ReactNode> = {
-  "sign-in": () => (
+type Translate = (key: string) => string;
+
+const SCENES: Record<string, (t: Translate) => ReactNode> = {
+  "sign-in": (t) => (
     <>
       <Person cx={62} cy={100} className={s.slideL} style={at(0)} />
       <line x1={88} y1={100} x2={132} y2={100} pathLength={1} strokeWidth={2} className={`stroke-outline ${s.draw}`} style={at(300)} />
@@ -84,27 +90,27 @@ const SCENES: Record<string, () => ReactNode> = {
         <rect x={140} y={58} width={164} height={32} strokeWidth={1.5} className="fill-background stroke-foreground" />
         <circle cx={156} cy={74} r={6} className="fill-brand-gold" />
         <text x={170} y={78} fontSize={10.5} className={INK}>
-          Continue with Google
+          {t("howItWorks.scene.continueGoogle")}
         </text>
       </g>
       <g className={s.pop} style={at(800)}>
         <rect x={140} y={108} width={164} height={32} strokeWidth={1.5} className="fill-background stroke-border" />
         <rect x={156} y={118} width={12} height={12} strokeWidth={1.5} fill="none" className="stroke-foreground" />
         <text x={176} y={128} fontSize={10.5} className={INK}>
-          I accept the terms
+          {t("howItWorks.scene.acceptTerms")}
         </text>
       </g>
       <Tick x={157} y={124} delay={1200} />
       <g className={s.fade} style={at(1500)}>
         <rect x={146} y={156} width={88} height={20} className="fill-teal-ink" />
         <text x={190} y={170} fontSize={10} textAnchor="middle" fontWeight={600} className="fill-background">
-          Contributor
+          {t("howItWorks.scene.contributor")}
         </text>
       </g>
     </>
   ),
 
-  write: () => (
+  write: (t) => (
     <>
       <Card x={90} y={22} w={140} h={156} className={s.pop} style={at(0)} />
       <line x1={104} y1={44} x2={190} y2={44} pathLength={1} strokeWidth={5} className={`stroke-foreground ${s.draw}`} style={at(250)} />
@@ -113,13 +119,13 @@ const SCENES: Record<string, () => ReactNode> = {
         <line x1={186} y1={150} x2={204} y2={150} strokeWidth={1.5} className="stroke-foreground" />
         <rect x={204} y={138} width={82} height={24} className="fill-brand-gold" />
         <text x={245} y={154} fontSize={11} textAnchor="middle" fontWeight={600} className="fill-black">
-          Source cited
+          {t("howItWorks.scene.sourceCited")}
         </text>
       </g>
     </>
   ),
 
-  pending: () => (
+  pending: (t) => (
     <>
       <Card x={36} y={34} w={112} h={136} />
       <line x1={48} y1={56} x2={116} y2={56} strokeWidth={5} className="stroke-foreground" />
@@ -127,7 +133,7 @@ const SCENES: Record<string, () => ReactNode> = {
       <g className={s.pop} style={at(150)}>
         <rect x={46} y={18} width={92} height={22} strokeWidth={1.5} className="fill-background stroke-foreground" />
         <text x={92} y={33} fontSize={10} textAnchor="middle" fontWeight={600} className={INK}>
-          Pending review
+          {t("howItWorks.scene.pendingReview")}
         </text>
       </g>
       {[50, 100, 150].map((y) => (
@@ -152,14 +158,14 @@ const SCENES: Record<string, () => ReactNode> = {
     </>
   ),
 
-  review: () => (
+  review: (t) => (
     <>
       <line x1={172} y1={100} x2={210} y2={100} strokeWidth={1.5} strokeDasharray="3 4" className={`stroke-outline ${s.fade}`} style={at(0)} />
       <g>
         <rect x={210} y={38} width={84} height={112} strokeWidth={1.5} className="fill-background stroke-border" />
         <rect x={210} y={38} width={84} height={18} className="fill-brand-gold" />
         <text x={252} y={51} fontSize={10} textAnchor="middle" fontWeight={600} className="fill-black">
-          Source
+          {t("howItWorks.scene.source")}
         </text>
         <Lines x={220} y={72} widths={[60, 50, 64, 40, 54]} gap={14} delay={-1} />
       </g>
@@ -176,7 +182,7 @@ const SCENES: Record<string, () => ReactNode> = {
     </>
   ),
 
-  accepted: () => (
+  accepted: (t) => (
     <>
       <Card x={90} y={22} w={140} h={156} />
       <rect x={90} y={22} width={140} height={156} fill="none" strokeWidth={3} className={`stroke-teal-ink ${s.fade}`} style={at(650)} />
@@ -187,35 +193,36 @@ const SCENES: Record<string, () => ReactNode> = {
           <rect x={102} y={94} width={116} height={36} className="fill-teal-ink" />
           <rect x={106} y={98} width={108} height={28} fill="none" strokeWidth={1} className="stroke-background" />
           <text x={160} y={117} fontSize={14} textAnchor="middle" fontWeight={700} letterSpacing={2} className="fill-background">
-            ACCEPTED
+            {t("howItWorks.scene.accepted")}
           </text>
         </g>
       </g>
     </>
   ),
 
-  published: () => (
+  published: (t) => (
     <>
       <circle cx={160} cy={100} r={26} fill="none" strokeWidth={2} className={`stroke-teal-ink ${s.ripple}`} style={at(1200)} />
       <Graph delay={450} nodes={[[52, 48], [44, 146], [272, 40], [284, 138], [166, 182]]} />
       <rect x={144} y={84} width={32} height={32} className={`fill-teal-ink ${s.shrink}`} style={at(0)} />
       <g className={s.fade} style={at(1300)}>
         {[
-          [52, 26, "Browse"],
-          [272, 18, "Open API"],
-          [284, 166, "Graph"],
-        ].map(([x, y, t]) => (
-          <text key={t as string} x={x as number} y={y as number} fontSize={10} textAnchor="middle" className={INK}>
-            {t}
+          [52, 26, "browse"],
+          [272, 18, "openApi"],
+          [284, 166, "graph"],
+        ].map(([x, y, key]) => (
+          <text key={key as string} x={x as number} y={y as number} fontSize={10} textAnchor="middle" className={INK}>
+            {t(`howItWorks.scene.${key}`)}
           </text>
         ))}
       </g>
     </>
   ),
 
-  queue: () => (
+  queue: (t) => (
     <>
-      {["New", "Conflicts", "Flagged", "Expiring"].map((label, lane) => {
+      {[0, 1, 2, 3].map((lane) => {
+        const label = t(`howItWorks.scene.lanes.${lane}`);
         const y = 40 + lane * 40;
         return (
           <g key={label}>
@@ -240,17 +247,17 @@ const SCENES: Record<string, () => ReactNode> = {
       })}
       <rect x={96} y={29} width={30} height={22} strokeWidth={2.5} className={`fill-teal-ink stroke-teal-ink ${s.pop}`} style={at(1100)} />
       <text x={96} y={18} fontSize={10} fontWeight={600} className={`fill-teal-ink ${s.fade}`} style={at(1300)}>
-        Yours to review
+        {t("howItWorks.scene.yours")}
       </text>
     </>
   ),
 
-  read: () => (
+  read: (t) => (
     <>
       {[
-        { x: 20, label: "Context", cls: s.toLeft },
-        { x: 115, label: "Submission", cls: s.pop },
-        { x: 210, label: "Decision", cls: s.toRight },
+        { x: 20, label: t("howItWorks.scene.context"), cls: s.toLeft },
+        { x: 115, label: t("howItWorks.scene.submission"), cls: s.pop },
+        { x: 210, label: t("howItWorks.scene.decision"), cls: s.toRight },
       ].map(({ x, label, cls }, i) => (
         <g key={label} className={cls} style={at(i === 1 ? 0 : 150)}>
           <rect x={x} y={36} width={90} height={136} strokeWidth={1.5} className={i === 1 ? "fill-surface-container stroke-foreground" : "fill-background stroke-border"} />
@@ -269,8 +276,8 @@ const SCENES: Record<string, () => ReactNode> = {
     </>
   ),
 
-  decide: () => {
-    const rows = ["Accept", "Accept with edits", "Request changes", "Reject", "Escalate"];
+  decide: (t) => {
+    const rows = [0, 1, 2, 3, 4].map((i) => t(`howItWorks.scene.decide.${i}`));
     return (
       <>
         {rows.map((r, i) => (
@@ -283,7 +290,7 @@ const SCENES: Record<string, () => ReactNode> = {
         ))}
         <rect x={70} y={22} width={180} height={24} className={`fill-teal-ink ${s.fade}`} style={at(1150)} />
         <text x={84} y={38} fontSize={11} fontWeight={600} className={`fill-background ${s.fade}`} style={at(1150)}>
-          Accept
+          {rows[0]}
         </text>
         <rect x={68} y={20} width={184} height={28} fill="none" strokeWidth={3} className={`stroke-teal-ink ${s.pick}`} style={at(400)} />
         <Tick x={226} y={33} delay={1450} className="stroke-background" />
@@ -291,19 +298,19 @@ const SCENES: Record<string, () => ReactNode> = {
     );
   },
 
-  conflict: () => (
+  conflict: (t) => (
     <>
       <g className={s.slideL} style={at(0)}>
         <Card x={16} y={58} w={104} h={84} />
         <text x={28} y={78} fontSize={11} fontWeight={600} className={INK}>
-          Claim A
+          {t("howItWorks.scene.claimA")}
         </text>
         <Lines x={28} y={96} widths={[78, 62, 70]} gap={14} delay={-1} />
       </g>
       <g className={s.slideR} style={at(100)}>
         <Card x={200} y={58} w={104} h={84} />
         <text x={212} y={78} fontSize={11} fontWeight={600} className={INK}>
-          Claim B
+          {t("howItWorks.scene.claimB")}
         </text>
         <Lines x={212} y={96} widths={[70, 80, 56]} gap={14} delay={-1} />
       </g>
@@ -311,11 +318,11 @@ const SCENES: Record<string, () => ReactNode> = {
       <g className={s.pop} style={at(1050)}>
         <rect x={124} y={88} width={72} height={24} className="fill-brand-gold" />
         <text x={160} y={104} fontSize={11} textAnchor="middle" fontWeight={600} className="fill-black">
-          Coexist
+          {t("howItWorks.scene.coexist")}
         </text>
       </g>
       <text x={160} y={170} fontSize={10} textAnchor="middle" className={`fill-muted-foreground ${s.fade}`} style={at(1350)}>
-        Both kept, with how they relate
+        {t("howItWorks.scene.bothKept")}
       </text>
     </>
   ),
@@ -344,10 +351,11 @@ interface JourneySceneProps {
 }
 
 export function JourneyScene({ stageId, idle = false }: JourneySceneProps) {
+  const t = useT();
   const render = SCENES[stageId];
   return (
     <svg viewBox="0 0 320 200" aria-hidden focusable="false" className={`${s.scene} block h-auto w-full`}>
-      {!idle && render ? render() : null}
+      {!idle && render ? render(t) : null}
     </svg>
   );
 }

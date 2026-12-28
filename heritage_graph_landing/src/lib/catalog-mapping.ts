@@ -71,6 +71,8 @@ export function toCard(api: ApiCard): RecordCard {
     nameNe: api.name_ne,
     nameLocal: api.name_local || undefined,
     nameLocalLang: api.name_local_lang || undefined,
+    labels: api.labels,
+    contentLanguage: api.content_language || undefined,
     matchedLabel: api.matched_label || undefined,
     summary: api.summary,
     type: api.type ? humanize(api.type) : api.class_label,
@@ -221,8 +223,20 @@ export function toRecord(api: ApiRecord): HeritageRecord {
 
   const linked = relations.flatMap((r) => (r.target.slug ? [r.target.slug] : []));
 
+  const own = card.contentLanguage || undefined;
+  const narrative = {
+    own: api.paragraphs.map((text) => ({ text, lang: own })),
+    byLanguage: Object.fromEntries(
+      Object.entries(api.paragraphs_by_language ?? {}).map(([lang, ps]) => [
+        lang,
+        ps.map((p) => ({ text: p.text, lang: p.lang || undefined })),
+      ]),
+    ),
+  };
+
   return {
     ...card,
+    narrative,
     ref: api.ref,
     wikidataId: api.wikidata_id ?? undefined,
     dbpediaUrl: api.external_ids?.dbpedia || undefined,

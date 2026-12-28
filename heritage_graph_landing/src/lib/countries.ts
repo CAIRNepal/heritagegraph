@@ -3,10 +3,7 @@ export function isCountryCode(value: string): boolean {
   return /^[A-Za-z]{2}$/.test(value);
 }
 
-const names =
-  typeof Intl !== "undefined" && "DisplayNames" in Intl
-    ? new Intl.DisplayNames(["en"], { type: "region", fallback: "none" })
-    : null;
+const displayNames = new Map<string, Intl.DisplayNames | null>();
 
 /** A place label without its trailing country, for lists already limited to that country. */
 export function placeWithin(place: string, country: string | undefined): string {
@@ -15,13 +12,25 @@ export function placeWithin(place: string, country: string | undefined): string 
   return place.endsWith(suffix) ? place.slice(0, -suffix.length) : place;
 }
 
-/** English country name for a code; falls back to the code itself. */
-export function countryName(code: string): string {
+function namesFor(locale: string): Intl.DisplayNames | null {
+  if (!displayNames.has(locale)) {
+    displayNames.set(
+      locale,
+      typeof Intl !== "undefined" && "DisplayNames" in Intl
+        ? new Intl.DisplayNames([locale], { type: "region", fallback: "none" })
+        : null,
+    );
+  }
+  return displayNames.get(locale) ?? null;
+}
+
+/** Country name for a code (English unless a locale is given); falls back to the code itself. */
+export function countryName(code: string, locale = "en"): string {
   const upper = code.toUpperCase();
   try {
-    const name = names?.of(upper);
-    // ZZ and other reserved codes come back as "Unknown Region"; show the code instead.
-    return !name || name === "Unknown Region" ? upper : name;
+    const name = namesFor(locale)?.of(upper);
+    // ZZ and other reserved codes come back as "Unknown Region" / "Bilinmeyen Bölge"; show the code instead.
+    return !name || name === "Unknown Region" || name === "Bilinmeyen Bölge" ? upper : name;
   } catch {
     return upper;
   }

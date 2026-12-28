@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useFormat } from "@/hooks/use-format";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
@@ -115,12 +116,9 @@ function ProjectCardActions({ project }: { project: ProjectSummary }) {
 
 function ProjectCard({ project }: { project: ProjectSummary }) {
   const router = useRouter();
+  const { date } = useFormat();
   const stateColor = STATE_COLORS[project.state] ?? STATE_COLORS.draft;
-  const updatedDate = new Date(project.updated_at).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  const updatedDate = date(project.updated_at);
 
   return (
     <motion.div variants={scaleIn} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>

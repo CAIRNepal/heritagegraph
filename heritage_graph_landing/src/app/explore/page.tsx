@@ -1,8 +1,12 @@
 import { PageLinks } from "@/components/PageLinks";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { ExploreFilters, activeFilterCount, filterGroups } from "@/components/explore/ExploreFilters";
+import { N } from "@/components/N";
+import { T } from "@/components/T";
+import { ExploreSearchField, Labelled } from "./explore-labels";
 import { Poster } from "@/components/imdb/Poster";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { HgIcon } from "@/components/hg-icon";
@@ -49,10 +53,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   const allCount = result ? Object.values(result.counts).reduce((a, b) => a + b, 0) : undefined;
   const tabs = [
-    { category: undefined as HeritageCategory | undefined, label: "All", count: allCount },
+    { category: undefined as HeritageCategory | undefined, labelKey: "explore.tabs.all", count: allCount },
     ...CATEGORIES.filter((c) => isHeritageCategory(c.slug)).map((c) => ({
       category: c.slug as HeritageCategory,
-      label: c.label,
+      labelKey: `explore.categories.${c.slug}`,
       count: result?.counts[c.slug as HeritageCategory],
     })),
     // A category with nothing in it is a dead end; leave it out unless it is the current one.
@@ -67,9 +71,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const range = result && (
     <>
       <span className="font-medium text-foreground">
-        {from.toLocaleString("en-US")} to {(from + result.items.length - 1).toLocaleString("en-US")}
+        <N value={from} /> <T k="explore.results.to" /> <N value={from + result.items.length - 1} />
       </span>{" "}
-      of {result.total.toLocaleString("en-US")}
+      <T k="explore.results.of" /> <N value={result.total} />
     </>
   );
   // The same type on every card says nothing; show it only where it tells cards apart.
@@ -78,7 +82,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   return (
     <section className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-10">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-12">
-        <h1 className="text-display">Explore</h1>
+        <h1 className="text-display">
+          <T k="explore.title" />
+        </h1>
 
         {/* A plain GET form: works without JavaScript and keeps the query in the URL. */}
         <form
@@ -87,33 +93,27 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           data-hero-search
           className="flex w-full max-w-2xl border border-outline bg-surface-low focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground"
         >
+          <ExploreSearchField defaultValue={params.q}>
           {params.category && <input type="hidden" name="category" value={params.category} />}
           {params.place && <input type="hidden" name="place" value={params.place} />}
           {params.type && <input type="hidden" name="type" value={params.type} />}
           {params.period && <input type="hidden" name="period" value={params.period} />}
           {params.country && <input type="hidden" name="country" value={params.country} />}
-          <label htmlFor="explore-q" className="sr-only">
-            Search records
-          </label>
-          <input
-            id="explore-q"
-            name="q"
-            defaultValue={params.q}
-            placeholder="Search monuments, festivals, people…"
-            className="min-w-0 flex-1 bg-transparent px-4 py-3 outline-none placeholder:text-muted-foreground"
-          />
+          </ExploreSearchField>
           <button type="submit" className="label-caps flex items-center gap-2 bg-primary-fill px-5 text-primary-fill-foreground">
-            <Search className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Search</span>
+            <Search className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">
+              <T k="explore.search.button" />
+            </span>
           </button>
         </form>
       </div>
 
-      <nav aria-label="Category" className="mt-6 border-b">
+      <Labelled as="nav" labelKey="explore.nav.category" className="mt-6 border-b">
         <ul className="-mb-px flex flex-wrap gap-x-6">
           {tabs.map((t) => {
             const active = t.category === params.category;
             return (
-              <li key={t.label}>
+              <li key={t.labelKey}>
                 <Link
                   href={buildExploreHref({ ...params, category: t.category, page: 1 })}
                   aria-current={active ? "page" : undefined}
@@ -123,30 +123,41 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                   )}
                 >
                   <HgIcon name={t.category ? CATEGORY_ICON[t.category] : "heritage-site"} size={18} />
-                  {t.label}
+                  <T k={t.labelKey} />
                   {t.count !== undefined && (
-                    <span className="tabular-nums text-muted-foreground">{t.count.toLocaleString("en-US")}</span>
+                    <span className="tabular-nums text-muted-foreground">
+                      <N value={t.count} />
+                    </span>
                   )}
                 </Link>
               </li>
             );
           })}
         </ul>
-      </nav>
+      </Labelled>
 
       <div className={cn("mt-6", groups.length > 0 && "lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10")}>
         {groups.length > 0 && (
           <>
-            <aside aria-label="Filters" className="hidden lg:block">
+            <Labelled as="aside" labelKey="explore.filters.heading" className="hidden lg:block">
               <ExploreFilters params={params} groups={groups} />
-            </aside>
+            </Labelled>
             <details className="mb-4 border bg-surface-low lg:hidden">
               <summary className="flex h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
                 <SlidersHorizontal className="size-4" aria-hidden />
-                Filters
-                {filterCount > 0 && <span className="text-muted-foreground">({filterCount} on)</span>}
+                <T k="explore.filters.heading" />
+                {filterCount > 0 && (
+                  <span className="text-muted-foreground">
+                    <T k="explore.filters.on" values={{ count: filterCount }} />
+                  </span>
+                )}
                 <span className="ml-auto truncate font-normal text-muted-foreground">
-                  {groups.map((g) => g.title).join(", ")}
+                  {groups.map((g, i) => (
+                    <Fragment key={g.key}>
+                      {i > 0 && ", "}
+                      <T k={`explore.facets.${g.key}`} />
+                    </Fragment>
+                  ))}
                 </span>
               </summary>
               <div className="border-t p-4">
@@ -159,26 +170,30 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         <div id="results" className="min-w-0 scroll-mt-16">
           {unavailable ? (
             <div role="alert" className="border border-error p-6">
-              <p className="font-serif text-xl">The collection is temporarily unavailable.</p>
+              <p className="font-serif text-xl">
+                <T k="explore.unavailable.message" />
+              </p>
               <Link
                 href={buildExploreHref(params)}
                 className="label-caps mt-3 inline-block border px-4 py-2 hover:bg-surface-high"
               >
-                Try again
+                <T k="explore.unavailable.retry" />
               </Link>
             </div>
           ) : result && result.items.length === 0 ? (
             <div className="border bg-surface-low p-8 text-center">
-              <p className="font-serif text-xl">No records found</p>
+              <p className="font-serif text-xl">
+                <T k="explore.empty.title" />
+              </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Try a different spelling, a shorter search, or another category.
+                <T k="explore.empty.hint" />
               </p>
               {filterCount > 0 && (
                 <Link
                   href={buildExploreHref(clearedFilters(params))}
                   className="label-caps mt-4 inline-flex h-11 items-center border px-5 hover:border-foreground"
                 >
-                  Clear filters
+                  <T k="explore.empty.clear" />
                 </Link>
               )}
             </div>
@@ -188,8 +203,16 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
               <div className="sticky top-16 z-20 flex items-center justify-between gap-4 border-b bg-background py-2">
                 <p className="min-w-0 text-sm text-muted-foreground tabular-nums" aria-live="polite">
                   {range}
-                  <span className="max-sm:sr-only"> {result.total === 1 ? "record" : "records"}</span>
-                  {params.q && ` for “${params.q}”`}
+                  <span className="max-sm:sr-only">
+                    {" "}
+                    <T k="explore.results.noun" values={{ count: result.total }} />
+                  </span>
+                  {params.q && (
+                    <>
+                      {" "}
+                      <T k="explore.results.forQuery" values={{ q: params.q }} />
+                    </>
+                  )}
                 </p>
                 <PageLinks compact page={result.page} pages={pages} href={pageHref} />
               </div>
@@ -221,8 +244,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 <PageLinks page={result.page} pages={pages} href={pageHref} />
                 {result.totalPages > MAX_PAGE && (
                   <p className="max-w-prose text-sm text-muted-foreground">
-                    Pages cover the first {(MAX_PAGE * PAGE_SIZE).toLocaleString("en-US")} records. Search or add a filter
-                    to reach the others.
+                    <T k="explore.results.capped" values={{ count: MAX_PAGE * PAGE_SIZE }} />
                   </p>
                 )}
               </div>

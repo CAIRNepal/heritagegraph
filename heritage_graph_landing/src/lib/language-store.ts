@@ -5,10 +5,16 @@ const listeners = new Set<() => void>();
 
 export function getLanguage(): RecordLanguage {
   try {
-    return localStorage.getItem(KEY) === "ne" ? "ne" : "en";
+    const stored = localStorage.getItem(KEY);
+    return stored === "ne" || stored === "tr" ? stored : "en";
   } catch {
     return "en";
   }
+}
+
+/** The interface language a choice implies: Turkish for "tr", English otherwise. */
+export function interfaceLocaleOf(lang: RecordLanguage): "en" | "tr" {
+  return lang === "tr" ? "tr" : "en";
 }
 
 export function setLanguage(lang: RecordLanguage): void {

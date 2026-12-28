@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import type { TimelineEra } from "@/lib/heritage-record";
 import { stepIndex } from "@/lib/evidence";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 interface TimelineSectionProps {
@@ -12,6 +13,7 @@ interface TimelineSectionProps {
 
 /** Era tabs (WAI-ARIA tabs pattern) over event cards. */
 export function TimelineSection({ eras }: TimelineSectionProps) {
+  const t = useT("recordSections");
   const populated = eras.filter((e) => e.events.length > 0);
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -30,7 +32,7 @@ export function TimelineSection({ eras }: TimelineSectionProps) {
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Eras" onKeyDown={onKeyDown} className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label={t("timeline.eras")} onKeyDown={onKeyDown} className="flex flex-wrap gap-2">
         {populated.map((e, i) => (
           <button
             key={e.label}

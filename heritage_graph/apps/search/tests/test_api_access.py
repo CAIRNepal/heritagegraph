@@ -125,6 +125,8 @@ class ExistingEndpointsKeepTheirShapeTest(ApiTestCase):
             "name_ne",
             "name_local",
             "name_local_lang",
+            "labels",
+            "content_language",
             "type",
             "location",
             "image",

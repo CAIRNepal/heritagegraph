@@ -129,6 +129,18 @@ export interface NewsLink {
   url: string;
 }
 
+/** One paragraph and the language it is written in (absent when not stated). */
+export interface TaggedText {
+  text: string;
+  lang?: string;
+}
+
+/** The record's narrative as written, and in each language it has been published in. */
+export interface Narrative {
+  own: TaggedText[];
+  byLanguage: Record<string, TaggedText[]>;
+}
+
 export interface Essay {
   paragraphs: string[];
   source: string;
@@ -152,6 +164,10 @@ export interface RecordCard {
   /** The name in the record's own language (``nameLocalLang``), when it differs from ``name``. */
   nameLocal?: string;
   nameLocalLang?: string;
+  /** Names by BCP-47 tag, e.g. `{ ne: "...", tr: "..." }`. */
+  labels?: Record<string, string>;
+  /** The registered tag of the record's own text; empty or absent when not stated. */
+  contentLanguage?: string;
   /** The alias that matched a search, when it differs from the name. */
   matchedLabel?: string;
   summary: string;
@@ -232,6 +248,8 @@ export interface WithdrawnPhoto {
 }
 
 export interface HeritageRecord extends RecordCard {
+  /** The lead and essay paragraphs with their languages, for reading in the visitor's language. */
+  narrative: Narrative;
   /** The record's own row, `hg-<kind>-<pk>`, even when the URL id is a QID. Drives contribute links. */
   ref?: string;
   /** The Wikidata item, when the record is linked to one. */

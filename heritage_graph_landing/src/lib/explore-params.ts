@@ -49,6 +49,14 @@ export function clearedFilters(p: ExploreParams): ExploreParams {
   return { q: p.q, category: p.category, page: 1 };
 }
 
+export const PERIOD_LABEL_KEYS: Record<PeriodKey, string> = {
+  "before-1000": "explore.periods.before-1000",
+  "1000-1500": "explore.periods.1000-1500",
+  "1500-1768": "explore.periods.1500-1768",
+  "1768-1950": "explore.periods.1768-1950",
+  "after-1950": "explore.periods.after-1950",
+};
+
 export function buildExploreHref(p: Partial<ExploreParams>): string {
   const sp = new URLSearchParams();
   if (p.q) sp.set("q", p.q);

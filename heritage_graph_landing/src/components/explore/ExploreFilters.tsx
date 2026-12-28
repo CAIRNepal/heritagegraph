@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { X } from "lucide-react";
+import { Labelled } from "@/app/explore/explore-labels";
+import { N } from "@/components/N";
+import { T } from "@/components/T";
 import { countryName, placeWithin } from "@/lib/countries";
-import { PERIOD_LABELS, buildExploreHref, clearedFilters, type ExploreParams } from "@/lib/explore-params";
+import { PERIOD_LABELS, PERIOD_LABEL_KEYS, buildExploreHref, clearedFilters, type ExploreParams } from "@/lib/explore-params";
+import type { PeriodKey } from "@/lib/catalog-api";
 import type { BrowseResult } from "@/lib/record-source";
 import { cn } from "@/lib/utils";
 
@@ -80,7 +84,7 @@ export function ExploreFilters({ params, groups }: ExploreFiltersProps) {
     <div className="flex flex-col gap-6">
       {activeFilterCount(params) > 0 && (
         <Link href={buildExploreHref(clearedFilters(params))} className="w-fit py-1 text-sm underline underline-offset-4">
-          Clear all filters
+          <T k="explore.filters.clearAll" />
         </Link>
       )}
       {groups.map((g) => {
@@ -97,11 +101,15 @@ export function ExploreFilters({ params, groups }: ExploreFiltersProps) {
                 )}
               >
                 <span className="min-w-0 break-words">
-                  {i.label}{" "}
-                  {active && <span className="sr-only">(remove filter)</span>}
+                  {g.key === "period" ? <T k={PERIOD_LABEL_KEYS[i.value as PeriodKey]} /> : i.label}{" "}
+                  {active && (
+                    <span className="sr-only">
+                      (<T k="explore.filters.removeHint" />)
+                    </span>
+                  )}
                 </span>
                 <span className={cn("flex shrink-0 items-center gap-2 tabular-nums", !active && "text-muted-foreground")}>
-                  {i.count?.toLocaleString("en-US")}
+                  {i.count !== undefined && <N value={i.count} />}
                   {active && <X className="size-4" aria-hidden />}
                 </span>
               </Link>
@@ -110,19 +118,25 @@ export function ExploreFilters({ params, groups }: ExploreFiltersProps) {
         };
         const rest = g.items.slice(SHOWN);
         return (
-          <section key={g.key} aria-label={g.title}>
-            <h2 className="border-b px-3 pb-2 font-sans text-sm font-medium">{g.title}</h2>
+          <Labelled as="section" key={g.key} labelKey={`explore.facets.${g.key}`}>
+            <h2 className="border-b px-3 pb-2 font-sans text-sm font-medium">
+              <T k={`explore.facets.${g.key}`} />
+            </h2>
             <ul className="pt-1">{g.items.slice(0, SHOWN).map(row)}</ul>
             {rest.length > 0 && (
               <details open={rest.some((i) => i.value === params[g.key])} className="group">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 text-sm underline underline-offset-4 lg:min-h-9 [&::-webkit-details-marker]:hidden">
-                  <span className="group-open:hidden">Show {rest.length} more</span>
-                  <span className="hidden group-open:inline">Show fewer</span>
+                  <span className="group-open:hidden">
+                    <T k="explore.filters.showMore" values={{ count: rest.length }} />
+                  </span>
+                  <span className="hidden group-open:inline">
+                    <T k="explore.filters.showFewer" />
+                  </span>
                 </summary>
                 <ul>{rest.map(row)}</ul>
               </details>
             )}
-          </section>
+          </Labelled>
         );
       })}
     </div>

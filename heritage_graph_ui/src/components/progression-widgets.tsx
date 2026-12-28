@@ -20,6 +20,7 @@ import {
 
 import { apiFetchJson } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
+import { useFormat } from '@/hooks/use-format';
 
 const API_BASE_URL = getPublicApiUrl();
 
@@ -112,6 +113,7 @@ function useUserProgress(): { progress: UserProgressData | null; leaderboard: Le
 
 /* ── Compact Progress Badge (for headers/nav) ── */
 export function UserProgressBadge({ className }: { className?: string }) {
+  const { number } = useFormat();
   const { data: session } = useSession();
   const { progress } = useUserProgress();
 
@@ -136,7 +138,7 @@ export function UserProgressBadge({ className }: { className?: string }) {
               <span className="text-lg">{tierInfo.icon}</span>
               <div className="hidden sm:block">
                 <span className="text-sm font-semibold text-foreground">
-                  {progress.totalPoints.toLocaleString()}
+                  {number(progress.totalPoints)}
                 </span>
                 <span className="ml-1 text-xs text-muted-foreground">pts</span>
               </div>
@@ -197,6 +199,7 @@ export function ProgressionWidgetMini({ className }: { className?: string }) {
 
 /* ── Full Dashboard Widget ── */
 export function ProgressionWidgetFull({ className }: { className?: string }) {
+  const { number } = useFormat();
   const { data: session } = useSession();
   const { progress, loading } = useUserProgress();
 
@@ -262,7 +265,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
             </div>
           </div>
           <div className="text-right text-secondary-foreground">
-            <div className="text-2xl font-bold tabular-nums">{progress.totalPoints.toLocaleString()}</div>
+            <div className="text-2xl font-bold tabular-nums">{number(progress.totalPoints)}</div>
             <div className="text-sm text-muted-foreground">Total Points</div>
           </div>
         </div>
@@ -373,6 +376,7 @@ export function ProgressionWidgetFull({ className }: { className?: string }) {
 
 /* ── Leaderboard Preview Widget ── */
 export function LeaderboardPreview({ className }: { className?: string }) {
+  const { number } = useFormat();
   const { data: session } = useSession();
   const { progress, leaderboard, loading } = useUserProgress();
 
@@ -416,7 +420,7 @@ export function LeaderboardPreview({ className }: { className?: string }) {
               </span>
               <span className="text-lg">{tierInfo.icon}</span>
               <span className="flex-1 font-medium truncate text-sm">{user.full_name || user.username}</span>
-              <span className="text-sm font-semibold text-primary">{user.score.toLocaleString()}</span>
+              <span className="text-sm font-semibold text-primary">{number(user.score)}</span>
             </div>
           );
         })}
@@ -430,7 +434,7 @@ export function LeaderboardPreview({ className }: { className?: string }) {
                 </span>
                 <span className="text-lg">{(tierDisplay[progress.tier] || tierDisplay.apprentice).icon}</span>
                 <span className="flex-1 font-medium truncate text-sm">You</span>
-                <span className="text-sm font-semibold text-primary">{progress.totalPoints.toLocaleString()}</span>
+                <span className="text-sm font-semibold text-primary">{number(progress.totalPoints)}</span>
               </div>
             </div>
           </>

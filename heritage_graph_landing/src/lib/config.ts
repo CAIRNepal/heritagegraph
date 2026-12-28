@@ -31,15 +31,17 @@ export const REVALIDATE_SECONDS = Number(process.env.CATALOG_REVALIDATE_SECONDS)
 export interface Category {
   slug: string;
   label: string;
+  /** Message key for the label in the visitor's interface language; `label` stays the English data value. */
+  labelKey: string;
 }
 
 export const CATEGORIES: Category[] = [
-  { slug: "monuments", label: "Monuments" },
-  { slug: "festivals", label: "Festivals" },
-  { slug: "deities", label: "Deities" },
-  { slug: "persons", label: "People" },
-  { slug: "guthis", label: "Guthis" },
-  { slug: "rituals", label: "Rituals" },
+  { slug: "monuments", label: "Monuments", labelKey: "home.categories.monuments" },
+  { slug: "festivals", label: "Festivals", labelKey: "home.categories.festivals" },
+  { slug: "deities", label: "Deities", labelKey: "home.categories.deities" },
+  { slug: "persons", label: "People", labelKey: "home.categories.persons" },
+  { slug: "guthis", label: "Guthis", labelKey: "home.categories.guthis" },
+  { slug: "rituals", label: "Rituals", labelKey: "home.categories.rituals" },
 ];
 
 export function exploreHref(category?: string): string {

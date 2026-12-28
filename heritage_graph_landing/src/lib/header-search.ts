@@ -18,8 +18,12 @@ export function scopeCategory(scope: SearchScope): HeritageCategory | undefined 
   return scope === "all" ? undefined : scope;
 }
 
-/** Which record name is emphasised in suggestions. UI chrome stays English. */
-export type RecordLanguage = "en" | "ne";
+/**
+ * The visitor's language choice. "tr" switches the interface to Turkish and
+ * emphasises Turkish record names; "ne" keeps the interface English and
+ * emphasises Nepali names (the Nepali interface is paused, ADR 0003).
+ */
+export type RecordLanguage = "en" | "ne" | "tr";
 
 export interface Suggestion {
   slug: string;
@@ -31,14 +35,32 @@ export interface Suggestion {
   image?: RecordCard["image"];
 }
 
+const ALSO_KNOWN_AS: Record<RecordLanguage, string> = {
+  en: "Also known as",
+  ne: "Also known as",
+  tr: "Ayrıca bilinen adı:",
+};
+
+/** The record's name in the chosen language, or "" when it has none. */
+export function recordNameIn(r: Pick<RecordCard, "name" | "nameNe" | "labels">, language: RecordLanguage): string {
+  if (language === "en") return r.name;
+  if (language === "ne") return r.nameNe || r.labels?.ne || "";
+  return r.labels?.[language] ?? "";
+}
+
 export function toSuggestions(records: RecordCard[], language: RecordLanguage): Suggestion[] {
   return records.map((r) => {
-    const ne = language === "ne" && !!r.nameNe;
+    const chosen = recordNameIn(r, language);
+    const other = chosen && chosen !== r.name;
     return {
       slug: r.slug,
-      primary: ne ? r.nameNe : r.name,
+      primary: other ? chosen : r.name,
       // The other-language name when we have one; otherwise the record's own name is enough.
-      secondary: r.matchedLabel ? `Also known as ${r.matchedLabel}` : ne ? r.name : r.nameNe,
+      secondary: r.matchedLabel
+        ? `${ALSO_KNOWN_AS[language]} ${r.matchedLabel}`
+        : other
+          ? r.name
+          : r.nameNe,
       type: r.type,
       location: r.location,
       href: `/heritage/${r.slug}`,

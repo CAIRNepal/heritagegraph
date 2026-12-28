@@ -1,4 +1,5 @@
 import type { OntologyClass, OntologyField } from "@/lib/ontology";
+import { formatDate as formatLocaleDate } from "@/lib/format";
 
 export interface ContributorPresentation {
   label: string;
@@ -6,16 +7,8 @@ export interface ContributorPresentation {
   initials: string;
 }
 
-export function formatDate(dateString: string) {
-  try {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return dateString;
-  }
+export function formatDate(locale: string, dateString: string) {
+  return formatLocaleDate(locale, dateString);
 }
 
 export function formatStatusLabel(raw: string) {

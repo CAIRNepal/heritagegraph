@@ -114,7 +114,7 @@ export function formatBSDate(bs: BSDate): FormattedBSDate {
  * @param locale - 'en' or 'ne'
  * @returns Formatted BS date string
  */
-export function formatDateAsBS(date: Date, locale: 'en' | 'ne' = 'en'): string {
+export function formatDateAsBS(date: Date, locale: string = 'en'): string {
   const bs = adToBS(date);
   const formatted = formatBSDate(bs);
   return locale === 'ne' ? formatted.ne : formatted.en;
@@ -126,7 +126,7 @@ export function formatDateAsBS(date: Date, locale: 'en' | 'ne' = 'en'): string {
  */
 export function formatDualDate(
   date: Date,
-  locale: 'en' | 'ne' = 'en'
+  locale: string = 'en'
 ): string {
   const bs = adToBS(date);
   const formatted = formatBSDate(bs);
@@ -140,7 +140,7 @@ export function formatDualDate(
     return `${adFormatted} (${formatted.ne})`;
   }
 
-  const adFormatted = new Intl.DateTimeFormat('en-US', {
+  const adFormatted = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

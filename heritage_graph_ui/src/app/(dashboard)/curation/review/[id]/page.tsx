@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
@@ -358,7 +359,8 @@ export default function ReviewWorkspacePage() {
 // LEFT PANEL — Context
 // =====================================================================
 function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
-  const formatDate = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const { date } = useFormat();
+  const formatDate = (d: string) => date(d, { year: 'numeric', month: 'short', day: 'numeric' });
   return (
     <ScrollArea className="h-[calc(100vh-280px)]">
       <div className="space-y-4 pr-2">
@@ -415,7 +417,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
               )}
               <div className="text-xs text-primary dark:text-primary">
                 Forked from revision #{workspace.fork_context.forked_from_revision_number || '?'}
-                {' · '}{new Date(workspace.fork_context.created_at).toLocaleDateString()}
+                {' · '}{date(workspace.fork_context.created_at)}
               </div>
               <div className="pt-1">
                 <a href={`/curation/forks?entity=${workspace.entity_id}`}
@@ -442,7 +444,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
                 <div key={c.id} className="text-xs border-l-2 border-l-violet-300 dark:border-l-violet-600 pl-2 py-1">
                   <div className="flex items-center gap-1">
                     <span className="font-medium text-primary dark:text-primary">@{c.user.username}</span>
-                    <span className="text-primary dark:text-primary">{new Date(c.created_at).toLocaleDateString()}</span>
+                    <span className="text-primary dark:text-primary">{date(c.created_at)}</span>
                   </div>
                   <p className="text-primary dark:text-primary mt-0.5 line-clamp-3">{c.comment}</p>
                   {c.replies && c.replies.length > 0 && (
@@ -486,7 +488,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
                 <div key={flag.id} className="text-xs border-l-2 border-l-amber-400 pl-2 py-1">
                   <Badge variant="outline" className="text-[10px] mb-1 border-warning/30">{flag.flag_type.replace(/_/g, ' ')}</Badge>
                   {flag.reason && <p className="text-primary dark:text-primary">{flag.reason}</p>}
-                  <p className="text-primary dark:text-primary mt-1">by @{flag.flagged_by.username} · {new Date(flag.created_at).toLocaleDateString()}</p>
+                  <p className="text-primary dark:text-primary mt-1">by @{flag.flagged_by.username} · {date(flag.created_at)}</p>
                 </div>
               ))}
             </div>
@@ -505,7 +507,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
                   <span className="text-primary dark:text-primary">by @{activity.user.username}</span>
                 </div>
                 {activity.comment && <p className="text-primary dark:text-primary mt-0.5 line-clamp-2">{activity.comment}</p>}
-                <p className="text-primary dark:text-primary mt-0.5">{new Date(activity.created_at).toLocaleDateString()}</p>
+                <p className="text-primary dark:text-primary mt-0.5">{date(activity.created_at)}</p>
               </div>
             ))}
             {workspace.activities.length === 0 && <p className="text-xs text-primary dark:text-primary">No activity yet</p>}
@@ -522,7 +524,7 @@ function ContextPanel({ workspace }: { workspace: ReviewWorkspaceData }) {
                 <div key={decision.id} className="text-xs border-l-2 border-l-blue-500 pl-2 py-1">
                   <div className="flex items-center gap-1"><VerdictBadge verdict={decision.verdict} /><span className="text-primary dark:text-primary">by @{decision.reviewer.username}</span></div>
                   {decision.feedback && <p className="text-primary dark:text-primary mt-0.5">{decision.feedback}</p>}
-                  <p className="text-primary dark:text-primary mt-0.5">{new Date(decision.created_at).toLocaleDateString()}</p>
+                  <p className="text-primary dark:text-primary mt-0.5">{date(decision.created_at)}</p>
                 </div>
               ))}
             </div>
@@ -557,6 +559,7 @@ function isEmptySubmittedValue(value: unknown): boolean {
 function SubmissionPanel({ workspace, revisionData, latestRevision }: {
   workspace: ReviewWorkspaceData; revisionData: Record<string, unknown>; latestRevision: Revision | undefined;
 }) {
+  const { date } = useFormat();
   const visibleEntries = Object.entries(revisionData).filter(
     ([key]) => !key.startsWith('_') && !INTERNAL_REVISION_KEYS.has(key)
   );
@@ -569,7 +572,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
           <div className="p-5 border-b border-primary/30">
             <h3 className="font-bold flex items-center gap-2 text-primary dark:text-primary"><FileText className="h-5 w-5 text-primary" /> Submission Under Review</h3>
             <p className="text-sm text-primary dark:text-primary mt-1">
-              {latestRevision ? `Revision ${latestRevision.revision_number} — by @${latestRevision.created_by.username} on ${new Date(latestRevision.created_at).toLocaleDateString()}` : 'No revision data'}
+              {latestRevision ? `Revision ${latestRevision.revision_number} — by @${latestRevision.created_by.username} on ${date(latestRevision.created_at)}` : 'No revision data'}
             </p>
           </div>
           <div className="p-5 space-y-4">
@@ -622,7 +625,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
                 <span>{workspace.contributor_stats.acceptance_rate}% acceptance</span>
               </div>
               <div className="flex items-center gap-1 text-xs text-primary dark:text-primary">
-                <Calendar className="h-3 w-3" /> Submitted: {new Date(workspace.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                <Calendar className="h-3 w-3" /> Submitted: {date(workspace.created_at, { year: 'numeric', month: 'long', day: 'numeric' })}
               </div>
             </div>
           </div>
@@ -637,7 +640,7 @@ function SubmissionPanel({ workspace, revisionData, latestRevision }: {
                     <span className="font-medium text-primary dark:text-primary">Rev. {rev.revision_number}</span>
                     {rev.revision_id === latestRevision?.revision_id && <Badge className="text-[10px] h-4 bg-primary text-primary-foreground hover:bg-primary/90">Latest</Badge>}
                   </div>
-                  <p className="text-primary dark:text-primary">by @{rev.created_by.username} · {new Date(rev.created_at).toLocaleDateString()}</p>
+                  <p className="text-primary dark:text-primary">by @{rev.created_by.username} · {date(rev.created_at)}</p>
                 </div>
               ))}
             </div>

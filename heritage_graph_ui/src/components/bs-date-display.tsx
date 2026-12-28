@@ -45,17 +45,17 @@ export function BSDateDisplay({
   // Primary display: BS for ne, Gregorian for en
   const primaryText = locale === 'ne'
     ? formatDateAsBS(date, 'ne')
-    : new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+    : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 
   // Tooltip: the opposite
   const tooltipText = locale === 'ne'
-    ? new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
+    ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
     : formatDateAsBS(date, 'en');
 
   if (relative) {
     const relText = locale === 'ne'
       ? relativeTimeNe(date)
-      : new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(
+      : new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
           -Math.round((Date.now() - date.getTime()) / 86400000),
           'day'
         );

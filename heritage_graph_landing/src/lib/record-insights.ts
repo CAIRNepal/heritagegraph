@@ -27,6 +27,20 @@ export function yearsAgo(value: string, now: Date = new Date()): string | undefi
   return n === 1 ? "1 year ago" : `${n.toLocaleString("en-GB")} years ago`;
 }
 
+/** A translatable message: `t(key, values)` renders it in the interface language. */
+export interface Msg {
+  key: string;
+  values?: Record<string, string | number>;
+}
+
+/** The same sentence as `yearsAgo`, as a message for the interface language. */
+export function yearsAgoMessage(value: string, now: Date = new Date()): Msg | undefined {
+  const year = plainYear(value);
+  if (year === undefined) return undefined;
+  const n = now.getUTCFullYear() - year;
+  return n < 1 ? undefined : { key: "record.insights.yearsAgo", values: { count: n } };
+}
+
 /** Great-circle distance in kilometres. */
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371;
@@ -56,6 +70,14 @@ export function fromKathmandu(at: { lat: number; lng: number }): string {
   if (d < 5) return "In Kathmandu";
   const km = d < 20 ? Math.round(d) : Math.round(d / 5) * 5;
   return `About ${km} km ${compassPoint(KATHMANDU, at)} of Kathmandu`;
+}
+
+/** The same sentence as `fromKathmandu`, as a message for the interface language. */
+export function fromKathmanduMessage(at: { lat: number; lng: number }): Msg {
+  const d = distanceKm(KATHMANDU, at);
+  if (d < 5) return { key: "record.insights.inKathmandu" };
+  const km = d < 20 ? Math.round(d) : Math.round(d / 5) * 5;
+  return { key: "record.insights.fromKathmandu", values: { km, point: compassPoint(KATHMANDU, at).replace("-", "_") } };
 }
 
 /** True when the point falls inside the map's frame of Nepal. */
@@ -99,11 +121,18 @@ export function distanceNote(at: { lat: number; lng: number } | undefined): stri
   return at && inNepalFrame(at) ? fromKathmandu(at) : undefined;
 }
 
+/** The same as `distanceNote`, as a message for the interface language. */
+export function distanceMessage(at: { lat: number; lng: number } | undefined): Msg | undefined {
+  return at && inNepalFrame(at) ? fromKathmanduMessage(at) : undefined;
+}
+
 export interface Holding {
   key: string;
   label: string;
   /** What the record has, e.g. "1 photograph"; undefined when it has nothing here. */
   detail?: string;
+  /** `detail` as a message, when it is wording of ours (a count, "Mapped") and not record data. */
+  detailMsg?: Msg;
 }
 
 /**
@@ -118,23 +147,45 @@ export function holdings(record: HeritageRecord): Holding[] {
   // A one-line summary ("Hindu temple in Tansen, Nepal") is a label, not a description.
   const described = paragraphs > 1 || record.summary.length > 120;
   return [
-    { key: "photo", label: "Photographs", detail: photos ? plural(photos, "photograph", "photographs") : undefined },
-    { key: "place", label: "Location", detail: record.coordinates ? "Mapped" : placeOf(record) || undefined },
+    {
+      key: "photo",
+      label: "Photographs",
+      detail: photos ? plural(photos, "photograph", "photographs") : undefined,
+      detailMsg: photos ? { key: "record.holdingDetail.photos", values: { count: photos } } : undefined,
+    },
+    {
+      key: "place",
+      label: "Location",
+      detail: record.coordinates ? "Mapped" : placeOf(record) || undefined,
+      detailMsg: record.coordinates ? { key: "record.holdingDetail.mapped" } : undefined,
+    },
     { key: "date", label: "Date", detail: record.period || undefined },
     // Asked only of records that may be Nepali: elsewhere it is not a gap.
     ...(!record.country || record.country === "NP"
       ? [{ key: "nepali", label: "Name in Nepali", detail: record.nameNe || undefined }]
       : []),
-    { key: "history", label: "History and description", detail: described ? plural(paragraphs, "paragraph", "paragraphs") : undefined },
+    {
+      key: "history",
+      label: "History and description",
+      detail: described ? plural(paragraphs, "paragraph", "paragraphs") : undefined,
+      detailMsg: described ? { key: "record.holdingDetail.paragraphs", values: { count: paragraphs } } : undefined,
+    },
     {
       key: "links",
       label: "Connections",
       detail: record.relations.length ? plural(record.relations.length, "link", "links") : undefined,
+      detailMsg: record.relations.length
+        ? { key: "record.holdingDetail.links", values: { count: record.relations.length } }
+        : undefined,
     },
     {
       key: "sources",
       label: "Sources",
       detail: record.citations.length ? [...new Set(record.citations.map((c) => c.name).filter(Boolean))].join(", ") || "Cited" : undefined,
+      detailMsg:
+        record.citations.length && ![...new Set(record.citations.map((c) => c.name).filter(Boolean))].length
+          ? { key: "record.holdingDetail.cited" }
+          : undefined,
     },
   ];
 }
