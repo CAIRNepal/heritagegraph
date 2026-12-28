@@ -44,8 +44,7 @@ class SupersedingTest(TestCase):
     def shown(self):
         kind = catalog.KIND_BY_KEY["structure"]
         return [
-            r["source_citation"]
-            for r in catalog.relations_for(kind, self.structure)
+            r["source_citation"] for r in catalog.relations_for(kind, self.structure)
         ]
 
     def status(self, row):

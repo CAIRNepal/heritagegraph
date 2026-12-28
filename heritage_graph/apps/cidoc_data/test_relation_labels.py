@@ -4,8 +4,8 @@ from pathlib import Path
 
 import yaml
 from apps.cidoc_data import public_catalog as catalog
-from apps.cidoc_data.linkml_loader import get_effective_registry_payload
 from apps.cidoc_data.connectivity_report import build_report
+from apps.cidoc_data.linkml_loader import get_effective_registry_payload
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
     Deity,
