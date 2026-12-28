@@ -94,7 +94,8 @@ fi
 
 # Build the search index on first start. Later saves keep it current through
 # signals; `manage.py search_reindex` rebuilds it after bulk or SQL edits.
-if python manage.py search_reindex --if-empty; then
+# --missing also indexes a kind a release has just added to the public catalog.
+if python manage.py search_reindex --missing; then
     log_info "Search index ready."
 else
     log_warn "Search index build failed; search falls back to substring matching."
@@ -195,6 +196,10 @@ fi
 # not prove identity (thousands of inventory records are called "Sivil Mimarlık
 # Örneği"). A curator runs them by hand, limited with --type-scope.
 (
+    log_info "Upkeep: version 1 for places, traditions, iconography and events..."
+    nice -n 10 python manage.py backfill_published_versions \
+        --kind location --kind tradition --kind iconography --kind event \
+        || log_warn "backfill_published_versions failed."
     log_info "Upkeep: identity clusters for new records..."
     nice -n 10 python manage.py bootstrap_identity_clusters \
         || log_warn "bootstrap_identity_clusters failed."

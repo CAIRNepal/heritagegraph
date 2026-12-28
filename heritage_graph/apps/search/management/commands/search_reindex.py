@@ -19,6 +19,11 @@ class Command(BaseCommand):
             help="Do nothing when the index already has rows (for container start).",
         )
         parser.add_argument(
+            "--missing",
+            action="store_true",
+            help="Only kinds with published records and no rows (for container start).",
+        )
+        parser.add_argument(
             "--embeddings",
             action="store_true",
             help="Also (re)compute embeddings for semantic search.",
@@ -42,6 +47,20 @@ class Command(BaseCommand):
                 raise CommandError(
                     f"Unknown kind '{k}'. Known: {', '.join(cat.KIND_BY_KEY)}"
                 )
+        if opts["missing"]:
+            from apps.search.models import SearchDocument
+
+            indexed = set(SearchDocument.objects.values_list("kind", flat=True))
+            kinds = [
+                kind.key
+                for kind in cat.KINDS
+                if kind.key not in indexed
+                and (not kinds or kind.key in kinds)
+                and cat.published(kind).exists()
+            ]
+            if not kinds:
+                self.stdout.write("search index has every kind; skipping")
+                return
         report = indexing.reindex(kinds, dry_run=opts["dry_run"])
         verb = "would index" if opts["dry_run"] else "indexed"
         for key, row in report.items():

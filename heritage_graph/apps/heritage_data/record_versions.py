@@ -140,15 +140,31 @@ def instance_at_version(instance, version):
 
 def backfill_published_versions(models=None) -> int:
     """Give every published record without versions a version 1. Idempotent."""
+    from apps.cidoc_data import public_catalog
     from apps.cidoc_data.publication_policy import is_published_for_rdf
 
-    if models is None:
-        from apps.cidoc_data import public_catalog
+    from .models import PublishedVersion
 
+    if models is None:
         models = [k.model for k in public_catalog.KINDS]
     created = 0
     for model in models:
-        for obj in model.objects.all().iterator():
+        kind = public_catalog.KIND_BY_MODEL.get(model)
+        # A record the catalog does not list (an imported mirror place) has no
+        # page a version could be cited from.
+        rows = (
+            public_catalog.published(kind)
+            if kind is not None and kind.listed
+            else model.objects.all()
+        )
+        # Already versioned rows are left out in the query, so a start-up run
+        # costs what is new and not what is stored.
+        versioned = PublishedVersion.objects.filter(
+            record_content_type=ContentType.objects.get_for_model(
+                model, for_concrete_model=True
+            )
+        ).values("record_object_id")
+        for obj in rows.exclude(pk__in=versioned).iterator():
             if not is_published_for_rdf(obj):
                 continue
             published_at = getattr(obj, "updated_at", None) or getattr(
