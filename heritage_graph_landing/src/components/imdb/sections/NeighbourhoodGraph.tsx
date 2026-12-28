@@ -183,7 +183,7 @@ export function NeighbourhoodGraph({ name, relations, groups, related }: Neighbo
   if (drawn < 2) return null;
   const more = (count: number) => t("more", { count });
   return (
-    <figure className="m-0 border bg-surface-low p-3">
+    <figure className="mx-0 mt-0 mb-6 border bg-surface-low p-3">
       <figcaption className="label-caps mb-2 flex items-center gap-2 text-muted-foreground">
         <HgIcon name="graph" className="size-4 text-brand-gold" aria-hidden />
         {t("caption")}
