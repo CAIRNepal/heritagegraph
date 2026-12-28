@@ -36,6 +36,7 @@ Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigra
 | Rebuild the public graph | `make rdf-rebuild`, then `python manage.py kg_purge_orphans --apply` |
 | Link records to DBpedia | `python manage.py reconcile_dbpedia` (dry run), then `--apply` |
 | Measure how connected the catalog is | `python manage.py report_connectivity` (`--json`): records per class, relations by predicate, records with none, field coverage, structure place gaps. Read-only, counts only |
+| Show the places a DANAM import recorded | `python manage.py link_danam_places` (dry run; `--json`, `--samples N`), then `--apply`: a cited `has_current_location` assertion for each imported structure whose place is worth naming, and `location_name` repaired where it repeats the record's own name. Skips places named after their one monument, unnamed places, records with any existing claim and curator-set places. New imports do the same. With `RDF_SYNC_ENABLED` run `rdf_rebuild` afterwards |
 | Add images to records imported from Wikidata | `python tools/fetch_wikidata_images.py QIDS.txt OUT.json`, then `python manage.py apply_wikidata_images --snapshot OUT.json` (dry run), then `--apply` |
 | Add photographs to DANAM monuments | `python tools/fetch_heidicon_images.py CODES.json OUT.json`, then `python manage.py apply_record_images --snapshot OUT.json` (dry run), then `--apply` |
 | Docs site | `make docs-serve` |
