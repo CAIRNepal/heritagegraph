@@ -41,6 +41,8 @@ from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.utils import timezone
+from rdflib import BNode, Graph, URIRef
+from rdflib.namespace import RDF
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +87,67 @@ def _withheld_predicate_uris() -> set[str]:
             out.add(legacy_property_predicate_uri(name))
             out.add(legacy_property_predicate_uri(f"relationship.{name}"))
     return out
+
+
+def private_resource_iris() -> set[str]:
+    """Every IRI that names a private record."""
+    from apps.cidoc_data.publication_policy import is_private_model
+    from apps.graph.kg_engine.uris import cultural_entity_uri
+    from apps.heritage_data.permissions import private_entities
+    from django.apps import apps as django_apps
+
+    iris = {
+        cultural_entity_uri(entity_id)
+        for entity_id in private_entities().values_list("entity_id", flat=True)
+    }
+    for model in django_apps.get_app_config("cidoc_data").get_models():
+        if is_private_model(model):
+            iris.update(resource_uri_for_instance(o) for o in model.objects.iterator())
+    return iris
+
+
+def without_private_triples(graph: Graph) -> Graph:
+    """``graph`` without private records and withheld claims, for loading.
+
+    A blank node left unreachable by a removal goes with it: it held part of
+    what was removed (a date, a reified statement).
+    """
+    from apps.cidoc_data.publication_policy import (
+        PRIVATE_CLASS_NAMES,
+        is_withheld_property,
+    )
+
+    private = {URIRef(iri) for iri in private_resource_iris()}
+    private |= {
+        subject
+        for subject, _, cls in graph.triples((None, RDF.type, None))
+        if str(cls).startswith(HG) and str(cls)[len(HG) :] in PRIVATE_CLASS_NAMES
+    }
+    predicates = (RDF.predicate, URIRef(CRM + "P2_has_type"))
+    private |= {
+        subject
+        for subject, predicate, value in graph
+        if predicate in predicates and is_withheld_property(str(value))
+    }
+    drop = {
+        (s, p, o)
+        for s, p, o in graph
+        if s in private or o in private or is_withheld_property(str(p))
+    }
+    kept = Graph()
+    for triple in graph:
+        if triple not in drop:
+            kept.add(triple)
+    orphans = {o for _, _, o in drop if isinstance(o, BNode)}
+    while orphans:
+        node = orphans.pop()
+        if (None, None, node) in kept:
+            continue
+        for triple in list(kept.triples((node, None, None))):
+            kept.remove(triple)
+            if isinstance(triple[2], BNode):
+                orphans.add(triple[2])
+    return kept
 
 
 def _event_graphs(assertion: Any) -> set[str]:
@@ -738,26 +801,19 @@ class KnowledgeGraphEngine:
         Earlier projections, project and dataset graphs and queued inserts can
         all still carry them.
         """
-        from django.apps import apps as django_apps
-
         from apps.cidoc_data.models import HeritageAssertion
         from apps.cidoc_data.publication_policy import (
             is_private_model,
             withheld_property_q,
         )
-        from apps.graph.kg_engine.uris import cultural_entity_uri
         from apps.graph.models import RDFSyncOutbox
-        from apps.heritage_data.permissions import private_entities
+        from django.apps import apps as django_apps
 
-        iris = {
-            cultural_entity_uri(entity_id)
-            for entity_id in private_entities().values_list("entity_id", flat=True)
-        }
+        iris = private_resource_iris()
         ends = withheld_property_q()
         for model in django_apps.get_app_config("cidoc_data").get_models():
             if not is_private_model(model):
                 continue
-            iris.update(resource_uri_for_instance(o) for o in model.objects.iterator())
             ct = ContentType.objects.get_for_model(model)
             ends |= Q(content_type=ct) | Q(object_content_type=ct)
 

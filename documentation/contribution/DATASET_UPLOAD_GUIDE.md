@@ -58,6 +58,8 @@ A place you describe is listed under Places once approved.
 
 Other classes are kept in the dataset's graph but do not become catalog records. A file with only unsupported classes publishes nothing visible. Which properties turn into which facts is listed in `DATASET_SUBMISSION_MAPPING.md`.
 
+The graph never receives Kumari records, claims about them, or Living Goddess properties: those triples are left out when the file is loaded. The stored file is not changed.
+
 ### Relations
 
 An object-valued predicate between two of your subjects (for example `hg:participatesInRitual` from a temple to a festival) becomes a relation shown on both records.

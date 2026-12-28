@@ -9,6 +9,7 @@ from django.db import transaction
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, PROV, RDF, XSD
 
+from apps.graph.kg_engine.engine import without_private_triples
 from apps.graph.kg_engine.partitions import GraphPartition
 from apps.graph.kg_engine.store import KnowledgeGraphStore
 
@@ -60,23 +61,28 @@ def _replace(store: KnowledgeGraphStore, graph_iri: str, graph: Graph) -> None:
 
 
 def load_original(submission: DatasetSubmission) -> int:
-    """Load the untouched original file into the submission's named graph (replace).
+    """Load the original file into the submission's named graph (replace).
 
-    Returns the verified triple count; raises ``ImportFailure`` on any problem,
-    including a count that differs from the one stored at validation.
+    Private records and withheld claims are left out of the graph; the stored
+    file is not changed. Returns the verified triple count; raises
+    ``ImportFailure`` on any problem, including a file whose count differs from
+    the one stored at validation.
     """
     data = storage.read_original(submission.storage_key)
     if storage.sha256_hex(data) != submission.sha256:
         raise ImportFailure("The stored original no longer matches its recorded SHA-256.")
     graph = Graph().parse(data=data, format="turtle")
+    if len(graph) != submission.triple_count:
+        raise ImportFailure(
+            f"The file has {len(graph)} triples but {submission.triple_count} were validated."
+        )
+    graph = without_private_triples(graph)
     iri = graph_iri_for(submission)
     store = KnowledgeGraphStore()
     _replace(store, iri, graph)
     actual = _count(store, iri)
-    if actual != submission.triple_count:
-        raise ImportFailure(
-            f"Graph has {actual} triples but the validated file has {submission.triple_count}."
-        )
+    if actual != len(graph):
+        raise ImportFailure(f"Graph has {actual} triples but {len(graph)} were loaded.")
     return actual
 
 

@@ -61,6 +61,15 @@ def is_private_model(model: Any) -> bool:
         and meta.object_name in PRIVATE_MODEL_NAMES
     )
 
+#: The ontology classes whose instances are those records, for RDF that has not
+#: become rows (an imported dataset file).
+PRIVATE_CLASS_NAMES = PRIVATE_MODEL_NAMES | {
+    "KumariEnthronementEvent",
+    "KumariLifecycleEvent",
+    "KumariRetirementEvent",
+    "KumariSelectionEvent",
+}
+
 
 #: The ontology's Kumari and Living Goddess slots. A claim using one can
 #: identify a living child whatever record it sits on, so it is not public.
