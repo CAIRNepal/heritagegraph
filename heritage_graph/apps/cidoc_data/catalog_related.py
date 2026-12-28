@@ -12,7 +12,7 @@ from typing import Any
 
 from apps.cidoc_data import catalog_relations as rel
 from apps.cidoc_data import public_catalog as cat
-from apps.cidoc_data.models import Location
+from apps.cidoc_data.models import HeritageAssertion, Location
 
 #: Records offered, things considered as shared, and reasons given per record.
 LIMIT = 6
@@ -20,6 +20,26 @@ MAX_SHARED = 12
 MAX_REASONS = 3
 #: The order shared things are considered in: the most telling first.
 PARAMS = ("deity", "festival", "within", "tradition")
+#: The predicates that make two records share a thing of each sort.
+PREDICATES = {
+    "deity": (
+        "dedicated_to",
+        "invokes_deity",
+        "enshrined_deity",
+        "depicts_deity",
+        "embodied_deity",
+        "is_about_deity",
+    ),
+    "festival": ("is_part_of_festival", "includes_ritual_event"),
+    "within": rel.AT_PLACE + rel.HOLDS,
+    "tradition": ("has_religious_tradition",),
+}
+#: Claims too weak to give as a reason.
+WEAK = ("uncertain", "speculative")
+#: A tradition held by more than this share of the published records says too
+#: little to be the only reason; one held by no more than the floor never does.
+BROAD_SHARE = 0.1
+BROAD_FLOOR = 5
 #: Kinds that are what records have in common, never offered as records sharing.
 NEVER_OFFERED = frozenset({"tradition", "location"})
 
@@ -46,10 +66,18 @@ def _is_broad(pk: int) -> bool:
 def _shared(kind: cat.Kind, links: list) -> list[tuple[str, cat.Kind, int]]:
     """``(filter parameter, kind, id)`` of what this record could share."""
     found: dict[tuple[str, int], tuple[str, cat.Kind, int]] = {}
+    weak = set(
+        HeritageAssertion.objects.filter(
+            pk__in=[link.assertion_pk for link in links if link.assertion_pk],
+            confidence__in=WEAK,
+        ).values_list("pk", flat=True)
+    )
     for param in PARAMS:
         theirs = cat.KIND_BY_KEY[rel.PARAMS[param]]
         for link in links:
-            if link.model is not theirs.model:
+            if link.model is not theirs.model or link.assertion_pk in weak:
+                continue
+            if link.predicate not in PREDICATES[param]:
                 continue
             if param == rel.PLACE_PARAM:
                 # Where the record is, not what stands in it.
@@ -60,6 +88,19 @@ def _shared(kind: cat.Kind, links: list) -> list[tuple[str, cat.Kind, int]]:
             if len(found) == MAX_SHARED:
                 return list(found.values())
     return list(found.values())
+
+
+def _broad_traditions(shared: list, linked_to: list[int]) -> set[int]:
+    """Indexes in ``shared`` of traditions too widely held to be a reason alone."""
+    held = {
+        index: n
+        for index, ((param, _kind, _pk), n) in enumerate(zip(shared, linked_to))
+        if param == "tradition" and n > BROAD_FLOOR
+    }
+    if not held:
+        return set()
+    total = sum(cat.published(kind).count() for kind in cat.KINDS)
+    return {index for index, n in held.items() if n > BROAD_SHARE * total}
 
 
 def related_records(kind: cat.Kind, obj: Any) -> list[dict[str, Any]]:
@@ -78,9 +119,17 @@ def related_records(kind: cat.Kind, obj: Any) -> list[dict[str, Any]]:
     }
     connected = {(link.model, link.pk) for link in links} | {(kind.model, obj.pk)}
     members: list[set[tuple[int, int]]] = []
+    linked_to: list[int] = []  # records holding each thing, listed or not
     wanted: dict[int, set[int]] = {}
     for param, _theirs, pk in shared:
-        matches = rel.matching_records(param, pk, {pk})
+        matches = rel.matching_records(
+            param,
+            pk,
+            {pk},
+            codes=PREDICATES[param],
+            without_confidence=WEAK,
+        )
+        linked_to.append(sum(len(records) for records in matches.values()))
         found = {
             (ct, record)
             for ct, records in matches.items()
@@ -106,6 +155,9 @@ def related_records(kind: cat.Kind, obj: Any) -> list[dict[str, Any]]:
         weight = 1 / math.log2(2 + len(found))
         for member in found:
             scores.setdefault(member, []).append((weight, index))
+    broad = _broad_traditions(shared, linked_to)
+    for member in [m for m in scores if all(i in broad for _, i in scores[m])]:
+        del scores[member]
     best = sorted(
         scores,
         key=lambda m: (-len(scores[m]), -sum(w for w, _ in scores[m]), m),

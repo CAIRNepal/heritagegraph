@@ -123,3 +123,26 @@ class RelatedBecauseTest(Base):
         names = self.reasons(self.related(self.twice))
         self.assertNotIn("Test Shared Tradition", names)
         self.assertNotIn("Test Town", names)
+
+    def test_a_doubted_claim_is_no_reason_from_either_end(self):
+        theirs = temple("Test Doubted Theirs")
+        claim(theirs, "dedicated_to", self.deity, confidence="uncertain")
+        self.assertNotIn("Test Doubted Theirs", self.reasons(self.related()))
+        mine = temple("Test Doubting")
+        claim(mine, "dedicated_to", self.deity, confidence="speculative")
+        self.assertEqual(self.related(mine), [])
+
+    def test_only_the_relations_that_say_what_is_shared_count(self):
+        critic = temple("Test Influenced")
+        claim(critic, "conceptually_influenced_by", self.deity)
+        self.assertNotIn("Test Influenced", self.reasons(self.related()))
+
+    def test_a_tradition_most_records_hold_is_never_the_only_reason(self):
+        for n in range(6):
+            claim(temple(f"Test Follower {n}"), "has_religious_tradition", self.tradition)
+        cache.clear()
+        names = self.reasons(self.related())
+        self.assertNotIn("Test Shares Tradition", names)
+        self.assertFalse([n for n in names if n.startswith("Test Follower")])
+        # Beside something particular it is still said.
+        self.assertIn(("tradition", "Test Shared Tradition"), names["Test Shares Two"])

@@ -84,17 +84,31 @@ def places_within(pk: int) -> set[int]:
     return seen
 
 
-def matching_records(param: str, pk: int, places: set[int]) -> dict[int, list[int]]:
+def matching_records(
+    param: str,
+    pk: int,
+    places: set[int],
+    *,
+    codes: tuple[str, ...] = (),
+    without_confidence: tuple[str, ...] = (),
+) -> dict[int, list[int]]:
     """``{content type id: record ids}`` linked to the chosen record.
 
     Read once for the whole request: every count and list then filters on ids,
     and a kind with no match costs no query at all. ``places`` is the chosen
-    place's subtree.
+    place's subtree. ``codes`` keeps only those predicates and
+    ``without_confidence`` drops claims held that weakly; Explore uses neither.
     """
     theirs = cat._content_type(cat.KIND_BY_KEY[PARAMS[param]].model)
     targets = places if param == PLACE_PARAM else {pk}
     out = _assertions().filter(object_content_type=theirs, object_object_id__in=targets)
     back = _assertions().filter(content_type=theirs, object_id__in=targets)
+    if codes:
+        out = out.filter(asserted_property__in=_props(codes))
+        back = back.filter(asserted_property__in=_props(codes))
+    if without_confidence:
+        out = out.exclude(confidence__in=without_confidence)
+        back = back.exclude(confidence__in=without_confidence)
     if param == PLACE_PARAM:
         out = out.filter(asserted_property__in=_props(AT_PLACE))
         back = back.filter(asserted_property__in=_props(HOLDS))
