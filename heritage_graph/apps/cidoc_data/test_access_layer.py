@@ -783,6 +783,9 @@ NON_ENTITY_PREFIXES = (
     # (published, public-tier rows) and decisions need a privileged curator;
     # see apps/translation_review/tests/test_suggestions.py.
     "api/v1/translations/",
+    # Curated text files, no CIDOC rows; anonymous and forbidden cases are in
+    # apps/cases/tests.py (CaseAccessTest).
+    "api/v1/cases/",
     "auth/",
     "api/user/",
     "api/token/",

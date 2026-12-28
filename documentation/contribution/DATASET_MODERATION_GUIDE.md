@@ -57,6 +57,10 @@ For `IMPORT_FAILED`, or a small file left in `APPROVED`, use Retry import (`POST
 
 The uploader of a published dataset can ask for it to be taken down, for example when consent is withdrawn. A moderator other than the requester decides, with `hg submission withdrawals` and `hg submission withdrawal-decide`, or `POST .../withdrawals/{request_id}/decide/` with `decision` (`approve` or `refuse`). Approving does what the unpublish command below does. There is no page for this yet.
 
+## Withdrawal requests
+
+The uploader of a published dataset can ask for it to be taken down, for example when consent is withdrawn. A moderator other than the requester decides, with `hg submission withdrawals` and `hg submission withdrawal-decide`, or `POST .../withdrawals/{request_id}/decide/` with `decision` (`approve` or `refuse`). Approving does what the unpublish command below does. There is no page for this yet.
+
 ## Unpublish
 
 Operators can also unpublish directly:

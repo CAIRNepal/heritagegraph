@@ -1,0 +1,304 @@
+# Case file: the Kot Massacre, 1846. Rules: apps/cases/loader.py, spec 012.
+# DRAFT. It stays hidden from the public until a historian has checked it: then
+# set status to published and fill in review.reviewed_by and reviewed_on.
+# Paraphrase only; quotations are short and from public-domain books.
+slug: kot-1846
+status: in_review
+review:
+  reviewed_by: ""
+  reviewed_on: ""
+title: The Kot Massacre
+date_label: 14 to 15 September 1846
+place: The Kot, near Hanuman Dhoka, Kathmandu
+summary: >-
+  A general was shot at his prayers. By morning much of Nepal's ruling elite was
+  dead, and Jang Bahadur held power. The survivors told the story, and they did
+  not tell the same one.
+question: What can we really know about that night?
+
+sources:
+  - id: oldfield
+    title: "Sketches from Nipal, volume 1"
+    author: Henry Ambrose Oldfield
+    year: "1880"
+    access: direct
+    url: https://archive.org/details/sketchesfromnipa01oldf
+    standpoint: British Residency surgeon who knew Jang Bahadur's court. Not present that night.
+    caution: Follows the Residency report closely and argues that Jang Bahadur was not to blame.
+  - id: pudma
+    title: Life of Maharaja Sir Jung Bahadur of Nepal
+    author: Pudma Jung Bahadur Rana
+    year: "1909"
+    access: direct
+    url: https://archive.org/details/in.ernet.dli.2015.66474
+    standpoint: Jang Bahadur's son, writing his father's life. Born after the event.
+    caution: Written to honour his father, from what the family told him.
+  - id: wheeler
+    title: A Short History of India and of the Frontier States
+    author: J. Talboys Wheeler
+    year: 1880s
+    access: direct
+    url: https://archive.org/details/in.ernet.dli.2015.278525
+    standpoint: A former official of the Government of India. Not present that night.
+    caution: A short summary that does not name its informants.
+  - id: vaidya
+    title: "The Kot Massacre: A Critical Assessment (Voice of History, vol. XV, no. 1)"
+    author: T. R. Vaidya
+    year: "2000"
+    access: direct
+    url: https://nepjol.info/index.php/VOH/article/view/66
+    standpoint: Historian at Tribhuvan University who compares the surviving accounts.
+    caution: Gives his own judgement on blame, which other historians do not all share.
+  - id: thoresby
+    title: Report to Government, 18 March 1847
+    author: Resident Thoresby
+    year: "1847"
+    access: reported
+    via: vaidya
+    standpoint: British Resident, writing six months later.
+    caution: Vaidya thinks it rests on what Jang Bahadur or his supporters said.
+  - id: ottley
+    title: Letters to Government, September 1846
+    author: Captain Ottley
+    year: "1846"
+    access: reported
+    via: vaidya
+    standpoint: Acting Resident, the only Englishman at the Residency that night.
+    caution: The closest in time, but he was not at the Kot and mostly passes on what he was told.
+  - id: jang
+    title: Statement to the Acting Resident, 16 September 1846
+    author: Jang Bahadur
+    year: "1846"
+    access: reported
+    via: vaidya
+    standpoint: He was there, and he gained the most.
+    caution: He was explaining his own rise to power.
+  - id: queen
+    title: Letter to King Rajendra, May 1847
+    author: Queen Rajya Lakshmi
+    year: "1847"
+    access: reported
+    via: vaidya
+    standpoint: She was there, and she had summoned the assembly.
+    caution: Written to clear herself after she had lost power.
+  - id: rana-tradition
+    title: Rana family account, published by Purushottam Shamsher Rana
+    author: Rana family tradition
+    year: "1990"
+    access: reported
+    via: vaidya
+    standpoint: The family's own oral tradition, separate from the 1909 biography.
+    caution: Written down long afterwards. It admits things that do not flatter Jang Bahadur.
+  - id: chronicle
+    title: Nepal Desh Ko Itihas (a chronicle)
+    author: Unknown chronicler
+    year: Rana period
+    access: reported
+    via: vaidya
+    standpoint: A local chronicle that describes unarmed courtiers being killed by Jang Bahadur's men.
+    caution: Compiled while the Ranas ruled. It does not say who killed Gagan Singh.
+
+people:
+  - id: gagan
+    name: Gagan Singh
+    role: General and the Queen's closest ally
+    outcome: Shot in his house. His death set off the night's events.
+    citations:
+      - { source: oldfield, locator: "pp. 353-356" }
+  - id: queen
+    name: Queen Rajya Lakshmi
+    role: Held royal authority and wanted the throne for her own son
+    outcome: Called the assembly. She later denied ordering the killings.
+    citations:
+      - { source: oldfield, locator: "pp. 353, 356-357" }
+      - { source: vaidya, locator: "p. 7" }
+  - id: king
+    name: King Rajendra
+    role: King of Nepal
+    outcome: Left the Kot before the killing began.
+    citations:
+      - { source: oldfield, locator: "pp. 358-359" }
+  - id: fateh
+    name: Fateh Jung Shah
+    role: Chief minister
+    outcome: Killed at the Kot.
+    citations:
+      - { source: oldfield, locator: "p. 361" }
+      - { source: pudma, locator: "p. 74" }
+  - id: abhiman
+    name: Abhiman Singh Rana
+    role: General and minister
+    outcome: Killed at the Kot after refusing to behead a prisoner.
+    citations:
+      - { source: oldfield, locator: "pp. 358, 361-362" }
+      - { source: pudma, locator: "pp. 69, 72" }
+  - id: bir-kishor
+    name: Bir Kishor Pande
+    role: Courtier the Queen suspected
+    outcome: Put in irons. He said he was innocent.
+    citations:
+      - { source: oldfield, locator: "pp. 357-358" }
+  - id: jang
+    name: Jang Bahadur
+    role: General who came with three regiments and his brothers
+    outcome: Became premier and commander-in-chief. His family ruled for about a century.
+    citations:
+      - { source: oldfield, locator: "pp. 357, 365" }
+      - { source: vaidya, locator: "p. 18" }
+
+sequence:
+  - when: About 10 pm, 14 September
+    text: Gagan Singh is shot while praying at home.
+    citations:
+      - { source: oldfield, locator: "p. 356" }
+      - { source: pudma, locator: "p. 67" }
+  - when: Later that night
+    text: The Queen goes to his house, then to the Kot, and has the bugles sounded to call the officers together.
+    citations:
+      - { source: oldfield, locator: "p. 356" }
+  - when: As the court gathers
+    text: Jang Bahadur arrives with his brothers and three regiments. Most of the others come unarmed.
+    citations:
+      - { source: oldfield, locator: "p. 357" }
+  - when: Before the killing
+    text: The Queen wants Bir Kishor Pande beheaded. The King refuses without proof, then leaves to fetch Fateh Jung.
+    citations:
+      - { source: oldfield, locator: "pp. 357-358" }
+      - { source: pudma, locator: "pp. 69-70" }
+  - when: About 2 am, 15 September
+    text: The King calls at the British Residency. The Acting Resident does not meet him.
+    citations:
+      - { source: vaidya, locator: "pp. 2, 9" }
+  - when: Before dawn
+    text: Fighting breaks out inside the Kot and becomes a slaughter.
+    citations:
+      - { source: oldfield, locator: "pp. 361-365" }
+      - { source: pudma, locator: "pp. 72-76" }
+  - when: By 16 September
+    text: Jang Bahadur visits the Residency as the new premier and commander-in-chief.
+    citations:
+      - { source: vaidya, locator: "pp. 9-10" }
+
+claims:
+  - id: shot-at-prayer
+    text: Gagan Singh was murdered at home on the night of 14 September 1846.
+    assessment: agreed
+    reason: Every detailed account says so, including ones that disagree about almost everything else.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "p. 356", says: "Shot through an open window at 10 pm while at prayer." }
+      - { source: pudma, stance: supports, locator: "p. 67", says: "Shot at prayer at about 10 pm on Monday 14 September." }
+      - { source: wheeler, stance: supports, locator: "p. 586", says: "Murdered in his own house on the night of 14 September." }
+  - id: lal-jha
+    text: A hired man named Lal Jha fired the shot.
+    assessment: contested
+    reason: Several accounts name him, and he is said to have confessed. But the confession comes to us through the winning side, and the Rana family's own tradition gives the task to Jang Bahadur.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "p. 355, note", says: "Says Lal Jha confessed in public when close to death." }
+      - { source: pudma, stance: supports, locator: "p. 67", says: "Says he was hired for 3,000 gold mohurs." }
+      - { source: queen, stance: supports, locator: "in Vaidya, p. 7", says: "Accepts that Lal Jha did it, but only because someone powerful ordered it." }
+      - { source: rana-tradition, stance: contradicts, locator: "in Vaidya, p. 4", says: "Says the ministers decided that Jang Bahadur should kill Gagan Singh." }
+  - id: king-plot
+    text: King Rajendra was behind Gagan Singh's murder.
+    assessment: contested
+    reason: This is widely repeated. Oldfield's version came from the King's son after he had taken his father's throne, so the witness had an interest. The Rana tradition describes a plot among ministers instead.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "pp. 354-355", says: "Says the King urged his sons to act. The story came from the heir-apparent." }
+      - { source: pudma, stance: supports, locator: "pp. 66-67, 70", says: "Calls the King the principal author of the deed." }
+      - { source: rana-tradition, stance: contradicts, locator: "in Vaidya, p. 4", says: "Says Fateh Jung, Abhiman Singh and Jang Bahadur planned it together." }
+  - id: jang-ignorant
+    text: Jang Bahadur knew nothing about the plot to kill Gagan Singh.
+    assessment: contested
+    reason: The accounts that clear him come from his son and from a British friend of his court. His own family's tradition says the opposite.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "p. 356", says: "Says he was kept in perfect ignorance of the plot." }
+      - { source: pudma, stance: supports, locator: "p. 71", says: "Says he knew nothing of the murder." }
+      - { source: rana-tradition, stance: contradicts, locator: "in Vaidya, p. 4", says: "Says he took part in the plan." }
+      - { source: vaidya, stance: contradicts, locator: "p. 10", says: "Concludes that he was aware of it." }
+  - id: king-refused
+    text: The King refused to let Bir Kishor Pande be executed without proof.
+    assessment: agreed
+    reason: Accounts that take different sides all describe the same refusal.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "p. 358", says: "The King would not allow it without a trial or a confession." }
+      - { source: pudma, stance: supports, locator: "p. 69", says: "The King refused without a regular trial." }
+      - { source: wheeler, stance: supports, locator: "p. 586", says: "The King refused unless guilt was proved." }
+      - { source: rana-tradition, stance: supports, locator: "in Vaidya, p. 4", says: "The King ordered that no one be killed without an investigation." }
+  - id: king-left
+    text: The King was not at the Kot when the killing began.
+    assessment: agreed
+    reason: All sides place him elsewhere, and the Acting Resident recorded his visit that same night. Why he left is another matter.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "pp. 358-359", says: "He had gone to Fateh Jung's house and then to the Residency." }
+      - { source: pudma, stance: supports, locator: "p. 70", says: "He slipped out, saying he would fetch the minister." }
+      - { source: ottley, stance: supports, locator: "in Vaidya, pp. 9, 14-15", says: "Reports the King's call at the Residency at about 2 am." }
+      - { source: queen, stance: supports, locator: "in Vaidya, p. 7", says: "Says the King had gone to the palace." }
+  - id: ministers-first
+    text: Fateh Jung was among the first to be shot.
+    assessment: contested
+    reason: The order of the first deaths decides who looks like the attacker, and it changes from one account to the next. Oldfield admits that nobody knew who fired first.
+    accounts:
+      - { source: thoresby, stance: supports, locator: "in Vaidya, p. 3", says: "Shots killed Fateh Jung and Dalbhanjan Pande and wounded Abhiman Singh." }
+      - { source: oldfield, stance: supports, locator: "pp. 361, 363", says: "Gives the same order, and says who fired is unknown." }
+      - { source: pudma, stance: contradicts, locator: "pp. 72-74", says: "Abhiman Singh died first, at the gate. Fateh Jung was shot later on the stairs." }
+      - { source: jang, stance: contradicts, locator: "in Vaidya, p. 12", says: "Said the ministers died during the slaughter, not at the start." }
+  - id: son-first-blow
+    text: Fateh Jung's son struck the first blow.
+    assessment: weak
+    reason: This is Jang Bahadur's own version, told two days later. Even his son's biography has Abhiman Singh bayoneted before the young man drew his sword.
+    accounts:
+      - { source: jang, stance: supports, locator: "in Vaidya, p. 11", says: "Said Fateh Jung's son first used a weapon, wounding one of Jang's brothers." }
+      - { source: oldfield, stance: contradicts, locator: "pp. 361-362", says: "He attacked after hearing of his father's death and seeing Abhiman Singh cut down." }
+      - { source: pudma, stance: contradicts, locator: "p. 72", says: "He attacked after Abhiman Singh had been bayoneted." }
+  - id: queen-ordered
+    text: The Queen ordered the massacre.
+    assessment: contested
+    reason: Two people who were there blame each other, and each had a strong reason to. No impartial eyewitness account is known.
+    accounts:
+      - { source: jang, stance: supports, locator: "in Oldfield, pp. 363 (note), 366", says: "Told the King that everything was done by the Queen's orders." }
+      - { source: thoresby, stance: supports, locator: "in Vaidya, p. 3", says: "Has her calling from the window to kill her enemies." }
+      - { source: queen, stance: contradicts, locator: "in Vaidya, p. 7", says: "Denies it, and says Jang Bahadur and his men killed the nobles." }
+  - id: unplanned
+    text: The massacre was not planned in advance.
+    assessment: contested
+    reason: Jang Bahadur came with three regiments. Some read that as a plan and others as caution. The accounts cannot settle what he intended.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "pp. 359-360, 363", says: "Calls it a sudden clash that nobody had planned." }
+      - { source: chronicle, stance: contradicts, locator: "in Vaidya, p. 6", says: "Says he posted troops around the Kot and had the courtiers called unarmed." }
+      - { source: vaidya, stance: open, locator: "pp. 13, 16", says: "Notes that some writers call it planned. Thinks Jang Bahadur came ready for trouble, but not with this outcome in mind." }
+  - id: residency
+    text: The British Residency was behind the massacre.
+    assessment: weak
+    reason: The idea appears in later writing. Vaidya found nothing in the Residency papers to support it, though those papers are the British side's own record.
+    accounts:
+      - { source: vaidya, stance: contradicts, locator: "pp. 13-14, 16", says: "Reports that some later writers argued this, and finds no evidence in the Residency letters." }
+  - id: death-toll
+    text: More than fifty people were killed.
+    assessment: contested
+    reason: The totals run from 26 to 120. Named lists tend to count people of rank, so ordinary soldiers and servants may be missing.
+    accounts:
+      - { source: jang, stance: contradicts, locator: "in Vaidya, p. 11", says: "26 or 27, mostly chiefs." }
+      - { source: ottley, stance: contradicts, locator: "in Vaidya, p. 11", says: "31 people of different ranks." }
+      - { source: chronicle, stance: contradicts, locator: "in Vaidya, p. 6", says: "31, counting Gagan Singh." }
+      - { source: rana-tradition, stance: supports, locator: "in Vaidya, p. 5", says: "55, counting Gagan Singh." }
+      - { source: pudma, stance: supports, locator: "p. 76", says: "55 names survive, and the true number was many times greater." }
+      - { source: wheeler, stance: open, locator: "p. 586, note", says: "Impossible to say. Reports ran from 30 to 120." }
+  - id: jang-premier
+    text: Jang Bahadur came out of the night as premier and commander-in-chief.
+    assessment: agreed
+    reason: Nobody disputes the result, and the Acting Resident recorded it within days.
+    accounts:
+      - { source: oldfield, stance: supports, locator: "p. 365", says: "The Queen gave him both offices before the slaughter was over." }
+      - { source: wheeler, stance: supports, locator: "p. 586", says: "Appointed premier on the spot." }
+      - { source: ottley, stance: supports, locator: "in Vaidya, p. 9", says: "Reports his appointment on 16 September." }
+
+conclusion:
+  - text: The outline is secure. Gagan Singh was murdered, the court was called to the Kot, many of its leaders were killed, and Jang Bahadur took power.
+    citations:
+      - { source: oldfield, locator: "pp. 356-365" }
+      - { source: vaidya, locator: "pp. 9, 18" }
+  - text: The blame is not settled. Vaidya reports that Stiller holds Jang Bahadur solely responsible, while Adhikari blames the King, the Queen and Jang Bahadur. Vaidya himself spreads it wider.
+    citations:
+      - { source: vaidya, locator: "pp. 16-17" }
+  - text: Most accounts trace back to the people who won. Those who opposed Jang Bahadur were dead, in exile or at risk if they spoke.
+    citations:
+      - { source: vaidya, locator: "pp. 8-9" }

@@ -337,6 +337,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             : []),
           { title: t('contributionsQueue'), url: '/curation/contributions', icon: IconFileDescription },
           { title: t('activityLog'), url: '/curation/activity', icon: IconChartBar },
+          ...(isPlatformAdmin
+            ? [{ title: t('platformAdminUsers'), url: '/platform-admin/users', icon: IconSettings }]
+            : []),
         ]} />
         ) : null}
 

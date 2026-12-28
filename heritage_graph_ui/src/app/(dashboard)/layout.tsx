@@ -16,6 +16,7 @@ import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner
 import { PwaRegister } from '@/components/pwa-register';
 import { UserRolesProvider } from '@/components/user-roles-provider';
 import { CuratorSplash } from '@/components/curator-splash';
+import { ReturnLink } from '@/components/profile/return-link';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -78,6 +79,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           role="main"
           className="flex min-h-0 flex-1 flex-col @container/main gap-3 bg-background px-4 py-4 md:px-6"
         >
+          {/* Shown only on a record opened from someone's profile. */}
+          <ReturnLink />
           <UserRolesProvider>{children}</UserRolesProvider>
         </main>
 

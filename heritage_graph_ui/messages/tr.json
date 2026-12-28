@@ -179,7 +179,51 @@
     "pageStatus": "{from}–{to} / {total}",
     "roleCommunity": "Topluluk inceleyicisi",
     "roleDomain": "Alan uzmanı",
-    "roleCurator": "Uzman küratör"
+    "roleCurator": "Uzman küratör",
+    "usersLead": "Hesabı olan herkes. Bir kişinin çalışmalarını görmek ve inceleyen rolünü belirlemek için adını açın.",
+    "loadingUsers": "Kişiler yükleniyor…",
+    "loadingUser": "Profil yükleniyor…",
+    "search": "Ara",
+    "clearSearch": "Aramayı temizle",
+    "access": {
+      "label": "Erişime göre filtrele",
+      "all": "Herkes",
+      "reviewer": "İnceleyenler",
+      "curator": "Uzman küratörler",
+      "staff": "Personel",
+      "inactive": "Etkin olmayanlar"
+    },
+    "sort": {
+      "label": "Kişileri sırala",
+      "newest": "Önce en yeniler",
+      "oldest": "Önce en eskiler",
+      "username": "Kullanıcı adı, A'dan Z'ye"
+    },
+    "total": "{count, plural, one {# kişi} other {# kişi}}",
+    "noUsersTitle": "Kimse bulunamadı",
+    "showAll": "Herkesi göster",
+    "tryAgain": "Yeniden dene",
+    "contributor": "Katkıda bulunan",
+    "groupChip": "{group} grubu",
+    "score": "Puan {score}",
+    "noEmail": "Kayıtlı e-posta yok",
+    "showEmail": "E-postayı göster",
+    "hideEmail": "E-postayı gizle",
+    "copyEmail": "E-postayı kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "E-posta kopyalanamadı.",
+    "userMissing": "Böyle bir hesap yok.",
+    "userLoadError": "Bu hesap yüklenemedi.",
+    "profileLoadError": "Herkese açık profil yüklenemedi.",
+    "viewPublicProfile": "Herkese açık profili görüntüle",
+    "roleNow": "{name} için geçerli rol: {role}.",
+    "roleNone": "{name} adlı kişinin henüz inceleyen rolü yok.",
+    "confirmTitle": "{name} “{role}” rolüyle inceleyen yapılsın mı?",
+    "roleHints": {
+      "community_reviewer": "Açık durumları onaylar, değişiklik ister ve zor olanları bir uzmana iletir.",
+      "domain_expert": "Ayrıca iddiaları doğrular, güven düzeyini ayarlar ve çakışmaları çözer. Moderatörler grubuna katılır.",
+      "expert_curator": "Bu sayfa ve başkalarının rollerini belirleme dahil tam küratörlük erişimi."
+    }
   },
   "dashboard": {
     "eyebrow": "Panel",
@@ -3061,5 +3105,246 @@
     "revoked": "Erişim iptal edildi.",
     "confirmTitle": "Bu oturum iptal edilsin mi?",
     "confirmDescription": "Onu kullanan araç hemen çalışmayı bırakır."
+  },
+  "staffShortcuts": {
+    "label": "Küratörlük ve yönetim sayfaları"
+  },
+  "profileTabs": {
+    "loading": "Yükleniyor…",
+    "loadFailed": "Bu liste yüklenemedi.",
+    "tryAgain": "Yeniden dene",
+    "unnamed": "Adsız kayıt",
+    "dataset": "Veri kümesi: {name}",
+    "nav": "{name} adlı kişinin çalışmaları",
+    "backTo": "{name} sayfasına dön: {tab}",
+    "search": "Ara",
+    "clearSearch": "Aramayı temizle",
+    "clearFilters": "Filtreleri temizle",
+    "noMatch": "Bu filtrelerle eşleşen bir şey yok",
+    "searchPlaceholder": {
+      "contributions": "Kayıtları adıyla arayın",
+      "reviews": "İncelenen kayıtlarda arayın",
+      "comments": "Yorumlarda arayın"
+    },
+    "sort": {
+      "label": "Sıralama",
+      "newest": "Önce en yeniler",
+      "oldest": "Önce en eskiler",
+      "name": "Ad, A'dan Z'ye"
+    },
+    "filter": {
+      "contributions": "Durum",
+      "reviews": "Karar",
+      "activity": "Etkinlik türü",
+      "all": {
+        "contributions": "Tüm durumlar",
+        "reviews": "Tüm kararlar",
+        "activity": "Tüm etkinlikler"
+      }
+    },
+    "statuses": {
+      "draft": "Taslak",
+      "pending_review": "İncelemede",
+      "accepted": "Yayımlandı",
+      "rejected": "Kabul edilmedi",
+      "pending_revision": "Değişiklik istendi",
+      "merged": "Birleştirildi",
+      "superseded": "Yerini yenisi aldı"
+    },
+    "tabs": {
+      "contributions": "Katkılar",
+      "reviews": "İncelemeler",
+      "comments": "Yorumlar",
+      "activity": "Etkinlik"
+    },
+    "empty": {
+      "contributions": "Henüz katkı yok",
+      "reviews": "Henüz inceleme yok",
+      "comments": "Henüz yorum yok",
+      "activity": "Henüz etkinlik yok"
+    },
+    "emptyHint": {
+      "contributions": "Bu kişinin eklediği yayımlanmış kayıtlar burada listelenir.",
+      "reviews": "Yayımlanmış kayıtlara ilişkin kararlar burada listelenir.",
+      "comments": "Kayıtlara bırakılan yorumlar burada listelenir.",
+      "activity": "Gönderimler, kararlar ve düzenlemeler burada listelenir."
+    },
+    "verdicts": {
+      "accept": "Kabul edildi",
+      "accept_with_edits": "Düzenlemelerle kabul edildi",
+      "request_changes": "Değişiklik istendi",
+      "reject": "Reddedildi",
+      "escalate": "Uzmana iletildi"
+    },
+    "activityTypes": {
+      "submitted": "Gönderildi",
+      "accepted": "Kabul edildi",
+      "rejected": "Reddedildi",
+      "revised": "Düzeltildi",
+      "commented": "Yorum yapıldı",
+      "escalated": "Uzmana iletildi",
+      "changes_requested": "Değişiklik istendi",
+      "flagged": "İşaretlendi",
+      "conflict_resolved": "Çakışma çözüldü"
+    }
+  },
+  "notificationBell": {
+    "title": "Bildirimler",
+    "openUnread": "Bildirimler, {count} okunmamış",
+    "unread": "Okunmamış",
+    "unreadOfTotal": "{total} bildirimden {unread} tanesi okunmamış",
+    "total": "Toplam {count}",
+    "markAllRead": "Tümünü okundu işaretle",
+    "empty": "Henüz bildirim yok",
+    "emptyHint": "Katkılarınız ve incelemelerinizle ilgili güncellemeler burada görünür.",
+    "loadError": "Bildirimler yüklenemedi.",
+    "retry": "Yeniden dene",
+    "loadMore": "Daha fazla yükle",
+    "loading": "Yükleniyor",
+    "types": {
+      "submission_update": "Gönderim",
+      "comment": "Yorum",
+      "moderation": "İnceleme",
+      "suggestion_review": "Düzenleme önerisi",
+      "review_decision": "Karar",
+      "revision": "Düzeltme",
+      "reaction": "Tepki",
+      "fork": "Çatal",
+      "general": "Genel",
+      "project_state_changed": "Proje güncellemesi",
+      "project_comment": "Proje yorumu"
+    }
+  },
+  "reviewWorkspace": {
+    "title": "İnceleme çalışma alanı",
+    "lead": "İnceleyen bekleyen kayıtlar. İddialarını ve kaynaklarını kontrol etmek için birini açın veya sekmelerde açmak için birkaçını seçin.",
+    "loading": "Kuyruk yükleniyor…",
+    "refresh": "Yenile",
+    "listLabel": "İncelenecek kayıtlar",
+    "queues": {
+      "label": "Kuyruğa göre filtrele",
+      "all": "Tümü",
+      "new_claims": "Yeni",
+      "conflicts": "Çakışmalar",
+      "flagged": "İşaretli",
+      "expiring": "14+ gündür bekleyen"
+    },
+    "search": "Ara",
+    "searchPlaceholder": "Ada veya açıklamaya göre arayın",
+    "clearSearch": "Aramayı temizle",
+    "sort": {
+      "label": "Kayıtları sırala",
+      "priority": "Önce en yüksek öncelik",
+      "oldest": "Önce en eskiler",
+      "newest": "Önce en yeniler",
+      "updated": "Son güncellenenler"
+    },
+    "selectPage": "Bu sayfadakilerin tümünü seç",
+    "selectRow": "{name} kaydını seç",
+    "selected": "{count} seçildi",
+    "openTabs": "Sekmelerde aç",
+    "tabsBlocked": "{count, plural, one {Tarayıcınız # sekmeyi engelledi.} other {Tarayıcınız # sekmeyi engelledi.}} Bu site için açılır pencerelere izin verin ve yeniden deneyin.",
+    "total": "{count, plural, one {# kayıt} other {# kayıt}}",
+    "untitled": "Başlıksız kayıt",
+    "unknownType": "Bilinmeyen tür",
+    "by": "Gönderen: {author}",
+    "score": "Katkıda bulunan puanı {score}",
+    "submittedOn": "Gönderilme: {date}",
+    "waiting": "{days, plural, =0 {Bugün geldi} one {# gündür bekliyor} other {# gündür bekliyor}}",
+    "conflict": "Bir kayıtla çakışıyor",
+    "flags": "{count, plural, one {# işaret} other {# işaret}}",
+    "revisionPending": "Düzeltme istendi",
+    "emptyTitle": "Burada bekleyen bir şey yok",
+    "emptyBody": {
+      "all": "Gönderilen tüm kayıtlar incelendi. Yeni katkılar burada görünecek.",
+      "new_claims": "İlk incelemesini bekleyen kayıt yok.",
+      "conflicts": "Bekleyen hiçbir kayıt mevcut bir kayıtla çelişmiyor.",
+      "flagged": "Bekleyen hiçbir kayıtta açık işaret yok.",
+      "expiring": "14 gün veya daha uzun süredir bekleyen kayıt yok."
+    },
+    "showAll": "Tüm kayıtları göster",
+    "noMatchTitle": "Eşleşen kayıt yok",
+    "noMatchBody": "Bu kuyrukta \"{search}\" ile eşleşen bir şey yok.",
+    "loadFailed": "İnceleme kuyruğu yüklenemedi.",
+    "tryAgain": "Yeniden dene",
+    "signIn": "Kuyruğu görmek için inceleyen hesabıyla giriş yapın.",
+    "signInAction": "Giriş yap"
+  },
+  "cases": {
+    "eyebrow": "Dava dosyaları",
+    "title": "Nereden biliyoruz?",
+    "lead": "Tarihten bir an seçin. Tanıkların ve yazarların söylediklerini okuyun, nerede ayrıştıklarını görün ve her iddiaya ne kadar güvenilebileceğine karar verin.",
+    "loading": "Yükleniyor...",
+    "error": "Dava dosyaları yüklenemedi. Lütfen yeniden deneyin.",
+    "notFound": "Bu adreste bir dava dosyası yok.",
+    "empty": "Henüz yayımlanmış dava dosyası yok.",
+    "back": "Tüm dava dosyaları",
+    "counts": "{sources, plural, one {# kaynaktan} other {# kaynaktan}} {claims, plural, one {# iddia} other {# iddia}}",
+    "inReview": "İncelemede",
+    "inReviewNote": "Bu dosyayı yalnızca inceleyenler görebilir. Yayımlanmadan önce bir tarihçinin kontrol etmesi gerekir.",
+    "stages": "Aşamalar",
+    "next": "Sıradaki: {stage}",
+    "explore": {
+      "tab": "Keşfet",
+      "title": "Ana hatlarıyla ne oldu",
+      "lead": "Olayların sırası ve olaya karışan kişiler. Her anlatım ayrıntılarda uyuşmaz.",
+      "sequence": "O gece",
+      "people": "Kişiler",
+      "hint": "Ne oldu"
+    },
+    "compare": {
+      "tab": "Karşılaştır",
+      "title": "Bunu bize kim anlatıyor?",
+      "lead": "Bir anlatıma güvenmeden önce yazarının bunu nasıl bildiğini ve ne kazanacağını sorun. Neden dikkat gerektirdiğini görmek için bir kaynağı açın.",
+      "caution": "Dikkatle okuyun",
+      "via": "Burada yalnızca {author} aracılığıyla biliniyor.",
+      "read": "Kaynağı okuyun",
+      "hint": "Bize kim anlatıyor",
+      "direct": "Okuduğumuz kaynaklar",
+      "directNote": "Editörler tarafından özgün kitap veya makaleden okundu.",
+      "reported": "Dolaylı olarak bildiğimiz kaynaklar"
+    },
+    "assess": {
+      "tab": "Değerlendir",
+      "title": "Her iddia ne kadar sağlam?",
+      "lead": "İki tarafı da okuyun, sonra seçin. Editörlerin görüşü siz seçtikten sonra görünür.",
+      "progress": "{of} iddiadan {done} tanesi değerlendirildi",
+      "same": "Editörler sizinle aynı görüşte: {assessment}",
+      "different": "Editörler farklı görüyor: {assessment}",
+      "conclusion": "Ne sonuca varabiliriz",
+      "hint": "Ne kadar emin olabiliriz",
+      "position": "İddia {n} / {of}",
+      "finished": "Sonuç",
+      "all": "Tüm iddialar",
+      "previous": "Önceki iddia",
+      "nextInList": "Listedeki sonraki iddia",
+      "choose": "Bu iddia ne kadar sağlam?",
+      "nextClaim": "Sonraki iddia",
+      "toConclusion": "Ne sonuca varabileceğimizi görün",
+      "yours": "Seçiminiz: {assessment}",
+      "byVerdict": "Editörler her iddiayı nasıl değerlendirdi"
+    },
+    "assessment": {
+      "agreed": "Anlatımlar uyuşuyor",
+      "contested": "Anlatımlar çelişiyor",
+      "weak": "Zayıf dayanaklı"
+    },
+    "stance": {
+      "supports": "Destekliyor",
+      "contradicts": "Karşı çıkıyor",
+      "open": "Açık bırakıyor"
+    },
+    "sourceCount": "{count, plural, one {# kaynak} other {# kaynak}}",
+    "retry": "Yeniden dene",
+    "open": "Dosyayı aç",
+    "meaning": {
+      "agreed": "Birkaç kaynak aynı şeyi söylüyor ve hiçbiri yadsımıyor.",
+      "contested": "Güvenilir kaynaklar karşıt şeyler söylüyor.",
+      "weak": "Güvenilir dayanağı çok az veya hiç yok."
+    },
+    "none": {
+      "supports": "Bu anlatımların hiçbiri bunu desteklemiyor.",
+      "contradicts": "Bu anlatımların hiçbiri karşı çıkmıyor."
+    }
   }
 }

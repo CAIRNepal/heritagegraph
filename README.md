@@ -37,10 +37,10 @@ Clone the repository:
 git clone https://github.com/CAIRNepal/heritagegraph
 ```
 
-Switch to the working branch (`v1`):
+Switch to the working branch (`main`):
 
 ```bash
-git switch v1
+git switch main
 ```
 
 ### Quick Start with Docker (Recommended)
@@ -68,7 +68,7 @@ Once running, access:
 
 > 📖 **Full deployment guide**: See [documentation/deployment/DEPLOYMENT.md](documentation/deployment/DEPLOYMENT.md) for production setup, SSL, backups, and more.
 
-> 📖 **Dokploy**: Compose stack (`docker-compose-dokploy.yml`) and automatic Dokploy redeploy when **`v1`** advances are documented in [DOKPLOY.md](documentation/deployment/DOKPLOY.md) (GitHub Actions hook + optional Git webhook).
+> 📖 **Dokploy**: Compose stack (`docker-compose-dokploy.yml`) and redeploying from **`main`** are documented in [DOKPLOY.md](documentation/deployment/DOKPLOY.md) (GitHub Actions hook + optional Git webhook).
 
 ### Useful Commands
 
@@ -178,7 +178,7 @@ Access the backend at (development):
 
 ## 🤝 Contributing
 
-- Start from the `v1` branch.
+- Start from the `main` branch.
 - Open an issue or submit a PR with improvements.
 
 ---

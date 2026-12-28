@@ -1,56 +1,43 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Bell, Loader2 } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Bell, CheckCheck, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import {
   useNotifications,
   type Notification,
 } from "@/hooks/use-notifications";
+import { HgIcon, type HgIconName } from "@/components/hg-icon";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-const typeBadgeMap: Record<string, { label: string; className: string }> = {
-  submission_update: {
-    label: "Submission",
-    className: "bg-muted text-foreground",
-  },
-  comment: {
-    label: "Comment",
-    className: "bg-muted text-foreground",
-  },
-  moderation: {
-    label: "Review",
-    className: "bg-muted text-foreground",
-  },
-  review_decision: {
-    label: "Decision",
-    className: "bg-muted text-foreground",
-  },
-  revision: {
-    label: "Revision",
-    className: "bg-muted text-foreground",
-  },
-  reaction: {
-    label: "Reaction",
-    className: "bg-muted text-foreground",
-  },
-  fork: {
-    label: "Fork",
-    className: "bg-muted text-foreground",
-  },
-  general: {
-    label: "General",
-    className: "bg-muted text-foreground",
-  },
-};
+const TYPE_ICONS = {
+  submission_update: "contribute",
+  comment: "oral-history",
+  moderation: "search",
+  suggestion_review: "manuscript",
+  review_decision: "provenance",
+  revision: "history",
+  reaction: "community",
+  fork: "graph",
+  general: "help",
+  project_state_changed: "datasets",
+  project_comment: "oral-history",
+} as const satisfies Record<string, HgIconName>;
+
+type NotificationType = keyof typeof TYPE_ICONS;
+
+function notificationType(value: string): NotificationType {
+  return Object.hasOwn(TYPE_ICONS, value) ? (value as NotificationType) : "general";
+}
 
 function resolveNotificationLink(notification: Notification): string {
   if (notification.link && notification.link.startsWith("/")) {
@@ -64,74 +51,92 @@ function resolveNotificationLink(notification: Notification): string {
 
 function NotificationItem({
   notification,
-  onRead,
+  onOpen,
 }: {
   notification: Notification;
-  onRead: (id: string) => void;
+  onOpen: (notification: Notification) => void;
 }) {
-  const router = useRouter();
-
-  const handleClick = () => {
-    if (!notification.is_read) {
-      onRead(notification.notification_id);
-    }
-    router.push(resolveNotificationLink(notification));
-  };
-
-  const badge = typeBadgeMap[notification.notification_type] || typeBadgeMap.general;
-  const timeAgo = formatDistanceToNow(new Date(notification.created_at), {
-    addSuffix: true,
-  });
-
-  const actorLabel = notification.actor_display_name || notification.actor_username;
+  const t = useTranslations("notificationBell");
+  const type = notificationType(notification.notification_type);
+  const unread = !notification.is_read;
+  const actor = notification.actor_display_name || notification.actor_username;
+  // Most messages already name the record, so only add it when they do not.
+  const entityName =
+    notification.entity_name && !notification.message.includes(notification.entity_name)
+      ? notification.entity_name
+      : null;
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      className={cn(
-        "w-full border-b p-3 text-left transition-colors last:border-0",
-        notification.is_read
-          ? "opacity-70 hover:opacity-90"
-          : "bg-primary/5 hover:bg-primary/10",
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          {actorLabel ?
-            <p className="mb-0.5 truncate text-[11px] font-semibold text-primary">
-              {actorLabel}
-            </p>
-          : null}
-          <p className="truncate text-sm font-medium text-foreground">
+    <li className="border-b border-border last:border-b-0">
+      <Link
+        href={resolveNotificationLink(notification)}
+        onClick={() => onOpen(notification)}
+        className={cn(
+          "flex items-start gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+          unread ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted",
+        )}
+      >
+        <span
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center border border-border bg-background",
+            unread ? "text-primary" : "text-muted-foreground",
+          )}
+        >
+          <HgIcon name={TYPE_ICONS[type]} className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "line-clamp-3 text-sm leading-snug text-foreground [overflow-wrap:anywhere]",
+              unread && "font-medium",
+            )}
+          >
             {notification.message}
-          </p>
-          {notification.entity_name ?
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {notification.entity_name}
-            </p>
-          : null}
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className={cn("px-1.5 py-0 text-[10px]", badge.className)}>
-              {badge.label}
-            </Badge>
-            {notification.entity_category ?
-              <Badge variant="outline" className="px-1.5 py-0 text-[10px] capitalize">
-                {notification.entity_category}
-              </Badge>
-            : null}
-            <span className="text-[10px] text-muted-foreground">{timeAgo}</span>
+          </span>
+          {entityName ? (
+            <span className="mt-0.5 line-clamp-1 text-xs text-foreground [overflow-wrap:anywhere]">
+              {entityName}
+            </span>
+          ) : null}
+          <span className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            {[
+              t(`types.${type}`),
+              actor,
+              formatDistanceToNow(new Date(notification.created_at), { addSuffix: true }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+        {unread ? (
+          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary">
+            <span className="sr-only">{t("unread")}</span>
+          </span>
+        ) : null}
+      </Link>
+    </li>
+  );
+}
+
+function NotificationSkeleton() {
+  return (
+    <div aria-hidden="true">
+      {[0, 1, 2, 3].map((row) => (
+        <div key={row} className="flex gap-3 border-b border-border px-4 py-3 last:border-b-0">
+          <Skeleton className="size-9 shrink-0" />
+          <div className="flex-1 space-y-2 py-0.5">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-3 w-2/5" />
           </div>
         </div>
-        {!notification.is_read ?
-          <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-        : null}
-      </div>
-    </button>
+      ))}
+    </div>
   );
 }
 
 export function NotificationBell() {
+  const t = useTranslations("notificationBell");
+  const [open, setOpen] = useState(false);
   const {
     notifications,
     unreadCount,
@@ -139,86 +144,124 @@ export function NotificationBell() {
     hasMore,
     loading,
     loadingMore,
+    error,
+    fetchNotifications,
     loadMore,
     markAsRead,
     markAllAsRead,
   } = useNotifications({ pageSize: 15 });
 
+  const handleOpenItem = (notification: Notification) => {
+    if (!notification.is_read) void markAsRead([notification.notification_id]);
+    setOpen(false);
+  };
+
+  const isEmpty = notifications.length === 0;
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Notifications" className="relative size-11 shrink-0 overflow-visible rounded-none border border-border hover:border-foreground hover:bg-transparent">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={unreadCount > 0 ? t("openUnread", { count: unreadCount }) : t("title")}
+          className="relative size-11 shrink-0 overflow-visible rounded-none border border-border hover:border-foreground hover:bg-transparent"
+        >
           <Bell className="size-4" aria-hidden="true" />
-          {unreadCount > 0 ?
+          {unreadCount > 0 ? (
             <span className="pointer-events-none absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground ring-2 ring-background">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
-          : null}
+          ) : null}
         </Button>
       </PopoverTrigger>
+      {/* The panel is capped to the space Radix measures below the bell; only the
+          list scrolls, so the header and "Load more" always stay in view. */}
       <PopoverContent
         align="end"
-        className="w-[min(24rem,calc(100vw-2rem))] overflow-hidden p-0"
+        aria-labelledby="notification-bell-title"
+        className="flex max-h-[min(34rem,var(--radix-popover-content-available-height))] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden p-0"
         sideOffset={8}
         collisionPadding={12}
       >
-        <div className="flex items-center justify-between border-b p-3">
-          <div>
-            <h3 className="text-sm font-semibold">Notifications</h3>
-            {totalCount > 0 ?
-              <p className="text-[11px] text-muted-foreground">{totalCount} total</p>
-            : null}
+        <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border py-1.5 pl-4 pr-2">
+          <div className="min-w-0">
+            <h2 id="notification-bell-title" className="font-serif text-lg font-semibold leading-tight">
+              {t("title")}
+            </h2>
+            {totalCount > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {unreadCount > 0
+                  ? t("unreadOfTotal", { unread: unreadCount, total: totalCount })
+                  : t("total", { count: totalCount })}
+              </p>
+            ) : null}
           </div>
-          {unreadCount > 0 ?
+          {unreadCount > 0 ? (
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 text-xs"
-              onClick={() => markAllAsRead()}
+              className="h-11 shrink-0 px-2 text-xs sm:h-9"
+              onClick={() => void markAllAsRead()}
             >
-              Mark all read
+              <CheckCheck className="size-4" aria-hidden="true" />
+              {t("markAllRead")}
             </Button>
-          : null}
+          ) : null}
         </div>
 
-        <ScrollArea className="max-h-[min(28rem,70vh)]">
-          {loading && notifications.length === 0 ?
-            <div className="p-6 text-center text-sm text-muted-foreground">Loading...</div>
-          : notifications.length === 0 ?
-            <div className="p-6 text-center text-sm text-muted-foreground">
-              No notifications yet
-            </div>
-          : (
-            <div className="p-1">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          aria-busy={loading || loadingMore}
+        >
+          {!isEmpty ? (
+            <ul>
               {notifications.map((n) => (
-                <NotificationItem
-                  key={n.notification_id}
-                  notification={n}
-                  onRead={(id) => markAsRead([id])}
-                />
+                <NotificationItem key={n.notification_id} notification={n} onOpen={handleOpenItem} />
               ))}
+            </ul>
+          ) : loading ? (
+            <NotificationSkeleton />
+          ) : error ? (
+            <div role="alert" className="px-4 py-8 text-center">
+              <p className="text-sm">{t("loadError")}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 h-11 sm:h-9"
+                onClick={() => void fetchNotifications()}
+              >
+                {t("retry")}
+              </Button>
+            </div>
+          ) : (
+            <div className="px-4 py-8 text-center">
+              <Bell className="mx-auto size-6 text-muted-foreground" aria-hidden="true" />
+              <p className="mt-3 text-sm font-medium">{t("empty")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("emptyHint")}</p>
             </div>
           )}
-        </ScrollArea>
+        </div>
 
-        {hasMore ?
-          <div className="border-t px-2 py-2">
+        {hasMore && !isEmpty ? (
+          <div className="shrink-0 border-t border-border p-1.5">
+            {error ? (
+              <p role="alert" className="px-2 pb-1 pt-1.5 text-center text-xs text-destructive">
+                {t("loadError")}
+              </p>
+            ) : null}
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-full text-xs"
-              onClick={loadMore}
+              className="h-11 w-full text-xs sm:h-9"
+              onClick={() => void loadMore()}
               disabled={loadingMore}
             >
-              {loadingMore ?
-                <>
-                  <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-                  Loading...
-                </>
-              : "Load more"}
+              {loadingMore ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+              {loadingMore ? t("loading") : error ? t("retry") : t("loadMore")}
             </Button>
           </div>
-        : null}
+        ) : null}
       </PopoverContent>
     </Popover>
   );

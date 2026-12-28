@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "apps.assistant",
     "apps.stories",
     "apps.translation_review",
+    "apps.cases",
     "apps.graph",
     "django_prometheus",
     # "djoser",

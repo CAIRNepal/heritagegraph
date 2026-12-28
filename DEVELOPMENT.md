@@ -31,7 +31,7 @@ Install the following before continuing. Version requirements are strict — mis
 ```bash
 git clone https://github.com/CAIR-Nepal/heritagegraph.git
 cd heritagegraph
-git checkout v1
+git checkout main
 ```
 
 ---
