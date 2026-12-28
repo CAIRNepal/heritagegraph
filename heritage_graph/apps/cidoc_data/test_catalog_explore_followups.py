@@ -5,6 +5,7 @@ Every record here is invented test data.
 from unittest.mock import patch
 
 from apps.cidoc_data import catalog_map, structure_types
+from apps.cidoc_data import public_catalog as cat
 from apps.cidoc_data.models import Deity, Location, Tradition
 from apps.cidoc_data.test_catalog_explore import Explore, make, structure
 from apps.cidoc_data.test_catalog_ontology_kinds import PUBLIC, claim
@@ -234,3 +235,13 @@ class LabelTest(Explore):
             ("JatraGuthi", "Jatra Guthi"),
         ]:
             self.assertEqual(structure_types.type_label(stored), shown, stored)
+
+
+class RequestReuseTest(Explore):
+    """One request reads each kind's matches once, not once per count."""
+
+    def test_counts_countries_and_total_come_from_one_read_per_kind(self):
+        with CaptureQueriesContext(connection) as ctx:
+            self.assertEqual(self.get(PUBLIC, country="NP").status_code, 200)
+        tallies = [q["sql"] for q in ctx if "COUNT" in q["sql"] and '"country"' in q["sql"]]
+        self.assertEqual(len(tallies), len(cat.KINDS))

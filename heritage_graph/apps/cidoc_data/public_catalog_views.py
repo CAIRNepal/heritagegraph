@@ -184,9 +184,22 @@ def public_records(request):
     }
 
     conditions: dict[object, object] = {}
+    built: dict[tuple, object] = {}
+    tallies: dict[tuple, dict[str, int]] = {}
+
+    def left_out(without: str) -> str:
+        """``without``, or "" when that filter is not in use anyway."""
+        in_use = {"place": place, "type": type_, "period": period, **matches}
+        return without if in_use.get(without) else ""
 
     def queryset(kind, with_country=True, without=""):
         """``without`` names one filter to leave out."""
+        key = (kind.key, with_country and bool(country), left_out(without))
+        if key not in built:
+            built[key] = build(kind, with_country, without)
+        return built[key]
+
+    def build(kind, with_country, without):
         qs = cat.published(kind)
         if country and with_country:
             qs = qs.filter(country=country)
@@ -215,11 +228,28 @@ def public_records(request):
                 qs = qs.filter(catalog_relations.filter_q(kind, matched))
         return qs
 
+    def by_country(kind, without="") -> dict[str, int]:
+        """Matches per country code, ignoring the country filter: one query
+        that every count of the response is read from."""
+        key = (kind.key, left_out(without))
+        if key not in tallies:
+            tallies[key] = dict(
+                queryset(kind, with_country=False, without=without)
+                .values_list("country")
+                .annotate(n=Count("pk", distinct=True))
+                .order_by()
+            )
+        return tallies[key]
+
+    def count(kind, without="") -> int:
+        found = by_country(kind, without)
+        return found.get(country, 0) if country else sum(found.values())
+
     # Counts per category always reflect the current query, so the UI can show
     # how many results each tab would hold.
     counts = dict.fromkeys(cat.CATEGORIES, 0)
     for kind in cat.KINDS:
-        counts[kind.category] += queryset(kind).count()
+        counts[kind.category] += count(kind)
 
     kinds = [k for k in cat.KINDS if not category or k.category == category]
 
@@ -228,23 +258,21 @@ def public_records(request):
     country_counts: dict[str, int] = {}
     country_categories: dict[str, dict[str, int]] = {}
     for kind in kinds:
-        rows = (
-            queryset(kind, with_country=False)
-            .exclude(country="")
-            .values_list("country")
-            .annotate(n=Count("pk"))
-        )
-        for code, n in rows:
+        for code, n in by_country(kind).items():
+            if not code:
+                continue
             country_counts[code] = country_counts.get(code, 0) + n
             per = country_categories.setdefault(code, {})
             per[kind.category] = per.get(kind.category, 0) + n
 
-    total = sum(queryset(k).count() for k in kinds)
+    total = sum(count(k) for k in kinds)
     window = page * size
 
     keyed: list[tuple] = []
     sources = 0
     for kind in kinds:
+        if not count(kind):
+            continue
         objs = list(_order(queryset(kind), sort)[:window])
         sources += bool(objs)
         for obj, row in zip(objs, cat.cards(kind, objs)):
@@ -295,6 +323,9 @@ def public_records(request):
             # The index knows none of these, so it is narrowed to the results.
             rows = Q(pk__in=[])
             for kind in kinds:
+                found = by_country(kind, without)
+                if not (found if without == "country" else count(kind, without)):
+                    continue
                 refs = queryset(
                     kind, with_country=without != "country", without=without
                 ).annotate(_text=Cast("pk", CharField()))
@@ -310,12 +341,14 @@ def public_records(request):
                         kind.key: set(
                             queryset(kind, without=without).values_list("pk", flat=True)
                         )
+                        if count(kind, without)
+                        else set()
                         for kind in kinds
                     }
                 return ids[without]
 
             return catalog_relations.facet_counts(
-                {p: of(p if p in chosen else "") for p in catalog_relations.PARAMS},
+                {p: of(left_out(p)) for p in catalog_relations.PARAMS},
                 chosen,
             )
 
@@ -331,7 +364,9 @@ def public_records(request):
         points, not_mapped = _cached(
             "points",
             filters,
-            lambda: catalog_map.points_for([(k, queryset(k)) for k in kinds]),
+            lambda: catalog_map.points_for(
+                [(k, queryset(k)) for k in kinds if count(k)]
+            ),
         )
         payload["map"] = catalog_map.map_for(points, not_mapped, bbox)
     return Response(payload)
