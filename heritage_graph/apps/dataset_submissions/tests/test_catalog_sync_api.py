@@ -19,12 +19,14 @@ from apps.cidoc_data.models import (
     DataSource,
     Deity,
     HeritageAssertion,
+    Location,
     LodExternalIdentity,
     Monument,
 )
 from apps.heritage_data import contributor_terms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
@@ -117,6 +119,44 @@ class CatalogSyncApiTests(APITestCase):
         self.fail(f"{name} is not in the public catalog")
 
     # -- tests -------------------------------------------------------------
+
+    def test_a_place_link_is_kept_when_the_location_exists(self):
+        square = Location.objects.create(name="Test Square", status="accepted")
+        bound = Location.objects.create(name="Test Bound Place", status="accepted")
+        draft = Location.objects.create(name="Test Draft Place", status="draft")
+        LodExternalIdentity.objects.create(
+            external_iri="https://example.org/test/place/bound",
+            content_type=ContentType.objects.get_for_model(Location),
+            object_id=str(bound.pk),
+        )
+        targets = {
+            "exists": f"{R}/location/{square.pk}",
+            "bound": "https://example.org/test/place/bound",
+            "draft": f"{R}/location/{draft.pk}",
+            # No such place: creating places is not this sync's job.
+            "missing": f"{R}/location/999999",
+        }
+        ttl = HEAD + "".join(
+            f"<{R}/structure/{key}> a hg:ArchitecturalStructure ;\n"
+            f'    rdfs:label "Test {key} temple"@en ;\n'
+            f"    crm:P55_has_current_location <{iri}> .\n"
+            for key, iri in targets.items()
+        )
+        places = Location.objects.count()
+
+        self.publish(ttl.encode())
+
+        self.assertEqual(Location.objects.count(), places)
+        linked = {
+            r["name"]: [(x["label"], x["target"]["name"]) for x in r["relations"]]
+            for r in (self.record_named(f"Test {key} temple") for key in targets)
+        }
+        self.assertEqual(linked["Test exists temple"], [("Located at", "Test Square")])
+        self.assertEqual(
+            linked["Test bound temple"], [("Located at", "Test Bound Place")]
+        )
+        self.assertEqual(linked["Test draft temple"], [])
+        self.assertEqual(linked["Test missing temple"], [])
 
     def turkish_record(self, **extra):
         ttl = (

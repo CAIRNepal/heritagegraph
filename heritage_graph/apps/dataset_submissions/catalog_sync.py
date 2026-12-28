@@ -23,9 +23,11 @@ from urllib.parse import unquote
 
 from apps.cidoc_data import public_catalog as cat
 from apps.cidoc_data.linkml_loader import get_effective_registry_payload
+from apps.cidoc_data.list_visibility import published_metadata_q
 from apps.cidoc_data.models import (
     DataSource,
     HeritageAssertion,
+    Location,
     LodExternalIdentity,
 )
 from apps.search.signals import batched_reindex
@@ -312,6 +314,45 @@ def catalog_preview(graph: Graph) -> list[dict[str, str]]:
     ]
 
 
+#: Slots whose target is a place. A place is not one of the seven classes: the
+#: file never creates one, but a link to a published Location is kept.
+PLACE_SLOTS = frozenset(
+    {
+        "has_current_location",
+        "hypothesized_location",
+        "took_place_at",
+        "start_place",
+        "end_place",
+        "route_places",
+    }
+)
+
+
+def find_location(graph: Graph, iri: str):
+    """The published Location ``iri`` names, or ``None``. Never creates one.
+
+    Order: a ``LodExternalIdentity`` bound to the IRI, then
+    ``<resource>/location/<pk>``. A pk match is refused when the file labels
+    the node with a name the row does not carry.
+    """
+    ct = _ct(Location)
+    rows = Location.objects.filter(published_metadata_q())
+    identity = LodExternalIdentity.objects.filter(external_iri=iri).first()
+    if identity is not None:
+        if identity.content_type_id != ct.id:
+            return None
+        return rows.filter(pk=identity.object_id).first()
+    m = re.fullmatch(
+        re.escape(settings.HERITAGE_RESOURCE_NS) + r"location/([0-9]+)", iri
+    )
+    row = rows.filter(pk=m.group(1)).first() if m else None
+    if row is None:
+        return None
+    given = {text.casefold() for text in _labels(graph, URIRef(iri)).values()}
+    known = {row.name.casefold(), *(v.casefold() for v in cat.labels_of(row).values())}
+    return row if not given or given & known else None
+
+
 # ── writing ──────────────────────────────────────────────────────────────
 
 
@@ -500,9 +541,11 @@ def _sync_relations(
                 parsed = parse_iri(str(obj))
                 if parsed is not None:  # an existing row of a catalog class, outside the file
                     target = find_row(parsed[0], str(obj), parsed[1])
+            is_place = target is None and slot in PLACE_SLOTS
+            if is_place:
+                target = find_location(graph, str(obj))
             if target is None:
                 continue  # outside the seven classes, or itself not published
-            seen += 1
             lookup = {
                 "content_type": _ct(type(subject_row)),
                 "object_id": subject_row.pk,
@@ -510,7 +553,12 @@ def _sync_relations(
                 "object_object_id": target.pk,
                 "asserted_property": f"relationship.{slot}",
             }
-            edge = HeritageAssertion.objects.filter(**lookup).first() or HeritageAssertion(
+            existing = HeritageAssertion.objects.filter(**lookup).first()
+            # A place link someone else made or decided on stays as it is.
+            if is_place and existing and existing.contributed_by != marker:
+                continue
+            seen += 1
+            edge = existing or HeritageAssertion(
                 **lookup, asserted_value="", confidence="likely"
             )
             edge.reconciliation_status = "accepted"
