@@ -150,6 +150,19 @@ class MirrorPlaceRuleTest(Base):
         )
         self.assertFalse(self.listed(self.mirror()))
 
+    def test_a_blank_description_does_not_list_the_mirror(self):
+        Location.objects.filter(name="test mirror temple").update(
+            description=" \u00a0 \n"
+        )
+        self.assertFalse(self.listed(self.mirror()))
+
+    def test_a_non_breaking_space_does_not_make_a_name_different(self):
+        temple = structure("Test Mirror Temple")
+        ArchitecturalStructure.objects.filter(pk=temple.pk).update(
+            name="Test\u00a0Mirror Temple", title="Test Mirror\u00a0Temple"
+        )
+        self.assertFalse(self.listed(self.mirror()))
+
     def test_a_structure_that_is_not_public_does_not_count(self):
         place = self.mirror()
         for extra in ({"status": "draft"}, {"access_tier": "restricted"}):

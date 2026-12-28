@@ -152,9 +152,11 @@ def _says_more_than_its_monument() -> Q:
     worth_listing = Location.objects.alias(listed_name=NormName("name")).filter(
         usable & named, contributor=IMPORT_CONTRIBUTOR
     )
+    # White space alone, non-breaking included, describes nothing.
+    described = Location.objects.alias(text=NormName("description")).exclude(text="")
     return (
         ~Q(contributor=IMPORT_CONTRIBUTOR)
-        | Q(description__gt="")
+        | Q(pk__in=described.values("pk"))
         | Q(pk__in=worth_listing.values("pk"))
     )
 
