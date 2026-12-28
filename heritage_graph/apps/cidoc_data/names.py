@@ -35,7 +35,7 @@ class NormName(Func):
             # ``\s`` leaves out the non-breaking space that Python splits on.
             template=(
                 r"lower(btrim(regexp_replace(translate(%(expressions)s,"
-                r" U&'\\00A0', ' '), '\s+', ' ', 'g')))"
+                r" U&'\00A0', ' '), '\s+', ' ', 'g')))"
             ),
             **extra_context,
         )
