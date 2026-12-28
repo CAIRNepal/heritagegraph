@@ -11,7 +11,7 @@ Browser ──► Landing (Next.js server) ──► Backend  /api/v1/cidoc/publ
    └─ never calls the backend for catalog data (no CORS needed for it)
 ```
 
-- **Pages** (`/`, `/heritage/<id>`, `/explore`) are rendered on the server. Backend reads are cached for `CATALOG_REVALIDATE_SECONDS` (default 300).
+- **Pages** (`/`, `/heritage/<id>`, `/explore`) are rendered on the server. Backend reads are cached for `CATALOG_REVALIDATE_SECONDS` (default 300). To drop it at once, see [Urgent takedown](DOKPLOY.md#urgent-takedown).
 - **Search suggestions and "recently viewed"** are fetched by the browser from the landing site's own route handlers (`/api/suggest`, `/api/cards`), which call the backend. The browser never needs the backend URL for these.
 - **The chat widget** is the one exception: it calls the assistant API directly from the browser, so `NEXT_PUBLIC_API_URL` must be reachable by visitors and the backend's `CORS_ALLOWED_ORIGINS` must include the landing origin.
 

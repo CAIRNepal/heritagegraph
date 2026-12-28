@@ -308,6 +308,29 @@ For the first list, check that the named graph holds what you expect; `rdf_load_
 
 The `kg/graph` response cache can serve one earlier copy for up to `KG_GRAPH_CACHE_TTL` (15 minutes by default). A dataset or document graph loaded after the rebuild is not filtered until the next one.
 
+## Releasing the public catalog changes
+
+For the release that adds the new catalog categories, relation links and Explore filters. Do the [graph and visibility maintenance](#graph-and-visibility-maintenance) first if it has not been done; this needs its own, second `rdf_rebuild`.
+
+In order:
+
+1. Back up PostgreSQL and the Oxigraph volume.
+2. Deploy. The entrypoint indexes a category that has no search rows yet. `search_reindex --missing` skips a category that is only partly indexed; repair one with `python manage.py search_reindex --kind <kind>`.
+3. In the backend container, run `python manage.py report_connectivity` and keep the output.
+4. Link what is already held: `python manage.py link_danam_places <file.nq>` and `python manage.py link_text_relations` are dry runs; read them, then add `--apply`.
+5. Before rebuilding, review the claims marked replaced although no accepted claim replaces them (the second query under [graph and visibility maintenance](#graph-and-visibility-maintenance)) and decide each one in the review queue. The rebuild publishes what the database says.
+6. Run `python manage.py rdf_rebuild`.
+
+## Urgent takedown
+
+Unpublishing a record or disputing a claim takes it out of the API and the graph at once. The landing site keeps its own copy of catalog responses for `CATALOG_REVALIDATE_SECONDS` (300 by default), including rendered record pages, so clear it:
+
+```bash
+docker compose -p <project> -f docker-compose-dokploy.yml up -d --force-recreate --no-deps landing
+```
+
+The landing service mounts no volume, so a new container starts with an empty cache. Restarting the same container is not enough, because the cache is kept in its file system. Browsers may still show a response for up to 6 minutes (`max-age=60` plus `stale-while-revalidate=300`; the landing's own `/api` routes allow up to 15). If a CDN or caching proxy sits in front, purge it too.
+
 ## MCP server
 
 The `mcp` service lets AI assistants (Claude, ChatGPT and other MCP clients)

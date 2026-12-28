@@ -33,7 +33,7 @@ Names are normalised in Python (`normalize.py`: case-fold, strip Latin accents, 
 
 - A save, delete or status change of any catalog record updates its rows in `transaction.on_commit` (`signals.py`).
 - `queryset.update(...)` and raw SQL bypass signals. Run `python manage.py search_reindex` after bulk edits. Until you do, the query-time gate still hides anything unpublished.
-- The container entrypoint runs `search_reindex --missing` after `migrate`.
+- The container entrypoint runs `search_reindex --missing` after `migrate`. It skips a kind that has any rows, so repair a half-indexed one with `search_reindex --kind <kind>`.
 - Until the index exists, suggest, browse and the assistant fall back to plain substring matching, so a missing index degrades quality, not availability.
 
 ```bash
