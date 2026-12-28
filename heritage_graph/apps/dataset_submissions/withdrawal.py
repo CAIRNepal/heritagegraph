@@ -11,9 +11,17 @@ from apps.cidoc_data.models import HeritageAssertion
 from apps.cidoc_data.publication_policy import is_published_for_rdf
 from apps.graph.kg_engine.store import KnowledgeGraphStore
 
+from .catalog_sync import (
+    DATASET_MARKER,
+    SUPPORT_PREFIX,
+    attribute_edge,
+    edge_supporters,
+    ensure_data_source,
+    set_edge_supporters,
+)
 from .exceptions import TransitionConflict
 from .importer import graph_iri_for, provenance_graph_iri
-from .models import DatasetWithdrawalRequest, WithdrawalStatus
+from .models import DatasetSubmission, DatasetWithdrawalRequest, WithdrawalStatus
 
 logger = logging.getLogger(__name__)
 
@@ -37,16 +45,31 @@ def _created_rows(submission):
 
 
 def plan(submission) -> dict:
-    """What unpublishing would touch. Changes nothing."""
+    """What unpublishing would touch. Changes nothing.
+
+    ``kept_edges`` are links another dataset also states: they stay, under it.
+    """
+    edges = list(
+        HeritageAssertion.objects.filter(
+            contributed_by=f"dataset:{submission.id}",
+            reconciliation_status="accepted",
+        )
+    )
     return {
         "graphs": [graph_iri_for(submission), provenance_graph_iri(submission)],
         "rows": [r for r in _created_rows(submission) if is_published_for_rdf(r)],
-        "edges": list(
-            HeritageAssertion.objects.filter(
-                contributed_by=f"dataset:{submission.id}", reconciliation_status="accepted"
-            )
-        ),
+        "edges": [e for e in edges if not edge_supporters(e)],
+        "kept_edges": [e for e in edges if edge_supporters(e)],
     }
+
+
+def _hand_over(edge) -> None:
+    """Attribute a link to the next dataset that states it."""
+    marker, *others = edge_supporters(edge)
+    other = DatasetSubmission.objects.get(pk=marker.removeprefix(DATASET_MARKER))
+    set_edge_supporters(edge, others)
+    attribute_edge(edge, marker, other, ensure_data_source(other))
+    edge.save()
 
 
 def unpublish(submission) -> dict:
@@ -65,6 +88,17 @@ def unpublish(submission) -> dict:
             row.save()  # post_save removes the entity from graph/public
         for edge in found["edges"]:
             edge.reconciliation_status = WITHDRAWN_EDGE_STATUS
+            edge.save()
+        for edge in found["kept_edges"]:
+            _hand_over(edge)
+        # This dataset no longer supports the links it only noted.
+        marker = f"dataset:{submission.id}"
+        for edge in HeritageAssertion.objects.filter(
+            data_quality_note__contains=SUPPORT_PREFIX + marker
+        ):
+            set_edge_supporters(
+                edge, [m for m in edge_supporters(edge) if m != marker]
+            )
             edge.save()
     logger.warning(
         "Unpublished dataset submission %s: %d rows, %d assertions, graphs dropped",

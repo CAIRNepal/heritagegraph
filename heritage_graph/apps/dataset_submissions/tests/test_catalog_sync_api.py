@@ -32,6 +32,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from rest_framework.test import APIClient, APITestCase
 
+from .. import withdrawal
+from ..models import DatasetSubmission
 from .test_upload_api import CC_BY, URL
 
 User = get_user_model()
@@ -380,3 +382,71 @@ class CatalogSyncApiTests(APITestCase):
         self.client.force_authenticate(self.user)
         report = self.client.get(f"{URL}{sid}/").data["validation_report"]
         self.assertEqual({p["action"] for p in report["catalog_preview"]}, {"update"})
+
+    # -- links two datasets, or a curator, also speak about ----------------
+
+    def links(self):
+        return HeritageAssertion.objects.filter(
+            asserted_property__startswith="relationship."
+        )
+
+    def statuses(self):
+        return sorted(self.links().values_list("reconciliation_status", flat=True))
+
+    def unpublish(self, data):
+        withdrawal.unpublish(DatasetSubmission.objects.get(pk=data["id"]))
+
+    def test_a_corrected_upload_brings_back_a_withdrawn_link(self):
+        first = self.publish(SAMPLE)
+        self.unpublish(first)
+        self.assertEqual(self.statuses(), ["superseded", "superseded"])
+        second = self.publish(SAMPLE, title="Corrected inventory")
+        self.assertEqual(self.statuses(), ["accepted", "accepted"])
+        marker = f"dataset:{second['id']}"
+        self.assertEqual(
+            set(self.links().values_list("contributed_by", flat=True)), {marker}
+        )
+
+    def test_withdrawing_one_of_two_datasets_keeps_the_others_link(self):
+        first = self.publish(SAMPLE)
+        second = self.publish(SAMPLE, title="Second inventory")
+        self.unpublish(first)
+        self.assertEqual(self.statuses(), ["accepted", "accepted"])
+        self.unpublish(second)
+        self.assertEqual(self.statuses(), ["superseded", "superseded"])
+
+    def test_withdrawing_the_later_dataset_keeps_the_earlier_link(self):
+        first = self.publish(SAMPLE)
+        second = self.publish(SAMPLE, title="Second inventory")
+        self.unpublish(second)
+        self.assertEqual(self.statuses(), ["accepted", "accepted"])
+        self.unpublish(first)
+        self.assertEqual(self.statuses(), ["superseded", "superseded"])
+
+    def test_an_upload_does_not_take_over_or_revive_a_curators_decision(self):
+        self.publish(SAMPLE)
+        kept, rejected = self.links().order_by("pk")
+        self.links().filter(pk=kept.pk).update(contributed_by="curator")
+        self.links().filter(pk=rejected.pk).update(
+            contributed_by="curator", reconciliation_status="rejected"
+        )
+        second = self.publish(SAMPLE, title="Second inventory")
+        self.assertEqual(self.links().count(), 2)
+        self.unpublish(second)
+        self.assertEqual(
+            dict(self.links().values_list("pk", "reconciliation_status")),
+            {kept.pk: "accepted", rejected.pk: "rejected"},
+        )
+
+    def test_a_corrected_upload_brings_back_a_withdrawn_place_link(self):
+        square = Location.objects.create(name="Test Square", status="accepted")
+        ttl = (
+            HEAD
+            + f"<{R}/structure/placed> a hg:ArchitecturalStructure ;\n"
+            + '    rdfs:label "Test placed temple"@en ;\n'
+            + f"    crm:P55_has_current_location <{R}/location/{square.pk}> .\n"
+        ).encode()
+        self.unpublish(self.publish(ttl))
+        self.assertEqual(self.statuses(), ["superseded"])
+        self.publish(ttl, title="Corrected inventory")
+        self.assertEqual(self.statuses(), ["accepted"])

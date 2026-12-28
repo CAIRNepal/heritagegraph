@@ -48,6 +48,10 @@ class Command(BaseCommand):
             self.stdout.write(f"{verb} drop graph {g}")
         for r in found["rows"]:
             self.stdout.write(f"{verb} unpublish {type(r).__name__} {r.pk}: {r.name}")
+        if found["kept_edges"]:
+            self.stdout.write(
+                f"{len(found['kept_edges'])} assertions stay: another dataset states them."
+            )
         if dry_run:
             self.stdout.write(
                 f"[dry run] {len(found['rows'])} catalog rows, {len(found['edges'])} assertions."

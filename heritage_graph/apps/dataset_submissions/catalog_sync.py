@@ -522,6 +522,86 @@ def _predicate_slots() -> dict[tuple[str, str], str]:
     return out
 
 
+DATASET_MARKER = "dataset:"
+#: A line of ``data_quality_note`` naming another dataset that states the edge.
+SUPPORT_PREFIX = "also_stated_by="
+
+
+def edge_supporters(edge: HeritageAssertion) -> list[str]:
+    """Other datasets (``dataset:<id>``) that state the same link."""
+    return [
+        line.removeprefix(SUPPORT_PREFIX)
+        for line in edge.data_quality_note.splitlines()
+        if line.startswith(SUPPORT_PREFIX)
+    ]
+
+
+def set_edge_supporters(edge: HeritageAssertion, markers: list[str]) -> None:
+    kept = [
+        line
+        for line in edge.data_quality_note.splitlines()
+        if not line.startswith(SUPPORT_PREFIX)
+    ]
+    edge.data_quality_note = "\n".join(
+        kept + [SUPPORT_PREFIX + marker for marker in markers]
+    )
+
+
+def attribute_edge(
+    edge: HeritageAssertion, marker: str, submission, source: DataSource
+) -> None:
+    edge.source = source
+    edge.source_citation = citation_for(submission)
+    edge.contributed_by = marker
+    edge.attributed_to_agent = marker
+
+
+def _state_edge(lookup: dict, marker: str, submission, source: DataSource) -> int:
+    """Record that this dataset states a link. Returns 1 if the link stands.
+
+    A claim someone rejected, or that a curator or an import holds, is left
+    alone. One link has one row; a second dataset stating it is noted on that
+    row, so withdrawing either keeps the other's statement.
+    """
+    claims = list(HeritageAssertion.objects.filter(**lookup).order_by("created_at"))
+    if any(c.reconciliation_status in ("rejected", "disputed") for c in claims):
+        return 0
+    accepted = [c for c in claims if c.reconciliation_status == "accepted"]
+    edge = next(
+        (c for c in accepted if c.contributed_by.startswith(DATASET_MARKER)), None
+    )
+    if edge is None and accepted:
+        return 0
+    if edge is not None and edge.contributed_by != marker:
+        supporters = edge_supporters(edge)
+        if marker not in supporters:
+            set_edge_supporters(edge, [*supporters, marker])
+            edge.save()
+        return 1
+    if edge is None:
+        superseded = [c for c in claims if c.reconciliation_status == "superseded"]
+        edge = next(
+            (
+                c
+                for c in superseded
+                if c.contributed_by.startswith(DATASET_MARKER)
+                # Replaced by a newer claim: that was a decision, not a withdrawal.
+                and not c.superseded_by.filter(
+                    reconciliation_status="accepted"
+                ).exists()
+            ),
+            None,
+        )
+        if edge is None and superseded:
+            return 0
+    if edge is None:
+        edge = HeritageAssertion(**lookup, asserted_value="", confidence="likely")
+    edge.reconciliation_status = "accepted"
+    attribute_edge(edge, marker, submission, source)
+    edge.save()
+    return 1
+
+
 def _sync_relations(
     graph: Graph, plan: CatalogPlan, rows: dict[str, Any], submission, source
 ) -> int:
@@ -541,8 +621,7 @@ def _sync_relations(
                 parsed = parse_iri(str(obj))
                 if parsed is not None:  # an existing row of a catalog class, outside the file
                     target = find_row(parsed[0], str(obj), parsed[1])
-            is_place = target is None and slot in PLACE_SLOTS
-            if is_place:
+            if target is None and slot in PLACE_SLOTS:
                 target = find_location(graph, str(obj))
             if target is None:
                 continue  # outside the seven classes, or itself not published
@@ -553,20 +632,7 @@ def _sync_relations(
                 "object_object_id": target.pk,
                 "asserted_property": f"relationship.{slot}",
             }
-            existing = HeritageAssertion.objects.filter(**lookup).first()
-            # A place link someone else made or decided on stays as it is.
-            if is_place and existing and existing.contributed_by != marker:
-                continue
-            seen += 1
-            edge = existing or HeritageAssertion(
-                **lookup, asserted_value="", confidence="likely"
-            )
-            edge.reconciliation_status = "accepted"
-            edge.source = source
-            edge.source_citation = citation_for(submission)
-            edge.contributed_by = marker
-            edge.attributed_to_agent = marker
-            edge.save()
+            seen += _state_edge(lookup, marker, submission, source)
     return seen
 
 
