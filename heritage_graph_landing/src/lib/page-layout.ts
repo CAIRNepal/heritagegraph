@@ -145,6 +145,8 @@ export interface PageLayout {
   anchors: Anchor[];
   badges: HeroBadge[];
   breadcrumb: BreadcrumbItem[];
+  /** How many of `sections` come before "Where it is". */
+  whereIndex: number;
 }
 
 export const CATEGORY_LABEL: Record<HeritageCategory, string> = {
@@ -205,11 +207,25 @@ const PEOPLE_TITLE: Partial<Record<HeritageCategory, string>> = {
   events: "People and groups",
 };
 
-/** People and deities lead with narrative; everything else leads with the timeline. */
+/** A place, deity or tradition is read by what is connected to it, before where it is. */
+const CONNECTIONS_FIRST: ReadonlySet<HeritageCategory> = new Set(["places", "deities", "traditions"]);
+const AHEAD_OF_WHERE: ReadonlySet<SectionKey> = new Set(["overview", "related", "gallery"]);
+
+/**
+ * People and deities lead with narrative; everything else leads with the timeline.
+ * A festival's connections (where it is held, whom it honours) follow its dates.
+ */
 function sectionOrder(category: HeritageCategory): SectionKey[] {
-  if (category !== "persons" && category !== "deities") return DEFAULT_ORDER;
-  const order: SectionKey[] = DEFAULT_ORDER.filter((k) => k !== "history");
-  order.splice(order.indexOf("provenance"), 0, "history");
+  let order = DEFAULT_ORDER;
+  const move = (keys: SectionKey[], before: SectionKey) => {
+    order = order.filter((k) => !keys.includes(k));
+    order.splice(order.indexOf(before), 0, ...keys);
+  };
+  if (category === "persons" || category === "deities") move(["history"], "provenance");
+  if (category === "festivals") move(["related"], "gallery");
+  if (CONNECTIONS_FIRST.has(category)) {
+    move(["related", "gallery"], order.find((k) => k !== "overview")!);
+  }
   return order;
 }
 
@@ -328,5 +344,9 @@ export function buildPageLayout(record: HeritageRecord): PageLayout {
     ...(record.material ? [{ label: "Material", value: record.material }] : []),
   ].filter((f) => f.value);
 
-  return { facts, sections, anchors, badges, breadcrumb };
+  const ahead = CONNECTIONS_FIRST.has(record.category) ? AHEAD_OF_WHERE : new Set<SectionKey>(["overview"]);
+  const next = sections.findIndex((s) => !ahead.has(s.key));
+  const whereIndex = next < 0 ? sections.length : next;
+
+  return { facts, sections, anchors, badges, breadcrumb, whereIndex };
 }

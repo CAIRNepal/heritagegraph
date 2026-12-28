@@ -47,7 +47,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
     case "stories":
       return frame(<Reflections reflections={record.reflections} />);
     case "related":
-      return frame(<Connections relations={record.relations} groups={record.relationGroups} recordId={record.slug} />);
+      return frame(<Connections relations={record.relations} groups={record.relationGroups} recordId={record.slug} category={record.category} />);
     case "themes":
       return frame(
         <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">

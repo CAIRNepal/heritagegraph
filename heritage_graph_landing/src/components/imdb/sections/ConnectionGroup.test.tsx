@@ -92,3 +92,31 @@ describe("connectionSections", () => {
     expect(sections.map((s) => s.key)).toEqual(["Place of|Temple"]);
   });
 });
+
+describe("group order by category", () => {
+  const to = (predicate: string, label: string, direction: "in" | "out", category?: "deities" | "monuments"): RecordRelation => ({
+    predicate,
+    label,
+    direction,
+    target: { name: `Test ${label} ${category}`, classLabel: "Test", category },
+  });
+  const mixed = [
+    to("conceptually_influenced_by", "Influenced by", "out"),
+    to("has_religious_tradition", "In this tradition", "in", "monuments"),
+    to("has_religious_tradition", "In this tradition", "in", "deities"),
+    to("invokes_deity", "Invokes", "out"),
+    to("took_place_at", "Takes place at", "out"),
+  ];
+  const labels = (category: "festivals" | "traditions") =>
+    connectionSections(mixed, [], category).map((s) => s.label);
+
+  it("puts where and whom first for a festival", () => {
+    expect(labels("festivals").slice(0, 2)).toEqual(["Takes place at", "Invokes"]);
+  });
+
+  it("puts a tradition's deities before its monuments", () => {
+    const first = connectionSections(mixed, [], "traditions")[0];
+    expect(first.label).toBe("In this tradition");
+    expect(first.items.map((r) => r.target.category)).toEqual(["deities", "monuments"]);
+  });
+});

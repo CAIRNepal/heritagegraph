@@ -141,13 +141,13 @@ interface TitlePageProps {
 export function TitlePage({ record, picks, because = [], nearby, versions = [], related }: TitlePageProps) {
   const layout = buildPageLayout(record);
   const hasWhere = Boolean(record.coordinates || placeOf(record));
-  // "Where it is" follows the overview (when there is one) and leads otherwise.
-  const lead = layout.sections[0]?.key === "overview" ? 1 : 0;
+  // Each category decides what comes before "Where it is".
+  const first = layout.sections.slice(0, layout.whereIndex);
+  const rest = layout.sections.slice(layout.whereIndex);
+  const at = layout.anchors.filter((a) => first.some((s) => s.id === a.id)).length;
   const anchors = hasWhere
-    ? [...layout.anchors.slice(0, lead), { id: "where", label: "Where" }, ...layout.anchors.slice(lead)]
+    ? [...layout.anchors.slice(0, at), { id: "where", label: "Where" }, ...layout.anchors.slice(at)]
     : layout.anchors;
-  const first = layout.sections.slice(0, lead);
-  const rest = layout.sections.slice(lead);
 
   return (
     <article>
