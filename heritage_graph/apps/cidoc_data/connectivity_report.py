@@ -79,7 +79,9 @@ def _relations() -> tuple[dict[str, Any], set[tuple[int, int]]]:
                         "pk", flat=True
                     )
                 )
-                if model is not None and hasattr(model, "access_tier")
+                if model is not None
+                and model not in catalog.NEVER_RELATED_MODELS
+                and hasattr(model, "access_tier")
                 else set()
             )
         return pk in published[ct_id]

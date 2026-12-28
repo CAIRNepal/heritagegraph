@@ -58,7 +58,7 @@ class TextRelationTest(TestCase):
             source=source,
             managed_structures=(
                 f"hg-structure-{by_id.pk}, test named temple; "
-            f"hg-structure-{draft.pk}, Test Nowhere"
+                f"hg-structure-{draft.pk}, Test Nowhere"
             ),
         )
         cls.deity = Deity.objects.create(name="Test Deity", status="accepted")

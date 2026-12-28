@@ -5,7 +5,15 @@ from pathlib import Path
 import yaml
 from apps.cidoc_data import public_catalog as catalog
 from apps.cidoc_data.linkml_loader import get_effective_registry_payload
-from apps.cidoc_data.models import ArchitecturalStructure, Deity, HeritageAssertion
+from apps.cidoc_data.connectivity_report import build_report
+from apps.cidoc_data.models import (
+    ArchitecturalStructure,
+    Deity,
+    HeritageAssertion,
+    KumariRetirement,
+    KumariSelection,
+    KumariTenure,
+)
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.test import SimpleTestCase, TestCase
@@ -117,3 +125,30 @@ class TestContributorRelationsTest(TestCase):
         self.assertEqual(
             [r["label"] for r in catalog.relations_for(kind, structure)], ["Invokes"]
         )
+
+
+class KumariTargetTest(TestCase):
+    """A Kumari record can identify a living child: nothing points a reader at one."""
+
+    def test_no_relation_reaches_a_kumari_record(self):
+        structure = ArchitecturalStructure.objects.create(
+            name="Test Temple", structure_type="temple", status="accepted"
+        )
+        for model in (KumariTenure, KumariSelection, KumariRetirement):
+            record = model.objects.create(
+                name=f"Test {model.__name__}", status="accepted"
+            )
+            HeritageAssertion.objects.create(
+                content_type=ContentType.objects.get_for_model(ArchitecturalStructure),
+                object_id=structure.pk,
+                object_content_type=ContentType.objects.get_for_model(model),
+                object_object_id=record.pk,
+                asserted_property="relationship.invokes_deity",
+                reconciliation_status="accepted",
+                confidence="likely",
+                contributed_by="someone",
+            )
+        kind = catalog.KIND_BY_KEY["structure"]
+        self.assertEqual(catalog.relations_for(kind, structure), [])
+        self.assertEqual(catalog.relations_for(kind, structure, detail=True), [])
+        self.assertEqual(build_report()["relations"]["total"], 0)

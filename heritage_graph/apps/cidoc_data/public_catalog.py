@@ -44,6 +44,9 @@ from apps.cidoc_data.models import (
     Festival,
     Guthi,
     HeritageAssertion,
+    KumariRetirement,
+    KumariSelection,
+    KumariTenure,
     LodExternalIdentity,
     Monument,
     Person,
@@ -279,8 +282,8 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "includes_ritual_event": ("Includes the ritual", "Part of festival"),
     "initiated_tenure": ("Led to the tenure", "Tenure that followed"),
     "is_about_deity": ("Represents", "Represented by"),
-    "is_about_entity": ("About", "Claims about this"),
-    "is_about_event": ("About the event", "Claims about this event"),
+    "is_about_entity": ("About", "Described in"),
+    "is_about_event": ("About the event", "Described in"),
     "is_depicted_in": ("Depicted in", "Depicts"),
     "is_enshrined_through_event": ("Enshrined through", "Enshrines"),
     "is_invoked_in_ritual": ("Invoked in", "Invokes"),
@@ -293,7 +296,7 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "occurs_after": ("Follows", "Followed by"),
     "occurs_before": ("Precedes", "Preceded by"),
     "part_of_selection": ("Part of the selection", "Assessments in this selection"),
-    "participates_in_ritual": ("Used in the ritual", "Uses"),
+    "participates_in_ritual": ("Takes part in the ritual", "Involves"),
     "performed_by_group": ("Performed by", "Performs"),
     "performs_ritual": ("Performs", "Performed by"),
     "residence_structure": ("Resides at", "Residence of"),
@@ -316,7 +319,7 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "transferred_to_actor": ("Transferred to", "Received in"),
     "transferred_to_guthi": ("Transferred to", "Received in custody transfers"),
     "used": ("Used", "Used in"),
-    "used_by": ("Used by", "Uses"),
+    "used_by": ("Used by", "Uses in ritual"),
     "used_materials": ("Materials used", "Used in"),
     "verified_by_expert": ("Verified by", "Verified"),
     "was_associated_with": ("Associated with", "Associated activities"),
@@ -838,8 +841,14 @@ def _ref_for(obj: Any) -> dict[str, Any]:
     }
 
 
+#: Kumari records can identify living children: no relation ever leads to one.
+NEVER_RELATED_MODELS = (KumariTenure, KumariSelection, KumariRetirement)
+
+
 def _published_obj(ct: ContentType, pk: Any):
     model = ct.model_class()
+    if model in NEVER_RELATED_MODELS:
+        return None
     if model is None or not hasattr(model, "access_tier"):
         return None
     return model.objects.filter(published_metadata_q(), pk=pk).first()
