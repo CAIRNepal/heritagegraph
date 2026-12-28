@@ -33,9 +33,9 @@ export function RelatedBecause({ records }: { records: RelatedRecord[] }) {
               {r.because.map((shared) => (
                 <li key={`${shared.kind}-${shared.slug}`} className="flex items-start gap-2">
                   <HgIcon name={ICONS[shared.kind]} className="mt-0.5 size-4 shrink-0 text-brand-gold" aria-hidden />
-                  <span className="min-w-0">
+                  <span className="min-w-0 leading-6">
                     <span className="text-muted-foreground">{t(shared.kind)} </span>
-                    <Link href={`/heritage/${shared.slug}`} className="underline underline-offset-2">
+                    <Link href={`/heritage/${shared.slug}`} className="inline-flex min-h-6 items-center underline underline-offset-2">
                       {shared.name}
                     </Link>
                   </span>

@@ -30,3 +30,19 @@ describe("related records", () => {
     expect(container.innerHTML).toBe("");
   });
 });
+
+describe("a shared record's link", () => {
+  it("is at least 24 px tall", () => {
+    render(
+      <RelatedBecause
+        records={[
+          toRelated({
+            ...apiCard({ id: "hg-structure-2", name: "Test Neighbour" }),
+            because: [{ kind: "deity", id: "hg-deity-1", name: "Test Deity" }],
+          }),
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Test Deity" }).className).toContain("min-h-6");
+  });
+});

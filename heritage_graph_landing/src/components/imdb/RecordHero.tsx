@@ -208,12 +208,12 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
               >
                 {record.name}
               </h1>
-              {record.nameNe && (
+              {record.nameNe && record.nameNe.trim() !== record.name.trim() && (
                 <p className="font-serif text-xl opacity-85" lang="ne">
                   {record.nameNe}
                 </p>
               )}
-              {record.nameLocal && (
+              {record.nameLocal && record.nameLocal.trim() !== record.name.trim() && (
                 <p className="font-serif text-xl opacity-85" lang={record.nameLocalLang}>
                   {record.nameLocal}
                 </p>
