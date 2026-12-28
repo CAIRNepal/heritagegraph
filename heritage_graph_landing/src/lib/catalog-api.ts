@@ -183,6 +183,29 @@ export interface ApiRecord extends ApiCard {
   version?: ApiVersionInfo | null;
 }
 
+/** The record a relation filter names. */
+export interface ApiAppliedFilter {
+  id: string;
+  name: string;
+}
+
+export interface ApiMapCluster {
+  lat: number;
+  lng: number;
+  count: number;
+  /** ``west,south,east,north`` that opens the cluster; absent or empty when it cannot open. */
+  bbox?: string;
+  /** Named when the cluster is one record, or records too close to separate. */
+  records?: { id: string; name: string; category: string }[];
+}
+
+export interface ApiMap {
+  bbox: [number, number, number, number] | null;
+  clusters: ApiMapCluster[];
+  mapped: number;
+  not_mapped: number;
+}
+
 export interface ApiList {
   q: string;
   category: string;
@@ -198,6 +221,10 @@ export interface ApiList {
   results: ApiCard[];
   /** Present when the request asked for `facets`. */
   facets?: ApiFacets;
+  /** The records named by the relation filters in the request. */
+  applied?: Partial<Record<RelationKey, ApiAppliedFilter>>;
+  /** Present when the request asked for `map`. */
+  map?: ApiMap;
 }
 
 export interface ApiFacets {
@@ -205,7 +232,13 @@ export interface ApiFacets {
   place: { place: string; count: number }[];
   type: { type: string; count: number }[];
   period: { period: string; count: number }[];
+  type_tree?: { type: string; label: string; parent: string; count: number }[];
+  related?: Partial<Record<RelationKey, { id: string; name: string; count: number }[]>>;
 }
+
+/** Filters that name another record; each is also the query parameter. */
+export const RELATION_KEYS = ["within", "deity", "tradition", "festival"] as const;
+export type RelationKey = (typeof RELATION_KEYS)[number];
 
 export const PERIOD_KEYS = ["before-1000", "1000-1500", "1500-1768", "1768-1950", "after-1950"] as const;
 export type PeriodKey = (typeof PERIOD_KEYS)[number];
@@ -224,6 +257,13 @@ export interface ListParams {
   country?: string;
   /** Ask for facet counts for this search. */
   facets?: boolean;
+  within?: string;
+  deity?: string;
+  tradition?: string;
+  festival?: string;
+  /** Ask for the map points of this search, optionally inside ``bbox``. */
+  map?: boolean;
+  bbox?: string;
 }
 
 export class CatalogNotFoundError extends Error {
@@ -314,6 +354,9 @@ export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
   if (p.period) params.set("period", p.period);
   if (p.country) params.set("country", p.country);
   if (p.facets) params.set("facets", "1");
+  for (const key of RELATION_KEYS) if (p[key]) params.set(key, p[key]);
+  if (p.map) params.set("map", "1");
+  if (p.map && p.bbox) params.set("bbox", p.bbox);
   return request<ApiList>(BASE, params, "catalog list");
 }
 

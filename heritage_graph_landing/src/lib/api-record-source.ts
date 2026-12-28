@@ -23,7 +23,18 @@ function counts(raw: Record<string, number>): Record<HeritageCategory, number> {
 }
 
 function toFacets(raw: ApiFacets | undefined): BrowseFacets {
+  const tree = raw?.type_tree?.map(({ type, ...t }) => ({ value: type, ...t }));
+  const related = raw?.related
+    ? Object.fromEntries(
+        Object.entries(raw.related).map(([key, rows]) => [
+          key,
+          rows.map(({ id, ...row }) => ({ value: id, ...row })),
+        ]),
+      )
+    : undefined;
   return {
+    ...(tree ? { typeTree: tree } : {}),
+    ...(related ? { related } : {}),
     place: (raw?.place ?? []).map((f) => ({ value: f.place, count: f.count })),
     type: (raw?.type ?? []).map((f) => ({ value: f.type, count: f.count })),
     // Only buckets that hold something are worth a link.
@@ -67,17 +78,14 @@ export const apiRecordSource: RecordSource = {
     return data.results.map(toCard);
   },
 
-  async browse({ category, q, page = 1, pageSize = 24, sort = "name", place, type, period, country } = {}): Promise<BrowseResult> {
+  async browse({ category, q, page = 1, pageSize = 24, sort = "name", ...filters } = {}): Promise<BrowseResult> {
     const data = await fetchCatalogList({
       category,
       q: q?.trim() || undefined,
       page,
       pageSize,
       sort,
-      place,
-      type,
-      period,
-      country,
+      ...filters,
       facets: true,
     });
     return {
@@ -87,6 +95,8 @@ export const apiRecordSource: RecordSource = {
       totalPages: data.total_pages,
       counts: counts(data.counts),
       facets: toFacets(data.facets),
+      applied: data.applied,
+      map: data.map,
       countries: Object.entries(data.countries ?? {})
         .map(([code, count]) => ({
           code,

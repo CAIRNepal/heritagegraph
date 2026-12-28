@@ -32,8 +32,9 @@ function category(value: string | null | undefined): HeritageCategory {
   return isHeritageCategory(value) ? value : CATEGORY_FALLBACK;
 }
 
-function humanize(value: string): string {
-  const s = value.replace(/[_-]+/g, " ").trim();
+export function humanize(value: string): string {
+  // Class names ("DhungeDhara") read as words; the backend's labels do the same.
+  const s = value.replace(/([a-z])(?=[A-Z])/g, "$1 ").replace(/[_-]+/g, " ").trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

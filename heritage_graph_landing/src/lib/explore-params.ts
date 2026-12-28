@@ -1,6 +1,6 @@
-import { PERIOD_KEYS, type PeriodKey } from "./catalog-api";
+import { PERIOD_KEYS, RELATION_KEYS, type PeriodKey, type RelationKey } from "./catalog-api";
 import { isCountryCode } from "./countries";
-import { isHeritageCategory, type HeritageCategory } from "./heritage-record";
+import { isHeritageCategory, isRecordId, type HeritageCategory } from "./heritage-record";
 
 export interface ExploreParams {
   category?: HeritageCategory;
@@ -10,12 +10,20 @@ export interface ExploreParams {
   type?: string;
   period?: PeriodKey;
   country?: string;
+  within?: string;
+  deity?: string;
+  tradition?: string;
+  festival?: string;
+  view?: "map";
+  /** The area of the map being looked at: ``west,south,east,north``. */
+  bbox?: string;
 }
 
 const MAX_Q = 80;
 // The backend refuses windows deeper than 600 rows; stay well inside it.
 export const MAX_PAGE = 25;
 const MAX_FACET = 100;
+const BBOX = /^-?\d{1,3}(\.\d{1,8})?(,-?\d{1,3}(\.\d{1,8})?){3}$/;
 
 function first(v: string | string[] | undefined): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
@@ -25,7 +33,7 @@ function first(v: string | string[] | undefined): string {
 export function parseExploreParams(raw: Record<string, string | string[] | undefined>): ExploreParams {
   const category = first(raw.category);
   const page = Number.parseInt(first(raw.page), 10);
-  return {
+  const parsed: ExploreParams = {
     category: isHeritageCategory(category) ? category : undefined,
     q: first(raw.q).trim().slice(0, MAX_Q),
     page: Number.isFinite(page) ? Math.min(Math.max(1, page), MAX_PAGE) : 1,
@@ -34,6 +42,20 @@ export function parseExploreParams(raw: Record<string, string | string[] | undef
     period: (PERIOD_KEYS as readonly string[]).includes(first(raw.period)) ? (first(raw.period) as PeriodKey) : undefined,
     country: isCountryCode(first(raw.country).trim()) ? first(raw.country).trim().toUpperCase() : undefined,
   };
+  for (const key of RELATION_KEYS) {
+    const ref = first(raw[key]).trim();
+    if (isRecordId(ref)) parsed[key] = ref;
+  }
+  if (first(raw.view) === "map") {
+    parsed.view = "map";
+    if (BBOX.test(first(raw.bbox))) parsed.bbox = first(raw.bbox);
+  }
+  return parsed;
+}
+
+/** The relation filters that are on. */
+export function relationFilters(p: ExploreParams): RelationKey[] {
+  return RELATION_KEYS.filter((key) => p[key]);
 }
 
 export const PERIOD_LABELS: Record<PeriodKey, string> = {
@@ -46,7 +68,7 @@ export const PERIOD_LABELS: Record<PeriodKey, string> = {
 
 /** Everything but the search words and the category cleared. */
 export function clearedFilters(p: ExploreParams): ExploreParams {
-  return { q: p.q, category: p.category, page: 1 };
+  return { q: p.q, category: p.category, view: p.view, page: 1 };
 }
 
 export const PERIOD_LABEL_KEYS: Record<PeriodKey, string> = {
@@ -65,6 +87,9 @@ export function buildExploreHref(p: Partial<ExploreParams>): string {
   if (p.type) sp.set("type", p.type);
   if (p.period) sp.set("period", p.period);
   if (p.country) sp.set("country", p.country);
+  for (const key of RELATION_KEYS) if (p[key]) sp.set(key, p[key]);
+  if (p.view) sp.set("view", p.view);
+  if (p.view && p.bbox) sp.set("bbox", p.bbox);
   if (p.page && p.page > 1) sp.set("page", String(p.page));
   const qs = sp.toString();
   return qs ? `/explore?${qs}` : "/explore";

@@ -8,6 +8,7 @@ import { SourcesSection } from "@/components/imdb/sections/SourcesSection";
 import { ThenAndNow } from "@/components/imdb/sections/ThenAndNow";
 import { TimelineSection } from "@/components/imdb/sections/TimelineSection";
 import { ViewerPlaceholders } from "@/components/imdb/sections/ViewerPlaceholders";
+import { ExploreFromRecord, type RelatedSearch } from "@/components/imdb/ExploreFromRecord";
 import { RecordHero } from "@/components/imdb/RecordHero";
 import { SubNav } from "@/components/imdb/SubNav";
 import {
@@ -130,9 +131,11 @@ interface TitlePageProps {
   nearby?: { place: string; records: NearbyRecord[] };
   /** Published versions, newest first. */
   versions?: RecordVersion[];
+  /** The catalog narrowed to this record, for a place, deity, tradition or festival. */
+  related?: RelatedSearch;
 }
 
-export function TitlePage({ record, picks, nearby, versions = [] }: TitlePageProps) {
+export function TitlePage({ record, picks, nearby, versions = [], related }: TitlePageProps) {
   const layout = buildPageLayout(record);
   const hasWhere = Boolean(record.coordinates || placeOf(record));
   // "Where it is" follows the overview (when there is one) and leads otherwise.
@@ -153,6 +156,7 @@ export function TitlePage({ record, picks, nearby, versions = [] }: TitlePagePro
           {first.map((s) => (
             <SectionBody key={s.key} section={s} record={record} />
           ))}
+          {related && <ExploreFromRecord record={record} search={related} />}
           <WhereSection record={record} nearby={nearby} />
           {rest.map((s) => (
             <SectionBody key={s.key} section={s} record={record} />

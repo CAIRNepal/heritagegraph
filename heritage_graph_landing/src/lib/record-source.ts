@@ -1,4 +1,4 @@
-import type { PeriodKey } from "./catalog-api";
+import type { ApiAppliedFilter, ApiMap, PeriodKey, RelationKey } from "./catalog-api";
 import type { HeritageCategory, HeritageRecord, MediaItem, RecordCard, RecordVersion } from "./heritage-record";
 
 export interface ListOptions {
@@ -19,6 +19,12 @@ export interface BrowseParams {
   period?: PeriodKey;
   /** ISO 3166-1 alpha-2 country code. */
   country?: string;
+  within?: string;
+  deity?: string;
+  tradition?: string;
+  festival?: string;
+  map?: boolean;
+  bbox?: string;
 }
 
 export interface BrowseResult {
@@ -32,6 +38,9 @@ export interface BrowseResult {
   facets: BrowseFacets;
   /** Records per country code for the current query, largest first. */
   countries: CountryTotal[];
+  /** The records named by the relation filters. */
+  applied?: Partial<Record<RelationKey, ApiAppliedFilter>>;
+  map?: ApiMap;
 }
 
 export interface CountryTotal {
@@ -45,6 +54,9 @@ export interface BrowseFacets {
   place: { value: string; count: number }[];
   type: { value: string; count: number }[];
   period: { value: PeriodKey; count: number }[];
+  /** Structure classes, parents before children, a parent counting its children. */
+  typeTree?: { value: string; label: string; parent: string; count: number }[];
+  related?: Partial<Record<RelationKey, { value: string; name: string; count: number }[]>>;
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { relatedSearch } from "@/components/imdb/ExploreFromRecord";
 import { TitlePage } from "@/components/imdb/TitlePage";
 import { SITE_URL } from "@/lib/config";
 import { isRecordId } from "@/lib/heritage-record";
@@ -61,7 +62,8 @@ export default async function HeritageRecordPage({ params }: PageProps) {
 
   // "Also recorded in X" comes from relations to X, never from a text search for its name.
   const place = containingPlace(record);
-  const [more, samePlace, versions] = await Promise.all([
+  const [related, more, samePlace, versions] = await Promise.all([
+    relatedSearch(record, recordSource),
     recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
     place ? recordSource.atPlace(place.slug, { exclude: record.slug }).catch(() => []) : Promise.resolve([]),
     // The history list is a convenience; its failure must not take the page down.
@@ -76,7 +78,7 @@ export default async function HeritageRecordPage({ params }: PageProps) {
       {recordJsonLd(record, SITE_URL).map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />
       ))}
-      <TitlePage record={record} picks={picks} nearby={nearby} versions={versions} />
+      <TitlePage record={record} picks={picks} nearby={nearby} versions={versions} related={related} />
     </>
   );
 }

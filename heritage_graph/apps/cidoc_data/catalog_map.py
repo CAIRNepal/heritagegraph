@@ -64,6 +64,33 @@ def _area(box: list[float]) -> str:
     )
 
 
+def _groups(points: list, west: float, south: float, cell: float) -> list[list]:
+    """The points in grid cells, neighbouring cells joined when their markers
+    would sit on top of each other.
+    """
+    grid: dict[tuple[int, int], list] = {}
+    for p in points:
+        key = (
+            min(math.floor((p[1] - west) / cell), CELLS - 1),
+            min(math.floor((p[0] - south) / cell), CELLS - 1),
+        )
+        grid.setdefault(key, []).append(p)
+    # A degree of longitude is shorter on the ground, and on the map, than one
+    # of latitude.
+    squeeze = math.cos(math.radians(south))
+    groups: list[tuple[float, float, list]] = []
+    for _key, members in sorted(grid.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        lat = sum(p[0] for p in members) / len(members)
+        lng = sum(p[1] for p in members) / len(members)
+        for other_lat, other_lng, other in groups:
+            if math.hypot((lng - other_lng) * squeeze, lat - other_lat) < cell * 0.75:
+                other += members
+                break
+        else:
+            groups.append((lat, lng, members))
+    return [members for _lat, _lng, members in groups]
+
+
 def map_for(querysets, bbox: tuple[float, float, float, float] | None) -> dict:
     """The clusters for ``[(kind, queryset)]``, within ``bbox`` when given."""
     points: list = []
@@ -82,15 +109,8 @@ def map_for(querysets, bbox: tuple[float, float, float, float] | None) -> dict:
     if shown:
         west, south, east, north = extent
         cell = max(east - west, north - south, MIN_SPAN) / CELLS
-        grid: dict[tuple[int, int], list] = {}
-        for p in shown:
-            key = (
-                min(math.floor((p[1] - west) / cell), CELLS - 1),
-                min(math.floor((p[0] - south) / cell), CELLS - 1),
-            )
-            grid.setdefault(key, []).append(p)
         named: dict[str, list[int]] = {}
-        for members in grid.values():
+        for members in _groups(shown, west, south, cell):
             box = _extent(members)
             small = max(box[2] - box[0], box[3] - box[1]) < MIN_SPAN
             cluster = {

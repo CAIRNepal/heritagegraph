@@ -2,7 +2,9 @@ import { PageLinks } from "@/components/PageLinks";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { List, Search, SlidersHorizontal } from "lucide-react";
+import { ExploreMap } from "@/components/explore/ExploreMap";
+import { FilterChips } from "@/components/explore/FilterChips";
 import { ExploreFilters, activeFilterCount, filterGroups } from "@/components/explore/ExploreFilters";
 import { N } from "@/components/N";
 import { T } from "@/components/T";
@@ -14,7 +16,8 @@ import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES } from "@/lib/config";
 import { placeWithin } from "@/lib/countries";
 import { isHeritageCategory, type HeritageCategory } from "@/lib/heritage-record";
-import { buildExploreHref, clearedFilters, parseExploreParams, MAX_PAGE } from "@/lib/explore-params";
+import { RELATION_KEYS } from "@/lib/catalog-api";
+import { buildExploreHref, clearedFilters, parseExploreParams, relationFilters, MAX_PAGE } from "@/lib/explore-params";
 import type { BrowseResult } from "@/lib/record-source";
 import { recordSource } from "@/lib/record-source-instance";
 import { cn } from "@/lib/utils";
@@ -34,12 +37,21 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const params = parseExploreParams(await searchParams);
   let result: BrowseResult | undefined;
   let unavailable = false;
+  let badFilter = false;
+  const onMap = params.view === "map";
   try {
     result = await recordSource.browse({
       category: params.category,
       q: params.q,
       page: params.page,
-      pageSize: PAGE_SIZE,
+      // The map shows every match; the list of cards is not needed with it.
+      pageSize: onMap ? 1 : PAGE_SIZE,
+      map: onMap,
+      bbox: params.bbox,
+      within: params.within,
+      deity: params.deity,
+      tradition: params.tradition,
+      festival: params.festival,
       place: params.place,
       type: params.type,
       period: params.period,
@@ -47,8 +59,10 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
     });
   } catch (e) {
     if (!(e instanceof CatalogUnavailableError)) throw e;
-    console.error("[explore] catalog unavailable:", e.message);
-    unavailable = true;
+    // The catalog refuses a filter that names no published record.
+    badFilter = e.status === 400 && relationFilters(params).length > 0;
+    if (!badFilter) console.error("[explore] catalog unavailable:", e.message);
+    unavailable = !badFilter;
   }
 
   const allCount = result ? Object.values(result.counts).reduce((a, b) => a + b, 0) : undefined;
@@ -99,6 +113,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           {params.type && <input type="hidden" name="type" value={params.type} />}
           {params.period && <input type="hidden" name="period" value={params.period} />}
           {params.country && <input type="hidden" name="country" value={params.country} />}
+          {RELATION_KEYS.map((key) => params[key] && <input key={key} type="hidden" name={key} value={params[key]} />)}
+          {params.view && <input type="hidden" name="view" value={params.view} />}
           </ExploreSearchField>
           <button type="submit" className="label-caps flex items-center gap-2 bg-primary-fill px-5 text-primary-fill-foreground">
             <Search className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">
@@ -115,7 +131,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
             return (
               <li key={t.labelKey}>
                 <Link
-                  href={buildExploreHref({ ...params, category: t.category, page: 1 })}
+                  href={buildExploreHref({ ...params, category: t.category, page: 1, bbox: undefined })}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-11 items-center gap-2 border-b-2 text-sm md:h-12",
@@ -136,7 +152,30 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         </ul>
       </Labelled>
 
-      <div className={cn("mt-6", groups.length > 0 && "lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10")}>
+      {(filterCount > 0 || result) && (
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          {/* With nothing found, the chips are offered inside the empty state instead. */}
+          {result?.total !== 0 && <FilterChips params={params} result={result} />}
+          <Labelled as="nav" labelKey="explore.views.label" className="ml-auto flex border">
+            {([undefined, "map"] as const).map((view) => (
+              <Link
+                key={view ?? "list"}
+                href={buildExploreHref({ ...params, view, page: 1, bbox: undefined })}
+                aria-current={params.view === view ? "page" : undefined}
+                className={cn(
+                  "flex h-11 items-center gap-2 px-4 text-sm lg:h-9",
+                  params.view === view ? "bg-primary-fill text-primary-fill-foreground" : "hover:bg-surface-high",
+                )}
+              >
+                {view ? <HgIcon name="map" size={16} /> : <List className="size-4" aria-hidden />}
+                <T k={view ? "explore.views.map" : "explore.views.list"} />
+              </Link>
+            ))}
+          </Labelled>
+        </div>
+      )}
+
+      <div className={cn("mt-4", groups.length > 0 && "lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10")}>
         {groups.length > 0 && (
           <>
             <Labelled as="aside" labelKey="explore.filters.heading" className="hidden lg:block">
@@ -147,7 +186,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 <SlidersHorizontal className="size-4" aria-hidden />
                 <T k="explore.filters.heading" />
                 {filterCount > 0 && (
-                  <span className="text-muted-foreground">
+                  <span className="shrink-0 whitespace-nowrap text-muted-foreground">
                     <T k="explore.filters.on" values={{ count: filterCount }} />
                   </span>
                 )}
@@ -168,7 +207,22 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         )}
 
         <div id="results" className="min-w-0 scroll-mt-16">
-          {unavailable ? (
+          {badFilter ? (
+            <div role="alert" className="border bg-surface-low p-8 text-center">
+              <p className="font-serif text-xl">
+                <T k="explore.badFilter.title" />
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                <T k="explore.badFilter.hint" />
+              </p>
+              <Link
+                href={buildExploreHref(clearedFilters(params))}
+                className="label-caps mt-4 inline-flex h-11 items-center border px-5 hover:border-foreground"
+              >
+                <T k="explore.empty.clear" />
+              </Link>
+            </div>
+          ) : unavailable ? (
             <div role="alert" className="border border-error p-6">
               <p className="font-serif text-xl">
                 <T k="explore.unavailable.message" />
@@ -180,14 +234,24 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 <T k="explore.unavailable.retry" />
               </Link>
             </div>
-          ) : result && result.items.length === 0 ? (
+          ) : result && result.total === 0 ? (
             <div className="border bg-surface-low p-8 text-center">
               <p className="font-serif text-xl">
                 <T k="explore.empty.title" />
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                <T k="explore.empty.hint" />
-              </p>
+              {(params.q || filterCount === 0) && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  <T k="explore.empty.hint" />
+                </p>
+              )}
+              {filterCount > 0 && (
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  <p className="text-sm">
+                    <T k="explore.empty.filtered" />
+                  </p>
+                  <FilterChips params={params} result={result} />
+                </div>
+              )}
               {filterCount > 0 && (
                 <Link
                   href={buildExploreHref(clearedFilters(params))}
@@ -197,6 +261,15 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 </Link>
               )}
             </div>
+          ) : result && onMap ? (
+            result.map ? (
+              <ExploreMap
+                map={result.map}
+                narrowed={Boolean(params.bbox)}
+                listHref={`${buildExploreHref({ ...params, view: undefined, page: 1 })}#results`}
+                areaHref={(bbox) => `${buildExploreHref({ ...params, bbox })}#results`}
+              />
+            ) : null
           ) : result ? (
             <>
               {/* Stays under the site header while the list scrolls, so paging is always in reach. */}
