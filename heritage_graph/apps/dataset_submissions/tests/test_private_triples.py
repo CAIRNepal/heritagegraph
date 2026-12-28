@@ -2,7 +2,9 @@
 Every record here is invented test data.
 """
 
+from apps.cidoc_data.models import KumariTenure
 from apps.graph.kg_engine.engine import without_private_triples
+from apps.graph.kg_engine.uris import resource_uri_for_instance
 from django.test import TestCase
 from rdflib import Graph
 
@@ -55,3 +57,16 @@ class WithoutPrivateTriplesTest(TestCase):
             sorted(str(o) for _, p, o in kept if str(p).endswith("label")),
             ["Test A", "Test Kept"],
         )
+
+    def test_a_private_record_id_is_left_out_whether_or_not_it_exists(self):
+        tenure = KumariTenure.objects.create(name="Test Tenure", status="accepted")
+        real = resource_uri_for_instance(tenure)
+        missing = f"{real.rsplit('/', 1)[0]}/987654"
+        counts = []
+        for iri in (real, missing):
+            _, kept = self.kept(
+                f"<{iri}> rdfs:label \"Test\" .\n"
+                f"ex:a ex:about <{iri}> ; rdfs:label \"Test A\" .\n"
+            )
+            counts.append(len(kept))
+        self.assertEqual(counts, [1, 1])

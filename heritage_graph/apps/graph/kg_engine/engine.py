@@ -106,6 +106,18 @@ def private_resource_iris() -> set[str]:
     return iris
 
 
+def private_resource_prefixes() -> tuple[str, ...]:
+    """Where private records' IRIs live, whichever ids exist."""
+    from apps.cidoc_data.publication_policy import is_private_model
+    from django.apps import apps as django_apps
+
+    return tuple(
+        resource_uri_for_instance(model(pk=0)).removesuffix("0")
+        for model in django_apps.get_app_config("cidoc_data").get_models()
+        if is_private_model(model)
+    )
+
+
 def without_private_triples(graph: Graph) -> Graph:
     """``graph`` without private records and withheld claims, for loading.
 
@@ -118,6 +130,14 @@ def without_private_triples(graph: Graph) -> Graph:
     )
 
     private = {URIRef(iri) for iri in private_resource_iris()}
+    # By path as well, so what is left out does not tell an uploader which ids exist.
+    prefixes = private_resource_prefixes()
+    private |= {
+        term
+        for triple in graph
+        for term in (triple[0], triple[2])
+        if isinstance(term, URIRef) and str(term).startswith(prefixes)
+    }
     private |= {
         subject
         for subject, _, cls in graph.triples((None, RDF.type, None))
