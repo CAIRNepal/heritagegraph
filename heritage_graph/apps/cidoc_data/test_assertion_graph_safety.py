@@ -127,7 +127,7 @@ class AssertionGraphSafetyTest(APITestCase):
                 },
                 format="json",
             )
-        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.status_code, 403, response.content)
         self.assertEqual(self.store.method_calls, [])
 
     def test_rejecting_or_deleting_a_proposal_touches_nothing(self):

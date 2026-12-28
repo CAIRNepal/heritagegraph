@@ -7,6 +7,7 @@ All contribution, merge, and agent-promotion paths should go through this module
 from __future__ import annotations
 
 import logging
+import uuid
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -62,6 +63,19 @@ def resource_uri_for_instance_from_assertion(assertion: Any) -> str | None:
 def resource_uri_for_object_assertion(assertion: Any) -> str | None:
     inst = django_instance_from_assertion(assertion, as_object=True)
     return resource_uri_for_instance(inst) if inst else None
+
+
+def _event_graphs(assertion: Any) -> set[str]:
+    """The named graphs an assertion's event node may be written to."""
+    graphs = {GraphPartition.ASSERTION.uri(suffix=str(assertion.pk))}
+    if assertion.project_id:
+        graphs.add(GraphPartition.PROJECT.uri(suffix=str(assertion.project_id)))
+    return {g for g in graphs if g}
+
+
+def _event_uri(assertion: Any, event_slug: str) -> str:
+    """One event IRI per assertion, so publishing again replaces it."""
+    return f"{HG}{event_slug}/{uuid.uuid5(uuid.NAMESPACE_URL, str(assertion.pk))}"
 
 
 def _edge_predicate_uri(asserted_property: str) -> str:
@@ -455,12 +469,18 @@ class KnowledgeGraphEngine:
         if not subj_uri:
             return False
 
-        import uuid as _uuid_mod
         from apps.graph.kg_engine.assertion_projection import resolve_assertion_named_graph
         from apps.cidoc_data.rdf_entity_projection import _Triple
 
-        event_id = _uuid_mod.uuid4()
-        event_uri = f"{HG}{event_slug}/{event_id}"
+        target_graph = resolve_assertion_named_graph(assertion)
+        if target_graph not in _event_graphs(assertion):
+            # Also covers rows stored before named_graph was restricted.
+            logger.warning(
+                "materialise_event_node: assertion %s names a graph it may not write to",
+                assertion.pk,
+            )
+            return False
+        event_uri = _event_uri(assertion, event_slug)
 
         triples: list[_Triple] = [
             _Triple(event_uri, RDF_TYPE, crm_class_iri, None),
@@ -486,14 +506,10 @@ class KnowledgeGraphEngine:
             for s, p, o_uri, lit in ts.to_rdf_triples(timespan_uri=ts_uri):
                 triples.append(_Triple(s, p, o_uri, lit))  # type: ignore[arg-type]
 
-        target_graph = resolve_assertion_named_graph(assertion)
-        if not target_graph:
-            return False
-
-        ok = self.store.replace_named_graph_triples(
-            graph_uri=target_graph,
-            triples=triples,
-        )
+        subjects = {t.subj for t in triples}
+        for subject in subjects:
+            self.store.delete_subject(subject_uri=subject, graph_uri=target_graph)
+        ok = self.store.insert_triples(graph_uri=target_graph, triples=triples)
         if ok:
             logger.info(
                 "materialise_event_node: inserted %s node %s for assertion %s",
@@ -518,6 +534,7 @@ class KnowledgeGraphEngine:
             self.store.clear_named_graph(prov_graph)
         if snap_graph:
             self.store.clear_named_graph(snap_graph)
+        self.remove_event_node(assertion)
 
         if is_relationship_property(assertion.asserted_property):
             subj_uri = resource_uri_for_instance_from_assertion(assertion)
@@ -542,6 +559,20 @@ class KnowledgeGraphEngine:
                         )
                         self.store.update(sparql)
         return True
+
+    def remove_event_node(self, assertion: Any) -> None:
+        """Take this assertion's event node out of its project graph."""
+        prop = (assertion.asserted_property or "").strip()
+        if prop not in EVENT_TRIGGER_MAP or not assertion.project_id:
+            return
+        from apps.cidoc_data.timespan import timespan_uri_for_assertion
+
+        graph = GraphPartition.PROJECT.uri(suffix=str(assertion.project_id))
+        for subject in (
+            _event_uri(assertion, EVENT_TRIGGER_MAP[prop][2]),
+            timespan_uri_for_assertion(assertion.pk),
+        ):
+            self.store.delete_subject(subject_uri=subject, graph_uri=graph)
 
     def delete_resource(self, uri: str, graph: GraphPartition = GraphPartition.PUBLIC) -> bool:
         if not self.enabled():
