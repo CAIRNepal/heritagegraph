@@ -63,11 +63,13 @@ describe("a map over two countries", () => {
     expect(screen.getByText(/km east of Kathmandu|km east of Lalitpur|km north-east of Lalitpur/)).toBeTruthy();
   });
 
-  it("never puts a town name on a marker", () => {
+  it("keeps a town name off the markers", () => {
     const frame = mapFrame([32.0, 39.0, 34.0, 41.0]);
     const [x, y] = frame.at(32.862, 39.929);
     expect(placeLabels(frame, [], 2.5).map((p) => p.key)).toContain("ankara");
-    expect(placeLabels(frame, [[x, y]], 2.5).map((p) => p.key)).not.toContain("ankara");
+    // Under a marker, the name moves clear of it: it does not vanish.
+    const moved = placeLabels(frame, [[x, y]], 2.5).find((p) => p.key === "ankara");
+    expect(moved && Math.abs(moved.lift)).toBeGreaterThanOrEqual(30);
   });
 
   it("moves focus to the results after an area is opened", () => {

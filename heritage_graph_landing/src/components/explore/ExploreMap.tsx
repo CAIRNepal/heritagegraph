@@ -162,7 +162,7 @@ function PlaceNames({ frame, clusters }: { frame: MapFrame; clusters: ApiMapClus
   const markers = clusters.map((c) => frame.at(c.lng, c.lat));
   const phone = placeLabels(frame, markers, PHONE);
   const desktop = placeLabels(frame, markers, DESKTOP);
-  const id = (p: PlaceLabel) => `${p.key}-${p.side}`;
+  const id = (p: PlaceLabel) => `${p.key}-${p.side}-${p.lift}`;
   const onPhone = new Set(phone.map(id));
   const onDesktop = new Set(desktop.map(id));
   const all = [...desktop, ...phone.filter((p) => !onDesktop.has(id(p)))];
@@ -178,8 +178,16 @@ function PlaceNames({ frame, clusters }: { frame: MapFrame; clusters: ApiMapClus
             !onPhone.has(id(p)) && "max-sm:hidden",
           )}
         >
-          <span className="absolute -left-1 -top-1 size-2 bg-muted-foreground" />
-          <span className={cn("absolute -top-2 leading-4 whitespace-nowrap", p.side === "right" ? "left-2" : "right-2")}>
+          <span className="absolute -top-1 -left-1 size-2 bg-muted-foreground" />
+          <span
+            style={p.lift ? { top: p.lift } : undefined}
+            className={cn(
+              "absolute leading-4 whitespace-nowrap",
+              p.side === "right" && "-top-2 left-2",
+              p.side === "left" && "-top-2 right-2",
+              p.lift !== 0 && "left-0 -translate-x-1/2 -translate-y-1/2",
+            )}
+          >
             <T k={`explore.map.places.${p.key}`} />
           </span>
         </li>
