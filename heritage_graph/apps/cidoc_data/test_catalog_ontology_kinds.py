@@ -503,6 +503,13 @@ class RelationPagingTest(Base):
         names = {r["target"]["name"] for r in data["results"]}
         self.assertFalse(names & {s.name for s in hidden})
 
+    def test_a_record_with_no_stated_type_is_grouped_by_its_class(self):
+        record = self.record(f"hg-location-{self.place.pk}")
+        guthi = [g for g in record["relation_groups"] if g["predicate"] == "took_place_at"]
+        self.assertEqual([(g["type"], g["total"]) for g in guthi], [("Guthi", 1)])
+        url = f"{PUBLIC}hg-location-{self.place.pk}/relations/"
+        self.assertEqual(self.get(url, type="Guthi").json()["total"], 1)
+
     def test_a_places_monuments_are_counted_and_paged_by_type(self):
         ArchitecturalStructure.objects.filter(
             pk__in=[s.pk for s in self.structures[:2]]

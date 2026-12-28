@@ -1234,15 +1234,20 @@ def _identified_deities(deity: Any, base) -> tuple[list[_Link], set[int]]:
 
 
 def _with_subtypes(links: list[_Link]) -> list[_Link]:
-    """``links`` with the type of each record that stands at a place."""
+    """``links`` with the type of each record that stands at a place.
+
+    A record with no stated type goes by its class, as its card does.
+    """
     wanted: dict[type, set[int]] = {}
     for link in links:
-        kind = KIND_BY_MODEL.get(link.model)
-        if link.direction == "in" and kind is not None and kind.type_field:
+        if link.direction == "in" and link.model in KIND_BY_MODEL:
             wanted.setdefault(link.model, set()).add(link.pk)
     types: dict[tuple[type, int], str] = {}
     for model, pks in wanted.items():
         kind = KIND_BY_MODEL[model]
+        types.update({(model, pk): kind.class_label for pk in pks})
+        if not kind.type_field:
+            continue
         for pk, value, contributor in model.objects.filter(pk__in=pks).values_list(
             "pk", kind.type_field, "contributor"
         ):
@@ -1251,7 +1256,7 @@ def _with_subtypes(links: list[_Link]) -> list[_Link]:
                 and contributor == IMPORT_CONTRIBUTOR
             )
             value = _text(value)
-            if not default and value != UNSPECIFIED:
+            if not default and value and value != UNSPECIFIED:
                 types[(model, pk)] = _type_label(value)
     return [
         replace(link, subtype=types[(link.model, link.pk)])
