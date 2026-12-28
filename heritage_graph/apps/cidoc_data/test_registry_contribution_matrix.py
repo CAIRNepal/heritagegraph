@@ -23,6 +23,7 @@ import tempfile
 from pathlib import Path
 
 from apps.cidoc_data.cidoc_registry_keys import registry_class_key_for_model
+from apps.cidoc_data.publication_policy import is_private_model
 from apps.cidoc_data.urls import router
 from apps.graph.kg_engine import get_kg_engine
 from apps.graph.kg_engine.uris import resource_uri_for_instance
@@ -250,12 +251,29 @@ class RegistryContributionMatrixTest(APITestCase):
         )
 
         # ── STAGE 4: visible in browse, present in the graph ─────────────────
+        uri = resource_uri_for_instance(instance)
+        if is_private_model(model):
+            # Records that can identify living children are published for the
+            # workflow only: the contributor keeps them, the public never gets them.
+            self.assertIn(str(pk), self._ids_in_public_list(endpoint))
+            self.client.force_authenticate(user=None)
+            self.assertNotIn(
+                str(pk),
+                self._ids_in_public_list(endpoint),
+                f"{key}: private record visible to an anonymous reader",
+            )
+            self.client.force_authenticate(user=self.contributor)
+            self.assertEqual(
+                len(self.engine.neighborhood(uri)),
+                0,
+                f"{key}: private record was projected into the knowledge graph",
+            )
+            return
         self.assertIn(
             str(pk),
             self._ids_in_public_list(endpoint),
             f"{key}: accepted record missing from the public browse list",
         )
-        uri = resource_uri_for_instance(instance)
         self.assertGreater(
             len(self.engine.neighborhood(uri)),
             0,

@@ -101,6 +101,7 @@ Prefixes: `/data/`, `/cidoc/`, and the versioned `/api/v1/` mirror ([`VERSIONING
 
 - `apps/graph/kg_engine/` projects accepted records into the public graph when `RDF_SYNC_ENABLED` is on, retrying through `RDFSyncOutbox`. Only published review statuses are projected (`publication_policy.py`). Guide: `documentation/knowledge-graph/RDF_ENGINE.md`.
 - `rdf_rebuild` cannot see deleted rows. Always follow it with `kg_purge_orphans --apply`, or ghosts render as real heritage in the museum and graph view.
+- Kumari tenure, selection and retirement records are never public: they can identify living children (`publication_policy.PRIVATE_MODEL_NAMES`). Anonymous and ordinary users see none of them, nor claims, wrapper entities or graph triples about or pointing at them; contributors see their own, staff and reviewers as before. After deploying this to a store that already holds such triples, run `rdf_rebuild` once (the boot-time `--if-empty` run skips it); the public dump file refreshes after `GRAPH_SNAPSHOT_MAX_AGE` seconds.
 - `kg/graph` is cached in Redis (version token bumped on every store write). The `kgmaintenance` service drains the outbox every 5 minutes and purges orphans hourly.
 - Local dev: restart the server after a management command writes to the embedded store.
 - Other tools: `kg_verify`, `kg_quality_report`, `kg_evaluate`, `kg_rigor_audit`.

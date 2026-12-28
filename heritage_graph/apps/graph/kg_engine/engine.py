@@ -193,6 +193,12 @@ class KnowledgeGraphEngine:
         return bool(getattr(settings, "RDF_SYNC_ENABLED", False))
 
     def publish_metadata_instance(self, instance: Any) -> PublishResult:
+        from apps.cidoc_data.publication_policy import is_private_model
+
+        if is_private_model(instance):
+            uri = resource_uri_for_instance(instance)
+            self.delete_resource(uri)
+            return PublishResult(subject_uri=uri, triple_count=0, stored=False)
         triples, managed, uri = tripleset_for_metadata(instance)
         stored = self.publish_slot_projection(
             subject_uri=uri,
@@ -210,7 +216,16 @@ class KnowledgeGraphEngine:
         # `resource/entity/<uuid>` node: the CIDOC row already projects the
         # canonical node, and a second one duplicates every approved
         # contribution in the museum/atlas (same label, no coordinates).
+        from apps.cidoc_data.publication_policy import is_private_model
+
         linked = _linked_cidoc_instance(entity)
+        if is_private_model(linked):
+            from apps.graph.kg_engine.uris import cultural_entity_uri
+
+            uri = cultural_entity_uri(entity.entity_id)
+            self.delete_resource(uri)
+            self.publish_metadata_instance(linked)
+            return PublishResult(subject_uri=uri, triple_count=0, stored=False)
         if linked is not None:
             from apps.graph.kg_engine.uris import cultural_entity_uri
 
@@ -453,6 +468,14 @@ class KnowledgeGraphEngine:
 
         crm_class_iri, link_pred_iri, event_slug = EVENT_TRIGGER_MAP[prop]
 
+        from apps.cidoc_data.publication_policy import is_private_model
+
+        if any(
+            is_private_model(django_instance_from_assertion(assertion, as_object=end))
+            for end in (False, True)
+        ):
+            return False
+
         subj_uri = resource_uri_for_instance_from_assertion(assertion)
         if not subj_uri:
             return False
@@ -566,12 +589,16 @@ class KnowledgeGraphEngine:
 
     def rebuild_public_graph(self, *, include_unpublished: bool = False) -> int:
         from apps.cidoc_data.models import MetaData
-        from apps.cidoc_data.publication_policy import is_published_for_rdf
+        from apps.cidoc_data.publication_policy import (
+            is_private_model,
+            is_published_for_rdf,
+        )
         from django.apps import apps as django_apps
 
         if not self.enabled():
             return 0
         count = 0
+        self._remove_private_wrappers()
         cfg = django_apps.get_app_config("cidoc_data")
         for model in cfg.get_models():
             if (
@@ -582,6 +609,9 @@ class KnowledgeGraphEngine:
                 continue
             for obj in model.objects.all().iterator():
                 uri = resource_uri_for_instance(obj)
+                if is_private_model(obj):
+                    # Edges and columns elsewhere may point at it too.
+                    self.delete_references(uri)
                 if not include_unpublished and not is_published_for_rdf(obj):
                     self.delete_resource(uri)
                     continue
@@ -589,6 +619,21 @@ class KnowledgeGraphEngine:
                 if result.stored:
                     count += 1
         return count
+
+    def delete_references(self, uri: str) -> bool:
+        """Remove every public triple whose object is ``uri``."""
+        public = GraphPartition.PUBLIC.uri()
+        return self.store.update(
+            f"DELETE WHERE {{ GRAPH <{public}> {{ ?s ?p <{uri}> . }} }}\n"
+        )
+
+    def _remove_private_wrappers(self) -> None:
+        """Drop the ``resource/entity/<uuid>`` nodes of private records."""
+        from apps.graph.kg_engine.uris import cultural_entity_uri
+        from apps.heritage_data.permissions import private_entities
+
+        for entity_id in private_entities().values_list("entity_id", flat=True):
+            self.delete_resource(cultural_entity_uri(entity_id))
 
     def load_schema_tbox(self, ontology_path: Path | None = None) -> bool:
         from django.core.management import call_command

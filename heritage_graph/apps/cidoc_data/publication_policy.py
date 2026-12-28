@@ -43,6 +43,23 @@ TEST_ASSERTION_CONTRIBUTORS = frozenset(
 )
 
 
+#: ``cidoc_data`` records that can identify living children. No public surface
+#: carries them, nor claims about or pointing at them, whatever their status.
+PRIVATE_MODEL_NAMES = frozenset(
+    {"KumariTenure", "KumariSelection", "KumariRetirement"}
+)
+
+
+def is_private_model(model: Any) -> bool:
+    """True for a model (or instance) whose records are never public."""
+    meta = getattr(model, "_meta", None)
+    return bool(
+        meta
+        and meta.app_label == "cidoc_data"
+        and meta.object_name in PRIVATE_MODEL_NAMES
+    )
+
+
 def has_publishable_label(instance: Any) -> bool:
     """True when a row carries a name that can identify it to a reader.
 
@@ -66,7 +83,15 @@ def has_publishable_label(instance: Any) -> bool:
 
 
 def is_published_for_rdf(instance: Any) -> bool:
-    """True when a CIDOC MetaData row may appear in graph/public and discovery.
+    """True when a CIDOC MetaData row may appear in graph/public and discovery."""
+    return not is_private_model(instance) and is_live_record(instance)
+
+
+def is_live_record(instance: Any) -> bool:
+    """True when the review workflow has published a row.
+
+    A live record is not edited in place or deleted by its contributor. Whether
+    the public may see it is :func:`is_published_for_rdf`.
 
     Canonical ``None`` (legacy curated corpus — reviewed seed data with no
     workflow status) publishes; every withheld state and any unknown raw
@@ -106,6 +131,9 @@ def unpublished_resource_iris() -> set[str]:
     out: set[str] = set()
     for model in django_apps.get_app_config("cidoc_data").get_models():
         if not issubclass(model, MetaData) or model is MetaData or model._meta.abstract:
+            continue
+        if is_private_model(model):
+            out.update(resource_uri_for_instance(o) for o in model.objects.only("id"))
             continue
         rows = model.objects.filter(status__in=WITHHELD_STATUSES).only("id")
         out.update(resource_uri_for_instance(o) for o in rows)

@@ -10,6 +10,8 @@ assertions, identity summaries, clusters, sources, nested serializers):
 - A contributor additionally sees rows they own (``contributor`` for entity
   rows, ``contributed_by`` for sources), never another contributor's.
 - Staff see everything.
+- Private models (``publication_policy.PRIVATE_MODEL_NAMES``) have no public
+  rows: a contributor sees their own, curators see what they otherwise would.
 - A relation (assertion, cluster membership) is visible only when both ends
   are visible. Hidden relations are omitted, not redacted.
 
@@ -20,7 +22,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from apps.cidoc_data.publication_policy import PUBLISHED_STATUSES
+from apps.cidoc_data.publication_policy import PUBLISHED_STATUSES, is_private_model
 from django.apps import apps as django_apps
 from django.db.models import Q, QuerySet
 
@@ -64,11 +66,19 @@ def is_staff_viewer(user_or_request) -> bool:
     return _viewer(user_or_request)[1]
 
 
-def visible_rows_q(user_or_request) -> Q:
+def _is_curator(user_or_request) -> bool:
+    return _can_see_every_source(user_or_request) or _is_active_reviewer(
+        user_or_request
+    )
+
+
+def visible_rows_q(user_or_request, model=None) -> Q:
     """Q for MetaData-backed rows this viewer may read (empty Q for staff)."""
     _, is_staff, username = _viewer(user_or_request)
     if is_staff:
         return Q()
+    if is_private_model(model) and not _is_curator(user_or_request):
+        return Q(contributor=username) if username else Q(pk__in=[])
     if username:
         return published_metadata_q() | Q(contributor=username)
     return published_metadata_q()
@@ -109,7 +119,7 @@ def _tier_q_for_model(model, user_or_request) -> Q | None:
     from apps.cidoc_data.models import DataSource, MetaData
 
     if issubclass(model, MetaData):
-        return visible_rows_q(user_or_request)
+        return visible_rows_q(user_or_request, model)
     if model is DataSource:
         return _datasource_q(user_or_request)
     # A tiered model the resolver was never taught about: public rows only.
@@ -252,6 +262,9 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
     if _is_truthy(request.query_params.get("mine")) and is_auth and username:
         return queryset.filter(contributor=username)
 
+    if is_private_model(queryset.model) and not _is_curator(request):
+        queryset = queryset.filter(visible_rows_q(request, queryset.model))
+
     status = (request.query_params.get("status") or "").strip()
     if status:
         qs = queryset.filter(status=status)
@@ -271,7 +284,7 @@ def apply_cidoc_list_visibility(queryset: QuerySet, request) -> QuerySet:
 
 def apply_cidoc_retrieve_visibility(queryset: QuerySet, request) -> QuerySet:
     """Retrieve and every non-list read: published rows, own rows, or staff."""
-    return queryset.filter(visible_rows_q(request))
+    return queryset.filter(visible_rows_q(request, queryset.model))
 
 
 def apply_cidoc_action_visibility(queryset: QuerySet, request, action) -> QuerySet:
