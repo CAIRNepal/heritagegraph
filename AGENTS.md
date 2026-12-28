@@ -35,6 +35,7 @@ Data lives in PostgreSQL (SQLite in local dev); the published graph is in Oxigra
 | Language registry | edit `tools/languages.yaml`, then `make languages` (part of `make generate`); verify with `make languages-check` |
 | Rebuild the public graph | `make rdf-rebuild`, then `python manage.py kg_purge_orphans --apply` |
 | Link records to DBpedia | `python manage.py reconcile_dbpedia` (dry run), then `--apply` |
+| Measure how connected the catalog is | `python manage.py report_connectivity` (`--json`): records per class, relations by predicate, records with none, field coverage, structure place gaps. Read-only, counts only |
 | Add images to records imported from Wikidata | `python tools/fetch_wikidata_images.py QIDS.txt OUT.json`, then `python manage.py apply_wikidata_images --snapshot OUT.json` (dry run), then `--apply` |
 | Add photographs to DANAM monuments | `python tools/fetch_heidicon_images.py CODES.json OUT.json`, then `python manage.py apply_record_images --snapshot OUT.json` (dry run), then `--apply` |
 | Docs site | `make docs-serve` |

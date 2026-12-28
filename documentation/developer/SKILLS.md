@@ -136,6 +136,7 @@ Guided contributor paths and the LinkML-driven **`OntologyForm`** share the **sc
 | Batch | `manage.py reconcile_dbpedia [--apply] [--kind] [--limit] [--candidates REF]` |
 | Images by exact Q-ID | `manage.py apply_wikidata_images --snapshot FILE [--apply] [--limit]` |
 | Images by source IRI (heidICON, DANAM code) | `manage.py apply_record_images --snapshot FILE [--apply] [--limit]` |
+| Connectivity report | `manage.py report_connectivity [--json]` (`cidoc_data/connectivity_report.py`, read-only; tests `cidoc_data/test_connectivity_report.py`) |
 | Curator API | `GET /cidoc/dbpedia/candidates/`, `POST /cidoc/dbpedia/link/` (`IsPrivilegedCurator`) |
 | Public | `external_ids.dbpedia` and `external_ids.wikipedia` on `/cidoc/public/records/<ref>/`; shown in the landing record's "About this record" |
 | Tests | `cidoc_data/test_dbpedia.py` (no network) |

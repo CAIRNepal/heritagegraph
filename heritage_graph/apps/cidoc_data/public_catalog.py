@@ -720,6 +720,16 @@ def _marks_attribution(assertion: Any) -> bool:
     return _text(assertion.crminf_conclusion).lower() in ATTRIBUTION_CODES
 
 
+def relation_assertions():
+    """Assertions that may show as a relation, before the ends are checked."""
+    return HeritageAssertion.objects.filter(
+        reconciliation_status="accepted",
+        asserted_property__startswith="relationship.",
+        object_content_type__isnull=False,
+        supersedes__isnull=True,
+    )
+
+
 def relations_for(
     kind: Kind, obj: Any, *, detail: bool = False
 ) -> list[dict[str, Any]]:
@@ -731,12 +741,7 @@ def relations_for(
     The default output is the public record API and does not change.
     """
     ct = _content_type(kind.model)
-    base = HeritageAssertion.objects.filter(
-        reconciliation_status="accepted",
-        asserted_property__startswith="relationship.",
-        object_content_type__isnull=False,
-        supersedes__isnull=True,
-    )
+    base = relation_assertions()
     outgoing = base.filter(content_type=ct, object_id=obj.pk)
     incoming = base.filter(object_content_type=ct, object_object_id=obj.pk)
     out: list[dict[str, Any]] = []
