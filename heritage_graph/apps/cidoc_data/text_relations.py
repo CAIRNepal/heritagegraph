@@ -162,14 +162,24 @@ def _has_claim(subject_ct, subject_pk, object_ct, object_pk, predicate) -> bool:
 
 
 def link_text_relations(
-    *, apply: bool, author: Any | None = None, sample_size: int = 10
+    *,
+    apply: bool,
+    author: Any | None = None,
+    sample_size: int = 10,
+    limit: int | None = None,
 ) -> dict[str, Any]:
-    """Read every text relation. ``author`` owns the proposals made from names."""
+    """Read every text relation. ``author`` owns the proposals made from names.
+
+    ``limit`` caps the links and candidates one run makes, taken together.
+    """
     from apps.heritage_data.models import RelationshipProposal
     from apps.heritage_data.services.kg_proposals import append_relationship_audit
 
     counts: Counter[str] = Counter()
     samples: list[dict[str, Any]] = []
+    by_field: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    by_target: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    made = 0
     predicates = {p.code: p for p in RelationshipPredicate.objects.filter(active=True)}
     targets: dict[type, _Targets] = {}
     planned: set[tuple[str, int, str, int, str]] = set()
@@ -229,7 +239,17 @@ def link_text_relations(
                     if not exact and apply and author is None:
                         counts["candidates_skipped_no_author"] += 1
                         continue
+                    if limit is not None and made >= limit:
+                        counts["skipped_over_limit"] += 1
+                        continue
+                    made += 1
                     counts[f"{outcome}_created"] += 1
+                    by_field[
+                        f"{spec.model.__name__}.{spec.field} -> {spec.target.__name__}"
+                    ][outcome] += 1
+                    by_target[f"{spec.target.__name__} {pk}: {index.labels[pk]}"][
+                        outcome
+                    ] += 1
                     if len(samples) < sample_size:
                         samples.append({"kind": outcome, "note": note})
                     if not apply:
@@ -273,4 +293,15 @@ def link_text_relations(
                             to_status=proposal.status,
                             comment="Name match found by link_text_relations.",
                         )
-    return {"counts": dict(sorted(counts.items())), "samples": samples}
+    return {
+        "counts": dict(sorted(counts.items())),
+        "by_field": {key: dict(n) for key, n in sorted(by_field.items())},
+        # Most pointed-at first: a record that absorbs many links is suspect.
+        "by_target": [
+            {"target": key, **n}
+            for key, n in sorted(
+                by_target.items(), key=lambda item: (-item[1].total(), item[0])
+            )
+        ],
+        "samples": samples,
+    }

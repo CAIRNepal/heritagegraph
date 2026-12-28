@@ -7,6 +7,10 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
 
+def _tally(counts: dict[str, int]) -> str:
+    return ", ".join(f"{n} {kind}" for kind, n in sorted(counts.items()))
+
+
 class Command(BaseCommand):
     help = (
         "Link records named in text columns: exact identifiers become cited "
@@ -20,6 +24,9 @@ class Command(BaseCommand):
             "--author",
             help="Username that owns the name-match proposals. It cannot approve them.",
         )
+        parser.add_argument(
+            "--limit", type=int, help="Most links and candidates to make in this run."
+        )
         parser.add_argument("--json", action="store_true", help="Print as JSON.")
         parser.add_argument(
             "--samples", type=int, default=10, help="How many changes to list."
@@ -31,8 +38,13 @@ class Command(BaseCommand):
             author = get_user_model().objects.filter(username=options["author"]).first()
             if author is None:
                 raise CommandError(f"No user named {options['author']!r}.")
+        if options["limit"] is not None and options["limit"] < 1:
+            raise CommandError("--limit must be at least 1.")
         result = link_text_relations(
-            apply=options["apply"], author=author, sample_size=options["samples"]
+            apply=options["apply"],
+            author=author,
+            sample_size=options["samples"],
+            limit=options["limit"],
         )
         data = {"applied": options["apply"], **result}
         if options["json"]:
@@ -43,5 +55,12 @@ class Command(BaseCommand):
         )
         for key, n in data["counts"].items():
             self.stdout.write(f"  {key:<40} {n:>7}")
+        for field, n in data["by_field"].items():
+            self.stdout.write(f"  {field}: {_tally(n)}")
+        if data["by_target"]:
+            self.stdout.write("Most linked targets (--json lists all)")
+        for row in data["by_target"][:20]:
+            n = {k: v for k, v in row.items() if k != "target"}
+            self.stdout.write(f"  {row['target']}: {_tally(n)}")
         for sample in data["samples"]:
             self.stdout.write(f"  [{sample['kind']}] {sample['note']}")

@@ -20,6 +20,7 @@ from apps.cidoc_data.text_relations import TEXT_RELATIONS
 from apps.heritage_data.models import RelationshipProposal
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 
 
@@ -56,7 +57,8 @@ class TextRelationTest(TestCase):
             status="accepted",
             source=source,
             managed_structures=(
-                f"hg-structure-{by_id.pk}, test named temple; hg-structure-{draft.pk}, Test Nowhere"
+                f"hg-structure-{by_id.pk}, test named temple; "
+            f"hg-structure-{draft.pk}, Test Nowhere"
             ),
         )
         cls.deity = Deity.objects.create(name="Test Deity", status="accepted")
@@ -177,3 +179,44 @@ class BareNumberTest(TestCase):
         self.rite(start_place=str(self.place.pk))
         counts = command("--apply")["counts"]
         self.assertEqual(counts["links_created"], 3)
+
+
+class LimitAndBreakdownTest(TestCase):
+    """What one run would write, and where it would point."""
+
+    @classmethod
+    def setUpTestData(cls):
+        source = DataSource.objects.create(name="Test source", source_type="web")
+        cls.place = Location.objects.create(name="Test Place", status="accepted")
+        for n in (1, 2, 3):
+            RitualEvent.objects.create(
+                name=f"Test Rite {n}",
+                ritual_type="puja",
+                status="accepted",
+                source=source,
+                start_place=str(cls.place.pk),
+            )
+
+    def test_counts_by_field_and_by_target(self):
+        data = command()
+        self.assertEqual(
+            data["by_field"],
+            {"RitualEvent.start_place -> Location": {"links": 3}},
+        )
+        self.assertEqual(
+            data["by_target"],
+            [{"target": f"Location {self.place.pk}: Test Place", "links": 3}],
+        )
+
+    def test_limit_caps_what_is_written(self):
+        counts = command("--apply", "--limit", "2")["counts"]
+        self.assertEqual(counts["links_created"], 2)
+        self.assertEqual(counts["skipped_over_limit"], 1)
+        self.assertEqual(HeritageAssertion.objects.count(), 2)
+        counts = command("--apply", "--limit", "2")["counts"]
+        self.assertEqual(counts["links_created"], 1)
+        self.assertEqual(HeritageAssertion.objects.count(), 3)
+
+    def test_limit_must_be_positive(self):
+        with self.assertRaises(CommandError):
+            command("--limit", "0")
