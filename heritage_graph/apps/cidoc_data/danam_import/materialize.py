@@ -143,16 +143,28 @@ def _place_name(location: Location | None, place_iri: str, label: str) -> str:
     return _truncate(location.name, 200)
 
 
-def _link_place(obj: ArchitecturalStructure, report: ImportReport) -> None:
+def _link_place(
+    obj: ArchitecturalStructure,
+    subject: str,
+    place_iri: str | None,
+    report: ImportReport,
+) -> None:
     result = Result()
-    link_places([obj.pk], apply=True, result=result)
+    link_places(
+        [obj.pk],
+        pairs={(subject, place_iri)} if place_iri else set(),
+        sha256=report.sha256,
+        apply=True,
+        result=result,
+    )
+    buckets = {
+        "links_created": report.created,
+        "link_replaced": report.updated,
+        "link_retired": report.updated,
+    }
     for key, n in result.counts.items():
         if key.startswith("link"):
-            report.bump(
-                report.created if key == "links_created" else report.skipped,
-                f"place_{key}",
-                n,
-            )
+            report.bump(buckets.get(key, report.skipped), f"place_{key}", n)
 
 
 def _existence_status(index: NqIndex, subject: str) -> str:
@@ -500,7 +512,7 @@ def _upsert_structure(
             report.bump(report.skipped, "structure_unchanged")
         _bind_identity(subject, obj, report.sha256, "structures")
         _ensure_identity_cluster(obj, label, ext, dry_run=False)
-        _link_place(obj, report)
+        _link_place(obj, subject, place_iri, report)
         return obj
 
     if dry_run:
@@ -533,7 +545,7 @@ def _upsert_structure(
     )
     _bind_identity(subject, obj, report.sha256, "structures")
     _ensure_identity_cluster(obj, label, ext, dry_run=False)
-    _link_place(obj, report)
+    _link_place(obj, subject, place_iri, report)
     report.bump(report.created, "ArchitecturalStructure")
     if len(report.samples) < 8:
         report.samples.append(

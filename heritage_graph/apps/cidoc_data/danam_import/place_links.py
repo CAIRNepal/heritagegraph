@@ -7,6 +7,10 @@ from ``HeritageAssertion``. It also wrote the structure's *own* name to
 assertion and repairs the self-named text. The importer and the
 ``link_danam_places`` command share it.
 
+A link is made only when the import file itself states it: the caller passes the
+file's (structure, place) pairs and its SHA-256, and a column that says anything
+else is someone's edit, not DANAM's statement.
+
 Some corpora mint one place per monument, named after it. Such a place says
 nothing a reader does not already know, so no link is made to it.
 """
@@ -49,16 +53,16 @@ def place_problem(place_name: str, place_iri: str, structure_name: str) -> str:
     return ""
 
 
-def _identities(model: type, pks: list[int]) -> dict[int, LodExternalIdentity]:
-    """The structures-pass identity of each row, when the importer bound one."""
+def _identities(model: type, pks: list[int]) -> dict[int, list[LodExternalIdentity]]:
+    """The structures-pass identities of each row, where the importer bound any."""
     rows = LodExternalIdentity.objects.filter(
         content_type=ContentType.objects.get_for_model(model),
         object_id__in=[str(pk) for pk in pks],
         import_pass="structures",
     ).order_by("external_iri")
-    out: dict[int, LodExternalIdentity] = {}
+    out: dict[int, list[LodExternalIdentity]] = {}
     for row in rows:
-        out.setdefault(int(row.object_id), row)
+        out.setdefault(int(row.object_id), []).append(row)
     return out
 
 
@@ -78,12 +82,16 @@ def _recorded_source(note: str) -> DataSource | None:
 
 def _batch_source(sha256: str) -> DataSource:
     """The import file itself, for rows that name no corpus source."""
-    name = f"DANAM bulk import (batch {sha256[:16]})"
+    name = f"HeritageGraph DANAM import file (batch {sha256[:16]})"
     found = DataSource.objects.filter(name=name).first()
     return found or DataSource.objects.create(
         name=name,
-        source_type="published",
-        citation=f"DANAM HeritageGraph N-Quads import file, SHA-256 {sha256}.",
+        # A compiled data file is none of the source categories.
+        source_type="",
+        citation=(
+            "HeritageGraph's import file (N-Quads), built from DANAM and other "
+            f"sources. SHA-256 {sha256}."
+        ),
         ingest_status="ready",
         access_tier="public",
     )
@@ -100,8 +108,19 @@ class Result:
             self.samples.append(row)
 
 
-def link_places(pks: list[int], *, apply: bool, result: Result) -> None:
-    """Link one batch of structures. The caller provides the transaction."""
+def link_places(
+    pks: list[int],
+    *,
+    pairs: set[tuple[str, str]],
+    sha256: str,
+    apply: bool,
+    result: Result,
+) -> None:
+    """Link one batch of structures. The caller provides the transaction.
+
+    ``pairs`` are the (structure IRI, place IRI) statements of the import file
+    whose hash is ``sha256``.
+    """
     from apps.heritage_data.record_versions import (
         record_published_version,
         versions_of,
@@ -129,14 +148,21 @@ def link_places(pks: list[int], *, apply: bool, result: Result) -> None:
             "pk", flat=True
         )
     )
-    # Any claim about the place, whatever its status, is a decision already
-    # taken: a rejected or superseded one must not come back.
-    asserted = set(
+    claims: dict[int, list[HeritageAssertion]] = {}
+    for claim in HeritageAssertion.objects.filter(
+        content_type=structure_ct,
+        object_id__in=pks,
+        asserted_property=LINK_PROPERTY,
+    ).order_by("pk"):
+        claims.setdefault(claim.object_id, []).append(claim)
+    replaced_by_import = set(
         HeritageAssertion.objects.filter(
             content_type=structure_ct,
             object_id__in=pks,
             asserted_property=LINK_PROPERTY,
-        ).values_list("object_id", flat=True)
+            contributed_by=IMPORT_CONTRIBUTOR,
+            supersedes__isnull=False,
+        ).values_list("supersedes_id", flat=True)
     )
 
     for s in structures:
@@ -147,42 +173,98 @@ def link_places(pks: list[int], *, apply: bool, result: Result) -> None:
             result.counts["skipped_not_published"] += 1
             continue
         result.counts["examined"] += 1
+        identities = structure_ids.get(s.pk, [])
+        iris = [i.external_iri for i in identities if i.source_batch_sha256 == sha256]
+        if identities and not iris:
+            # This file is not the one the record was last imported from.
+            result.counts["skipped_other_batch"] += 1
+            continue
         place = s.has_current_location
-        place_id = place_ids.get(place.pk) if place else None
-        place_iri = place_id.external_iri if place_id else ""
+        stated = None
+        if place and iris:
+            stated = next(
+                (
+                    (iri, p.external_iri)
+                    for iri in iris
+                    for p in place_ids.get(place.pk, [])
+                    if (iri, p.external_iri) in pairs
+                ),
+                None,
+            )
+            if stated is None:
+                result.counts["column_disagrees_with_file"] += 1
+                continue
         if place is None:
             problem = "no_place"
         elif place.pk not in published_places:
             problem = "place_not_published"
         else:
+            own = place_ids.get(place.pk, [])
+            place_iri = stated[1] if stated else own[0].external_iri if own else ""
             problem = place_problem(place.name, place_iri, s.name)
 
-        identity = structure_ids.get(s.pk)
-        sha = (identity.source_batch_sha256 if identity else "") or ""
+        mine = claims.get(s.pk, [])
+        # One claim from anyone else and the question is a curator's to settle.
+        curated = any(c.contributed_by != IMPORT_CONTRIBUTOR for c in mine)
+        same = [
+            c
+            for c in mine
+            if place
+            and c.object_content_type_id == location_ct.pk
+            and c.object_object_id == place.pk
+        ]
+        # The importer's standing claims about a place the file has moved on from.
+        stale = [
+            c
+            for c in mine
+            if stated
+            and not curated
+            and c not in same
+            and c.reconciliation_status == "accepted"
+        ]
+        # Rejected, disputed or retired by a curator: it must not come back.
+        decided = any(
+            not (c.reconciliation_status == "superseded" and c.pk in replaced_by_import)
+            for c in same
+        )
         link = None
         if problem:
             result.counts[f"link_skipped_{problem}"] += 1
-        elif s.pk in asserted:
+        elif curated or decided:
             result.counts["link_skipped_already_asserted"] += 1
-        elif place_id is None:
-            # Not a place the import made: someone else set this column.
-            result.counts["link_skipped_place_not_from_import"] += 1
-        elif identity is None or not sha:
+        elif not iris:
             result.counts["link_skipped_no_traceable_source"] += 1
         else:
-            link = {"structure": identity.external_iri, "place": place_iri}
+            link = stated
             result.counts["links_created"] += 1
+        # A new place that is not worth naming still ends the old claim.
+        retiring = bool(stale) and (
+            link is not None or problem in ("place_unnamed", "place_mirrors_structure")
+        )
+        if retiring:
+            result.counts["link_replaced" if link else "link_retired"] += len(stale)
 
+        old_names = {_norm(s.name)}
+        if retiring:
+            old_names |= {
+                _norm(name)
+                for name in Location.objects.filter(
+                    pk__in=[c.object_object_id for c in stale]
+                ).values_list("name", flat=True)
+            }
         new_location_name = None
-        if _norm(s.location_name) and _norm(s.location_name) == _norm(s.name):
-            new_location_name = "" if problem else place.name[:200]
+        wanted = "" if problem else place.name[:200]
+        if (
+            _norm(s.location_name)
+            and _norm(s.location_name) in old_names
+            and s.location_name != wanted
+        ):
+            new_location_name = wanted
             result.counts[
-                "location_name_replaced"
-                if new_location_name
-                else "location_name_blanked"
+                "location_name_replaced" if wanted else "location_name_blanked"
             ] += 1
 
-        if link or new_location_name is not None:
+        if link or retiring or new_location_name is not None:
             result.sample(
                 pk=s.pk,
                 name=s.name,
@@ -191,6 +273,10 @@ def link_places(pks: list[int], *, apply: bool, result: Result) -> None:
             )
         if not apply:
             continue
+        if retiring:
+            for claim in stale:
+                claim.reconciliation_status = "superseded"
+                claim.save(update_fields=["reconciliation_status"])
         if link:
             assertion = HeritageAssertion(
                 content_type=structure_ct,
@@ -198,15 +284,16 @@ def link_places(pks: list[int], *, apply: bool, result: Result) -> None:
                 object_content_type=location_ct,
                 object_object_id=place.pk,
                 asserted_property=LINK_PROPERTY,
-                source=_recorded_source(s.note) or _batch_source(sha),
+                source=_recorded_source(s.note) or _batch_source(sha256),
                 source_citation=(
-                    f"DANAM import: {link['structure']} has current location "
-                    f"(crm:P55) {link['place']}; batch SHA-256 {sha[:16]}."
+                    f"HeritageGraph import file: {link[0]} has current location "
+                    f"(crm:P55) {link[1]}; batch SHA-256 {sha256[:16]}."
                 ),
                 confidence="likely",
                 reconciliation_status="accepted",
                 contributed_by=IMPORT_CONTRIBUTOR,
-                data_quality_note=f"batch_sha256={sha[:16]}",
+                data_quality_note=f"batch_sha256={sha256[:16]}",
+                supersedes=stale[0] if retiring else None,
             )
             assertion.full_clean()
             assertion.save()
@@ -221,7 +308,12 @@ def link_places(pks: list[int], *, apply: bool, result: Result) -> None:
 
 
 def link_all_places(
-    *, apply: bool, batch_size: int = BATCH_SIZE, sample_size: int = 10
+    *,
+    pairs: set[tuple[str, str]],
+    sha256: str,
+    apply: bool,
+    batch_size: int = BATCH_SIZE,
+    sample_size: int = 10,
 ) -> Result:
     """Every imported structure, in batches of one transaction each."""
     from apps.search.signals import batched_reindex
@@ -234,5 +326,11 @@ def link_all_places(
     )
     for start in range(0, len(pks), batch_size):
         with transaction.atomic(), batched_reindex():
-            link_places(pks[start : start + batch_size], apply=apply, result=result)
+            link_places(
+                pks[start : start + batch_size],
+                pairs=pairs,
+                sha256=sha256,
+                apply=apply,
+                result=result,
+            )
     return result
