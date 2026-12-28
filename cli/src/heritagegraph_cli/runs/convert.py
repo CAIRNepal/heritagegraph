@@ -30,7 +30,6 @@ DEFAULT_RULES = {
         CRM + "E21_Person": "person",
         PLATFORM_HG + "Guthi": "guthi",
         PLATFORM_HG + "RitualEvent": "ritual",
-        CRM + "E53_Place": "location",
         PLATFORM_HG + "ReligiousTradition": "tradition",
         PLATFORM_HG + "IconographicObject": "iconography",
         PLATFORM_HG + "HistoricalEvent": "event",
@@ -165,7 +164,9 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
     rdflib = rdflib_module()
     URIRef, Literal, RDF, RDFS = rdflib.URIRef, rdflib.Literal, rdflib.RDF, rdflib.RDFS
     rules = {**DEFAULT_RULES, **(rules or {})}
-    resource_ns, classes = rules["resource_ns"], rules["classes"]
+    resource_ns = rules["resource_ns"]
+    # Places are listed apart: only a server that takes them as records sends them.
+    classes = {**rules["classes"], **rules.get("place_classes", {})}
 
     def platform(term):
         if isinstance(term, URIRef):

@@ -52,11 +52,17 @@ def test_upload_needs_confirmation_then_sends(hg, server, tmp_path):
     assert b"creativecommons.org/licenses/by/4.0/" in body and RESOURCE.encode() in body
 
 
-def test_a_place_with_a_platform_address_is_a_record_of_its_own():
+PLACE_RULES = {"place_classes": {"http://www.cidoc-crm.org/cidoc-crm/E53_Place": "location"}}
+
+
+def test_a_place_with_a_platform_address_is_a_record_when_the_server_takes_places():
     data = TTL.replace(b"https://example.org/e/square", (RESOURCE + "location/square").encode())
-    graph, report = convert.convert(convert.load(data, "turtle"))
+    graph, report = convert.convert(convert.load(data, "turtle"), PLACE_RULES)
     assert RESOURCE + "location/square" in {r["to"] for r in report["records"]}
     assert report["left_out"] == []
+    # A server that does not say so gets what it got before.
+    _, report = convert.convert(convert.load(data, "turtle"))
+    assert [d["label"] for d in report["left_out"]] == ["Taumadhi"]
 
 
 def test_restricted_subjects_stay_local():

@@ -61,6 +61,27 @@ def _format_size(n: int) -> str:
     return f"{n // (1024 * 1024)} MB" if n >= 1024 * 1024 else f"{n} bytes"
 
 
+def _class_rules() -> dict[str, dict[str, str]]:
+    """The classes an upload may publish, as ``rules`` states them.
+
+    Command line tools already installed treat every entry of ``classes`` as a
+    record of its own. A place used to be folded into the record it locates, so
+    places go under their own key, which only newer tools read.
+    """
+    return {
+        "classes": {
+            iri: key
+            for iri, key in catalog_sync.CLASS_KEY.items()
+            if key != "location"
+        },
+        "place_classes": {
+            iri: key
+            for iri, key in catalog_sync.CLASS_KEY.items()
+            if key == "location"
+        },
+    }
+
+
 class DatasetSubmissionViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -214,7 +235,7 @@ class DatasetSubmissionViewSet(
                 "format": "turtle",
                 "resource_ns": settings.HERITAGE_RESOURCE_NS,
                 "accepted_namespaces": settings.HERITAGE_NAMESPACE_ALIASES,
-                "classes": catalog_sync.CLASS_KEY,
+                **_class_rules(),
                 "licences": settings.DATASET_ALLOWED_LICENCES,
                 "max_bytes": settings.DATASET_MAX_UPLOAD_BYTES,
                 "max_triples": settings.DATASET_MAX_TRIPLES,
