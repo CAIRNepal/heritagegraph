@@ -148,3 +148,20 @@ class RelatedBecauseTest(Base):
         self.assertFalse([n for n in names if n.startswith("Test Follower")])
         # Beside something particular it is still said.
         self.assertIn(("tradition", "Test Shared Tradition"), names["Test Shares Two"])
+
+    def test_the_share_is_of_records_that_state_a_tradition(self):
+        for n in range(6):
+            claim(
+                temple(f"Test Follower {n}"), "has_religious_tradition", self.tradition
+            )
+        for n in range(100):
+            temple(f"Test Without Tradition {n}")
+        cache.clear()
+        self.assertNotIn("Test Shares Tradition", self.reasons(self.related()))
+
+    def test_hidden_followers_do_not_make_a_tradition_widely_held(self):
+        for n in range(6):
+            hidden = temple(f"Test Hidden Follower {n}", status="draft")
+            claim(hidden, "has_religious_tradition", self.tradition)
+        cache.clear()
+        self.assertIn("Test Shares Tradition", self.reasons(self.related()))

@@ -36,7 +36,7 @@ PREDICATES = {
 }
 #: Claims too weak to give as a reason.
 WEAK = ("uncertain", "speculative")
-#: A tradition held by more than this share of the published records says too
+#: A tradition held by more than this share of the records that state one says too
 #: little to be the only reason; one held by no more than the floor never does.
 BROAD_SHARE = 0.1
 BROAD_FLOOR = 5
@@ -90,16 +90,44 @@ def _shared(kind: cat.Kind, links: list) -> list[tuple[str, cat.Kind, int]]:
     return list(found.values())
 
 
-def _broad_traditions(shared: list, linked_to: list[int]) -> set[int]:
+def _published_among(records_by_type: dict) -> int:
+    """How many of ``{content type id: record ids}`` are public records."""
+    return sum(
+        cat.published(kind).filter(pk__in=records_by_type[ct]).count()
+        for kind in cat.KINDS
+        if (ct := cat._content_type(kind.model).pk) in records_by_type
+    )
+
+
+def _stating_a_tradition() -> int:
+    """How many public records state a tradition."""
+    claims = rel._assertions().filter(
+        asserted_property="relationship.has_religious_tradition",
+        object_content_type=cat._content_type(cat.KIND_BY_KEY["tradition"].model),
+    )
+    claims = claims.exclude(confidence__in=WEAK)
+    return sum(
+        cat.published(kind)
+        .filter(
+            pk__in=claims.filter(
+                content_type=cat._content_type(kind.model)
+            ).values("object_id")
+        )
+        .count()
+        for kind in cat.KINDS
+    )
+
+
+def _broad_traditions(shared: list, linked_to: list[dict]) -> set[int]:
     """Indexes in ``shared`` of traditions too widely held to be a reason alone."""
     held = {
         index: n
-        for index, ((param, _kind, _pk), n) in enumerate(zip(shared, linked_to))
-        if param == "tradition" and n > BROAD_FLOOR
+        for index, ((param, _kind, _pk), matches) in enumerate(zip(shared, linked_to))
+        if param == "tradition" and (n := _published_among(matches)) > BROAD_FLOOR
     }
     if not held:
         return set()
-    total = sum(cat.published(kind).count() for kind in cat.KINDS)
+    total = _stating_a_tradition()
     return {index for index, n in held.items() if n > BROAD_SHARE * total}
 
 
@@ -119,7 +147,7 @@ def related_records(kind: cat.Kind, obj: Any) -> list[dict[str, Any]]:
     }
     connected = {(link.model, link.pk) for link in links} | {(kind.model, obj.pk)}
     members: list[set[tuple[int, int]]] = []
-    linked_to: list[int] = []  # records holding each thing, listed or not
+    linked_to: list[dict] = []  # every record holding each thing, listed or not
     wanted: dict[int, set[int]] = {}
     for param, _theirs, pk in shared:
         matches = rel.matching_records(
@@ -129,7 +157,7 @@ def related_records(kind: cat.Kind, obj: Any) -> list[dict[str, Any]]:
             codes=PREDICATES[param],
             without_confidence=WEAK,
         )
-        linked_to.append(sum(len(records) for records in matches.values()))
+        linked_to.append(matches)
         found = {
             (ct, record)
             for ct, records in matches.items()
