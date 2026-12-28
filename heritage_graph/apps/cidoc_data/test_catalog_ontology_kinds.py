@@ -7,6 +7,7 @@ from apps.cidoc_data.models import (
     ArchitecturalStructure,
     Deity,
     Enshrinement,
+    Event,
     Guthi,
     HeritageAssertion,
     Location,
@@ -115,6 +116,82 @@ class ImportedPlaceTest(Base):
         self.assertIn("test mirror temple", self.names("places"))
 
 
+class MirrorPlaceRuleTest(Base):
+    """A curator's edits must not turn an importer's mirror into a place."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with cls.captureOnCommitCallbacks(execute=True):
+            report = import_corpus()
+        assert not report.failures, report.failures
+
+    def listed(self, place):
+        return place.name in self.names("places")
+
+    def mirror(self):
+        return Location.objects.get(name="test mirror temple")
+
+    def test_renaming_the_structure_does_not_list_the_mirror(self):
+        temple = structure("Test Mirror Temple")
+        temple.name = "Test Renamed Temple"
+        temple.save()
+        self.assertFalse(self.listed(self.mirror()))
+
+    def test_renaming_the_place_does_not_list_the_mirror(self):
+        place = self.mirror()
+        place.name = "Test Renamed Square"
+        place.save()
+        self.assertFalse(self.listed(place))
+
+    def test_case_and_spacing_do_not_make_a_name_different(self):
+        temple = structure("Test Mirror Temple")
+        ArchitecturalStructure.objects.filter(pk=temple.pk).update(
+            name="  TEST mirror   temple ", title="TEST  Mirror Temple"
+        )
+        self.assertFalse(self.listed(self.mirror()))
+
+    def test_a_structure_that_is_not_public_does_not_count(self):
+        place = self.mirror()
+        for extra in ({"status": "draft"}, {"access_tier": "restricted"}):
+            ArchitecturalStructure.objects.create(
+                name="Test Other Shrine",
+                title="Test Other Shrine",
+                structure_type="Temple",
+                has_current_location=place,
+                **{"status": "accepted", **extra},
+            )
+        self.assertFalse(self.listed(place))
+
+    def test_two_published_structures_list_a_place_whatever_their_names(self):
+        place = self.mirror()
+        ArchitecturalStructure.objects.create(
+            name="test mirror temple",
+            structure_type="Temple",
+            has_current_location=place,
+            status="accepted",
+        )
+        self.assertTrue(self.listed(place))
+
+
+class EventKindTest(Base):
+    def test_only_historical_events_are_published_as_historical_events(self):
+        ok = {"status": "accepted", "description": "Test text."}
+        Event.objects.create(name="Test Flood", type="historical", **ok)
+        others = [
+            Event.objects.create(name=f"Test {kind}", type=kind, **ok)
+            for kind in ("festival", "ritual", "ceremony")
+        ]
+        self.assertEqual(self.names("events"), ["Test Flood"])
+        temple = ArchitecturalStructure.objects.create(
+            name="Test Temple", structure_type="Temple", status="accepted"
+        )
+        claim(temple, "was_present_at", others[0])
+        target = self.record(f"hg-structure-{temple.pk}")["relations"][0]["target"]
+        self.assertEqual(
+            (target["class_label"], target["linkable"]), ("Festival", False)
+        )
+
+
 class CuratedPlaceAndTraditionTest(Base):
     def test_a_curators_place_is_listed_with_what_it_states(self):
         place = Location.objects.create(
@@ -188,8 +265,8 @@ class DatedEventTest(Base):
         self.assertEqual(
             [(e["type"], e["date"]) for e in record["events"]],
             [
-                ("production", "1702"),
-                ("transfer_of_custody", "1801"),
+                ("production", "1702 or later"),
+                ("transfer_of_custody", "1801 or later"),
                 ("enshrinement", ""),
             ],
         )
@@ -205,6 +282,45 @@ class DatedEventTest(Base):
         )
         # An unpublished deity is left out of the entry.
         self.assertEqual(enshrinement["parts"], [])
+
+    def test_a_date_known_at_one_end_says_which_end(self):
+        temple = ArchitecturalStructure.objects.create(
+            name="Test Dated Temple", structure_type="Temple", status="accepted"
+        )
+        for name, dates in (
+            ("Test Latest", {"date_latest": "1705"}),
+            ("Test Century", {"date_earliest": "17XX", "date_latest": "17XX"}),
+            ("Test Early", {"date_earliest": "1650", "date_latest": "1660"}),
+        ):
+            Production.objects.create(
+                name=name, produced_object=temple, status="accepted", **dates
+            )
+        events = self.record(f"hg-structure-{temple.pk}")["events"]
+        self.assertEqual(
+            [(e["name"], e["date"]) for e in events],
+            [
+                ("Test Early", "1650 to 1660"),
+                ("Test Century", "17XX"),
+                ("Test Latest", "by 1705"),
+            ],
+        )
+
+    def test_a_superseded_claim_brings_no_event_and_no_relation(self):
+        old = claim(self.temple, "has_custody_event", self.enshrinement)
+        HeritageAssertion.objects.filter(
+            asserted_property="relationship.has_custody_event"
+        ).exclude(pk=old.pk).delete()
+        claim(self.temple, "dedicated_to", self.deity, supersedes=old)
+        record = self.record(f"hg-structure-{self.temple.pk}")
+        self.assertNotIn("enshrinement", [e["type"] for e in record["events"]])
+        self.assertEqual([r["predicate"] for r in record["relations"]], ["dedicated_to"])
+
+    def test_a_test_contributors_claim_brings_no_event(self):
+        HeritageAssertion.objects.filter(
+            asserted_property="relationship.has_custody_event"
+        ).update(contributed_by="test-seed")
+        record = self.record(f"hg-structure-{self.temple.pk}")
+        self.assertNotIn("enshrinement", [e["type"] for e in record["events"]])
 
     def test_the_place_of_an_event_shows_it_too(self):
         record = self.record(f"hg-location-{self.place.pk}")
@@ -273,6 +389,53 @@ class IdentifiedDeityTest(Base):
             self.links_of(self.third), [("Identified with", "Test First Deity", "")]
         )
 
+    def test_each_kind_of_identification_has_its_own_wording(self):
+        cases = {
+            "": ("Identified with", "Identified with"),
+            "Equivalence": ("Identified with", "Identified with"),
+            "Appropriation": (
+                "Claimed adoption between traditions",
+                "Claimed adoption between traditions",
+            ),
+            "Fusion": ("Combines features of", "Features combined in"),
+            "Historical": ("Developed from", "Developed into"),
+        }
+        for kind, (forward, backward) in cases.items():
+            SyncreticRelationship.objects.all().delete()
+            SyncreticRelationship.objects.create(
+                name="Test Identification",
+                assigned_to_deity=str(self.first.pk),
+                assigned_equivalent=str(self.second.pk),
+                syncretic_type=kind,
+                status="accepted",
+            )
+            for deity, label in ((self.first, forward), (self.second, backward)):
+                record = self.record(f"hg-deity-{deity.pk}")
+                self.assertEqual(
+                    [(r["label"], r["syncretic_type"]) for r in record["relations"]],
+                    [(label, kind)],
+                    kind,
+                )
+                self.assertEqual(
+                    [g["label"] for g in record["relation_groups"]], [label], kind
+                )
+
+    def test_a_linked_identification_is_not_listed_again_as_a_claim(self):
+        row = SyncreticRelationship.objects.get(name="Test Identification")
+        claim(row, "assigned_to_deity", self.first)
+        claim(row, "assigned_equivalent", self.second)
+        for deity in (self.first, self.second):
+            self.assertEqual(
+                [r["label"] for r in self.record(f"hg-deity-{deity.pk}")["relations"]],
+                ["Identified with"],
+            )
+
+    def test_an_identification_with_care_labels_links_nothing(self):
+        SyncreticRelationship.objects.filter(name="Test Identification").update(
+            care_labels=["test-label"]
+        )
+        self.assertEqual(self.links_of(self.first), [])
+
 
 class RelationPagingTest(Base):
     @classmethod
@@ -315,6 +478,51 @@ class RelationPagingTest(Base):
         self.assertEqual(self.get(url, direction="sideways").status_code, 400)
         self.assertEqual(self.get(url, page="x").status_code, 400)
         self.assertEqual(self.get(f"{PUBLIC}hg-location-0/relations/").status_code, 404)
+
+    def test_a_hidden_record_is_not_listed_or_counted(self):
+        hidden = self.structures[:3]
+        for row, change in zip(
+            hidden, ({"status": "draft"}, {"access_tier": "restricted"}, {})
+        ):
+            if change:
+                ArchitecturalStructure.objects.filter(pk=row.pk).update(**change)
+        claim_of_third = HeritageAssertion.objects.get(object_id=hidden[2].pk)
+        claim_of_third.reconciliation_status = "rejected"
+        claim_of_third.save()
+        url = f"{PUBLIC}hg-location-{self.place.pk}/relations/"
+        data = self.get(url, predicate="has_current_location", page_size=100).json()
+        self.assertEqual(data["total"], 72)
+        self.assertEqual(
+            [
+                (g["predicate"], g["type"], g["total"])
+                for g in data["groups"]
+                if g["predicate"] == "has_current_location"
+            ],
+            [("has_current_location", "Temple", 72)],
+        )
+        names = {r["target"]["name"] for r in data["results"]}
+        self.assertFalse(names & {s.name for s in hidden})
+
+    def test_a_places_monuments_are_counted_and_paged_by_type(self):
+        ArchitecturalStructure.objects.filter(
+            pk__in=[s.pk for s in self.structures[:2]]
+        ).update(structure_type="Stupa")
+        record = self.record(f"hg-location-{self.place.pk}")
+        self.assertEqual(
+            [
+                (g["type"], g["total"])
+                for g in record["relation_groups"]
+                if g["predicate"] == "has_current_location"
+            ],
+            [("Temple", 73), ("Stupa", 2)],
+        )
+        stupas = [r for r in record["relations"] if r["target"]["type"] == "Stupa"]
+        self.assertEqual(len(stupas), 2)
+        url = f"{PUBLIC}hg-location-{self.place.pk}/relations/"
+        data = self.get(
+            url, predicate="has_current_location", direction="in", type="Stupa"
+        ).json()
+        self.assertEqual(data["total"], 2)
 
     def test_queries_do_not_grow_with_the_number_of_links(self):
         def queries():

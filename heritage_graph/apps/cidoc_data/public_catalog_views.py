@@ -261,6 +261,12 @@ def public_record(request, ref: str):
     parameters=[
         OpenApiParameter("predicate", str, description="Only this predicate code."),
         OpenApiParameter("direction", str, description="out or in; omit for both."),
+        OpenApiParameter(
+            "type", str, description="Records at a place only: this record type."
+        ),
+        OpenApiParameter(
+            "syncretic_type", str, description="Only this kind of identification."
+        ),
         OpenApiParameter("page", int),
         OpenApiParameter(
             "page_size",
@@ -293,6 +299,8 @@ def public_record_relations(request, ref: str):
         obj,
         predicate=(request.GET.get("predicate") or "").strip(),
         direction=direction,
+        type_=(request.GET.get("type") or "").strip(),
+        syncretic_type=(request.GET.get("syncretic_type") or "").strip(),
         page=max(1, page),
         page_size=min(max(1, size), cat.MAX_RELATION_PAGE_SIZE),
     )

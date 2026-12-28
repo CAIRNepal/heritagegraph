@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
+from apps.cidoc_data.names import norm_name
 from apps.cidoc_data.danam_import.constants import IMPORT_CONTRIBUTOR
 from apps.cidoc_data.list_visibility import published_metadata_q
 from apps.cidoc_data.models import (
@@ -38,17 +39,13 @@ UNNAMED = "Unnamed place"
 BATCH_SIZE = 500
 
 
-def _norm(text: str | None) -> str:
-    return " ".join((text or "").split()).casefold()
-
-
 def place_problem(place_name: str, place_iri: str, structure_name: str) -> str:
     """Why a place is not worth naming to a reader, or ``""``."""
-    name = _norm(place_name)
-    tail = _norm(place_iri.rstrip("/").rsplit("/", 1)[-1])
-    if len(name) < 2 or name == _norm(UNNAMED) or (tail and name == tail):
+    name = norm_name(place_name)
+    tail = norm_name(place_iri.rstrip("/").rsplit("/", 1)[-1])
+    if len(name) < 2 or name == norm_name(UNNAMED) or (tail and name == tail):
         return "place_unnamed"
-    if name == _norm(structure_name):
+    if name == norm_name(structure_name):
         return "place_mirrors_structure"
     return ""
 
@@ -244,10 +241,10 @@ def link_places(
         if retiring:
             result.counts["link_replaced" if link else "link_retired"] += len(stale)
 
-        old_names = {_norm(s.name)}
+        old_names = {norm_name(s.name)}
         if retiring:
             old_names |= {
-                _norm(name)
+                norm_name(name)
                 for name in Location.objects.filter(
                     pk__in=[c.object_object_id for c in stale]
                 ).values_list("name", flat=True)
@@ -255,8 +252,8 @@ def link_places(
         new_location_name = None
         wanted = "" if problem else place.name[:200]
         if (
-            _norm(s.location_name)
-            and _norm(s.location_name) in old_names
+            norm_name(s.location_name)
+            and norm_name(s.location_name) in old_names
             and s.location_name != wanted
         ):
             new_location_name = wanted

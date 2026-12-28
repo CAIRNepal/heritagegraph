@@ -27,12 +27,13 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable
 
 import languages
 from apps.cidoc_data import translations
 from apps.cidoc_data.list_visibility import published_metadata_q
+from apps.cidoc_data.names import NormName, norm_name
 from apps.cidoc_data.publication_policy import (
     TEST_ASSERTION_CONTRIBUTORS,
     is_curated_assertion,
@@ -63,8 +64,8 @@ from apps.cidoc_data.models import (
 )
 from apps.cidoc_data.danam_import.constants import IMPORT_CONTRIBUTOR
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import CharField, Exists, OuterRef, Q, Value
-from django.db.models.functions import Cast, Concat
+from django.db.models import CharField, Count, Exists, OuterRef, Q, Value
+from django.db.models.functions import Cast, Coalesce, Concat, NullIf
 
 WD_ENTITY = "http://www.wikidata.org/entity/"
 QID_RE = re.compile(r"^Q[1-9][0-9]{0,12}$")
@@ -108,27 +109,52 @@ def _says_more_than_its_monument() -> Q:
 
     The DANAM import mints a place for almost every monument and names it after
     the monument, or gives it no name at all. Such a place tells a reader
-    nothing the monument's page does not, so an importer's place is listed only
-    when it has a description, or when it has a real name and some structure
-    located there is called something else. Places from anyone else are listed
-    as any other record is.
+    nothing the monument's page does not. An importer's place is listed when it
+    has a description, or when it has a real name and either two or more
+    published structures stand there, or one whose name differs from the
+    place's both now and as imported (the importer keeps that in ``title``, so
+    a curator renaming either row does not make a mirror into a place). Places
+    from anyone else are listed as any other record is.
     """
-    ids = LodExternalIdentity.objects.filter(
+    # No label in the file: the importer used the last segment of the IRI.
+    ids = LodExternalIdentity.objects.annotate(iri=NormName("external_iri")).filter(
         content_type=ContentType.objects.get_for_model(Location),
         object_id=Cast(OuterRef("pk"), CharField()),
-        # No label in the file: the importer used the last segment of the IRI.
-        external_iri__endswith=Concat(Value("/"), OuterRef("name")),
+        iri__endswith=Concat(
+            Value("/"), NormName(OuterRef("name")), output_field=CharField()
+        ),
     )
-    other_name_here = ArchitecturalStructure.objects.filter(
-        has_current_location=OuterRef("pk")
-    ).exclude(name__iexact=OuterRef("name"))
-    named = (
-        ~Q(name__iexact=UNNAMED_PLACE)
-        & Q(name__regex=r"..")
+    here = ArchitecturalStructure.objects.filter(
+        published_metadata_q(), has_current_location=OuterRef("pk")
+    )
+    two_here = (
+        here.values("has_current_location").annotate(n=Count("pk")).filter(n__gte=2)
+    )
+    other_name_here = here.annotate(
+        now=NormName("name"),
+        imported=NormName(Coalesce(NullIf("title", Value("")), "name")),
+    ).exclude(
+        Q(now=NormName(OuterRef("name")))
+        | Q(
+            imported=NormName(
+                Coalesce(NullIf(OuterRef("title"), Value("")), OuterRef("name"))
+            )
+        )
+    )
+    named = Q(Exists(two_here)) | Q(Exists(other_name_here))
+    usable = (
+        ~Q(listed_name=norm_name(UNNAMED_PLACE))
+        & Q(listed_name__regex=r"..")
         & ~Q(Exists(ids))
-        & Q(Exists(other_name_here))
     )
-    return ~Q(contributor=IMPORT_CONTRIBUTOR) | Q(description__gt="") | named
+    worth_listing = Location.objects.alias(listed_name=NormName("name")).filter(
+        usable & named, contributor=IMPORT_CONTRIBUTOR
+    )
+    return (
+        ~Q(contributor=IMPORT_CONTRIBUTOR)
+        | Q(description__gt="")
+        | Q(pk__in=worth_listing.values("pk"))
+    )
 
 
 #: The importer's label for a place with none (``danam_import.place_links``).
@@ -331,6 +357,9 @@ KINDS: tuple[Kind, ...] = (
             ("recurrence", "Recurs"),
         ),
         type_field="type",
+        # ``Event`` also holds festivals and rituals entered as events; only the
+        # historical ones are what this kind's class says they are.
+        listed=lambda: Q(type="historical"),
     ),
 )
 
@@ -969,6 +998,7 @@ def _ref_for(
             "name": c["name"],
             "category": kind.category,
             "class_label": kind.class_label,
+            "type": _type_label(c["type"]),
             "image": c["image"],
             "linkable": True,
             "date": date,
@@ -979,12 +1009,26 @@ def _ref_for(
         "wikidata_id": qid,
         "name": name,
         "category": None,
-        "class_label": kind.class_label if kind else type(obj).__name__,
+        "type": "",
+        "class_label": _unlinked_class_label(kind, obj),
         "image": None,
         "linkable": False,
         "date": "",
         "date_label": "",
     }
+
+
+def _type_label(value: str) -> str:
+    return value.replace("_", " ").replace("-", " ").capitalize()
+
+
+def _unlinked_class_label(kind: Kind | None, obj: Any) -> str:
+    if kind is None:
+        return type(obj).__name__
+    # An event that is not historical is called what it says it is.
+    if kind.model is Event and obj.type and obj.type != "historical":
+        return _type_label(obj.type)
+    return kind.class_label
 
 
 def refs_for(model: type, objs: list[Any]) -> dict[Any, dict[str, Any]]:
@@ -1068,11 +1112,36 @@ class _Link:
     pk: int
     assertion_pk: Any = None
     citation: str = ""
+    #: ``syncretic_type`` as the identification states it, "" when it does not.
+    syncretic: str = ""
+    #: The other record's type, filled for the records that stand at a place.
+    subtype: str = ""
 
 
 #: A deity identified with another, from either end of the identification.
 EQUIVALENT = "assigned_equivalent"
 EQUIVALENT_LABEL = "Identified with"
+#: (label on the deity identified, label on the deity it is identified with) for
+#: the other ``SyncreticType`` values. Blank and Equivalence are identity. The
+#: ontology does not say which side took a deity over, so Appropriation reads the
+#: same from both.
+SYNCRETIC_LABELS = {
+    "Appropriation": ("Claimed adoption between traditions",) * 2,
+    "Fusion": ("Combines features of", "Features combined in"),
+    "Historical": ("Developed from", "Developed into"),
+}
+DIRECTIONAL_SYNCRETIC = frozenset({"Fusion", "Historical"})
+
+
+def _syncretic_group(link: "_Link") -> str:
+    """Which kind of identification a link is filed under, "" for other links."""
+    if link.predicate != EQUIVALENT or link.model is not Deity:
+        return ""
+    return link.syncretic or "Equivalence"
+
+
+def _group_key(link: "_Link") -> tuple[str, str, str, str]:
+    return (link.predicate, link.direction, _syncretic_group(link), link.subtype)
 
 
 def _exact_ids(text: str, model: type, kind_key: str) -> set[int]:
@@ -1102,19 +1171,22 @@ def _exact_ids(text: str, model: type, kind_key: str) -> set[int]:
     return ids
 
 
-def _identified_deities(deity: Any, base) -> list[_Link]:
-    """Deities a published syncretic identification pairs with ``deity``."""
+def _identified_deities(deity: Any, base) -> tuple[list[_Link], set[int]]:
+    """Deities a published syncretic identification pairs with ``deity``, and the
+    identifications that did so.
+    """
     rows = list(
         _live_rows(SyncreticRelationship, care_free=True).values_list(
             "pk",
             "assigned_to_deity",
             "assigned_equivalent",
+            "syncretic_type",
             "source_citation",
             "source__citation",
         )
     )
     if not rows:
-        return []
+        return [], set()
     stated: dict[tuple[int, str], set[int]] = {}
     for row_pk, predicate, deity_pk in base.filter(
         content_type=_content_type(SyncreticRelationship),
@@ -1125,34 +1197,68 @@ def _identified_deities(deity: Any, base) -> list[_Link]:
         ),
     ).values_list("object_id", "asserted_property", "object_object_id"):
         stated.setdefault((row_pk, predicate.split(".", 1)[1]), set()).add(deity_pk)
-    out: dict[int, _Link] = {}
-    for pk, subject, equivalent, citation, source_citation in rows:
+    found: list[tuple[int, _Link]] = []
+    for pk, subject, equivalent, kind, citation, source_citation in rows:
         first = _exact_ids(subject, Deity, "deity") | stated.get(
             (pk, "assigned_to_deity"), set()
         )
         second = _exact_ids(equivalent, Deity, "deity") | stated.get(
             (pk, EQUIVALENT), set()
         )
-        others = (second if deity.pk in first else set()) | (
-            first if deity.pk in second else set()
-        )
+        if deity.pk in first:
+            others, side = second, "out"
+        elif deity.pk in second:
+            others, side = first, "in"
+        else:
+            continue
+        kind = _text(kind)
         for other in sorted(others - {deity.pk}):
-            out.setdefault(
+            link = _Link(
+                EQUIVALENT,
+                side if kind in DIRECTIONAL_SYNCRETIC else "out",
+                Deity,
                 other,
-                _Link(
-                    EQUIVALENT,
-                    "out",
-                    Deity,
-                    other,
-                    citation=_text(citation) or _text(source_citation),
-                ),
+                citation=_text(citation) or _text(source_citation),
+                syncretic=kind,
             )
+            found.append((pk, link))
     live = set(
         _live_rows(Deity, care_free=True)
-        .filter(pk__in=list(out))
+        .filter(pk__in=[link.pk for _pk, link in found])
         .values_list("pk", flat=True)
     )
-    return [link for pk, link in out.items() if pk in live]
+    return (
+        [link for _pk, link in found if link.pk in live],
+        {pk for pk, link in found if link.pk in live},
+    )
+
+
+def _with_subtypes(links: list[_Link]) -> list[_Link]:
+    """``links`` with the type of each record that stands at a place."""
+    wanted: dict[type, set[int]] = {}
+    for link in links:
+        kind = KIND_BY_MODEL.get(link.model)
+        if link.direction == "in" and kind is not None and kind.type_field:
+            wanted.setdefault(link.model, set()).add(link.pk)
+    types: dict[tuple[type, int], str] = {}
+    for model, pks in wanted.items():
+        kind = KIND_BY_MODEL[model]
+        for pk, value, contributor in model.objects.filter(pk__in=pks).values_list(
+            "pk", kind.type_field, "contributor"
+        ):
+            default = (
+                kind.type_field in kind.importer_defaults
+                and contributor == IMPORT_CONTRIBUTOR
+            )
+            value = _text(value)
+            if not default and value != UNSPECIFIED:
+                types[(model, pk)] = _type_label(value)
+    return [
+        replace(link, subtype=types[(link.model, link.pk)])
+        if link.direction == "in" and (link.model, link.pk) in types
+        else link
+        for link in links
+    ]
 
 
 def relation_links(kind: Kind, obj: Any, *, care_free: bool = False) -> list[_Link]:
@@ -1166,12 +1272,22 @@ def relation_links(kind: Kind, obj: Any, *, care_free: bool = False) -> list[_Li
         contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
     )
     links: list[_Link] = []
-    seen: set[tuple[str, str, type, int]] = set()
+    seen: set[tuple[str, str, str, type, int]] = set()
+    identified, used = (
+        _identified_deities(obj, base) if kind.model is Deity else ([], set())
+    )
 
     def push(link: _Link) -> None:
-        # An identification reads the same from both ends.
-        direction = "out" if link.predicate == EQUIVALENT else link.direction
-        key = (link.predicate, direction, link.model, link.pk)
+        # An identification already shown as a link to a deity is not also a claim.
+        if link.model is SyncreticRelationship and link.pk in used:
+            return
+        key = (
+            link.predicate,
+            link.direction,
+            _syncretic_group(link),
+            link.model,
+            link.pk,
+        )
         if key not in seen:
             seen.add(key)
             links.append(link)
@@ -1206,15 +1322,17 @@ def relation_links(kind: Kind, obj: Any, *, care_free: bool = False) -> list[_Li
             # Deity to deity identifications are one group whichever way stated.
             side = "out" if code == EQUIVALENT and model is kind.model else direction
             push(_Link(code, side, model, target, assertion_pk))
-    if kind.model is Deity:
-        for link in _identified_deities(obj, base):
-            push(link)
-    return links
+    for link in identified:
+        push(link)
+    return _with_subtypes(links) if kind.model is Location else links
 
 
 def _label(kind: Kind, link: _Link) -> str:
     if link.predicate == EQUIVALENT and kind.model is Deity and link.model is Deity:
-        return EQUIVALENT_LABEL
+        forward, backward = SYNCRETIC_LABELS.get(
+            link.syncretic, (EQUIVALENT_LABEL,) * 2
+        )
+        return forward if link.direction == "out" else backward
     forward, backward = PREDICATE_LABELS.get(
         link.predicate, (link.predicate.replace("_", " ").capitalize(),) * 2
     )
@@ -1239,12 +1357,17 @@ def describe_links(
         ).select_related("source")
     }
     out: list[dict[str, Any]] = []
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[tuple[str, str, str, str]] = set()
     for link in links:
         ref = refs[link.model].get(link.pk)
         if ref is None:
             continue
-        key = (link.predicate, link.direction, ref["id"] or ref["name"])
+        key = (
+            link.predicate,
+            link.direction,
+            _syncretic_group(link),
+            ref["id"] or ref["name"],
+        )
         if key in seen:
             continue
         seen.add(key)
@@ -1255,6 +1378,7 @@ def describe_links(
             "predicate": link.predicate,
             "label": _label(kind, link),
             "direction": link.direction,
+            "syncretic_type": link.syncretic,
             "target": ref,
             "source_citation": _text(claim.source_citation) if claim else link.citation,
         }
@@ -1267,29 +1391,42 @@ def describe_links(
 
 
 def relation_groups(kind: Kind, links: list[_Link]) -> list[dict[str, Any]]:
-    """How many relations there are of each sort, so nothing is cut off unsaid."""
-    totals: dict[tuple[str, str], dict[str, Any]] = {}
+    """How many relations there are of each sort, so nothing is cut off unsaid.
+
+    At a place the records standing there are counted by their type too.
+    """
+    totals: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    order: dict[tuple[str, str, str], int] = {}
     for link in links:
-        group = totals.setdefault(
-            (link.predicate, link.direction),
-            {
+        key = _group_key(link)
+        order.setdefault(key[:3], len(order))
+        group = totals.get(key)
+        if group is None:
+            group = totals[key] = {
                 "predicate": link.predicate,
                 "direction": link.direction,
                 "label": _label(kind, link),
+                "type": link.subtype,
+                "syncretic_type": key[2],
                 "total": 0,
-            },
-        )
+            }
         group["total"] += 1
-    return list(totals.values())
+    return [
+        group
+        for key, group in sorted(
+            totals.items(),
+            key=lambda item: (order[item[0][:3]], -item[1]["total"], item[0][3]),
+        )
+    ]
 
 
 def _sample(links: list[_Link], limit: int) -> list[_Link]:
     """At most ``limit`` links, taking turns across groups so none is crowded out."""
     if len(links) <= limit:
         return links
-    groups: dict[tuple[str, str], list[int]] = {}
+    groups: dict[tuple[str, str, str, str], list[int]] = {}
     for i, link in enumerate(links):
-        groups.setdefault((link.predicate, link.direction), []).append(i)
+        groups.setdefault(_group_key(link), []).append(i)
     picked: list[int] = []
     turn = 0
     while len(picked) < limit:
@@ -1319,6 +1456,8 @@ def relation_page(
     *,
     predicate: str = "",
     direction: str = "",
+    type_: str = "",
+    syncretic_type: str = "",
     page: int = 1,
     page_size: int = RELATION_PAGE_SIZE,
 ) -> dict[str, Any]:
@@ -1329,11 +1468,15 @@ def relation_page(
         for link in links
         if (not predicate or link.predicate == predicate)
         and (not direction or link.direction == direction)
+        and (not type_ or link.subtype == type_)
+        and (not syncretic_type or _syncretic_group(link) == syncretic_type)
     ]
     start = (page - 1) * page_size
     return {
         "predicate": predicate,
         "direction": direction,
+        "type": type_,
+        "syncretic_type": syncretic_type,
         "total": len(chosen),
         "page": page,
         "page_size": page_size,
@@ -1516,7 +1659,7 @@ def events_for(kind: Kind, obj: Any) -> tuple[list[dict[str, Any]], int]:
                 "type": event.key,
                 "label": event.label,
                 "name": _text(row.name),
-                "date": " to ".join(dict.fromkeys(d for d in (earliest, latest) if d)),
+                "date": _event_date(earliest, latest),
                 "date_earliest": earliest,
                 "date_latest": latest,
                 "parts": parts,
@@ -1527,9 +1670,21 @@ def events_for(kind: Kind, obj: Any) -> tuple[list[dict[str, Any]], int]:
     return out, total
 
 
+def _event_date(earliest: str, latest: str) -> str:
+    """One line for a date range; a date known at one end only says which end."""
+    if earliest and latest:
+        return earliest if earliest == latest else f"{earliest} to {latest}"
+    if latest:
+        return f"by {latest}"
+    return f"{earliest} or later" if earliest else ""
+
+
 def _year(date: str) -> int | None:
-    m = re.match(r"\s*(-?)(\d{1,4})", date)
-    return (-1 if m[1] else 1) * int(m[2]) if m else None
+    """The year to sort by. Unknown digits count as zero: "17XX" is 1700."""
+    m = re.match(r"\s*(-?)(\d{1,4})([Xx]{0,3})", date)
+    if not m:
+        return None
+    return (-1 if m[1] else 1) * int(m[2]) * 10 ** len(m[3])
 
 
 # ── sources ──────────────────────────────────────────────────────────────
