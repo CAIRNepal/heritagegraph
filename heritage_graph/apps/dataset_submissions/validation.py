@@ -217,7 +217,7 @@ def existing_subjects_step(ctx: ValidationContext) -> None:
         for p in plan_catalog(ctx.graph).subjects:
             if p.iri not in valid_set:
                 continue
-            row = find_row(p.key, p.iri, p.token)
+            row = find_row(p.key, p.iri, p.token, p.labels)
             if row is not None:
                 found.append(
                     {

@@ -122,6 +122,35 @@ class CatalogSyncApiTests(APITestCase):
 
     # -- tests -------------------------------------------------------------
 
+    def test_places_and_traditions_in_a_file_are_published_on_approval(self):
+        taken = Location.objects.create(name="Test Untouched Place", status="accepted")
+        ttl = HEAD + (
+            f'<{R}/location/test-square> a crm:E53_Place ; '
+            'rdfs:label "Test File Square"@en ;'
+            f' crm:P3_has_note "Test place text." .\n'
+            f'<{R}/location/{taken.pk}> a crm:E53_Place ; '
+            'rdfs:label "Another Test Name"@en .\n'
+            f'<{R}/tradition/test-way> a hg:ReligiousTradition ; '
+            'rdfs:label "Test File Way"@en .\n'
+            f'<{R}/structure/temple> a hg:ArchitecturalStructure ; '
+            'rdfs:label "Test File Temple"@en ;'
+            f' crm:P55_has_current_location <{R}/location/test-square> .\n'
+        )
+        sid = self.upload(ttl.encode())
+        self.assertFalse(Location.objects.filter(name="Test File Square").exists())
+        self.approve(sid)
+        counts = self.records()["counts"]
+        self.assertEqual(counts["traditions"], 1)
+        self.assertEqual(counts["places"], 3)
+        square = self.record_named("Test File Square")
+        self.assertEqual(square["paragraphs"], ["Test place text."])
+        self.assertEqual(
+            [r["target"]["name"] for r in square["relations"]], ["Test File Temple"]
+        )
+        taken.refresh_from_db()
+        # A number alone does not rename a place.
+        self.assertEqual(taken.name, "Test Untouched Place")
+
     def test_a_place_link_is_kept_when_the_location_exists(self):
         square = Location.objects.create(name="Test Square", status="accepted")
         bound = Location.objects.create(name="Test Bound Place", status="accepted")

@@ -84,7 +84,7 @@
     "violations": [
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/thing/1",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
@@ -158,7 +158,7 @@
    }
   },
   {
-   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJ4IiAuCg==",
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6eCBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgIngiIC4K",
    "name": "unsupported class",
    "server": {
     "counts": {
@@ -170,7 +170,14 @@
     "violations": [
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
@@ -179,7 +186,7 @@
    }
   },
   {
-   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6cDAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEzIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxNCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDE2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxNyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDE5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyMCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDIyIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyMyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDI1IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyNiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDI4IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyOSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDMxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAzMiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDM0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAzNSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDM3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAzOCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA0MSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQzIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA0NCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQ2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA0NyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDQ5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1MCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDUyIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1MyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDU1IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1NiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDU4IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1OSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDYxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA2MiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDY0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA2NSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDY3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA2OCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDcwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA3MSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDczIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA3NCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDc2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA3NyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDc5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4MCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDgyIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4MyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDg1IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4NiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDg4IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4OSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTAgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDkxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA5MiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTMgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDk0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA5NSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTYgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDk3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA5OCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTkgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwMCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTAxIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDIgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwMyBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTA0IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDUgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwNiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTA3IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDggYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwOSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTEwIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTEgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExMiBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTEzIGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTQgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExNSBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTE2IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTcgYSBjcm06RTUzX1BsYWNlIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExOCBhIGNybTpFNTNfUGxhY2UgOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTE5IGEgY3JtOkU1M19QbGFjZSA7IHJkZnM6bGFiZWwgInAiIC4K",
+   "base64": "QHByZWZpeCBoZzogPGh0dHBzOi8vY2Fpci1uZXBhbC5vcmcvaGVyaXRhZ2VncmFwaC8+IC4KQHByZWZpeCBoZ3I6IDxodHRwczovL2NhaXItbmVwYWwub3JnL2hlcml0YWdlZ3JhcGgvcmVzb3VyY2UvPiAuCkBwcmVmaXggY3JtOiA8aHR0cDovL3d3dy5jaWRvYy1jcm0ub3JnL2NpZG9jLWNybS8+IC4KQHByZWZpeCByZGZzOiA8aHR0cDovL3d3dy53My5vcmcvMjAwMC8wMS9yZGYtc2NoZW1hIz4gLgpoZ3I6cDAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMSBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAyIGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNCBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA1IGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNyBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnA4IGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMjkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMzkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNDkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNTkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNjkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwNzkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwODkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTAgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTMgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTYgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwOTkgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTAwIGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwMSBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDIgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTAzIGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwNCBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDUgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTA2IGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDEwNyBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMDggYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTA5IGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExMCBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTEgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTEyIGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExMyBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTQgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTE1IGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExNiBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4KaGdyOnAxMTcgYSBjcm06RTEyX1Byb2R1Y3Rpb24gOyByZGZzOmxhYmVsICJwIiAuCmhncjpwMTE4IGEgY3JtOkUxMl9Qcm9kdWN0aW9uIDsgcmRmczpsYWJlbCAicCIgLgpoZ3I6cDExOSBhIGNybTpFMTJfUHJvZHVjdGlvbiA7IHJkZnM6bGFiZWwgInAiIC4K",
    "name": "many unsupported",
    "server": {
     "counts": {
@@ -191,840 +198,1680 @@
     "violations": [
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p0",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p0",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p1",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p1",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p10",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p10",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p100",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p100",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p101",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p101",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p102",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p102",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p103",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p103",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p104",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p104",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p105",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p105",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p106",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p106",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p107",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p107",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p108",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p108",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p109",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p109",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p11",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p11",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p110",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p110",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p111",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p111",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p112",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p112",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p113",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p113",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p114",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p114",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p115",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p115",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p116",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p116",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p117",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p117",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p118",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p118",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p119",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p119",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p12",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p12",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p13",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p13",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p14",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p14",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p15",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p15",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p16",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p16",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p17",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p17",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p18",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p18",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p19",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p19",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p2",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p2",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p20",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p20",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p21",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p21",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p22",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p22",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p23",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p23",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p24",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p24",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p25",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p25",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p26",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p26",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p27",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p27",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p28",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p28",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p29",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p29",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p3",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p3",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p30",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p30",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p31",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p31",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p32",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p32",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p33",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p33",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p34",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p34",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p35",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p35",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p36",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p36",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p37",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p37",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p38",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p38",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p39",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p39",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p4",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p4",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p40",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p40",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p41",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p41",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p42",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p42",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p43",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p43",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p44",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p44",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p45",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p45",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p46",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p46",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p47",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p47",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p48",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p48",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p49",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p49",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p5",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p5",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p50",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p50",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p51",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p51",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p52",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p52",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p53",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p53",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p54",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p54",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p55",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p55",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p56",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p56",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p57",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p57",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p58",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p58",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p59",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p59",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p6",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p6",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p60",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p60",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p61",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p61",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p62",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p62",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p63",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p63",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p64",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p64",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p65",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p65",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p66",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p66",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p67",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p67",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p68",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p68",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p69",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p69",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p7",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p7",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p70",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p70",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p71",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p71",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p72",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p72",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p73",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p73",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p74",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p74",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p75",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p75",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p76",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p76",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p77",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p77",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p78",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p78",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p79",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p79",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p8",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p8",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p80",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p80",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p81",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p81",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p82",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p82",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p83",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p83",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p84",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p84",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p85",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p85",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p86",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p86",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p87",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p87",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p88",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p88",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p89",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p89",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p9",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p9",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p90",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p90",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p91",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p91",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p92",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p92",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p93",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p93",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p94",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p94",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p95",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p95",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p96",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p96",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p97",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p97",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p98",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p98",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/p99",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Missing required property P108_has_produced",
+      "path": "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced",
+      "severity": "Violation",
+      "value": null
+     },
+     {
+      "focus_node": "https://cair-nepal.org/heritagegraph/resource/p99",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null
@@ -1102,7 +1949,7 @@
      },
      {
       "focus_node": "https://cair-nepal.org/heritagegraph/resource/x",
-      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)",
+      "message": "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)",
       "path": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "severity": "Violation",
       "value": null

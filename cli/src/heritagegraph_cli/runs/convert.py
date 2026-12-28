@@ -30,6 +30,10 @@ DEFAULT_RULES = {
         CRM + "E21_Person": "person",
         PLATFORM_HG + "Guthi": "guthi",
         PLATFORM_HG + "RitualEvent": "ritual",
+        CRM + "E53_Place": "location",
+        PLATFORM_HG + "ReligiousTradition": "tradition",
+        PLATFORM_HG + "IconographicObject": "iconography",
+        PLATFORM_HG + "HistoricalEvent": "event",
     },
     "licences": [],
     "max_bytes": 20 * 1024 * 1024,
@@ -196,8 +200,15 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
         if "monument" in kinds:
             kinds.pop("structure", None)
         label = next(graph.objects(subject, RDFS.label), None)
+        # A place node usually only locates another record, and is folded into
+        # it below. It is a record of its own only under a platform address.
+        helper = set(kinds) == {"location"} and not (
+            str(subject).startswith(resource_ns) or LIVE_IRI.fullmatch(str(subject))
+        )
         reason = ""
-        if not kinds:
+        if helper:
+            reason = "a place that only locates another record"
+        elif not kinds:
             reason = "class the catalog does not show: " + (", ".join(sorted(map(_local, found))) or "untyped")
         elif len(kinds) > 1:
             reason = "more than one catalog class"

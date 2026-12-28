@@ -56,9 +56,9 @@ def variants() -> dict[str, bytes]:
     add("good", GOOD)
     add("missing label", "hgr:x a hg:Deity .\n")
     add("wrong namespace", '<https://example.org/x> a hg:Deity ; rdfs:label "x" .\n')
-    add("unsupported class", 'hgr:x a crm:E53_Place ; rdfs:label "x" .\n')
+    add("unsupported class", 'hgr:x a crm:E12_Production ; rdfs:label "x" .\n')
     # More records of one unsupported class than the JS engine's default re-check limit.
-    add("many unsupported", "".join(f'hgr:p{i} a crm:E53_Place ; rdfs:label "p" .\n' for i in range(120)))
+    add("many unsupported", "".join(f'hgr:p{i} a crm:E12_Production ; rdfs:label "p" .\n' for i in range(120)))
     add("syntax error", 'hgr:x a hg:Deity ;\n  rdfs:label "x"\nhgr:y a hg:Deity .\n')
     add("truncated", 'hgr:x a hg:Deity ; rdfs:label "x" ; \n')
     add("unknown prefix", "hgr:x a nope:Thing .\n")

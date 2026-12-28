@@ -1,7 +1,7 @@
 """Catalog sync step of the import (ticket #161).
 
-On approval, every subject of the dataset whose class is one of the seven the
-public catalog shows becomes (or updates) a published catalog row, and
+On approval, every subject of the dataset whose class is one the public
+catalog shows becomes (or updates) a published catalog row, and
 object-valued predicates between such subjects become accepted
 ``HeritageAssertion`` edges. The mapping rules are fixed in
 ``documentation/contribution/DATASET_SUBMISSION_MAPPING.md``.
@@ -65,6 +65,10 @@ CLASS_KEY = {
     CRM + "E21_Person": "person",
     HG + "Guthi": "guthi",
     HG + "RitualEvent": "ritual",
+    CRM + "E53_Place": "location",
+    HG + "ReligiousTradition": "tradition",
+    HG + "IconographicObject": "iconography",
+    HG + "HistoricalEvent": "event",
 }
 TOKEN_RE = r"[A-Za-z0-9._-]{1,64}"
 PREFIXES = {"heritageGraph:": HG, "hg:": HG, "crm:": CRM}
@@ -105,8 +109,27 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
     "deity": ((HG + "hasReligiousTradition", "religious_tradition", "iri_label"),),
     "person": ((HG + "expertiseArea", "occupation", "text"),),
     "guthi": ((HG + "guthiType", "guthi_type", "enum"),),
+    "location": (
+        (GEO_WKT, "point", "wkt"),
+        (HG + "placeType", "type", "enum"),
+    ),
+    "tradition": (),
+    "iconography": (
+        (DCTERMS_CREATED, "creation_date", "years"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
+        (CRM + "P55_has_current_location", "location_name", "iri_label"),
+    ),
+    "event": (
+        (DCTERMS_CREATED, "start_date", "years"),
+    ),
 }
-NOTE_FIELD = {"person": "biography"}
+#: Where a ``crm:P3_has_note`` goes when the model has no ``note`` column.
+NOTE_FIELD = {
+    "person": "biography",
+    "location": "description",
+    "tradition": "description",
+    "event": "description",
+}
 # Required choice fields: a new row gets "Other" when the file omits or garbles them.
 REQUIRED_CHOICE_FIELDS = ("structure_type", "ritual_type", "guthi_type")
 
@@ -177,7 +200,7 @@ def _fit(key: str, name: str, value: str) -> str:
 
 
 def parse_iri(iri: str) -> tuple[str, str] | None:
-    """``(key, token)`` for a resource IRI of one of the seven keys, else ``None``."""
+    """``(key, token)`` for a resource IRI of a catalog key, else ``None``."""
     ns = settings.HERITAGE_RESOURCE_NS
     m = re.fullmatch(re.escape(ns) + r"([a-z]+)/(" + TOKEN_RE + ")", iri)
     if not m or m.group(1) not in cat.KIND_BY_KEY:
@@ -284,7 +307,20 @@ def _ct(model: type) -> ContentType:
     return ContentType.objects.get_for_model(model, for_concrete_model=True)
 
 
-def find_row(key: str, iri: str, token: str):
+def _same_name(row: Any, labels: dict[str, str]) -> bool:
+    """Whether a file's labels can name this row; True when the file gives none."""
+    given = {text.casefold() for text in labels.values()}
+    known = {row.name.casefold(), *(v.casefold() for v in cat.labels_of(row).values())}
+    return not given or bool(given & known)
+
+
+def _pk_match(key: str, row: Any, labels: dict[str, str]) -> Any:
+    """A row found by its number alone. A place must also carry the name: places
+    are numbered by imports, so a number in a file says little on its own."""
+    return row if row is None or key != "location" or _same_name(row, labels) else None
+
+
+def find_row(key: str, iri: str, token: str, labels: dict[str, str] | None = None):
     """The existing row for a subject IRI (mapping note, section 2), or ``None``.
 
     Order: a ``LodExternalIdentity`` bound to the IRI, then an all-digit token
@@ -297,7 +333,7 @@ def find_row(key: str, iri: str, token: str):
         if row is not None:
             return row
     if token.isdigit():
-        return model.objects.filter(pk=int(token)).first()
+        return _pk_match(key, model.objects.filter(pk=int(token)).first(), labels or {})
     return None
 
 
@@ -308,14 +344,16 @@ def catalog_preview(graph: Graph) -> list[dict[str, str]]:
             "iri": p.iri,
             "key": p.key,
             "label": p.name,
-            "action": "update" if find_row(p.key, p.iri, p.token) is not None else "create",
+            "action": "update"
+            if find_row(p.key, p.iri, p.token, p.labels) is not None
+            else "create",
         }
         for p in plan_catalog(graph).subjects
     ]
 
 
-#: Slots whose target is a place. A place is not one of the seven classes: the
-#: file never creates one, but a link to a published Location is kept.
+#: Slots whose target is a place. A target the file does not describe itself is
+#: looked up among published places; the file's own places are rows like any other.
 PLACE_SLOTS = frozenset(
     {
         "has_current_location",
@@ -348,9 +386,7 @@ def find_location(graph: Graph, iri: str):
     row = rows.filter(pk=m.group(1)).first() if m else None
     if row is None:
         return None
-    given = {text.casefold() for text in _labels(graph, URIRef(iri)).values()}
-    known = {row.name.casefold(), *(v.casefold() for v in cat.labels_of(row).values())}
-    return row if not given or given & known else None
+    return row if _same_name(row, _labels(graph, URIRef(iri))) else None
 
 
 # ── writing ──────────────────────────────────────────────────────────────
@@ -425,7 +461,7 @@ def _existing_rows(subjects: list[PlannedSubject]) -> tuple[dict, dict]:
         cache = by_pk[cat.KIND_BY_KEY[p.key].model]
         row = cache.get(bound.get(p.iri))
         if row is None and p.token.isdigit():
-            row = cache.get(int(p.token))
+            row = _pk_match(p.key, cache.get(int(p.token)), p.labels)
         rows[p.iri] = row
     return rows, by_pk
 
@@ -446,13 +482,16 @@ def _upsert_rows(subjects: list[PlannedSubject], submission, source) -> dict[str
         model = cat.KIND_BY_KEY[plan.key].model
         row = existing[plan.iri]
         if row is None and plan.token.isdigit():
-            row = by_pk[model].get(int(plan.token))  # created earlier in this chunk
+            # created earlier in this chunk
+            row = _pk_match(plan.key, by_pk[model].get(int(plan.token)), plan.labels)
         is_new = row is None
         if is_new:
             values = dict(plan.fields)
             for fname in REQUIRED_CHOICE_FIELDS:
                 if hasattr(model, fname):
                     values.setdefault(fname, "Other")
+            if plan.key == "event":
+                values.setdefault("type", "historical")  # its class says so
             row = model(name=plan.name, contributor=contributor, **values)
         else:
             row.name = plan.name
@@ -608,12 +647,13 @@ def _sync_relations(
             target = rows.get(str(obj))
             if target is None and str(obj) not in skipped:
                 parsed = parse_iri(str(obj))
-                if parsed is not None:  # an existing row of a catalog class, outside the file
+                # An existing row outside the file; places are checked by name below.
+                if parsed is not None and parsed[0] != "location":
                     target = find_row(parsed[0], str(obj), parsed[1])
             if target is None and slot in PLACE_SLOTS:
                 target = find_location(graph, str(obj))
             if target is None:
-                continue  # outside the seven classes, or itself not published
+                continue  # outside the catalog classes, or itself not published
             lookup = {
                 "content_type": _ct(type(subject_row)),
                 "object_id": subject_row.pk,
