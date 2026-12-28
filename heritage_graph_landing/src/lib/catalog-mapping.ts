@@ -82,7 +82,7 @@ export function toCard(api: ApiCard): RecordCard {
   };
 }
 
-function toRelation(r: ApiRelation): RecordRelation {
+export function toRelation(r: ApiRelation): RecordRelation {
   const linkable = r.target.linkable && !!r.target.id;
   return {
     predicate: r.predicate,
@@ -103,7 +103,7 @@ function fact(facts: ApiRecord["facts"], label: string): string {
 }
 
 /** Catalogue facts that date a record (mirrors the backend's dating facts). */
-const DATE_FACTS = new Set(["Built", "When", "Born", "Died"]);
+const DATE_FACTS = new Set(["Built", "When", "Born", "Died", "Created", "Began"]);
 
 /** A sortable year from a formatted date ("c. 1702", "325 CE", "200 BCE"), else null. */
 function yearOf(date: string): number | null {
@@ -173,8 +173,10 @@ export function toPeople(api: ApiRecord): ConnectedPerson[] {
 
 /**
  * A timeline from what is recorded: the record's own dating facts plus related
- * records that carry a date, in year order. Fewer than two dated events is not
- * a timeline (the hero already shows a single date), so it stays empty.
+ * records that carry a date, and the productions, consecrations, enshrinements
+ * and transfers of custody that concern it, in year order. Without any of those
+ * events, fewer than two dated entries is not a timeline (the hero already shows
+ * a single date), so it stays empty.
  */
 export function toTimeline(api: ApiRecord): TimelineEra[] {
   const events: TimelineEvent[] = [];
@@ -191,7 +193,15 @@ export function toTimeline(api: ApiRecord): TimelineEra[] {
       date: r.target.date,
     });
   }
-  if (events.length < 2) return [];
+  for (const e of api.events ?? []) {
+    events.push({
+      title: e.name || e.label,
+      summary: e.label,
+      date: e.date,
+      parts: e.parts.map((p) => ({ role: p.role, name: p.name, slug: p.id || undefined })),
+    });
+  }
+  if (events.length < 2 && !api.events?.length) return [];
   // Undated-looking values keep their order, after every dated one.
   const year = (e: TimelineEvent) => yearOf(e.date) ?? Number.MAX_SAFE_INTEGER;
   events.sort((a, b) => year(a) - year(b));
@@ -213,7 +223,12 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     .filter((r) => r.predicate === "has_religious_tradition" && r.direction === "out")
     .map((r) => ({ kind: "culture" as const, label: r.target.name }));
 
-  const when = fact(api.facts, "Built") || fact(api.facts, "When") || fact(api.facts, "Born");
+  const when =
+    fact(api.facts, "Built") ||
+    fact(api.facts, "When") ||
+    fact(api.facts, "Born") ||
+    fact(api.facts, "Created") ||
+    fact(api.facts, "Began");
   const place =
     card.location ||
     relations.find((r) => r.direction === "out" && /location|place/i.test(r.predicate))?.target.name ||
@@ -256,6 +271,7 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       crmIri: api.ontology.crm_iri,
     },
     relations,
+    relationGroups: api.relation_groups,
     coordinates: api.coordinates ?? undefined,
     citations: api.sources.map(toCitation),
     fieldProvenance: toFieldProvenance(api.field_provenance),

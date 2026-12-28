@@ -154,6 +154,10 @@ export const CATEGORY_LABEL: Record<HeritageCategory, string> = {
   persons: "Person",
   guthis: "Guthi",
   rituals: "Ritual",
+  places: "Place",
+  traditions: "Tradition",
+  iconography: "Iconographic object",
+  events: "Historical event",
 };
 
 export const CATEGORY_PLURAL: Record<HeritageCategory, string> = {
@@ -163,6 +167,10 @@ export const CATEGORY_PLURAL: Record<HeritageCategory, string> = {
   persons: "People",
   guthis: "Guthis",
   rituals: "Rituals",
+  places: "Places",
+  traditions: "Traditions",
+  iconography: "Iconography",
+  events: "Events",
 };
 
 export const CONSERVATION_LABEL: Record<ConservationStatus, string> = {
@@ -180,6 +188,10 @@ const FACT_LABELS: Record<HeritageCategory, { period: string; origin: string }> 
   persons: { period: "Lifespan", origin: "Birthplace" },
   guthis: { period: "Founded", origin: "Based in" },
   rituals: { period: "Observed", origin: "Place" },
+  places: { period: "Date", origin: "Within" },
+  traditions: { period: "Date", origin: "Place" },
+  iconography: { period: "Created", origin: "Location" },
+  events: { period: "Began", origin: "Place" },
 };
 
 const PEOPLE_TITLE: Partial<Record<HeritageCategory, string>> = {
@@ -188,6 +200,9 @@ const PEOPLE_TITLE: Partial<Record<HeritageCategory, string>> = {
   persons: "Connections",
   deities: "Connections",
   rituals: "People and groups",
+  places: "Connections",
+  traditions: "Connections",
+  events: "People and groups",
 };
 
 /** People and deities lead with narrative; everything else leads with the timeline. */
@@ -243,6 +258,16 @@ const LAYOUT_TEXT_KEYS: Readonly<Record<string, string>> = {
   "People": "record.layout.people",
   "Guthis": "record.layout.guthis",
   "Rituals": "record.layout.rituals",
+  "Iconographic object": "record.layout.iconographicObject",
+  "Historical event": "record.layout.historicalEvent",
+  "Tradition": "record.layout.tradition",
+  "Places": "record.layout.places",
+  "Traditions": "record.layout.traditions",
+  "Iconography": "record.layout.iconography",
+  "Events": "record.layout.events",
+  "Within": "record.layout.within",
+  "Created": "record.layout.created",
+  "Began": "record.layout.began",
   "Good condition": "record.layout.good",
   "Fair condition": "record.layout.fair",
   "At risk": "record.layout.atRisk",

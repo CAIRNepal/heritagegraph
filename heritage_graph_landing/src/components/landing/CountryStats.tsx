@@ -9,7 +9,9 @@ import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES, exploreCountryHref } from "@/lib/config";
 import { countryName } from "@/lib/countries";
-import type { HeritageCategory } from "@/lib/heritage-record";
+import { offeredCategories, type HeritageCategory } from "@/lib/heritage-record";
+import { statColumns } from "@/lib/stat-columns";
+import { cn } from "@/lib/utils";
 import type { CountryTotal } from "@/lib/record-source";
 import { recordSource } from "@/lib/record-source-instance";
 
@@ -30,6 +32,12 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
   if (countries.length === 0) return null;
   const total = countries.reduce((sum, c) => sum + c.count, 0);
   const several = countries.length > 1;
+  // The later categories appear once any country holds one.
+  const held: Record<string, number> = {};
+  for (const c of countries)
+    for (const [category, n] of Object.entries(c.categories)) held[category] = (held[category] ?? 0) + n;
+  const offered: string[] = offeredCategories(held);
+  const shown = CATEGORIES.filter((c) => offered.includes(c.slug));
 
   return (
     <section aria-labelledby="country-stats-h" className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
@@ -89,9 +97,9 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
                 as="ul"
                 labelKey="home.countries.byCategory"
                 values={{ name }}
-                className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 xl:grid-cols-6"
+                className="flex flex-wrap gap-px border bg-border"
               >
-                {CATEGORIES.map(({ slug, labelKey }) => {
+                {shown.map(({ slug, labelKey }) => {
                   const n = c.categories[slug as HeritageCategory] ?? 0;
                   const body = (
                     <>
@@ -115,7 +123,13 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
                     </>
                   );
                   return (
-                    <li key={slug} className="bg-background">
+                    <li
+                      key={slug}
+                      className={cn(
+                        "min-w-0 grow basis-[calc(50%-1px)] bg-background sm:basis-[calc(33.333%-1px)]",
+                        statColumns(shown.length, "xl"),
+                      )}
+                    >
                       {n > 0 ? (
                         <Link
                           href={exploreCountryHref(c.code, slug)}

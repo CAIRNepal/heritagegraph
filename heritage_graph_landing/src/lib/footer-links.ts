@@ -1,4 +1,5 @@
 import { APP_URL, exploreHref } from "./config";
+import type { HeritageCategory } from "./heritage-record";
 
 export interface FooterLink {
   label: string;
@@ -70,3 +71,15 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     ],
   },
 ];
+
+/** The footer with a link to each later category that has records, after "People". */
+export function footerColumns(categories: HeritageCategory[]): FooterColumn[] {
+  const extra: FooterLink[] = (["places", "traditions"] as const)
+    .filter((c) => categories.includes(c))
+    .map((c) => ({ label: c === "places" ? "Places" : "Traditions", labelKey: `footer.links.${c}`, href: exploreHref(c) }));
+  return FOOTER_COLUMNS.map((column) => {
+    const at = column.links.findIndex((l) => l.href === exploreHref("persons"));
+    if (at < 0) return column;
+    return { ...column, links: [...column.links.slice(0, at + 1), ...extra, ...column.links.slice(at + 1)] };
+  });
+}

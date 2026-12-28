@@ -26,6 +26,11 @@ const SUBJECT_TYPE: Readonly<Record<string, string>> = {
   person: "person",
   guthi: "guthi",
   ritual: "ritualevent",
+  location: "location",
+  tradition: "tradition",
+  event: "event",
+  // The relationship form cannot take an iconographic object as its subject yet.
+  iconography: "",
 };
 
 const REF_RE = /^hg-([a-z]+)-([0-9]{1,12})$/;
@@ -42,6 +47,7 @@ export function contributeHref(ref: string | undefined, intent: ContributeIntent
   const parsed = parseRecordRef(ref);
   if (!parsed) return `${APP_URL}/contribute`;
   if (intent === "connect") {
+    if (!SUBJECT_TYPE[parsed.kind]) return `${APP_URL}/contribute`;
     const qs = new URLSearchParams({ subjectType: SUBJECT_TYPE[parsed.kind], subjectId: parsed.pk });
     return `${APP_URL}/contribute/relationship-proposal?${qs.toString()}`;
   }

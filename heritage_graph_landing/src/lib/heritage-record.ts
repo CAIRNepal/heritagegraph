@@ -10,7 +10,11 @@ export type HeritageCategory =
   | "deities"
   | "persons"
   | "guthis"
-  | "rituals";
+  | "rituals"
+  | "places"
+  | "traditions"
+  | "iconography"
+  | "events";
 
 export interface LabelledValue {
   label: string;
@@ -38,10 +42,20 @@ export interface Conservation {
   data: LabelledValue[];
 }
 
+/** Who or what took part in a dated event: "Place: ...", "Carried out by: ...". */
+export interface EventPart {
+  role: string;
+  name: string;
+  /** Present only when the named record has a page of its own. */
+  slug?: string;
+}
+
 export interface TimelineEvent {
   title: string;
   summary: string;
+  /** Empty when the record of the event states no date. */
   date: string;
+  parts?: EventPart[];
 }
 
 export interface TimelineEra {
@@ -195,6 +209,14 @@ export interface RecordRelation {
   };
 }
 
+/** How many links of one sort a record has; the page may hold only some of them. */
+export interface RelationGroup {
+  predicate: string;
+  direction: "out" | "in";
+  label: string;
+  total: number;
+}
+
 export interface RecordOntology {
   classLabel: string;
   classIri: string;
@@ -262,6 +284,8 @@ export interface HeritageRecord extends RecordCard {
   withdrawnMedia: WithdrawnPhoto[];
   ontology?: RecordOntology;
   relations: RecordRelation[];
+  /** Absent from backends that do not count relations by group. */
+  relationGroups?: RelationGroup[];
   coordinates?: { lat: number; lng: number };
   /** Evidence trail: who says this, in what words. */
   citations: SourceCitation[];
@@ -305,7 +329,24 @@ export const CATEGORIES_IN_ORDER: HeritageCategory[] = [
   "persons",
   "guthis",
   "rituals",
+  "places",
+  "traditions",
+  "iconography",
+  "events",
 ];
+
+/** Categories added later: offered to visitors only once they hold a published record. */
+export const OPTIONAL_CATEGORIES: ReadonlySet<HeritageCategory> = new Set<HeritageCategory>([
+  "places",
+  "traditions",
+  "iconography",
+  "events",
+]);
+
+/** The categories to offer: every original one, and each later one that has a record. */
+export function offeredCategories(counts?: Partial<Record<string, number>> | null): HeritageCategory[] {
+  return CATEGORIES_IN_ORDER.filter((c) => !OPTIONAL_CATEGORIES.has(c) || (counts?.[c] ?? 0) > 0);
+}
 
 export function isHeritageCategory(value: string | null | undefined): value is HeritageCategory {
   return !!value && (CATEGORIES_IN_ORDER as string[]).includes(value);

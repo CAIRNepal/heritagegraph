@@ -9,6 +9,10 @@ const SCHEMA_TYPE: Record<HeritageCategory, string> = {
   persons: "Person",
   guthis: "Organization",
   rituals: "Event",
+  places: "Place",
+  traditions: "DefinedTerm",
+  iconography: "VisualArtwork",
+  events: "Event",
 };
 
 export function recordUrl(siteUrl: string, slug: string): string {
@@ -29,7 +33,7 @@ export function recordJsonLd(record: HeritageRecord, siteUrl: string): object[] 
     ...(record.summary ? { description: record.summary } : {}),
     ...(images.length > 0 ? { image: images } : {}),
     ...(record.wikidataId ? { sameAs: [`https://www.wikidata.org/entity/${record.wikidataId}`] } : {}),
-    ...(record.coordinates && SCHEMA_TYPE[record.category] === "LandmarksOrHistoricalBuildings"
+    ...(record.coordinates && ["LandmarksOrHistoricalBuildings", "Place"].includes(SCHEMA_TYPE[record.category])
       ? { geo: { "@type": "GeoCoordinates", latitude: record.coordinates.lat, longitude: record.coordinates.lng } }
       : {}),
     ...(record.dataLicence ? { license: "https://creativecommons.org/licenses/by/4.0/" } : {}),

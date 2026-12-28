@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 
 import { Poster } from "@/components/imdb/Poster";
 import {
-  SEARCH_SCOPES,
+  searchScopes,
   scopeCategory,
   searchKeyAction,
   toSuggestions,
@@ -16,6 +16,7 @@ import {
 import { fetchSuggestions } from "@/lib/client-records";
 import type { HeritageCategory, RecordCard } from "@/lib/heritage-record";
 import { useLanguage } from "@/lib/use-language";
+import { useOfferedCategories } from "@/lib/use-offered-categories";
 import { useT } from "@/lib/use-t";
 
 const MIN_CHARS = 2;
@@ -41,6 +42,7 @@ export function SearchCombobox({
 }: SearchComboboxProps) {
   const router = useRouter();
   const language = useLanguage();
+  const scopes = searchScopes(useOfferedCategories());
   const t = useT("home");
   const uid = useId();
   const listId = `${uid}-list`;
@@ -132,7 +134,7 @@ export function SearchCombobox({
         onChange={(e) => setScope(e.target.value as SearchScope)}
         className="h-10 border-r bg-surface-low px-2 text-sm outline-none"
       >
-        {SEARCH_SCOPES.map((s) => (
+        {scopes.map((s) => (
           <option key={s.key} value={s.key}>
             {s.key === "all" ? t("combobox.scopeAll") : t(`categories.${s.key}`)}
           </option>

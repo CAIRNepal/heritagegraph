@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 import type { TimelineEra } from "@/lib/heritage-record";
@@ -59,13 +60,31 @@ export function TimelineSection({ eras }: TimelineSectionProps) {
         role="tabpanel"
         id="era-panel"
         aria-labelledby={`era-tab-${active}`}
-        className="grid gap-px border bg-border sm:grid-cols-3"
+        className="flex flex-wrap gap-px border bg-border"
       >
-        {era.events.map((e) => (
-          <li key={e.title} className="bg-background p-4">
+        {era.events.map((e, i) => (
+          <li key={`${i}-${e.title}`} className="min-w-0 grow basis-full bg-background p-4 sm:basis-[calc(33.333%-1px)]">
             <p className="font-sans text-lg">{e.title}</p>
-            <p className="text-xs text-muted-foreground">{e.date}</p>
+            <p className="text-xs text-muted-foreground">{e.date || t("timeline.undated")}</p>
             <p className="mt-2 text-sm text-muted-foreground">{e.summary}</p>
+            {e.parts && e.parts.length > 0 && (
+              <dl className="mt-2 space-y-1 border-t pt-2 text-sm">
+                {e.parts.map((p) => (
+                  <div key={`${p.role}-${p.name}`} className="flex flex-wrap gap-x-2">
+                    <dt className="text-muted-foreground">{p.role}</dt>
+                    <dd className="min-w-0 break-words">
+                      {p.slug ? (
+                        <Link href={`/heritage/${p.slug}`} className="underline underline-offset-4">
+                          {p.name}
+                        </Link>
+                      ) : (
+                        p.name
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </li>
         ))}
       </ol>

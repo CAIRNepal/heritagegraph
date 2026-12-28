@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 const BASE = `${PUBLIC_API_URL}/api/v1/cidoc`;
-const CATEGORY_KEYS = "monuments | festivals | deities | persons | guthis | rituals";
+const CATEGORY_KEYS =
+  "monuments | festivals | deities | persons | guthis | rituals | places | traditions | iconography | events";
 
 const CARD = `{
       "id": "Q1062530",
@@ -54,7 +55,8 @@ const data = await res.json();`,
   "q": "stupa",
   "category": "monuments",
   "counts": { "monuments": 0, "festivals": 0, "deities": 0,
-              "persons": 0, "guthis": 0, "rituals": 0 },
+              "persons": 0, "guthis": 0, "rituals": 0, "places": 0,
+              "traditions": 0, "iconography": 0, "events": 0 },
   "total": 0,
   "page": 1,
   "page_size": 12,
@@ -102,10 +104,45 @@ const record = await res.json();`,
                   "linkable": true, "date": "", "date_label": "" } }
   ],
   "sources": [ { "name": "Wikidata", "citation": "...", "url": "..." } ],
+  "relation_groups": [ { "predicate": "dedicated_to", "label": "Dedicated to", "direction": "out", "total": 1 } ],
+  "events": [ { "type": "production", "label": "Production", "date": "1702",
+                "parts": [ { "role": "Place", "name": "...", "id": "..." } ] } ],
+  "events_total": 1,
   "ontology": { "class_label": "...", "class_iri": "...", "crm_label": "...", "crm_iri": "..." },
   "external_ids": { "wikidata": "https://www.wikidata.org/wiki/Q1062530" },
   "license": "...",
   "updated_at": "2026-01-01T00:00:00+00:00"
+}`,
+    notesKey: "apiDocs.endpoints.record.notes",
+    notes:
+      "Unpublished, restricted and unknown records are 404. Relations come only from accepted claims whose other end is also published.",
+  },
+  {
+    id: "relations",
+    titleKey: "apiDocs.endpoints.relations.title",
+    summaryKey: "apiDocs.endpoints.relations.summary",
+    title: "Record relations",
+    path: "/api/v1/cidoc/public/records/{id}/relations/",
+    summary:
+      "All of one record's relations, a page at a time. A record itself lists at most 60; relation_groups says how many there are of each sort.",
+    params: [
+      { name: "id", type: "string", required: true, descriptionKey: "apiDocs.endpoints.record.params.id", description: "A Wikidata QID or a local reference." },
+      { name: "predicate", type: "string", descriptionKey: "apiDocs.endpoints.relations.params.predicate", description: "Only this predicate code." },
+      { name: "direction", type: "out | in", descriptionKey: "apiDocs.endpoints.relations.params.direction", description: "Omit for both." },
+      { name: "page", type: "integer", descriptionKey: "apiDocs.endpoints.records.params.page", description: "1-based page." },
+      { name: "page_size", type: "integer", descriptionKey: "apiDocs.endpoints.relations.params.page_size", description: "Default 24, maximum 100." },
+    ],
+    curl: `curl "${BASE}/public/records/Q1062530/relations/?page_size=100"`,
+    fetch: `const res = await fetch("${BASE}/public/records/Q1062530/relations/?page_size=100");
+const data = await res.json();`,
+    response: `{
+  "id": "...",
+  "total": 0,
+  "page": 1,
+  "page_size": 100,
+  "total_pages": 1,
+  "groups": [ { "predicate": "...", "direction": "in", "label": "...", "total": 0 } ],
+  "results": [ ...same shape as a record's relations ]
 }`,
     notesKey: "apiDocs.endpoints.record.notes",
     notes:

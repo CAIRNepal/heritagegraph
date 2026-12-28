@@ -42,6 +42,10 @@ export const CATEGORIES: Category[] = [
   { slug: "persons", label: "People", labelKey: "home.categories.persons" },
   { slug: "guthis", label: "Guthis", labelKey: "home.categories.guthis" },
   { slug: "rituals", label: "Rituals", labelKey: "home.categories.rituals" },
+  { slug: "places", label: "Places", labelKey: "home.categories.places" },
+  { slug: "traditions", label: "Traditions", labelKey: "home.categories.traditions" },
+  { slug: "iconography", label: "Iconography", labelKey: "home.categories.iconography" },
+  { slug: "events", label: "Events", labelKey: "home.categories.events" },
 ];
 
 export function exploreHref(category?: string): string {

@@ -9,4 +9,8 @@ export const CATEGORY_ICON: Record<HeritageCategory, HgIconName> = {
   persons: "person",
   guthis: "community",
   rituals: "ritual",
+  places: "place",
+  traditions: "oral-history",
+  iconography: "artifact",
+  events: "history",
 };

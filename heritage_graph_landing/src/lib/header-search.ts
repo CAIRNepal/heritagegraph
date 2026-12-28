@@ -1,7 +1,7 @@
 import { CATEGORIES } from "./config";
-import type { HeritageCategory, RecordCard } from "./heritage-record";
+import { offeredCategories, type HeritageCategory, type RecordCard } from "./heritage-record";
 
-/** Search scope: everything, or one of the six categories. */
+/** Search scope: everything, or one category. */
 export type SearchScope = "all" | HeritageCategory;
 
 export interface ScopeOption {
@@ -9,10 +9,17 @@ export interface ScopeOption {
   label: string;
 }
 
-export const SEARCH_SCOPES: ScopeOption[] = [
-  { key: "all", label: "All" },
-  ...CATEGORIES.map((c) => ({ key: c.slug as HeritageCategory, label: c.label })),
-];
+export function searchScopes(categories: HeritageCategory[] = offeredCategories()): ScopeOption[] {
+  return [
+    { key: "all", label: "All" },
+    ...CATEGORIES.filter((c) => (categories as string[]).includes(c.slug)).map((c) => ({
+      key: c.slug as HeritageCategory,
+      label: c.label,
+    })),
+  ];
+}
+
+export const SEARCH_SCOPES: ScopeOption[] = searchScopes();
 
 export function scopeCategory(scope: SearchScope): HeritageCategory | undefined {
   return scope === "all" ? undefined : scope;

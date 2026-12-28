@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { fetchCatalogList } from "@/lib/catalog-api";
 import { SITE_URL } from "@/lib/config";
+import { CATEGORIES_IN_ORDER } from "@/lib/heritage-record";
 import { recordUrl } from "@/lib/json-ld";
 
 // Generated on request and cached for a day, so a build never needs the backend.
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 60;
 // Backend window limit is 600 rows per query, so walk each category separately.
-const CATEGORIES = ["monuments", "festivals", "deities", "persons", "guthis", "rituals"];
+
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base: MetadataRoute.Sitemap = [
@@ -19,7 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   try {
     const records: MetadataRoute.Sitemap = [];
-    for (const category of CATEGORIES) {
+    // A category with no records answers with an empty page.
+    for (const category of CATEGORIES_IN_ORDER) {
       for (let page = 1; page <= 10; page++) {
         const data = await fetchCatalogList({ category, page, pageSize: PAGE_SIZE });
         for (const r of data.results) {

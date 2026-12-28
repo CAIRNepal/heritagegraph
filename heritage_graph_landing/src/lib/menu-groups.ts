@@ -1,7 +1,7 @@
 import type { HgIconName } from "@/components/hg-icon";
 
 import { CATEGORY_ICON } from "./category-icons";
-import type { HeritageCategory } from "./heritage-record";
+import { offeredCategories, type HeritageCategory } from "./heritage-record";
 import { APP_URL, CATEGORIES, exploreHref } from "./config";
 
 export interface MenuLink {
@@ -24,7 +24,9 @@ export interface MenuGroup {
 }
 
 /** Drawer navigation. Only destinations that exist today; there is no placeholder route. */
-export const MENU_GROUPS: MenuGroup[] = [
+export function menuGroups(categories: HeritageCategory[] = offeredCategories()): MenuGroup[] {
+  const listed = CATEGORIES.filter((c) => (categories as string[]).includes(c.slug));
+  return [
   {
     title: "Explore",
     titleKey: "menu.groups.explore",
@@ -40,7 +42,7 @@ export const MENU_GROUPS: MenuGroup[] = [
     title: "By category",
     titleKey: "menu.groups.byCategory",
     compact: true,
-    links: CATEGORIES.map((c) => ({ label: c.label, labelKey: `menu.cat.${c.slug}`, href: exploreHref(c.slug), icon: CATEGORY_ICON[c.slug as HeritageCategory] ?? "heritage-site" })),
+    links: listed.map((c) => ({ label: c.label, labelKey: `menu.cat.${c.slug}`, href: exploreHref(c.slug), icon: CATEGORY_ICON[c.slug as HeritageCategory] ?? "heritage-site" })),
   },
   {
     title: "Learn",
@@ -59,4 +61,7 @@ export const MENU_GROUPS: MenuGroup[] = [
       { label: "About HeritageGraph", labelKey: "menu.links.about", href: `${APP_URL}/about`, icon: "community" },
     ],
   },
-];
+  ];
+}
+
+export const MENU_GROUPS: MenuGroup[] = menuGroups();

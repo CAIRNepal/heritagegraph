@@ -118,6 +118,37 @@ export interface ApiRelation {
   };
 }
 
+export interface ApiRelationGroup {
+  predicate: string;
+  direction: "out" | "in";
+  label: string;
+  total: number;
+}
+
+/** One page of a record's relations (``…/records/<ref>/relations/``). */
+export interface ApiRelationPage {
+  id: string;
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  groups: ApiRelationGroup[];
+  results: ApiRelation[];
+}
+
+/** A production, consecration, enshrinement or transfer of custody that concerns a record. */
+export interface ApiEvent {
+  type: string;
+  label: string;
+  name: string;
+  /** Formatted for reading; empty when the event states no date. */
+  date: string;
+  date_earliest: string;
+  date_latest: string;
+  parts: { role: string; name: string; id: string; category: string | null }[];
+  source_citation: string;
+}
+
 export interface ApiRecord extends ApiCard {
   labels: Record<string, string>;
   /** Published translations, `{field: {lang: text}}`. */
@@ -129,6 +160,10 @@ export interface ApiRecord extends ApiCard {
   coordinates: { lat: number; lng: number } | null;
   media: ApiImage[];
   relations: ApiRelation[];
+  /** Absent from backends older than relation totals and dated events. */
+  relation_groups?: ApiRelationGroup[];
+  events?: ApiEvent[];
+  events_total?: number;
   sources: ApiSource[];
   field_provenance: Record<string, string>;
   ontology: { class_label: string; class_iri: string; crm_label: string; crm_iri: string };
@@ -301,4 +336,17 @@ export function fetchCatalogVersions(id: string): Promise<{ id: string; versions
     new URLSearchParams(),
     `${id} versions`,
   );
+}
+
+export async function fetchCatalogRelations(
+  id: string,
+  params: { predicate: string; direction: string; page: number; pageSize: number },
+): Promise<ApiRelationPage> {
+  const sp = new URLSearchParams({
+    predicate: params.predicate,
+    direction: params.direction,
+    page: String(params.page),
+    page_size: String(params.pageSize),
+  });
+  return request<ApiRelationPage>(`${BASE}${encodeURIComponent(id)}/relations/`, sp, id);
 }

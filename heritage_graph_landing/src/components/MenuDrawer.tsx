@@ -9,7 +9,8 @@ import { BrandMark } from "@/components/BrandMark";
 import { HgIcon } from "@/components/hg-icon";
 import { Wordmark } from "@/components/Wordmark";
 import { trapTabTarget } from "@/lib/header-search";
-import { MENU_GROUPS, type MenuLink } from "@/lib/menu-groups";
+import { menuGroups, type MenuLink } from "@/lib/menu-groups";
+import { useOfferedCategories } from "@/lib/use-offered-categories";
 import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ function isCurrent(pathname: string, href: string) {
  */
 export function MenuDrawer() {
   const t = useT("chrome");
+  const groups = menuGroups(useOfferedCategories());
   const [open, setOpen] = useState(false);
   const id = useId();
   const pathname = usePathname() ?? "/";
@@ -123,7 +125,7 @@ export function MenuDrawer() {
             </div>
 
             <nav aria-label={t("menu.siteMenu")} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-              {MENU_GROUPS.map((g) => (
+              {groups.map((g) => (
                 <section key={g.title} aria-labelledby={`${id}-${g.title}`} className="pt-5">
                   <h2
                     id={`${id}-${g.title}`}

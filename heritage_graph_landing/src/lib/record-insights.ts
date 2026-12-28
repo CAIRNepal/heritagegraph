@@ -141,6 +141,9 @@ export interface Holding {
  * to fill the gaps.
  */
 export function holdings(record: HeritageRecord): Holding[] {
+  // The record lists at most a page of links; the group totals count them all.
+  const linkCount =
+    record.relationGroups?.reduce((sum, g) => sum + g.total, 0) || record.relations.length;
   const photos = record.media.filter((m) => m.kind === "image").length;
   const paragraphs = (record.summary ? 1 : 0) + (record.essay?.paragraphs.length ?? 0);
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -173,10 +176,8 @@ export function holdings(record: HeritageRecord): Holding[] {
     {
       key: "links",
       label: "Connections",
-      detail: record.relations.length ? plural(record.relations.length, "link", "links") : undefined,
-      detailMsg: record.relations.length
-        ? { key: "record.holdingDetail.links", values: { count: record.relations.length } }
-        : undefined,
+      detail: linkCount ? plural(linkCount, "link", "links") : undefined,
+      detailMsg: linkCount ? { key: "record.holdingDetail.links", values: { count: linkCount } } : undefined,
     },
     {
       key: "sources",

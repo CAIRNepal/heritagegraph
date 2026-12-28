@@ -4,7 +4,7 @@ import { Poster } from "@/components/imdb/Poster";
 import { TLabelled } from "@/components/landing/LocalizedBits";
 import { T } from "@/components/T";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
-import { CATEGORIES_IN_ORDER, type RecordCard } from "@/lib/heritage-record";
+import { CATEGORIES_IN_ORDER, offeredCategories, type RecordCard } from "@/lib/heritage-record";
 import { dayNumber, imagesFirst, selectHomeRails, type HomeRail } from "@/lib/home-rails";
 import { recordSource } from "@/lib/record-source-instance";
 
@@ -108,8 +108,11 @@ async function railItems(category: (typeof CATEGORIES_IN_ORDER)[number]): Promis
 export async function HomeRails() {
   let selection;
   try {
-    const lists = await Promise.all(CATEGORIES_IN_ORDER.map((c) => railItems(c)));
-    selection = selectHomeRails(Object.fromEntries(CATEGORIES_IN_ORDER.map((c, i) => [c, lists[i]])), {
+    // Later categories with nothing published are not asked for.
+    const { counts } = await recordSource.browse({ pageSize: 1 });
+    const categories = offeredCategories(counts);
+    const lists = await Promise.all(categories.map((c) => railItems(c)));
+    selection = selectHomeRails(Object.fromEntries(categories.map((c, i) => [c, lists[i]])), {
       seed: dayNumber(),
     });
   } catch (e) {

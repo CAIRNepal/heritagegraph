@@ -32,6 +32,10 @@ const CATEGORY_SUBTITLE: Record<HeritageCategory, string> = {
   persons: "Makers, patrons and scholars",
   guthis: "Community trusts",
   rituals: "Living practices",
+  places: "Where heritage stands",
+  traditions: "Religions, arts and crafts",
+  iconography: "Images of the sacred",
+  events: "Moments that shaped heritage",
 };
 
 /** Records with an image first, then the rest; each id once; order otherwise kept. */

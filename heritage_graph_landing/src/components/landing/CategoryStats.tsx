@@ -6,7 +6,9 @@ import { T } from "@/components/T";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES, exploreHref } from "@/lib/config";
-import type { HeritageCategory } from "@/lib/heritage-record";
+import { offeredCategories, type HeritageCategory } from "@/lib/heritage-record";
+import { cn } from "@/lib/utils";
+import { statColumns } from "@/lib/stat-columns";
 import { recordSource } from "@/lib/record-source-instance";
 
 interface CategoryStatsViewProps {
@@ -14,18 +16,21 @@ interface CategoryStatsViewProps {
   counts?: Record<HeritageCategory, number> | null;
 }
 
-/** One hairline band of the six categories: icon, label and published record count, each a way into Explore. */
+/** One hairline band of the categories: icon, label and published record count, each a way into Explore. */
 export function CategoryStatsView({ counts }: CategoryStatsViewProps) {
+  const offered: string[] = offeredCategories(counts);
+  const shown = CATEGORIES.filter((c) => offered.includes(c.slug));
   return (
     <section aria-labelledby="category-stats-h" className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
       <h2 id="category-stats-h" className="sr-only">
         <T k="home.categoryStats.heading" />
       </h2>
-      <ul className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 lg:grid-cols-6" aria-busy={counts === undefined}>
-        {CATEGORIES.map(({ slug, labelKey }) => {
+      {/* Flexed, not a grid: a short last row stretches instead of leaving blank cells. */}
+      <ul className="flex flex-wrap gap-px border bg-border" aria-busy={counts === undefined}>
+        {shown.map(({ slug, labelKey }) => {
           const n = counts?.[slug as HeritageCategory];
           return (
-            <li key={slug} className="bg-background">
+            <li key={slug} className={cn("grow basis-[calc(50%-1px)] bg-background sm:basis-[calc(33.333%-1px)]", statColumns(shown.length))}>
               <Link
                 href={exploreHref(slug)}
                 className="group flex h-full flex-col gap-5 p-5 transition-colors hover:bg-surface-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary md:p-6"

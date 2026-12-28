@@ -5,7 +5,8 @@ import Link from "next/link";
 import { BrandLockup } from "@/components/BrandLockup";
 import { RecentlyViewed } from "@/components/footer/RecentlyViewed";
 import { APP_URL } from "@/lib/config";
-import { FOOTER_COLUMNS } from "@/lib/footer-links";
+import { footerColumns } from "@/lib/footer-links";
+import { useOfferedCategories } from "@/lib/use-offered-categories";
 import { useT } from "@/lib/use-t";
 
 interface FooterLinkItemProps {
@@ -32,8 +33,9 @@ const LEGAL_TITLE = "Legal";
 
 export function Footer() {
   const t = useT("chrome");
-  const columns = FOOTER_COLUMNS.filter((c) => c.title !== LEGAL_TITLE);
-  const legal = FOOTER_COLUMNS.find((c) => c.title === LEGAL_TITLE)?.links ?? [];
+  const all = footerColumns(useOfferedCategories());
+  const columns = all.filter((c) => c.title !== LEGAL_TITLE);
+  const legal = all.find((c) => c.title === LEGAL_TITLE)?.links ?? [];
 
   return (
     <footer className="border-t bg-surface-low">
