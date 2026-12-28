@@ -7,6 +7,10 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
 ## [Unreleased]
 
 ### Added
+- **Public catalog:** `category` can now be `places`, `traditions`, `iconography`
+  or `events`. A record carries `relation_groups` (totals per relation, and per
+  type at a place) and `events`, and `/cidoc/public/records/<ref>/relations/`
+  pages through every relation.
 - **Dataset checks on the contributor's computer:** the upload page and `hg submit`
   (CLI 0.3.0) check size, Turtle syntax, triple count, namespace and SHACL before
   sending a file. The server checks every upload as before.
