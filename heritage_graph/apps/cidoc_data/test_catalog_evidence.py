@@ -169,3 +169,14 @@ class SpecificityTest(Base):
         groups = self.record(f"hg-deity-{self.deity.pk}")["relation_groups"]
         dedicated = next(g for g in groups if g["predicate"] == "dedicated_to")
         self.assertEqual((dedicated["total"], dedicated["monuments"]), (2, 1))
+
+    def test_a_group_states_the_weakest_confidence_among_what_it_counts(self):
+        claim(self.narrow, "dedicated_to", self.deity, confidence="certain")
+        doubted = ArchitecturalStructure.objects.create(
+            name="Test Doubted Temple", structure_type="Temple", status="accepted"
+        )
+        claim(doubted, "dedicated_to", self.deity, confidence="speculative")
+        groups = self.record(f"hg-deity-{self.deity.pk}")["relation_groups"]
+        dedicated = next(g for g in groups if g["predicate"] == "dedicated_to")
+        self.assertEqual(dedicated["confidence"], "speculative")
+        self.assertEqual(dedicated["monument_confidence"], "speculative")

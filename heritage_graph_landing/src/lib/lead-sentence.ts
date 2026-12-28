@@ -46,13 +46,6 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
   const worded = (hedge: Hedge) => (hedge ? `${t(`hedge.${hedge}`)} ` : "");
   const hedgeOfStrongest = (relations: RecordRelation[]) =>
     worded(HEDGE_BY_RANK[relations.length ? Math.min(...relations.map(rankOf)) : 0]);
-  /** A count is hedged as most of the claims behind it are, not by the weakest one. */
-  const hedgeOfMost = (relations: RecordRelation[]) => {
-    const tally = [0, 0, 0];
-    for (const r of relations) tally[rankOf(r)] += 1;
-    return worded(HEDGE_BY_RANK[relations.length ? tally.lastIndexOf(Math.max(...tally)) : 0]);
-  };
-
   /** The strongest claims' targets, the most particular first: up to three named. */
   const named = (key: string, relations: RecordRelation[]) => {
     const unstated = relations.filter((r) => unsaid(r.target.name));
@@ -60,7 +53,12 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
     const strongest = Math.min(...unstated.map(rankOf));
     const top = unstated
       .filter((r) => rankOf(r) === strongest)
-      .sort((a, b) => (a.targetLinked ?? Infinity) - (b.targetLinked ?? Infinity));
+      .sort((a, b) =>
+        // A deity is told apart by the rarest; traditions read from the most widely held.
+        a.predicate === "has_religious_tradition"
+          ? (b.targetLinked ?? 0) - (a.targetLinked ?? 0) || a.target.name.localeCompare(b.target.name, "en")
+          : (a.targetLinked ?? Infinity) - (b.targetLinked ?? Infinity),
+      );
     const [a, b, c, ...rest] = [...new Set(top.map((r) => r.target.name))];
     const list = rest.length
       ? t("list.more", { a, b, c, count: rest.length })
@@ -75,13 +73,22 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
   const incoming = (predicate: string) => {
     const relations = held(predicate, "in");
     const groups = record.relationGroups?.filter((g) => g.predicate === predicate && g.direction === "in") ?? [];
-    const monuments = relations.filter((r) => r.target.category === "monuments").length;
-    return {
-      relations,
-      total: groups.length ? groups.reduce((n, g) => n + g.total, 0) : relations.length,
-      // A backend that does not count monuments is believed only as far as the page can see.
-      monuments: groups.length ? groups.reduce((n, g) => n + (g.monuments ?? 0), 0) : monuments,
+    const monumentRelations = relations.filter((r) => r.target.category === "monuments");
+    const total = groups.length ? groups.reduce((n, g) => n + g.total, 0) : relations.length;
+    // A backend that does not count monuments is believed only as far as the page can see.
+    const monuments = groups.length ? groups.reduce((n, g) => n + (g.monuments ?? 0), 0) : monumentRelations.length;
+    /**
+     * A count is hedged by the weakest claim among the records it counts. The
+     * backend says which that is; without it, the links the page holds do.
+     */
+    const hedge = (counted: "monuments" | "records") => {
+      const stated = groups.map((g) => (counted === "monuments" ? g.monumentConfidence : g.confidence));
+      const ranks = stated.every((c) => c !== undefined) && stated.length
+        ? stated.map((c) => (c ? RANKS[c] : 0))
+        : (counted === "monuments" ? monumentRelations : relations).map(rankOf);
+      return worded(HEDGE_BY_RANK[Math.max(0, ...ranks)]);
     };
+    return { relations, total, monuments, hedge };
   };
 
   /**
@@ -90,20 +97,18 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
    */
   const counted = (key: string, predicate: string) => {
     if (summary) return undefined;
-    const { relations, total, monuments } = incoming(predicate);
+    const { total, monuments, hedge } = incoming(predicate);
     if (!total) return undefined;
-    const hedge = hedgeOfMost(relations);
-    return monuments ? t(key, { count: monuments, hedge }) : t(`${key}Records`, { count: total, hedge });
+    return monuments
+      ? t(key, { count: monuments, hedge: hedge("monuments") })
+      : t(`${key}Records`, { count: total, hedge: hedge("records") });
   };
 
   const commissioned = () => {
-    const relations = held("commissioned_by", "in");
-    const monuments = relations.filter((r) => r.target.category === "monuments");
+    const monuments = held("commissioned_by", "in").filter((r) => r.target.category === "monuments");
     if (monuments.length) return named("commissioned", monuments);
-    const { total } = incoming("commissioned_by");
-    return total && !summary
-      ? t("commissionedRecords", { count: total, hedge: hedgeOfMost(relations) })
-      : undefined;
+    const { total, hedge } = incoming("commissioned_by");
+    return total && !summary ? t("commissionedRecords", { count: total, hedge: hedge("records") }) : undefined;
   };
 
   // Where: a festival is held somewhere, a place lies inside another, the rest stand somewhere.
@@ -130,7 +135,7 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
         ? undefined
         : t("linked", {
             count: incoming("has_religious_tradition").total,
-            hedge: hedgeOfMost(held("has_religious_tradition", "in")),
+            hedge: incoming("has_religious_tradition").hedge("records"),
           }),
     ],
   };

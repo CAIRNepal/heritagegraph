@@ -1116,6 +1116,8 @@ class _Link:
     syncretic: str = ""
     #: The other record's type, filled for the records that stand at a place.
     subtype: str = ""
+    #: The claim's stated confidence, "" for a link with no claim or none stated.
+    confidence: str = ""
 
 
 #: A deity identified with another, from either end of the identification.
@@ -1317,19 +1319,25 @@ def relation_links(kind: Kind, obj: Any, *, care_free: bool = False) -> list[_Li
             live = _live_rows(model, care_free=care_free)
             if live is None:
                 continue
-            for pk, prop, target, created, tag in rows.filter(
+            for pk, prop, target, created, tag, confidence in rows.filter(
                 **{other_ct: type_id, f"{other_pk}__in": live.values("pk")}
             ).values_list(
-                "pk", "asserted_property", other_pk, "created_at", "contributed_by"
+                "pk",
+                "asserted_property",
+                other_pk,
+                "created_at",
+                "contributed_by",
+                "confidence",
             ):
                 if (tag or "").strip() in TEST_ASSERTION_CONTRIBUTORS:
                     continue
-                found.append((created, pk, prop.split(".", 1)[1], model, target))
+                code = prop.split(".", 1)[1]
+                found.append((created, pk, code, model, target, confidence))
         found.sort(key=lambda r: (r[0], str(r[1])), reverse=True)
-        for _created, assertion_pk, code, model, target in found:
+        for _created, assertion_pk, code, model, target, confidence in found:
             # Deity to deity identifications are one group whichever way stated.
             side = "out" if code == EQUIVALENT and model is kind.model else direction
-            push(_Link(code, side, model, target, assertion_pk))
+            push(_Link(code, side, model, target, assertion_pk, confidence=confidence))
     for link in identified:
         push(link)
     return _with_subtypes(links) if kind.model is Location else links
@@ -1474,6 +1482,17 @@ def describe_links(
     return out
 
 
+#: Stated confidence from the strongest; none stated counts as certain.
+_WEAKNESS = ("", "certain", "likely", "uncertain", "speculative")
+
+
+def _weaker(a: str, b: str) -> str:
+    def rank(value: str) -> int:
+        return _WEAKNESS.index(value) if value in _WEAKNESS else 0
+
+    return b if rank(b) > rank(a) else a
+
+
 def relation_groups(kind: Kind, links: list[_Link]) -> list[dict[str, Any]]:
     """How many relations there are of each sort, so nothing is cut off unsaid.
 
@@ -1494,10 +1513,17 @@ def relation_groups(kind: Kind, links: list[_Link]) -> list[dict[str, Any]]:
                 "syncretic_type": key[2],
                 "total": 0,
                 "monuments": 0,
+                "confidence": "",
+                "monument_confidence": "",
             }
         group["total"] += 1
         theirs = KIND_BY_MODEL.get(link.model)
-        group["monuments"] += bool(theirs and theirs.category == "monuments")
+        group["confidence"] = _weaker(group["confidence"], link.confidence)
+        if theirs and theirs.category == "monuments":
+            group["monuments"] += 1
+            group["monument_confidence"] = _weaker(
+                group["monument_confidence"], link.confidence
+            )
     return [
         group
         for key, group in sorted(

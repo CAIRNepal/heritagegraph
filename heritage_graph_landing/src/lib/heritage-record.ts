@@ -249,6 +249,9 @@ export interface RelationGroup {
   syncreticType?: string;
   /** How many of them are monuments; absent from older backends. */
   monuments?: number;
+  /** The weakest confidence among them, and among the monuments; "" for certain. */
+  confidence?: Confidence | "";
+  monumentConfidence?: Confidence | "";
 }
 
 export interface RecordOntology {

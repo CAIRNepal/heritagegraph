@@ -309,8 +309,9 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       crmIri: api.ontology.crm_iri,
     },
     relations,
-    relationGroups: api.relation_groups?.map(({ syncretic_type, ...g }) => ({
+    relationGroups: api.relation_groups?.map(({ syncretic_type, monument_confidence, ...g }) => ({
       ...g,
+      monumentConfidence: monument_confidence,
       syncreticType: syncretic_type || undefined,
     })),
     coordinates: api.coordinates ?? undefined,

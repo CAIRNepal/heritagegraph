@@ -141,6 +141,10 @@ export interface ApiRelationGroup {
   total: number;
   type?: string;
   syncretic_type?: string;
+  monuments?: number;
+  /** The weakest confidence among what is counted, "" for certain or unstated. */
+  confidence?: "" | "certain" | "likely" | "uncertain" | "speculative";
+  monument_confidence?: "" | "certain" | "likely" | "uncertain" | "speculative";
 }
 
 /** One page of a record's relations (``…/records/<ref>/relations/``). */

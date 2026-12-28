@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { HeritageRecord, RecordRelation, Confidence } from "@/lib/heritage-record";
+import type { Confidence, HeritageRecord, RecordRelation, RelationGroup } from "@/lib/heritage-record";
 import { makeRecord } from "@/test/fixtures";
 
 import { leadSentence } from "./lead-sentence";
@@ -83,15 +83,13 @@ describe("the lead sentence", () => {
 
   it("orders by confidence, then by the fewest linked records", () => {
     const at = (name: string, linked: number, confidence: Confidence) => ({
-      ...rel("has_religious_tradition", name, { confidence }),
+      ...rel("dedicated_to", name, { confidence }),
       targetLinked: linked,
     });
-    const deity = record({
-      category: "deities",
-      type: "Deity",
+    const temple = record({
       relations: [at("Test Broad", 90, "certain"), at("Test Doubted", 1, "likely"), at("Test Narrow", 3, "certain")],
     });
-    expect(leadSentence(deity, "en")).toBe("A deity, associated with Test Narrow and Test Broad.");
+    expect(leadSentence(temple, "en")).toBe("A temple, dedicated to Test Narrow and Test Broad.");
   });
 
   it("skips the importer's placeholder place", () => {
@@ -108,7 +106,7 @@ describe("the lead sentence", () => {
     });
     const deity = (monuments: number) =>
       record({ category: "deities", type: "Deity", relationGroups: [group("dedicated_to", 3, monuments)] });
-    expect(leadSentence(deity(2), "en")).toBe("A deity with 2 temples and shrines dedicated to them.");
+    expect(leadSentence(deity(2), "en")).toBe("A deity with 2 monuments dedicated to them.");
     expect(leadSentence(deity(0), "en")).toBe("A deity with 3 records dedicated to them.");
     const place = record({
       category: "places",
@@ -148,7 +146,7 @@ describe("the lead sentence", () => {
       monuments: total,
     });
     const deity = record({ category: "deities", type: "Deity", relationGroups: [group("dedicated_to", 3)] });
-    expect(leadSentence(deity, "en")).toBe("A deity with 3 temples and shrines dedicated to them.");
+    expect(leadSentence(deity, "en")).toBe("A deity with 3 monuments dedicated to them.");
     const place = record({
       category: "places",
       type: "Location",
@@ -185,5 +183,50 @@ describe("the lead sentence", () => {
 
   it("does not place a record in itself", () => {
     expect(leadSentence(record({ name: "Test Town", category: "places", type: "Location", location: "Test Town" }), "en")).toBeNull();
+  });
+});
+
+describe("the hedge of a count", () => {
+  const group = (total: number, monuments: number, extra: Partial<RelationGroup> = {}): RelationGroup => ({
+    predicate: "dedicated_to",
+    direction: "in",
+    label: "dedicated_to",
+    total,
+    monuments,
+    ...extra,
+  });
+  const incoming = (name: string, confidence: Confidence, category?: "monuments") =>
+    rel("dedicated_to", name, { direction: "in", confidence, category });
+  const deity = (relations: RecordRelation[], groups: RelationGroup[]) =>
+    record({ category: "deities", type: "Deity", relations, relationGroups: groups });
+
+  it("comes from the counted records alone, by the weakest of them", () => {
+    const festivals = [incoming("Test A", "certain"), incoming("Test B", "certain")];
+    const mixed = deity([...festivals, incoming("Test C", "speculative", "monuments")], [group(3, 1)]);
+    expect(leadSentence(mixed, "en")).toBe("A deity with 1 monument possibly dedicated to them.");
+    const sure = deity(
+      [incoming("Test C", "certain", "monuments"), incoming("Test A", "speculative")],
+      [group(2, 1)],
+    );
+    expect(leadSentence(sure, "en")).toBe("A deity with 1 monument dedicated to them.");
+  });
+
+  it("takes the backend's word for links the page does not hold", () => {
+    const held = [incoming("Test C", "certain", "monuments")];
+    const large = deity(held, [group(200, 200, { confidence: "likely", monumentConfidence: "likely" })]);
+    expect(leadSentence(large, "en")).toBe("A deity with 200 monuments probably dedicated to them.");
+  });
+});
+
+describe("the order of traditions", () => {
+  const holds = (name: string, linked: number) => ({ ...rel("has_religious_tradition", name), targetLinked: linked });
+
+  it("puts the most widely held first, then by name", () => {
+    const deity = record({
+      category: "deities",
+      type: "Deity",
+      relations: [holds("Test Shaivism", 4), holds("Test Jainism", 4), holds("Test Hinduism", 90)],
+    });
+    expect(leadSentence(deity, "en")).toBe("A deity, associated with Test Hinduism, Test Jainism and Test Shaivism.");
   });
 });
