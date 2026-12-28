@@ -11,6 +11,7 @@ from rest_framework.routers import DefaultRouter
 from .dbpedia_views import dbpedia_candidates, dbpedia_link
 from .public_catalog_views import (
     public_record,
+    public_record_related,
     public_record_relations,
     public_record_version,
     public_record_versions,
@@ -152,6 +153,11 @@ urlpatterns = [
         "public/records/<str:ref>/relations/",
         public_record_relations,
         name="public-record-relations",
+    ),
+    path(
+        "public/records/<str:ref>/related/",
+        public_record_related,
+        name="public-record-related",
     ),
     path(
         "public/records/<str:ref>/versions/",

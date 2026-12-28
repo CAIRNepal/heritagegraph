@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 
-from apps.cidoc_data import catalog_map, catalog_relations
+from apps.cidoc_data import catalog_map, catalog_related, catalog_relations
 from apps.cidoc_data import public_catalog as cat
 from apps.heritage_data.throttles import (
     AnonOrTrustedServerRateThrottle,
@@ -475,6 +475,32 @@ def public_record_relations(request, ref: str):
         page_size=min(max(1, size), cat.MAX_RELATION_PAGE_SIZE),
     )
     return Response({"id": cat.public_id(kind, obj.pk, qid), **payload})
+
+
+@extend_schema(
+    operation_id="public_record_related",
+    summary="Records sharing a deity, tradition, festival or place with this one",
+    description=(
+        "Each result is a card with ``because``: the shared records, each with "
+        "its ``kind``, ``id`` and ``name``. Records directly related to this one "
+        "are left out, and a shared country or province is not a reason."
+    ),
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_record_related(request, ref: str):
+    found = cat.resolve(ref)
+    if found is None:
+        return Response({"error": "Record not found."}, status=404)
+    kind, obj = found
+    qid = cat.qids_for(kind.model, [obj.pk]).get(str(obj.pk))
+    results = _cached(
+        "related",
+        [kind.key, obj.pk],
+        lambda: catalog_related.related_records(kind, obj),
+    )
+    return Response({"id": cat.public_id(kind, obj.pk, qid), "results": results})
 
 
 @extend_schema(
