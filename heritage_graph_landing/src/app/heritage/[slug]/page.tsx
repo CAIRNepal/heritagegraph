@@ -76,7 +76,9 @@ export default async function HeritageRecordPage({ params }: PageProps) {
   ]);
   const nearby = place && samePlace.length ? { place: place.name, records: samePlace } : undefined;
   const near = new Set(samePlace.map((r) => r.slug));
-  const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug)).slice(0, 3);
+  // What Connections already lists is not offered again.
+  const linked = new Set(record.related);
+  const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug) && !linked.has(r.slug)).slice(0, 3);
   // "Where it is" already lists the neighbours: sharing only that place says nothing new.
   const because = shared.filter((r) => !nearby || r.because.some((s) => s.slug !== place?.slug));
 

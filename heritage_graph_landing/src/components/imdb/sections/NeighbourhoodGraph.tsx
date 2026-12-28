@@ -25,7 +25,7 @@ interface Layout {
 
 const WIDE: Layout = {
   width: 780, row: 30, root: 204, group: 240, node: 398, beyond: 592,
-  chars: { root: 20, node: 26, beyond: 24 }, stacked: false,
+  chars: { root: 23, node: 25, beyond: 24 }, stacked: false,
 };
 const NARROW: Layout = {
   width: 340, row: 30, root: 16, group: 34, node: 56, beyond: 84,
