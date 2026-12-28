@@ -390,7 +390,7 @@ class CatalogSyncApiTests(APITestCase):
         self.assertIn(("Occupation", "Woodcarving"), pf)
         guthi = self.record_named("Jatra Guthi")
         gf = {(f["label"], f["value"]) for f in guthi["facts"]}
-        self.assertIn(("Type", "Jatraguthi"), gf)
+        self.assertIn(("Type", "Jatra Guthi"), gf)
         self.assertEqual(guthi["relations"][0]["predicate"], "performs_ritual")
 
     def test_validation_report_previews_creates_then_updates(self):
