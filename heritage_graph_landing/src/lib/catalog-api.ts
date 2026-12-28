@@ -301,6 +301,7 @@ export class CatalogUnavailableError extends Error {
 
 const TIMEOUT_MS = Number(process.env.CATALOG_TIMEOUT_MS) || 8000;
 const RETRIES = 1;
+const RELATED_TIMEOUT_MS = 2000;
 
 const BASE = "/api/v1/cidoc/public/records/";
 const SUGGEST = "/api/v1/cidoc/public/suggest/";
@@ -324,15 +325,20 @@ const INTERNAL_HEADERS: Record<string, string> = {
     : {}),
 };
 
-async function request<T>(path: string, params: URLSearchParams, what: string): Promise<T> {
+async function request<T>(
+  path: string,
+  params: URLSearchParams,
+  what: string,
+  { timeoutMs = TIMEOUT_MS, retries = RETRIES } = {},
+): Promise<T> {
   const query = params.toString();
   const url = `${API_URL}${path}${query ? `?${query}` : ""}`;
   let lastError: unknown;
-  for (let attempt = 0; attempt <= RETRIES; attempt++) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, {
         headers: { Accept: "application/json", ...INTERNAL_HEADERS },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
         next: { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
       });
       if (res.status === 404) throw new CatalogNotFoundError(what);
@@ -400,6 +406,8 @@ export function fetchCatalogRelated(id: string): Promise<{ id: string; results: 
     `${BASE}${encodeURIComponent(id)}/related/`,
     new URLSearchParams(),
     `${id} related`,
+    // An extra of the page: it must not hold the record back.
+    { timeoutMs: RELATED_TIMEOUT_MS, retries: 0 },
   );
 }
 
