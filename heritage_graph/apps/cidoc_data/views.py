@@ -1010,6 +1010,9 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
         project = serializer.validated_data.get("project")
         if not project or user.is_staff or project.owner_id == user.pk:
             return
+        # A full update restates the project the claim is already in.
+        if serializer.instance and serializer.instance.project_id == project.pk:
+            return
         if not project.memberships.filter(user=user).exists():
             raise PermissionDenied("Only members of a project can add to it.")
 

@@ -82,6 +82,16 @@ class AssertionScopePermissionTest(APITestCase):
             self.post(self.user, project=str(self.project.pk)).status_code, 201
         )
 
+    def test_a_reviewer_can_put_back_a_claim_already_in_a_project(self):
+        mine = self.post(self.owner, project=str(self.project.pk)).json()["id"]
+        self.client.force_authenticate(self.reviewer)
+        response = self.client.put(
+            f"{URL}{mine}/",
+            self.payload(project=str(self.project.pk), data_quality_note="Checked"),
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+
     def test_a_reviewer_outside_the_project_cannot_move_a_claim_into_it(self):
         mine = self.post(self.user).json()["id"]
         self.client.force_authenticate(self.reviewer)
