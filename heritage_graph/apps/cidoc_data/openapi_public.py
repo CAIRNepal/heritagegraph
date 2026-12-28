@@ -20,6 +20,7 @@ PUBLIC_FUNCTION_PATHS = frozenset(
         "related",
         "public/records",
         "public/records/{ref}",
+        "public/records/{ref}/relations",
         "public/records/{ref}/versions",
         "public/records/{ref}/versions/{number}",
     )

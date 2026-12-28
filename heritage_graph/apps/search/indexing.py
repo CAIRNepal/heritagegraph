@@ -12,7 +12,6 @@ import re
 from typing import Any, Iterable
 
 from apps.cidoc_data import public_catalog as cat
-from apps.cidoc_data.list_visibility import published_metadata_q
 from django.db import connection, transaction
 
 from . import versioning
@@ -24,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 ALIAS_FIELDS = ("aliases", "alternate_names")
 EXTRA_BODY_FIELDS = ("biography", "occupation", "religious_tradition")
-DATE_LABELS = ("Built", "When", "Born", "Died")
+DATE_LABELS = ("Built", "When", "Born", "Died", "Created", "Began")
 MAX_BODY_CHARS = 4000
 _SPLIT = re.compile(r"[,;|\n]")
 
@@ -96,7 +95,7 @@ def document_row(
 ) -> dict[str, Any]:
     title = _clean(getattr(obj, "name", "")) or str(obj.pk)
     place = _clean(getattr(obj, kind.location_field, "")) if kind.location_field else ""
-    type_ = _clean(getattr(obj, kind.type_field, "")) if kind.type_field else ""
+    type_ = _clean(cat.type_of(kind, obj))
     years = _years(kind, obj)
     body = _body(kind, obj)
     return {
@@ -143,9 +142,7 @@ def remove_record(kind_key: str, pk: Any) -> None:
 def index_record(kind: cat.Kind, obj: Any, *, bump: bool = True) -> bool:
     """Write the rows for one record. Returns False when it is not published."""
     oid = str(obj.pk)
-    is_published = (
-        kind.model.objects.filter(pk=obj.pk).filter(published_metadata_q()).exists()
-    )
+    is_published = cat.published(kind).filter(pk=obj.pk).exists()
     if not is_published:
         SearchDocument.objects.filter(kind=kind.key, object_id=oid).delete()
         SearchSuggestion.objects.filter(kind=kind.key, object_id=oid).delete()
@@ -182,8 +179,8 @@ def index_record(kind: cat.Kind, obj: Any, *, bump: bool = True) -> bool:
 def index_records(kind: cat.Kind, objs: list[Any]) -> None:
     """``index_record`` for many records of one kind, with a few queries in all."""
     published = set(
-        kind.model.objects.filter(pk__in=[obj.pk for obj in objs])
-        .filter(published_metadata_q())
+        cat.published(kind)
+        .filter(pk__in=[obj.pk for obj in objs])
         .values_list("pk", flat=True)
     )
     ids = [str(obj.pk) for obj in objs]

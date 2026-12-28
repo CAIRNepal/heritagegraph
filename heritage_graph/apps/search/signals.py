@@ -105,8 +105,34 @@ def _on_delete(sender, instance, **kwargs):
     transaction.on_commit(_remove)
 
 
+def _on_structure(sender, instance, **kwargs):
+    """A place's listing depends on the structures there, so index it again."""
+    place = instance.has_current_location_id
+    if kwargs.get("raw") or not place:
+        return
+    from apps.cidoc_data.models import Location
+
+    pending = _batch.get()
+    if pending is not None:
+        pending.setdefault(Location, {})[place] = None
+        return
+    transaction.on_commit(lambda: _reindex_one(Location, place))
+
+
 def _connect():
     from apps.cidoc_data import public_catalog as cat
+    from apps.cidoc_data.models import ArchitecturalStructure
+
+    post_save.connect(
+        _on_structure,
+        sender=ArchitecturalStructure,
+        dispatch_uid="search-place-of-structure",
+    )
+    post_delete.connect(
+        _on_structure,
+        sender=ArchitecturalStructure,
+        dispatch_uid="search-place-of-structure-del",
+    )
 
     for model in cat.KIND_BY_MODEL:
         post_save.connect(

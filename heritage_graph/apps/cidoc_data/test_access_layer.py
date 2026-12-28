@@ -727,6 +727,7 @@ ROUTE_COVERAGE.update(
         "KnowledgeGraphGraphView": "exempt: RDF store; scope=all is staff-only",
         "public_records": "PublicCatalogLeakTest",
         "public_record": "PublicCatalogLeakTest",
+        "public_record_relations": "PublicCatalogLeakTest",
         "public_suggest": "PublicCatalogLeakTest",
         "dbpedia_candidates": "exempt: curators only (test_dbpedia: anonymous and ordinary user are refused)",
         "dbpedia_link": "exempt: write; curators only (test_dbpedia)",
@@ -807,6 +808,19 @@ class PublicCatalogLeakTest(AccessLayerFixture):
             for t in HIDDEN_TIERS:
                 pk = self.hidden_deity[t].pk
                 resp = client.get(f"{API}/public/records/hg-deity-{pk}/")
+                self.assertEqual(resp.status_code, 404, f"{who} {t}")
+
+    def test_relation_pages_are_clean_and_hidden_rows_are_404(self):
+        for who, client in self.strangers().items():
+            self.assert_clean(
+                client.get(
+                    f"{API}/public/records/hg-deity-{self.hub.pk}/relations/?page_size=100"
+                ),
+                who,
+            )
+            for t in HIDDEN_TIERS:
+                pk = self.hidden_deity[t].pk
+                resp = client.get(f"{API}/public/records/hg-deity-{pk}/relations/")
                 self.assertEqual(resp.status_code, 404, f"{who} {t}")
 
     def test_suggest_is_clean_and_never_offers_hidden_rows(self):

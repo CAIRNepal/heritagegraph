@@ -88,7 +88,8 @@ class ConnectivityReportTest(TestCase):
         records = report()["records"]
         structures = row(records, "model", "ArchitecturalStructure")
         self.assertEqual((structures["published"], structures["total"]), (2, 3))
-        self.assertIsNone(row(records, "model", "Location")["kind"])
+        self.assertEqual(row(records, "model", "Location")["category"], "places")
+        self.assertIsNone(row(records, "model", "CasteGroup")["kind"])
 
     def test_relations_are_distinct_published_and_curated(self):
         relations = report()["relations"]

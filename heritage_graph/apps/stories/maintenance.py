@@ -67,7 +67,7 @@ def _popular_refs(limit: int) -> list[str]:
 def _newest_refs(limit: int) -> list[str]:
     """The newest published records, taking turns across catalog kinds."""
     per_kind = []
-    for kind in pc.KINDS:
+    for kind in (k for k in pc.KINDS if k.category in pc.STORY_CATEGORIES):
         rows = list(pc.published(kind).order_by("-created_at")[:limit])
         qids = pc.qids_for(kind.model, [o.pk for o in rows])
         per_kind.append([pc.public_id(kind, o.pk, qids.get(str(o.pk))) for o in rows])

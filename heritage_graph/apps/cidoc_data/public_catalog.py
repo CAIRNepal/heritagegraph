@@ -28,7 +28,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 import languages
 from apps.cidoc_data import translations
@@ -40,20 +40,31 @@ from apps.cidoc_data.publication_policy import (
 from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
+    Consecration,
     Deity,
+    Enshrinement,
+    Event,
     Festival,
     Guthi,
     HeritageAssertion,
+    IconographicObject,
     KumariRetirement,
     KumariSelection,
     KumariTenure,
+    Location,
     LodExternalIdentity,
     Monument,
     Person,
+    Production,
     RitualEvent,
+    SyncreticRelationship,
+    Tradition,
+    TransferOfCustody,
 )
+from apps.cidoc_data.danam_import.constants import IMPORT_CONTRIBUTOR
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import Q
+from django.db.models import CharField, Exists, OuterRef, Q, Value
+from django.db.models.functions import Cast, Concat
 
 WD_ENTITY = "http://www.wikidata.org/entity/"
 QID_RE = re.compile(r"^Q[1-9][0-9]{0,12}$")
@@ -80,6 +91,48 @@ class Kind:
     facts: tuple[tuple[str, str], ...]
     location_field: str = ""
     type_field: str = ""
+    #: Extra condition, beyond the publication gate, for a row to be listed.
+    listed: Callable[[], Q] | None = None
+    #: Columns a bulk importer fills with defaults, not statements, on its rows.
+    importer_defaults: tuple[str, ...] = ()
+
+    def states(self, obj: Any, field: str) -> bool:
+        """False when ``field`` on this row only holds an importer's default."""
+        return not (
+            field in self.importer_defaults and obj.contributor == IMPORT_CONTRIBUTOR
+        )
+
+
+def _says_more_than_its_monument() -> Q:
+    """Which places are worth a page of their own.
+
+    The DANAM import mints a place for almost every monument and names it after
+    the monument, or gives it no name at all. Such a place tells a reader
+    nothing the monument's page does not, so an importer's place is listed only
+    when it has a description, or when it has a real name and some structure
+    located there is called something else. Places from anyone else are listed
+    as any other record is.
+    """
+    ids = LodExternalIdentity.objects.filter(
+        content_type=ContentType.objects.get_for_model(Location),
+        object_id=Cast(OuterRef("pk"), CharField()),
+        # No label in the file: the importer used the last segment of the IRI.
+        external_iri__endswith=Concat(Value("/"), OuterRef("name")),
+    )
+    other_name_here = ArchitecturalStructure.objects.filter(
+        has_current_location=OuterRef("pk")
+    ).exclude(name__iexact=OuterRef("name"))
+    named = (
+        ~Q(name__iexact=UNNAMED_PLACE)
+        & Q(name__regex=r"..")
+        & ~Q(Exists(ids))
+        & Q(Exists(other_name_here))
+    )
+    return ~Q(contributor=IMPORT_CONTRIBUTOR) | Q(description__gt="") | named
+
+
+#: The importer's label for a place with none (``danam_import.place_links``).
+UNNAMED_PLACE = "Unnamed place"
 
 
 KINDS: tuple[Kind, ...] = (
@@ -213,11 +266,81 @@ KINDS: tuple[Kind, ...] = (
         location_field="location_name",
         type_field="ritual_type",
     ),
+    # Class IRIs as tools/ui-classmap.yaml maps each model to the ontology.
+    Kind(
+        key="location",
+        category="places",
+        model=Location,
+        class_label="Place",
+        class_iri=CRM + "E53_Place",
+        crm_label="E53 Place",
+        crm_iri=CRM + "E53_Place",
+        search=("name", "description"),
+        summary_fields=("description",),
+        facts=(("type", "Type"), ("current_status", "Status")),
+        type_field="type",
+        listed=_says_more_than_its_monument,
+        importer_defaults=("type", "current_status"),
+    ),
+    Kind(
+        key="tradition",
+        category="traditions",
+        model=Tradition,
+        class_label="Tradition",
+        class_iri=HG + "ReligiousTradition",
+        crm_label="E55 Type",
+        crm_iri=CRM + "E55_Type",
+        search=("name", "description", "associated_materials"),
+        summary_fields=("description",),
+        facts=(("type", "Type"), ("associated_materials", "Materials")),
+        type_field="type",
+    ),
+    Kind(
+        key="iconography",
+        category="iconography",
+        model=IconographicObject,
+        class_label="Iconographic object",
+        class_iri=HG + "IconographicObject",
+        crm_label="E22 Human-Made Object",
+        crm_iri=CRM + "E22_Human-Made_Object",
+        search=("name", "description", "note", "location_name"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("object_type", "Type"),
+            ("creation_date", "Created"),
+            ("technique", "Technique"),
+            ("location_name", "Location"),
+        ),
+        location_field="location_name",
+        type_field="object_type",
+    ),
+    Kind(
+        key="event",
+        category="events",
+        model=Event,
+        class_label="Historical event",
+        class_iri=HG + "HistoricalEvent",
+        crm_label="E5 Event",
+        crm_iri=CRM + "E5_Event",
+        search=("name", "description"),
+        summary_fields=("description",),
+        facts=(
+            ("type", "Type"),
+            ("start_date", "Began"),
+            ("end_date", "Ended"),
+            ("recurrence", "Recurs"),
+        ),
+        type_field="type",
+    ),
 )
 
 KIND_BY_KEY = {k.key: k for k in KINDS}
 KIND_BY_MODEL = {k.model: k for k in KINDS}
 CATEGORIES = tuple(dict.fromkeys(k.category for k in KINDS))
+#: Categories story mode was written for; the house narrator pre-tells only these.
+STORY_CATEGORIES = frozenset(
+    {"monuments", "festivals", "deities", "persons", "guthis", "rituals"}
+)
 
 # predicate code -> (label when this record is the subject, label when it is the object)
 PREDICATE_LABELS: dict[str, tuple[str, str]] = {
@@ -226,7 +349,7 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "took_place_at": ("Takes place at", "Hosts"),
     "dedicated_to": ("Dedicated to", "Temples and shrines dedicated here"),
     "invokes_deity": ("Invokes", "Invoked at"),
-    "has_religious_tradition": ("Tradition", "Followed here"),
+    "has_religious_tradition": ("Tradition", "In this tradition"),
     "is_component_of": ("Part of", "Includes"),
     "is_part_of_festival": ("Part of festival", "Includes"),
     "commissioned_by": ("Commissioned by", "Commissioned"),
@@ -334,6 +457,8 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "was_produced_by_event": ("Produced by", "Produced"),
     "publication_timespan": ("Published during", "Publication of"),
     "used_technique": ("Technique used", "Used in"),
+    "destroyed": ("Destroyed", "Destroyed by"),
+    "is_primary_for_tradition": ("Calendar used by", "Calendar used"),
     "is_about": ("About", "Subject of"),
     "produced_object": ("Produced", "Produced by"),
     "supersedes_assertion": ("Replaces the claim", "Replaced by"),
@@ -341,6 +466,9 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
 }
 
 MAX_RELATIONS = 60
+RELATION_PAGE_SIZE = 24
+MAX_RELATION_PAGE_SIZE = 100
+MAX_EVENTS = 60
 SUMMARY_CHARS = 280
 
 # Wikimedia thumbnail URLs carry the rendered width (".../1920px-File.jpg").
@@ -390,7 +518,8 @@ def truncate(text: str, limit: int = SUMMARY_CHARS) -> str:
 
 
 def published(kind: Kind):
-    return kind.model.objects.filter(published_metadata_q())
+    qs = kind.model.objects.filter(published_metadata_q())
+    return qs.filter(kind.listed()) if kind.listed else qs
 
 
 def _content_type(model: type) -> ContentType:
@@ -632,11 +761,21 @@ def translations_of(obj: Any) -> dict[str, dict[str, str]]:
     return out
 
 
-def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
-    media = media_items(obj)
+def type_of(kind: Kind, obj: Any) -> str:
+    """The record's type as stated, "" for none or for an importer's default."""
+    field = kind.type_field
+    if not field or not kind.states(obj, field):
+        return ""
+    value = _text(getattr(obj, field, ""))
+    return "" if value == UNSPECIFIED else value
+
+
+def card(
+    kind: Kind, obj: Any, qid: str | None, *, photos: dict[int, Any] | None = None
+) -> dict[str, Any]:
+    media = media_items(obj, photos=photos)
     labels = labels_of(obj)
     other_name, other_lang = local_name(obj, labels)
-    type_value = _text(getattr(obj, kind.type_field, "")) if kind.type_field else ""
     return {
         "id": public_id(kind, obj.pk, qid),
         "wikidata_id": qid,
@@ -654,7 +793,7 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
         "labels": labels,
         "content_language": content_language_of(obj),
         "summary": _summary(kind, obj),
-        "type": "" if type_value == UNSPECIFIED else type_value,
+        "type": type_of(kind, obj),
         "location": _text(getattr(obj, kind.location_field, ""))
         if kind.location_field
         else "",
@@ -664,7 +803,10 @@ def card(kind: Kind, obj: Any, qid: str | None) -> dict[str, Any]:
 
 def cards(kind: Kind, objs: list[Any]) -> list[dict[str, Any]]:
     qids = qids_for(kind.model, [o.pk for o in objs])
-    return [card(kind, o, qids.get(str(o.pk))) for o in objs]
+    photos = record_photos_for(objs)
+    return [
+        card(kind, o, qids.get(str(o.pk)), photos=photos.get(o.pk, {})) for o in objs
+    ]
 
 
 def search_q(kind: Kind, q: str) -> Q:
@@ -798,7 +940,7 @@ def _suggest_substring(q: str, category: str, limit: int) -> list[dict[str, Any]
 
 #: Catalogue facts that date a record; the first one present dates a relation
 #: end, so a record page can place related people and events on a timeline.
-_DATE_FACT_LABELS = ("Built", "When", "Born", "Died")
+_DATE_FACT_LABELS = ("Built", "When", "Born", "Died", "Created", "Began")
 
 
 def _date_of(kind: Kind, obj: Any) -> tuple[str, str]:
@@ -809,13 +951,17 @@ def _date_of(kind: Kind, obj: Any) -> tuple[str, str]:
     return "", ""
 
 
-def _ref_for(obj: Any) -> dict[str, Any]:
+def _ref_for(
+    obj: Any,
+    kind: Kind | None,
+    qid: str | None,
+    photos: dict[int, Any],
+    linkable: bool,
+) -> dict[str, Any]:
     """Card-like summary for any relation end, catalog or not."""
-    kind = KIND_BY_MODEL.get(type(obj))
     name = _text(getattr(obj, "name", "")) or _text(getattr(obj, "title", ""))
-    qid = qids_for(type(obj), [obj.pk]).get(str(obj.pk))
-    if kind is not None:
-        c = card(kind, obj, qid)
+    if kind is not None and linkable:
+        c = card(kind, obj, qid, photos=photos)
         date_label, date = _date_of(kind, obj)
         return {
             "id": c["id"],
@@ -833,7 +979,7 @@ def _ref_for(obj: Any) -> dict[str, Any]:
         "wikidata_id": qid,
         "name": name,
         "category": None,
-        "class_label": type(obj).__name__,
+        "class_label": kind.class_label if kind else type(obj).__name__,
         "image": None,
         "linkable": False,
         "date": "",
@@ -841,17 +987,44 @@ def _ref_for(obj: Any) -> dict[str, Any]:
     }
 
 
+def refs_for(model: type, objs: list[Any]) -> dict[Any, dict[str, Any]]:
+    """``{pk: ref}`` for many rows of one model, in a fixed number of queries."""
+    kind = KIND_BY_MODEL.get(model)
+    pks = [o.pk for o in objs]
+    qids = qids_for(model, pks)
+    photos = record_photos_for(objs) if kind else {}
+    listed = set(pks)
+    if kind is not None and kind.listed:
+        listed = set(published(kind).filter(pk__in=pks).values_list("pk", flat=True))
+    return {
+        o.pk: _ref_for(
+            o, kind, qids.get(str(o.pk)), photos.get(o.pk, {}), o.pk in listed
+        )
+        for o in objs
+    }
+
+
 #: Kumari records can identify living children: no relation ever leads to one.
 NEVER_RELATED_MODELS = (KumariTenure, KumariSelection, KumariRetirement)
 
+_INTEGER_PKS = frozenset(
+    {"AutoField", "BigAutoField", "SmallAutoField", "IntegerField", "BigIntegerField"}
+)
 
-def _published_obj(ct: ContentType, pk: Any):
-    model = ct.model_class()
-    if model in NEVER_RELATED_MODELS:
+
+def _live_rows(model: type | None, *, care_free: bool = False):
+    """The rows of ``model`` a relation may lead to, or ``None`` for never.
+
+    ``care_free`` also leaves out rows that carry care labels.
+    """
+    if model is None or model in NEVER_RELATED_MODELS:
         return None
-    if model is None or not hasattr(model, "access_tier"):
+    if not hasattr(model, "access_tier"):
         return None
-    return model.objects.filter(published_metadata_q(), pk=pk).first()
+    if model._meta.pk.get_internal_type() not in _INTEGER_PKS:
+        return None
+    rows = model.objects.filter(published_metadata_q())
+    return rows.filter(care_labels=[]) if care_free else rows
 
 
 #: CRMinf conclusion codes a curator uses to mark a claim as living tradition
@@ -873,67 +1046,490 @@ def _marks_attribution(assertion: Any) -> bool:
 
 def relation_assertions():
     """Assertions that may show as a relation, before the ends are checked."""
+    # An uncorrelated subquery: ``exclude(superseded_by__...)`` is planned as one
+    # lookup per row, which is quadratic for a record with thousands of links.
+    superseded = HeritageAssertion.objects.filter(
+        reconciliation_status="accepted", supersedes__isnull=False
+    ).values("supersedes_id")
     return HeritageAssertion.objects.filter(
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
         object_content_type__isnull=False,
-    ).exclude(superseded_by__reconciliation_status="accepted")
+    ).exclude(pk__in=superseded)
 
 
-def relations_for(
-    kind: Kind, obj: Any, *, detail: bool = False
-) -> list[dict[str, Any]]:
-    """Published relations of a record.
+@dataclass(frozen=True)
+class _Link:
+    """One relation before it is described: who is at the other end, and why."""
 
-    ``detail=True`` is for story mode: each relation also states its
-    ``confidence`` and whether its source marks it as ``tradition`` or as
-    ``attributed``, and a related record that carries care labels is left out.
-    The default output is the public record API and does not change.
+    predicate: str
+    direction: str
+    model: type
+    pk: int
+    assertion_pk: Any = None
+    citation: str = ""
+
+
+#: A deity identified with another, from either end of the identification.
+EQUIVALENT = "assigned_equivalent"
+EQUIVALENT_LABEL = "Identified with"
+
+
+def _exact_ids(text: str, model: type, kind_key: str) -> set[int]:
+    """Rows named by identifier in a form-written relation column.
+
+    A row id, ``hg-<kind>-<pk>``, a Wikidata item or a bound external IRI.
+    Anything else is a name, and names are never matched.
+    """
+    ids: set[int] = set()
+    iris: list[str] = []
+    for part in re.split(r"[;,]", text or ""):
+        value = part.strip()
+        if value.isascii() and value.isdigit():
+            ids.add(int(value))
+        elif m := LOCAL_REF_RE.match(value):
+            if m[1] == kind_key:
+                ids.add(int(m[2]))
+        elif QID_RE.match(value):
+            iris.append(WD_ENTITY + value)
+        elif value.startswith(("http://", "https://")):
+            iris.append(value)
+    if iris:
+        bound = LodExternalIdentity.objects.filter(
+            content_type=_content_type(model), external_iri__in=iris
+        ).values_list("object_id", flat=True)
+        ids |= {int(i) for i in bound if i.isdigit()}
+    return ids
+
+
+def _identified_deities(deity: Any, base) -> list[_Link]:
+    """Deities a published syncretic identification pairs with ``deity``."""
+    rows = list(
+        _live_rows(SyncreticRelationship, care_free=True).values_list(
+            "pk",
+            "assigned_to_deity",
+            "assigned_equivalent",
+            "source_citation",
+            "source__citation",
+        )
+    )
+    if not rows:
+        return []
+    stated: dict[tuple[int, str], set[int]] = {}
+    for row_pk, predicate, deity_pk in base.filter(
+        content_type=_content_type(SyncreticRelationship),
+        object_content_type=_content_type(Deity),
+        asserted_property__in=(
+            "relationship.assigned_to_deity",
+            "relationship.assigned_equivalent",
+        ),
+    ).values_list("object_id", "asserted_property", "object_object_id"):
+        stated.setdefault((row_pk, predicate.split(".", 1)[1]), set()).add(deity_pk)
+    out: dict[int, _Link] = {}
+    for pk, subject, equivalent, citation, source_citation in rows:
+        first = _exact_ids(subject, Deity, "deity") | stated.get(
+            (pk, "assigned_to_deity"), set()
+        )
+        second = _exact_ids(equivalent, Deity, "deity") | stated.get(
+            (pk, EQUIVALENT), set()
+        )
+        others = (second if deity.pk in first else set()) | (
+            first if deity.pk in second else set()
+        )
+        for other in sorted(others - {deity.pk}):
+            out.setdefault(
+                other,
+                _Link(
+                    EQUIVALENT,
+                    "out",
+                    Deity,
+                    other,
+                    citation=_text(citation) or _text(source_citation),
+                ),
+            )
+    live = set(
+        _live_rows(Deity, care_free=True)
+        .filter(pk__in=list(out))
+        .values_list("pk", flat=True)
+    )
+    return [link for pk, link in out.items() if pk in live]
+
+
+def relation_links(kind: Kind, obj: Any, *, care_free: bool = False) -> list[_Link]:
+    """Every published relation of a record, outgoing first, newest claim first.
+
+    Nothing is described yet, so a place with thousands of links costs a few
+    queries. ``care_free`` leaves out related records that carry care labels.
     """
     ct = _content_type(kind.model)
     base = relation_assertions().exclude(
         contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
     )
-    outgoing = base.filter(content_type=ct, object_id=obj.pk)
-    incoming = base.filter(object_content_type=ct, object_object_id=obj.pk)
+    links: list[_Link] = []
+    seen: set[tuple[str, str, type, int]] = set()
+
+    def push(link: _Link) -> None:
+        # An identification reads the same from both ends.
+        direction = "out" if link.predicate == EQUIVALENT else link.direction
+        key = (link.predicate, direction, link.model, link.pk)
+        if key not in seen:
+            seen.add(key)
+            links.append(link)
+
+    sides = (
+        ("out", {"content_type": ct, "object_id": obj.pk},
+         "object_content_type", "object_object_id"),
+        ("in", {"object_content_type": ct, "object_object_id": obj.pk},
+         "content_type", "object_id"),
+    )  # fmt: skip
+    for direction, mine, other_ct, other_pk in sides:
+        rows = base.filter(**mine)
+        found = []
+        type_ids = rows.order_by().values_list(other_ct, flat=True).distinct()
+        for type_id in list(type_ids):
+            if type_id is None:
+                continue
+            model = ContentType.objects.get_for_id(type_id).model_class()
+            live = _live_rows(model, care_free=care_free)
+            if live is None:
+                continue
+            for pk, prop, target, created, tag in rows.filter(
+                **{other_ct: type_id, f"{other_pk}__in": live.values("pk")}
+            ).values_list(
+                "pk", "asserted_property", other_pk, "created_at", "contributed_by"
+            ):
+                if (tag or "").strip() in TEST_ASSERTION_CONTRIBUTORS:
+                    continue
+                found.append((created, pk, prop.split(".", 1)[1], model, target))
+        found.sort(key=lambda r: (r[0], str(r[1])), reverse=True)
+        for _created, assertion_pk, code, model, target in found:
+            # Deity to deity identifications are one group whichever way stated.
+            side = "out" if code == EQUIVALENT and model is kind.model else direction
+            push(_Link(code, side, model, target, assertion_pk))
+    if kind.model is Deity:
+        for link in _identified_deities(obj, base):
+            push(link)
+    return links
+
+
+def _label(kind: Kind, link: _Link) -> str:
+    if link.predicate == EQUIVALENT and kind.model is Deity and link.model is Deity:
+        return EQUIVALENT_LABEL
+    forward, backward = PREDICATE_LABELS.get(
+        link.predicate, (link.predicate.replace("_", " ").capitalize(),) * 2
+    )
+    return forward if link.direction == "out" else backward
+
+
+def describe_links(
+    kind: Kind, links: list[_Link], *, detail: bool = False
+) -> list[dict[str, Any]]:
+    """The public entries for ``links``, in a fixed number of queries."""
+    wanted: dict[type, set[int]] = {}
+    for link in links:
+        wanted.setdefault(link.model, set()).add(link.pk)
+    refs: dict[type, dict[Any, dict[str, Any]]] = {
+        model: refs_for(model, list(_live_rows(model).filter(pk__in=pks)))
+        for model, pks in wanted.items()
+    }
+    claims = {
+        a.pk: a
+        for a in HeritageAssertion.objects.filter(
+            pk__in=[link.assertion_pk for link in links if link.assertion_pk]
+        ).select_related("source")
+    }
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str]] = set()
-
-    def add(assertion, direction: str, other_ct, other_pk):
-        if not is_curated_assertion(assertion):
-            return
-        other = _published_obj(other_ct, other_pk)
-        if other is None:
-            return
-        if detail and getattr(other, "care_labels", None):
-            return
-        code = assertion.asserted_property.split(".", 1)[1]
-        ref = _ref_for(other)
-        key = (code, direction, ref["id"] or ref["name"])
+    for link in links:
+        ref = refs[link.model].get(link.pk)
+        if ref is None:
+            continue
+        key = (link.predicate, link.direction, ref["id"] or ref["name"])
         if key in seen:
-            return
+            continue
         seen.add(key)
-        forward, backward = PREDICATE_LABELS.get(
-            code, (code.replace("_", " ").capitalize(),) * 2
-        )
+        claim = claims.get(link.assertion_pk)
+        if claim is not None and not is_curated_assertion(claim):
+            continue
         entry = {
-            "predicate": code,
-            "label": forward if direction == "out" else backward,
-            "direction": direction,
+            "predicate": link.predicate,
+            "label": _label(kind, link),
+            "direction": link.direction,
             "target": ref,
-            "source_citation": _text(assertion.source_citation),
+            "source_citation": _text(claim.source_citation) if claim else link.citation,
         }
         if detail:
-            entry["confidence"] = assertion.confidence or "certain"
-            entry["tradition"] = _marks_tradition(assertion)
-            entry["attributed"] = _marks_attribution(assertion)
+            entry["confidence"] = (claim.confidence if claim else "") or "certain"
+            entry["tradition"] = bool(claim) and _marks_tradition(claim)
+            entry["attributed"] = bool(claim) and _marks_attribution(claim)
         out.append(entry)
+    return out
 
-    for a in outgoing.select_related("object_content_type", "source")[:MAX_RELATIONS]:
-        add(a, "out", a.object_content_type, a.object_object_id)
-    for a in incoming.select_related("content_type", "source")[:MAX_RELATIONS]:
-        add(a, "in", a.content_type, a.object_id)
-    return out[:MAX_RELATIONS]
+
+def relation_groups(kind: Kind, links: list[_Link]) -> list[dict[str, Any]]:
+    """How many relations there are of each sort, so nothing is cut off unsaid."""
+    totals: dict[tuple[str, str], dict[str, Any]] = {}
+    for link in links:
+        group = totals.setdefault(
+            (link.predicate, link.direction),
+            {
+                "predicate": link.predicate,
+                "direction": link.direction,
+                "label": _label(kind, link),
+                "total": 0,
+            },
+        )
+        group["total"] += 1
+    return list(totals.values())
+
+
+def _sample(links: list[_Link], limit: int) -> list[_Link]:
+    """At most ``limit`` links, taking turns across groups so none is crowded out."""
+    if len(links) <= limit:
+        return links
+    groups: dict[tuple[str, str], list[int]] = {}
+    for i, link in enumerate(links):
+        groups.setdefault((link.predicate, link.direction), []).append(i)
+    picked: list[int] = []
+    turn = 0
+    while len(picked) < limit:
+        for members in groups.values():
+            if turn < len(members) and len(picked) < limit:
+                picked.append(members[turn])
+        turn += 1
+    return [links[i] for i in sorted(picked)]
+
+
+def relations_for(
+    kind: Kind, obj: Any, *, detail: bool = False
+) -> list[dict[str, Any]]:
+    """Published relations of a record, at most ``MAX_RELATIONS`` of them.
+
+    ``detail=True`` is for story mode: each relation also states its
+    ``confidence`` and whether its source marks it as ``tradition`` or as
+    ``attributed``, and a related record that carries care labels is left out.
+    """
+    links = relation_links(kind, obj, care_free=detail)
+    return describe_links(kind, _sample(links, MAX_RELATIONS), detail=detail)
+
+
+def relation_page(
+    kind: Kind,
+    obj: Any,
+    *,
+    predicate: str = "",
+    direction: str = "",
+    page: int = 1,
+    page_size: int = RELATION_PAGE_SIZE,
+) -> dict[str, Any]:
+    """All of a record's relations, or one group of them, a page at a time."""
+    links = relation_links(kind, obj)
+    chosen = [
+        link
+        for link in links
+        if (not predicate or link.predicate == predicate)
+        and (not direction or link.direction == direction)
+    ]
+    start = (page - 1) * page_size
+    return {
+        "predicate": predicate,
+        "direction": direction,
+        "total": len(chosen),
+        "page": page,
+        "page_size": page_size,
+        "total_pages": max(1, -(-len(chosen) // page_size)),
+        "groups": relation_groups(kind, links),
+        "results": describe_links(kind, chosen[start : start + page_size]),
+    }
+
+
+# ── dated events ─────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class _EventType:
+    key: str
+    model: type
+    label: str
+    #: (column, role shown to readers, end model)
+    links: tuple[tuple[str, str, type], ...]
+    #: (column, role) for columns that hold text or form-written ids.
+    text: tuple[tuple[str, str], ...]
+
+
+EVENT_TYPES: tuple[_EventType, ...] = (
+    _EventType(
+        "production",
+        Production,
+        "Production",
+        (("produced_object", "Made", ArchitecturalStructure),
+         ("took_place_at", "Place", Location)),
+        (("carried_out_by", "Carried out by"),),
+    ),  # fmt: skip
+    _EventType(
+        "consecration",
+        Consecration,
+        "Consecration",
+        (("consecrated_object", "Consecrated", IconographicObject),
+         ("took_place_at", "Place", Location)),
+        (("makes_deity_present", "Deity made present"),
+         ("carried_out_by", "Carried out by")),
+    ),  # fmt: skip
+    _EventType(
+        "enshrinement",
+        Enshrinement,
+        "Enshrinement",
+        (("enshrined_deity", "Deity", Deity),
+         ("enshrined_in_structure", "Enshrined in", ArchitecturalStructure)),
+        (("carried_out_by", "Carried out by"),),
+    ),  # fmt: skip
+    _EventType(
+        "transfer_of_custody",
+        TransferOfCustody,
+        "Transfer of custody",
+        (("transferred_object", "Object", ArchitecturalStructure),
+         ("transferred_to_guthi", "To", Guthi),
+         ("took_place_at", "Place", Location)),
+        (("transferred_from_actor", "From"), ("transferred_to_actor", "To")),
+    ),  # fmt: skip
+)
+
+
+def _event_ids(event: _EventType, kind: Kind, obj: Any, asserted: set[int]) -> set[int]:
+    """Published events of one type that concern ``obj``."""
+    about = Q(pk__in=asserted)
+    for column, _role, model in event.links:
+        if model is kind.model:
+            about |= Q(**{column: obj.pk})
+    return set(
+        _live_rows(event.model, care_free=True)
+        .filter(about)
+        .values_list("pk", flat=True)
+    )
+
+
+def _readable(value: str) -> str:
+    """A text column as written; "" when it only holds row ids."""
+    return "" if re.fullmatch(r"[0-9 ,;]*", value) else value
+
+
+def events_for(kind: Kind, obj: Any) -> tuple[list[dict[str, Any]], int]:
+    """Dated events that concern a record, oldest first, and how many there are.
+
+    An event is tied to a record by its own foreign keys or by an accepted
+    assertion. The event, and every record it names, pass the publication gate
+    and carry no care labels.
+    """
+    ct = _content_type(kind.model)
+    base = relation_assertions().exclude(
+        contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
+    )
+    types = {_content_type(e.model).pk: e for e in EVENT_TYPES}
+    asserted: dict[str, set[int]] = {}
+    for type_id, pk in base.filter(
+        content_type__in=list(types), object_content_type=ct, object_object_id=obj.pk
+    ).values_list("content_type", "object_id"):
+        asserted.setdefault(types[type_id].key, set()).add(pk)
+    for type_id, pk in base.filter(
+        content_type=ct, object_id=obj.pk, object_content_type__in=list(types)
+    ).values_list("object_content_type", "object_object_id"):
+        asserted.setdefault(types[type_id].key, set()).add(pk)
+
+    found: list[tuple[str, str, _EventType, Any]] = []
+    for event in EVENT_TYPES:
+        columns = any(model is kind.model for _c, _r, model in event.links)
+        if not columns and event.key not in asserted:
+            continue
+        ids = _event_ids(event, kind, obj, asserted.get(event.key, set()))
+        for pk, earliest, latest in event.model.objects.filter(pk__in=ids).values_list(
+            "pk", "date_earliest", "date_latest"
+        ):
+            found.append((_text(earliest) or _text(latest), pk, event, None))
+    total = len(found)
+    if not total:
+        return [], 0
+    # Dated events first, in year order; the rest keep a stable order.
+    found.sort(key=lambda f: (_year(f[0]) is None, _year(f[0]) or 0, f[2].key, f[1]))
+    found = found[:MAX_EVENTS]
+
+    rows: dict[tuple[str, int], Any] = {}
+    ends: dict[type, set[int]] = {}
+    for event in EVENT_TYPES:
+        pks = [f[1] for f in found if f[2] is event]
+        if not pks:
+            continue
+        for row in event.model.objects.filter(pk__in=pks).select_related("source"):
+            rows[(event.key, row.pk)] = row
+            for column, _role, model in event.links:
+                if target := getattr(row, f"{column}_id"):
+                    ends.setdefault(model, set()).add(target)
+            made = _exact_ids(getattr(row, "makes_deity_present", ""), Deity, "deity")
+            if made:
+                ends.setdefault(Deity, set()).update(made)
+    refs = {
+        model: refs_for(
+            model, list(_live_rows(model, care_free=True).filter(pk__in=pks))
+        )
+        for model, pks in ends.items()
+    }
+
+    def part(role: str, ref: dict[str, Any] | None = None, name: str = "") -> dict:
+        return {
+            "role": role,
+            "name": ref["name"] if ref else name,
+            "id": ref["id"] if ref and ref["linkable"] else "",
+            "category": ref["category"] if ref else None,
+        }
+
+    out = []
+    for _date, pk, event, _ in found:
+        row = rows[(event.key, pk)]
+        parts = []
+        for column, role, model in event.links:
+            target = getattr(row, f"{column}_id")
+            # The record being read is not repeated inside its own entry.
+            if not target or (model is kind.model and target == obj.pk):
+                continue
+            if ref := refs[model].get(target):
+                parts.append(part(role, ref))
+        for column, role in event.text:
+            value = _text(getattr(row, column))
+            if not value:
+                continue
+            if column == "makes_deity_present":
+                named = [
+                    refs[Deity][i]
+                    for i in sorted(_exact_ids(value, Deity, "deity"))
+                    if i in refs.get(Deity, {})
+                    and not (kind.model is Deity and i == obj.pk)
+                ]
+                if named:
+                    parts += [part(role, ref) for ref in named]
+                    continue
+            if _readable(value):
+                parts.append(part(role, name=value))
+        earliest = format_edtf(_text(row.date_earliest))
+        latest = format_edtf(_text(row.date_latest))
+        source = getattr(row, "source", None)
+        out.append(
+            {
+                "type": event.key,
+                "label": event.label,
+                "name": _text(row.name),
+                "date": " to ".join(dict.fromkeys(d for d in (earliest, latest) if d)),
+                "date_earliest": earliest,
+                "date_latest": latest,
+                "parts": parts,
+                "source_citation": _text(row.source_citation)
+                or (_text(source.citation) if source else ""),
+            }
+        )
+    return out, total
+
+
+def _year(date: str) -> int | None:
+    m = re.match(r"\s*(-?)(\d{1,4})", date)
+    return (-1 if m[1] else 1) * int(m[2]) if m else None
 
 
 # ── sources ──────────────────────────────────────────────────────────────
@@ -1018,11 +1614,17 @@ def facts(kind: Kind, obj: Any) -> list[dict[str, str]]:
     out = []
     for field, label in kind.facts:
         value = _text(getattr(obj, field, ""))
-        if not value or value == UNSPECIFIED:
+        if not value or value == UNSPECIFIED or not kind.states(obj, field):
             continue
         if "date" in field or field == "construction_date":
             value = format_edtf(value)
-        elif field.endswith("_type") or field in ("existence_status", "condition"):
+        elif field.endswith("_type") or field in (
+            "type",
+            "current_status",
+            "recurrence",
+            "existence_status",
+            "condition",
+        ):
             value = value.replace("_", " ").replace("-", " ").capitalize()
         out.append({"label": label, "value": value})
     return out
@@ -1137,6 +1739,8 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
     if dbpedia:
         external["dbpedia"] = dbpedia
         external["wikipedia"] = wikipedia_url(dbpedia)
+    links = relation_links(kind, obj)
+    events, events_total = events_for(kind, obj)
     return {
         **base,
         "translations": translations_of(obj),
@@ -1145,7 +1749,12 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
         "facts": facts(kind, obj),
         "coordinates": coordinates(obj),
         "media": media_items(obj),
-        "relations": relations_for(kind, obj),
+        "relations": describe_links(kind, _sample(links, MAX_RELATIONS)),
+        # Totals per sort of relation; the rest are under ``…/relations/``.
+        "relation_groups": relation_groups(kind, links),
+        # Productions, consecrations, enshrinements and custody transfers.
+        "events": events,
+        "events_total": events_total,
         "sources": sources_for(obj),
         "field_provenance": field_provenance(obj),
         "ontology": {

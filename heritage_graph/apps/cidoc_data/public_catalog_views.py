@@ -252,6 +252,54 @@ def public_record(request, ref: str):
 
 
 @extend_schema(
+    operation_id="public_record_relations",
+    summary="All of one record's relations, a page at a time",
+    description=(
+        "A record lists at most 60 relations; ``relation_groups`` says how many "
+        "there are of each sort. This pages through all of them, or one group."
+    ),
+    parameters=[
+        OpenApiParameter("predicate", str, description="Only this predicate code."),
+        OpenApiParameter("direction", str, description="out or in; omit for both."),
+        OpenApiParameter("page", int),
+        OpenApiParameter(
+            "page_size",
+            int,
+            description=(
+                f"Default {cat.RELATION_PAGE_SIZE}, "
+                f"maximum {cat.MAX_RELATION_PAGE_SIZE}."
+            ),
+        ),
+    ],
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_record_relations(request, ref: str):
+    direction = (request.GET.get("direction") or "").strip()
+    if direction not in ("", "in", "out"):
+        return Response({"error": "direction must be 'in' or 'out'."}, status=400)
+    page = _int(request, "page", 1)
+    size = _int(request, "page_size", cat.RELATION_PAGE_SIZE)
+    if page is None or size is None:
+        return Response({"error": "page and page_size must be integers."}, status=400)
+    found = cat.resolve(ref)
+    if found is None:
+        return Response({"error": "Record not found."}, status=404)
+    kind, obj = found
+    qid = cat.qids_for(kind.model, [obj.pk]).get(str(obj.pk))
+    payload = cat.relation_page(
+        kind,
+        obj,
+        predicate=(request.GET.get("predicate") or "").strip(),
+        direction=direction,
+        page=max(1, page),
+        page_size=min(max(1, size), cat.MAX_RELATION_PAGE_SIZE),
+    )
+    return Response({"id": cat.public_id(kind, obj.pk, qid), **payload})
+
+
+@extend_schema(
     operation_id="public_record_versions",
     summary="Published versions of one record, newest first",
 )
