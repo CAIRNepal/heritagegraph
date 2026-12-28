@@ -99,6 +99,11 @@ export interface ApiSource {
   removal_reason: string;
 }
 
+/** A card with what it shares with the record that was asked about. */
+export type ApiRelatedRecord = ApiCard & {
+  because: { kind: "deity" | "festival" | "location" | "tradition"; id: string; name: string }[];
+};
+
 export interface ApiRelation {
   predicate: string;
   label: string;
@@ -385,6 +390,15 @@ export function fetchCatalogRecord(id: string, version?: number): Promise<ApiRec
     ? `${BASE}${encodeURIComponent(id)}/versions/${version}/`
     : `${BASE}${encodeURIComponent(id)}/`;
   return request<ApiRecord>(path, new URLSearchParams(), version ? `${id} version ${version}` : id);
+}
+
+/** Records sharing a deity, festival, place or tradition with this one. */
+export function fetchCatalogRelated(id: string): Promise<{ id: string; results: ApiRelatedRecord[] }> {
+  return request<{ id: string; results: ApiRelatedRecord[] }>(
+    `${BASE}${encodeURIComponent(id)}/related/`,
+    new URLSearchParams(),
+    `${id} related`,
+  );
 }
 
 /** Every published version of a record, newest first. */

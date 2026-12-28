@@ -77,7 +77,14 @@ export interface NearbyRecord {
   image?: MediaItem;
 }
 
+export type SharedKind = "deity" | "festival" | "location" | "tradition";
+
+/** A card with the records it shares with the one being read. */
+export type RelatedRecord = RecordCard & { because: { kind: SharedKind; slug: string; name: string }[] };
+
 export interface RecordSource {
+  /** Records sharing a deity, festival, place or tradition, most shared first. */
+  relatedBecause(id: string): Promise<RelatedRecord[]>;
   /** With `version`, the record as published in that version (undefined when it does not exist). */
   get(id: string, version?: number): Promise<HeritageRecord | undefined>;
   /** Published versions, newest first; empty when the record has none or does not exist. */

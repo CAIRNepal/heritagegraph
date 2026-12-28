@@ -1,4 +1,4 @@
-import type { ApiCard, ApiImage, ApiRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
+import type { ApiCard, ApiImage, ApiRecord, ApiRelatedRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
 import { PUBLIC_API_URL } from "@/lib/config";
 import {
   isHeritageCategory,
@@ -19,6 +19,7 @@ import {
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/heritage-record";
+import type { RelatedRecord } from "@/lib/record-source";
 
 /**
  * Backend payload -> the types the pages render. Pure, so it is tested without a network.
@@ -84,6 +85,13 @@ export function toCard(api: ApiCard): RecordCard {
     location: api.location,
     country: (api.country ?? "").toUpperCase(),
     image: api.image ? toMedia(api.image, api.name, 0) : undefined,
+  };
+}
+
+export function toRelated(api: ApiRelatedRecord): RelatedRecord {
+  return {
+    ...toCard(api),
+    because: api.because.map(({ kind, id, name }) => ({ kind, slug: id, name })),
   };
 }
 

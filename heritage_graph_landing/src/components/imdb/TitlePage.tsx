@@ -16,13 +16,14 @@ import {
   HelpImprove,
   VisitorsAlsoExplored,
 } from "@/components/imdb/sections/ContextSection";
+import { RelatedBecause } from "@/components/imdb/sections/RelatedBecause";
 import { SectionFrame } from "@/components/imdb/RecordSectionFrame";
 import { T } from "@/components/T";
 import { WhereSection } from "@/components/imdb/sections/WhereSection";
 import type { HeritageRecord, RecordCard, RecordVersion } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
-import type { NearbyRecord } from "@/lib/record-source";
+import type { NearbyRecord, RelatedRecord } from "@/lib/record-source";
 import { placeOf } from "@/lib/record-insights";
 
 interface RowsProps {
@@ -127,6 +128,8 @@ function SectionBody({ section, record }: SectionBodyProps) {
 interface TitlePageProps {
   record: HeritageRecord;
   picks: RecordCard[];
+  /** Records sharing something with this one; they take the place of the picks. */
+  because?: RelatedRecord[];
   /** Other records related to the place this one is in, for "Where it is". */
   nearby?: { place: string; records: NearbyRecord[] };
   /** Published versions, newest first. */
@@ -135,7 +138,7 @@ interface TitlePageProps {
   related?: RelatedSearch;
 }
 
-export function TitlePage({ record, picks, nearby, versions = [], related }: TitlePageProps) {
+export function TitlePage({ record, picks, because = [], nearby, versions = [], related }: TitlePageProps) {
   const layout = buildPageLayout(record);
   const hasWhere = Boolean(record.coordinates || placeOf(record));
   // "Where it is" follows the overview (when there is one) and leads otherwise.
@@ -162,7 +165,7 @@ export function TitlePage({ record, picks, nearby, versions = [], related }: Tit
             <SectionBody key={s.key} section={s} record={record} />
           ))}
 
-          <VisitorsAlsoExplored picks={picks} />
+          {because.length > 0 ? <RelatedBecause records={because} /> : <VisitorsAlsoExplored picks={picks} />}
           <HelpImprove name={record.name} recordRef={record.ref} />
         </div>
 

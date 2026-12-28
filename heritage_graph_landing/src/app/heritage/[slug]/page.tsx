@@ -66,23 +66,28 @@ export default async function HeritageRecordPage({ params }: PageProps) {
 
   // "Also recorded in X" comes from relations to X, never from a text search for its name.
   const place = containingPlace(record);
-  const [related, more, samePlace, versions] = await Promise.all([
+  const [related, more, samePlace, versions, shared] = await Promise.all([
     relatedSearch(record, recordSource),
     recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
     place ? recordSource.atPlace(place.slug, { exclude: record.slug }).catch(() => []) : Promise.resolve([]),
     // The history list is a convenience; its failure must not take the page down.
     record.version ? recordSource.versions(record.slug).catch(() => []) : Promise.resolve([]),
+    recordSource.relatedBecause(record.slug).catch(() => []),
   ]);
   const nearby = place && samePlace.length ? { place: place.name, records: samePlace } : undefined;
   const near = new Set(samePlace.map((r) => r.slug));
   const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug)).slice(0, 3);
+  // "Where it is" already lists the neighbours: sharing only that place says nothing new.
+  const because = shared.filter(
+    (r) => !near.has(r.slug) || r.because.some((s) => s.slug !== place?.slug),
+  );
 
   return (
     <>
       {recordJsonLd(record, SITE_URL).map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />
       ))}
-      <TitlePage record={record} picks={picks} nearby={nearby} versions={versions} related={related} />
+      <TitlePage record={record} picks={picks} because={because} nearby={nearby} versions={versions} related={related} />
     </>
   );
 }

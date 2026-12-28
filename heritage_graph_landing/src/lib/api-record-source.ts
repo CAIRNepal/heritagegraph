@@ -4,11 +4,12 @@ import {
   CatalogNotFoundError,
   fetchCatalogList,
   fetchCatalogRecord,
+  fetchCatalogRelated,
   fetchCatalogRelations,
   fetchCatalogSuggest,
   fetchCatalogVersions,
 } from "@/lib/catalog-api";
-import { toCard, toRecord, toRelation, toVersion } from "@/lib/catalog-mapping";
+import { toCard, toRecord, toRelated, toRelation, toVersion } from "@/lib/catalog-mapping";
 import { CATEGORIES_IN_ORDER, isRecordId, LOCATION_PREDICATES, type HeritageCategory } from "@/lib/heritage-record";
 import type { BrowseFacets, BrowseResult, NearbyRecord, RecordSource } from "@/lib/record-source";
 
@@ -52,6 +53,17 @@ export const apiRecordSource: RecordSource = {
       return toRecord(await fetchCatalogRecord(id, version));
     } catch (e) {
       if (e instanceof CatalogNotFoundError) return undefined;
+      throw e;
+    }
+  },
+
+  async relatedBecause(id) {
+    if (!isRecordId(id)) return [];
+    try {
+      return (await fetchCatalogRelated(id)).results.map(toRelated);
+    } catch (e) {
+      // A backend without the route answers 404, and so does a record that is gone.
+      if (e instanceof CatalogNotFoundError) return [];
       throw e;
     }
   },
