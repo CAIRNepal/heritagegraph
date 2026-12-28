@@ -7,6 +7,7 @@ import json
 from apps.cidoc_data.models import ArchitecturalStructure, DataSource
 from apps.cidoc_data.test_catalog_ontology_kinds import PUBLIC, Base, claim
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.utils import timezone
 
 
@@ -92,3 +93,27 @@ class RelationEvidenceTest(Base):
         ):
             if len(private) > 6:
                 self.assertNotIn(private, body)
+
+    def test_a_source_that_is_not_public_is_not_named(self):
+        for tier in ("org_only", "community_only", "sensitive_indigenous", "restricted"):
+            DataSource.objects.filter(pk=self.source.pk).update(access_tier=tier)
+            ArchitecturalStructure.objects.filter(pk=self.subject.pk).update(
+                source=self.source
+            )
+            cache.clear()
+            record = self.record(f"hg-structure-{self.subject.pk}")
+            evidence = next(
+                r for r in record["relations"] if r["target"]["name"] == "Test Other Temple"
+            )["evidence"]
+            self.assertEqual(evidence, {"confidence": "uncertain", "source": None}, tier)
+            body = json.dumps(record)
+            for private in ("Test Survey Book", "Test citation, p. 1", "test-book"):
+                self.assertNotIn(private, body, tier)
+
+    def test_a_source_address_that_is_not_a_web_address_is_dropped(self):
+        DataSource.objects.filter(pk=self.source.pk).update(url="javascript:alert(1)")
+        ArchitecturalStructure.objects.filter(pk=self.subject.pk).update(
+            source=self.source
+        )
+        record = self.record(f"hg-structure-{self.subject.pk}")
+        self.assertNotIn("javascript:", json.dumps(record))

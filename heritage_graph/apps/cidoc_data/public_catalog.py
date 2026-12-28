@@ -1183,6 +1183,7 @@ def _identified_deities(deity: Any, base) -> tuple[list[_Link], set[int]]:
             "syncretic_type",
             "source_citation",
             "source__citation",
+            "source__access_tier",
         )
     )
     if not rows:
@@ -1198,7 +1199,9 @@ def _identified_deities(deity: Any, base) -> tuple[list[_Link], set[int]]:
     ).values_list("object_id", "asserted_property", "object_object_id"):
         stated.setdefault((row_pk, predicate.split(".", 1)[1]), set()).add(deity_pk)
     found: list[tuple[int, _Link]] = []
-    for pk, subject, equivalent, kind, citation, source_citation in rows:
+    for pk, subject, equivalent, kind, citation, source_citation, tier in rows:
+        if tier != "public":
+            source_citation = ""
         first = _exact_ids(subject, Deity, "deity") | stated.get(
             (pk, "assigned_to_deity"), set()
         )
@@ -1344,18 +1347,30 @@ def _label(kind: Kind, link: _Link) -> str:
     return forward if link.direction == "out" else backward
 
 
+def public_source(row: Any) -> Any | None:
+    """``row``'s registered source, only when anyone may see it."""
+    src = getattr(row, "source", None)
+    return src if src is not None and src.access_tier == "public" else None
+
+
+def web_url(value: Any) -> str:
+    """``value`` when it is a web address, else "": nothing else is ever linked."""
+    url = _text(value)
+    return url if url.lower().startswith(("http://", "https://")) else ""
+
+
 def _evidence(claim: Any) -> dict[str, Any] | None:
     """What a claim holds in support of a relation: never who made or reviewed it."""
     if claim is None:
         return None
-    src = claim.source
+    src = public_source(claim)
     source = None
     if src is not None:
         removed = bool(src.removed_at)
         source = {
             "name": _text(src.name),
             "citation": _text(src.citation),
-            "url": "" if removed else _text(src.url),
+            "url": "" if removed else web_url(src.url),
             "removed": removed,
         }
     if not (claim.confidence or source):
@@ -1680,7 +1695,7 @@ def events_for(kind: Kind, obj: Any) -> tuple[list[dict[str, Any]], int]:
                 parts.append(part(role, name=value))
         earliest = format_edtf(_text(row.date_earliest))
         latest = format_edtf(_text(row.date_latest))
-        source = getattr(row, "source", None)
+        source = public_source(row)
         out.append(
             {
                 "type": event.key,
@@ -1731,7 +1746,7 @@ def source_entry(src: Any) -> dict[str, Any]:
         "id": str(src.pk),
         "name": _text(src.name),
         "citation": _text(src.citation),
-        "url": "" if removed else _text(getattr(src, "url", "")),
+        "url": "" if removed else web_url(getattr(src, "url", "")),
         "author": _text(getattr(src, "author", "")),
         "year": _text(getattr(src, "publication_year", "")),
         "source_type": _text(src.get_source_type_display()) if src.source_type else "",
@@ -1765,7 +1780,7 @@ def inline_source_entry(citation: str) -> dict[str, Any]:
 
 def sources_for(obj: Any) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    src = getattr(obj, "source", None)
+    src = public_source(obj)
     if src is not None:
         out.append(source_entry(src))
     citation = _text(getattr(obj, "source_citation", ""))
@@ -1872,7 +1887,10 @@ def licence_text(obj: Any) -> str:
     iri = _text(getattr(src, "license_iri", "")) if src is not None else ""
     if not iri:
         return DEFAULT_LICENCE
-    return f"Record data: {licence_label(iri)} ({_text(src.datacite_publisher) or _text(src.name)}). Images carry their own licences."
+    named = src.access_tier == "public" and _text(src.name)
+    holder = _text(src.datacite_publisher) or named
+    credit = f" ({holder})" if holder else ""
+    return f"Record data: {licence_label(iri)}{credit}. Images carry their own licences."
 
 
 def _version_entry(version: Any) -> dict[str, Any]:
