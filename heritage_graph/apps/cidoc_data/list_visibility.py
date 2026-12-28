@@ -22,7 +22,11 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from apps.cidoc_data.publication_policy import PUBLISHED_STATUSES, is_private_model
+from apps.cidoc_data.publication_policy import (
+    PUBLISHED_STATUSES,
+    is_private_model,
+    withheld_property_q,
+)
 from django.apps import apps as django_apps
 from django.db.models import Q, QuerySet
 
@@ -204,6 +208,8 @@ def apply_assertion_read_visibility(
       (their own unpublished record's working state).
     - Anonymous: accepted only. Pending and rejected claims never leave the
       API for the public.
+    - Claims on a withheld predicate (``publication_policy.WITHHELD_SLOTS``)
+      reach only their contributor, reviewers and staff.
 
     The moderation gate is deliberately not inside
     :func:`apply_assertion_visibility` (end visibility only): cluster
@@ -216,9 +222,12 @@ def apply_assertion_read_visibility(
     queryset = apply_assertion_visibility(queryset, user_or_request)
     accepted = Q(reconciliation_status="accepted")
     if not is_auth:
-        return queryset.filter(accepted)
+        return queryset.filter(accepted).exclude(withheld_property_q())
     user = getattr(user_or_request, "user", user_or_request)
     owners = {v for v in (username, getattr(user, "email", None)) if v}
+    queryset = queryset.exclude(
+        withheld_property_q() & ~Q(contributed_by__in=owners)
+    )
     both_ends_public = _end_visible_q("content_type", "object_id", None) & (
         _end_visible_q("object_content_type", "object_object_id", None)
     )

@@ -68,6 +68,25 @@ def resource_uri_for_object_assertion(assertion: Any) -> str | None:
     return resource_uri_for_instance(inst) if inst else None
 
 
+def _withheld_predicate_uris() -> set[str]:
+    """Every IRI a withheld slot has been projected under."""
+    from apps.cidoc_data.publication_policy import WITHHELD_SLOTS
+    from apps.graph.kg_engine.uris import (
+        legacy_property_predicate_uri,
+        relationship_predicate_uri,
+    )
+
+    out: set[str] = set()
+    for slot in WITHHELD_SLOTS:
+        first, *rest = slot.split("_")
+        for name in (slot, first + "".join(w.capitalize() for w in rest)):
+            out.add(relationship_predicate_uri(name))
+            out.add(HG + name)
+            out.add(legacy_property_predicate_uri(name))
+            out.add(legacy_property_predicate_uri(f"relationship.{name}"))
+    return out
+
+
 def _event_graphs(assertion: Any) -> set[str]:
     """The named graphs an assertion's event node may be written to."""
     graphs = {GraphPartition.ASSERTION.uri(suffix=str(assertion.pk))}
@@ -650,15 +669,18 @@ class KnowledgeGraphEngine:
         return count
 
     def purge_private_references(self) -> None:
-        """Take private records out of every graph, not only the public one.
+        """Take private records and withheld claims out of every graph.
 
         Earlier projections, project and dataset graphs and queued inserts can
-        all still name them.
+        all still carry them.
         """
         from django.apps import apps as django_apps
 
         from apps.cidoc_data.models import HeritageAssertion
-        from apps.cidoc_data.publication_policy import is_private_model
+        from apps.cidoc_data.publication_policy import (
+            is_private_model,
+            withheld_property_q,
+        )
         from apps.graph.kg_engine.uris import cultural_entity_uri
         from apps.graph.models import RDFSyncOutbox
         from apps.heritage_data.permissions import private_entities
@@ -667,7 +689,7 @@ class KnowledgeGraphEngine:
             cultural_entity_uri(entity_id)
             for entity_id in private_entities().values_list("entity_id", flat=True)
         }
-        ends = Q(pk__in=[])
+        ends = withheld_property_q()
         for model in django_apps.get_app_config("cidoc_data").get_models():
             if not is_private_model(model):
                 continue
@@ -684,13 +706,18 @@ class KnowledgeGraphEngine:
             ):
                 self.store.clear_named_graph(partition.uri(suffix=str(pk)))
 
-        for iri in sorted(iris):
-            for pattern in (f"<{iri}> ?p ?o", f"?s ?p <{iri}>"):
-                for where in (f"GRAPH ?g {{ {pattern} . }}", f"{pattern} ."):
-                    if not self.store.update(f"DELETE WHERE {{ {where} }}\n"):
-                        raise RuntimeError(
-                            "Could not remove private records from the graph."
-                        )
+        predicates = _withheld_predicate_uris()
+        patterns = [
+            pattern
+            for iri in sorted(iris)
+            for pattern in (f"<{iri}> ?p ?o", f"?s ?p <{iri}>")
+        ] + [f"?s <{predicate}> ?o" for predicate in sorted(predicates)]
+        for pattern in patterns:
+            for where in (f"GRAPH ?g {{ {pattern} . }}", f"{pattern} ."):
+                if not self.store.update(f"DELETE WHERE {{ {where} }}\n"):
+                    raise RuntimeError(
+                        "Could not remove private records from the graph."
+                    )
 
         queued = RDFSyncOutbox.objects.filter(
             processed_at__isnull=True,
@@ -698,7 +725,7 @@ class KnowledgeGraphEngine:
         )
         for row in queued.iterator():
             body = row.payload.get("ntriples") or ""
-            if any(f"<{iri}>" in body for iri in iris):
+            if any(f"<{iri}>" in body for iri in iris | predicates):
                 row.processed_at = timezone.now()
                 row.last_error = "Not replayed: names a private record."
                 row.save(update_fields=["processed_at", "last_error"])
