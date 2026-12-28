@@ -182,7 +182,7 @@ function PlaceNames({ frame, clusters }: { frame: MapFrame; clusters: ApiMapClus
           <span
             style={p.lift ? { top: p.lift } : undefined}
             className={cn(
-              "absolute leading-4 whitespace-nowrap",
+              "map-halo absolute leading-4 whitespace-nowrap",
               p.side === "right" && "-top-2 left-2",
               p.side === "left" && "-top-2 right-2",
               p.lift !== 0 && "left-0 -translate-x-1/2 -translate-y-1/2",

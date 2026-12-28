@@ -54,6 +54,8 @@ describe("a map over two countries", () => {
   it("names towns for reference, and says where a view without one is", () => {
     draw();
     expect(screen.getByText("Kathmandu")).toBeTruthy();
+    // Legible over borders and grid lines.
+    expect(screen.getByText("Kathmandu").closest("span.map-halo")).toBeTruthy();
     cleanup();
     draw({
       narrowed: true,
