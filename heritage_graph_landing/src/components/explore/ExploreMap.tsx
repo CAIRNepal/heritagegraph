@@ -1,13 +1,18 @@
 import Link from "next/link";
+import { Labelled } from "@/app/explore/explore-labels";
+import { MapEffects, NearestTown } from "@/components/explore/MapClient";
 import { HgIcon } from "@/components/hg-icon";
 import { N } from "@/components/N";
 import { T } from "@/components/T";
 import type { ApiMap, ApiMapCluster } from "@/lib/catalog-api";
 import { CATEGORY_ICON } from "@/lib/category-icons";
 import { isHeritageCategory } from "@/lib/heritage-record";
-import { mapFrame } from "@/lib/map-frame";
+import { countryName } from "@/lib/countries";
+import { mapFrame, type MapFrame } from "@/lib/map-frame";
+import { placeLabels, type PlaceLabel } from "@/lib/map-labels";
 import { NEPAL_OUTLINE } from "@/lib/nepal-outline";
-import { KATHMANDU } from "@/lib/record-insights";
+import { TURKEY_OUTLINE } from "@/lib/turkey-outline";
+import { cn } from "@/lib/utils";
 
 interface ExploreMapProps {
   map: ApiMap;
@@ -15,37 +20,42 @@ interface ExploreMapProps {
   listHref: string;
   /** This map looking at one area, or at everything for none. */
   areaHref: (bbox?: string) => string;
-  /** Whether the map is looking at one area. */
+  /** Whether the reader chose the area shown. */
   narrowed: boolean;
+  /** The area asked for, ``west,south,east,north``; none for everything. */
+  area?: string;
 }
 
+/** Frame units to the screen pixel: the narrowest phone, and a wider screen. */
+const PHONE = 800 / 320;
+const DESKTOP = 800 / 720;
+
 const MARKER =
-  "absolute flex size-7 sm:size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-medium tabular-nums focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground hover:z-10";
+  "absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-medium tabular-nums focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground hover:z-10";
 
 /**
  * The current results on a plain drawn map: no tiles, no script and no
  * third-party request. Every marker is a link, so it works from the keyboard;
  * records close together share a marker that opens the area around them.
  */
-export function ExploreMap({ map, listHref, areaHref, narrowed }: ExploreMapProps) {
-  const frame = map.bbox ? mapFrame(map.bbox) : undefined;
+export function ExploreMap({ map, listHref, areaHref, narrowed, area }: ExploreMapProps) {
+  const frame = map.bbox ? mapFrame(map.bbox, Boolean(area)) : undefined;
   const stacks = map.clusters.filter((c) => c.records && c.count > 1);
-  const kathmandu = frame?.at(KATHMANDU.lng, KATHMANDU.lat);
-  // The name is left out where a marker would sit on it.
-  const covered =
-    kathmandu &&
-    map.clusters.some((c) => {
-      const [x, y] = frame!.at(c.lng, c.lat);
-      return Math.abs(y - kathmandu[1]) < 30 && x > kathmandu[0] - 30 && x < kathmandu[0] + 130;
-    });
+  const inView = map.clusters.reduce((n, c) => n + c.count, 0);
+  const countries = map.countries ?? [];
 
   return (
-    <div>
+    <div data-explore-map>
+      <MapEffects area={area} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b py-2 text-sm text-muted-foreground">
         <p aria-live="polite" className="flex items-center gap-2">
           <HgIcon name="map" size={18} />
           <span>
-            <T k="explore.map.mapped" values={{ count: map.mapped }} />
+            {area ? (
+              <T k="explore.map.inView" values={{ shown: inView, count: map.mapped }} />
+            ) : (
+              <T k="explore.map.mapped" values={{ count: map.mapped }} />
+            )}
             {map.not_mapped > 0 && (
               <>
                 {" · "}
@@ -59,35 +69,51 @@ export function ExploreMap({ map, listHref, areaHref, narrowed }: ExploreMapProp
         </Link>
       </div>
 
-      {!frame || map.clusters.length === 0 ? (
+      {countries.length > 1 && (
+        <Labelled as="nav" labelKey="explore.map.area" className="mt-3 flex w-fit max-w-full flex-wrap border">
+          {[...countries, { code: "", mapped: map.mapped, bbox: map.extent ?? "" }].map((c) => (
+            <Link
+              key={c.code || "all"}
+              href={`${areaHref(c.bbox)}#results`}
+              aria-current={c.bbox === area ? "true" : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-2 px-4 text-sm",
+                c.bbox === area ? "bg-primary-fill text-primary-fill-foreground" : "hover:bg-surface-high",
+              )}
+            >
+              {c.code ? countryName(c.code) : <T k="explore.map.allCountries" />}
+              <span className="tabular-nums">
+                <N value={c.mapped} />
+              </span>
+            </Link>
+          ))}
+        </Labelled>
+      )}
+
+      {narrowed && map.bbox && <NearestTown lng={(map.bbox[0] + map.bbox[2]) / 2} lat={(map.bbox[1] + map.bbox[3]) / 2} />}
+
+      {!frame || (map.clusters.length === 0 && !narrowed) ? (
         <p className="mt-4 border bg-surface-low p-8 text-center">
           <T k="explore.map.none" />
         </p>
       ) : (
-        <div className="relative mt-4 aspect-[4/3] w-full overflow-hidden border bg-surface-low">
+        <div data-map-frame className="relative mt-4 aspect-[4/3] w-full overflow-hidden border bg-surface-low">
           <svg viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden className="absolute inset-0 size-full">
-            <polygon
-              points={NEPAL_OUTLINE.map(([lng, lat]) => frame.at(lng, lat).join(",")).join(" ")}
-              className="fill-surface-high stroke-outline"
-              strokeWidth={1.5}
-              strokeLinejoin="round"
-            />
+            {[NEPAL_OUTLINE, ...TURKEY_OUTLINE].map((ring, i) => (
+              <polygon
+                key={i}
+                points={ring.map(([lng, lat]) => frame.at(lng, lat).join(",")).join(" ")}
+                className="fill-surface-high stroke-outline"
+                strokeWidth={1.5}
+                strokeLinejoin="round"
+              />
+            ))}
             {frame.meridians.map((x) => (
               <line key={`x${x}`} x1={x} x2={x} y1={0} y2={frame.height} className="stroke-outline/30" />
             ))}
             {frame.parallels.map((y) => (
               <line key={`y${y}`} y1={y} y2={y} x1={0} x2={frame.width} className="stroke-outline/30" />
             ))}
-            {kathmandu && (
-              <g className="fill-muted-foreground">
-                <rect x={kathmandu[0] - 4} y={kathmandu[1] - 4} width={8} height={8} />
-                {!covered && (
-                  <text x={kathmandu[0] + 10} y={kathmandu[1] + 6} className="text-[18px]">
-                    <T k="explore.map.kathmandu" />
-                  </text>
-                )}
-              </g>
-            )}
             <g className="fill-foreground stroke-foreground">
               <line x1={16} x2={16 + frame.scale.width} y1={frame.height - 16} y2={frame.height - 16} strokeWidth={3} />
               <text x={16} y={frame.height - 24} stroke="none" className="text-[18px]">
@@ -95,6 +121,7 @@ export function ExploreMap({ map, listHref, areaHref, narrowed }: ExploreMapProp
               </text>
             </g>
           </svg>
+          <PlaceNames frame={frame} clusters={map.clusters} />
           <ul className="contents">
             {map.clusters.map((c) => (
               <Marker key={`${c.lat},${c.lng}`} cluster={c} position={frame.percent(c.lng, c.lat)} areaHref={areaHref} />
@@ -127,6 +154,37 @@ export function ExploreMap({ map, listHref, areaHref, narrowed }: ExploreMapProp
         </section>
       ))}
     </div>
+  );
+}
+
+/** Town names for reference, placed clear of the markers at each screen size. */
+function PlaceNames({ frame, clusters }: { frame: MapFrame; clusters: ApiMapCluster[] }) {
+  const markers = clusters.map((c) => frame.at(c.lng, c.lat));
+  const phone = placeLabels(frame, markers, PHONE);
+  const desktop = placeLabels(frame, markers, DESKTOP);
+  const id = (p: PlaceLabel) => `${p.key}-${p.side}`;
+  const onPhone = new Set(phone.map(id));
+  const onDesktop = new Set(desktop.map(id));
+  const all = [...desktop, ...phone.filter((p) => !onDesktop.has(id(p)))];
+  return (
+    <ul className="pointer-events-none contents" aria-hidden>
+      {all.map((p) => (
+        <li
+          key={id(p)}
+          style={{ left: `${(p.x / frame.width) * 100}%`, top: `${(p.y / frame.height) * 100}%` }}
+          className={cn(
+            "pointer-events-none absolute size-0 text-xs text-muted-foreground",
+            !onDesktop.has(id(p)) && "sm:hidden",
+            !onPhone.has(id(p)) && "max-sm:hidden",
+          )}
+        >
+          <span className="absolute -left-1 -top-1 size-2 bg-muted-foreground" />
+          <span className={cn("absolute -top-2 leading-4 whitespace-nowrap", p.side === "right" ? "left-2" : "right-2")}>
+            <T k={`explore.map.places.${p.key}`} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

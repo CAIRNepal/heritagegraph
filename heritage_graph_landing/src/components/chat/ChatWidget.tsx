@@ -559,6 +559,7 @@ export function ChatWidget() {
 
       <button
         ref={launcherRef}
+        data-chat-launcher
         type="button"
         aria-label={open ? t("launcher.close") : t("launcher.open")}
         onClick={() => (open ? close() : setOpen(true))}

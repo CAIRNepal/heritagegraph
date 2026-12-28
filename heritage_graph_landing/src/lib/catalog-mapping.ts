@@ -34,7 +34,8 @@ function category(value: string | null | undefined): HeritageCategory {
 
 export function humanize(value: string): string {
   // Class names ("DhungeDhara") read as words; the backend's labels do the same.
-  const s = value.replace(/([a-z])(?=[A-Z])/g, "$1 ").replace(/[_-]+/g, " ").trim();
+  let s = value.replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ").replace(/[_-]+/g, " ").trim();
+  if (s === s.toUpperCase()) s = s.replace(/\u0130/g, "i").toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

@@ -483,3 +483,10 @@
 .hgt-scope .font-sans {
   font-family: "HG Macron Vowels", var(--font-jost), var(--font-devanagari-sans), system-ui, sans-serif;
 }
+
+/* On a phone the chat button would sit on the explore map's markers. */
+@media (width < 40rem) {
+  html[data-map-in-view] [data-chat-launcher] {
+    visibility: hidden;
+  }
+}

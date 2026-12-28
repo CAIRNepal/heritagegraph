@@ -201,6 +201,10 @@ export interface ApiMapCluster {
 
 export interface ApiMap {
   bbox: [number, number, number, number] | null;
+  /** ``west,south,east,north`` around every point, whatever area is shown. */
+  extent?: string;
+  /** The countries with points, most first, each with the area that opens it. */
+  countries?: { code: string; mapped: number; bbox: string }[];
   clusters: ApiMapCluster[];
   mapped: number;
   not_mapped: number;

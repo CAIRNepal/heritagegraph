@@ -2,13 +2,18 @@
 
 const WIDTH = 800;
 const HEIGHT = 600;
-/** The smallest area framed, in degrees (about 1 km), so one point is not magnified without end. */
+/**
+ * The smallest area framed, in degrees (about 1 km, and 200 m once an area is
+ * opened), so one point is not magnified without end. The backend clusters for
+ * the same frame (``catalog_map.py``): change these together.
+ */
 const MIN_SPAN = 0.01;
+const MIN_SPAN_NARROWED = 0.002;
 /** Room left around the area for the markers at its edges. */
-const PAD = 1.16;
+const PAD = 1.25;
 const KM_PER_DEGREE = 111.32;
 const STEPS = [20, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002];
-const BAR_KM = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.2, 0.1];
+const BAR_KM = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05];
 
 export interface MapFrame {
   width: number;
@@ -20,12 +25,16 @@ export interface MapFrame {
   scale: { km: number; width: number };
 }
 
-export function mapFrame([west, south, east, north]: [number, number, number, number]): MapFrame {
+export function mapFrame(
+  [west, south, east, north]: [number, number, number, number],
+  narrowed = false,
+): MapFrame {
+  const smallest = narrowed ? MIN_SPAN_NARROWED : MIN_SPAN;
   const midLng = (west + east) / 2;
   const midLat = (south + north) / 2;
   const squeeze = Math.cos((midLat * Math.PI) / 180);
-  const across = Math.max(east - west, MIN_SPAN) * squeeze * PAD;
-  const down = Math.max(north - south, MIN_SPAN) * PAD;
+  const across = Math.max(east - west, smallest) * squeeze * PAD;
+  const down = Math.max(north - south, smallest) * PAD;
   const perDegree = Math.min(WIDTH / across, HEIGHT / down);
 
   const at = (lng: number, lat: number): [number, number] => [

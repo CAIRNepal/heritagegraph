@@ -39,8 +39,11 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   let unavailable = false;
   let badFilter = false;
   const onMap = params.view === "map";
+  // The area the map shows: the one asked for, or the largest country's when the
+  // results lie in more than one, as the whole of them is mostly empty sea and land.
+  let area = params.bbox;
   try {
-    result = await recordSource.browse({
+    const query = {
       category: params.category,
       q: params.q,
       page: params.page,
@@ -56,7 +59,13 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       type: params.type,
       period: params.period,
       country: params.country,
-    });
+    };
+    result = await recordSource.browse(query);
+    const countries = result.map?.countries ?? [];
+    if (onMap && !area && countries.length > 1) {
+      area = countries[0].bbox;
+      result = await recordSource.browse({ ...query, bbox: area });
+    }
   } catch (e) {
     if (!(e instanceof CatalogUnavailableError)) throw e;
     // The catalog refuses a filter that names no published record.
@@ -206,7 +215,11 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           </>
         )}
 
-        <div id="results" className="min-w-0 scroll-mt-16">
+        <div
+          id="results"
+          tabIndex={-1}
+          className="min-w-0 scroll-mt-16 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+        >
           {badFilter ? (
             <div role="alert" className="border bg-surface-low p-8 text-center">
               <p className="font-serif text-xl">
@@ -266,6 +279,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
               <ExploreMap
                 map={result.map}
                 narrowed={Boolean(params.bbox)}
+                area={area}
                 listHref={`${buildExploreHref({ ...params, view: undefined, page: 1 })}#results`}
                 areaHref={(bbox) => `${buildExploreHref({ ...params, bbox })}#results`}
               />

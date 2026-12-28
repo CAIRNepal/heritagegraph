@@ -30,15 +30,17 @@ interface FilterGroup {
   shown?: number;
 }
 
-/** Type values are compared as the backend compares them, ignoring case. */
+/** A type as the backend compares it: case, spaces, hyphens and underscores aside. */
+const typeKey = (value: string) => value.replace(/[\s_-]+/g, "").toLowerCase();
+
 function same(key: FilterKey, a: string, b: string | undefined): boolean {
-  return key === "type" ? a.toLowerCase() === b?.toLowerCase() : a === b;
+  return key === "type" ? b !== undefined && typeKey(a) === typeKey(b) : a === b;
 }
 
 /** The structure classes as an indented tree, then the types outside it. */
 function typeItems(result: BrowseResult): FilterItem[] {
   const tree = result.facets.typeTree ?? [];
-  const inTree = new Set(tree.map((t) => t.value.toLowerCase()));
+  const inTree = new Set(tree.map((t) => typeKey(t.value)));
   return [
     ...tree.map((t) => ({
       value: t.value,
@@ -48,7 +50,7 @@ function typeItems(result: BrowseResult): FilterItem[] {
       icon: typeIcon(t.value),
     })),
     ...result.facets.type
-      .filter((f) => !inTree.has(f.value.toLowerCase()))
+      .filter((f) => !inTree.has(typeKey(f.value)))
       .map((f) => ({ value: f.value, label: humanize(f.value), count: f.count })),
   ];
 }
