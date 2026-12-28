@@ -38,6 +38,7 @@ type RelationshipProposalRow = {
   object_entity_type: string;
   object_entity_id: number;
   author_username?: string;
+  interpretation_note?: string;
 };
 
 export default function KgProposalsModerationPage() {
@@ -257,6 +258,7 @@ export default function KgProposalsModerationPage() {
                     {r.subject_entity_type}#{r.subject_entity_id} → {r.object_entity_type}#
                     {r.object_entity_id} · @{r.author_username ?? '—'}
                   </CardDescription>
+                  {r.interpretation_note && <p className="text-sm">{r.interpretation_note}</p>}
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => void approveRel(r.id)}>
