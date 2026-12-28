@@ -243,5 +243,6 @@ class RequestReuseTest(Explore):
     def test_counts_countries_and_total_come_from_one_read_per_kind(self):
         with CaptureQueriesContext(connection) as ctx:
             self.assertEqual(self.get(PUBLIC, country="NP").status_code, 200)
-        tallies = [q["sql"] for q in ctx if "COUNT" in q["sql"] and '"country"' in q["sql"]]
+        sql = [q["sql"] for q in ctx]
+        tallies = [q for q in sql if "COUNT" in q and '"country"' in q]
         self.assertEqual(len(tallies), len(cat.KINDS))

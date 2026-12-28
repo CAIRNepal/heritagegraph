@@ -402,7 +402,8 @@ def upsert_entities(
             changed = []
             # The name follows Wikidata only while it is still one of the labels
             # the last import stored; a curator's rename is not one of them.
-            if instance.name != name and instance.name in (instance.labels or {}).values():
+            imported = (instance.labels or {}).values()
+            if instance.name != name and instance.name in imported:
                 instance.name = name
                 changed.append("name")
             for attr, value in {**fields, **evidence}.items():
