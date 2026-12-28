@@ -176,6 +176,9 @@ class ImportApiTests(APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["status"], "PENDING_REVIEW", response.data)
         sid = response.data["id"]
+        report = DatasetSubmission.objects.get(pk=sid).validation_report
+        # The reviewer is told before approving; four triples will load.
+        self.assertEqual(report["left_out_triples"], report["counts"]["triples"] - 4)
         approved = self.approve(sid)
         self.assertEqual(approved.status_code, 200, approved.data)
         self.assertEqual(approved.data["status"], "IMPORTED")

@@ -59,6 +59,14 @@ export function ValidationReport({ report, status, className }: ValidationReport
         </div>
       </dl>
 
+      {report.left_out_triples ? (
+        <p className="border p-3 text-sm">
+          {report.left_out_triples.toLocaleString("en-US")}{" "}
+          {report.left_out_triples === 1 ? "triple" : "triples"} will be left out of the graph: private records and
+          claims that are never published. The stored file is not changed.
+        </p>
+      ) : null}
+
       {report.parse && !report.parse.ok ? (
         <div role="group" aria-label="Syntax error" className="border border-destructive p-3">
           <h3 className="font-medium">

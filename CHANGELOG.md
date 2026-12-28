@@ -12,7 +12,9 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
   structure class together with its subclasses, and returns clustered map points
   with `map=1`. The public site's Explore page has these filters, removable
   filter chips and a map view, and record pages of places, deities, traditions
-  and festivals link to the matching list.
+  and festivals link to the matching list. The map draws Nepal and Türkiye.
+- **Dataset validation report:** says how many triples the import will leave out
+  of the graph.
 - **Public catalog:** `category` can now be `places`, `traditions`, `iconography`
   or `events`. A record carries `relation_groups` (totals per relation, and per
   type at a place) and `events`, and `/cidoc/public/records/<ref>/relations/`

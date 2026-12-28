@@ -38,6 +38,14 @@ describe("ValidationReport", () => {
     expect(screen.getByText("Failed validation")).toBeTruthy();
   });
 
+  it("says how many triples the import will leave out, and nothing when none", () => {
+    render(<ValidationReport report={report({ left_out_triples: 3 })} />);
+    expect(screen.getByText(/3 triples will be left out/)).toBeTruthy();
+    cleanup();
+    render(<ValidationReport report={report({ left_out_triples: 0 })} />);
+    expect(screen.queryByText(/will be left out/)).toBeNull();
+  });
+
   it("groups violations by record with plain property names", () => {
     const a = `${BASE}structure/a`;
     const b = `${BASE}structure/b`;

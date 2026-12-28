@@ -123,16 +123,18 @@ def without_private_triples(graph: Graph) -> Graph:
         for subject, _, cls in graph.triples((None, RDF.type, None))
         if str(cls).startswith(HG) and str(cls)[len(HG) :] in PRIVATE_CLASS_NAMES
     }
-    predicates = (RDF.predicate, URIRef(CRM + "P2_has_type"))
-    private |= {
-        subject
-        for subject, predicate, value in graph
-        if predicate in predicates and is_withheld_property(str(value))
-    }
+
+    # Only HeritageGraph's own terms: another vocabulary may use the same words.
+    def withheld(term) -> bool:
+        return str(term).startswith(HG) and is_withheld_property(str(term))
+
+    private |= {s for s, _, o in graph.triples((None, RDF.predicate, None)) if withheld(o)}
+    # A type naming a withheld slot goes by itself; the record it types stays.
+    typed = URIRef(CRM + "P2_has_type")
     drop = {
         (s, p, o)
         for s, p, o in graph
-        if s in private or o in private or is_withheld_property(str(p))
+        if s in private or o in private or withheld(p) or (p == typed and withheld(o))
     }
     kept = Graph()
     for triple in graph:

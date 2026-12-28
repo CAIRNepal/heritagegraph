@@ -66,6 +66,8 @@ export interface ValidationReportData {
   conforms: boolean;
   parse: { ok: boolean; error: string | null; line: number | null };
   counts: { triples: number; subjects: number };
+  /** Triples the import will not put in the graph. Absent from reports made before this was counted. */
+  left_out_triples?: number;
   shacl: { violations: ShaclViolation[] };
   namespace_errors: NamespaceError[];
   existing_subjects: ExistingSubject[];
