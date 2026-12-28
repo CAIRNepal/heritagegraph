@@ -4,7 +4,7 @@ import { IconArrowRight, IconChevronRight, IconMessage2, IconPencilPlus } from "
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useId, useState } from "react";
 
 import { HgIcon, type HgIconName } from "@/components/hg-icon";
 import { KindTile } from "@/components/contribute/work/kind-tile";

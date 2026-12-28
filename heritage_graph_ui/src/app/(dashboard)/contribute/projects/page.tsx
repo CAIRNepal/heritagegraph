@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/hooks/use-format";
 import { useRouter } from "next/navigation";

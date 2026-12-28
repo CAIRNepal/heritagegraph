@@ -9,9 +9,12 @@ from apps.cidoc_data.models import (
     HeritageAssertion,
     Location,
 )
+from apps.heritage_data.models import Media
 from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 
 
 def relate(subject, obj, code, **extra):
@@ -125,3 +128,84 @@ class ConnectivityReportTest(TestCase):
         self.assertIn("not about location: 1 (50.0%)", out.getvalue())
         self.assertNotIn("Test Linked Temple", out.getvalue())
         self.assertEqual(HeritageAssertion.objects.count(), before)
+
+
+class ConnectivityReportGateTest(TestCase):
+    """What the report must not count, and what it must classify."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.structure = ArchitecturalStructure.objects.create(
+            name="Test Route Temple",
+            structure_type="temple",
+            status="accepted",
+            point="27.7,85.3",
+            coordinates_legacy="not read by the public record",
+            media=[
+                {"url": "http://example.org/plain-http.jpg"},
+                {"media_id": 999999},
+            ],
+        )
+        cls.pictured = ArchitecturalStructure.objects.create(
+            name="Test Pictured Temple",
+            structure_type="temple",
+            status="accepted",
+            coordinates_legacy="27.7,85.3",
+            media=[{"url": "https://example.org/test.jpg"}],
+        )
+        cls.restricted = ArchitecturalStructure.objects.create(
+            name="Test Restricted Temple",
+            structure_type="temple",
+            status="accepted",
+            access_tier="restricted",
+        )
+        cls.deity = Deity.objects.create(name="Test Deity", status="accepted")
+        relate(cls.structure, cls.deity, "route_places")
+        relate(cls.restricted, cls.deity, "dedicated_to")
+        relate(
+            cls.structure,
+            cls.deity,
+            "invokes_deity",
+            reconciliation_status="superseded",
+        )
+
+    def test_route_places_is_a_location_relation(self):
+        relations = report()["relations"]
+        self.assertEqual(relations["by_predicate"], {"route_places": 1})
+        self.assertEqual(relations["not_location"], 0)
+
+    def test_a_relation_touching_a_location_is_location(self):
+        place = Location.objects.create(name="Test Land", status="accepted")
+        relate(self.structure, place, "endowed_land")
+        relations = report()["relations"]
+        self.assertEqual(relations["total"], 2)
+        self.assertEqual(relations["not_location"], 0)
+
+    def test_restricted_records_and_superseded_claims_are_left_out(self):
+        data = report()
+        self.assertNotIn("dedicated_to", data["relations"]["by_predicate"])
+        self.assertNotIn("invokes_deity", data["relations"]["by_predicate"])
+        structures = row(data["records"], "model", "ArchitecturalStructure")
+        self.assertEqual((structures["published"], structures["total"]), (2, 3))
+
+    def test_coordinates_and_media_agree_with_the_public_record(self):
+        fields = row(report()["field_coverage"], "kind", "structure")["fields"]
+        # Only ``point`` gives coordinates, and only an https image or a
+        # public uploaded photo counts as media.
+        self.assertEqual(fields["coordinates"]["filled"], 1)
+        self.assertEqual(fields["media"]["filled"], 1)
+
+    def test_uploaded_photos_are_fetched_once_per_kind(self):
+        for i in range(5):
+            ArchitecturalStructure.objects.create(
+                name=f"Test Photo Temple {i}",
+                structure_type="temple",
+                status="accepted",
+                media=[{"media_id": 1000 + i}],
+            )
+        with CaptureQueriesContext(connection) as queries:
+            report()
+        photo_queries = [
+            q for q in queries if f'FROM "{Media._meta.db_table}"' in q["sql"]
+        ]
+        self.assertEqual(len(photo_queries), 1)

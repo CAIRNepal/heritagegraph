@@ -360,6 +360,32 @@ def _record_photos(obj: Any) -> dict[int, Any]:
     return {m.pk: m for m in rows}
 
 
+def record_photos_for(objs: list[Any]) -> dict[Any, dict[int, Any]]:
+    """``{record pk: {media pk: Media}}`` for many records of one model at once."""
+    from apps.heritage_data.models import Media
+    from apps.heritage_data.record_photos import ref_media_id
+
+    wanted = {
+        (obj.pk, media_id)
+        for obj in objs
+        for m in getattr(obj, "media", None) or []
+        if (media_id := ref_media_id(m)) is not None
+    }
+    if not wanted:
+        return {}
+    ct = ContentType.objects.get_for_model(type(objs[0]), for_concrete_model=True)
+    ids = sorted({media_id for _pk, media_id in wanted})
+    out: dict[Any, dict[int, Any]] = {}
+    for start in range(0, len(ids), 500):
+        rows = Media.objects.filter(
+            pk__in=ids[start : start + 500], record_content_type=ct
+        )
+        for media in rows:
+            if (media.record_object_id, media.pk) in wanted:
+                out.setdefault(media.record_object_id, {})[media.pk] = media
+    return out
+
+
 def _uploaded_item(media: Any) -> dict[str, Any]:
     from apps.heritage_data.record_photos import LICENSES, rendition_name
 
@@ -404,10 +430,14 @@ def withdrawn_media(obj: Any) -> list[dict[str, Any]]:
     return sorted(out, key=lambda m: m["media_id"])
 
 
-def media_items(obj: Any) -> list[dict[str, Any]]:
+def media_items(
+    obj: Any, *, photos: dict[int, Any] | None = None
+) -> list[dict[str, Any]]:
+    """The images a record shows. ``photos`` comes from :func:`record_photos_for`."""
     from apps.heritage_data.record_photos import ref_media_id
 
-    photos = _record_photos(obj)
+    if photos is None:
+        photos = _record_photos(obj)
     out = []
     for m in getattr(obj, "media", None) or []:
         if not isinstance(m, dict):

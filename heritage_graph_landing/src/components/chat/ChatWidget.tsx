@@ -165,7 +165,7 @@ export function ChatWidget() {
     } catch (err) {
       if (controller.signal.aborted) return;
       if (err instanceof ByokError) {
-        setError(byokMessage(err));
+        setError(byokMessage(err, t));
         return;
       }
       if (err instanceof AssistantError && err.captcha) {

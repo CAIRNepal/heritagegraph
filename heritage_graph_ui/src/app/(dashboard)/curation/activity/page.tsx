@@ -6,7 +6,6 @@ import { getPublicApiUrl } from '@/lib/api-base';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -98,7 +97,7 @@ function actionVerb(type: string) {
 }
 
 export default function ActivityLogPage() {
-  const { date, number, locale } = useFormat();
+  const { date, locale } = useFormat();
   const { data: session } = useSession();
   const router = useRouter();
   const [activities, setActivities] = useState<ActivityItem[]>([]);

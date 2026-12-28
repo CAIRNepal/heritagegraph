@@ -18,9 +18,23 @@ from apps.cidoc_data.publication_policy import is_curated_assertion
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
 
-#: Predicates that only say where something is.
+#: Predicates that only say where something is: the ontology's slots whose range
+#: is ``Place``, plus ``located_in``. ``endowed_land`` also ranges over Place but
+#: is left out: it states which property an endowment holds, not where a record
+#: is. A relation with a ``Location`` record at either end counts as location
+#: whatever its predicate (``endowed_land`` included).
 LOCATION_PREDICATES = frozenset(
-    {"has_current_location", "has_former_location", "located_in", "took_place_at"}
+    {
+        "contains_structure",
+        "end_place",
+        "has_current_location",
+        "has_former_location",
+        "hypothesized_location",
+        "located_in",
+        "route_places",
+        "start_place",
+        "took_place_at",
+    }
 )
 
 
@@ -88,8 +102,11 @@ def _relations() -> tuple[dict[str, Any], set[tuple[int, int]]]:
         (edges if is_curated_assertion(a) else test_edges).add(edge)
 
     by_predicate = Counter(e[0] for e in edges)
+    location_ct = _ct(Location).pk
     other = sum(
-        n for code, n in by_predicate.items() if code not in LOCATION_PREDICATES
+        1
+        for code, s_ct, _s, o_ct, _o in edges
+        if code not in LOCATION_PREDICATES and location_ct not in (s_ct, o_ct)
     )
     connected = {(e[1], e[2]) for e in edges} | {(e[3], e[4]) for e in edges}
     return (
@@ -123,14 +140,14 @@ def _without_relations(connected: set[tuple[int, int]]) -> list[dict[str, Any]]:
     return rows
 
 
-def _filled(obj: Any, field: str) -> bool:
+def _filled(obj: Any, field: str, photos: dict[int, Any]) -> bool:
+    """Whether the public record would show something for ``field``."""
     if field == "name_ne":
         return bool(catalog.labels_of(obj).get("ne"))
     if field == "coordinates":
-        return any(
-            getattr(obj, f, None) not in (None, "")
-            for f in ("point", "coordinates_legacy")
-        )
+        return catalog.coordinates(obj) is not None
+    if field == "media":
+        return bool(catalog.media_items(obj, photos=photos))
     value = getattr(obj, field, None)
     return value not in (None, "", [], {}, catalog.UNSPECIFIED)
 
@@ -144,8 +161,9 @@ def _field_coverage() -> list[dict[str, Any]]:
         if any(f.name == "coordinates_legacy" for f in kind.model._meta.fields):
             fields.append("coordinates")
         coverage = {}
+        photos = catalog.record_photos_for(objs)
         for field in dict.fromkeys(f for f in fields if f):
-            filled = sum(_filled(o, field) for o in objs)
+            filled = sum(_filled(o, field, photos.get(o.pk, {})) for o in objs)
             coverage[field] = {"filled": filled, "percent": _percent(filled, len(objs))}
         rows.append({"kind": kind.key, "published": len(objs), "fields": coverage})
     return rows
