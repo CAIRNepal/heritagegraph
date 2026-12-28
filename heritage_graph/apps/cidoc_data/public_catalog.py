@@ -1378,6 +1378,44 @@ def _evidence(claim: Any) -> dict[str, Any] | None:
     return {"confidence": claim.confidence, "source": source}
 
 
+#: Relations a reader ranks by how particular their target is.
+RANKED_PREDICATES = ("dedicated_to", "has_religious_tradition", "invokes_deity")
+
+
+def _linked_counts(links: list[_Link]) -> dict[tuple[str, type, int], int]:
+    """How many public records hold the same relation to each target."""
+    wanted: dict[tuple[str, type], set[int]] = {}
+    for link in links:
+        if link.direction == "out" and link.predicate in RANKED_PREDICATES:
+            wanted.setdefault((link.predicate, link.model), set()).add(link.pk)
+    base = relation_assertions().exclude(
+        contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
+    )
+    counts: dict[tuple[str, type, int], int] = {}
+    for (predicate, model), pks in wanted.items():
+        rows = base.filter(
+            asserted_property=f"relationship.{predicate}",
+            object_content_type=_content_type(model),
+            object_object_id__in=pks,
+        )
+        for type_id in list(
+            rows.order_by().values_list("content_type", flat=True).distinct()
+        ):
+            live = _live_rows(ContentType.objects.get_for_id(type_id).model_class())
+            if live is None:
+                continue
+            found = (
+                rows.filter(content_type=type_id, object_id__in=live.values("pk"))
+                .order_by()
+                .values("object_object_id")
+                .annotate(n=Count("object_id", distinct=True))
+            )
+            for row in found:
+                key = (predicate, model, row["object_object_id"])
+                counts[key] = counts.get(key, 0) + row["n"]
+    return counts
+
+
 def describe_links(
     kind: Kind, links: list[_Link], *, detail: bool = False
 ) -> list[dict[str, Any]]:
@@ -1395,6 +1433,7 @@ def describe_links(
             pk__in=[link.assertion_pk for link in links if link.assertion_pk]
         ).select_related("source")
     }
+    linked = {} if detail else _linked_counts(links)
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str, str]] = set()
     for link in links:
@@ -1424,6 +1463,9 @@ def describe_links(
         evidence = _evidence(claim)
         if evidence:
             entry["evidence"] = evidence
+        count = linked.get((link.predicate, link.model, link.pk))
+        if count and link.direction == "out":
+            entry["target_linked"] = count
         if detail:
             entry["confidence"] = (claim.confidence if claim else "") or "certain"
             entry["tradition"] = bool(claim) and _marks_tradition(claim)
@@ -1451,8 +1493,11 @@ def relation_groups(kind: Kind, links: list[_Link]) -> list[dict[str, Any]]:
                 "type": link.subtype,
                 "syncretic_type": key[2],
                 "total": 0,
+                "monuments": 0,
             }
         group["total"] += 1
+        theirs = KIND_BY_MODEL.get(link.model)
+        group["monuments"] += bool(theirs and theirs.category == "monuments")
     return [
         group
         for key, group in sorted(

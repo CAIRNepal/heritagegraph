@@ -4,7 +4,12 @@ invented test data.
 
 import json
 
-from apps.cidoc_data.models import ArchitecturalStructure, DataSource
+from apps.cidoc_data.models import (
+    ArchitecturalStructure,
+    DataSource,
+    Deity,
+    Tradition,
+)
 from apps.cidoc_data.test_catalog_ontology_kinds import PUBLIC, Base, claim
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -117,3 +122,41 @@ class RelationEvidenceTest(Base):
         )
         record = self.record(f"hg-structure-{self.subject.pk}")
         self.assertNotIn("javascript:", json.dumps(record))
+
+
+class SpecificityTest(Base):
+    """How many public records point where a relation points, and how many of a
+    group are monuments.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        ok = {"status": "accepted"}
+        cls.broad = Tradition.objects.create(name="Test Broad Tradition", **ok)
+        cls.narrow = Tradition.objects.create(name="Test Narrow Tradition", **ok)
+        cls.deity = Deity.objects.create(name="Test Counted Deity", **ok)
+        temple = ArchitecturalStructure.objects.create(
+            name="Test Counted Temple", structure_type="Temple", **ok
+        )
+        hidden = ArchitecturalStructure.objects.create(
+            name="Test Hidden Temple", structure_type="Temple", status="draft"
+        )
+        cls.temple = temple
+        for record in (temple, cls.deity, hidden):
+            claim(record, "has_religious_tradition", cls.broad)
+        claim(temple, "has_religious_tradition", cls.narrow)
+        claim(temple, "dedicated_to", cls.deity)
+        claim(cls.narrow, "dedicated_to", cls.deity)
+
+    def test_an_outgoing_relation_says_how_many_public_records_share_it(self):
+        found = {
+            r["target"]["name"]: r.get("target_linked")
+            for r in self.record(f"hg-structure-{self.temple.pk}")["relations"]
+        }
+        self.assertEqual(found["Test Broad Tradition"], 2)
+        self.assertEqual(found["Test Narrow Tradition"], 1)
+
+    def test_a_group_counts_its_monuments(self):
+        groups = self.record(f"hg-deity-{self.deity.pk}")["relation_groups"]
+        dedicated = next(g for g in groups if g["predicate"] == "dedicated_to")
+        self.assertEqual((dedicated["total"], dedicated["monuments"]), (2, 1))
