@@ -374,6 +374,7 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 | Public API | `apps/cidoc_data/views.py` (`public_discovery`, `public_featured`, `related_entities`), `openapi_public.py` (`/schema/`) |
 | Smoke check | `tests/run_landing_smoke.py` (see `tests/README.md`) |
 | Catalog categories | `apps/cidoc_data/public_catalog.py` (`KINDS`, `events_for`, `relation_page`); `GET /cidoc/public/records/`, `/<ref>/`, `/<ref>/relations/`. Places, traditions, iconography and events beside the original six; a category is offered only when it has records |
+| Record pages | `heritage_graph_landing`: `src/lib/lead-sentence.ts`, `neighbourhood.ts`, `page-layout.ts`; `components/imdb/sections/` (`ConnectionGroup` evidence, `NeighbourhoodGraph`, `RelatedBecause`). Backend `GET /cidoc/public/records/<ref>/related/` (`catalog_related.py`) |
 
 
 ---

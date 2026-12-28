@@ -7,6 +7,11 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
 ## [Unreleased]
 
 ### Added
+- **Record pages:** a lead sentence composed from published facts and accepted
+  relations, the evidence behind each connection, a small graph of the record's
+  neighbourhood, a section order per category, and records related through a
+  shared deity, festival, place or tradition
+  (`/cidoc/public/records/<ref>/related/`). Relation entries gain `evidence`.
 - **Explore by meaning:** the public catalog filters by `deity`, `tradition`,
   `festival` and `within` (a place and the places inside it), filters a
   structure class together with its subclasses, and returns clustered map points
