@@ -220,7 +220,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
             </div>
 
             {/* Hairlines between the cells come from a 1px gap over a rule-coloured ground. */}
-            <dl className="grid grid-cols-2 gap-px border border-current/20 bg-current/20">
+            <dl className="grid grid-cols-2 gap-px border border-current/20 bg-current/20 [&>div:last-child:nth-child(odd)]:col-span-2">
               {facts.map((f) => (
                 <div key={f.label} className="flex flex-col gap-2 bg-hero p-3 sm:flex-row sm:gap-3 sm:p-4">
                   <f.icon className="mt-0.5 size-4 shrink-0 text-brand-gold" aria-hidden />
