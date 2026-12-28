@@ -161,7 +161,7 @@ export function holdings(record: HeritageRecord): Holding[] {
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   // A one-line summary ("Hindu temple in Tansen, Nepal") is a label, not a description.
   const described = paragraphs > 1 || record.summary.length > 120;
-  return [
+  const items: Holding[] = [
     {
       key: "photo",
       label: "Photographs",
@@ -201,4 +201,8 @@ export function holdings(record: HeritageRecord): Holding[] {
           : undefined,
     },
   ];
+  // A tradition or a deity is not somewhere, so a missing location is not a gap.
+  return PLACELESS_CATEGORIES.has(record.category)
+    ? items.filter((h) => h.key !== "place" || h.detail)
+    : items;
 }

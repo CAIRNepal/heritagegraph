@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { toRecord } from "@/lib/catalog-mapping";
-import { containingPlace, placeOf, projector, whereLabel } from "@/lib/record-insights";
+import { containingPlace, holdings, placeOf, projector, whereLabel } from "@/lib/record-insights";
 import { apiRecord } from "@/test/fixtures";
 
 const relation = (over: Record<string, unknown> = {}, target: Record<string, unknown> = {}) => ({
@@ -30,6 +30,10 @@ const record = (over: Parameters<typeof apiRecord>[0] = {}) =>
 describe("where a record is", () => {
   it.each(["traditions", "deities"])("never falls back to the country for %s", (category) => {
     expect(whereLabel(record({ category }))).toBe("");
+  });
+
+  it.each(["traditions", "deities"])("does not ask %s for a location", (category) => {
+    expect(holdings(record({ category })).map((h) => h.key)).not.toContain("place");
   });
 
   it("still names the country for a monument with no place", () => {
