@@ -777,6 +777,9 @@ NON_ENTITY_PREFIXES = (
     # its routes are listed with anonymous and forbidden cases in
     # apps/stories/tests/test_hardening.py (ROUTE_COVERAGE, LibraryAccessTest).
     "api/v1/stories/",
+    # Curated text files, no CIDOC rows; anonymous and forbidden cases are in
+    # apps/cases/tests.py (CaseAccessTest).
+    "api/v1/cases/",
     "auth/",
     "api/user/",
     "api/token/",

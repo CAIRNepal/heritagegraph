@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "apps.document_processing",
     "apps.assistant",
     "apps.stories",
+    "apps.cases",
     "apps.graph",
     "django_prometheus",
     # "djoser",

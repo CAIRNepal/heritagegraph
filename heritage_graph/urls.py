@@ -73,6 +73,7 @@ urlpatterns = [
     path("api/v1/graph/", include("apps.graph.urls")),
     path("api/v1/assistant/", include("apps.assistant.urls")),
     path("api/v1/stories/", include("apps.stories.urls")),
+    path("api/v1/cases/", include("apps.cases.urls")),
     path("api/v1/search/", include("apps.search.urls")),
     # Device sign-in and API tokens for tools such as the hg command line
     path("api/v1/auth/", include("apps.users.auth_urls")),
