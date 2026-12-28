@@ -38,6 +38,9 @@ from apps.graph.kg_engine.uris import (
     resource_uri_for_instance,
 )
 from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
@@ -618,16 +621,13 @@ class KnowledgeGraphEngine:
 
     def rebuild_public_graph(self, *, include_unpublished: bool = False) -> int:
         from apps.cidoc_data.models import MetaData
-        from apps.cidoc_data.publication_policy import (
-            is_private_model,
-            is_published_for_rdf,
-        )
+        from apps.cidoc_data.publication_policy import is_published_for_rdf
+        from apps.graph.open_data import discard_snapshot
         from django.apps import apps as django_apps
 
         if not self.enabled():
             return 0
         count = 0
-        self._remove_private_wrappers()
         cfg = django_apps.get_app_config("cidoc_data")
         for model in cfg.get_models():
             if (
@@ -638,31 +638,70 @@ class KnowledgeGraphEngine:
                 continue
             for obj in model.objects.all().iterator():
                 uri = resource_uri_for_instance(obj)
-                if is_private_model(obj):
-                    # Edges and columns elsewhere may point at it too.
-                    self.delete_references(uri)
                 if not include_unpublished and not is_published_for_rdf(obj):
                     self.delete_resource(uri)
                     continue
                 result = self.publish_metadata_instance(obj)
                 if result.stored:
                     count += 1
+        # Last, so nothing projected above can put a reference back.
+        self.purge_private_references()
+        discard_snapshot()
         return count
 
-    def delete_references(self, uri: str) -> bool:
-        """Remove every public triple whose object is ``uri``."""
-        public = GraphPartition.PUBLIC.uri()
-        return self.store.update(
-            f"DELETE WHERE {{ GRAPH <{public}> {{ ?s ?p <{uri}> . }} }}\n"
-        )
+    def purge_private_references(self) -> None:
+        """Take private records out of every graph, not only the public one.
 
-    def _remove_private_wrappers(self) -> None:
-        """Drop the ``resource/entity/<uuid>`` nodes of private records."""
+        Earlier projections, project and dataset graphs and queued inserts can
+        all still name them.
+        """
+        from django.apps import apps as django_apps
+
+        from apps.cidoc_data.models import HeritageAssertion
+        from apps.cidoc_data.publication_policy import is_private_model
         from apps.graph.kg_engine.uris import cultural_entity_uri
+        from apps.graph.models import RDFSyncOutbox
         from apps.heritage_data.permissions import private_entities
 
-        for entity_id in private_entities().values_list("entity_id", flat=True):
-            self.delete_resource(cultural_entity_uri(entity_id))
+        iris = {
+            cultural_entity_uri(entity_id)
+            for entity_id in private_entities().values_list("entity_id", flat=True)
+        }
+        ends = Q(pk__in=[])
+        for model in django_apps.get_app_config("cidoc_data").get_models():
+            if not is_private_model(model):
+                continue
+            iris.update(resource_uri_for_instance(o) for o in model.objects.iterator())
+            ct = ContentType.objects.get_for_model(model)
+            ends |= Q(content_type=ct) | Q(object_content_type=ct)
+
+        # A claim's own graphs describe it even where they name no record.
+        for pk in HeritageAssertion.objects.filter(ends).values_list("pk", flat=True):
+            for partition in (
+                GraphPartition.ASSERTION,
+                GraphPartition.PROVENANCE,
+                GraphPartition.SNAPSHOT,
+            ):
+                self.store.clear_named_graph(partition.uri(suffix=str(pk)))
+
+        for iri in sorted(iris):
+            for pattern in (f"<{iri}> ?p ?o", f"?s ?p <{iri}>"):
+                for where in (f"GRAPH ?g {{ {pattern} . }}", f"{pattern} ."):
+                    if not self.store.update(f"DELETE WHERE {{ {where} }}\n"):
+                        raise RuntimeError(
+                            "Could not remove private records from the graph."
+                        )
+
+        queued = RDFSyncOutbox.objects.filter(
+            processed_at__isnull=True,
+            operation=RDFSyncOutbox.Operation.INSERT_NT,
+        )
+        for row in queued.iterator():
+            body = row.payload.get("ntriples") or ""
+            if any(f"<{iri}>" in body for iri in iris):
+                row.processed_at = timezone.now()
+                row.last_error = "Not replayed: names a private record."
+                row.save(update_fields=["processed_at", "last_error"])
 
     def load_schema_tbox(self, ontology_path: Path | None = None) -> bool:
         from django.core.management import call_command
