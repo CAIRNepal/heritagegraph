@@ -63,6 +63,35 @@ def resource_uri_for_object_assertion(assertion: Any) -> str | None:
     return resource_uri_for_instance(inst) if inst else None
 
 
+def _edge_stated_elsewhere(assertion: Any) -> bool:
+    """Whether another accepted claim still puts the same edge in the public graph."""
+    from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import (
+        is_curated_assertion,
+        is_published_for_rdf,
+    )
+
+    ends = [
+        django_instance_from_assertion(assertion, as_object=side)
+        for side in (False, True)
+    ]
+    if not all(end is not None and is_published_for_rdf(end) for end in ends):
+        return False
+    others = (
+        HeritageAssertion.objects.filter(
+            content_type_id=assertion.content_type_id,
+            object_id=assertion.object_id,
+            object_content_type_id=assertion.object_content_type_id,
+            object_object_id=assertion.object_object_id,
+            asserted_property=assertion.asserted_property,
+            reconciliation_status="accepted",
+        )
+        .exclude(pk=assertion.pk)
+        .exclude(superseded_by__reconciliation_status="accepted")
+    )
+    return any(is_curated_assertion(other) for other in others)
+
+
 def django_instance_from_assertion(assertion: Any, *, as_object: bool = False) -> Any | None:
     if as_object:
         ct_id = assertion.object_content_type_id
@@ -468,7 +497,7 @@ class KnowledgeGraphEngine:
         if is_relationship_property(assertion.asserted_property):
             subj_uri = resource_uri_for_instance_from_assertion(assertion)
             obj_uri = resource_uri_for_object_assertion(assertion)
-            if subj_uri and obj_uri:
+            if subj_uri and obj_uri and not _edge_stated_elsewhere(assertion):
                 raw = assertion.asserted_property or ""
                 suffix = raw[len("relationship.") :] if "relationship." in raw else raw
                 pred_uri = relationship_predicate_uri(suffix)

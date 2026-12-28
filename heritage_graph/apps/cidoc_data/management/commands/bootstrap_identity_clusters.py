@@ -71,14 +71,17 @@ class Command(BaseCommand):
 
             qs = Model.objects.all().order_by("pk")
             for obj in qs.iterator():
-                exists = HeritageAssertion.objects.filter(
+                exists = (
+                    HeritageAssertion.objects.filter(
                     content_type=ct,
                     object_id=obj.pk,
                     asserted_property=IDENTITY_SAME_REFERENT_PROPERTY,
                     entity_cluster__isnull=False,
                     reconciliation_status="accepted",
-                    supersedes__isnull=True,
-                ).exists()
+                )
+                    .exclude(superseded_by__reconciliation_status="accepted")
+                    .exists()
+                )
                 if exists:
                     skipped += 1
                     continue

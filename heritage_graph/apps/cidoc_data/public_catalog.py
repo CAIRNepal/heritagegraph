@@ -868,8 +868,7 @@ def relation_assertions():
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
         object_content_type__isnull=False,
-        supersedes__isnull=True,
-    )
+    ).exclude(superseded_by__reconciliation_status="accepted")
 
 
 def relations_for(
