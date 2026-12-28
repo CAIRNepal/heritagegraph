@@ -993,7 +993,19 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated(), IsReviewerOrAdmin()]
         return [permissions.AllowAny()]
 
+    def _require_reviewer_to_replace(self, serializer):
+        """``supersedes`` retires another claim, so it is a reviewer's decision."""
+        if serializer.validated_data.get(
+            "supersedes"
+        ) and not IsReviewerOrAdmin().has_permission(self.request, self):
+            raise PermissionDenied("Only reviewers can replace another assertion.")
+
+    def perform_update(self, serializer):
+        self._require_reviewer_to_replace(serializer)
+        serializer.save()
+
     def perform_create(self, serializer):
+        self._require_reviewer_to_replace(serializer)
         extra = {}
         if self.request.user.is_authenticated:
             extra["contributed_by"] = (
