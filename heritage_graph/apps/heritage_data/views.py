@@ -58,6 +58,7 @@ from .permissions import (
     forbid_own_proposal,
     forbid_self_review,
     is_reviewer_or_staff,
+    private_entities,
     scope_entities_for_user,
     CanCurateQRContributions,
     IsAuthorOrStaff,
@@ -1342,6 +1343,11 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(Q(status="accepted") | Q(contributor=user))
             else:
                 queryset = queryset.filter(status="accepted")
+            if not is_reviewer_or_staff(user):
+                hidden = private_entities()
+                if user.is_authenticated:
+                    hidden = hidden.exclude(contributor=user)
+                queryset = queryset.exclude(pk__in=hidden.values("pk"))
             # Records linked to a private project stay with that project's members.
             queryset = _exclude_private_project_entities(queryset, user)
         else:

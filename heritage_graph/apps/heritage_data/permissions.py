@@ -207,6 +207,26 @@ def _owner_or_member_q(user):
     return Q(owner=user) | Q(memberships__user=user)
 
 
+def private_entities():
+    """Wrapper entities of records that are never public (Kumari records)."""
+    from django.contrib.contenttypes.models import ContentType
+    from django.db.models import Q
+
+    from apps.cidoc_data.publication_policy import PRIVATE_MODEL_NAMES
+
+    from .models import CulturalEntity, Revision
+
+    types = ContentType.objects.filter(
+        app_label="cidoc_data",
+        model__in=[name.lower() for name in PRIVATE_MODEL_NAMES],
+    )
+    # Older wrappers name their record in the revision only.
+    named = Revision.objects.filter(data___cidoc_model__in=PRIVATE_MODEL_NAMES)
+    return CulturalEntity.objects.filter(
+        Q(cidoc_content_type__in=types) | Q(pk__in=named.values("entity_id"))
+    )
+
+
 def scope_entities_for_user(qs, user, entity_path=""):
     """Limit a queryset of (or related to) CulturalEntity to what ``user`` may read.
 
@@ -219,7 +239,8 @@ def scope_entities_for_user(qs, user, entity_path=""):
     * reviewers: additionally every non-draft record;
     * everyone else: published (``accepted``) records only;
     * records linked to a non-public project stay hidden from people who are
-      not members of that project (own contributions excepted).
+      not members of that project (own contributions excepted);
+    * wrappers of private records are for their contributor and reviewers.
     """
     from django.db.models import Q
 
@@ -251,10 +272,14 @@ def scope_entities_for_user(qs, user, entity_path=""):
     else:
         status_ok = Q(**{f"{p}status": "accepted"})
 
-    allowed = status_ok & ~Q(**{f"{p}pk__in": in_hidden_project})
+    private = Q()
+    if not is_reviewer_or_staff(user):
+        private = ~Q(**{f"{p}pk__in": private_entities().values("pk")})
+
+    allowed = status_ok & private & ~Q(**{f"{p}pk__in": in_hidden_project})
     if authed:
         allowed |= Q(**{f"{p}contributor": user})
-        allowed |= Q(**{f"{p}pk__in": in_member_project})
+        allowed |= private & Q(**{f"{p}pk__in": in_member_project})
     return qs.filter(allowed)
 
 

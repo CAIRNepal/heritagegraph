@@ -30,7 +30,7 @@ from .list_visibility import (
     entity_is_visible,
 )
 from .pagination import HeritageLimitOffsetPagination
-from .publication_policy import is_published_for_rdf
+from .publication_policy import is_live_record
 
 User = get_user_model()
 from .cidoc_registry_keys import registry_class_key_for_model
@@ -263,7 +263,7 @@ class ContributionFlowMixin:
 
         require_accepted(request.user)
         instance = self.get_object()
-        if not is_published_for_rdf(instance):
+        if not is_live_record(instance):
             return Response(
                 {
                     "detail": "Photos can be proposed for published records. "
@@ -532,7 +532,7 @@ class ContributionFlowMixin:
         # The staged-edit invariant extends to deletion: published knowledge
         # must not vanish on a contributor action. Curators withdraw instead
         # (reject with no pending edit); staff may hard-delete.
-        if is_published_for_rdf(instance) and not self.request.user.is_staff:
+        if is_live_record(instance) and not self.request.user.is_staff:
             raise PermissionDenied(
                 "Published records cannot be deleted. Propose an edit, or ask "
                 "a curator to withdraw the record from publication."
@@ -552,7 +552,7 @@ class ContributionFlowMixin:
         self._enforce_workflow_fields(serializer, instance=instance)
         self._validate_registry_payload(serializer, instance=instance)
 
-        if is_published_for_rdf(instance):
+        if is_live_record(instance):
             # Published records are never edited in place — see _stage_published_edit.
             with transaction.atomic():
                 proposed = self._stage_published_edit(instance, serializer)
