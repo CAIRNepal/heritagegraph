@@ -10,6 +10,7 @@ import { ShareCite } from "@/components/imdb/ShareCite";
 import { APP_URL } from "@/lib/config";
 import { STORY_CATEGORIES, type HeritageRecord, type RecordVersion } from "@/lib/heritage-record";
 import type { PageLayout } from "@/lib/page-layout";
+import { leadSentence } from "@/lib/lead-sentence";
 import { distanceMessage, whereLabel, yearsAgoMessage } from "@/lib/record-insights";
 import { useLayoutText } from "@/lib/use-layout-text";
 import { useT } from "@/lib/use-t";
@@ -60,6 +61,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   // Photos are proposed against the record as it is now, never against an old version.
   const canAddPhoto = Boolean(record.ref) && (!version || version.isLatest);
   const withdrawn = record.withdrawnMedia;
+  const sentence = leadSentence(record, tr.locale);
 
   const facts: Fact[] = [];
   if (record.period) {
@@ -214,6 +216,11 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
               {record.nameLocal && (
                 <p className="font-serif text-xl opacity-85" lang={record.nameLocalLang}>
                   {record.nameLocal}
+                </p>
+              )}
+              {sentence && (
+                <p data-testid="lead-sentence" className="max-w-[40ch] border-l-2 border-brand-gold pl-3 font-serif text-xl leading-snug md:text-2xl">
+                  {sentence}
                 </p>
               )}
               <RecordNarrative narrative={record.narrative} part="lead" className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90" />

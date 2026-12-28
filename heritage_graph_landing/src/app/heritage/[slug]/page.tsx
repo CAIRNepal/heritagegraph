@@ -5,6 +5,7 @@ import { TitlePage } from "@/components/imdb/TitlePage";
 import { SITE_URL } from "@/lib/config";
 import { isRecordId } from "@/lib/heritage-record";
 import { recordJsonLd, recordUrl, serializeJsonLd } from "@/lib/json-ld";
+import { leadSentence } from "@/lib/lead-sentence";
 import { containingPlace } from "@/lib/record-insights";
 import { recordSource } from "@/lib/record-source-instance";
 
@@ -28,7 +29,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const record = await recordSource.get(slug);
     if (!record) return { title: "Not found | HeritageGraph", robots: { index: false } };
     const description =
-      record.summary || [record.type, record.location].filter(Boolean).join(" · ") || "A record in HeritageGraph.";
+      record.summary ||
+      leadSentence(record, "en") ||
+      [record.type, record.location].filter(Boolean).join(" · ") ||
+      "A record in HeritageGraph.";
     const image = record.media[0]?.mediumSrc ?? record.media[0]?.src;
     return {
       title: `${record.name} | HeritageGraph`,
