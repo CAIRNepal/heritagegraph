@@ -303,10 +303,12 @@ def _maybe_mark_superseded_assertion(instance: Any) -> None:
     def _run() -> None:
         try:
             from apps.cidoc_data.models import HeritageAssertion
+            from apps.search import versioning
 
             HeritageAssertion.objects.filter(pk=supersedes_id).exclude(
                 reconciliation_status="superseded",
             ).update(reconciliation_status="superseded")
+            versioning.bump()  # cached facets are read from claims
 
             if rdf_sync_enabled():
                 from apps.graph.kg_engine.engine import get_kg_engine

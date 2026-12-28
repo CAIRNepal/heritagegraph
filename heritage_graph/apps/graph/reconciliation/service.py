@@ -76,6 +76,7 @@ def reconcile_assertion(assertion_id: str) -> dict[str, Any]:
     Returns a result dict with 'status', 'match_iri', 'authority'.
     """
     from apps.cidoc_data.models import HeritageAssertion
+    from apps.search import versioning
 
     try:
         assertion = HeritageAssertion.objects.get(pk=assertion_id)
@@ -95,6 +96,7 @@ def reconcile_assertion(assertion_id: str) -> dict[str, Any]:
         HeritageAssertion.objects.filter(pk=assertion_id).update(
             reconciliation_status="no_match"
         )
+        versioning.bump()  # cached facets are read from claims
         return {"status": "no_match"}
 
     best = max(candidates, key=lambda c: float(c.get("score", 0)))
@@ -108,6 +110,7 @@ def reconcile_assertion(assertion_id: str) -> dict[str, Any]:
         new_status = "unverified"
 
     HeritageAssertion.objects.filter(pk=assertion_id).update(reconciliation_status=new_status)
+    versioning.bump()
 
     if new_status in {"reconciled", "close_match"}:
         _write_exact_match_to_outbox(assertion, best["iri"], new_status)
