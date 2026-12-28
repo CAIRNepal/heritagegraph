@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RecordRelation } from "@/lib/heritage-record";
 
-import { Connections } from "./Connections";
+import { Connections, connectionSections } from "./Connections";
 
 const item = (n: number, type = ""): RecordRelation => ({
   predicate: "has_current_location",
@@ -70,5 +70,22 @@ describe("show more connections", () => {
     expect(headings[0]).toContain("1 of 40");
     expect(headings[1]).toContain("Stupa");
     expect(headings[1]).toContain("1 of 2");
+  });
+});
+
+describe("connectionSections", () => {
+  const relations = [item(1, "Temple"), item(2), item(3, "Stupa")];
+
+  it("keeps the links and counts that have no type when the same label also has typed ones", () => {
+    const sections = connectionSections(relations, [group(1, "Temple"), group(5)]);
+    expect(sections.map((s) => s.label)).toEqual(["Place of · Temple", "Place of"]);
+    const rest = sections[1];
+    expect(rest.items.map((r) => r.target.name)).toEqual(["Test 2", "Test 3"]);
+    expect(rest.groups).toEqual([group(5)]);
+  });
+
+  it("adds no plain block when every link is under a type", () => {
+    const sections = connectionSections([item(1, "Temple")], [group(1, "Temple")]);
+    expect(sections.map((s) => s.label)).toEqual(["Place of · Temple"]);
   });
 });

@@ -23,12 +23,20 @@ export function connectionSections(relations: RecordRelation[], groups: Relation
     const mine = groups.filter((g) => g.label === label);
     const types = [...new Set(mine.flatMap((g) => (g.type ? [g.type] : [])))];
     if (types.length === 0) return [{ key: label, label, items, groups: mine }];
-    return types.map((type) => ({
+    const typed = types.map((type) => ({
       key: `${label}|${type}`,
       label: `${label} · ${type}`,
       items: items.filter((r) => r.target.classLabel === type),
       groups: mine.filter((g) => g.type === type),
     }));
+    // What the typed blocks do not cover still belongs to the label.
+    const rest = {
+      key: label,
+      label,
+      items: items.filter((r) => !types.includes(r.target.classLabel)),
+      groups: mine.filter((g) => !g.type),
+    };
+    return rest.items.length || rest.groups.length ? [...typed, rest] : typed;
   });
 }
 
