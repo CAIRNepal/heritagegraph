@@ -313,7 +313,9 @@ class DatedEventTest(Base):
         claim(self.temple, "dedicated_to", self.deity, supersedes=old)
         record = self.record(f"hg-structure-{self.temple.pk}")
         self.assertNotIn("enshrinement", [e["type"] for e in record["events"]])
-        self.assertEqual([r["predicate"] for r in record["relations"]], ["dedicated_to"])
+        self.assertEqual(
+            [r["predicate"] for r in record["relations"]], ["dedicated_to"]
+        )
 
     def test_a_test_contributors_claim_brings_no_event(self):
         HeritageAssertion.objects.filter(
@@ -505,7 +507,9 @@ class RelationPagingTest(Base):
 
     def test_a_record_with_no_stated_type_is_grouped_by_its_class(self):
         record = self.record(f"hg-location-{self.place.pk}")
-        guthi = [g for g in record["relation_groups"] if g["predicate"] == "took_place_at"]
+        guthi = [
+            g for g in record["relation_groups"] if g["predicate"] == "took_place_at"
+        ]
         self.assertEqual([(g["type"], g["total"]) for g in guthi], [("Guthi", 1)])
         url = f"{PUBLIC}hg-location-{self.place.pk}/relations/"
         self.assertEqual(self.get(url, type="Guthi").json()["total"], 1)

@@ -20,7 +20,6 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from apps.cidoc_data.names import norm_name
 from apps.cidoc_data.danam_import.constants import IMPORT_CONTRIBUTOR
 from apps.cidoc_data.list_visibility import published_metadata_q
 from apps.cidoc_data.models import (
@@ -30,6 +29,7 @@ from apps.cidoc_data.models import (
     Location,
     LodExternalIdentity,
 )
+from apps.cidoc_data.names import norm_name
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 
