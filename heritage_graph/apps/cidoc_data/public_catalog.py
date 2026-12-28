@@ -1344,6 +1344,25 @@ def _label(kind: Kind, link: _Link) -> str:
     return forward if link.direction == "out" else backward
 
 
+def _evidence(claim: Any) -> dict[str, Any] | None:
+    """What a claim holds in support of a relation: never who made or reviewed it."""
+    if claim is None:
+        return None
+    src = claim.source
+    source = None
+    if src is not None:
+        removed = bool(src.removed_at)
+        source = {
+            "name": _text(src.name),
+            "citation": _text(src.citation),
+            "url": "" if removed else _text(src.url),
+            "removed": removed,
+        }
+    if not (claim.confidence or source):
+        return None
+    return {"confidence": claim.confidence, "source": source}
+
+
 def describe_links(
     kind: Kind, links: list[_Link], *, detail: bool = False
 ) -> list[dict[str, Any]]:
@@ -1387,6 +1406,9 @@ def describe_links(
             "target": ref,
             "source_citation": _text(claim.source_citation) if claim else link.citation,
         }
+        evidence = _evidence(claim)
+        if evidence:
+            entry["evidence"] = evidence
         if detail:
             entry["confidence"] = (claim.confidence if claim else "") or "certain"
             entry["tradition"] = bool(claim) and _marks_tradition(claim)
