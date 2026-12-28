@@ -1,5 +1,6 @@
 """A replacement takes effect when it is accepted, and not before. Test data."""
 
+import tempfile
 from unittest import mock
 
 from apps.cidoc_data import identity_services
@@ -27,6 +28,14 @@ class SupersedingTest(TestCase):
             name="Test Temple", structure_type="temple", status="accepted"
         )
         cls.deity = Deity.objects.create(name="Test Deity", status="accepted")
+
+    def setUp(self):
+        # Retiring a claim with RDF sync on writes a retraction file.
+        media = tempfile.TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        override = override_settings(MEDIA_ROOT=media.name)
+        override.enable()
+        self.addCleanup(override.disable)
 
     def claim(self, **extra):
         fields = {
