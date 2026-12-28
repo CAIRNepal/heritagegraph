@@ -676,7 +676,9 @@ class KnowledgeGraphEngine:
 
         The same value may still be stated by the record's own column or by
         another accepted claim, and publishing this claim replaced whatever
-        else they state for the predicate, so those are written back.
+        else was stated for the predicate, links included, so the columns,
+        the other accepted claims and the accepted relationship edges are
+        written back.
         """
         from apps.cidoc_data.assertion_validation import is_relationship_property
         from apps.cidoc_data.models import HeritageAssertion
@@ -692,19 +694,28 @@ class KnowledgeGraphEngine:
         from apps.graph.kg_engine.assertion_projection import XSD_STRING
 
         prop = (assertion.asserted_property or "").strip()
-        value = assertion.asserted_value or ""
+        # The value published may be the one the row held before this save.
+        values = [
+            v
+            for v in {
+                assertion.asserted_value or "",
+                getattr(assertion, "_value_before_save", ""),
+            }
+            if v.strip()
+        ]
         public = GraphPartition.PUBLIC.uri()
-        if not public or not value.strip() or is_relationship_property(prop):
+        if not public or not values or is_relationship_property(prop):
             return
         subject = django_instance_from_assertion(assertion, as_object=False)
         if subject is None:
             return
         uri = resource_uri_for_instance(subject)
         predicate = relationship_predicate_uri(prop)
-        self.store.update(
-            f"DELETE WHERE {{ GRAPH <{public}> {{ <{uri}> <{predicate}> "
-            f'"{_escape_literal_lexical(value)}"^^<{XSD_STRING}> . }} }}\n'
-        )
+        for value in values:
+            self.store.update(
+                f"DELETE WHERE {{ GRAPH <{public}> {{ <{uri}> <{predicate}> "
+                f'"{_escape_literal_lexical(value)}"^^<{XSD_STRING}> . }} }}\n'
+            )
         if not is_published_for_rdf(subject):
             return
         columns, _ = tripleset_for_metadata_instance(
@@ -712,9 +723,7 @@ class KnowledgeGraphEngine:
             resource_uri_fn=resource_uri_for_instance,
             label_fn=label_for_instance,
         )
-        stated = [
-            t for t in columns if t.subj == uri and t.pred == predicate and t.literal
-        ]
+        stated = [t for t in columns if t.subj == uri and t.pred == predicate]
         others = (
             HeritageAssertion.objects.filter(
                 content_type_id=assertion.content_type_id,
@@ -733,6 +742,19 @@ class KnowledgeGraphEngine:
             and is_curated_assertion(other)
         ]
         self.store.insert_triples(graph_uri=public, triples=stated)
+        edges = (
+            HeritageAssertion.objects.filter(
+                content_type_id=assertion.content_type_id,
+                object_id=assertion.object_id,
+                reconciliation_status="accepted",
+                asserted_property__startswith="relationship.",
+            )
+            .exclude(superseded_by__reconciliation_status="accepted")
+            .select_related("source")
+        )
+        for edge in edges:
+            if relationship_predicate_uri(edge.asserted_property) == predicate:
+                self.publish_assertion(edge)
 
     def remove_event_node(self, assertion: Any) -> None:
         """Take this assertion's event node out of its project graph."""

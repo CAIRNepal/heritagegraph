@@ -54,6 +54,7 @@ def queue_relationship_assertion_projection(
     from apps.graph.kg_engine.engine import get_kg_engine
 
     prop = instance.asserted_property or ""
+    before = getattr(instance, "_value_before_save", "")
     # A literal claim that was accepted has a value to take out again.
     if is_relationship_property(prop) or (
         "accepted"
@@ -62,7 +63,7 @@ def queue_relationship_assertion_projection(
             getattr(instance, "_status_before_save", None),
         )
         and prop
-        and (instance.asserted_value or "").strip()
+        and ((instance.asserted_value or "").strip() or before.strip())
     ):
 
         def _run() -> None:
@@ -194,11 +195,12 @@ def _heritage_assertion_pre_save_prior_cluster(
 
     try:
         prior = HeritageAssertion.objects.only(
-            "entity_cluster_id", "reconciliation_status"
+            "entity_cluster_id", "reconciliation_status", "asserted_value"
         ).get(pk=instance.pk)
     except HeritageAssertion.DoesNotExist:
         return
     instance._status_before_save = prior.reconciliation_status
+    instance._value_before_save = prior.asserted_value or ""
     HERITAGE_ASSERTION_PRIOR_ENTITY_CLUSTER_ID[instance.pk] = prior.entity_cluster_id
 
 
