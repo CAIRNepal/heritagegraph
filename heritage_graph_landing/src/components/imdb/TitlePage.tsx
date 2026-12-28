@@ -46,9 +46,10 @@ function Rows({ rows }: RowsProps) {
 interface SectionBodyProps {
   section: LayoutSection;
   record: HeritageRecord;
+  related?: RelatedRecord[];
 }
 
-function SectionBody({ section, record }: SectionBodyProps) {
+function SectionBody({ section, record, related }: SectionBodyProps) {
   switch (section.key) {
     case "overview": {
       const visit = record.visit;
@@ -121,7 +122,7 @@ function SectionBody({ section, record }: SectionBodyProps) {
         </SectionFrame>
       );
     default:
-      return <ContextSection section={section} record={record} />;
+      return <ContextSection section={section} record={record} related={related} />;
   }
 }
 
@@ -157,12 +158,12 @@ export function TitlePage({ record, picks, because = [], nearby, versions = [], 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
         <div className="space-y-14">
           {first.map((s) => (
-            <SectionBody key={s.key} section={s} record={record} />
+            <SectionBody key={s.key} section={s} record={record} related={because} />
           ))}
           {related && <ExploreFromRecord record={record} search={related} />}
           <WhereSection record={record} nearby={nearby} />
           {rest.map((s) => (
-            <SectionBody key={s.key} section={s} record={record} />
+            <SectionBody key={s.key} section={s} record={record} related={because} />
           ))}
 
           {because.length > 0 ? <RelatedBecause records={because} /> : <VisitorsAlsoExplored picks={picks} />}

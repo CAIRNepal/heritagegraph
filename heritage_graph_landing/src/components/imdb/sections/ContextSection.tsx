@@ -8,10 +8,12 @@ import { Poster } from "@/components/imdb/Poster";
 import { contributeHref } from "@/lib/contribute-links";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
+import type { RelatedRecord } from "@/lib/record-source";
 
 import { Catalogue } from "./Catalogue";
 import { Reflections } from "./Reflections";
-import { Connections } from "./Connections";
+import { Connections, ordered } from "./Connections";
+import { NeighbourhoodGraph } from "./NeighbourhoodGraph";
 import { KeywordList } from "./KeywordList";
 import { SectionFrame } from "./SectionFrame";
 import { SensitivityNotes } from "./SensitivityNotes";
@@ -34,9 +36,11 @@ export const CONTEXT_SECTION_KEYS: ReadonlySet<SectionKey> = new Set<SectionKey>
 interface ContextSectionProps {
   section: LayoutSection;
   record: HeritageRecord;
+  /** Records sharing something with this one: the graph's hop beyond. */
+  related?: RelatedRecord[];
 }
 
-export function ContextSection({ section, record }: ContextSectionProps) {
+export function ContextSection({ section, record, related = [] }: ContextSectionProps) {
   const frame = (children: React.ReactNode, aside?: string) => (
     <SectionFrame id={section.id} title={<LayoutText text={section.title} />} aside={aside}>
       {children}
@@ -47,7 +51,17 @@ export function ContextSection({ section, record }: ContextSectionProps) {
     case "stories":
       return frame(<Reflections reflections={record.reflections} />);
     case "related":
-      return frame(<Connections relations={record.relations} groups={record.relationGroups} recordId={record.slug} category={record.category} />);
+      return frame(
+        <>
+          <NeighbourhoodGraph
+            name={record.name}
+            relations={ordered(record.relations, record.category)}
+            groups={record.relationGroups}
+            related={related}
+          />
+          <Connections relations={record.relations} groups={record.relationGroups} recordId={record.slug} category={record.category} />
+        </>,
+      );
     case "themes":
       return frame(
         <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">

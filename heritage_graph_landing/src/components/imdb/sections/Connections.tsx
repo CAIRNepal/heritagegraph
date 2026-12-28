@@ -20,7 +20,7 @@ const LEADS: Partial<Record<HeritageCategory, string[]>> = {
 /** Within a group of a tradition: its deities before its monuments. */
 const KIND_ORDER: Partial<Record<HeritageCategory, HeritageCategory[]>> = { traditions: ["deities"] };
 
-function ordered(relations: RecordRelation[], category?: HeritageCategory): RecordRelation[] {
+export function ordered(relations: RecordRelation[], category?: HeritageCategory): RecordRelation[] {
   const leads = (category && LEADS[category]) || [];
   const kinds = (category && KIND_ORDER[category]) || [];
   const rank = (list: string[], value: string) => {

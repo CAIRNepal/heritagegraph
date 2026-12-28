@@ -12,7 +12,7 @@ const ICONS: Record<SharedKind, HgIconName> = {
   deity: "deity",
   festival: "festival",
   location: "place",
-  tradition: "community",
+  tradition: "oral-history",
 };
 
 /** Records that share a deity, festival, place or tradition with this one, saying which. */
