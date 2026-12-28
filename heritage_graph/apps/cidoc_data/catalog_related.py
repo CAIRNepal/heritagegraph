@@ -20,6 +20,8 @@ MAX_SHARED = 12
 MAX_REASONS = 3
 #: The order shared things are considered in: the most telling first.
 PARAMS = ("deity", "festival", "within", "tradition")
+#: Kinds that are what records have in common, never offered as records sharing.
+NEVER_OFFERED = frozenset({"tradition", "location"})
 
 
 def _is_broad(pk: int) -> bool:
@@ -69,7 +71,11 @@ def related_records(kind: cat.Kind, obj: Any) -> list[dict[str, Any]]:
     shared = _shared(kind, links)
     if not shared:
         return []
-    kind_of = {cat._content_type(k.model).pk: k for k in cat.KINDS}
+    kind_of = {
+        cat._content_type(k.model).pk: k
+        for k in cat.KINDS
+        if k.key not in NEVER_OFFERED
+    }
     connected = {(link.model, link.pk) for link in links} | {(kind.model, obj.pk)}
     members: list[set[tuple[int, int]]] = []
     wanted: dict[int, set[int]] = {}

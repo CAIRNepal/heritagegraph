@@ -117,3 +117,9 @@ class RelatedBecauseTest(Base):
         for n in range(8):
             claim(temple(f"Test Extra {n}"), "dedicated_to", self.deity)
         self.assertLessEqual(queries(), before)
+
+    def test_a_tradition_or_place_is_what_is_shared_not_a_sharer(self):
+        claim(self.deity, "has_religious_tradition", self.tradition)
+        names = self.reasons(self.related(self.twice))
+        self.assertNotIn("Test Shared Tradition", names)
+        self.assertNotIn("Test Town", names)
