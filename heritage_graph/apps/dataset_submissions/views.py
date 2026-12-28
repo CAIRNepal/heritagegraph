@@ -3,7 +3,7 @@ import logging
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
@@ -11,8 +11,9 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from apps.heritage_data.contributor_terms import require_accepted as require_contributor_terms
+from apps.heritage_data.models import Notification
 
-from . import importer, services, storage
+from . import catalog_sync, importer, services, storage, withdrawal
 from .exceptions import (
     DatasetSubmissionError,
     ExistingSubjectsUnacknowledged,
@@ -22,18 +23,37 @@ from .exceptions import (
     SubmissionValidationError,
     TransitionConflict,
 )
-from .models import DatasetSubmission, DatasetSubmissionEvent, SubmissionStatus
+from .models import (
+    DatasetSubmission,
+    DatasetSubmissionEvent,
+    DatasetWithdrawalRequest,
+    SubmissionStatus,
+    WithdrawalStatus,
+)
 from .permissions import IsModerator, IsOwnerOrModerator, is_moderator
 from .serializers import (
     DatasetActivitySerializer,
+    ReviewCommentSerializer,
     SubmissionCreateSerializer,
     SubmissionDetailSerializer,
     SubmissionListSerializer,
+    WithdrawalSerializer,
 )
-from .throttles import DatasetUploadThrottle
+from .throttles import DatasetUploadThrottle, DatasetValidateThrottle
 from .transitions import transition
+from .validation import shapes_paths, validate_turtle
 
 logger = logging.getLogger(__name__)
+
+
+def _notify(user, actor, message: str, submission) -> None:
+    Notification.objects.create(
+        user=user,
+        actor=actor,
+        notification_type="moderation",
+        message=message,
+        link=f"/contribute/dataset/{submission.id}",
+    )
 
 
 def _format_size(n: int) -> str:
@@ -53,7 +73,11 @@ class DatasetSubmissionViewSet(
     parser_classes = [MultiPartParser]
 
     def get_permissions(self):
-        if self.action in ("queue", "reject", "approve", "retry_import"):
+        if self.action in ("rules", "shapes"):
+            return [permissions.AllowAny()]  # published, so a client can check first
+        if self.action in (
+            "queue", "reject", "approve", "retry_import", "request_changes", "decide_withdrawal"
+        ):  # fmt: skip
             return [permissions.IsAuthenticated(), IsModerator()]
         return super().get_permissions()
 
@@ -66,6 +90,8 @@ class DatasetSubmissionViewSet(
         throttles = list(super().get_throttles())
         if self.action == "create":
             throttles.append(DatasetUploadThrottle())
+        if self.action == "validate":
+            throttles.append(DatasetValidateThrottle())
         return throttles
 
     def get_queryset(self):
@@ -81,7 +107,7 @@ class DatasetSubmissionViewSet(
 
     @staticmethod
     def _resolve_resubmission(user, previous_id):
-        """The earlier submission being corrected: own, and failed or rejected."""
+        """The earlier submission being corrected: own, and not accepted."""
         if previous_id is None:
             return None
         previous = DatasetSubmission.objects.filter(pk=previous_id).first()
@@ -92,18 +118,21 @@ class DatasetSubmissionViewSet(
             )
         if previous.contributor_id != user.id:
             raise PermissionDenied("You can only correct your own submissions.")
-        if previous.status not in (SubmissionStatus.VALIDATION_FAILED, SubmissionStatus.REJECTED):
+        if previous.status not in (
+            SubmissionStatus.VALIDATION_FAILED,
+            SubmissionStatus.CHANGES_REQUESTED,
+            SubmissionStatus.REJECTED,
+        ):
             raise TransitionConflict(
-                "Only a submission that failed validation or was rejected can be corrected.",
+                "Only a submission that failed validation, was returned or was rejected "
+                "can be corrected.",
                 details={"status": previous.status},
             )
         return previous
 
-    def create(self, request, *args, **kwargs):
-        require_contributor_terms(request.user)
-        meta = SubmissionCreateSerializer(data=request.data)
-        meta.is_valid(raise_exception=True)
-        previous = self._resolve_resubmission(request.user, meta.validated_data.pop("resubmission_of"))
+    @staticmethod
+    def _read_upload(request):
+        """The uploaded .ttl file, or the error every upload route answers with."""
         upload = request.FILES.get("file")
         if upload is None:
             raise SubmissionValidationError(
@@ -119,12 +148,94 @@ class DatasetSubmissionViewSet(
                 f"The file is larger than the {_format_size(limit)} limit.",
                 details={"limit_bytes": limit, "message": f"Limit is {_format_size(limit)}."},
             )
+        return upload
+
+    @staticmethod
+    def _read_attachments(request) -> dict:
+        """The optional files shown to the moderator: ``{name: (filename, bytes)}``."""
+        found = {}
+        limit = settings.DATASET_MAX_ATTACHMENT_BYTES
+        for name in storage.ATTACHMENT_NAMES:
+            upload = request.FILES.get(name)
+            if upload is None:
+                continue
+            filename = upload.name.replace("\\", "/").rsplit("/", 1)[-1][:200]
+            if not filename.lower().endswith((".json", ".jsonl", ".md", ".txt", ".csv")):
+                raise SubmissionValidationError(
+                    "Attachments must be text files (.json, .jsonl, .md, .txt, .csv).",
+                    details={name: ["Unsupported file type."]},
+                )
+            if upload.size > limit:
+                raise FileTooLarge(
+                    f"{name} is larger than the {_format_size(limit)} limit.",
+                    details={"limit_bytes": limit},
+                )
+            found[name] = (filename, upload.read())
+        return found
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path=r"attachments/(?P<name>review_summary|evidence|rights)",
+    )
+    def attachment(self, request, pk=None, name=None):
+        """One attached file, for the uploader or a moderator."""
+        submission = self.get_object()
+        info = (submission.attachments or {}).get(name)
+        if not info:
+            raise Http404
+        response = HttpResponse(
+            storage.read_original(info["storage_key"]), content_type="text/plain; charset=utf-8"
+        )
+        response["Content-Disposition"] = f'attachment; filename="{name}-{submission.id}.txt"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @action(detail=False, methods=["get"])
+    def shapes(self, request):
+        """The SHACL shapes an upload is checked against, as one Turtle document."""
+        text = "\n".join(
+            path.read_text(encoding="utf-8") for path in shapes_paths() if path.is_file()
+        )
+        return HttpResponse(text, content_type="text/turtle; charset=utf-8")
+
+    @action(detail=False, methods=["get"])
+    def rules(self, request):
+        """What an upload must look like, so a client can prepare it before sending."""
+        return Response(
+            {
+                "format": "turtle",
+                "resource_ns": settings.HERITAGE_RESOURCE_NS,
+                "accepted_namespaces": settings.HERITAGE_NAMESPACE_ALIASES,
+                "classes": catalog_sync.CLASS_KEY,
+                "licences": settings.DATASET_ALLOWED_LICENCES,
+                "max_bytes": settings.DATASET_MAX_UPLOAD_BYTES,
+                "max_triples": settings.DATASET_MAX_TRIPLES,
+                "max_attachment_bytes": settings.DATASET_MAX_ATTACHMENT_BYTES,
+                "attachments": storage.ATTACHMENT_NAMES,
+                "shapes_url": request.build_absolute_uri("../shapes/"),
+            }
+        )
+
+    @action(detail=False, methods=["post"])
+    def validate(self, request):
+        """Run the upload checks and return the report. Nothing is stored."""
+        upload = self._read_upload(request)
+        return Response(validate_turtle(upload.read()))
+
+    def create(self, request, *args, **kwargs):
+        require_contributor_terms(request.user)
+        meta = SubmissionCreateSerializer(data=request.data)
+        meta.is_valid(raise_exception=True)
+        previous = self._resolve_resubmission(request.user, meta.validated_data.pop("resubmission_of"))
+        upload = self._read_upload(request)
         submission = services.create_submission(
             user=request.user,
             data=upload.read(),
             filename=upload.name.replace("\\", "/").rsplit("/", 1)[-1],
             metadata=meta.validated_data,
             resubmission_of=previous,
+            attachments=self._read_attachments(request),
         )
         submission = self.get_queryset().get(pk=submission.pk)
         return Response(
@@ -164,7 +275,11 @@ class DatasetSubmissionViewSet(
             "submitted": [SubmissionStatus.SUBMITTED, SubmissionStatus.PENDING_REVIEW],
             "accepted": [SubmissionStatus.APPROVED, SubmissionStatus.IMPORTED],
             "rejected": [SubmissionStatus.REJECTED],
-            "flagged": [SubmissionStatus.VALIDATION_FAILED, SubmissionStatus.IMPORT_FAILED],
+            "flagged": [
+                SubmissionStatus.VALIDATION_FAILED,
+                SubmissionStatus.CHANGES_REQUESTED,
+                SubmissionStatus.IMPORT_FAILED,
+            ],
         }
         if wanted:
             qs = qs.filter(to_status__in=status_for.get(wanted, []))
@@ -206,6 +321,119 @@ class DatasetSubmissionViewSet(
         logger.info("Moderator %s rejected submission %s", request.user.pk, submission.pk)
         submission = self.get_queryset().get(pk=submission.pk)
         return Response(self.get_serializer(submission).data)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="request-changes",
+        parser_classes=[JSONParser, FormParser, MultiPartParser],
+    )
+    def request_changes(self, request, pk=None):
+        """Send a waiting submission back with a note and per-fact comments."""
+        submission = self.get_object()
+        reason = request.data.get("note")
+        comments = ReviewCommentSerializer(data=request.data.get("comments") or [], many=True)
+        comments.is_valid(raise_exception=True)
+        if len(comments.validated_data) > 200:
+            raise SubmissionValidationError("At most 200 comments at a time.")
+        transition(
+            submission,
+            SubmissionStatus.CHANGES_REQUESTED,
+            actor=request.user,
+            note=reason.strip() if isinstance(reason, str) else "",
+            review_comments=[dict(c) for c in comments.validated_data],
+        )
+        _notify(
+            submission.contributor,
+            request.user,
+            f'Changes were requested on your dataset "{submission.title}".',
+            submission,
+        )
+        submission = self.get_queryset().get(pk=submission.pk)
+        return Response(self.get_serializer(submission).data)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="withdrawal",
+        parser_classes=[JSONParser, FormParser, MultiPartParser],
+    )
+    def request_withdrawal(self, request, pk=None):
+        """The contributor asks for a published dataset to be taken down."""
+        submission = self.get_object()
+        if submission.contributor_id != request.user.id:
+            raise PermissionDenied("Only the person who uploaded a dataset can ask to withdraw it.")
+        reason = request.data.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            raise SubmissionValidationError(
+                "Say why it should be withdrawn.", details={"reason": ["This field is required."]}
+            )
+        if submission.status != SubmissionStatus.IMPORTED:
+            raise TransitionConflict(
+                "Only a published dataset can be withdrawn.",
+                details={"status": submission.status},
+            )
+        found, created = DatasetWithdrawalRequest.objects.get_or_create(
+            submission=submission,
+            status=WithdrawalStatus.PENDING,
+            defaults={"requested_by": request.user, "reason": reason.strip()[:2000]},
+        )
+        return Response(
+            WithdrawalSerializer(found).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    @action(detail=False, methods=["get"])
+    def withdrawals(self, request):
+        """Moderators see waiting requests; everyone else sees their own."""
+        qs = DatasetWithdrawalRequest.objects.select_related("submission")
+        if is_moderator(request.user):
+            qs = qs.filter(status=WithdrawalStatus.PENDING)
+        else:
+            qs = qs.filter(requested_by=request.user)
+        page = self.paginate_queryset(qs)
+        rows = WithdrawalSerializer(page if page is not None else qs, many=True).data
+        if page is not None:
+            return self.get_paginated_response(rows)
+        return Response(rows)
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path=r"withdrawals/(?P<request_id>[0-9a-f-]{36})/decide",
+        parser_classes=[JSONParser, FormParser, MultiPartParser],
+    )
+    def decide_withdrawal(self, request, request_id=None):
+        """Approve (unpublishes the dataset) or refuse; a second person, never the requester."""
+        found = DatasetWithdrawalRequest.objects.filter(pk=request_id).first()
+        if found is None:
+            raise Http404
+        if found.requested_by_id == request.user.id:
+            raise SelfApprovalForbidden("Another moderator must decide your own request.")
+        decision = request.data.get("decision")
+        if decision not in ("approve", "refuse"):
+            raise SubmissionValidationError(
+                "decision must be approve or refuse.", details={"decision": ["Invalid choice."]}
+            )
+        note = str(request.data.get("note") or "").strip()
+        try:
+            found = withdrawal.decide(
+                found.pk, moderator=request.user, approve=decision == "approve", note=note
+            )
+        except withdrawal.GraphDropFailed:
+            logger.exception("Withdrawal %s could not drop its graphs", found.pk)
+            return Response(
+                {"error": "graph_unavailable", "details": "Try again later."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        verb = "was withdrawn" if decision == "approve" else "stays published"
+        _notify(
+            found.requested_by,
+            request.user,
+            f'Your dataset "{found.submission.title}" {verb}.',
+            found.submission,
+        )
+        return Response(WithdrawalSerializer(found).data)
 
     @staticmethod
     def _existing_acknowledgement_note(request, submission) -> str:

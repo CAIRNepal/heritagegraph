@@ -117,3 +117,44 @@ class RecordSources:
 
     def __len__(self) -> int:
         return len(self._sources)
+
+
+_HIT_REF = re.compile(r"^hg-([a-z_]+)-([A-Za-z0-9._]+)$")
+
+
+def record_iri(ref: str) -> Optional[str]:
+    """The graph IRI for a platform reference such as ``hg-monument-12``."""
+    m = _HIT_REF.match(ref or "")
+    return f"https://cair-nepal.org/heritagegraph/resource/{m.group(1)}/{m.group(2)}" if m else None
+
+
+class PlatformError(Exception):
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status, self.detail = status, detail
+
+
+class PlatformAPI:
+    """The platform's public, anonymous endpoints (search, matching, changes, gaps)."""
+
+    def __init__(self, api_url: str, timeout_s: float = 30.0, transport: Any = None):
+        self.api_url = (api_url or "").rstrip("/")
+        self._client = httpx.Client(timeout=timeout_s, transport=transport)
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.api_url)
+
+    def request(self, method: str, path: str, **kwargs: Any) -> Any:
+        if not self.enabled:
+            raise PlatformError(503, "No platform is configured (set HG_PLATFORM_API_URL).")
+        try:
+            r = self._client.request(method, f"{self.api_url}/api/v1/{path}", **kwargs)
+            body = r.json()
+        except (httpx.HTTPError, ValueError) as e:
+            raise PlatformError(502, f"The platform could not be reached: {e.__class__.__name__}") from e
+        if r.status_code >= 400:
+            detail = body.get("detail") or body.get("error") if isinstance(body, dict) else None
+            raise PlatformError(r.status_code, str(detail or f"HTTP {r.status_code}"))
+        return body
+

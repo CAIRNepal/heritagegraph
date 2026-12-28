@@ -46,7 +46,7 @@ def validates_in_background(size_bytes: int) -> bool:
 
 
 def create_submission(
-    *, user, data: bytes, filename: str, metadata: dict, resubmission_of=None
+    *, user, data: bytes, filename: str, metadata: dict, resubmission_of=None, attachments=None
 ):
     """Create a submission from validated metadata and the raw file bytes.
 
@@ -66,10 +66,20 @@ def create_submission(
     )
     background = validates_in_background(len(data))
     saved_key = ""
+    attached: list[str] = []
     try:
         with transaction.atomic():
             saved_key = storage.save_original(submission.id, data)
             submission.storage_key = saved_key
+            for name, (attached_name, content) in (attachments or {}).items():
+                key = storage.save_attachment(submission.id, name, content)
+                attached.append(key)
+                submission.attachments[name] = {
+                    "filename": attached_name,
+                    "size": len(content),
+                    "sha256": storage.sha256_hex(content),
+                    "storage_key": key,
+                }
             transition(
                 submission,
                 S.SUBMITTED,
@@ -81,6 +91,8 @@ def create_submission(
     except IntegrityError as exc:
         # A concurrent upload of the same bytes won the race past the check above.
         storage.delete_original(saved_key)
+        for key in attached:
+            storage.delete_original(key)
         if DatasetSubmission.objects.filter(
             sha256=digest, status__in=DUPLICATE_BLOCKING
         ).exists():
@@ -90,6 +102,8 @@ def create_submission(
         raise
     except Exception:
         storage.delete_original(saved_key)
+        for key in attached:
+            storage.delete_original(key)
         raise
     return submission
 

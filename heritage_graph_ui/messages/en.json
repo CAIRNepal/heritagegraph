@@ -151,6 +151,50 @@
     "signOut": "Sign out"
   },
   "platformAdmin": {
+    "usersLead": "Everyone with an account. Open a person to see their work and set their reviewer role.",
+    "loadingUsers": "Loading people…",
+    "loadingUser": "Loading profile…",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "access": {
+      "label": "Filter by access",
+      "all": "Everyone",
+      "reviewer": "Reviewers",
+      "curator": "Expert curators",
+      "staff": "Staff",
+      "inactive": "Inactive"
+    },
+    "sort": {
+      "label": "Sort people",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "username": "Username, A to Z"
+    },
+    "total": "{count, plural, one {# person} other {# people}}",
+    "noUsersTitle": "Nobody found",
+    "showAll": "Show everyone",
+    "tryAgain": "Try again",
+    "contributor": "Contributor",
+    "groupChip": "{group} group",
+    "score": "Score {score}",
+    "noEmail": "No email on file",
+    "showEmail": "Show email",
+    "hideEmail": "Hide email",
+    "copyEmail": "Copy email",
+    "copied": "Copied",
+    "copyFailed": "Could not copy the email.",
+    "userMissing": "This account does not exist.",
+    "userLoadError": "Could not load this account.",
+    "profileLoadError": "Could not load the public profile.",
+    "viewPublicProfile": "View public profile",
+    "roleNow": "{name} is currently: {role}.",
+    "roleNone": "{name} has no reviewer role yet.",
+    "confirmTitle": "Make {name} a reviewer with the role “{role}”?",
+    "roleHints": {
+      "community_reviewer": "Approves clear cases, asks for changes and passes hard ones to an expert.",
+      "domain_expert": "Also verifies claims, adjusts confidence and settles conflicts. Joins the Moderators group.",
+      "expert_curator": "Full curation access, including this page and setting other people’s roles."
+    },
     "title": "Platform admin",
     "usersTitle": "Users",
     "userDetailTitle": "User",
@@ -1713,6 +1757,170 @@
       "generic": "The photographs could not be sent. Please try again."
     }
   },
+  "staffShortcuts": {
+    "label": "Curation and admin pages"
+  },
+  "profileTabs": {
+    "loading": "Loading…",
+    "loadFailed": "This list could not be loaded.",
+    "tryAgain": "Try again",
+    "unnamed": "Unnamed record",
+    "dataset": "Dataset: {name}",
+    "nav": "Work by {name}",
+    "backTo": "Back to {name}: {tab}",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "noMatch": "Nothing matches these filters",
+    "searchPlaceholder": {
+      "contributions": "Search records by name",
+      "reviews": "Search reviewed records",
+      "comments": "Search comments"
+    },
+    "sort": {
+      "label": "Sort by",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "name": "Name, A to Z"
+    },
+    "filter": {
+      "contributions": "Status",
+      "reviews": "Decision",
+      "activity": "Type of activity",
+      "all": {
+        "contributions": "All statuses",
+        "reviews": "All decisions",
+        "activity": "All activity"
+      }
+    },
+    "statuses": {
+      "draft": "Draft",
+      "pending_review": "In review",
+      "accepted": "Published",
+      "rejected": "Not accepted",
+      "pending_revision": "Changes requested",
+      "merged": "Merged",
+      "superseded": "Superseded"
+    },
+    "tabs": {
+      "contributions": "Contributions",
+      "reviews": "Reviews",
+      "comments": "Comments",
+      "activity": "Activity"
+    },
+    "empty": {
+      "contributions": "No contributions yet",
+      "reviews": "No reviews yet",
+      "comments": "No comments yet",
+      "activity": "No activity yet"
+    },
+    "emptyHint": {
+      "contributions": "Published records this person adds will be listed here.",
+      "reviews": "Decisions on published records will be listed here.",
+      "comments": "Comments left on records will be listed here.",
+      "activity": "Submissions, decisions and edits will be listed here."
+    },
+    "verdicts": {
+      "accept": "Accepted",
+      "accept_with_edits": "Accepted with edits",
+      "request_changes": "Requested changes",
+      "reject": "Rejected",
+      "escalate": "Escalated to an expert"
+    },
+    "activityTypes": {
+      "submitted": "Submitted",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "revised": "Revised",
+      "commented": "Commented",
+      "escalated": "Escalated to an expert",
+      "changes_requested": "Changes requested",
+      "flagged": "Flagged",
+      "conflict_resolved": "Conflict resolved"
+    }
+  },
+  "notificationBell": {
+    "title": "Notifications",
+    "openUnread": "Notifications, {count} unread",
+    "unread": "Unread",
+    "unreadOfTotal": "{unread} unread of {total}",
+    "total": "{count} total",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications yet",
+    "emptyHint": "Updates on your contributions and reviews will appear here.",
+    "loadError": "Notifications could not be loaded.",
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "loading": "Loading",
+    "types": {
+      "submission_update": "Submission",
+      "comment": "Comment",
+      "moderation": "Review",
+      "suggestion_review": "Edit suggestion",
+      "review_decision": "Decision",
+      "revision": "Revision",
+      "reaction": "Reaction",
+      "fork": "Fork",
+      "general": "General",
+      "project_state_changed": "Project update",
+      "project_comment": "Project comment"
+    }
+  },
+  "reviewWorkspace": {
+    "title": "Review workspace",
+    "lead": "Records waiting for a reviewer. Open one to check its claims and sources, or select several to open in tabs.",
+    "loading": "Loading queue…",
+    "refresh": "Refresh",
+    "listLabel": "Records to review",
+    "queues": {
+      "label": "Filter by queue",
+      "all": "All",
+      "new_claims": "New",
+      "conflicts": "Conflicts",
+      "flagged": "Flagged",
+      "expiring": "Waiting 14+ days"
+    },
+    "search": "Search",
+    "searchPlaceholder": "Search by name or description",
+    "clearSearch": "Clear search",
+    "sort": {
+      "label": "Sort records",
+      "priority": "Highest priority",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "updated": "Recently updated"
+    },
+    "selectPage": "Select all on this page",
+    "selectRow": "Select {name}",
+    "selected": "{count} selected",
+    "openTabs": "Open in tabs",
+    "tabsBlocked": "{count, plural, one {Your browser blocked # tab.} other {Your browser blocked # tabs.}} Allow pop-ups for this site, then try again.",
+    "total": "{count, plural, one {# record} other {# records}}",
+    "untitled": "Untitled record",
+    "unknownType": "Unknown type",
+    "by": "by {author}",
+    "score": "Contributor score {score}",
+    "submittedOn": "Submitted {date}",
+    "waiting": "{days, plural, =0 {New today} one {# day waiting} other {# days waiting}}",
+    "conflict": "Conflicts with a record",
+    "flags": "{count, plural, one {# flag} other {# flags}}",
+    "revisionPending": "Revision requested",
+    "emptyTitle": "Nothing waiting here",
+    "emptyBody": {
+      "all": "Every submitted record has been reviewed. New contributions will appear here.",
+      "new_claims": "No record is waiting for its first review.",
+      "conflicts": "No pending record contradicts an existing one.",
+      "flagged": "No pending record has an open flag.",
+      "expiring": "No record has waited 14 days or more."
+    },
+    "showAll": "Show all records",
+    "noMatchTitle": "No matching records",
+    "noMatchBody": "Nothing in this queue matches \"{search}\".",
+    "loadFailed": "Could not load the review queue.",
+    "tryAgain": "Try again",
+    "signIn": "Sign in with a reviewer account to see the queue.",
+    "signInAction": "Sign in"
+  },
   "reviewPhotos": {
     "title": "{count, plural, one {Proposed photograph} other {# proposed photographs}}",
     "checklist": "Check that each photo shows this record, that the credit and licence are right, and that publishing it respects the people and place shown. Accepting publishes the photos as a new version of the record.",
@@ -2637,6 +2845,25 @@
   },
   "datasetModeration": {
     "nav": "Dataset moderation",
+    "requestChanges": "Request changes",
+    "withdrawalsHeading": "Withdrawal requests",
+    "withdrawalNote": "Note on your decision for {title}",
+    "withdrawalApprove": "Take it down",
+    "withdrawalRefuse": "Keep it published",
+    "withdrawalError": "Could not load or decide withdrawal requests. Another moderator must decide your own.",
+    "commentSubject": "Record address (optional)",
+    "commentProperty": "Property (optional)",
+    "commentText": "What to fix",
+    "commentAdd": "Add a comment on one record",
+    "commentRemove": "Remove",
+    "attachmentsHeading": "Sent with the dataset",
+    "attachment": {
+      "review_summary": "Review summary",
+      "evidence": "Evidence",
+      "rights": "Rights"
+    },
+    "sendingBack": "Sending back…",
+    "changesDone": "Sent back to the contributor with your note.",
     "title": "Dataset moderation queue",
     "intro": "Datasets waiting for review, and approved datasets whose import failed. Oldest first.",
     "loading": "Loading the queue…",
@@ -2838,5 +3065,35 @@
       "chip": "Machine-written · not reviewed",
       "byline": "{model}, {date}"
     }
+  },
+  "device": {
+    "title": "Connect the command line",
+    "description": "Approve a sign-in you started with hg auth login.",
+    "codeLabel": "Code shown in your terminal",
+    "continue": "Continue",
+    "asking": "{client} is asking to use your account. It will be able to:",
+    "scopes": {
+      "read": "Read everything your account can read",
+      "contribute": "Create and edit your contributions, upload and comment",
+      "review": "Review contributions and resolve duplicates",
+      "moderate": "Approve or reject datasets, proposals and merge requests",
+      "admin": "Manage reviewer roles and users"
+    },
+    "warning": "Approve only if you started this yourself and the code matches your terminal.",
+    "approve": "Approve",
+    "deny": "Deny",
+    "approved": "Approved. You can return to your terminal.",
+    "denied": "Refused. Nothing was granted.",
+    "invalidCode": "That code is unknown or has expired."
+  },
+  "apiTokens": {
+    "title": "Command line access",
+    "description": "Sign-ins made with the hg command line.",
+    "empty": "No command line sign-ins.",
+    "meta": "Access: {scopes}. Expires {expires}.",
+    "revoke": "Revoke",
+    "revoked": "Access revoked.",
+    "confirmTitle": "Revoke this sign-in?",
+    "confirmDescription": "The tool using it will stop working at once."
   }
 }

@@ -7,7 +7,6 @@ import { HeaderControls, SiteBar, SiteFooter } from '@/components/site-chrome';
 import { SiteNav } from '@/components/site-nav';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
-import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import { ApiBaseWarning } from '@/components/api-base-warning';
 import { CommandMenu } from '@/components/command-menu';
 import { WelcomeDialog } from '@/components/welcome-dialog';
@@ -17,6 +16,7 @@ import { DegradedSchemaBanner } from '@/components/ontology/DegradedSchemaBanner
 import { PwaRegister } from '@/components/pwa-register';
 import { UserRolesProvider } from '@/components/user-roles-provider';
 import { CuratorSplash } from '@/components/curator-splash';
+import { ReturnLink } from '@/components/profile/return-link';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -79,6 +79,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           role="main"
           className="flex min-h-0 flex-1 flex-col @container/main gap-3 bg-background px-4 py-4 md:px-6"
         >
+          {/* Shown only on a record opened from someone's profile. */}
+          <ReturnLink />
           <UserRolesProvider>{children}</UserRolesProvider>
         </main>
 
@@ -104,10 +106,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {/* One-time username choice for new accounts; existing users are never prompted. */}
       <UsernameGate />
 
-      {/* Chat Widget */}
-      <ChatContextWrapper surface="dashboard">
-        <></>
-      </ChatContextWrapper>
     </SidebarProvider>
     </OntologyProvider>
   );

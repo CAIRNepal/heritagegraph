@@ -926,8 +926,9 @@ class ReviewerRoleAssignSerializer(serializers.Serializer):
 
     user_id = serializers.UUIDField()
     role = serializers.ChoiceField(choices=ReviewerRole.ROLE_CHOICES)
+    # No default: when it is left out, the view keeps the areas already recorded.
     expertise_areas = serializers.ListField(
-        child=serializers.CharField(), required=False, default=list
+        child=serializers.CharField(), required=False
     )
 
 
@@ -991,7 +992,8 @@ class PlatformAdminUserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_groups(self, obj):
-        return list(obj.groups.values_list("name", flat=True))
+        # .all() uses the prefetched groups; values_list() would query per row.
+        return [group.name for group in obj.groups.all()]
 
     def get_reviewer_role(self, obj):
         try:

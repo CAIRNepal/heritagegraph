@@ -154,6 +154,7 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required for Google sign-in}
+      CURATOR_APP_URL: ${CURATOR_APP_URL:-${NEXTAUTH_URL:-https://heritagegraph.xyz}}
       HERITAGEGRAPH_DEV_AUTH: "false"
       REDIS_URL: redis://redis:6379/2
       # Must equal the landing service's value (trusted_server throttle scope).

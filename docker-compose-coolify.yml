@@ -154,6 +154,7 @@ services:
       DB_PORT: 5432
       # Google Auth
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      CURATOR_APP_URL: ${CURATOR_APP_URL:-${NEXTAUTH_URL:-}}
       HERITAGEGRAPH_DEV_AUTH: "false"
       REDIS_URL: redis://redis:6379/2
       # Must equal the landing service's value (trusted_server throttle scope).

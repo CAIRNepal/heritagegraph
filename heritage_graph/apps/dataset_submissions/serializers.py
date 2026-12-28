@@ -1,7 +1,7 @@
 from django.conf import settings
 from rest_framework import serializers
 
-from .models import DatasetSubmission, DatasetSubmissionEvent
+from .models import DatasetSubmission, DatasetSubmissionEvent, DatasetWithdrawalRequest
 from .permissions import is_moderator
 
 
@@ -49,6 +49,7 @@ class DatasetActivitySerializer(serializers.Serializer):
             "SUBMITTED": "submitted",
             "VALIDATION_FAILED": "flagged",
             "PENDING_REVIEW": "submitted",
+            "CHANGES_REQUESTED": "flagged",
             "REJECTED": "rejected",
             "APPROVED": "accepted",
             "IMPORTED": "accepted",
@@ -84,12 +85,20 @@ class DatasetActivitySerializer(serializers.Serializer):
 
 class SubmissionDetailSerializer(SubmissionListSerializer):
     events = EventSerializer(many=True, read_only=True)
+    attachments = serializers.SerializerMethodField()
+
+    def get_attachments(self, obj):
+        """Names and sizes only; the file is fetched from ``attachments/<name>/``."""
+        return [
+            {"name": name, "filename": info.get("filename", ""), "size": info.get("size", 0)}
+            for name, info in (obj.attachments or {}).items()
+        ]
 
     class Meta(SubmissionListSerializer.Meta):
         fields = SubmissionListSerializer.Meta.fields + [
             "description", "rights_statement", "contains_sensitive",
             "original_filename", "sha256", "size_bytes", "validation_report",
-            "graph_iri", "rejection_reason", "resubmission_of", "events",
+            "graph_iri", "rejection_reason", "resubmission_of", "events", "review_comments", "attachments",
         ]  # fmt: skip
         read_only_fields = fields
 
@@ -110,3 +119,24 @@ class SubmissionCreateSerializer(serializers.Serializer):
         if value not in allowed:
             raise serializers.ValidationError("Choose one of: " + ", ".join(allowed))
         return value
+
+
+class ReviewCommentSerializer(serializers.Serializer):
+    """One thing to fix, tied to a subject and optionally a property of it."""
+
+    subject = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+    property = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+    comment = serializers.CharField(max_length=2000)
+
+
+class WithdrawalSerializer(serializers.ModelSerializer):
+    submission_title = serializers.CharField(source="submission.title", read_only=True)
+
+    class Meta:
+        model = DatasetWithdrawalRequest
+        fields = [
+            "id", "submission", "submission_title", "reason", "status",
+            "decision_note", "decided_at", "created_at", "updated_at",
+        ]  # fmt: skip
+        read_only_fields = fields
+

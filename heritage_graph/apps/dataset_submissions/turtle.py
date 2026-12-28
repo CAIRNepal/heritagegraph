@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass
 
 from django.conf import settings
-from rdflib import Dataset, Graph
+from rdflib import Dataset, Graph, URIRef
 
 from .exceptions import NotTurtle, TooManyTriples, ValidationTimeout
 
@@ -148,7 +148,32 @@ def parse_turtle(data: bytes, timeout: float | None = None) -> ParseResult:
         return ParseResult(None, message, line)
     if g.violation is not None:
         raise g.violation
-    return ParseResult(g)
+    return ParseResult(apply_namespace_aliases(g))
+
+
+def apply_namespace_aliases(g: Graph) -> Graph:
+    """Rewrite alias namespaces to the platform's own, in every term."""
+    aliases = tuple(getattr(settings, "HERITAGE_NAMESPACE_ALIASES", ()))
+    canonical = settings.HERITAGE_NAMESPACE
+
+    def rename(term):
+        if isinstance(term, URIRef):
+            for alias in aliases:
+                if term.startswith(alias):
+                    return URIRef(canonical + term[len(alias):])
+        return term
+
+    changes = []
+    for triple in g:
+        renamed = tuple(rename(t) for t in triple)
+        if renamed != triple:
+            changes.append((triple, renamed))
+    if changes:
+        for old, _ in changes:
+            g.remove(old)
+        for _, new in changes:
+            Graph.add(g, new)  # already counted against the limit
+    return g
 
 
 def count_graph(g: Graph) -> dict[str, int]:

@@ -117,3 +117,66 @@ class AuthEvent(models.Model):
     def __str__(self):
         return f"{self.event_type} ({self.provider}) {self.email or '—'}"
 
+
+
+class ApiToken(models.Model):
+    """A personal access token for tools such as the ``hg`` command line.
+
+    Only the SHA-256 of the token is stored. ``scopes`` can only narrow what
+    the account may do; roles still decide everything else.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        "users.User", on_delete=models.CASCADE, related_name="api_tokens"
+    )
+    name = models.CharField(max_length=100)
+    token_hash = models.CharField(max_length=64, unique=True)
+    hint = models.CharField(max_length=8, blank=True)
+    scopes = models.JSONField(default=list)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "users_api_token"
+        ordering = ["-created_at"]
+
+
+class DeviceGrant(models.Model):
+    """One pending OAuth device-flow sign-in (RFC 8628). Short lived."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    DENIED = "denied"
+    USED = "used"
+    STATUS_CHOICES = [
+        (PENDING, "Pending"),
+        (APPROVED, "Approved"),
+        (DENIED, "Denied"),
+        (USED, "Used"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    device_code_hash = models.CharField(max_length=64, unique=True)
+    user_code = models.CharField(max_length=9, unique=True)
+    client_name = models.CharField(max_length=100)
+    scopes = models.JSONField(default=list)
+    status = models.CharField(max_length=8, choices=STATUS_CHOICES, default=PENDING)
+    user = models.ForeignKey(
+        "users.User",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    last_polled_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "users_device_grant"
+        ordering = ["-created_at"]

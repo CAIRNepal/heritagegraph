@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from django.views.decorators.cache import cache_control
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
-from . import services
+from . import match, services
 from .normalize import clean_query
 
 _cache = cache_control(public=True, max_age=60, stale_while_revalidate=300)
@@ -115,3 +118,45 @@ def search_click(request):
     if q and ref:
         services.log_click(q, ref)
     return Response(status=204)
+
+
+class MatchNameSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=300)
+    kind = serializers.CharField(max_length=32, required=False, allow_blank=True)
+    place = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    lat = serializers.FloatField(required=False, min_value=-90, max_value=90)
+    lon = serializers.FloatField(required=False, min_value=-180, max_value=180)
+
+
+class MatchRequestSerializer(serializers.Serializer):
+    names = MatchNameSerializer(many=True, max_length=match.MAX_NAMES, allow_empty=False)
+    limit = serializers.IntegerField(required=False, min_value=1, max_value=10)
+
+
+class _MatchAnonThrottle(AnonRateThrottle):
+    scope = "search_match"
+
+
+class _MatchUserThrottle(UserRateThrottle):
+    scope = "search_match"
+
+
+@extend_schema(
+    operation_id="search_match",
+    summary="Rank published records against many names",
+    request=MatchRequestSerializer,
+    responses=OpenApiTypes.OBJECT,
+)
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([_MatchAnonThrottle, _MatchUserThrottle])
+def search_match(request):
+    """Nothing sent here is stored or logged."""
+    body = MatchRequestSerializer(data=request.data)
+    body.is_valid(raise_exception=True)
+    data = body.validated_data
+    try:
+        results = match.match([dict(n) for n in data["names"]], limit=data.get("limit", match.MAX_CANDIDATES))
+    except services.SearchInputError as exc:
+        return Response({"error": str(exc)}, status=400)
+    return Response({"results": results})

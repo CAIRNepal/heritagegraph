@@ -71,6 +71,49 @@ class DatasetSubmissionApiTests(APITestCase):
         body.update(extra)
         return self.client.post(URL, body, format="multipart")
 
+    # --- check before uploading -------------------------------------------
+
+    def test_rules_and_validate_store_nothing(self):
+        self.assertEqual(self.client.get(f"{URL}rules/").status_code, 200)  # published
+        self.assertEqual(self.client.post(f"{URL}validate/").status_code, 401)
+        self.client.force_authenticate(self.user)
+        rules = self.client.get(f"{URL}rules/")
+        self.assertEqual(rules.status_code, 200)
+        self.assertIn(b"sh:", self.client.get(f"{URL}shapes/").content)
+        self.assertEqual(rules.data["resource_ns"], f"{R}/")
+        self.assertIn("monument", rules.data["classes"].values())
+        report = self.client.post(
+            f"{URL}validate/",
+            {"file": SimpleUploadedFile("data.ttl", BROKEN_TTL)},
+            format="multipart",
+        )
+        self.assertEqual(report.status_code, 200)
+        self.assertFalse(report.data["conforms"])
+        self.assertEqual(DatasetSubmission.objects.count(), 0)
+
+    def test_attachments_are_private_and_typed(self):
+        self.client.force_authenticate(self.user)
+        refused = self.upload(evidence=SimpleUploadedFile("e.exe", b"x"))
+        self.assertEqual(refused.status_code, 400)
+        created = self.upload(review_summary=SimpleUploadedFile("summary.md", b"checked"))
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertEqual(created.data["attachments"][0]["name"], "review_summary")
+        self.assertNotIn("storage_key", str(created.data["attachments"]))
+        url = f"{URL}{created.data['id']}/attachments/review_summary/"
+        self.assertEqual(self.client.get(url).content, b"checked")
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(self.mod)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_w3id_addresses_are_accepted_and_stored_as_ours(self):
+        self.client.force_authenticate(self.user)
+        data = VALID_TTL.replace(
+            b"https://cair-nepal.org/heritagegraph/", b"https://w3id.org/heritagegraph/"
+        )
+        created = self.upload(data)
+        self.assertEqual(created.data["status"], "PENDING_REVIEW", created.data)
+
     # --- upload -----------------------------------------------------------
 
     def test_valid_upload_is_pending_review_with_counts(self):

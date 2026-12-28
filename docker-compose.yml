@@ -121,6 +121,7 @@ services:
       DB_PORT: 5432
       # Google Auth (backend verifies Google ID tokens)
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      CURATOR_APP_URL: ${CURATOR_APP_URL:-http://frontend.localhost}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/2}
       # Must equal the landing service's value (trusted_server throttle scope).
       LANDING_SERVER_KEY: ${LANDING_SERVER_KEY:-}

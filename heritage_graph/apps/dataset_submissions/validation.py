@@ -77,7 +77,7 @@ def _local_name(iri: str) -> str:
     return re.split(r"[#/]", iri.rstrip("/#"))[-1]
 
 
-def _shapes_paths() -> list[Path]:
+def shapes_paths() -> list[Path]:
     ontology = getattr(settings, "DATASET_SHAPES_PATH", "") or ONTOLOGY_SHAPES_PATH
     return [Path(ontology), PROFILE_SHAPES_PATH]
 
@@ -97,7 +97,7 @@ def _run_shacl(data_graph: Graph) -> list[dict]:
     import pyshacl  # lazy: a missing install must fail closed, not at import
 
     shapes = Graph()
-    for path in _shapes_paths():
+    for path in shapes_paths():
         if not path.is_file():
             raise FileNotFoundError(f"shapes file not found: {path}")
         shapes.parse(str(path), format="turtle")

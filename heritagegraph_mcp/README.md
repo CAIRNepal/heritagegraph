@@ -95,11 +95,16 @@ flowchart LR
 | `hg_generate_sparql(question)` | Draft a validated query without running it | `nl` |
 | `hg_qa_list(category?, search?)` / `hg_qa_run(query_id, params?, limit?, offset?)` | Browse and run library queries; parameters are typed and escaped | `read` |
 | `hg_sparql(query, limit?, offset?)` | Hand-written read-only SPARQL, guarded and paged | `sparql` |
-| `hg_search(text)` | Find entities by label in any language | `read` |
+| `hg_search(text)` | Find records by name; uses the platform search when `HG_PLATFORM_API_URL` is known, the graph otherwise | `read` |
 | `hg_describe(iri, include_incoming?)` | Everything the graph says about one entity | `read` |
 | `hg_ontology(term? \| search? \| kind?)` | Definitions, hierarchy, domain/range, SHACL property usage | `read` |
 | `hg_learned_queries(status?)` | Review generated queries waiting for approval | `read` |
 | `hg_save_query(question, sparql, query_id?, notes?)` | **Curator:** add a query or approve a pending one (needs an admin key on remote) | `curate` |
+| `hg_match(names)` | Scored "is it already there?" for up to 100 names (platform only) | `read` |
+| `hg_gaps(kind, field?)` | Records that lack a fact (platform only) | `read` |
+| `hg_changes(since, kind?)` | Records created or updated since a date (platform only) | `read` |
+| `hg_snapshot()` | Link and checksum of the public graph dump (platform only) | `read` |
+| `hg_connections(ref, depth?)` | Neighbours of a record (platform only) | `read` |
 | `hg_status()` | Backend, triple count, ontology version, LLM spend, limits | `read` |
 
 Resources: `heritagegraph://ontology/overview` and `heritagegraph://queries/catalog`.

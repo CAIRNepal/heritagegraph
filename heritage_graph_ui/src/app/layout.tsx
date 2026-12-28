@@ -8,6 +8,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import NextAuthSessionProvider from './SessionProvider';
+import { ChatContextWrapper } from '@/providers/ChatContextWrapper';
 import React from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -103,7 +104,11 @@ export default async function RootLayout({
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <NextAuthSessionProvider>{children}</NextAuthSessionProvider>
+          <NextAuthSessionProvider>
+            {/* One assistant for every shell: mounted here so moving between
+                pages (and route groups) never remounts the open panel. */}
+            <ChatContextWrapper surface="dashboard">{children}</ChatContextWrapper>
+          </NextAuthSessionProvider>
         </NextIntlClientProvider>
       </body>
     </html>
