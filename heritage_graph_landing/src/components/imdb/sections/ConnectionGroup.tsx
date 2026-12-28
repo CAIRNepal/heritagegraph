@@ -17,6 +17,8 @@ interface ConnectionGroupProps {
   recordId?: string;
   /** The backend groups behind this label, with how many links each holds. */
   groups: RelationGroup[];
+  /** Set for the records standing at this place; the heading is then worded here. */
+  here?: { type: string };
 }
 
 interface Cursor {
@@ -36,8 +38,9 @@ export function mergeRelations(held: RecordRelation[], more: RecordRelation[]): 
 }
 
 /** One sort of connection, with a way to see the rest a step at a time. */
-export function ConnectionGroup({ label, items, recordId, groups }: ConnectionGroupProps) {
+export function ConnectionGroup({ label, here, items, recordId, groups }: ConnectionGroupProps) {
   const t = useT("recordSections");
+  const heading = here ? [t("connections.here"), here.type].filter(Boolean).join(" · ") : label;
   const [fetched, setFetched] = useState<RecordRelation[]>([]);
   const [next, setNext] = useState<Cursor | null>(groups.length ? { group: 0, page: 1 } : null);
   const [visible, setVisible] = useState(STEP);
@@ -105,9 +108,9 @@ export function ConnectionGroup({ label, items, recordId, groups }: ConnectionGr
   }
 
   return (
-    <section aria-label={label}>
+    <section aria-label={heading}>
       <h3 className="label-caps mb-2 text-muted-foreground">
-        {label}
+        {heading}
         {total > shown.length && (
           <span className="ml-2 tabular-nums">{t("connections.showing", { shown: shown.length, total })}</span>
         )}

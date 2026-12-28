@@ -66,7 +66,7 @@ describe("show more connections", () => {
       />,
     );
     const headings = screen.getAllByRole("heading").map((h) => h.textContent);
-    expect(headings[0]).toContain("Temple");
+    expect(headings[0]).toContain("Here · Temple");
     expect(headings[0]).toContain("1 of 40");
     expect(headings[1]).toContain("Stupa");
     expect(headings[1]).toContain("1 of 2");
@@ -78,7 +78,10 @@ describe("connectionSections", () => {
 
   it("keeps the links and counts that have no type when the same label also has typed ones", () => {
     const sections = connectionSections(relations, [group(1, "Temple"), group(5)]);
-    expect(sections.map((s) => s.label)).toEqual(["Place of · Temple", "Place of"]);
+    expect(sections.map((s) => [s.key, s.here])).toEqual([
+      ["Place of|Temple", { type: "Temple" }],
+      ["Place of", { type: "" }],
+    ]);
     const rest = sections[1];
     expect(rest.items.map((r) => r.target.name)).toEqual(["Test 2", "Test 3"]);
     expect(rest.groups).toEqual([group(5)]);
@@ -86,6 +89,6 @@ describe("connectionSections", () => {
 
   it("adds no plain block when every link is under a type", () => {
     const sections = connectionSections([item(1, "Temple")], [group(1, "Temple")]);
-    expect(sections.map((s) => s.label)).toEqual(["Place of · Temple"]);
+    expect(sections.map((s) => s.key)).toEqual(["Place of|Temple"]);
   });
 });

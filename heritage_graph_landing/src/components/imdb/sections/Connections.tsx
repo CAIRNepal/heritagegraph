@@ -12,22 +12,32 @@ interface Section {
   label: string;
   items: RecordRelation[];
   groups: RelationGroup[];
+  /** Records standing at this place: headed "Here", with their type when counted by it. */
+  here?: { type: string };
+}
+
+/** The links from records that stand at this place. */
+function standsHere(link: { predicate: string; direction: string }): boolean {
+  return link.predicate === "has_current_location" && link.direction === "in";
 }
 
 /**
  * One block per label. At a place the backend also counts by type, and each type
- * gets its own block ("Place of · Temple"), with its own count and paging.
+ * gets its own block ("Here · Temple"), with its own count and paging.
  */
 export function connectionSections(relations: RecordRelation[], groups: RelationGroup[]): Section[] {
   return groupRelations(relations).flatMap(({ label, items }) => {
     const mine = groups.filter((g) => g.label === label);
     const types = [...new Set(mine.flatMap((g) => (g.type ? [g.type] : [])))];
-    if (types.length === 0) return [{ key: label, label, items, groups: mine }];
+    const here = items.every(standsHere) && mine.every(standsHere);
+    const at = (type: string) => (here ? { here: { type } } : {});
+    if (types.length === 0) return [{ key: label, label, items, groups: mine, ...at("") }];
     const typed = types.map((type) => ({
       key: `${label}|${type}`,
       label: `${label} · ${type}`,
       items: items.filter((r) => r.target.classLabel === type),
       groups: mine.filter((g) => g.type === type),
+      ...at(type),
     }));
     // What the typed blocks do not cover still belongs to the label.
     const rest = {
@@ -35,6 +45,7 @@ export function connectionSections(relations: RecordRelation[], groups: Relation
       label,
       items: items.filter((r) => !types.includes(r.target.classLabel)),
       groups: mine.filter((g) => !g.type),
+      ...at(""),
     };
     return rest.items.length || rest.groups.length ? [...typed, rest] : typed;
   });
@@ -56,7 +67,7 @@ export function Connections({ relations, groups = [], recordId }: ConnectionsPro
   return (
     <div className="space-y-6">
       {connectionSections(relations, groups).map((s) => (
-        <ConnectionGroup key={s.key} label={s.label} items={s.items} recordId={recordId} groups={s.groups} />
+        <ConnectionGroup key={s.key} label={s.label} here={s.here} items={s.items} recordId={recordId} groups={s.groups} />
       ))}
     </div>
   );
