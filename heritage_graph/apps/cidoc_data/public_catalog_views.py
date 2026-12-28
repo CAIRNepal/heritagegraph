@@ -40,7 +40,7 @@ SORTS = ("name", "recent")
 # a CDN may serve a stale one while revalidating. Records change rarely.
 _cache = cache_control(public=True, max_age=60, stale_while_revalidate=300)
 
-#: How long relation facets and map points are kept. An indexing or claim change
+#: How long facets and map points are kept. An indexing or claim change
 #: moves the version in the key, so a takedown does not wait for this.
 EXPLORE_CACHE_SECONDS = 60
 
@@ -319,8 +319,14 @@ def public_records(request):
                 chosen,
             )
 
-        payload["facets"] = search_services.catalog_facets(index_rows)
-        payload["facets"]["related"] = _cached("related", filters, related)
+        payload["facets"] = _cached(
+            "facets",
+            filters,
+            lambda: {
+                **search_services.catalog_facets(index_rows),
+                "related": related(),
+            },
+        )
     if want_map:
         points, not_mapped = _cached(
             "points",
