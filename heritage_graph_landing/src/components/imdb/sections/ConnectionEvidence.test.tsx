@@ -68,3 +68,19 @@ describe("a connection's evidence", () => {
     expect(container.querySelector("details")).toBeNull();
   });
 });
+
+describe("the wording of a source", () => {
+  it("leads with a plain line and keeps the exact citation below, smaller", () => {
+    const { container } = show({
+      source_citation: "Test page 4",
+      evidence: {
+        confidence: "likely",
+        source: { name: "Test Survey", citation: "Test citation", url: "", removed: false },
+      },
+    });
+    const lines = [...container.querySelectorAll("details p")];
+    expect(lines[0].textContent).toBe("Stated in Test Survey");
+    expect(lines[1].textContent).toContain("Test page 4");
+    expect(lines[1].className).toContain("text-xs");
+  });
+});

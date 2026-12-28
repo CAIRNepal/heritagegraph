@@ -42,6 +42,8 @@ export function mergeRelations(held: RecordRelation[], more: RecordRelation[]): 
 function Evidence({ evidence, name }: { evidence: RelationEvidence; name: string }) {
   const t = useT("recordSections");
   const { confidence, citation, source } = evidence;
+  // The sentence around the name, so the name itself can be a link.
+  const stated = t("connections.statedIn", { name: "\u0000" }).split("\u0000");
   return (
     <details className="group/evidence border border-t-0 text-sm">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
@@ -56,19 +58,24 @@ function Evidence({ evidence, name }: { evidence: RelationEvidence; name: string
         </span>
       </summary>
       <div className="space-y-1 px-3 pb-3 break-words">
-        {citation && <p>{citation}</p>}
-        {source && (
-          <p className="text-muted-foreground">
+        {/* A plain line first; the exact citation is there for whoever needs it. */}
+        {source?.name && (
+          <p>
+            {stated[0]}
             {source.url ? (
               <a href={source.url} rel="noopener noreferrer" className="underline">
-                {source.name || source.url}
+                {source.name}
               </a>
             ) : (
               source.name
             )}
-            {source.citation && source.citation !== citation ? `. ${source.citation}` : ""}
+            {stated[1]}
             {source.removed ? ` (${t("connections.sourceRemoved")})` : ""}
           </p>
+        )}
+        {citation && <p className="text-xs text-muted-foreground">{citation}</p>}
+        {source?.citation && source.citation !== citation && (
+          <p className="text-xs text-muted-foreground">{source.citation}</p>
         )}
         {!citation && !source && <p className="text-muted-foreground">{t("connections.noCitation")}</p>}
       </div>
