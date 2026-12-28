@@ -36,3 +36,22 @@ describe("the neighbourhood graph", () => {
     expect(container.innerHTML).toBe("");
   });
 });
+
+describe("the graph's labels", () => {
+  it('says "Here" for what stands at this place, and gives each label a row of its own', () => {
+    const stands = (n: number): RecordRelation => ({
+      predicate: "has_current_location",
+      label: "Place of",
+      direction: "in",
+      target: { name: `Test ${n}`, slug: `hg-structure-${n}`, classLabel: "Temple", category: "monuments" },
+    });
+    const { container } = render(<NeighbourhoodGraph name="Test Square" relations={[stands(1), stands(2)]} related={[]} />);
+    for (const svg of container.querySelectorAll("svg[data-graph]")) {
+      expect(svg.textContent).toContain("Here");
+      expect(svg.textContent).not.toContain("Place of");
+      const rows = [...svg.querySelectorAll("text")].map((t) => [t.textContent, t.getAttribute("y")]);
+      const label = rows.find(([text]) => text === "Here")![1];
+      expect(rows.filter(([text]) => text?.startsWith("Test ")).map(([, y]) => y)).not.toContain(label);
+    }
+  });
+});

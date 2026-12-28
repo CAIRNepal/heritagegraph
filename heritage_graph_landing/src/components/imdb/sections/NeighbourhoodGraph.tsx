@@ -54,7 +54,7 @@ interface Placed {
   muted?: boolean;
 }
 
-function place(graph: Neighbourhood, layout: Layout, more: (count: number) => string) {
+function place(graph: Neighbourhood, layout: Layout, more: (count: number) => string, here: string) {
   const { row, group: gx, node: nx, beyond: bx, stacked, chars } = layout;
   const edges: string[] = [];
   const nodes: Placed[] = [];
@@ -65,8 +65,8 @@ function place(graph: Neighbourhood, layout: Layout, more: (count: number) => st
 
   graph.groups.forEach((g, gi) => {
     const first = line;
-    // Stacked, the label has a line of its own above its records.
-    if (stacked) line += 1;
+    // The label has a row of its own, so a long one never runs into a record's name.
+    line += 1;
     const rows: number[] = [];
     g.nodes.forEach((n, ni) => {
       const y = at(line);
@@ -85,11 +85,10 @@ function place(graph: Neighbourhood, layout: Layout, more: (count: number) => st
       rows.push(y);
       nodes.push({ key: `${gi}-more`, x: nx, y, text: more(g.more), full: "", muted: true });
     }
-    const y = stacked ? at(first) : (rows[0] + rows[rows.length - 1]) / 2;
+    const y = at(first);
     groupAt.push(y);
-    labels.push({ x: gx + (stacked ? 8 : 0), y: stacked ? y : y - 8, text: g.label });
-    for (const ry of rows) edges.push(branch(stacked ? gx : gx + 96, stacked ? y + 8 : y, nx - 10, ry, stacked));
-    if (!stacked) edges.push(`M${gx} ${y}H${gx + 96}`);
+    labels.push({ x: gx + 4, y, text: g.here ? here : g.label });
+    for (const ry of rows) edges.push(branch(gx, y + 8, nx - 10, ry, true));
   });
   if (graph.hidden > 0) nodes.push({ key: "hidden", x: stacked ? gx : nx, y: at(line++), text: more(graph.hidden), full: "", muted: true });
 
@@ -104,11 +103,12 @@ interface DrawingProps {
   graph: Neighbourhood;
   name: string;
   more: (count: number) => string;
+  here: string;
   className: string;
 }
 
-function Drawing({ layout, graph, name, more, className }: DrawingProps) {
-  const { edges, nodes, labels, height, rootY } = place(graph, layout, more);
+function Drawing({ layout, graph, name, more, here, className }: DrawingProps) {
+  const { edges, nodes, labels, height, rootY } = place(graph, layout, more, here);
   return (
     <svg
       data-graph
@@ -182,14 +182,15 @@ export function NeighbourhoodGraph({ name, relations, groups, related }: Neighbo
   const drawn = graph.groups.reduce((sum, g) => sum + g.nodes.length, 0);
   if (drawn < 2) return null;
   const more = (count: number) => t("more", { count });
+  const here = t("here");
   return (
     <figure className="mx-0 mt-0 mb-6 border bg-surface-low p-3">
       <figcaption className="label-caps mb-2 flex items-center gap-2 text-muted-foreground">
         <HgIcon name="graph" className="size-4 text-brand-gold" aria-hidden />
         {t("caption")}
       </figcaption>
-      <Drawing layout={NARROW} graph={graph} name={name} more={more} className="sm:hidden" />
-      <Drawing layout={WIDE} graph={graph} name={name} more={more} className="hidden sm:block" />
+      <Drawing layout={NARROW} graph={graph} name={name} more={more} here={here} className="sm:hidden" />
+      <Drawing layout={WIDE} graph={graph} name={name} more={more} here={here} className="hidden sm:block" />
     </figure>
   );
 }

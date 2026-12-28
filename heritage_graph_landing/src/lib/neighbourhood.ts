@@ -22,6 +22,8 @@ export interface GraphNode {
 
 export interface GraphGroup {
   label: string;
+  /** What stands at this place: worded "Here", as the list words it. */
+  here: boolean;
   nodes: GraphNode[];
   /** Links of this label that are not drawn. */
   more: number;
@@ -60,7 +62,8 @@ export function neighbourhood(
         .slice(0, MAX_BEYOND)
         .map(({ name, slug }) => ({ name, slug })),
     }));
-    return { label, nodes, more: count(label, held.size) - nodes.length };
+    const here = [...held.values()].every((r) => r.predicate === "has_current_location" && r.direction === "in");
+    return { label, here, nodes, more: count(label, held.size) - nodes.length };
   });
   const hidden = labels.slice(MAX_GROUPS).reduce((sum, [label, held]) => sum + count(label, held.size), 0);
   return { groups, hidden };
