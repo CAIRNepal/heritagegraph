@@ -580,6 +580,7 @@ class KnowledgeGraphEngine:
         if snap_graph:
             self.store.clear_named_graph(snap_graph)
         self.remove_event_node(assertion)
+        self._retract_literal(assertion)
 
         if is_relationship_property(assertion.asserted_property):
             subj_uri = resource_uri_for_instance_from_assertion(assertion)
@@ -604,6 +605,69 @@ class KnowledgeGraphEngine:
                         )
                         self.store.update(sparql)
         return True
+
+    def _retract_literal(self, assertion: Any) -> None:
+        """Take a literal claim's value out of the public graph.
+
+        The same value may still be stated by the record's own column or by
+        another accepted claim, and publishing this claim replaced whatever
+        else they state for the predicate, so those are written back.
+        """
+        from apps.cidoc_data.assertion_validation import is_relationship_property
+        from apps.cidoc_data.models import HeritageAssertion
+        from apps.cidoc_data.publication_policy import (
+            is_curated_assertion,
+            is_published_for_rdf,
+        )
+        from apps.cidoc_data.rdf_entity_projection import (
+            _escape_literal_lexical,
+            _Triple,
+            tripleset_for_metadata_instance,
+        )
+        from apps.graph.kg_engine.assertion_projection import XSD_STRING
+
+        prop = (assertion.asserted_property or "").strip()
+        value = assertion.asserted_value or ""
+        public = GraphPartition.PUBLIC.uri()
+        if not public or not value.strip() or is_relationship_property(prop):
+            return
+        subject = django_instance_from_assertion(assertion, as_object=False)
+        if subject is None:
+            return
+        uri = resource_uri_for_instance(subject)
+        predicate = relationship_predicate_uri(prop)
+        self.store.update(
+            f"DELETE WHERE {{ GRAPH <{public}> {{ <{uri}> <{predicate}> "
+            f'"{_escape_literal_lexical(value)}"^^<{XSD_STRING}> . }} }}\n'
+        )
+        if not is_published_for_rdf(subject):
+            return
+        columns, _ = tripleset_for_metadata_instance(
+            subject,
+            resource_uri_fn=resource_uri_for_instance,
+            label_fn=label_for_instance,
+        )
+        stated = [
+            t for t in columns if t.subj == uri and t.pred == predicate and t.literal
+        ]
+        others = (
+            HeritageAssertion.objects.filter(
+                content_type_id=assertion.content_type_id,
+                object_id=assertion.object_id,
+                reconciliation_status="accepted",
+            )
+            .exclude(pk=assertion.pk)
+            .exclude(superseded_by__reconciliation_status="accepted")
+        )
+        stated += [
+            _Triple(uri, predicate, None, (other.asserted_value, XSD_STRING))
+            for other in others
+            if (other.asserted_value or "").strip()
+            and not is_relationship_property(other.asserted_property)
+            and relationship_predicate_uri(other.asserted_property) == predicate
+            and is_curated_assertion(other)
+        ]
+        self.store.insert_triples(graph_uri=public, triples=stated)
 
     def remove_event_node(self, assertion: Any) -> None:
         """Take this assertion's event node out of its project graph."""

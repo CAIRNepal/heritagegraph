@@ -54,8 +54,13 @@ def queue_relationship_assertion_projection(
     from apps.graph.kg_engine.engine import get_kg_engine
 
     prop = instance.asserted_property or ""
+    # A literal claim that was accepted has a value to take out again.
     if is_relationship_property(prop) or (
-        instance.reconciliation_status == "accepted"
+        "accepted"
+        in (
+            instance.reconciliation_status,
+            getattr(instance, "_status_before_save", None),
+        )
         and prop
         and (instance.asserted_value or "").strip()
     ):
@@ -445,6 +450,18 @@ def project_all_accepted_assertions() -> int:
     engine = get_kg_engine()
     n = 0
     from apps.cidoc_data.publication_policy import is_curated_assertion
+
+    # Values of claims that no longer stand, before the standing ones are
+    # written. Pending claims are left out: anyone may file one.
+    for assertion in (
+        HeritageAssertion.objects.filter(
+            reconciliation_status__in=("disputed", "rejected", "superseded")
+        )
+        .exclude(asserted_property__startswith="relationship.")
+        .exclude(asserted_value="")
+        .iterator()
+    ):
+        engine.unpublish_assertion(assertion)
 
     for assertion in HeritageAssertion.objects.filter(
         reconciliation_status="accepted"
