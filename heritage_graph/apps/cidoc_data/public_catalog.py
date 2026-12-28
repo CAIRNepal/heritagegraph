@@ -33,6 +33,10 @@ from typing import Any, Iterable
 import languages
 from apps.cidoc_data import translations
 from apps.cidoc_data.list_visibility import published_metadata_q
+from apps.cidoc_data.publication_policy import (
+    TEST_ASSERTION_CONTRIBUTORS,
+    is_curated_assertion,
+)
 from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
@@ -223,6 +227,114 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "is_component_of": ("Part of", "Includes"),
     "is_part_of_festival": ("Part of festival", "Includes"),
     "commissioned_by": ("Commissioned by", "Commissioned"),
+    # Every other relation slot of the ontology that can touch a public record.
+    "acted_on_behalf_of": ("Acts on behalf of", "Represented by"),
+    "architectural_structures": ("Structures involved", "Involved in the event"),
+    "assertion_author": ("Asserted by", "Asserted"),
+    "asserts_about_event": ("Makes a claim about", "Claims about this event"),
+    "assesses_candidate": ("Assesses", "Assessed in"),
+    "assigned_equivalent": ("Identified as equivalent to", "Identified as an equivalent in"),
+    "assigned_to_deity": ("Claim about", "Syncretic claims"),
+    "birth_timespan": ("Born during", "Birth of"),
+    "bounds_tenure": ("Begins or ends tenure", "Tenure begun or ended by"),
+    "carried_out_activity": ("Performed", "Performed by"),
+    "carried_out_by": ("Carried out by", "Carried out"),
+    "confers_role": ("Confers the role", "Role conferred by"),
+    "consecrated_by_event": ("Consecrated by", "Consecrated"),
+    "consecrated_object": ("Consecrates", "Consecrated in"),
+    "contains_structure": ("Contains", "Located in"),
+    "custody_holder": ("Held by", "Custody periods"),
+    "custody_object": ("Custody of", "Custody periods"),
+    "datacite_creator": ("Created by", "Creator of"),
+    "datacite_publisher": ("Published by", "Publisher of"),
+    "death_timespan": ("Died during", "Death of"),
+    "depicts_deity": ("Depicts", "Depicted in"),
+    "destruction_event": ("Destroyed by", "Destroyed"),
+    "documented_in_source": ("Documented in", "Documents"),
+    "duty_for": ("Duty for", "Hereditary duties"),
+    "embodied_deity": ("Embodies", "Embodied by"),
+    "end_place": ("Ends at", "End point of"),
+    "ended_tenure_of": ("Ended the tenure", "Tenure ended by"),
+    "endowment_donor": ("Donated by", "Endowments given"),
+    "endowment_holder": ("Endowment held by", "Holds endowment"),
+    "endowment_recipient": ("Received by", "Endowments received"),
+    "enshrined_deity": ("Enshrines", "Enshrined through"),
+    "enshrined_in_structure": ("Enshrined in", "Enshrinements here"),
+    "enshrines_deity_through_event": ("Deity installed by", "Installed a deity in"),
+    "enthroned_person": ("Enthrones", "Enthroned in"),
+    "enthroned_through": ("Enthroned through", "Enthronement of tenure"),
+    "generated": ("Produced", "Produced by"),
+    "had_participant": ("Participants", "Took part in"),
+    "has_assertion": ("Claims", "Claim about"),
+    "has_component": ("Made up of", "Part of"),
+    "has_condition_assessment": ("Condition assessments", "Assesses the condition of"),
+    "has_criterion": ("Criterion applied", "Applied in"),
+    "has_custody_event": ("Custody transfers", "Custody transfer of"),
+    "has_membership": ("Members", "Member of"),
+    "has_provenance_assertion": ("Sourced statements", "Statement about"),
+    "has_retirement_event": ("Retired by", "Retirement of tenure"),
+    "has_timespan": ("Dated to", "Date of"),
+    "holds_custody_of": ("Custodian of", "In the custody of"),
+    "hypothesized_location": ("Possibly located at", "Possible place of"),
+    "includes_ritual_event": ("Includes the ritual", "Part of festival"),
+    "initiated_tenure": ("Led to the tenure", "Tenure that followed"),
+    "is_about_deity": ("Represents", "Represented by"),
+    "is_about_entity": ("About", "Claims about this"),
+    "is_about_event": ("About the event", "Claims about this event"),
+    "is_depicted_in": ("Depicted in", "Depicts"),
+    "is_enshrined_through_event": ("Enshrined through", "Enshrines"),
+    "is_invoked_in_ritual": ("Invoked in", "Invokes"),
+    "makes_deity_present": ("Makes present", "Made present by"),
+    "managed_by_guthi": ("Managed by", "Manages"),
+    "mandated_by": ("Mandated by", "Mandates"),
+    "member_of_group": ("Member of", "Members"),
+    "motivated_by": ("Prompted by", "Prompted"),
+    "occurred_in_presence_of": ("In the presence of", "Present at"),
+    "occurs_after": ("Follows", "Followed by"),
+    "occurs_before": ("Precedes", "Preceded by"),
+    "part_of_selection": ("Part of the selection", "Assessments in this selection"),
+    "participates_in_ritual": ("Used in the ritual", "Uses"),
+    "performed_by_group": ("Performed by", "Performs"),
+    "performs_ritual": ("Performs", "Performed by"),
+    "residence_structure": ("Resides at", "Residence of"),
+    "retired_through": ("Retired through", "Retirement of tenure"),
+    "ritual_on_structure": ("Performed at", "Rituals performed here"),
+    "role_deity": ("Embodies", "Role that embodies this deity"),
+    "role_holder": ("Held by", "Hereditary duties held"),
+    "route_places": ("Route passes through", "On the route of"),
+    "selected_person": ("Selected", "Selected in"),
+    "selected_through": ("Selected through", "Selection for tenure"),
+    "start_place": ("Starts at", "Starting point of"),
+    "structure_type": ("Structure type", "Structures of this type"),
+    "supported_by_institution": ("Supported by", "Supports"),
+    "sustains": ("Sustains", "Sustained by"),
+    "tenure_holder": ("Held by", "Tenures held"),
+    "transferred_from_actor": ("Transferred from", "Transferred away in"),
+    "transferred_object": ("Transfer of", "Custody transfers"),
+    "transferred_title_from": ("Title transferred from", "Gave up title in"),
+    "transferred_title_to": ("Title transferred to", "Received title in"),
+    "transferred_to_actor": ("Transferred to", "Received in"),
+    "transferred_to_guthi": ("Transferred to", "Received in custody transfers"),
+    "used": ("Used", "Used in"),
+    "used_by": ("Used by", "Uses"),
+    "used_materials": ("Materials used", "Used in"),
+    "verified_by_expert": ("Verified by", "Verified"),
+    "was_associated_with": ("Associated with", "Associated activities"),
+    "was_attributed_to": ("Attributed to", "Has attributed"),
+    "was_attributed_to_agent": ("Claim made by", "Made the claim"),
+    "was_derived_from": ("Derived from", "Source of"),
+    "was_documented_by": ("Documented by", "Documented"),
+    "was_generated_by": ("Created by", "Created"),
+    "was_influenced_by": ("Influenced by", "Influenced"),
+    "was_informed_by": ("Informed by", "Informed"),
+    "was_present_at": ("Present at", "Present"),
+    "was_produced_by_event": ("Produced by", "Produced"),
+    "publication_timespan": ("Published during", "Publication of"),
+    "used_technique": ("Technique used", "Used in"),
+    "is_about": ("About", "Subject of"),
+    "produced_object": ("Produced", "Produced by"),
+    "supersedes_assertion": ("Replaces the claim", "Replaced by"),
+    "was_derived_from_source": ("Derived from the source", "Source of"),
 }
 
 MAX_RELATIONS = 60
@@ -771,13 +883,17 @@ def relations_for(
     The default output is the public record API and does not change.
     """
     ct = _content_type(kind.model)
-    base = relation_assertions()
+    base = relation_assertions().exclude(
+        contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
+    )
     outgoing = base.filter(content_type=ct, object_id=obj.pk)
     incoming = base.filter(object_content_type=ct, object_object_id=obj.pk)
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str]] = set()
 
     def add(assertion, direction: str, other_ct, other_pk):
+        if not is_curated_assertion(assertion):
+            return
         other = _published_obj(other_ct, other_pk)
         if other is None:
             return
