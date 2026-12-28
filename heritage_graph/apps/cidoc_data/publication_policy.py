@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from apps.cidoc_data.canonical_status import (
@@ -9,6 +10,7 @@ from apps.cidoc_data.canonical_status import (
     CanonicalStatus,
     to_canonical_status,
 )
+from django.db.models import Q
 
 # Explicit publish states (after moderator/reviewer approval).
 # Kept as raw-value sets for query filters; semantics come from canonical_status.
@@ -58,6 +60,53 @@ def is_private_model(model: Any) -> bool:
         and meta.app_label == "cidoc_data"
         and meta.object_name in PRIVATE_MODEL_NAMES
     )
+
+
+#: The ontology's Kumari and Living Goddess slots. A claim using one can
+#: identify a living child whatever record it sits on, so it is not public.
+#: ``test_living_goddess_predicates`` derives the same list from the ontology.
+WITHHELD_SLOTS = frozenset(
+    {
+        "assumes_role",
+        "bounds_tenure",
+        "confers_role",
+        "embodied_deity",
+        "ended_tenure_of",
+        "enthroned_person",
+        "enthroned_through",
+        "has_criterion",
+        "has_provenance_assertion",
+        "has_retirement_event",
+        "initiated_tenure",
+        "is_critical_for_festival",
+        "part_of_selection",
+        "residence_structure",
+        "retired_through",
+        "role_deity",
+        "selected_person",
+        "selected_through",
+        "selection_criteria_met",
+        "supported_by_institution",
+    }
+)
+
+# Any spelling: snake or camel case, bare, prefixed, or a full IRI.
+_WITHHELD_PATTERN = (
+    r"(^|[.:/#])("
+    + "|".join("[_-]?".join(slot.split("_")) for slot in sorted(WITHHELD_SLOTS))
+    + r")$"
+)
+_WITHHELD_RE = re.compile(_WITHHELD_PATTERN, re.IGNORECASE)
+
+
+def is_withheld_property(asserted_property: str | None) -> bool:
+    """True when a claim's property is never public."""
+    return bool(_WITHHELD_RE.search((asserted_property or "").strip()))
+
+
+def withheld_property_q() -> Q:
+    """:func:`is_withheld_property` for an assertion queryset."""
+    return Q(asserted_property__iregex=_WITHHELD_PATTERN)
 
 
 def has_publishable_label(instance: Any) -> bool:
@@ -112,6 +161,8 @@ def is_live_record(instance: Any) -> bool:
 def is_curated_assertion(assertion: Any) -> bool:
     """True when an accepted assertion may project an edge into graph/public."""
     if getattr(assertion, "reconciliation_status", None) != "accepted":
+        return False
+    if is_withheld_property(getattr(assertion, "asserted_property", None)):
         return False
     tag = (getattr(assertion, "contributed_by", None) or "").strip()
     return tag not in TEST_ASSERTION_CONTRIBUTORS

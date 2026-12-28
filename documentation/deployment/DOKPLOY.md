@@ -277,6 +277,37 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 
 To disable after the database is healthy, set `MIGRATION_AUTO_REPAIR=0` (or remove it) in Dokploy and redeploy.
 
+## Graph and visibility maintenance
+
+Run this once after deploying the release that keeps Kumari records and Living Goddess claims off public surfaces and limits where a claim writes in the graph. There are no new migrations.
+
+In order:
+
+1. Back up PostgreSQL and the Oxigraph volume.
+2. Deploy.
+3. In the backend container, run `python manage.py rdf_rebuild`. The boot-time run uses `--if-empty` and skips a store that already has data. The command also removes private records and withheld claims from every named graph, drops queued inserts that carry them and discards the cached public dump. It stops with an error if the store refuses a removal; fix the store and run it again. Run it in the container that serves the API, because the dump is a file there.
+4. Run `python manage.py kg_purge_orphans`, review the list, then run it with `--apply`.
+5. Run `python manage.py report_kumari_persons` and give the list to a curator. It prints ids and counts only; `--show-names` adds names, so keep that output out of shared logs.
+6. Review past records with `python manage.py shell`:
+
+```python
+from apps.cidoc_data.models import HeritageAssertion as A
+
+# Claims that name a graph of their own. Only reviewers can set this now.
+A.objects.exclude(named_graph="").values_list(
+    "pk", "asserted_property", "named_graph", "reconciliation_status", "contributed_by"
+)
+
+# Claims marked replaced although no accepted claim replaces them.
+A.objects.filter(reconciliation_status="superseded").exclude(
+    superseded_by__reconciliation_status="accepted"
+).values_list("pk", "asserted_property", "contributed_by", "updated_at")
+```
+
+For the first list, check that the named graph holds what you expect; `rdf_load_tbox` and `rdf_rebuild` restore what the repository and the database hold; anything else comes back from the store backup. For the second, decide each claim again in the review queue.
+
+The `kg/graph` response cache can serve one earlier copy for up to `KG_GRAPH_CACHE_TTL` (15 minutes by default). A dataset or document graph loaded after the rebuild is not filtered until the next one.
+
 ## MCP server
 
 The `mcp` service lets AI assistants (Claude, ChatGPT and other MCP clients)

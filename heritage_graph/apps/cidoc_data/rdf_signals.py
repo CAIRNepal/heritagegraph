@@ -341,6 +341,10 @@ def _on_assertion_saved(sender, instance, **kwargs: object) -> None:
 
     if accepted:
         _maybe_materialise_event_node(instance)
+    elif was_accepted:
+        from apps.graph.kg_engine.engine import get_kg_engine
+
+        transaction.on_commit(lambda: get_kg_engine().remove_event_node(instance))
     _maybe_dispatch_reconciliation(instance)
 
     if _is_identity_same_referent_assertion(instance):

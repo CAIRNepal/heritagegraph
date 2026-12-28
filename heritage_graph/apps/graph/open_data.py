@@ -92,6 +92,13 @@ def build_snapshot() -> dict:
     return info
 
 
+def discard_snapshot() -> None:
+    """Drop the cached dump, so the next request builds it from the store."""
+    directory = _snapshot_dir()
+    for name in ("public.nt", "public.json"):
+        (directory / name).unlink(missing_ok=True)
+
+
 def snapshot() -> tuple[dict, Path]:
     """The current snapshot, rebuilt when older than ``GRAPH_SNAPSHOT_MAX_AGE`` seconds."""
     directory = _snapshot_dir()

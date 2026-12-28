@@ -37,6 +37,7 @@ from apps.cidoc_data.names import NormName, norm_name
 from apps.cidoc_data.publication_policy import (
     TEST_ASSERTION_CONTRIBUTORS,
     is_curated_assertion,
+    withheld_property_q,
 )
 from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
@@ -1099,7 +1100,7 @@ def relation_assertions():
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
         object_content_type__isnull=False,
-    ).exclude(pk__in=superseded)
+    ).exclude(pk__in=superseded).exclude(withheld_property_q())
 
 
 @dataclass(frozen=True)

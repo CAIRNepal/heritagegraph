@@ -48,17 +48,14 @@ class AssertionReplacementPermissionTest(APITestCase):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(
                 URL,
-                {
-                    **self.ends,
-                    "source": str(source.pk),
-                    "confidence": "likely",
-                    **extra,
-                },
+                {**self.ends, "source": str(source.pk), "confidence": "likely", **extra},
                 format="json",
             )
 
     def status_of_accepted(self):
-        return HeritageAssertion.objects.get(pk=self.accepted.pk).reconciliation_status
+        return HeritageAssertion.objects.get(
+            pk=self.accepted.pk
+        ).reconciliation_status
 
     def test_an_ordinary_user_cannot_replace_an_accepted_claim(self):
         self.client.force_authenticate(self.user)

@@ -1000,12 +1000,27 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
         ) and not IsReviewerOrAdmin().has_permission(self.request, self):
             raise PermissionDenied("Only reviewers can replace another assertion.")
 
+    def _check_graph_scope(self, serializer):
+        """Who may say where in the graph a claim's triples go."""
+        user = self.request.user
+        if serializer.validated_data.get(
+            "named_graph"
+        ) and not IsReviewerOrAdmin().has_permission(self.request, self):
+            raise PermissionDenied("Only reviewers can set the named graph.")
+        project = serializer.validated_data.get("project")
+        if not project or user.is_staff or project.owner_id == user.pk:
+            return
+        if not project.memberships.filter(user=user).exists():
+            raise PermissionDenied("Only members of a project can add to it.")
+
     def perform_update(self, serializer):
         self._require_reviewer_to_replace(serializer)
+        self._check_graph_scope(serializer)
         serializer.save()
 
     def perform_create(self, serializer):
         self._require_reviewer_to_replace(serializer)
+        self._check_graph_scope(serializer)
         extra = {}
         if self.request.user.is_authenticated:
             extra["contributed_by"] = (
@@ -1188,7 +1203,11 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         if len(q) < 2:
             return Response({"results": [], "recommendation": "create_new"})
 
-        base_qs = EntityCluster.objects.filter(merged_into__isnull=True)
+        # A hint names a cluster and its members, so only clusters the reader
+        # can see in full are searched.
+        base_qs = apply_cluster_visibility(
+            EntityCluster.objects.filter(merged_into__isnull=True), request
+        )
         if type_scope:
             base_qs = base_qs.filter(type_scope=type_scope)
 
