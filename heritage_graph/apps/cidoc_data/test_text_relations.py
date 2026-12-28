@@ -11,8 +11,10 @@ from apps.cidoc_data.models import (
     HeritageAssertion,
     IconographicObject,
     KumariTenure,
+    Location,
     RelationshipPredicate,
     RitualEvent,
+    Tradition,
 )
 from apps.cidoc_data.text_relations import TEXT_RELATIONS
 from apps.heritage_data.models import RelationshipProposal
@@ -54,7 +56,7 @@ class TextRelationTest(TestCase):
             status="accepted",
             source=source,
             managed_structures=(
-                f"{by_id.pk}, test named temple; {draft.pk}, Test Nowhere"
+                f"hg-structure-{by_id.pk}, test named temple; hg-structure-{draft.pk}, Test Nowhere"
             ),
         )
         cls.deity = Deity.objects.create(name="Test Deity", status="accepted")
@@ -119,3 +121,59 @@ class TextRelationTest(TestCase):
             name="Test Tenure", status="accepted", embodied_deity="Test Deity"
         )
         self.assertEqual(command()["counts"]["candidates_created"], 2)
+
+
+class BareNumberTest(TestCase):
+    """A number is a row id only where a form wrote it."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.source = DataSource.objects.create(name="Test source", source_type="web")
+        cls.structure = ArchitecturalStructure.objects.create(
+            name="Test Temple", structure_type="temple", status="accepted"
+        )
+        cls.guthi = Guthi.objects.create(
+            name="Test Guthi", guthi_type="other", status="accepted"
+        )
+        cls.place = Location.objects.create(name="Test Place", status="accepted")
+        cls.deity = Deity.objects.create(name="Test Deity", status="accepted")
+
+    def rite(self, **fields):
+        return RitualEvent.objects.create(
+            name="Test Rite",
+            ritual_type="puja",
+            status="accepted",
+            source=self.source,
+            **fields,
+        )
+
+    def test_free_text_numbers_link_nothing(self):
+        Guthi.objects.filter(pk=self.guthi.pk).update(
+            source=self.source, managed_structures=str(self.structure.pk)
+        )
+        Deity.objects.filter(pk=self.deity.pk).update(
+            source=self.source, religious_tradition="1"
+        )
+        Tradition.objects.create(name="Test Tradition", status="accepted")
+        self.rite(location_name=str(self.place.pk), performed_by=str(self.guthi.pk))
+        counts = command("--apply")["counts"]
+        self.assertFalse(HeritageAssertion.objects.exists())
+        self.assertEqual(counts["value_bare_number_skipped"], 4)
+
+    def test_non_ascii_digits_neither_crash_nor_link(self):
+        self.rite(start_place="\u00b2", end_place="\u0967")
+        counts = command("--apply")["counts"]
+        self.assertFalse(HeritageAssertion.objects.exists())
+        self.assertEqual(counts["value_matches_nothing"], 2)
+
+    def test_form_filled_columns_take_ids(self):
+        other = Deity.objects.create(name="Test Other Deity", status="accepted")
+        IconographicObject.objects.create(
+            name="Test Icon",
+            status="accepted",
+            source=self.source,
+            depicts_deity=f"{self.deity.pk},{other.pk}",
+        )
+        self.rite(start_place=str(self.place.pk))
+        counts = command("--apply")["counts"]
+        self.assertEqual(counts["links_created"], 3)

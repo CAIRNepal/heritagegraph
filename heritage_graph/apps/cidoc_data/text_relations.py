@@ -53,6 +53,9 @@ class TextRelation:
     #: The named record, not the one holding the text, is the subject.
     reverse: bool = False
     multivalued: bool = False
+    #: The contribute form writes row ids into this column, so a bare number
+    #: is one. Anywhere else a number is just text.
+    form_ids: bool = False
 
 
 TEXT_RELATIONS: tuple[TextRelation, ...] = (
@@ -70,11 +73,18 @@ TEXT_RELATIONS: tuple[TextRelation, ...] = (
     TextRelation(Monument, "location_name", Location, "has_current_location"),
     TextRelation(Festival, "location_name", Location, "took_place_at"),
     TextRelation(RitualEvent, "location_name", Location, "took_place_at"),
-    TextRelation(RitualEvent, "start_place", Location, "start_place"),
-    TextRelation(RitualEvent, "end_place", Location, "end_place"),
+    TextRelation(RitualEvent, "start_place", Location, "start_place", form_ids=True),
+    TextRelation(RitualEvent, "end_place", Location, "end_place", form_ids=True),
     TextRelation(RitualEvent, "performed_by", Guthi, "performed_by_group"),
     TextRelation(Deity, "religious_tradition", Tradition, "has_religious_tradition"),
-    TextRelation(IconographicObject, "depicts_deity", Deity, "depicts_deity"),
+    TextRelation(
+        IconographicObject,
+        "depicts_deity",
+        Deity,
+        "depicts_deity",
+        multivalued=True,
+        form_ids=True,
+    ),
 )
 
 
@@ -85,6 +95,11 @@ def _norm(text: str | None) -> str:
 def _values(text: str, multivalued: bool) -> list[str]:
     parts = text.replace(";", ",").split(",") if multivalued else [text]
     return [p.strip() for p in parts if p.strip()]
+
+
+def _is_number(value: str) -> bool:
+    """ASCII digits only: ``int()`` also reads other scripts, and not all digits."""
+    return value.isascii() and value.isdigit()
 
 
 def _ct(model: type) -> ContentType:
@@ -109,15 +124,15 @@ class _Targets:
         for iri, object_id in LodExternalIdentity.objects.filter(
             content_type=_ct(model)
         ).values_list("external_iri", "object_id"):
-            if object_id.isdigit() and int(object_id) in self.labels:
+            if _is_number(object_id) and int(object_id) in self.labels:
                 self.identifiers[iri] = int(object_id)
 
     def by_identifier(self, value: str) -> int | None:
-        if value.isdigit():
+        if _is_number(value):
             pk = int(value)
         elif self.kind and value.startswith(f"hg-{self.kind.key}-"):
             tail = value.rsplit("-", 1)[1]
-            pk = int(tail) if tail.isdigit() else 0
+            pk = int(tail) if _is_number(tail) else 0
         elif catalog.QID_RE.match(value):
             pk = self.identifiers.get(catalog.WD_ENTITY + value, 0)
         else:
@@ -172,6 +187,9 @@ def link_text_relations(
             for value in _values(getattr(row, spec.field), spec.multivalued):
                 if _norm(value) == _norm(row.name):
                     counts["value_is_own_name"] += 1
+                    continue
+                if _is_number(value) and not spec.form_ids:
+                    counts["value_bare_number_skipped"] += 1
                     continue
                 exact = index.by_identifier(value)
                 found = [exact] if exact else sorted(index.names.get(_norm(value), ()))
