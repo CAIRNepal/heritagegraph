@@ -16,7 +16,7 @@ The RDF graph `<DATASET_GRAPH_NAMESPACE><submission uuid>` holding exactly the t
 
 ## Catalog row / Catalog sync
 
-A **catalog row** is a published record in one of the seven catalog classes (structure, monument, festival, deity, person, guthi, ritual). **Catalog sync** is the step on approval that creates or updates those rows from the imported graph, binds the contributor's IRI to the row, and turns object-valued predicates between records into relations.
+A **catalog row** is a published record in one of the catalog classes (structure, monument, festival, deity, person, guthi, ritual, location, tradition, iconography, event). **Catalog sync** is the step on approval that creates or updates those rows from the imported graph, binds the contributor's IRI to the row, and turns object-valued predicates between records into relations.
 
 ## Moderator
 

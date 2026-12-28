@@ -33,7 +33,7 @@ Every subject you want published must:
 
 ### IRI rules
 
-- `<key>` must match the class: `structure`, `monument`, `festival`, `deity`, `person`, `guthi`, `ritual`.
+- `<key>` must match the class: `structure`, `monument`, `festival`, `deity`, `person`, `guthi`, `ritual`, `location`, `tradition`, `iconography`, `event`.
 - `<token>` is any id you choose: letters, digits, `-`, `_`, `.`. Keep it stable; use the same IRI when you resubmit to update the same record.
 - An all-digit token that equals an existing record number refers to that record (an update). Use that only on purpose.
 - Everything you describe must sit under `https://cair-nepal.org/heritagegraph/resource/`. Subjects outside that namespace are reported as errors.
@@ -49,6 +49,12 @@ Every subject you want published must:
 | `crm:E21_Person` | `person` |
 | `hg:Guthi` | `guthi` |
 | `hg:RitualEvent` | `ritual` |
+| `crm:E53_Place` | `location` |
+| `hg:ReligiousTradition` | `tradition` |
+| `hg:IconographicObject` | `iconography` |
+| `hg:HistoricalEvent` | `event` |
+
+A place you describe is listed under Places once approved.
 
 Other classes are kept in the dataset's graph but do not become catalog records. A file with only unsupported classes publishes nothing visible. Which properties turn into which facts is listed in `DATASET_SUBMISSION_MAPPING.md`.
 

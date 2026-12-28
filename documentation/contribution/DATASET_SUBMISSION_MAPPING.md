@@ -25,12 +25,12 @@ needed** (section 8).
 
 - `resource_uri_for_instance(row)` gives `{RDF_RESOURCE_BASE_URI}/{registry key}/{pk}`. The key comes from `cidoc_registry_keys.DJANGO_MODEL_TO_REGISTRY_CLASS_KEY` (`structure`, `monument`, `festival`, `deity`, `person`, `guthi`, `ritual`).
 - `metadata_model_and_pk_for_resource_uri(iri)` is the inverse: exactly two path segments, key resolves to a `MetaData` model. It returns the pk as a **string with no existence check**.
-- All seven models use `AutoField` integer pks, and `HeritageAssertion.object_id` / `object_object_id` are `PositiveIntegerField`. A contributor cannot mint a pk, and a UUID or slug cannot be one.
+- All these models use `AutoField` integer pks, and `HeritageAssertion.object_id` / `object_object_id` are `PositiveIntegerField`. A contributor cannot mint a pk, and a UUID or slug cannot be one.
 - Precedent for foreign IRIs: `LodExternalIdentity(external_iri, content_type, object_id)` (Wikidata and DANAM importers). It makes re-imports idempotent.
 
 **Recommended rule (one rule):**
 
-1. Subject IRI must be `{resource base}/<key>/<token>`, `<key>` one of the seven keys, `<token>` matching `[A-Za-z0-9._-]{1,64}`.
+1. Subject IRI must be `{resource base}/<key>/<token>`, `<key>` one of the keys in section 3, `<token>` matching `[A-Za-z0-9._-]{1,64}`.
 2. Resolve in this order. (a) A `LodExternalIdentity` with `external_iri` equal to the subject IRI whose row exists: update it. (b) `<token>` is all digits and a row of that model with that pk exists: update it (this is how a file updates a record already on the site). (c) Otherwise create a new row with an auto pk and write `LodExternalIdentity(external_iri=<subject IRI>, import_pass="dataset_submission")`.
 3. Never create a row with a contributor-chosen pk (sequence collisions). A digits-only token that matches no row is treated as new (case c), not as an error.
 4. The public IRI of a created row is the pk-derived one (`resource/<key>/<pk>`, `hg-<key>-<pk>` on the site). The contributor's IRI stays resolvable through the identity row and is kept in the submission's named graph. The spec line "contributor's IRI is kept as the canonical IRI" cannot hold without changing `resource_uri_for_instance`; recommend we do not.
@@ -51,22 +51,26 @@ Catalog is `apps/cidoc_data/public_catalog.py` `KINDS`. Class IRIs come from the
 | person | Person | `crm:E21_Person` | E21 | yes | label |
 | guthi | Guthi | `hg:Guthi` | E74 | yes | label, `hg:guthiType` |
 | ritual | RitualEvent | `hg:RitualEvent` | E7 | yes | label |
+| location | Location | `crm:E53_Place` | E53 | yes | label |
+| tradition | Tradition | `hg:ReligiousTradition` | E55 | yes | label |
+| iconography | IconographicObject | `hg:IconographicObject` | E22 | yes | label |
+| event | Event | `hg:HistoricalEvent` | E5 | yes | label |
 
 Mismatch: `KINDS["monument"].class_iri` says `hg:Monument`, which does not exist in the ontology. The registry class (and the shape target) is `hg:BuddhistMonument`. Accept `hg:BuddhistMonument` in files; correct the catalog constant separately.
 
-Subclasses: shapes target the exact class. The ontology defines subclasses such as `hg:ReligiousStructure` and `hg:DhungeDhara` (DANAM uses them). With inference `none`, a subclass-typed node is not guaranteed a shape. v1: require one of the seven exact IRIs. Later: map `ReligiousStructure` to Temple, `WaterStructure` to Pokhari, plus `DhungeDhara`, `Stupa`, `Chaitya` onto `structure_type` (same table as `danam_import/constants.py` `STRUCTURE_TYPE_BY_RDF`).
+Subclasses: shapes target the exact class. The ontology defines subclasses such as `hg:ReligiousStructure` and `hg:DhungeDhara` (DANAM uses them). With inference `none`, a subclass-typed node is not guaranteed a shape. v1: require one of the exact IRIs above. Later: map `ReligiousStructure` to Temple, `WaterStructure` to Pokhari, plus `DhungeDhara`, `Stupa`, `Chaitya` onto `structure_type` (same table as `danam_import/constants.py` `STRUCTURE_TYPE_BY_RDF`).
 
 ## 4. Properties to row fields
 
 Predicate IRIs are the registry `slot_uri` values (`heritageGraph:` expands to `hg:`). Registry slot keys do **not** match Django field names, so #161 needs an explicit table (below). "Catalog shows" comes from the `KINDS` facts, summary and search fields.
 
-### Common to all seven
+### Common to all classes
 
 | Predicate | Row field | Catalog shows | Notes |
 |---|---|---|---|
 | `rdfs:label` @en | `name` (200 chars) | title, search | English label, else first `ne`. `has_publishable_label` needs >= 2 chars or the row is withheld. |
 | `rdfs:label` all languages | `labels` JSON `{"en":..., "ne":...}` | `name_ne` = `labels["ne"]`, Devanagari search | Keep `ne` and `new` only if Devanagari (as the Wikidata importer does). |
-| `crm:P3_has_note` | `note` (structure, monument, festival, deity, guthi, ritual); **`biography` for person** (no `note` field) | summary, paragraphs | No ontology predicate exists for a general description; `MetaData.description` stays unmapped. Prefer the @en literal. |
+| `crm:P3_has_note` | `note` (structure, monument, festival, deity, guthi, ritual, iconography); **`biography` for person** and **`description` for location, tradition and event** (no `note` field) | summary, paragraphs | No ontology predicate exists for a general description; `MetaData.description` stays unmapped. Prefer the @en literal. |
 | `rdf:type` | which model | class label, ontology block | section 3 |
 | `schema:image` (not in shapes; the public projection already emits it) | `media` JSON `[{url, license, licenseUrl, artist, source, descriptionUrl}]` | image on card and record | Only `https://` URLs are shown. A bare URL carries no licence (gap 5). |
 
@@ -77,7 +81,7 @@ Predicate IRIs are the registry `slot_uri` values (`heritageGraph:` expands to `
 | structure, monument | `hg:hasArchitecturalStyle` | `architectural_style` (structure only; Pagoda, Shikhara, Stupa, Dome, Mughal, Rana_Neoclassical, Mixed, Other) | "Architectural style" (structure) |
 | structure, monument | `hg:existenceStatus` | `existence_status` (Extant, PartiallyExtant, Destroyed, Lost, Hypothetical, Unknown) | "Status" |
 | structure, monument | `geo:asWKT` `POINT(lon lat)` | `point` (CharField `"lat, lng"` when GIS is off; reuse `wikidata_import._point`) | map coordinates |
-| structure, monument | `crm:P55_has_current_location` to an IRI | `location_name` = label of the target node if it is in the file; **no row or edge in v1** (Location is not a catalog class) | "Location" |
+| structure, monument | `crm:P55_has_current_location` to an IRI | `location_name` = label of the target node if it is in the file; an edge when the target is a place in the file or a published Location (section 5) | "Location" |
 | structure | `crm:P46_is_composed_of`, `hg:managedByGuthi`, `hg:participatesInRitual` | edge (section 5) | relations |
 | festival, ritual | `hg:ritualType` | `ritual_type` (ritual, choices) or `festival_type` (festival, free text) | "Type" |
 | festival, ritual | `hg:lunarDateTithi`, `hg:recurrencePattern` | `lunar_date_tithi`, `recurrence_pattern` (ritual only; festival has no such field) | facts (ritual) |
@@ -90,6 +94,9 @@ Predicate IRIs are the registry `slot_uri` values (`heritageGraph:` expands to `
 | person | `hg:expertiseArea` | `occupation` | "Occupation" |
 | person | `crm:P107i_is_current_or_former_member_of`, `crm:P14i_performed` | edge | relations |
 | person | none | `aliases`, `birth_date`, `death_date` have **no usable predicate**; the ontology has `hg:birthTimespan` / `hg:deathTimespan` as relations to a TimeSpan node | "Born", "Died" unreachable in v1 |
+| location | `geo:asWKT` `POINT(lon lat)`, `hg:placeType` | `point`, `type` | map coordinates, "Type" |
+| iconography | `dcterms:created`, `dcterms:spatial` or `crm:P55_has_current_location` | `creation_date`, `location_name` | "Created", "Location" |
+| event | `dcterms:created` | `start_date`; `type` is `historical` on create | "Began" |
 | guthi | `hg:guthiType` | `guthi_type` (SiGuthi, JatraGuthi, PujaGuthi, TempleGuthi, NashaGuthi, SanaGuthi, SanGuthi, RajGuthi, Other) | "Type" |
 | guthi | `hg:performsRitual`, `crm:P50i_is_current_keeper_of`, `crm:P107_has_current_or_former_member` | edge | relations |
 
@@ -101,22 +108,22 @@ Unmapped triples stay in the named graph only (as the spec says). Enum values th
 
 The catalog reads `HeritageAssertion` rows (`public_catalog.relations_for`) with `reconciliation_status="accepted"`, `asserted_property` starting `relationship.`, an object entity set, `supersedes` null, and both ends passing `published_metadata_q()`.
 
-- An object-valued predicate whose target is another subject in the file, or an existing row of one of the seven classes, becomes `HeritageAssertion(content_type, object_id, object_content_type, object_object_id, asserted_property="relationship.<slot key>", asserted_value="", reconciliation_status="accepted", confidence="likely", source=<DataSource>, source_citation=<dataset citation>, contributed_by="dataset:<submission uuid>", attributed_to_agent=same)`. `contributed_by` must not be in `TEST_ASSERTION_CONTRIBUTORS`. Resolve targets with the section 2 rule. Idempotency key: (subject, object, asserted_property), as in `wikidata_import._upsert_edge`.
+- An object-valued predicate whose target is another subject in the file, or an existing row of one of the classes in section 3, becomes `HeritageAssertion(content_type, object_id, object_content_type, object_object_id, asserted_property="relationship.<slot key>", asserted_value="", reconciliation_status="accepted", confidence="likely", source=<DataSource>, source_citation=<dataset citation>, contributed_by="dataset:<submission uuid>", attributed_to_agent=same)`. `contributed_by` must not be in `TEST_ASSERTION_CONTRIBUTORS`. Resolve targets with the section 2 rule. Idempotency key: (subject, object, asserted_property), as in `wikidata_import._upsert_edge`.
 - The code after `relationship.` is the **registry slot key**, not the predicate local name. Build the table by reversing `get_effective_registry_payload()` `slot_uri`, not by hand. Examples: `hg:invokesDeity` to `invokes_deity`, `hg:participatesInRitual` to `participates_in_ritual`, `hg:managedByGuthi` to `managed_by_guthi`, `crm:P46_is_composed_of` to `has_component`, `crm:P9i_forms_part_of` to `is_part_of_festival`, `crm:P9_consists_of` to `includes_ritual_event`, `hg:hasReligiousTradition` to `has_religious_tradition`, `hg:isInvokedInRitual` to `is_invoked_in_ritual`, `crm:P50i_is_current_keeper_of` to `holds_custody_of`, `crm:P107_has_current_or_former_member` to `has_membership`, `crm:P107i_is_current_or_former_member_of` to `member_of_group`, `crm:P14i_performed` to `carried_out_activity`, `hg:performsRitual` to `performs_ritual`, `crm:P7_took_place_at` to `took_place_at`, `crm:P55_has_current_location` to `has_current_location`.
 - `PREDICATE_LABELS` in the catalog covers only some codes; others display as the capitalised code. Not a blocker.
 - `dedicated_to` and `located_in` (used by the Wikidata importer and the catalog labels) have **no ontology predicate**, and `commissioned_by` is declared in the ontology but is not a registry slot. They cannot be written as ontology predicates in a Turtle file in v1. Decision needed: add predicates, or rely on `crm:P55_has_current_location` for "located at".
-- A place slot (`has_current_location`, `took_place_at`, `start_place`, `end_place`, `route_places`, `hypothesized_location`) whose target is a published `Location`, found by a bound external IRI or `<resource base>/location/<pk>`, becomes an edge too. A pk match is refused when the file gives the node a different name. The sync never creates a `Location`, and a file that describes a place node of its own still fails validation, as any unsupported class does.
-- Other targets outside the seven classes (Tradition, Production...) produce no edge in v1.
+- A place slot (`has_current_location`, `took_place_at`, `start_place`, `end_place`, `route_places`, `hypothesized_location`) takes a place the file describes (`crm:E53_Place`, created or updated like any other subject) or a published `Location` found by a bound external IRI or `<resource base>/location/<pk>`. A pk match for a place is refused when the file gives the node a different name, both as a link target and as a subject: places are numbered by imports, so a number alone says little.
+- Targets outside the classes in section 3 (Production, Consecration and other events of custody) produce no edge.
 - Claims already on a link decide what an upload may do. A rejected or disputed claim, an accepted claim that no dataset holds (a curator's or an import's), a claim a curator retired and a claim replaced by a newer one are left alone. A link keeps one row; every dataset that states it is recorded in `dataset_submission_assertion_support`. A link that a withdrawal retired comes back with a later upload that states it.
 - An edge waits until both ends are published; `rdf_signals._publish_edges_touching` projects it when the second end is published, so creation order does not matter.
 
 ## 6. What the first shapes must require
 
-The generated shapes require a label for all seven (guthi also `hg:guthiType`); everything else is optional and the shapes are open. The "dataset profile" shapes should add, for every subject in the resource namespace:
+The generated shapes require a label for every class (guthi also `hg:guthiType`); everything else is optional and the shapes are open. The "dataset profile" shapes should add, for every subject in the resource namespace:
 
 | Constraint | Why |
 |---|---|
-| exactly one `rdf:type`, from the seven IRIs in section 3 | the class is the dispatch key; a file with only unsupported classes must report "nothing publishable" |
+| exactly one `rdf:type`, from the IRIs in section 3 | the class is the dispatch key; a file with only unsupported classes must report "nothing publishable" |
 | `rdfs:label` min 1, at least one `@en` or `@ne` | `name` needs a value; Nepali label feeds `name_ne` |
 | label length >= 2 | `has_publishable_label`, otherwise the row is created but withheld |
 | IRI `<key>` segment equals the class key | section 2 rule 5 |
@@ -167,7 +174,7 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 4. `hg:Monument` vs `hg:BuddhistMonument` in `KINDS` (section 3).
 5. Images: a bare `schema:image` has no licence. Decide whether the dataset licence applies, or skip images until a licence-bearing predicate is agreed.
 6. Facts the catalog shows that Turtle cannot supply (`structure_type`, dates, persons' birth and death, festival date): add ontology predicates or accept a sparse facts panel.
-7. `dedicated_to`, `located_in`, `commissioned_by` have no usable ontology predicate; Location (E53) is not a catalog class.
+7. `dedicated_to`, `located_in`, `commissioned_by` have no usable ontology predicate.
 8. Updating a row owned by another contributor: the spec's "overwrite mapped fields" differs from the Wikidata importer, which only enriches curated rows. Confirm.
 9. Unpublish must touch only rows created solely by that submission. Track this (for example `LodExternalIdentity.import_pass` plus the row's `source`).
 10. `point` storage depends on GIS availability (`"lat, lng"` string or PointField); parse WKT in one helper.

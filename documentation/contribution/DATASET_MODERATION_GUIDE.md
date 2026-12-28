@@ -70,7 +70,7 @@ It drops the dataset's graphs, sets the rows created only by this submission to 
 
 ## Known limits (v1)
 
-- Seven catalog classes only; other triples stay in the named graph.
+- Only the classes listed in the upload guide become records; other triples stay in the named graph.
 - Sensitive material cannot be published.
 - No edit in place: a corrected file is a new submission.
 - Withdrawal requests and unpublishing have no page in the web app.

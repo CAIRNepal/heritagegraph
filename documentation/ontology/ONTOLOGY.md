@@ -224,6 +224,10 @@ HumanMadeObject
 | `spatiotemporal` | Spaces & Time | location, period, calendar |
 | `provenance` | Sources & Provenance | source, assertion, entity_cluster |
 
+### 5.7 Public catalog
+
+Which classes the public site shows is set in `heritage_graph/apps/cidoc_data/public_catalog.py` (`KINDS`): structure and monument, festival, deity, person, guthi, ritual, location (E53 Place), tradition (Religious Tradition), iconography (Iconographic Object) and event (Historical Event). Production, Consecration, Enshrinement and Transfer of Custody are not records of their own there; they appear as dated entries on the records they concern. A Syncretic Relationship appears as an "Identified with" link between two deities, only when both are named by identifier or by an accepted assertion.
+
 ---
 
 ## 6. Controlled Vocabularies (Enums)

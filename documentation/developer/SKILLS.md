@@ -373,6 +373,7 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 | Bring your own AI key (curator app) | `heritage_graph_ui/src/lib/llm/` (vendor presets, browser-only key store, client) and `src/components/llm/ByokSettingsForm.tsx` (provider, base URL, API key, model), shown inside the assistant panel by `src/components/chat/AssistantModelSettings.tsx` and in `ByokSettingsDialog.tsx` on story pages. With a key, the chat gets its grounded prompt and allowed routes from `POST /api/v1/assistant/context/`, calls the visitor's provider from the browser and resolves the reply in `src/lib/chat/assistant-reply.ts`; stories add an optional cited retelling (`src/components/story/story-ai-retelling.tsx`, `src/lib/stories/story-prompt.ts`) |
 | Public API | `apps/cidoc_data/views.py` (`public_discovery`, `public_featured`, `related_entities`), `openapi_public.py` (`/schema/`) |
 | Smoke check | `tests/run_landing_smoke.py` (see `tests/README.md`) |
+| Catalog categories | `apps/cidoc_data/public_catalog.py` (`KINDS`, `events_for`, `relation_page`); `GET /cidoc/public/records/`, `/<ref>/`, `/<ref>/relations/`. Places, traditions, iconography and events beside the original six; a category is offered only when it has records |
 
 
 ---
