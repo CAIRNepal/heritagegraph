@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Poster } from "@/components/imdb/Poster";
 import type { RecordRelation, RelationGroup } from "@/lib/heritage-record";
 import { useT } from "@/lib/use-t";
+
+/** How many links of one sort are shown at first, and added at each step. */
+const STEP = 12;
 
 interface ConnectionGroupProps {
   label: string;
@@ -21,41 +24,84 @@ interface Cursor {
   page: number;
 }
 
-/** One sort of connection, with a way to see the rest when there are more than the page holds. */
+function keyOf(r: RecordRelation): string {
+  return [r.predicate, r.direction, r.syncreticType ?? "", r.target.slug ?? r.target.name].join("|");
+}
+
+/** `held` then whatever `more` adds, each link once and in the order first seen. */
+export function mergeRelations(held: RecordRelation[], more: RecordRelation[]): RecordRelation[] {
+  const byKey = new Map<string, RecordRelation>();
+  for (const r of [...held, ...more]) if (!byKey.has(keyOf(r))) byKey.set(keyOf(r), r);
+  return [...byKey.values()];
+}
+
+/** One sort of connection, with a way to see the rest a step at a time. */
 export function ConnectionGroup({ label, items, recordId, groups }: ConnectionGroupProps) {
   const t = useT("recordSections");
-  const [loaded, setLoaded] = useState<RecordRelation[] | null>(null);
-  const [next, setNext] = useState<Cursor | null>({ group: 0, page: 1 });
+  const [fetched, setFetched] = useState<RecordRelation[]>([]);
+  const [next, setNext] = useState<Cursor | null>(groups.length ? { group: 0, page: 1 } : null);
+  const [visible, setVisible] = useState(STEP);
+  const [focusAt, setFocusAt] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const total = groups.reduce((sum, g) => sum + g.total, 0);
-  const shown = loaded ?? items;
-  const more = Boolean(recordId && next && total > shown.length);
+  const rows = useRef<(HTMLElement | null)[]>([]);
 
-  async function load() {
-    if (!recordId || !next) return;
+  const all = mergeRelations(items, fetched);
+  const shown = all.slice(0, visible);
+  const total = Math.max(
+    groups.reduce((sum, g) => sum + g.total, 0),
+    all.length,
+  );
+  const more = shown.length < total && (all.length > shown.length || Boolean(recordId && next));
+
+  // After a step, the reader carries on from the first link that was added.
+  useEffect(() => {
+    if (focusAt !== null) rows.current[focusAt]?.focus();
+  }, [focusAt]);
+
+  async function showMore() {
     setBusy(true);
     setFailed(false);
-    const group = groups[next.group];
-    const query = new URLSearchParams({
-      id: recordId,
-      predicate: group.predicate,
-      direction: group.direction,
-      page: String(next.page),
-    });
+    const wanted = visible + STEP;
+    // Ask the backend only while there are fewer links held than will be shown.
+    const enough = Math.min(wanted, total);
+    let list = all;
+    let cursor = next;
     try {
-      const res = await fetch(`/api/relations?${query}`);
-      if (!res.ok) throw new Error(String(res.status));
-      const body = (await res.json()) as { results: RecordRelation[]; totalPages: number };
-      // The first page replaces the sample the page arrived with.
-      setLoaded((prev) => [...(prev ?? []), ...body.results]);
-      if (next.page < body.totalPages) setNext({ group: next.group, page: next.page + 1 });
-      else setNext(next.group + 1 < groups.length ? { group: next.group + 1, page: 1 } : null);
+      while (recordId && cursor && list.length < enough) {
+        const group = groups[cursor.group];
+        const query = new URLSearchParams({
+          id: recordId,
+          predicate: group.predicate,
+          direction: group.direction,
+          page: String(cursor.page),
+        });
+        if (group.type) query.set("type", group.type);
+        if (group.syncreticType) query.set("syncreticType", group.syncreticType);
+        const res = await fetch(`/api/relations?${query}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const body = (await res.json()) as { results: RecordRelation[]; totalPages: number };
+        list = mergeRelations(list, body.results);
+        cursor =
+          cursor.page < body.totalPages
+            ? { group: cursor.group, page: cursor.page + 1 }
+            : cursor.group + 1 < groups.length
+              ? { group: cursor.group + 1, page: 1 }
+              : null;
+      }
     } catch {
       setFailed(true);
-    } finally {
-      setBusy(false);
     }
+    const now = Math.min(wanted, list.length);
+    setFetched(list);
+    setNext(cursor);
+    if (now > shown.length) {
+      setVisible(wanted);
+      setFocusAt(shown.length);
+      setAnnouncement(t("connections.added", { count: now - shown.length, shown: now, total }));
+    }
+    setBusy(false);
   }
 
   return (
@@ -67,7 +113,7 @@ export function ConnectionGroup({ label, items, recordId, groups }: ConnectionGr
         )}
       </h3>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {shown.map((r) => {
+        {shown.map((r, i) => {
           const target = r.target;
           const body = (
             <>
@@ -81,13 +127,27 @@ export function ConnectionGroup({ label, items, recordId, groups }: ConnectionGr
             </>
           );
           return (
-            <li key={`${r.predicate}-${r.direction}-${target.slug ?? target.name}`}>
+            <li key={keyOf(r)}>
               {target.slug ? (
-                <Link href={`/heritage/${target.slug}`} className="group flex items-center gap-3 border bg-surface-low p-2">
+                <Link
+                  href={`/heritage/${target.slug}`}
+                  ref={(el) => {
+                    rows.current[i] = el;
+                  }}
+                  className="group flex items-center gap-3 border bg-surface-low p-2"
+                >
                   {body}
                 </Link>
               ) : (
-                <div className="flex items-center gap-3 border bg-surface-low p-3">{body}</div>
+                <div
+                  tabIndex={-1}
+                  ref={(el) => {
+                    rows.current[i] = el;
+                  }}
+                  className="flex items-center gap-3 border bg-surface-low p-3"
+                >
+                  {body}
+                </div>
               )}
             </li>
           );
@@ -96,13 +156,16 @@ export function ConnectionGroup({ label, items, recordId, groups }: ConnectionGr
       {more && (
         <button
           type="button"
-          onClick={load}
+          onClick={showMore}
           disabled={busy}
           className="label-caps mt-3 inline-flex h-11 items-center border px-5 hover:border-foreground disabled:opacity-60"
         >
           {busy ? t("connections.loading") : t("connections.showMore")}
         </button>
       )}
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       {failed && (
         <p role="alert" className="mt-2 text-sm text-error">
           {t("connections.failed")}

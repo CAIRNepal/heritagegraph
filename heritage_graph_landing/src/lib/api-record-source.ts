@@ -4,12 +4,13 @@ import {
   CatalogNotFoundError,
   fetchCatalogList,
   fetchCatalogRecord,
+  fetchCatalogRelations,
   fetchCatalogSuggest,
   fetchCatalogVersions,
 } from "@/lib/catalog-api";
-import { toCard, toRecord, toVersion } from "@/lib/catalog-mapping";
-import { CATEGORIES_IN_ORDER, isRecordId, type HeritageCategory } from "@/lib/heritage-record";
-import type { BrowseFacets, BrowseResult, RecordSource } from "@/lib/record-source";
+import { toCard, toRecord, toRelation, toVersion } from "@/lib/catalog-mapping";
+import { CATEGORIES_IN_ORDER, isRecordId, LOCATION_PREDICATES, type HeritageCategory } from "@/lib/heritage-record";
+import type { BrowseFacets, BrowseResult, NearbyRecord, RecordSource } from "@/lib/record-source";
 
 const MIN_QUERY = 2;
 const MAX_CARDS = 12;
@@ -94,6 +95,23 @@ export const apiRecordSource: RecordSource = {
         }))
         .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code)),
     };
+  },
+
+  async atPlace(placeId, { exclude, limit = 4 } = {}) {
+    if (!isRecordId(placeId)) return [];
+    try {
+      const data = await fetchCatalogRelations(placeId, { predicate: "", direction: "in", page: 1, pageSize: 48 });
+      const found = new Map<string, NearbyRecord>();
+      for (const r of data.results.map(toRelation)) {
+        const { slug, name, classLabel, category, image } = r.target;
+        if (!LOCATION_PREDICATES.has(r.predicate) || !slug || slug === exclude) continue;
+        found.set(slug, { slug, name, type: classLabel, category, image });
+      }
+      return [...found.values()].slice(0, limit);
+    } catch (e) {
+      if (e instanceof CatalogNotFoundError) return [];
+      throw e;
+    }
   },
 
   async cards(ids) {

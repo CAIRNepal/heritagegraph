@@ -7,6 +7,31 @@ interface ConnectionsProps {
   recordId?: string;
 }
 
+interface Section {
+  key: string;
+  label: string;
+  items: RecordRelation[];
+  groups: RelationGroup[];
+}
+
+/**
+ * One block per label. At a place the backend also counts by type, and each type
+ * gets its own block ("Place of · Temple"), with its own count and paging.
+ */
+export function connectionSections(relations: RecordRelation[], groups: RelationGroup[]): Section[] {
+  return groupRelations(relations).flatMap(({ label, items }) => {
+    const mine = groups.filter((g) => g.label === label);
+    const types = [...new Set(mine.flatMap((g) => (g.type ? [g.type] : [])))];
+    if (types.length === 0) return [{ key: label, label, items, groups: mine }];
+    return types.map((type) => ({
+      key: `${label}|${type}`,
+      label: `${label} · ${type}`,
+      items: items.filter((r) => r.target.classLabel === type),
+      groups: mine.filter((g) => g.type === type),
+    }));
+  });
+}
+
 /** Group relations by their reader-facing label, keeping first-seen order. */
 export function groupRelations(relations: RecordRelation[]): { label: string; items: RecordRelation[] }[] {
   const groups = new Map<string, RecordRelation[]>();
@@ -22,14 +47,8 @@ export function groupRelations(relations: RecordRelation[]): { label: string; it
 export function Connections({ relations, groups = [], recordId }: ConnectionsProps) {
   return (
     <div className="space-y-6">
-      {groupRelations(relations).map((g) => (
-        <ConnectionGroup
-          key={g.label}
-          label={g.label}
-          items={g.items}
-          recordId={recordId}
-          groups={groups.filter((x) => x.label === g.label)}
-        />
+      {connectionSections(relations, groups).map((s) => (
+        <ConnectionGroup key={s.key} label={s.label} items={s.items} recordId={recordId} groups={s.groups} />
       ))}
     </div>
   );

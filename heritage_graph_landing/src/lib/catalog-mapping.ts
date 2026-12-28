@@ -2,6 +2,7 @@ import type { ApiCard, ApiImage, ApiRecord, ApiRelation, ApiVersion } from "@/li
 import { PUBLIC_API_URL } from "@/lib/config";
 import {
   isHeritageCategory,
+  LOCATION_PREDICATES,
   type ConnectedPerson,
   type FieldProvenance,
   type HeritageCategory,
@@ -92,9 +93,10 @@ export function toRelation(r: ApiRelation): RecordRelation {
       slug: linkable ? r.target.id : undefined,
       name: r.target.name,
       category: linkable ? category(r.target.category) : undefined,
-      classLabel: r.target.class_label,
+      classLabel: r.target.type || r.target.class_label,
       image: r.target.image ? toMedia(r.target.image, r.target.name, 0) : undefined,
     },
+    syncreticType: r.syncretic_type || undefined,
   };
 }
 
@@ -107,9 +109,10 @@ const DATE_FACTS = new Set(["Built", "When", "Born", "Died", "Created", "Began"]
 
 /** A sortable year from a formatted date ("c. 1702", "325 CE", "200 BCE"), else null. */
 function yearOf(date: string): number | null {
-  const m = date.match(/(\d{1,4})/);
+  // Unknown digits count as zero: "17XX" is the 1700s, not the year 17.
+  const m = date.match(/(\d{1,4})([Xx]{0,3})/);
   if (!m) return null;
-  const year = Number(m[1]);
+  const year = Number(m[1]) * 10 ** m[2].length;
   return /BCE?/i.test(date) ? -year : year;
 }
 
@@ -187,10 +190,13 @@ export function toTimeline(api: ApiRecord): TimelineEra[] {
   }
   for (const r of api.relations) {
     if (!r.target.date || !r.target.name) continue;
+    // "Place of · Built" reads as nonsense; a record standing here says so.
+    const here = r.direction === "in" && LOCATION_PREDICATES.has(r.predicate);
     events.push({
       title: r.target.name,
-      summary: [r.label, r.target.date_label].filter(Boolean).join(" · "),
+      summary: here ? "" : [r.label, r.target.date_label].filter(Boolean).join(" · "),
       date: r.target.date,
+      ...(here ? { here: r.target.date_label ?? "" } : {}),
     });
   }
   for (const e of api.events ?? []) {
@@ -198,6 +204,9 @@ export function toTimeline(api: ApiRecord): TimelineEra[] {
       title: e.name || e.label,
       summary: e.label,
       date: e.date,
+      type: e.type,
+      earliest: e.date_earliest,
+      latest: e.date_latest,
       parts: e.parts.map((p) => ({ role: p.role, name: p.name, slug: p.id || undefined })),
     });
   }
@@ -217,11 +226,10 @@ export function toRecord(api: ApiRecord): HeritageRecord {
   const relations = api.relations.filter((r) => r.target.name).map(toRelation);
   const [lead, ...more] = api.paragraphs;
 
-  // A tradition is a culture the record belongs to; it has no page of its own yet,
-  // so it is shown as a tag, not a link.
+  // A tradition is a culture the record belongs to, shown as a tag that opens its page.
   const themes: ThemeTag[] = relations
     .filter((r) => r.predicate === "has_religious_tradition" && r.direction === "out")
-    .map((r) => ({ kind: "culture" as const, label: r.target.name }));
+    .map((r) => ({ kind: "culture" as const, label: r.target.name, ...(r.target.slug ? { slug: r.target.slug } : {}) }));
 
   const when =
     fact(api.facts, "Built") ||
@@ -231,7 +239,7 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     fact(api.facts, "Began");
   const place =
     card.location ||
-    relations.find((r) => r.direction === "out" && /location|place/i.test(r.predicate))?.target.name ||
+    relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate))?.target.name ||
     "";
 
   const catalogue: LabelledValue[] = [...api.facts];
@@ -271,7 +279,10 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       crmIri: api.ontology.crm_iri,
     },
     relations,
-    relationGroups: api.relation_groups,
+    relationGroups: api.relation_groups?.map(({ syncretic_type, ...g }) => ({
+      ...g,
+      syncreticType: syncretic_type || undefined,
+    })),
     coordinates: api.coordinates ?? undefined,
     citations: api.sources.map(toCitation),
     fieldProvenance: toFieldProvenance(api.field_provenance),

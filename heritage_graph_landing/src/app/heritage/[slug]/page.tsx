@@ -4,7 +4,7 @@ import { TitlePage } from "@/components/imdb/TitlePage";
 import { SITE_URL } from "@/lib/config";
 import { isRecordId } from "@/lib/heritage-record";
 import { recordJsonLd, recordUrl, serializeJsonLd } from "@/lib/json-ld";
-import { placeOf } from "@/lib/record-insights";
+import { containingPlace } from "@/lib/record-insights";
 import { recordSource } from "@/lib/record-source-instance";
 
 // Pages are rendered on first request and then served from cache, refreshed in the
@@ -59,15 +59,16 @@ export default async function HeritageRecordPage({ params }: PageProps) {
   // One URL per record: a local reference for a record that has a Wikidata id redirects to it.
   if (record.slug !== slug) permanentRedirect(`/heritage/${record.slug}`);
 
-  const place = placeOf(record);
+  // "Also recorded in X" comes from relations to X, never from a text search for its name.
+  const place = containingPlace(record);
   const [more, samePlace, versions] = await Promise.all([
     recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
-    place ? recordSource.search(place, { limit: 6 }).catch(() => []) : Promise.resolve([]),
+    place ? recordSource.atPlace(place.slug, { exclude: record.slug }).catch(() => []) : Promise.resolve([]),
     // The history list is a convenience; its failure must not take the page down.
     record.version ? recordSource.versions(record.slug).catch(() => []) : Promise.resolve([]),
   ]);
-  const nearby = samePlace.filter((r) => r.slug !== record.slug).slice(0, 4);
-  const near = new Set(nearby.map((r) => r.slug));
+  const nearby = place && samePlace.length ? { place: place.name, records: samePlace } : undefined;
+  const near = new Set(samePlace.map((r) => r.slug));
   const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug)).slice(0, 3);
 
   return (

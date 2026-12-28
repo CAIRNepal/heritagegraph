@@ -6,15 +6,16 @@ import { LocatorMap } from "@/components/imdb/LocatorMap";
 import { DistanceNote } from "@/components/imdb/sections/DistanceNote";
 import { Poster } from "@/components/imdb/Poster";
 import { mapUrl } from "@/components/imdb/RecordSidebar";
-import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
+import type { HeritageRecord } from "@/lib/heritage-record";
 import { inNepalFrame, placeOf, whereLabel } from "@/lib/record-insights";
+import type { NearbyRecord } from "@/lib/record-source";
 
 import { SectionFrame } from "./SectionFrame";
 
 interface WhereSectionProps {
   record: HeritageRecord;
-  /** Other records the catalogue finds for this record's place. */
-  nearby: RecordCard[];
+  /** Other records related to the place this one is in. */
+  nearby?: { place: string; records: NearbyRecord[] };
 }
 
 /**
@@ -64,11 +65,11 @@ export function WhereSection({ record, nearby }: WhereSectionProps) {
             </a>
           )}
 
-          {nearby.length > 0 && place && (
+          {nearby && (
             <div>
-              <h3 className="label-caps text-muted-foreground"><T k="recordSections.where.alsoRecorded" values={{ place }} /></h3>
+              <h3 className="label-caps text-muted-foreground"><T k="recordSections.where.alsoRecorded" values={{ place: nearby.place }} /></h3>
               <ul className="mt-3 divide-y border">
-                {nearby.map((r) => (
+                {nearby.records.map((r) => (
                   <li key={r.slug}>
                     <Link href={`/heritage/${r.slug}`} className="group flex items-center gap-3 p-2 hover:bg-surface-low">
                       <Poster name={r.name} image={r.image} category={r.category} alt="" className="size-14 shrink-0 [&_span]:text-lg" />

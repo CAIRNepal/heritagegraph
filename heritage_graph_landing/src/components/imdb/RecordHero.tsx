@@ -8,7 +8,7 @@ import { Poster } from "@/components/imdb/Poster";
 import { OlderVersionNotice, VersionHistory, versionHref } from "@/components/imdb/RecordVersion";
 import { ShareCite } from "@/components/imdb/ShareCite";
 import { APP_URL } from "@/lib/config";
-import type { HeritageRecord, RecordVersion } from "@/lib/heritage-record";
+import { STORY_CATEGORIES, type HeritageRecord, type RecordVersion } from "@/lib/heritage-record";
 import type { PageLayout } from "@/lib/page-layout";
 import { distanceMessage, whereLabel, yearsAgoMessage } from "@/lib/record-insights";
 import { useLayoutText } from "@/lib/use-layout-text";
@@ -156,7 +156,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 </a>
               </figcaption>
             )}
-            {canAddPhoto && (
+            {canAddPhoto && STORY_CATEGORIES.has(record.category) && (
               <p className="mt-2 text-sm">
                 <a href={listenHref(record.ref!)} className="inline-flex items-center gap-1.5 underline underline-offset-4">
                   <Headphones className="size-4" aria-hidden />
@@ -237,7 +237,13 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
               <ul className="flex flex-wrap gap-2" aria-label={t("traditions")}>
                 {record.themes.map((theme) => (
                   <li key={`${theme.kind}-${theme.label}`} className="border border-current/40 px-3 py-1 text-sm">
-                    {theme.label}
+                    {theme.slug ? (
+                      <Link href={`/heritage/${theme.slug}`} className="underline-offset-4 hover:underline">
+                        {theme.label}
+                      </Link>
+                    ) : (
+                      theme.label
+                    )}
                   </li>
                 ))}
               </ul>

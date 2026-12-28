@@ -51,6 +51,9 @@ describe("dated events on a record", () => {
         title: "Test production",
         summary: "Production",
         date: "",
+        type: "production",
+        earliest: "",
+        latest: "",
         parts: [{ role: "Place", name: "Test Square", slug: "hg-location-1" }],
       },
     ]);

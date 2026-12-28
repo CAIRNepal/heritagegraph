@@ -1,5 +1,5 @@
 import type { PeriodKey } from "./catalog-api";
-import type { HeritageCategory, HeritageRecord, RecordCard, RecordVersion } from "./heritage-record";
+import type { HeritageCategory, HeritageRecord, MediaItem, RecordCard, RecordVersion } from "./heritage-record";
 
 export interface ListOptions {
   category?: HeritageCategory;
@@ -54,6 +54,15 @@ export interface BrowseFacets {
  * Any other failure (backend down, timeout) rejects, so callers can show an error
  * state instead of a false "not found".
  */
+/** A record at a place, with what a small row shows of it. */
+export interface NearbyRecord {
+  slug: string;
+  name: string;
+  type: string;
+  category?: HeritageCategory;
+  image?: MediaItem;
+}
+
 export interface RecordSource {
   /** With `version`, the record as published in that version (undefined when it does not exist). */
   get(id: string, version?: number): Promise<HeritageRecord | undefined>;
@@ -64,6 +73,8 @@ export interface RecordSource {
   /** Empty for queries under two characters. */
   search(query: string, options?: { category?: HeritageCategory; limit?: number }): Promise<RecordCard[]>;
   browse(params?: BrowseParams): Promise<BrowseResult>;
+  /** Records that the place with this id is recorded as holding, newest link first. */
+  atPlace(placeId: string, options?: { exclude?: string; limit?: number }): Promise<NearbyRecord[]>;
   /** Cards for the given ids; unknown ids are dropped. */
   cards(ids: string[]): Promise<RecordCard[]>;
 }

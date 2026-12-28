@@ -1,5 +1,5 @@
 import { countryName } from "./countries";
-import type { HeritageRecord } from "@/lib/heritage-record";
+import { LOCATION_PREDICATES, PLACELESS_CATEGORIES, type HeritageRecord } from "@/lib/heritage-record";
 import { NEPAL_OUTLINE, NEPAL_VIEW_BOUNDS } from "@/lib/nepal-outline";
 
 /**
@@ -91,8 +91,11 @@ export function projector(width: number) {
   const b = NEPAL_VIEW_BOUNDS;
   const k = Math.cos((((b.north + b.south) / 2) * Math.PI) / 180);
   const scale = width / ((b.east - b.west) * k);
-  const height = (b.north - b.south) * scale;
-  const project = (lng: number, lat: number) => [(lng - b.west) * k * scale, (b.north - lat) * scale] as const;
+  // Rounded: server and browser differ in the last digits, which breaks hydration.
+  const round = (v: number) => Math.round(v * 100) / 100;
+  const height = round((b.north - b.south) * scale);
+  const project = (lng: number, lat: number) =>
+    [round((lng - b.west) * k * scale), round((b.north - lat) * scale)] as const;
   const outline = NEPAL_OUTLINE.map(([lng, lat]) => project(lng, lat).map((v) => v.toFixed(1)).join(",")).join(" ");
   return { width, height, project, outline };
 }
@@ -100,8 +103,17 @@ export function projector(width: number) {
 /** The place a record is at: its location field, else its "located at" relation. */
 export function placeOf(record: HeritageRecord): string {
   if (record.origin) return record.origin;
-  const rel = record.relations.find((r) => r.direction === "out" && /location|located|place/i.test(`${r.predicate} ${r.label}`));
+  const rel = record.relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate));
   return rel?.target.name ?? "";
+}
+
+/** The linked place record this one is in, the source for "also recorded in". */
+export function containingPlace(record: HeritageRecord): { slug: string; name: string } | undefined {
+  const rel = record.relations.find(
+    (r) =>
+      r.direction === "out" && LOCATION_PREDICATES.has(r.predicate) && r.target.slug && r.target.category === "places",
+  );
+  return rel?.target.slug ? { slug: rel.target.slug, name: rel.target.name } : undefined;
 }
 
 /**
@@ -111,7 +123,7 @@ export function placeOf(record: HeritageRecord): string {
 export function whereLabel(record: HeritageRecord): string {
   const place = placeOf(record);
   const country = record.country ? countryName(record.country) : "";
-  if (!place) return country;
+  if (!place) return PLACELESS_CATEGORIES.has(record.category) ? "" : country;
   if (!country || place.toLowerCase().includes(country.toLowerCase())) return place;
   return `${place}, ${country}`;
 }

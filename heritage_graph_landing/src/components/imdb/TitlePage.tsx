@@ -21,6 +21,7 @@ import { WhereSection } from "@/components/imdb/sections/WhereSection";
 import type { HeritageRecord, RecordCard, RecordVersion } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
+import type { NearbyRecord } from "@/lib/record-source";
 import { placeOf } from "@/lib/record-insights";
 
 interface RowsProps {
@@ -125,13 +126,13 @@ function SectionBody({ section, record }: SectionBodyProps) {
 interface TitlePageProps {
   record: HeritageRecord;
   picks: RecordCard[];
-  /** Other records for the same place, for "Where it is". */
-  nearby?: RecordCard[];
+  /** Other records related to the place this one is in, for "Where it is". */
+  nearby?: { place: string; records: NearbyRecord[] };
   /** Published versions, newest first. */
   versions?: RecordVersion[];
 }
 
-export function TitlePage({ record, picks, nearby = [], versions = [] }: TitlePageProps) {
+export function TitlePage({ record, picks, nearby, versions = [] }: TitlePageProps) {
   const layout = buildPageLayout(record);
   const hasWhere = Boolean(record.coordinates || placeOf(record));
   // "Where it is" follows the overview (when there is one) and leads otherwise.

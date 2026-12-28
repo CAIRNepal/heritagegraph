@@ -13,6 +13,8 @@ export async function GET(request: NextRequest) {
   const predicate = params.get("predicate") ?? "";
   const direction = params.get("direction") ?? "";
   const page = Number(params.get("page") ?? "1");
+  const type = (params.get("type") ?? "").slice(0, 80);
+  const syncreticType = (params.get("syncreticType") ?? "").slice(0, 80);
   if (
     !isRecordId(id) ||
     !/^[A-Za-z0-9_]{1,80}$/.test(predicate) ||
@@ -23,7 +25,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
   try {
-    const data = await fetchCatalogRelations(id, { predicate, direction, page, pageSize: PAGE_SIZE });
+    const data = await fetchCatalogRelations(id, {
+      predicate,
+      direction,
+      page,
+      pageSize: PAGE_SIZE,
+      type,
+      syncreticType,
+    });
     return NextResponse.json(
       { results: data.results.map(toRelation), totalPages: data.total_pages },
       { headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" } },

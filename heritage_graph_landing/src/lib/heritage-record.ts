@@ -24,6 +24,8 @@ export interface LabelledValue {
 export interface ThemeTag {
   kind: "period" | "culture" | "material" | "technique";
   label: string;
+  /** Present when the thing named has a page of its own. */
+  slug?: string;
 }
 
 /** A designation or inscription, e.g. UNESCO World Heritage 1979. */
@@ -56,6 +58,16 @@ export interface TimelineEvent {
   /** Empty when the record of the event states no date. */
   date: string;
   parts?: EventPart[];
+  /** Which sort of dated event this is (production, consecration, ...). */
+  type?: string;
+  /** The ends of an event's date range, "" for an unknown end. */
+  earliest?: string;
+  latest?: string;
+  /**
+   * Set for a record that stands at this place: what its date is of ("Built"),
+   * or "". It is worded in the reader's language, in place of `summary`.
+   */
+  here?: string;
 }
 
 export interface TimelineEra {
@@ -204,9 +216,12 @@ export interface RecordRelation {
     slug?: string;
     name: string;
     category?: HeritageCategory;
+    /** The type the record holds ("Temple"), else its class. */
     classLabel: string;
     image?: MediaItem;
   };
+  /** For an identification of two deities: which kind it is, "" when unstated. */
+  syncreticType?: string;
 }
 
 /** How many links of one sort a record has; the page may hold only some of them. */
@@ -215,6 +230,9 @@ export interface RelationGroup {
   direction: "out" | "in";
   label: string;
   total: number;
+  /** At a place: the type of the records counted. */
+  type?: string;
+  syncreticType?: string;
 }
 
 export interface RecordOntology {
@@ -344,6 +362,27 @@ export const OPTIONAL_CATEGORIES: ReadonlySet<HeritageCategory> = new Set<Herita
 ]);
 
 /** The categories to offer: every original one, and each later one that has a record. */
+/** Predicates that say where a record is. A hypothesised location is not one. */
+export const LOCATION_PREDICATES: ReadonlySet<string> = new Set([
+  "has_current_location",
+  "located_in",
+  "took_place_at",
+  "start_place",
+]);
+
+/** Categories that are not anywhere: a country a row carries is not their location. */
+export const PLACELESS_CATEGORIES: ReadonlySet<string> = new Set(["traditions", "deities"]);
+
+/** Categories the story player was written for. */
+export const STORY_CATEGORIES: ReadonlySet<string> = new Set([
+  "monuments",
+  "festivals",
+  "deities",
+  "persons",
+  "guthis",
+  "rituals",
+]);
+
 export function offeredCategories(counts?: Partial<Record<string, number>> | null): HeritageCategory[] {
   return CATEGORIES_IN_ORDER.filter((c) => !OPTIONAL_CATEGORIES.has(c) || (counts?.[c] ?? 0) > 0);
 }

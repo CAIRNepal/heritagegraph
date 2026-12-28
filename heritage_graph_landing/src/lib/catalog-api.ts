@@ -104,12 +104,16 @@ export interface ApiRelation {
   label: string;
   direction: "out" | "in";
   source_citation: string;
+  /** Absent from backends older than identification types. */
+  syncretic_type?: string;
   target: {
     id: string;
     wikidata_id: string | null;
     name: string;
     category: string | null;
     class_label: string;
+    /** The type the record holds, "" for none. */
+    type?: string;
     image: ApiImage | null;
     linkable: boolean;
     /** The related record's own dating fact, e.g. date_label "Built", date "1702". */
@@ -123,6 +127,8 @@ export interface ApiRelationGroup {
   direction: "out" | "in";
   label: string;
   total: number;
+  type?: string;
+  syncretic_type?: string;
 }
 
 /** One page of a record's relations (``…/records/<ref>/relations/``). */
@@ -340,7 +346,14 @@ export function fetchCatalogVersions(id: string): Promise<{ id: string; versions
 
 export async function fetchCatalogRelations(
   id: string,
-  params: { predicate: string; direction: string; page: number; pageSize: number },
+  params: {
+    predicate: string;
+    direction: string;
+    page: number;
+    pageSize: number;
+    type?: string;
+    syncreticType?: string;
+  },
 ): Promise<ApiRelationPage> {
   const sp = new URLSearchParams({
     predicate: params.predicate,
@@ -348,5 +361,7 @@ export async function fetchCatalogRelations(
     page: String(params.page),
     page_size: String(params.pageSize),
   });
+  if (params.type) sp.set("type", params.type);
+  if (params.syncreticType) sp.set("syncretic_type", params.syncreticType);
   return request<ApiRelationPage>(`${BASE}${encodeURIComponent(id)}/relations/`, sp, id);
 }
