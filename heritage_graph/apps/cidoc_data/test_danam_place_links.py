@@ -163,8 +163,7 @@ class ReimportWithAnotherPlaceTest(TestCase):
         import_corpus()
 
     def test_the_importers_claim_is_replaced(self):
-        with self.captureOnCommitCallbacks(execute=True):
-            import_corpus("other")
+        import_corpus("other")
         self.assertEqual(
             claims_of("Test First Temple"),
             [("Test Other Square", "accepted"), ("Test Shared Square", "superseded")],
