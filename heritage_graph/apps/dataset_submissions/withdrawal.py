@@ -13,15 +13,16 @@ from apps.graph.kg_engine.store import KnowledgeGraphStore
 
 from .catalog_sync import (
     DATASET_MARKER,
-    SUPPORT_PREFIX,
     attribute_edge,
-    edge_supporters,
     ensure_data_source,
-    set_edge_supporters,
 )
 from .exceptions import TransitionConflict
 from .importer import graph_iri_for, provenance_graph_iri
-from .models import DatasetSubmission, DatasetWithdrawalRequest, WithdrawalStatus
+from .models import (
+    DatasetAssertionSupport,
+    DatasetWithdrawalRequest,
+    WithdrawalStatus,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -55,20 +56,31 @@ def plan(submission) -> dict:
             reconciliation_status="accepted",
         )
     )
+    kept = {
+        edge.pk
+        for edge in edges
+        if _other_supports(edge, submission).exists()
+    }
     return {
         "graphs": [graph_iri_for(submission), provenance_graph_iri(submission)],
         "rows": [r for r in _created_rows(submission) if is_published_for_rdf(r)],
-        "edges": [e for e in edges if not edge_supporters(e)],
-        "kept_edges": [e for e in edges if edge_supporters(e)],
+        "edges": [e for e in edges if e.pk not in kept],
+        "kept_edges": [e for e in edges if e.pk in kept],
     }
 
 
-def _hand_over(edge) -> None:
+def _other_supports(edge, submission):
+    return edge.dataset_supports.filter(withdrawn_at__isnull=True).exclude(
+        submission=submission
+    )
+
+
+def _hand_over(edge, submission) -> None:
     """Attribute a link to the next dataset that states it."""
-    marker, *others = edge_supporters(edge)
-    other = DatasetSubmission.objects.get(pk=marker.removeprefix(DATASET_MARKER))
-    set_edge_supporters(edge, others)
-    attribute_edge(edge, marker, other, ensure_data_source(other))
+    other = _other_supports(edge, submission).select_related("submission")[0].submission
+    attribute_edge(
+        edge, f"{DATASET_MARKER}{other.id}", other, ensure_data_source(other)
+    )
     edge.save()
 
 
@@ -89,17 +101,16 @@ def unpublish(submission) -> dict:
         for edge in found["edges"]:
             edge.reconciliation_status = WITHDRAWN_EDGE_STATUS
             edge.save()
-        for edge in found["kept_edges"]:
-            _hand_over(edge)
-        # This dataset no longer supports the links it only noted.
-        marker = f"dataset:{submission.id}"
-        for edge in HeritageAssertion.objects.filter(
-            data_quality_note__contains=SUPPORT_PREFIX + marker
-        ):
-            set_edge_supporters(
-                edge, [m for m in edge_supporters(edge) if m != marker]
+            DatasetAssertionSupport.objects.update_or_create(
+                submission=submission,
+                assertion=edge,
+                defaults={"retired_assertion": True},
             )
-            edge.save()
+        for edge in found["kept_edges"]:
+            _hand_over(edge, submission)
+        DatasetAssertionSupport.objects.filter(
+            submission=submission, withdrawn_at__isnull=True
+        ).update(withdrawn_at=timezone.now())
     logger.warning(
         "Unpublished dataset submission %s: %d rows, %d assertions, graphs dropped",
         submission.id,

@@ -187,6 +187,43 @@ class DatasetCreatedRow(models.Model):
         ]
 
 
+class DatasetAssertionSupport(models.Model):
+    """A dataset states the link an assertion records.
+
+    One link has one assertion row, attributed to one dataset. This table holds
+    every dataset that states it, so withdrawing one does not take the link from
+    another, and a link a withdrawal retired can be told from one a curator
+    retired.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="assertion_supports"
+    )
+    assertion = models.ForeignKey(
+        "cidoc_data.HeritageAssertion",
+        on_delete=models.CASCADE,
+        related_name="dataset_supports",
+    )
+    #: Set when the dataset is withdrawn; its statement no longer counts.
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    #: The withdrawal is what retired the assertion. Cleared once it is accepted
+    #: again, so a later retirement by a curator stands.
+    retired_assertion = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_assertion_support"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["submission", "assertion"],
+                name="uniq_dataset_assertion_support",
+            )
+        ]
+
+
 class WithdrawalStatus(models.TextChoices):
     PENDING = "pending", "Waiting"
     APPROVED = "approved", "Withdrawn"

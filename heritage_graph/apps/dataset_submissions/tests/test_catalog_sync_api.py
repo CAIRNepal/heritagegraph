@@ -450,3 +450,33 @@ class CatalogSyncApiTests(APITestCase):
         self.assertEqual(self.statuses(), ["superseded"])
         self.publish(ttl, title="Corrected inventory")
         self.assertEqual(self.statuses(), ["accepted"])
+
+    def test_a_link_a_curator_retired_stays_retired(self):
+        self.publish(SAMPLE)
+        for link in self.links():
+            link.reconciliation_status = "superseded"
+            link.save()
+        self.publish(SAMPLE, title="Second inventory")
+        self.assertEqual(self.statuses(), ["superseded", "superseded"])
+
+    def test_a_link_withdrawn_restored_by_hand_then_retired_stays_retired(self):
+        self.unpublish(self.publish(SAMPLE))
+        for status in ("accepted", "superseded"):
+            for link in self.links():
+                link.reconciliation_status = status
+                link.save()
+        self.publish(SAMPLE, title="Second inventory")
+        self.assertEqual(self.statuses(), ["superseded", "superseded"])
+
+    def test_editing_a_links_note_keeps_the_other_datasets_support(self):
+        first = self.publish(SAMPLE)
+        self.publish(SAMPLE, title="Second inventory")
+        for link in self.links():
+            link.data_quality_note = "Checked by a curator."
+            link.save()
+        self.unpublish(first)
+        self.assertEqual(self.statuses(), ["accepted", "accepted"])
+        self.assertEqual(
+            set(self.links().values_list("data_quality_note", flat=True)),
+            {"Checked by a curator."},
+        )

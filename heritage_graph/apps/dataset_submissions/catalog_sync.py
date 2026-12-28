@@ -38,7 +38,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from . import storage
-from .models import DatasetCreatedRow, DatasetSubmission
+from .models import DatasetAssertionSupport, DatasetCreatedRow, DatasetSubmission
 
 logger = logging.getLogger(__name__)
 
@@ -523,30 +523,6 @@ def _predicate_slots() -> dict[tuple[str, str], str]:
 
 
 DATASET_MARKER = "dataset:"
-#: A line of ``data_quality_note`` naming another dataset that states the edge.
-SUPPORT_PREFIX = "also_stated_by="
-
-
-def edge_supporters(edge: HeritageAssertion) -> list[str]:
-    """Other datasets (``dataset:<id>``) that state the same link."""
-    return [
-        line.removeprefix(SUPPORT_PREFIX)
-        for line in edge.data_quality_note.splitlines()
-        if line.startswith(SUPPORT_PREFIX)
-    ]
-
-
-def set_edge_supporters(edge: HeritageAssertion, markers: list[str]) -> None:
-    kept = [
-        line
-        for line in edge.data_quality_note.splitlines()
-        if not line.startswith(SUPPORT_PREFIX)
-    ]
-    edge.data_quality_note = "\n".join(
-        kept + [SUPPORT_PREFIX + marker for marker in markers]
-    )
-
-
 def attribute_edge(
     edge: HeritageAssertion, marker: str, submission, source: DataSource
 ) -> None:
@@ -556,12 +532,21 @@ def attribute_edge(
     edge.attributed_to_agent = marker
 
 
+def state_support(edge: HeritageAssertion, submission) -> None:
+    """Record that ``submission`` states this link."""
+    DatasetAssertionSupport.objects.update_or_create(
+        submission=submission,
+        assertion=edge,
+        defaults={"withdrawn_at": None, "retired_assertion": False},
+    )
+
+
 def _state_edge(lookup: dict, marker: str, submission, source: DataSource) -> int:
     """Record that this dataset states a link. Returns 1 if the link stands.
 
     A claim someone rejected, or that a curator or an import holds, is left
-    alone. One link has one row; a second dataset stating it is noted on that
-    row, so withdrawing either keeps the other's statement.
+    alone, as is one a curator retired. One link has one row; every dataset that
+    states it is recorded against that row.
     """
     claims = list(HeritageAssertion.objects.filter(**lookup).order_by("created_at"))
     if any(c.reconciliation_status in ("rejected", "disputed") for c in claims):
@@ -573,10 +558,13 @@ def _state_edge(lookup: dict, marker: str, submission, source: DataSource) -> in
     if edge is None and accepted:
         return 0
     if edge is not None and edge.contributed_by != marker:
-        supporters = edge_supporters(edge)
-        if marker not in supporters:
-            set_edge_supporters(edge, [*supporters, marker])
-            edge.save()
+        # The holder may predate the support table.
+        holder = DatasetSubmission.objects.filter(
+            pk=edge.contributed_by.removeprefix(DATASET_MARKER)
+        ).first()
+        if holder is not None:
+            state_support(edge, holder)
+        state_support(edge, submission)
         return 1
     if edge is None:
         superseded = [c for c in claims if c.reconciliation_status == "superseded"]
@@ -584,8 +572,8 @@ def _state_edge(lookup: dict, marker: str, submission, source: DataSource) -> in
             (
                 c
                 for c in superseded
-                if c.contributed_by.startswith(DATASET_MARKER)
-                # Replaced by a newer claim: that was a decision, not a withdrawal.
+                if c.dataset_supports.filter(retired_assertion=True).exists()
+                # Replaced by a newer claim: that was a decision too.
                 and not c.superseded_by.filter(
                     reconciliation_status="accepted"
                 ).exists()
@@ -599,6 +587,7 @@ def _state_edge(lookup: dict, marker: str, submission, source: DataSource) -> in
     edge.reconciliation_status = "accepted"
     attribute_edge(edge, marker, submission, source)
     edge.save()
+    state_support(edge, submission)
     return 1
 
 
