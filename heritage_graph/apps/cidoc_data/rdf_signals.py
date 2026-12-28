@@ -188,9 +188,12 @@ def _heritage_assertion_pre_save_prior_cluster(
     from apps.cidoc_data.models import HeritageAssertion
 
     try:
-        prior = HeritageAssertion.objects.only("entity_cluster_id").get(pk=instance.pk)
+        prior = HeritageAssertion.objects.only(
+            "entity_cluster_id", "reconciliation_status"
+        ).get(pk=instance.pk)
     except HeritageAssertion.DoesNotExist:
         return
+    instance._status_before_save = prior.reconciliation_status
     HERITAGE_ASSERTION_PRIOR_ENTITY_CLUSTER_ID[instance.pk] = prior.entity_cluster_id
 
 
@@ -317,13 +320,19 @@ def _maybe_mark_superseded_assertion(instance: Any) -> None:
 
 
 def _on_assertion_saved(sender, instance, **kwargs: object) -> None:
-    queue_relationship_assertion_projection(instance)
+    # Anyone signed in may propose a claim, so one that is not accepted, and was
+    # not before this save, has nothing to add to or take out of the graph.
+    accepted = instance.reconciliation_status == "accepted"
+    was_accepted = getattr(instance, "_status_before_save", None) == "accepted"
+    if accepted or was_accepted:
+        queue_relationship_assertion_projection(instance)
     _maybe_mark_superseded_assertion(instance)
 
     if not rdf_sync_enabled():
         return
 
-    _maybe_materialise_event_node(instance)
+    if accepted:
+        _maybe_materialise_event_node(instance)
     _maybe_dispatch_reconciliation(instance)
 
     if _is_identity_same_referent_assertion(instance):
@@ -406,7 +415,8 @@ def connect_signals() -> None:
 
 
 def _on_assertion_deleted(sender, instance, **kwargs: object) -> None:
-    if not rdf_sync_enabled():
+    # A claim that was not accepted put nothing in the graph.
+    if not rdf_sync_enabled() or instance.reconciliation_status != "accepted":
         return
     from apps.graph.kg_engine.engine import get_kg_engine
 

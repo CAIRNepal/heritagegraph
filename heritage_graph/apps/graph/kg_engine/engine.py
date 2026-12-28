@@ -32,6 +32,7 @@ from apps.graph.kg_engine.queries import (
 )
 from apps.graph.kg_engine.store import KnowledgeGraphStore, StoreStats
 from apps.graph.kg_engine.uris import (
+    label_for_instance,
     relationship_predicate_uri,
     resource_uri_for_instance,
 )
@@ -61,6 +62,57 @@ def resource_uri_for_instance_from_assertion(assertion: Any) -> str | None:
 def resource_uri_for_object_assertion(assertion: Any) -> str | None:
     inst = django_instance_from_assertion(assertion, as_object=True)
     return resource_uri_for_instance(inst) if inst else None
+
+
+def _edge_predicate_uri(asserted_property: str) -> str:
+    """The predicate IRI a ``relationship.*`` property projects to.
+
+    Several spellings resolve to one IRI, so claims are compared by this.
+    """
+    raw = asserted_property or ""
+    return relationship_predicate_uri(raw.removeprefix("relationship."))
+
+
+def _edge_stated_elsewhere(assertion: Any) -> bool:
+    """Whether something else still puts the same edge in the public graph.
+
+    Either another accepted claim, or a column of the subject record.
+    """
+    from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import (
+        is_curated_assertion,
+        is_published_for_rdf,
+    )
+    from apps.cidoc_data.rdf_entity_projection import tripleset_for_metadata_instance
+
+    subject, obj = (
+        django_instance_from_assertion(assertion, as_object=side)
+        for side in (False, True)
+    )
+    if not all(end is not None and is_published_for_rdf(end) for end in (subject, obj)):
+        return False
+    predicate = _edge_predicate_uri(assertion.asserted_property)
+    others = HeritageAssertion.objects.filter(
+        content_type_id=assertion.content_type_id,
+        object_id=assertion.object_id,
+        object_content_type_id=assertion.object_content_type_id,
+        object_object_id=assertion.object_object_id,
+        asserted_property__startswith="relationship.",
+        reconciliation_status="accepted",
+    ).exclude(pk=assertion.pk)
+    if any(
+        is_curated_assertion(other)
+        and _edge_predicate_uri(other.asserted_property) == predicate
+        for other in others
+    ):
+        return True
+    triples, _ = tripleset_for_metadata_instance(
+        subject,
+        resource_uri_fn=resource_uri_for_instance,
+        label_fn=label_for_instance,
+    )
+    obj_uri = resource_uri_for_instance(obj)
+    return any(t.pred == predicate and t.obj_uri == obj_uri for t in triples)
 
 
 def django_instance_from_assertion(assertion: Any, *, as_object: bool = False) -> Any | None:
@@ -468,7 +520,7 @@ class KnowledgeGraphEngine:
         if is_relationship_property(assertion.asserted_property):
             subj_uri = resource_uri_for_instance_from_assertion(assertion)
             obj_uri = resource_uri_for_object_assertion(assertion)
-            if subj_uri and obj_uri:
+            if subj_uri and obj_uri and not _edge_stated_elsewhere(assertion):
                 raw = assertion.asserted_property or ""
                 suffix = raw[len("relationship.") :] if "relationship." in raw else raw
                 pred_uri = relationship_predicate_uri(suffix)
