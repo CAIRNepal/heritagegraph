@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 from apps.cidoc_data.list_visibility import published_metadata_q
+from apps.cidoc_data.publication_policy import withheld_property_q
 from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
@@ -701,7 +702,8 @@ def relations_for(
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
         object_content_type__isnull=False,
-        supersedes__isnull=True,
+    ).exclude(superseded_by__reconciliation_status="accepted").exclude(
+        withheld_property_q()
     )
     outgoing = base.filter(content_type=ct, object_id=obj.pk)
     incoming = base.filter(object_content_type=ct, object_object_id=obj.pk)

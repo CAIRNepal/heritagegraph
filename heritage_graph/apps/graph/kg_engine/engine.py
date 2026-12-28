@@ -7,6 +7,7 @@ All contribution, merge, and agent-promotion paths should go through this module
 from __future__ import annotations
 
 import logging
+import uuid
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -32,10 +33,14 @@ from apps.graph.kg_engine.queries import (
 )
 from apps.graph.kg_engine.store import KnowledgeGraphStore, StoreStats
 from apps.graph.kg_engine.uris import (
+    label_for_instance,
     relationship_predicate_uri,
     resource_uri_for_instance,
 )
 from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +66,91 @@ def resource_uri_for_instance_from_assertion(assertion: Any) -> str | None:
 def resource_uri_for_object_assertion(assertion: Any) -> str | None:
     inst = django_instance_from_assertion(assertion, as_object=True)
     return resource_uri_for_instance(inst) if inst else None
+
+
+def _withheld_predicate_uris() -> set[str]:
+    """Every IRI a withheld slot has been projected under."""
+    from apps.cidoc_data.publication_policy import WITHHELD_SLOTS
+    from apps.graph.kg_engine.uris import (
+        legacy_property_predicate_uri,
+        relationship_predicate_uri,
+    )
+
+    out: set[str] = set()
+    for slot in WITHHELD_SLOTS:
+        first, *rest = slot.split("_")
+        for name in (slot, first + "".join(w.capitalize() for w in rest)):
+            out.add(relationship_predicate_uri(name))
+            out.add(HG + name)
+            out.add(legacy_property_predicate_uri(name))
+            out.add(legacy_property_predicate_uri(f"relationship.{name}"))
+    return out
+
+
+def _event_graphs(assertion: Any) -> set[str]:
+    """The named graphs an assertion's event node may be written to."""
+    graphs = {GraphPartition.ASSERTION.uri(suffix=str(assertion.pk))}
+    if assertion.project_id:
+        graphs.add(GraphPartition.PROJECT.uri(suffix=str(assertion.project_id)))
+    return {g for g in graphs if g}
+
+
+def _event_uri(assertion: Any, event_slug: str) -> str:
+    """One event IRI per assertion, so publishing again replaces it."""
+    return f"{HG}{event_slug}/{uuid.uuid5(uuid.NAMESPACE_URL, str(assertion.pk))}"
+
+
+def _edge_predicate_uri(asserted_property: str) -> str:
+    """The predicate IRI a ``relationship.*`` property projects to.
+
+    Several spellings resolve to one IRI, so claims are compared by this.
+    """
+    raw = asserted_property or ""
+    return relationship_predicate_uri(raw.removeprefix("relationship."))
+
+
+def _edge_stated_elsewhere(assertion: Any) -> bool:
+    """Whether something else still puts the same edge in the public graph.
+
+    Either another accepted claim, or a column of the subject record.
+    """
+    from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import (
+        is_curated_assertion,
+        is_published_for_rdf,
+    )
+    from apps.cidoc_data.rdf_entity_projection import tripleset_for_metadata_instance
+
+    subject, obj = (
+        django_instance_from_assertion(assertion, as_object=side)
+        for side in (False, True)
+    )
+    if not all(end is not None and is_published_for_rdf(end) for end in (subject, obj)):
+        return False
+    predicate = _edge_predicate_uri(assertion.asserted_property)
+    others = HeritageAssertion.objects.filter(
+        content_type_id=assertion.content_type_id,
+        object_id=assertion.object_id,
+        object_content_type_id=assertion.object_content_type_id,
+        object_object_id=assertion.object_object_id,
+        asserted_property__startswith="relationship.",
+        reconciliation_status="accepted",
+    ).exclude(pk=assertion.pk).exclude(
+        superseded_by__reconciliation_status="accepted"
+    )
+    if any(
+        is_curated_assertion(other)
+        and _edge_predicate_uri(other.asserted_property) == predicate
+        for other in others
+    ):
+        return True
+    triples, _ = tripleset_for_metadata_instance(
+        subject,
+        resource_uri_fn=resource_uri_for_instance,
+        label_fn=label_for_instance,
+    )
+    obj_uri = resource_uri_for_instance(obj)
+    return any(t.pred == predicate and t.obj_uri == obj_uri for t in triples)
 
 
 def django_instance_from_assertion(assertion: Any, *, as_object: bool = False) -> Any | None:
@@ -137,6 +227,12 @@ class KnowledgeGraphEngine:
         return bool(getattr(settings, "RDF_SYNC_ENABLED", False))
 
     def publish_metadata_instance(self, instance: Any) -> PublishResult:
+        from apps.cidoc_data.publication_policy import is_private_model
+
+        if is_private_model(instance):
+            uri = resource_uri_for_instance(instance)
+            self.delete_resource(uri)
+            return PublishResult(subject_uri=uri, triple_count=0, stored=False)
         triples, managed, uri = tripleset_for_metadata(instance)
         stored = self.publish_slot_projection(
             subject_uri=uri,
@@ -154,7 +250,16 @@ class KnowledgeGraphEngine:
         # `resource/entity/<uuid>` node: the CIDOC row already projects the
         # canonical node, and a second one duplicates every approved
         # contribution in the museum/atlas (same label, no coordinates).
+        from apps.cidoc_data.publication_policy import is_private_model
+
         linked = _linked_cidoc_instance(entity)
+        if is_private_model(linked):
+            from apps.graph.kg_engine.uris import cultural_entity_uri
+
+            uri = cultural_entity_uri(entity.entity_id)
+            self.delete_resource(uri)
+            self.publish_metadata_instance(linked)
+            return PublishResult(subject_uri=uri, triple_count=0, stored=False)
         if linked is not None:
             from apps.graph.kg_engine.uris import cultural_entity_uri
 
@@ -397,16 +502,30 @@ class KnowledgeGraphEngine:
 
         crm_class_iri, link_pred_iri, event_slug = EVENT_TRIGGER_MAP[prop]
 
+        from apps.cidoc_data.publication_policy import is_private_model
+
+        if any(
+            is_private_model(django_instance_from_assertion(assertion, as_object=end))
+            for end in (False, True)
+        ):
+            return False
+
         subj_uri = resource_uri_for_instance_from_assertion(assertion)
         if not subj_uri:
             return False
 
-        import uuid as _uuid_mod
         from apps.graph.kg_engine.assertion_projection import resolve_assertion_named_graph
         from apps.cidoc_data.rdf_entity_projection import _Triple
 
-        event_id = _uuid_mod.uuid4()
-        event_uri = f"{HG}{event_slug}/{event_id}"
+        target_graph = resolve_assertion_named_graph(assertion)
+        if target_graph not in _event_graphs(assertion):
+            # Also covers rows stored before named_graph was restricted.
+            logger.warning(
+                "materialise_event_node: assertion %s names a graph it may not write to",
+                assertion.pk,
+            )
+            return False
+        event_uri = _event_uri(assertion, event_slug)
 
         triples: list[_Triple] = [
             _Triple(event_uri, RDF_TYPE, crm_class_iri, None),
@@ -432,14 +551,10 @@ class KnowledgeGraphEngine:
             for s, p, o_uri, lit in ts.to_rdf_triples(timespan_uri=ts_uri):
                 triples.append(_Triple(s, p, o_uri, lit))  # type: ignore[arg-type]
 
-        target_graph = resolve_assertion_named_graph(assertion)
-        if not target_graph:
-            return False
-
-        ok = self.store.replace_named_graph_triples(
-            graph_uri=target_graph,
-            triples=triples,
-        )
+        subjects = {t.subj for t in triples}
+        for subject in subjects:
+            self.store.delete_subject(subject_uri=subject, graph_uri=target_graph)
+        ok = self.store.insert_triples(graph_uri=target_graph, triples=triples)
         if ok:
             logger.info(
                 "materialise_event_node: inserted %s node %s for assertion %s",
@@ -464,11 +579,12 @@ class KnowledgeGraphEngine:
             self.store.clear_named_graph(prov_graph)
         if snap_graph:
             self.store.clear_named_graph(snap_graph)
+        self.remove_event_node(assertion)
 
         if is_relationship_property(assertion.asserted_property):
             subj_uri = resource_uri_for_instance_from_assertion(assertion)
             obj_uri = resource_uri_for_object_assertion(assertion)
-            if subj_uri and obj_uri:
+            if subj_uri and obj_uri and not _edge_stated_elsewhere(assertion):
                 raw = assertion.asserted_property or ""
                 suffix = raw[len("relationship.") :] if "relationship." in raw else raw
                 pred_uri = relationship_predicate_uri(suffix)
@@ -488,6 +604,20 @@ class KnowledgeGraphEngine:
                         )
                         self.store.update(sparql)
         return True
+
+    def remove_event_node(self, assertion: Any) -> None:
+        """Take this assertion's event node out of its project graph."""
+        prop = (assertion.asserted_property or "").strip()
+        if prop not in EVENT_TRIGGER_MAP or not assertion.project_id:
+            return
+        from apps.cidoc_data.timespan import timespan_uri_for_assertion
+
+        graph = GraphPartition.PROJECT.uri(suffix=str(assertion.project_id))
+        for subject in (
+            _event_uri(assertion, EVENT_TRIGGER_MAP[prop][2]),
+            timespan_uri_for_assertion(assertion.pk),
+        ):
+            self.store.delete_subject(subject_uri=subject, graph_uri=graph)
 
     def delete_resource(self, uri: str, graph: GraphPartition = GraphPartition.PUBLIC) -> bool:
         if not self.enabled():
@@ -511,6 +641,7 @@ class KnowledgeGraphEngine:
     def rebuild_public_graph(self, *, include_unpublished: bool = False) -> int:
         from apps.cidoc_data.models import MetaData
         from apps.cidoc_data.publication_policy import is_published_for_rdf
+        from apps.graph.open_data import discard_snapshot
         from django.apps import apps as django_apps
 
         if not self.enabled():
@@ -532,7 +663,72 @@ class KnowledgeGraphEngine:
                 result = self.publish_metadata_instance(obj)
                 if result.stored:
                     count += 1
+        # Last, so nothing projected above can put a reference back.
+        self.purge_private_references()
+        discard_snapshot()
         return count
+
+    def purge_private_references(self) -> None:
+        """Take private records and withheld claims out of every graph.
+
+        Earlier projections, project and dataset graphs and queued inserts can
+        all still carry them.
+        """
+        from django.apps import apps as django_apps
+
+        from apps.cidoc_data.models import HeritageAssertion
+        from apps.cidoc_data.publication_policy import (
+            is_private_model,
+            withheld_property_q,
+        )
+        from apps.graph.kg_engine.uris import cultural_entity_uri
+        from apps.graph.models import RDFSyncOutbox
+        from apps.heritage_data.permissions import private_entities
+
+        iris = {
+            cultural_entity_uri(entity_id)
+            for entity_id in private_entities().values_list("entity_id", flat=True)
+        }
+        ends = withheld_property_q()
+        for model in django_apps.get_app_config("cidoc_data").get_models():
+            if not is_private_model(model):
+                continue
+            iris.update(resource_uri_for_instance(o) for o in model.objects.iterator())
+            ct = ContentType.objects.get_for_model(model)
+            ends |= Q(content_type=ct) | Q(object_content_type=ct)
+
+        # A claim's own graphs describe it even where they name no record.
+        for pk in HeritageAssertion.objects.filter(ends).values_list("pk", flat=True):
+            for partition in (
+                GraphPartition.ASSERTION,
+                GraphPartition.PROVENANCE,
+                GraphPartition.SNAPSHOT,
+            ):
+                self.store.clear_named_graph(partition.uri(suffix=str(pk)))
+
+        predicates = _withheld_predicate_uris()
+        patterns = [
+            pattern
+            for iri in sorted(iris)
+            for pattern in (f"<{iri}> ?p ?o", f"?s ?p <{iri}>")
+        ] + [f"?s <{predicate}> ?o" for predicate in sorted(predicates)]
+        for pattern in patterns:
+            for where in (f"GRAPH ?g {{ {pattern} . }}", f"{pattern} ."):
+                if not self.store.update(f"DELETE WHERE {{ {where} }}\n"):
+                    raise RuntimeError(
+                        "Could not remove private records from the graph."
+                    )
+
+        queued = RDFSyncOutbox.objects.filter(
+            processed_at__isnull=True,
+            operation=RDFSyncOutbox.Operation.INSERT_NT,
+        )
+        for row in queued.iterator():
+            body = row.payload.get("ntriples") or ""
+            if any(f"<{iri}>" in body for iri in iris | predicates):
+                row.processed_at = timezone.now()
+                row.last_error = "Not replayed: names a private record."
+                row.save(update_fields=["processed_at", "last_error"])
 
     def load_schema_tbox(self, ontology_path: Path | None = None) -> bool:
         from django.core.management import call_command

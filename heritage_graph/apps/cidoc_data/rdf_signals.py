@@ -188,9 +188,12 @@ def _heritage_assertion_pre_save_prior_cluster(
     from apps.cidoc_data.models import HeritageAssertion
 
     try:
-        prior = HeritageAssertion.objects.only("entity_cluster_id").get(pk=instance.pk)
+        prior = HeritageAssertion.objects.only(
+            "entity_cluster_id", "reconciliation_status"
+        ).get(pk=instance.pk)
     except HeritageAssertion.DoesNotExist:
         return
+    instance._status_before_save = prior.reconciliation_status
     HERITAGE_ASSERTION_PRIOR_ENTITY_CLUSTER_ID[instance.pk] = prior.entity_cluster_id
 
 
@@ -281,22 +284,30 @@ def _maybe_dispatch_reconciliation(instance: Any) -> None:
 
 
 def _maybe_mark_superseded_assertion(instance: Any) -> None:
-    """When a new assertion references supersedes=<old>, mark the old one superseded."""
+    """An accepted assertion that ``supersedes`` another retires it.
+
+    Runs on every save, so a replacement accepted after it was proposed takes
+    effect then. Until then the old claim stands.
+    """
     supersedes_id = getattr(instance, "supersedes_id", None)
-    if not supersedes_id:
+    if not supersedes_id or instance.reconciliation_status != "accepted":
         return
 
     def _run() -> None:
         try:
             from apps.cidoc_data.models import HeritageAssertion
 
-            HeritageAssertion.objects.filter(
-                pk=supersedes_id,
-            ).exclude(
+            HeritageAssertion.objects.filter(pk=supersedes_id).exclude(
                 reconciliation_status="superseded",
             ).update(reconciliation_status="superseded")
 
             if rdf_sync_enabled():
+                from apps.graph.kg_engine.engine import get_kg_engine
+
+                # .update() sends no signal, so take its edge out of the graph here.
+                get_kg_engine().unpublish_assertion(
+                    HeritageAssertion.objects.get(pk=supersedes_id)
+                )
                 try:
                     old_assertion = HeritageAssertion.objects.get(pk=supersedes_id)
                     from apps.graph.kg_engine.nanopub_export import nanopub_retraction_trig
@@ -317,13 +328,23 @@ def _maybe_mark_superseded_assertion(instance: Any) -> None:
 
 
 def _on_assertion_saved(sender, instance, **kwargs: object) -> None:
-    queue_relationship_assertion_projection(instance)
+    # Anyone signed in may propose a claim, so one that is not accepted, and was
+    # not before this save, has nothing to add to or take out of the graph.
+    accepted = instance.reconciliation_status == "accepted"
+    was_accepted = getattr(instance, "_status_before_save", None) == "accepted"
+    if accepted or was_accepted:
+        queue_relationship_assertion_projection(instance)
     _maybe_mark_superseded_assertion(instance)
 
     if not rdf_sync_enabled():
         return
 
-    _maybe_materialise_event_node(instance)
+    if accepted:
+        _maybe_materialise_event_node(instance)
+    elif was_accepted:
+        from apps.graph.kg_engine.engine import get_kg_engine
+
+        transaction.on_commit(lambda: get_kg_engine().remove_event_node(instance))
     _maybe_dispatch_reconciliation(instance)
 
     if _is_identity_same_referent_assertion(instance):
@@ -406,7 +427,8 @@ def connect_signals() -> None:
 
 
 def _on_assertion_deleted(sender, instance, **kwargs: object) -> None:
-    if not rdf_sync_enabled():
+    # A claim that was not accepted put nothing in the graph.
+    if not rdf_sync_enabled() or instance.reconciliation_status != "accepted":
         return
     from apps.graph.kg_engine.engine import get_kg_engine
 

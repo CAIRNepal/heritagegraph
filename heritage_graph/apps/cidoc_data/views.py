@@ -30,7 +30,7 @@ from .list_visibility import (
     entity_is_visible,
 )
 from .pagination import HeritageLimitOffsetPagination
-from .publication_policy import is_published_for_rdf
+from .publication_policy import is_live_record
 
 User = get_user_model()
 from .cidoc_registry_keys import registry_class_key_for_model
@@ -263,7 +263,7 @@ class ContributionFlowMixin:
 
         require_accepted(request.user)
         instance = self.get_object()
-        if not is_published_for_rdf(instance):
+        if not is_live_record(instance):
             return Response(
                 {
                     "detail": "Photos can be proposed for published records. "
@@ -532,7 +532,7 @@ class ContributionFlowMixin:
         # The staged-edit invariant extends to deletion: published knowledge
         # must not vanish on a contributor action. Curators withdraw instead
         # (reject with no pending edit); staff may hard-delete.
-        if is_published_for_rdf(instance) and not self.request.user.is_staff:
+        if is_live_record(instance) and not self.request.user.is_staff:
             raise PermissionDenied(
                 "Published records cannot be deleted. Propose an edit, or ask "
                 "a curator to withdraw the record from publication."
@@ -552,7 +552,7 @@ class ContributionFlowMixin:
         self._enforce_workflow_fields(serializer, instance=instance)
         self._validate_registry_payload(serializer, instance=instance)
 
-        if is_published_for_rdf(instance):
+        if is_live_record(instance):
             # Published records are never edited in place — see _stage_published_edit.
             with transaction.atomic():
                 proposed = self._stage_published_edit(instance, serializer)
@@ -993,7 +993,34 @@ class HeritageAssertionViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated(), IsReviewerOrAdmin()]
         return [permissions.AllowAny()]
 
+    def _require_reviewer_to_replace(self, serializer):
+        """``supersedes`` retires another claim, so it is a reviewer's decision."""
+        if serializer.validated_data.get(
+            "supersedes"
+        ) and not IsReviewerOrAdmin().has_permission(self.request, self):
+            raise PermissionDenied("Only reviewers can replace another assertion.")
+
+    def _check_graph_scope(self, serializer):
+        """Who may say where in the graph a claim's triples go."""
+        user = self.request.user
+        if serializer.validated_data.get(
+            "named_graph"
+        ) and not IsReviewerOrAdmin().has_permission(self.request, self):
+            raise PermissionDenied("Only reviewers can set the named graph.")
+        project = serializer.validated_data.get("project")
+        if not project or user.is_staff or project.owner_id == user.pk:
+            return
+        if not project.memberships.filter(user=user).exists():
+            raise PermissionDenied("Only members of a project can add to it.")
+
+    def perform_update(self, serializer):
+        self._require_reviewer_to_replace(serializer)
+        self._check_graph_scope(serializer)
+        serializer.save()
+
     def perform_create(self, serializer):
+        self._require_reviewer_to_replace(serializer)
+        self._check_graph_scope(serializer)
         extra = {}
         if self.request.user.is_authenticated:
             extra["contributed_by"] = (
@@ -1176,7 +1203,11 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         if len(q) < 2:
             return Response({"results": [], "recommendation": "create_new"})
 
-        base_qs = EntityCluster.objects.filter(merged_into__isnull=True)
+        # A hint names a cluster and its members, so only clusters the reader
+        # can see in full are searched.
+        base_qs = apply_cluster_visibility(
+            EntityCluster.objects.filter(merged_into__isnull=True), request
+        )
         if type_scope:
             base_qs = base_qs.filter(type_scope=type_scope)
 

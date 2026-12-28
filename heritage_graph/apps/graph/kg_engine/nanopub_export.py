@@ -118,12 +118,13 @@ def nanopub_retraction_trig(old_assertion: Any, new_assertion: Any) -> str:
 
 def export_nanopubs(output_dir: Path) -> int:
     from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import withheld_property_q
 
     output_dir.mkdir(parents=True, exist_ok=True)
     count = 0
     for assertion in HeritageAssertion.objects.filter(
         reconciliation_status="accepted"
-    ).iterator():
+    ).exclude(withheld_property_q()).iterator():
         body = nanopub_trig_for_assertion(assertion)
         path = output_dir / f"nanopub-{assertion.pk}.trig"
         path.write_text(body, encoding="utf-8")

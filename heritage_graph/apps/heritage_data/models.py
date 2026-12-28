@@ -221,7 +221,7 @@ def accept_contribution(self, editor, comment=None):
 
         cidoc = _resolve_linked_cidoc_instance(self)
         if cidoc is not None:
-            from apps.cidoc_data.publication_policy import is_published_for_rdf
+            from apps.cidoc_data.publication_policy import is_live_record
             from apps.cidoc_data.registry_slots import (
                 apply_revision_extras,
                 require_evidence,
@@ -232,7 +232,7 @@ def accept_contribution(self, editor, comment=None):
                 record_published_version,
             )
 
-            was_published = is_published_for_rdf(cidoc)
+            was_published = is_live_record(cidoc)
             if was_published:
                 # A record published before version history existed: its
                 # current state becomes version 1, so this accept is version 2
@@ -284,14 +284,14 @@ def reject_contribution(self, editor, comment):
     because a revision was declined. Rejecting an entity with no pending
     review is a curator withdrawal and unpublishes the row.
     """
-    from apps.cidoc_data.publication_policy import is_published_for_rdf
+    from apps.cidoc_data.publication_policy import is_live_record
 
     _require_transition(self, "rejected")
     with transaction.atomic():
         cidoc = _resolve_linked_cidoc_instance(self)
         edit_of_published = (
             cidoc is not None
-            and is_published_for_rdf(cidoc)
+            and is_live_record(cidoc)
             and self.status in ("pending_review", "pending_revision")
         )
 

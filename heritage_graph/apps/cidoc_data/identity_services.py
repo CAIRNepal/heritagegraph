@@ -33,9 +33,10 @@ _ERR_VERSION = {"expected_version": "Cluster changed; refresh and retry."}
 
 
 def _superseded_assertion_ids():
-    return HeritageAssertion.objects.exclude(supersedes_id__isnull=True).values_list(
-        "supersedes_id", flat=True
-    )
+    """Rows an accepted row replaces. A proposal to replace one changes nothing."""
+    return HeritageAssertion.objects.filter(
+        reconciliation_status="accepted", supersedes_id__isnull=False
+    ).values_list("supersedes_id", flat=True)
 
 
 def _active_membership_qs():

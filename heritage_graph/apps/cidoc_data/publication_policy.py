@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from apps.cidoc_data.canonical_status import (
@@ -9,6 +10,7 @@ from apps.cidoc_data.canonical_status import (
     CanonicalStatus,
     to_canonical_status,
 )
+from django.db.models import Q
 
 # Explicit publish states (after moderator/reviewer approval).
 # Kept as raw-value sets for query filters; semantics come from canonical_status.
@@ -43,6 +45,70 @@ TEST_ASSERTION_CONTRIBUTORS = frozenset(
 )
 
 
+#: ``cidoc_data`` records that can identify living children. No public surface
+#: carries them, nor claims about or pointing at them, whatever their status.
+PRIVATE_MODEL_NAMES = frozenset(
+    {"KumariTenure", "KumariSelection", "KumariRetirement"}
+)
+
+
+def is_private_model(model: Any) -> bool:
+    """True for a model (or instance) whose records are never public."""
+    meta = getattr(model, "_meta", None)
+    return bool(
+        meta
+        and meta.app_label == "cidoc_data"
+        and meta.object_name in PRIVATE_MODEL_NAMES
+    )
+
+
+#: The ontology's Kumari and Living Goddess slots. A claim using one can
+#: identify a living child whatever record it sits on, so it is not public.
+#: ``test_living_goddess_predicates`` derives the same list from the ontology.
+WITHHELD_SLOTS = frozenset(
+    {
+        "assumes_role",
+        "bounds_tenure",
+        "confers_role",
+        "embodied_deity",
+        "ended_tenure_of",
+        "enthroned_person",
+        "enthroned_through",
+        "has_criterion",
+        "has_provenance_assertion",
+        "has_retirement_event",
+        "initiated_tenure",
+        "is_critical_for_festival",
+        "part_of_selection",
+        "residence_structure",
+        "retired_through",
+        "role_deity",
+        "selected_person",
+        "selected_through",
+        "selection_criteria_met",
+        "supported_by_institution",
+    }
+)
+
+# Any spelling: snake or camel case, bare, prefixed, or a full IRI.
+_WITHHELD_PATTERN = (
+    r"(^|[.:/#])("
+    + "|".join("[_-]?".join(slot.split("_")) for slot in sorted(WITHHELD_SLOTS))
+    + r")$"
+)
+_WITHHELD_RE = re.compile(_WITHHELD_PATTERN, re.IGNORECASE)
+
+
+def is_withheld_property(asserted_property: str | None) -> bool:
+    """True when a claim's property is never public."""
+    return bool(_WITHHELD_RE.search((asserted_property or "").strip()))
+
+
+def withheld_property_q() -> Q:
+    """:func:`is_withheld_property` for an assertion queryset."""
+    return Q(asserted_property__iregex=_WITHHELD_PATTERN)
+
+
 def has_publishable_label(instance: Any) -> bool:
     """True when a row carries a name that can identify it to a reader.
 
@@ -66,7 +132,15 @@ def has_publishable_label(instance: Any) -> bool:
 
 
 def is_published_for_rdf(instance: Any) -> bool:
-    """True when a CIDOC MetaData row may appear in graph/public and discovery.
+    """True when a CIDOC MetaData row may appear in graph/public and discovery."""
+    return not is_private_model(instance) and is_live_record(instance)
+
+
+def is_live_record(instance: Any) -> bool:
+    """True when the review workflow has published a row.
+
+    A live record is not edited in place or deleted by its contributor. Whether
+    the public may see it is :func:`is_published_for_rdf`.
 
     Canonical ``None`` (legacy curated corpus — reviewed seed data with no
     workflow status) publishes; every withheld state and any unknown raw
@@ -88,6 +162,8 @@ def is_curated_assertion(assertion: Any) -> bool:
     """True when an accepted assertion may project an edge into graph/public."""
     if getattr(assertion, "reconciliation_status", None) != "accepted":
         return False
+    if is_withheld_property(getattr(assertion, "asserted_property", None)):
+        return False
     tag = (getattr(assertion, "contributed_by", None) or "").strip()
     return tag not in TEST_ASSERTION_CONTRIBUTORS
 
@@ -106,6 +182,9 @@ def unpublished_resource_iris() -> set[str]:
     out: set[str] = set()
     for model in django_apps.get_app_config("cidoc_data").get_models():
         if not issubclass(model, MetaData) or model is MetaData or model._meta.abstract:
+            continue
+        if is_private_model(model):
+            out.update(resource_uri_for_instance(o) for o in model.objects.only("id"))
             continue
         rows = model.objects.filter(status__in=WITHHELD_STATUSES).only("id")
         out.update(resource_uri_for_instance(o) for o in rows)

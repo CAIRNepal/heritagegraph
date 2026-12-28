@@ -285,6 +285,7 @@ def enrich_museum_cluster_identity(
         _load_member_instance,
         select_canonical_member,
     )
+    from apps.cidoc_data.list_visibility import apply_cluster_visibility
     from apps.cidoc_data.rdf_publish import resource_uri_for_instance
 
     # Every member of a cluster shares one canonical record: resolve it once per
@@ -305,9 +306,25 @@ def enrich_museum_cluster_identity(
         canonical_iri_by_cluster[cluster.id] = iri_out
         return iri_out
 
+    # The graph is served to anyone, so a label or canonical record may only
+    # come from a cluster the public can see in full.
+    public_clusters = set(
+        apply_cluster_visibility(
+            EntityCluster.objects.filter(
+                pk__in={
+                    _resolve_cluster(m.entity_cluster).pk
+                    for m in first_membership.values()
+                }
+            ),
+            None,
+        ).values_list("pk", flat=True)
+    )
+
     for iri, mem in first_membership.items():
         node = nodes[iri]
         cluster = _resolve_cluster(mem.entity_cluster)
+        if cluster.pk not in public_clusters:
+            continue
         node["clusterId"] = str(cluster.id)
         node["clusterLabel"] = cluster.canonical_label
         node["typeScope"] = cluster.type_scope
