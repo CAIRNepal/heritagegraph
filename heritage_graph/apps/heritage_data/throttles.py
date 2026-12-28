@@ -68,3 +68,21 @@ class AnonOrTrustedServerRateThrottle(AnonRateThrottle):
         if self.scope == "trusted_server":
             return self.cache_format % {"scope": self.scope, "ident": "landing"}
         return super().get_cache_key(request, view)
+
+
+class CatalogFacetThrottle(AnonRateThrottle):
+    """A tighter budget for catalog reads that ask for facets or map points,
+    which cost far more than a page of records. The landing server is left to
+    its own budget.
+    """
+
+    scope = "catalog_facets"
+
+    def allow_request(self, request, view):
+        wanted = any(
+            (request.GET.get(name) or "").lower() in ("1", "true", "yes")
+            for name in ("facets", "map")
+        )
+        if not wanted or is_trusted_server(request):
+            return True
+        return super().allow_request(request, view)

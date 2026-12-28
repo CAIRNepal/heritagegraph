@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import asdict, dataclass, field
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from apps.cidoc_data import public_catalog as cat
 from apps.cidoc_data import structure_types
@@ -192,7 +192,10 @@ def _filtered(
         # A class in the ontology's structure tree takes in the classes under it.
         wanted = Q(pk__in=[])
         for value in structure_types.expand(type_):
-            wanted |= Q(type__iexact=value)
+            if structure_types.node_of(value):
+                wanted |= Q(type__iregex=structure_types.pattern(value))
+            else:
+                wanted |= Q(type__iexact=value)
         qs = qs.filter(wanted)
     if period:
         if period not in PERIOD_BY_KEY:
@@ -351,59 +354,76 @@ def filter_ids(kind_key: str, *, place: str = "", type_: str = "", period: str =
     return qs.order_by().values("object_id")
 
 
-def _in_country(kinds: tuple[str, ...], country: str) -> Q:
-    """Index rows whose published record is in ``country``; the index has no country column."""
-    match = Q(pk__in=[])
-    for key in kinds:
-        records = (
-            cat.published(cat.KIND_BY_KEY[key])
-            .filter(country=country)
-            .order_by()
-            .annotate(_ref=Cast("pk", CharField()))
-        )
-        match |= Q(kind=key, object_id__in=records.values("_ref"))
-    return match
-
-
-def facets_for(
-    q: str = "",
-    *,
-    category: str = "",
-    place: str = "",
-    type_: str = "",
-    period: str = "",
-    country: str = "",
-    only: Q | None = None,
-) -> dict[str, Any]:
-    """Facet counts for a query and filters, as ``search`` would return them,
-    with the structure type tree.
-
-    ``only`` is a further condition on the index rows.
+def _merged(qs, column: str, key_of) -> list[tuple[str, int, list[str]]]:
+    """``(spelling, count, spellings)`` per value of ``column``, largest first.
+    Values the filter treats as one are one, under their commonest spelling.
     """
-    kinds = _kind_keys(category=category)
-    qs = _filtered(
+    rows = (
+        qs.exclude(**{column: ""})
+        .values_list(column)
+        .annotate(count=Count("pk"))
+        .order_by("-count", column)
+    )
+    merged: dict[str, list] = {}
+    for value, n in rows:
+        row = merged.setdefault(key_of(value), [value, 0, []])
+        row[1] += n
+        row[2].append(value)
+    return sorted(
+        (tuple(row) for row in merged.values()), key=lambda r: (-r[1], r[0])
+    )
+
+
+def catalog_facets(rows_without: Callable[[str], Any]) -> dict[str, Any]:
+    """The public catalog's index facets.
+
+    ``rows_without(facet)`` is the index rows of the results with that facet's
+    own filter taken off, so a count is what choosing the value returns.
+    ``""`` takes nothing off.
+    """
+    type_rows = rows_without("type").order_by()
+    types = _merged(
+        type_rows, "type", lambda v: structure_types.node_of(v) or v.lower()
+    )
+    tree = structure_types.tree_counts(
+        {value: n for value, n, _spellings in types}
+    )
+    in_tree = {row["type"]: row["count"] for row in tree}
+    return {
+        "kind": _facets(rows_without(""))["kind"],
+        "place": [
+            {"place": value, "count": n}
+            for value, n, _ in _merged(
+                rows_without("place").order_by(), "place", str.lower
+            )[:20]
+        ],
+        # A class counts what choosing it returns: itself and the classes under it.
+        "type": sorted(
+            (
+                {
+                    "type": value,
+                    "count": in_tree.get(structure_types.node_of(value), n),
+                }
+                for value, n, _ in types
+            ),
+            key=lambda r: (-r["count"], r["type"]),
+        )[:20],
+        "period": _facets(rows_without("period"))["period"],
+        # The ontology's structure classes, a parent counting its children.
+        "type_tree": tree,
+    }
+
+
+def index_rows(
+    kinds: tuple[str, ...], *, place: str = "", type_: str = "", period: str = ""
+):
+    """Index rows of ``kinds`` under the facet filters."""
+    return _filtered(
         kinds=kinds,
         place=clean_query(place, 200),
         type_=clean_query(type_, 100),
         period=period,
     )
-    if country:
-        qs = qs.filter(_in_country(kinds, country))
-    if only is not None:
-        qs = qs.filter(only)
-    nq = normalize(clean_query(q))
-    if nq:
-        qs = SearchDocument.objects.filter(
-            pk__in=get_backend().match(qs, nq).values("pk")
-        )
-    types = qs.order_by().exclude(type="").values_list("type")
-    return {
-        **_facets(qs),
-        # The ontology's structure classes, a parent counting its children.
-        "type_tree": structure_types.tree_counts(
-            dict(types.annotate(count=Count("pk")))
-        ),
-    }
 
 
 # ── retrieval for AI consumers ──────────────────────────────────────────

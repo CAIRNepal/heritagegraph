@@ -117,12 +117,13 @@ def filter_q(kind: cat.Kind, matches: dict[int, list[int]]) -> Q:
 
 
 def facet_counts(
-    results: dict[str, set[int]], chosen: dict[str, int]
+    results: dict[str, dict[str, set[int]]], chosen: dict[str, int]
 ) -> dict[str, list[dict]]:
-    """``{param: [{id, name, count}]}`` over the records in ``results``.
+    """``{param: [{id, name, count}]}``.
 
-    ``results`` holds the ids of the current results per kind key, ``chosen``
-    the record each active filter names, so it is always listed.
+    ``results[param]`` holds, per kind key, the ids of the results with that
+    parameter's own filter taken off: choosing a value replaces the one in use.
+    ``chosen`` is the record each active filter names, so it is always listed.
     """
     kind_of = {cat._content_type(k.model).pk: k.key for k in cat.KINDS}
     cts = {p: cat._content_type(cat.KIND_BY_KEY[k].model).pk for p, k in PARAMS.items()}
@@ -133,7 +134,7 @@ def facet_counts(
 
     def add(param: str, target: int, ct: int, pk: int) -> None:
         kind = kind_of.get(ct)
-        if kind and pk in results.get(kind, ()):
+        if kind and pk in results[param].get(kind, ()):
             found[param].setdefault(target, set()).add((kind, pk))
 
     rows = (

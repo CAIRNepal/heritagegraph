@@ -181,6 +181,8 @@ REST_FRAMEWORK = {
         "user": os.environ.get("THROTTLE_USER", "600/min"),
         # The landing site's server-side catalog reads (one bucket, all pages).
         "trusted_server": os.environ.get("THROTTLE_TRUSTED_SERVER", "3000/min"),
+        # Anonymous catalog reads that compute facets or map points (per IP).
+        "catalog_facets": os.environ.get("THROTTLE_CATALOG_FACETS", "60/min"),
         # SPARQL is the expensive surface: each request can scan the store.
         "sparql": os.environ.get("THROTTLE_SPARQL", "20/min"),
         # Telling a story saves a row; bounded by the cache key, still limited.

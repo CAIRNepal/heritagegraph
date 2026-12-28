@@ -7,6 +7,8 @@ from contextvars import ContextVar
 from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 
+from . import versioning
+
 logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 500
@@ -119,9 +121,22 @@ def _on_structure(sender, instance, **kwargs):
     transaction.on_commit(lambda: _reindex_one(Location, place))
 
 
+def _on_claim(sender, instance, **kwargs):
+    """A claim is not indexed, but cached relation facets are read from claims."""
+    if not kwargs.get("raw"):
+        transaction.on_commit(versioning.bump)
+
+
 def _connect():
     from apps.cidoc_data import public_catalog as cat
-    from apps.cidoc_data.models import ArchitecturalStructure
+    from apps.cidoc_data.models import ArchitecturalStructure, HeritageAssertion
+
+    post_save.connect(
+        _on_claim, sender=HeritageAssertion, dispatch_uid="search-claim"
+    )
+    post_delete.connect(
+        _on_claim, sender=HeritageAssertion, dispatch_uid="search-claim-del"
+    )
 
     post_save.connect(
         _on_structure,

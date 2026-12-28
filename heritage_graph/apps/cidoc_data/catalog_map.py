@@ -18,6 +18,15 @@ MIN_SPAN = 0.001
 #: Records named under one marker that cannot be opened further.
 MAX_LISTED = 20
 
+# How the landing site draws the map (``lib/map-frame.ts``): the frame's shape,
+# the room left around the area, and the smallest area framed, whole or narrowed.
+FRAME_ASPECT = 800 / 600
+FRAME_PAD = 1.25
+FRAME_MIN_SPAN = 0.01
+FRAME_MIN_SPAN_NARROWED = 0.002
+#: A marker's width as a share of the map's: 44 px on the narrowest phone (320 px).
+MARKER_SHARE = 44 / 320
+
 
 def parse_bbox(text: str) -> tuple[float, float, float, float] | None:
     """``"west,south,east,north"`` in degrees, or ``None`` when it is not that."""
@@ -30,22 +39,22 @@ def parse_bbox(text: str) -> tuple[float, float, float, float] | None:
     return west, south, east, north
 
 
-def _points(kind: cat.Kind, qs) -> tuple[list[tuple[float, float, str, int, str]], int]:
-    """``(lat, lng, kind key, pk, name)`` for the rows that can be placed, and the
-    number that cannot.
+def _points(kind: cat.Kind, qs) -> tuple[list[tuple], int]:
+    """``(lat, lng, kind key, pk, name, country)`` for the rows that can be placed,
+    and the number that cannot.
     """
     fields = {f.name for f in kind.model._meta.concrete_fields}
     if "point" not in fields:
         return [], qs.count()
     out, left = [], 0
-    for pk, name, point, labels in qs.values_list(
-        "pk", "name", "point", "care_labels"
+    for pk, name, point, labels, country in qs.values_list(
+        "pk", "name", "point", "care_labels", "country"
     ).iterator():
         lat, lng = cat.stored_point(point)
         if labels or lat is None or not (-90 <= lat <= 90 and -180 <= lng <= 180):
             left += 1
             continue
-        out.append((lat, lng, kind.key, pk, name))
+        out.append((lat, lng, kind.key, pk, name, country))
     return out, left
 
 
@@ -64,10 +73,31 @@ def _area(box: list[float]) -> str:
     )
 
 
-def _groups(points: list, west: float, south: float, cell: float) -> list[list]:
-    """The points in grid cells, neighbouring cells joined when their markers
-    would sit on top of each other.
+def frame_of(
+    west: float, south: float, east: float, north: float, *, narrowed: bool
+) -> tuple[float, float]:
+    """``(squeeze, width)`` of the frame drawn around an area: how much shorter a
+    degree of longitude is than one of latitude, and the frame's width in
+    degrees of latitude.
     """
+    smallest = FRAME_MIN_SPAN_NARROWED if narrowed else FRAME_MIN_SPAN
+    squeeze = math.cos(math.radians((south + north) / 2))
+    across = max(east - west, smallest) * squeeze * FRAME_PAD
+    down = max(north - south, smallest) * FRAME_PAD
+    return squeeze, max(across, down * FRAME_ASPECT)
+
+
+def _centre(members: list) -> tuple[float, float]:
+    return (
+        sum(p[0] for p in members) / len(members),
+        sum(p[1] for p in members) / len(members),
+    )
+
+
+def _groups(points: list, area: list[float], *, narrowed: bool) -> list[list]:
+    """The points in grid cells, cells joined until no two markers overlap."""
+    west, south, east, north = area
+    cell = max(east - west, north - south, MIN_SPAN) / CELLS
     grid: dict[tuple[int, int], list] = {}
     for p in points:
         key = (
@@ -75,30 +105,52 @@ def _groups(points: list, west: float, south: float, cell: float) -> list[list]:
             min(math.floor((p[0] - south) / cell), CELLS - 1),
         )
         grid.setdefault(key, []).append(p)
-    # A degree of longitude is shorter on the ground, and on the map, than one
-    # of latitude.
-    squeeze = math.cos(math.radians(south))
-    groups: list[tuple[float, float, list]] = []
-    for _key, members in sorted(grid.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-        lat = sum(p[0] for p in members) / len(members)
-        lng = sum(p[1] for p in members) / len(members)
-        for other_lat, other_lng, other in groups:
-            if math.hypot((lng - other_lng) * squeeze, lat - other_lat) < cell * 0.75:
-                other += members
-                break
-        else:
-            groups.append((lat, lng, members))
-    return [members for _lat, _lng, members in groups]
+    squeeze, width = frame_of(west, south, east, north, narrowed=narrowed)
+    apart = width * MARKER_SHARE
+    groups = [members for _key, members in sorted(grid.items())]
+    while True:
+        kept: list[tuple[float, float, list]] = []
+        for members in sorted(groups, key=len, reverse=True):
+            lat, lng = _centre(members)
+            for n, (other_lat, other_lng, other) in enumerate(kept):
+                if math.hypot((lng - other_lng) * squeeze, lat - other_lat) < apart:
+                    joined = other + members
+                    kept[n] = (*_centre(joined), joined)
+                    break
+            else:
+                kept.append((lat, lng, members))
+        if len(kept) == len(groups):
+            return groups
+        groups = [members for _lat, _lng, members in kept]
 
 
-def map_for(querysets, bbox: tuple[float, float, float, float] | None) -> dict:
-    """The clusters for ``[(kind, queryset)]``, within ``bbox`` when given."""
+def points_for(querysets) -> tuple[list[tuple], int]:
+    """Every placeable point of ``[(kind, queryset)]``, and the number left off."""
     points: list = []
     not_mapped = 0
     for kind, qs in querysets:
         found, left = _points(kind, qs)
         points += found
         not_mapped += left
+    return points, not_mapped
+
+
+def _countries(points: list) -> list[dict]:
+    """The countries with points, most first, each with the area that opens it."""
+    by_code: dict[str, list] = {}
+    for p in points:
+        if p[5]:
+            by_code.setdefault(p[5], []).append(p)
+    return [
+        {"code": code, "mapped": len(found), "bbox": _area(_extent(found))}
+        for code, found in sorted(by_code.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    ]
+
+
+def map_for(
+    points: list, not_mapped: int, bbox: tuple[float, float, float, float] | None
+) -> dict:
+    """The clusters of ``points_for``, within ``bbox`` when given."""
     shown = points
     if bbox:
         west, south, east, north = bbox
@@ -107,19 +159,24 @@ def map_for(querysets, bbox: tuple[float, float, float, float] | None) -> dict:
     clusters: list[dict] = []
     extent = list(bbox) if bbox else _extent(points) if points else None
     if shown:
-        west, south, east, north = extent
-        cell = max(east - west, north - south, MIN_SPAN) / CELLS
         named: dict[str, list[int]] = {}
-        for members in _groups(shown, west, south, cell):
+        for members in _groups(shown, extent, narrowed=bool(bbox)):
             box = _extent(members)
-            small = max(box[2] - box[0], box[3] - box[1]) < MIN_SPAN
+            area = _area(box)
+            # It opens only if opening it would show more than one marker.
+            opens = (
+                len(members) > 1
+                and max(box[2] - box[0], box[3] - box[1]) >= MIN_SPAN
+                and len(_groups(members, list(parse_bbox(area)), narrowed=True)) > 1
+            )
+            lat, lng = _centre(members)
             cluster = {
-                "lat": round(sum(p[0] for p in members) / len(members), 6),
-                "lng": round(sum(p[1] for p in members) / len(members), 6),
+                "lat": round(lat, 6),
+                "lng": round(lng, 6),
                 "count": len(members),
-                "bbox": "" if len(members) == 1 or small else _area(box),
+                "bbox": area if opens else "",
             }
-            if not cluster["bbox"]:
+            if not opens:
                 listed = sorted(members, key=lambda p: (p[4], p[3]))[:MAX_LISTED]
                 cluster["records"] = listed
                 for p in listed:
@@ -140,13 +197,16 @@ def map_for(querysets, bbox: tuple[float, float, float, float] | None) -> dict:
                     "name": name,
                     "category": cat.KIND_BY_KEY[key].category,
                 }
-                for _lat, _lng, key, pk, name in cluster["records"]
+                for _lat, _lng, key, pk, name, _country in cluster["records"]
             ]
         # North to south, then west to east: the order a keyboard walks them.
         clusters.sort(key=lambda c: (-c["lat"], c["lng"]))
 
     return {
         "bbox": extent,
+        # The whole of the points, for a link that leaves one country's view.
+        "extent": _area(_extent(points)) if points else "",
+        "countries": _countries(points),
         "clusters": clusters,
         "mapped": len(points),
         "not_mapped": not_mapped,

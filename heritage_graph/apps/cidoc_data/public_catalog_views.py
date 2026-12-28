@@ -2,19 +2,32 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 
 from apps.cidoc_data import catalog_map, catalog_relations
 from apps.cidoc_data import public_catalog as cat
+from apps.heritage_data.throttles import (
+    AnonOrTrustedServerRateThrottle,
+    CatalogFacetThrottle,
+)
 from apps.search import services as search_services
+from apps.search import versioning
 from apps.search.dates import PERIOD_BY_KEY
+from django.core.cache import cache
 from django.db.models import Case, CharField, Count, IntegerField, Q, When
 from django.db.models.functions import Cast
 from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+    throttle_classes,
+)
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 DEFAULT_PAGE_SIZE = 24
 MAX_PAGE_SIZE = 60
@@ -26,6 +39,20 @@ SORTS = ("name", "recent")
 # Browsers and the landing site's server cache may keep a response briefly;
 # a CDN may serve a stale one while revalidating. Records change rarely.
 _cache = cache_control(public=True, max_age=60, stale_while_revalidate=300)
+
+#: How long relation facets and map points are kept. An indexing or claim change
+#: moves the version in the key, so a takedown does not wait for this.
+EXPLORE_CACHE_SECONDS = 60
+
+
+def _cached(name: str, filters: list, compute):
+    digest = hashlib.md5(json.dumps(filters).encode()).hexdigest()
+    key = f"catalog:{name}:{versioning.current()}:{digest}"
+    found = cache.get(key)
+    if found is None:
+        found = compute()
+        cache.set(key, found, EXPLORE_CACHE_SECONDS)
+    return found
 
 
 def _int(request, name: str, default: int) -> int | None:
@@ -83,6 +110,9 @@ def _order(qs, sort: str):
 )
 @api_view(["GET"])
 @permission_classes([AllowAny])
+@throttle_classes(
+    [AnonOrTrustedServerRateThrottle, UserRateThrottle, CatalogFacetThrottle]
+)
 @_cache
 def public_records(request):
     category = (request.GET.get("category") or "").strip()
@@ -148,14 +178,15 @@ def public_records(request):
         if catalog_relations.PLACE_PARAM in chosen
         else set()
     )
-    matches = [
-        catalog_relations.matching_records(param, pk, places)
+    matches = {
+        param: catalog_relations.matching_records(param, pk, places)
         for param, pk in chosen.items()
-    ]
+    }
 
     conditions: dict[object, object] = {}
 
-    def queryset(kind, with_country=True):
+    def queryset(kind, with_country=True, without=""):
+        """``without`` names one filter to leave out."""
         qs = cat.published(kind)
         if country and with_country:
             qs = qs.filter(country=country)
@@ -164,19 +195,24 @@ def public_records(request):
             if kind.key not in conditions:
                 conditions[kind.key] = cat.search_q(kind, q)
             qs = qs.filter(conditions[kind.key]).distinct()
-        if faceted:
+        narrow = tuple(
+            "" if without == name else value
+            for name, value in (("place", place), ("type", type_), ("period", period))
+        )
+        if any(narrow):
             # Facet filters come from the search index (published rows only).
-            if ("facet", kind.key) not in conditions:
-                conditions[("facet", kind.key)] = search_services.filter_ids(
-                    kind.key, place=place, type_=type_, period=period
+            if (kind.key, narrow) not in conditions:
+                conditions[(kind.key, narrow)] = search_services.filter_ids(
+                    kind.key, place=narrow[0], type_=narrow[1], period=narrow[2]
                 )
             qs = qs.annotate(_ref=Cast("pk", CharField())).filter(
-                _ref__in=conditions[("facet", kind.key)]
+                _ref__in=conditions[(kind.key, narrow)]
             )
         if has_image:
             qs = qs.exclude(media=[])
-        for matched in matches:
-            qs = qs.filter(catalog_relations.filter_q(kind, matched))
+        for param, matched in matches.items():
+            if param != without:
+                qs = qs.filter(catalog_relations.filter_q(kind, matched))
         return qs
 
     # Counts per category always reflect the current query, so the UI can show
@@ -244,35 +280,54 @@ def public_records(request):
     }
     if applied:
         payload["applied"] = applied
+    # Everything that decides which records match, and nothing that only moves the map.
+    filters = [category, q, has_image, place, type_, period, country, sorted(chosen.items())]
     if want_facets:
         # Additive: only present when asked for, so existing clients see no change.
-        results_by_kind = {
-            kind.key: set(queryset(kind).values_list("pk", flat=True))
-            for kind in kinds
-        }
-        only = None
-        if chosen or has_image:
-            # The index has neither relations nor images: narrow it to the results.
-            only = Q(pk__in=[])
+        def index_rows(without: str):
+            """The index rows of the results with one filter left out."""
+            narrow = {"place": place, "type_": type_, "period": period}
+            if not (q or chosen or has_image or country):
+                narrow.pop("type_" if without == "type" else without, None)
+                return search_services.index_rows(
+                    tuple(k.key for k in kinds), **narrow
+                )
+            # The index knows none of these, so it is narrowed to the results.
+            rows = Q(pk__in=[])
             for kind in kinds:
-                refs = queryset(kind).annotate(_text=Cast("pk", CharField()))
-                only |= Q(kind=kind.key, object_id__in=refs.values("_text"))
-        payload["facets"] = search_services.facets_for(
-            q,
-            category=category,
-            place=place,
-            type_=type_,
-            period=period,
-            country=country,
-            only=only,
-        )
-        payload["facets"]["related"] = catalog_relations.facet_counts(
-            results_by_kind, chosen
-        )
+                refs = queryset(
+                    kind, with_country=without != "country", without=without
+                ).annotate(_text=Cast("pk", CharField()))
+                rows |= Q(kind=kind.key, object_id__in=refs.values("_text"))
+            return search_services.index_rows(tuple(k.key for k in kinds)).filter(rows)
+
+        def related():
+            ids: dict[str, dict[str, set[int]]] = {}
+
+            def of(without: str):
+                if without not in ids:
+                    ids[without] = {
+                        kind.key: set(
+                            queryset(kind, without=without).values_list("pk", flat=True)
+                        )
+                        for kind in kinds
+                    }
+                return ids[without]
+
+            return catalog_relations.facet_counts(
+                {p: of(p if p in chosen else "") for p in catalog_relations.PARAMS},
+                chosen,
+            )
+
+        payload["facets"] = search_services.catalog_facets(index_rows)
+        payload["facets"]["related"] = _cached("related", filters, related)
     if want_map:
-        payload["map"] = catalog_map.map_for(
-            [(kind, queryset(kind)) for kind in kinds], bbox
+        points, not_mapped = _cached(
+            "points",
+            filters,
+            lambda: catalog_map.points_for([(k, queryset(k)) for k in kinds]),
         )
+        payload["map"] = catalog_map.map_for(points, not_mapped, bbox)
     return Response(payload)
 
 
