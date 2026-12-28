@@ -106,6 +106,11 @@ export interface ApiRelation {
   source_citation: string;
   /** Absent from backends older than identification types. */
   syncretic_type?: string;
+  /** Only where an accepted claim states a confidence or a registered source. */
+  evidence?: {
+    confidence: string;
+    source: { name: string; citation: string; url: string; removed: boolean } | null;
+  };
   target: {
     id: string;
     wikidata_id: string | null;

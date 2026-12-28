@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { HgIcon } from "@/components/hg-icon";
 import { Poster } from "@/components/imdb/Poster";
-import type { RecordRelation, RelationGroup } from "@/lib/heritage-record";
+import type { RecordRelation, RelationEvidence, RelationGroup } from "@/lib/heritage-record";
 import { useT } from "@/lib/use-t";
 
 /** How many links of one sort are shown at first, and added at each step. */
@@ -35,6 +36,44 @@ export function mergeRelations(held: RecordRelation[], more: RecordRelation[]): 
   const byKey = new Map<string, RecordRelation>();
   for (const r of [...held, ...more]) if (!byKey.has(keyOf(r))) byKey.set(keyOf(r), r);
   return [...byKey.values()];
+}
+
+/** The citation and confidence behind one connection, closed until asked for. */
+function Evidence({ evidence, name }: { evidence: RelationEvidence; name: string }) {
+  const t = useT("recordSections");
+  const { confidence, citation, source } = evidence;
+  return (
+    <details className="group/evidence border border-t-0 text-sm">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <HgIcon name="provenance" className="size-4 shrink-0 text-brand-gold" aria-hidden />
+        <span aria-hidden>{confidence ? t(`connections.confidence.${confidence}`) : t("connections.evidence")}</span>
+        <span className="sr-only">
+          {t("connections.evidenceFor", { name })}
+          {confidence ? `: ${t(`connections.confidence.${confidence}`)}` : ""}
+        </span>
+        <span aria-hidden className="ml-auto group-open/evidence:rotate-180">
+          &#9662;
+        </span>
+      </summary>
+      <div className="space-y-1 px-3 pb-3 break-words">
+        {citation && <p>{citation}</p>}
+        {source && (
+          <p className="text-muted-foreground">
+            {source.url ? (
+              <a href={source.url} rel="noopener noreferrer" className="underline">
+                {source.name || source.url}
+              </a>
+            ) : (
+              source.name
+            )}
+            {source.citation && source.citation !== citation ? `. ${source.citation}` : ""}
+            {source.removed ? ` (${t("connections.sourceRemoved")})` : ""}
+          </p>
+        )}
+        {!citation && !source && <p className="text-muted-foreground">{t("connections.noCitation")}</p>}
+      </div>
+    </details>
+  );
 }
 
 /** One sort of connection, with a way to see the rest a step at a time. */
@@ -130,14 +169,14 @@ export function ConnectionGroup({ label, here, items, recordId, groups }: Connec
             </>
           );
           return (
-            <li key={keyOf(r)}>
+            <li key={keyOf(r)} className="flex flex-col">
               {target.slug ? (
                 <Link
                   href={`/heritage/${target.slug}`}
                   ref={(el) => {
                     rows.current[i] = el;
                   }}
-                  className="group flex items-center gap-3 border bg-surface-low p-2"
+                  className="group flex flex-1 items-center gap-3 border bg-surface-low p-2"
                 >
                   {body}
                 </Link>
@@ -147,11 +186,12 @@ export function ConnectionGroup({ label, here, items, recordId, groups }: Connec
                   ref={(el) => {
                     rows.current[i] = el;
                   }}
-                  className="flex items-center gap-3 border bg-surface-low p-3"
+                  className="flex flex-1 items-center gap-3 border bg-surface-low p-3"
                 >
                   {body}
                 </div>
               )}
+              {r.evidence && <Evidence evidence={r.evidence} name={target.name} />}
             </li>
           );
         })}

@@ -206,6 +206,17 @@ export interface RecordCard {
 }
 
 /** A link between records, named by its ontology predicate (e.g. "dedicated_to"). */
+export type Confidence = "certain" | "likely" | "uncertain" | "speculative";
+
+/** What the accepted claim behind a relation holds in support of it. */
+export interface RelationEvidence {
+  confidence?: Confidence;
+  /** The citation written on the claim itself. */
+  citation: string;
+  /** A registered source; `url` is "" unless it is a web address still in use. */
+  source?: { name: string; citation: string; url: string; removed: boolean };
+}
+
 export interface RecordRelation {
   predicate: string;
   /** Reader-facing label for this direction, e.g. "Dedicated to". */
@@ -222,6 +233,7 @@ export interface RecordRelation {
   };
   /** For an identification of two deities: which kind it is, "" when unstated. */
   syncreticType?: string;
+  evidence?: RelationEvidence;
 }
 
 /** How many links of one sort a record has; the page may hold only some of them. */

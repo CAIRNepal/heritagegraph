@@ -10,7 +10,9 @@ import {
   type LabelledValue,
   type MediaItem,
   type RecordCard,
+  type Confidence,
   type RecordRelation,
+  type RelationEvidence,
   type RecordVersion,
   type SourceCitation,
   type ThemeTag,
@@ -99,6 +101,23 @@ export function toRelation(r: ApiRelation): RecordRelation {
       image: r.target.image ? toMedia(r.target.image, r.target.name, 0) : undefined,
     },
     syncreticType: r.syncretic_type || undefined,
+    evidence: toEvidence(r),
+  };
+}
+
+const CONFIDENCES: readonly string[] = ["certain", "likely", "uncertain", "speculative"];
+
+function toEvidence(r: ApiRelation): RelationEvidence | undefined {
+  const confidence = CONFIDENCES.includes(r.evidence?.confidence ?? "")
+    ? (r.evidence!.confidence as Confidence)
+    : undefined;
+  const source = r.evidence?.source;
+  const citation = r.source_citation ?? "";
+  if (!confidence && !citation && !source) return undefined;
+  return {
+    confidence,
+    citation,
+    source: source ? { ...source, url: /^https?:\/\//i.test(source.url) ? source.url : "" } : undefined,
   };
 }
 
