@@ -70,7 +70,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
       icon: MapPin,
       label: "Where",
       value: where || t("placeNotRecorded"),
-      note: note(distanceMessage(record.coordinates)),
+      note: note(distanceMessage(record.coordinates, record.name)),
     });
   }
   facts.push({

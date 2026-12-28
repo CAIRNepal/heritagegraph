@@ -35,7 +35,12 @@ export function WhereSection({ record, nearby }: WhereSectionProps) {
       <div className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {mappable ? (
           <div className="flex items-center border bg-surface-low p-4 md:p-6">
-            <LocatorMap lat={at.lat} lng={at.lng} label={place || record.name} />
+            {/* A place's pin is the place itself; `place` is what contains it. */}
+            <LocatorMap
+              lat={at.lat}
+              lng={at.lng}
+              label={record.category === "places" ? record.name : place || record.name}
+            />
           </div>
         ) : null}
 
@@ -44,7 +49,7 @@ export function WhereSection({ record, nearby }: WhereSectionProps) {
             <MapPin className="mt-1 size-5 shrink-0 text-brand-gold" aria-hidden />
             <div>
               <p className="font-serif text-2xl leading-tight">{where || <T k="recordSections.where.notRecorded" />}</p>
-              <DistanceNote at={at} />
+              <DistanceNote at={at} name={record.name} />
               {at && (
                 <p className="mt-2 font-mono text-xs text-muted-foreground">
                   {at.lat.toFixed(4)}° N, {at.lng.toFixed(4)}° E

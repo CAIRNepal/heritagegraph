@@ -133,8 +133,12 @@ export function distanceNote(at: { lat: number; lng: number } | undefined): stri
   return at && inNepalFrame(at) ? fromKathmandu(at) : undefined;
 }
 
-/** The same as `distanceNote`, as a message for the interface language. */
-export function distanceMessage(at: { lat: number; lng: number } | undefined): Msg | undefined {
+/**
+ * The same as `distanceNote`, as a message for the interface language. `name` is
+ * the record's: Kathmandu's own page gives no distance from Kathmandu.
+ */
+export function distanceMessage(at: { lat: number; lng: number } | undefined, name?: string): Msg | undefined {
+  if (name === KATHMANDU.name) return undefined;
   return at && inNepalFrame(at) ? fromKathmanduMessage(at) : undefined;
 }
 
