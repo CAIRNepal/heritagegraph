@@ -400,6 +400,11 @@ def upsert_entities(
             report.bump(report.created, key)
         elif instance.contributor == CONTRIBUTOR:
             changed = []
+            # The name follows Wikidata only while it is still one of the labels
+            # the last import stored; a curator's rename is not one of them.
+            if instance.name != name and instance.name in (instance.labels or {}).values():
+                instance.name = name
+                changed.append("name")
             for attr, value in {**fields, **evidence}.items():
                 if value not in ("", [], {}, None) and getattr(instance, attr, None) != value:
                     setattr(instance, attr, value)

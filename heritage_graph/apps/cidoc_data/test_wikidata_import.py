@@ -257,3 +257,30 @@ class WikidataDescriptionTranslationTests(TestCase):
             fest.translations,
             {"note": {"tr": "Katmandu'da bir festival", "ne": "काठमाडौंको जात्रा"}},
         )
+
+
+@override_settings(RDF_SYNC_ENABLED=False)
+class WikidataRenameTests(TestCase):
+    """A re-import renames a record only while its name is still Wikidata's."""
+
+    def _run(self, labels):
+        snap = {
+            "_provenance": {"retrieved": "2026-12-08"},
+            "entities": {"Q11378": {**_ent("deity", "x"), "labels": labels}},
+            "media": {},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            json.dump(snap, fh)
+        run_import(Path(fh.name), seeds={})
+        return Deity.objects.get()
+
+    def test_a_name_taken_from_an_old_label_is_updated(self):
+        self._run({"ne": "शिव"})
+        deity = self._run({"mul": "Shiva", "ne": "शिव"})
+        self.assertEqual(deity.name, "Shiva")
+
+    def test_a_curator_rename_survives(self):
+        self._run({"ne": "शिव"})
+        Deity.objects.update(name="Test Renamed Deity")
+        deity = self._run({"mul": "Shiva", "ne": "शिव"})
+        self.assertEqual(deity.name, "Test Renamed Deity")
