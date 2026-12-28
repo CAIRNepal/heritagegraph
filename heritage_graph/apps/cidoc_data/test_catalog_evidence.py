@@ -100,7 +100,12 @@ class RelationEvidenceTest(Base):
                 self.assertNotIn(private, body)
 
     def test_a_source_that_is_not_public_is_not_named(self):
-        for tier in ("org_only", "community_only", "sensitive_indigenous", "restricted"):
+        for tier in (
+            "org_only",
+            "community_only",
+            "sensitive_indigenous",
+            "restricted",
+        ):
             DataSource.objects.filter(pk=self.source.pk).update(access_tier=tier)
             ArchitecturalStructure.objects.filter(pk=self.subject.pk).update(
                 source=self.source
@@ -108,9 +113,13 @@ class RelationEvidenceTest(Base):
             cache.clear()
             record = self.record(f"hg-structure-{self.subject.pk}")
             evidence = next(
-                r for r in record["relations"] if r["target"]["name"] == "Test Other Temple"
+                r
+                for r in record["relations"]
+                if r["target"]["name"] == "Test Other Temple"
             )["evidence"]
-            self.assertEqual(evidence, {"confidence": "uncertain", "source": None}, tier)
+            self.assertEqual(
+                evidence, {"confidence": "uncertain", "source": None}, tier
+            )
             body = json.dumps(record)
             for private in ("Test Survey Book", "Test citation, p. 1", "test-book"):
                 self.assertNotIn(private, body, tier)
