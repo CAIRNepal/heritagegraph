@@ -234,6 +234,8 @@ export interface RecordRelation {
   /** For an identification of two deities: which kind it is, "" when unstated. */
   syncreticType?: string;
   evidence?: RelationEvidence;
+  /** How many public records hold this same relation to the target. */
+  targetLinked?: number;
 }
 
 /** How many links of one sort a record has; the page may hold only some of them. */
@@ -245,6 +247,8 @@ export interface RelationGroup {
   /** At a place: the type of the records counted. */
   type?: string;
   syncreticType?: string;
+  /** How many of them are monuments; absent from older backends. */
+  monuments?: number;
 }
 
 export interface RecordOntology {

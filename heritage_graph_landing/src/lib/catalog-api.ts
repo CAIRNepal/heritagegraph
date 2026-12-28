@@ -111,6 +111,8 @@ export interface ApiRelation {
   source_citation: string;
   /** Absent from backends older than identification types. */
   syncretic_type?: string;
+  /** Outgoing dedications, invocations and traditions only. */
+  target_linked?: number;
   /** Only where an accepted claim states a confidence or a registered source. */
   evidence?: {
     confidence: string;

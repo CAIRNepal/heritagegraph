@@ -110,6 +110,7 @@ export function toRelation(r: ApiRelation): RecordRelation {
     },
     syncreticType: r.syncretic_type || undefined,
     evidence: toEvidence(r),
+    targetLinked: r.target_linked,
   };
 }
 

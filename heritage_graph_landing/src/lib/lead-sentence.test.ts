@@ -8,7 +8,7 @@ import { leadSentence } from "./lead-sentence";
 const rel = (
   predicate: string,
   name: string,
-  over: { direction?: "in" | "out"; confidence?: Confidence; category?: "deities" | "places" } = {},
+  over: { direction?: "in" | "out"; confidence?: Confidence; category?: "deities" | "places" | "monuments" } = {},
 ): RecordRelation => ({
   predicate,
   label: predicate,
@@ -45,7 +45,7 @@ describe("the lead sentence", () => {
     ]);
   });
 
-  it("hedges what is not certain, by the weakest claim behind the clause", () => {
+  it("hedges what is not certain, by the claims it names", () => {
     const r = record({ relations: [rel("dedicated_to", "Test Deity", { confidence: "likely" })] });
     expect(both(r)).toEqual([
       "A temple, probably dedicated to Test Deity.",
@@ -57,7 +57,8 @@ describe("the lead sentence", () => {
         rel("dedicated_to", "Test Two", { confidence: "speculative" }),
       ],
     });
-    expect(leadSentence(weak, "en")).toBe("A temple, possibly dedicated to Test One and Test Two.");
+    // Only the strongest claims are named, so a weak one hedges nothing else.
+    expect(leadSentence(weak, "en")).toBe("A temple, probably dedicated to Test One.");
   });
 
   it("is grammatical with parts missing, and says nothing when there is only a type", () => {
@@ -68,12 +69,59 @@ describe("the lead sentence", () => {
     expect(both(record())).toEqual([null, null]);
   });
 
-  it("names two and counts the rest", () => {
-    const r = record({
-      type: "Architectural structure",
-      relations: ["One", "Two", "Three", "Four"].map((n) => rel("dedicated_to", `Test ${n}`)),
+  it("names three and counts from four", () => {
+    const of = (...names: string[]) =>
+      record({ type: "Architectural structure", relations: names.map((n) => rel("dedicated_to", `Test ${n}`)) });
+    expect(leadSentence(of("One", "Two", "Three"), "en")).toBe(
+      "A monument, dedicated to Test One, Test Two and Test Three.",
+    );
+    expect(leadSentence(of("One", "Two", "Three", "Four"), "en")).toBe(
+      "A monument, dedicated to Test One, Test Two, Test Three and 1 other.",
+    );
+    expect(leadSentence(of("One", "Two", "Three"), "tr")).toBe("Test One, Test Two ve Test Three adına adanmış bir anıt.");
+  });
+
+  it("orders by confidence, then by the fewest linked records", () => {
+    const at = (name: string, linked: number, confidence: Confidence) => ({
+      ...rel("has_religious_tradition", name, { confidence }),
+      targetLinked: linked,
     });
-    expect(leadSentence(r, "en")).toBe("A monument, dedicated to Test One, Test Two and 2 others.");
+    const deity = record({
+      category: "deities",
+      type: "Deity",
+      relations: [at("Test Broad", 90, "certain"), at("Test Doubted", 1, "likely"), at("Test Narrow", 3, "certain")],
+    });
+    expect(leadSentence(deity, "en")).toBe("A deity, associated with Test Narrow and Test Broad.");
+  });
+
+  it("skips the importer's placeholder place", () => {
+    expect(leadSentence(record({ location: "Unnamed place" }), "en")).toBeNull();
+  });
+
+  it("speaks of temples, sites and commissions only for monuments", () => {
+    const group = (predicate: string, total: number, monuments: number) => ({
+      predicate,
+      direction: "in" as const,
+      label: predicate,
+      total,
+      monuments,
+    });
+    const deity = (monuments: number) =>
+      record({ category: "deities", type: "Deity", relationGroups: [group("dedicated_to", 3, monuments)] });
+    expect(leadSentence(deity(2), "en")).toBe("A deity with 2 temples and shrines dedicated to them.");
+    expect(leadSentence(deity(0), "en")).toBe("A deity with 3 records dedicated to them.");
+    const place = record({
+      category: "places",
+      type: "Location",
+      relationGroups: [group("has_current_location", 4, 0)],
+    });
+    expect(leadSentence(place, "en")).toBe("A place, with 4 records.");
+    const person = record({
+      category: "persons",
+      type: "Person",
+      relations: [rel("commissioned_by", "Test Festival", { direction: "in" })],
+    });
+    expect(leadSentence(person, "en")).toBe("A person who commissioned 1 record.");
   });
 
   it("speaks of a festival by where it is held and whom it honours", () => {
@@ -92,7 +140,13 @@ describe("the lead sentence", () => {
   });
 
   it("counts what points at a deity, a place and a tradition from the group totals", () => {
-    const group = (predicate: string, total: number) => ({ predicate, direction: "in" as const, label: predicate, total });
+    const group = (predicate: string, total: number) => ({
+      predicate,
+      direction: "in" as const,
+      label: predicate,
+      total,
+      monuments: total,
+    });
     const deity = record({ category: "deities", type: "Deity", relationGroups: [group("dedicated_to", 3)] });
     expect(leadSentence(deity, "en")).toBe("A deity with 3 temples and shrines dedicated to them.");
     const place = record({
@@ -111,7 +165,7 @@ describe("the lead sentence", () => {
     const r = record({
       category: "persons",
       type: "Person",
-      relations: [rel("commissioned_by", "Test Temple Two", { direction: "in" })],
+      relations: [rel("commissioned_by", "Test Temple Two", { direction: "in", category: "monuments" })],
     });
     expect(both(r)).toEqual([
       "A person who commissioned Test Temple Two.",

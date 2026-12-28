@@ -21,25 +21,17 @@ const TYPE_NOUNS = new Set([
   "buddhistmonument",
 ]);
 
-/** How many names a clause gives before counting the rest. */
-const NAMED = 2;
 
 type Hedge = "" | "probably" | "possibly";
 
-const HEDGES: Record<Confidence, Hedge> = {
-  certain: "",
-  likely: "probably",
-  uncertain: "possibly",
-  speculative: "possibly",
-};
+/** Claims ranked from the strongest; one with no stated confidence counts as certain. */
+const RANKS: Record<Confidence, number> = { certain: 0, likely: 1, uncertain: 2, speculative: 2 };
+const HEDGE_BY_RANK: Hedge[] = ["", "probably", "possibly"];
 
-const RANK: Record<Hedge, number> = { "": 0, probably: 1, possibly: 2 };
+const rankOf = (r: RecordRelation) => (r.evidence?.confidence ? RANKS[r.evidence.confidence] : 0);
 
-interface Clause {
-  key: string;
-  names: string[];
-  count: number;
-}
+/** The name the importer gives a place it has none for. */
+const isPlaceholder = (name: string) => name.trim().toLowerCase() === "unnamed place";
 
 export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): string | null {
   const t = (key: string, values?: Record<string, string | number>) =>
@@ -48,34 +40,70 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
   const unsaid = (name: string) => !summary.includes(name.toLocaleLowerCase("en"));
 
   const held = (predicate: string, direction: "in" | "out" = "out") =>
-    record.relations.filter((r) => r.predicate === predicate && r.direction === direction);
-  const hedgeOf = (relations: RecordRelation[]): string => {
-    const worst = relations
-      .map((r) => (r.evidence?.confidence ? HEDGES[r.evidence.confidence] : ""))
-      .reduce<Hedge>((a, b) => (RANK[b] > RANK[a] ? b : a), "");
-    return worst ? `${t(`hedge.${worst}`)} ` : "";
+    record.relations.filter(
+      (r) => r.predicate === predicate && r.direction === direction && !isPlaceholder(r.target.name),
+    );
+  const worded = (hedge: Hedge) => (hedge ? `${t(`hedge.${hedge}`)} ` : "");
+  const hedgeOfStrongest = (relations: RecordRelation[]) =>
+    worded(HEDGE_BY_RANK[relations.length ? Math.min(...relations.map(rankOf)) : 0]);
+  /** A count is hedged as most of the claims behind it are, not by the weakest one. */
+  const hedgeOfMost = (relations: RecordRelation[]) => {
+    const tally = [0, 0, 0];
+    for (const r of relations) tally[rankOf(r)] += 1;
+    return worded(HEDGE_BY_RANK[relations.length ? tally.lastIndexOf(Math.max(...tally)) : 0]);
   };
 
-  const named = (key: string, predicate: string, direction: "in" | "out" = "out") => {
-    const relations = held(predicate, direction).filter((r) => unsaid(r.target.name));
-    const names = [...new Set(relations.map((r) => r.target.name))];
-    if (!names.length) return undefined;
-    const list =
-      names.length === 1
-        ? names[0]
-        : names.length === NAMED
-          ? t("list.two", { a: names[0], b: names[1] })
-          : t("list.more", { a: names[0], b: names[1], count: names.length - NAMED });
-    return t(key, { names: list, hedge: hedgeOf(relations) });
+  /** The strongest claims' targets, the most particular first: up to three named. */
+  const named = (key: string, relations: RecordRelation[]) => {
+    const unstated = relations.filter((r) => unsaid(r.target.name));
+    if (!unstated.length) return undefined;
+    const strongest = Math.min(...unstated.map(rankOf));
+    const top = unstated
+      .filter((r) => rankOf(r) === strongest)
+      .sort((a, b) => (a.targetLinked ?? Infinity) - (b.targetLinked ?? Infinity));
+    const [a, b, c, ...rest] = [...new Set(top.map((r) => r.target.name))];
+    const list = rest.length
+      ? t("list.more", { a, b, c, count: rest.length })
+      : c
+        ? t("list.three", { a, b, c })
+        : b
+          ? t("list.two", { a, b })
+          : a;
+    return t(key, { names: list, hedge: worded(HEDGE_BY_RANK[strongest]) });
   };
 
-  /** A count of what points here; a summary is taken to have said it already. */
+  const incoming = (predicate: string) => {
+    const relations = held(predicate, "in");
+    const groups = record.relationGroups?.filter((g) => g.predicate === predicate && g.direction === "in") ?? [];
+    const monuments = relations.filter((r) => r.target.category === "monuments").length;
+    return {
+      relations,
+      total: groups.length ? groups.reduce((n, g) => n + g.total, 0) : relations.length,
+      // A backend that does not count monuments is believed only as far as the page can see.
+      monuments: groups.length ? groups.reduce((n, g) => n + (g.monuments ?? 0), 0) : monuments,
+    };
+  };
+
+  /**
+   * A count of what points here; a summary is taken to have said it already.
+   * `key` speaks of monuments, so without any it gives way to `${key}Records`.
+   */
   const counted = (key: string, predicate: string) => {
     if (summary) return undefined;
-    const relations = held(predicate, "in");
-    const totals = record.relationGroups?.filter((g) => g.predicate === predicate && g.direction === "in") ?? [];
-    const count = totals.length ? totals.reduce((n, g) => n + g.total, 0) : relations.length;
-    return count ? t(key, { count, hedge: hedgeOf(relations) }) : undefined;
+    const { relations, total, monuments } = incoming(predicate);
+    if (!total) return undefined;
+    const hedge = hedgeOfMost(relations);
+    return monuments ? t(key, { count: monuments, hedge }) : t(`${key}Records`, { count: total, hedge });
+  };
+
+  const commissioned = () => {
+    const relations = held("commissioned_by", "in");
+    const monuments = relations.filter((r) => r.target.category === "monuments");
+    if (monuments.length) return named("commissioned", monuments);
+    const { total } = incoming("commissioned_by");
+    return total && !summary
+      ? t("commissionedRecords", { count: total, hedge: hedgeOfMost(relations) })
+      : undefined;
   };
 
   // Where: a festival is held somewhere, a place lies inside another, the rest stand somewhere.
@@ -85,19 +113,28 @@ export function leadSentence(record: HeritageRecord, locale: InterfaceLocale): s
       : [...held("has_current_location"), ...held("took_place_at")];
   const placeName = record.category === "places" ? placing[0]?.target.name : record.location || placing[0]?.target.name;
   const place =
-    placeName && placeName !== record.name && unsaid(placeName)
-      ? t("place", { place: placeName, hedge: hedgeOf(placing.filter((r) => r.target.name === placeName)) })
+    placeName && placeName !== record.name && !isPlaceholder(placeName) && unsaid(placeName)
+      ? t("place", { place: placeName, hedge: hedgeOfStrongest(placing.filter((r) => r.target.name === placeName)) })
       : undefined;
 
+  const out = (key: string, predicate: string) => named(key, held(predicate));
+  const tradition = () => out("tradition", "has_religious_tradition");
   const byCategory: Partial<Record<HeritageCategory, () => (string | undefined)[]>> = {
-    monuments: () => [named("dedicatedTo", "dedicated_to") ?? named("tradition", "has_religious_tradition")],
-    festivals: () => [named("honouring", "invokes_deity") ?? named("tradition", "has_religious_tradition")],
-    deities: () => [named("tradition", "has_religious_tradition"), counted("dedications", "dedicated_to")],
-    persons: () => [named("commissioned", "commissioned_by", "in")],
+    monuments: () => [out("dedicatedTo", "dedicated_to") ?? tradition()],
+    festivals: () => [out("honouring", "invokes_deity") ?? tradition()],
+    deities: () => [tradition(), counted("dedications", "dedicated_to")],
+    persons: () => [commissioned()],
     places: () => [counted("sites", "has_current_location")],
-    traditions: () => [counted("linked", "has_religious_tradition")],
+    traditions: () => [
+      summary || !incoming("has_religious_tradition").total
+        ? undefined
+        : t("linked", {
+            count: incoming("has_religious_tradition").total,
+            hedge: hedgeOfMost(held("has_religious_tradition", "in")),
+          }),
+    ],
   };
-  const clauses = (byCategory[record.category]?.() ?? [named("tradition", "has_religious_tradition")]).filter(
+  const clauses = (byCategory[record.category]?.() ?? [tradition()]).filter(
     (c): c is string => Boolean(c),
   );
   // Beside a summary, only a relation the summary leaves out is worth a sentence.
