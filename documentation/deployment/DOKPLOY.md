@@ -180,14 +180,14 @@ curl -sS "https://devapi.heritagegraph.xyz/api/v1/cidoc/kg/graph/?scope=reviewed
 
 Google Cloud Console: authorized redirect URI must include `https://dev.heritagegraph.xyz/api/auth/callback/google` for the devenv app.
 
-## Automatic redeploy on `v1`
+## Redeploying from `main`
 
 Deploy hooks and branch selection are configured in **Dokploy** and your **Git host**, not in `docker-compose-dokploy.yml`.
 
 ### 1. Dokploy source
 
 1. Open the **Compose** application → **Settings** / **Source** (labels may vary by Dokploy version).
-2. Set the Git **branch** to **`v1`** (production / build branch).
+2. Set the Git **branch** to **`main`** (production / build branch).
 3. Confirm the compose file path is **`docker-compose-dokploy.yml`** at the **repository root** and the build context is the **monorepo root** (see Quick checklist above).
 
 ### 2. Git provider webhook (alternative on GitHub)
@@ -208,13 +208,13 @@ Use that full URL (do **not** commit it into this repo):
 
 **Network:** The Git host must reach your Dokploy instance (firewall / port open). Prefer **HTTPS** if Dokploy or your reverse proxy exposes it; some orgs disallow plain **HTTP** webhooks.
 
-**GitHub “every branch” pushes:** The webhook fires on all branch pushes; Dokploy should build only the branch configured in step 1 (`v1`). If your Dokploy build runs on every hook regardless of branch, avoid using the repo webhook for every branch push—use the optional GitHub Actions workflow below (it runs **only** on `v1`), or push only to `v1` for production.
+**GitHub “every branch” pushes:** The webhook fires on all branch pushes; Dokploy should build only the branch configured in step 1 (`main`). If your Dokploy build runs on every hook regardless of branch, avoid using the repo webhook for every branch push—use the optional GitHub Actions workflow below (it runs only when started by hand).
 
 **Secrets:** The path token in the URL is a **secret**. Rotate it in Dokploy if it leaks, then update the Git webhook (and any CI secret).
 
-### 3. GitHub Actions (recommended on GitHub: only `v1` pushes trigger)
+### 3. GitHub Actions (manual run)
 
-Workflow [`.github/workflows/dokploy-deploy.yml`](../../.github/workflows/dokploy-deploy.yml) runs on **`push` to branch `v1`** and **`workflow_dispatch`** (manual run may require that branch’s workflow on the repo’s default branch; prefer a **push** to **`v1`** for a reliable hook).
+Workflow [`.github/workflows/dokploy-deploy.yml`](../../.github/workflows/dokploy-deploy.yml) is started by hand: GitHub → **Actions** → **Dokploy deploy hook** → **Run workflow**, on **`main`**.
 
 **Operator checklist:**
 
@@ -230,7 +230,7 @@ WEBHOOK_URL='https-or-http-url-from-dokploy-deployments'
 printf '%s' "$WEBHOOK_URL" | gh secret set DOKPLOY_WEBHOOK_URL --repo "$REPO_OWNER/$REPO_NAME"
 ```
 
-3. In Dokploy, confirm **Compose → Source**: branch **`v1`**, file **`docker-compose-dokploy.yml`** at repo root, monorepo build context (**§ Quick checklist** above).
+3. In Dokploy, confirm **Compose → Source**: branch **`main`**, file **`docker-compose-dokploy.yml`** at repo root, monorepo build context (**§ Quick checklist** above).
 
 **Do not use both** a repository webhook and this workflow with the secret set—you will trigger **two** deploys per push. Prefer either:
 
@@ -242,9 +242,9 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 ### 4. Verify
 
 1. Note the last deployment in Dokploy **Deployments** (e.g. last 10 list).
-2. Push a merge or commit to **`v1`** (or GitHub → **Actions** → **Dokploy deploy hook** → **Run workflow**) so the webhook POST runs.
+2. Start the workflow (GitHub → **Actions** → **Dokploy deploy hook** → **Run workflow**) so the webhook POST runs.
 3. In GitHub **Actions**, open the **“Dokploy deploy hook”** run and confirm **“Trigger Dokploy webhook”** did not skip (if **`DOKPLOY_WEBHOOK_URL`** was set).
-4. In Dokploy, confirm a **new** deployment appears and finishes; logs should show a clone/checkout of **`v1`**.
+4. In Dokploy, confirm a **new** deployment appears and finishes; logs should show a clone/checkout of **`main`**.
 
 ## OCR and async tasks
 

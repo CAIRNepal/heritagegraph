@@ -34,9 +34,9 @@ The same application stack can run on managed PaaS platforms. Platform-specific 
 **[Coolify](deploy_on_coolify.md)** — both terminate TLS and route to
 the containers; follow them for secrets, domains, and migrations.
 
-When **`v1`** advances on GitHub, redeploy Dokploy automatically by either:
+Production builds from **`main`**. To redeploy Dokploy after `main` changes, use either:
 
-1. **GitHub Actions (recommended, only `v1` pushes)** — Workflow [`.github/workflows/dokploy-deploy.yml`](../../.github/workflows/dokploy-deploy.yml) POSTs the Dokploy **Deployments → Webhook URL** if the Actions secret **`DOKPLOY_WEBHOOK_URL`** is set ([**DOKPLOY.md – Automatic redeploy on `v1`**](DOKPLOY.md#automatic-redeploy-on-v1)), or  
+1. **GitHub Actions (manual run)** — Workflow [`.github/workflows/dokploy-deploy.yml`](../../.github/workflows/dokploy-deploy.yml) POSTs the Dokploy **Deployments → Webhook URL** if the Actions secret **`DOKPLOY_WEBHOOK_URL`** is set ([**DOKPLOY.md – Redeploying from `main`**](DOKPLOY.md#redeploying-from-main)), or  
 2. **GitHub repository webhook** — Use the same URL in **Settings → Webhooks** ([**DOKPLOY.md**](DOKPLOY.md): do not duplicate with the Actions secret or you trigger two deploys).
 
 ---
@@ -238,7 +238,7 @@ All should return your VM's IP address. DNS can take 5–30 minutes to propagate
 cd /home/deploy
 git clone https://github.com/CAIRNepal/heritagegraph.git
 cd heritagegraph
-git checkout v1
+git checkout main
 ```
 
 #### 3a. Create the `.env` file
@@ -469,7 +469,7 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 cd /home/deploy/heritagegraph
 
 # Pull latest changes
-git pull origin v1
+git pull origin main
 
 # Rebuild and restart (zero-downtime for stateless services)
 docker compose -f docker-compose.yml -f docker-compose.prod.yml build

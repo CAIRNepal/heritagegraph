@@ -100,4 +100,4 @@ Stakeholders (product or curators) can be confident that chat behavior is tied t
 - The same sign-in and API access rules that apply to the rest of the app apply to chat: visitors see only public-grounded content; signed-in users may see additional context where the product already allows it.
 - “Pages like About us” are representative: other similar informational pages (mission, how it works, contact) are in scope the same way when they exist on the site.
 - The working language for the initial experience matches the product’s default locale; multi-language support can follow a later spec unless already guaranteed elsewhere.
-- Work proceeds on a dedicated feature branch; merging follows the project’s `v1` branch rules.
+- Work proceeds on a dedicated feature branch; merging follows the project’s `main` branch rules.
