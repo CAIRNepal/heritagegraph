@@ -25,6 +25,8 @@ export interface BrowseParams {
   festival?: string;
   map?: boolean;
   bbox?: string;
+  /** Ask for facet counts too. They cost more and have their own request budget. */
+  facets?: boolean;
 }
 
 export interface BrowseResult {

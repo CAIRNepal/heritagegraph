@@ -38,7 +38,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   let result: BrowseResult | undefined;
   let unavailable = false;
   let badFilter = false;
-  const onMap = params.view === "map";
+  // Set when the facet budget was spent and the list is shown without filters or map.
+  let limited = false;
+  let onMap = params.view === "map";
   // The area the map shows: the one asked for, or the largest country's when the
   // results lie in more than one, as the whole of them is mostly empty sea and land.
   let area = params.bbox;
@@ -59,12 +61,20 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       type: params.type,
       period: params.period,
       country: params.country,
+      facets: true,
     };
-    result = await recordSource.browse(query);
-    const countries = result.map?.countries ?? [];
-    if (onMap && !area && countries.length > 1) {
-      area = countries[0].bbox;
-      result = await recordSource.browse({ ...query, bbox: area });
+    try {
+      result = await recordSource.browse(query);
+      const countries = result.map?.countries ?? [];
+      if (onMap && !area && countries.length > 1) {
+        area = countries[0].bbox;
+        result = await recordSource.browse({ ...query, bbox: area });
+      }
+    } catch (e) {
+      if (!(e instanceof CatalogUnavailableError && e.status === 429)) throw e;
+      result = await recordSource.browse({ ...query, facets: false, map: false, bbox: undefined, pageSize: PAGE_SIZE });
+      limited = true;
+      onMap = false;
     }
   } catch (e) {
     if (!(e instanceof CatalogUnavailableError)) throw e;
@@ -220,6 +230,12 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           tabIndex={-1}
           className="min-w-0 scroll-mt-16 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
         >
+          {limited && (
+            <p role="status" className="mb-3 flex items-center gap-2 border bg-surface-low p-3 text-sm">
+              <HgIcon name="map" size={16} />
+              <T k="explore.limited" />
+            </p>
+          )}
           {badFilter ? (
             <div role="alert" className="border bg-surface-low p-8 text-center">
               <p className="font-serif text-xl">

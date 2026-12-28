@@ -3,7 +3,7 @@ import { HgIcon } from "@/components/hg-icon";
 import { N } from "@/components/N";
 import { T } from "@/components/T";
 import { typeIcon } from "@/components/explore/filter-labels";
-import type { RelationKey } from "@/lib/catalog-api";
+import { CatalogUnavailableError, type RelationKey } from "@/lib/catalog-api";
 import { buildExploreHref } from "@/lib/explore-params";
 import type { HeritageCategory, HeritageRecord } from "@/lib/heritage-record";
 import type { BrowseResult, RecordSource } from "@/lib/record-source";
@@ -27,7 +27,12 @@ export async function relatedSearch(record: HeritageRecord, source: RecordSource
   const filter = FILTER_FOR[record.category];
   if (!filter) return undefined;
   try {
-    const result = await source.browse({ [filter]: record.slug, pageSize: 1 });
+    const query = { [filter]: record.slug, pageSize: 1 };
+    const result = await source.browse({ ...query, facets: true }).catch((e) => {
+      // Out of facet budget: keep the link, without the types.
+      if (e instanceof CatalogUnavailableError && e.status === 429) return source.browse(query);
+      throw e;
+    });
     return result.total > 0 ? { filter, result } : undefined;
   } catch {
     // A shortcut; its failure must not take the record page down.

@@ -170,6 +170,15 @@ class FacetThrottleTest(Explore):
             )
             self.assertEqual(trusted.status_code, 200)
 
+    def test_without_a_landing_key_the_budget_does_not_apply(self):
+        # Every visitor to the site would otherwise share the one budget.
+        with (
+            override_settings(LANDING_SERVER_KEY=""),
+            patch.object(CatalogFacetThrottle, "rate", "1/min", create=True),
+        ):
+            for _ in range(3):
+                self.assertEqual(self.get(PUBLIC, facets=1).status_code, 200)
+
 
 class ClusterSpacingTest(Explore):
     @classmethod

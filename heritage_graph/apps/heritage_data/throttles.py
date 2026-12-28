@@ -31,13 +31,17 @@ class DevLoginThrottle(AnonRateThrottle):
 TRUSTED_SERVER_HEADER = "HTTP_X_HERITAGEGRAPH_SERVER_KEY"
 
 
+def landing_server_key() -> str:
+    from django.conf import settings
+
+    return (getattr(settings, "LANDING_SERVER_KEY", "") or "").strip()
+
+
 def is_trusted_server(request) -> bool:
     """The request carries the server-only landing key (constant-time check)."""
     import hmac
 
-    from django.conf import settings
-
-    expected = (getattr(settings, "LANDING_SERVER_KEY", "") or "").strip()
+    expected = landing_server_key()
     supplied = (request.META.get(TRUSTED_SERVER_HEADER) or "").strip()
     return bool(
         expected
@@ -74,6 +78,9 @@ class CatalogFacetThrottle(AnonRateThrottle):
     """A tighter budget for catalog reads that ask for facets or map points,
     which cost far more than a page of records. The landing server is left to
     its own budget.
+
+    Off without ``LANDING_SERVER_KEY``: the landing server cannot be told from
+    anyone else then, and all its visitors would share one IP's budget.
     """
 
     scope = "catalog_facets"
@@ -83,6 +90,6 @@ class CatalogFacetThrottle(AnonRateThrottle):
             (request.GET.get(name) or "").lower() in ("1", "true", "yes")
             for name in ("facets", "map")
         )
-        if not wanted or is_trusted_server(request):
+        if not wanted or not landing_server_key() or is_trusted_server(request):
             return True
         return super().allow_request(request, view)

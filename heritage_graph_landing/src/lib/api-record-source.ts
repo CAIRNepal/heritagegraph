@@ -86,7 +86,6 @@ export const apiRecordSource: RecordSource = {
       pageSize,
       sort,
       ...filters,
-      facets: true,
     });
     return {
       items: data.results.map(toCard),
