@@ -316,10 +316,11 @@ In order:
 
 1. Back up PostgreSQL and the Oxigraph volume.
 2. Deploy. The entrypoint indexes a category that has no search rows yet. `search_reindex --missing` skips a category that is only partly indexed; repair one with `python manage.py search_reindex --kind <kind>`.
-3. In the backend container, run `python manage.py report_connectivity` and keep the output.
-4. Link what is already held: `python manage.py link_danam_places <file.nq>` and `python manage.py link_text_relations` are dry runs; read them, then add `--apply`.
-5. Before rebuilding, review the claims marked replaced although no accepted claim replaces them (the second query under [graph and visibility maintenance](#graph-and-visibility-maintenance)) and decide each one in the review queue. The rebuild publishes what the database says.
-6. Run `python manage.py rdf_rebuild`.
+3. In the backend container, run `python manage.py import_wikidata_heritage --no-rebuild` to re-import the Wikidata snapshot: it gained labels, and a name that is still one Wikidata gave is updated (a curator's rename is kept). The rebuild in step 7 publishes it.
+4. Run `python manage.py report_connectivity` and keep the output.
+5. Link what is already held: `python manage.py link_danam_places <file.nq>` and `python manage.py link_text_relations` are dry runs; read them, then add `--apply`.
+6. Before rebuilding, review the claims marked replaced although no accepted claim replaces them (the second query under [graph and visibility maintenance](#graph-and-visibility-maintenance)) and decide each one in the review queue. The rebuild publishes what the database says.
+7. Run `python manage.py rdf_rebuild`.
 
 ## Urgent takedown
 

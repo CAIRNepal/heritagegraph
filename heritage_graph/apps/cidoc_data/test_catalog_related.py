@@ -139,7 +139,9 @@ class RelatedBecauseTest(Base):
 
     def test_a_tradition_most_records_hold_is_never_the_only_reason(self):
         for n in range(6):
-            claim(temple(f"Test Follower {n}"), "has_religious_tradition", self.tradition)
+            claim(
+                temple(f"Test Follower {n}"), "has_religious_tradition", self.tradition
+            )
         cache.clear()
         names = self.reasons(self.related())
         self.assertNotIn("Test Shares Tradition", names)
