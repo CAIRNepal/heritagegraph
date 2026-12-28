@@ -39,6 +39,7 @@ from apps.cidoc_data.publication_policy import (
     is_curated_assertion,
     withheld_property_q,
 )
+from apps.cidoc_data.structure_types import type_label
 from apps.graph.reconciliation.dbpedia import RESOURCE_PREFIX, wikipedia_url
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
@@ -999,7 +1000,7 @@ def _ref_for(
             "name": c["name"],
             "category": kind.category,
             "class_label": kind.class_label,
-            "type": _type_label(c["type"]),
+            "type": type_label(c["type"]),
             "image": c["image"],
             "linkable": True,
             "date": date,
@@ -1019,16 +1020,12 @@ def _ref_for(
     }
 
 
-def _type_label(value: str) -> str:
-    return value.replace("_", " ").replace("-", " ").capitalize()
-
-
 def _unlinked_class_label(kind: Kind | None, obj: Any) -> str:
     if kind is None:
         return type(obj).__name__
     # An event that is not historical is called what it says it is.
     if kind.model is Event and obj.type and obj.type != "historical":
-        return _type_label(obj.type)
+        return type_label(obj.type)
     return kind.class_label
 
 
@@ -1258,7 +1255,7 @@ def _with_subtypes(links: list[_Link]) -> list[_Link]:
             )
             value = _text(value)
             if not default and value and value != UNSPECIFIED:
-                types[(model, pk)] = _type_label(value)
+                types[(model, pk)] = type_label(value)
     return [
         replace(link, subtype=types[(link.model, link.pk)])
         if link.direction == "in" and (link.model, link.pk) in types
@@ -1761,11 +1758,15 @@ def field_provenance(obj: Any) -> dict[str, str]:
 # ── full record ──────────────────────────────────────────────────────────
 
 
-def coordinates(obj: Any) -> dict[str, float] | None:
+def stored_point(point: Any) -> tuple[float | None, float | None]:
+    """``(lat, lng)`` of a ``point`` column, ``(None, None)`` when it holds none."""
     from apps.cidoc_data.serializers import _stored_point_to_latlng
 
-    point = getattr(obj, "point", None)
-    lat, lng = _stored_point_to_latlng(point) if point is not None else (None, None)
+    return _stored_point_to_latlng(point)
+
+
+def coordinates(obj: Any) -> dict[str, float] | None:
+    lat, lng = stored_point(getattr(obj, "point", None))
     if lat is None or lng is None:
         return None
     return {"lat": lat, "lng": lng}
@@ -1786,7 +1787,7 @@ def facts(kind: Kind, obj: Any) -> list[dict[str, str]]:
             "existence_status",
             "condition",
         ):
-            value = value.replace("_", " ").replace("-", " ").capitalize()
+            value = type_label(value)
         out.append({"label": label, "value": value})
     return out
 

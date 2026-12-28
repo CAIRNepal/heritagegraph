@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 from apps.cidoc_data import public_catalog as cat
+from apps.cidoc_data import structure_types
 from django.core.cache import cache
 from django.db.models import CharField, Count, Q
 from django.db.models.functions import Cast
@@ -188,7 +189,11 @@ def _filtered(
     if place:
         qs = qs.filter(place__iexact=place)
     if type_:
-        qs = qs.filter(type__iexact=type_)
+        # A class in the ontology's structure tree takes in the classes under it.
+        wanted = Q(pk__in=[])
+        for value in structure_types.expand(type_):
+            wanted |= Q(type__iexact=value)
+        qs = qs.filter(wanted)
     if period:
         if period not in PERIOD_BY_KEY:
             raise SearchInputError(f"Unknown period '{period}'.")
@@ -368,8 +373,13 @@ def facets_for(
     type_: str = "",
     period: str = "",
     country: str = "",
+    only: Q | None = None,
 ) -> dict[str, Any]:
-    """Facet counts for a query and filters, as ``search`` would return them."""
+    """Facet counts for a query and filters, as ``search`` would return them,
+    with the structure type tree.
+
+    ``only`` is a further condition on the index rows.
+    """
     kinds = _kind_keys(category=category)
     qs = _filtered(
         kinds=kinds,
@@ -379,12 +389,21 @@ def facets_for(
     )
     if country:
         qs = qs.filter(_in_country(kinds, country))
+    if only is not None:
+        qs = qs.filter(only)
     nq = normalize(clean_query(q))
     if nq:
         qs = SearchDocument.objects.filter(
             pk__in=get_backend().match(qs, nq).values("pk")
         )
-    return _facets(qs)
+    types = qs.order_by().exclude(type="").values_list("type")
+    return {
+        **_facets(qs),
+        # The ontology's structure classes, a parent counting its children.
+        "type_tree": structure_types.tree_counts(
+            dict(types.annotate(count=Count("pk")))
+        ),
+    }
 
 
 # ── retrieval for AI consumers ──────────────────────────────────────────

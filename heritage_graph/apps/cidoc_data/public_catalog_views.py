@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import re
 
+from apps.cidoc_data import catalog_map, catalog_relations
 from apps.cidoc_data import public_catalog as cat
 from apps.search import services as search_services
 from apps.search.dates import PERIOD_BY_KEY
-from django.db.models import Case, CharField, Count, IntegerField, When
+from django.db.models import Case, CharField, Count, IntegerField, Q, When
 from django.db.models.functions import Cast
 from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -65,7 +66,13 @@ def _order(qs, sort: str):
         OpenApiParameter("q", str, description="Text search across names (including Nepali labels) and descriptions."),
         OpenApiParameter("has_image", bool, description="Only records with a credited image."),
         OpenApiParameter("place", str, description="Only records at this place (a value from the facets)."),
-        OpenApiParameter("type", str, description="Only records of this type (a value from the facets)."),
+        OpenApiParameter("type", str, description="Only records of this type (a value from the facets). A structure class in facets.type_tree includes the classes under it."),
+        OpenApiParameter("deity", str, description="Only records linked to this deity (record reference: QID or hg-deity-<n>)."),
+        OpenApiParameter("tradition", str, description="Only records linked to this tradition (record reference)."),
+        OpenApiParameter("festival", str, description="Only records linked to this festival (record reference)."),
+        OpenApiParameter("within", str, description="Only records at this place or at a place inside it (record reference of a place)."),
+        OpenApiParameter("map", bool, description="Include clustered map points for the current results."),
+        OpenApiParameter("bbox", str, description="With map: only points in west,south,east,north (degrees)."),
         OpenApiParameter("period", str, description="before-1000, 1000-1500, 1500-1768, 1768-1950 or after-1950."),
         OpenApiParameter("facets", bool, description="Include facet counts for the current search."),
         OpenApiParameter("country", str, description="Only records of this country (ISO 3166-1 alpha-2, e.g. NP, TR)."),
@@ -93,6 +100,15 @@ def public_records(request):
     if country and not (len(country) == 2 and country.isalpha()):
         return Response({"error": "country must be an ISO 3166-1 alpha-2 code."}, status=400)
     faceted = bool(place or type_ or period)
+    want_map = (request.GET.get("map") or "").lower() in ("1", "true", "yes")
+    bbox = None
+    if want_map and (raw_bbox := (request.GET.get("bbox") or "").strip()):
+        bbox = catalog_map.parse_bbox(raw_bbox)
+        if bbox is None:
+            return Response(
+                {"error": "bbox must be west,south,east,north in degrees."},
+                status=400,
+            )
 
     if category and category not in cat.CATEGORIES:
         return Response({"error": f"Unknown category '{category}'."}, status=400)
@@ -106,6 +122,36 @@ def public_records(request):
     size = min(max(1, size), MAX_PAGE_SIZE)
     if page * size > MAX_WINDOW:
         return Response({"error": "Page is too deep; narrow the search."}, status=400)
+
+    chosen: dict[str, int] = {}
+    applied: dict[str, dict[str, str]] = {}
+    for param in catalog_relations.PARAMS:
+        ref = (request.GET.get(param) or "").strip()
+        if not ref:
+            continue
+        found = catalog_relations.resolve_filter(param, ref)
+        if found is None:
+            # The same answer for a hidden record as for one that never was.
+            return Response(
+                {"error": f"{param} does not name a published record of that kind."},
+                status=400,
+            )
+        target_kind, target = found
+        qid = cat.qids_for(target_kind.model, [target.pk]).get(str(target.pk))
+        chosen[param] = target.pk
+        applied[param] = {
+            "id": cat.public_id(target_kind, target.pk, qid),
+            "name": target.name,
+        }
+    places = (
+        catalog_relations.places_within(chosen[catalog_relations.PLACE_PARAM])
+        if catalog_relations.PLACE_PARAM in chosen
+        else set()
+    )
+    matches = [
+        catalog_relations.matching_records(param, pk, places)
+        for param, pk in chosen.items()
+    ]
 
     conditions: dict[object, object] = {}
 
@@ -129,6 +175,8 @@ def public_records(request):
             )
         if has_image:
             qs = qs.exclude(media=[])
+        for matched in matches:
+            qs = qs.filter(catalog_relations.filter_q(kind, matched))
         return qs
 
     # Counts per category always reflect the current query, so the UI can show
@@ -194,10 +242,36 @@ def public_records(request):
         "total_pages": max(1, -(-total // size)),
         "results": results,
     }
+    if applied:
+        payload["applied"] = applied
     if want_facets:
         # Additive: only present when asked for, so existing clients see no change.
+        results_by_kind = {
+            kind.key: set(queryset(kind).values_list("pk", flat=True))
+            for kind in kinds
+        }
+        only = None
+        if chosen or has_image:
+            # The index has neither relations nor images: narrow it to the results.
+            only = Q(pk__in=[])
+            for kind in kinds:
+                refs = queryset(kind).annotate(_text=Cast("pk", CharField()))
+                only |= Q(kind=kind.key, object_id__in=refs.values("_text"))
         payload["facets"] = search_services.facets_for(
-            q, category=category, place=place, type_=type_, period=period, country=country
+            q,
+            category=category,
+            place=place,
+            type_=type_,
+            period=period,
+            country=country,
+            only=only,
+        )
+        payload["facets"]["related"] = catalog_relations.facet_counts(
+            results_by_kind, chosen
+        )
+    if want_map:
+        payload["map"] = catalog_map.map_for(
+            [(kind, queryset(kind)) for kind in kinds], bbox
         )
     return Response(payload)
 

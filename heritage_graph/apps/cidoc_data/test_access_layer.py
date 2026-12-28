@@ -823,6 +823,18 @@ class PublicCatalogLeakTest(AccessLayerFixture):
                 resp = client.get(f"{API}/public/records/hg-deity-{pk}/relations/")
                 self.assertEqual(resp.status_code, 404, f"{who} {t}")
 
+    def test_filters_facets_and_map_are_clean_for_strangers(self):
+        url = f"{API}/public/records/"
+        for who, client in self.strangers().items():
+            for params in (
+                {"facets": 1, "map": 1},
+                {"facets": 1, "map": 1, "deity": f"hg-deity-{self.hub.pk}"},
+            ):
+                self.assert_clean(client.get(url, params), who)
+            for t in HIDDEN_TIERS:
+                resp = client.get(url, {"deity": f"hg-deity-{self.hidden_deity[t].pk}"})
+                self.assertEqual(resp.status_code, 400, f"{who} {t}")
+
     def test_suggest_is_clean_and_never_offers_hidden_rows(self):
         for who, client in self.strangers().items():
             self.assert_clean(
