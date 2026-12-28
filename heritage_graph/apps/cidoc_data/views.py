@@ -1203,7 +1203,11 @@ class EntityClusterViewSet(viewsets.ModelViewSet):
         if len(q) < 2:
             return Response({"results": [], "recommendation": "create_new"})
 
-        base_qs = EntityCluster.objects.filter(merged_into__isnull=True)
+        # A hint names a cluster and its members, so only clusters the reader
+        # can see in full are searched.
+        base_qs = apply_cluster_visibility(
+            EntityCluster.objects.filter(merged_into__isnull=True), request
+        )
         if type_scope:
             base_qs = base_qs.filter(type_scope=type_scope)
 
