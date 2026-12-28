@@ -701,8 +701,7 @@ def relations_for(
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
         object_content_type__isnull=False,
-        supersedes__isnull=True,
-    )
+    ).exclude(superseded_by__reconciliation_status="accepted")
     outgoing = base.filter(content_type=ct, object_id=obj.pk)
     incoming = base.filter(object_content_type=ct, object_object_id=obj.pk)
     out: list[dict[str, Any]] = []

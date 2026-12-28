@@ -231,8 +231,8 @@ def _ensure_exact_match(
             asserted_property=IDENTITY_SAME_REFERENT_PROPERTY,
             entity_cluster__isnull=False,
             reconciliation_status="accepted",
-            supersedes__isnull=True,
         )
+        .exclude(superseded_by__reconciliation_status="accepted")
         .select_related("entity_cluster")
         .first()
     )

@@ -99,7 +99,9 @@ def _edge_stated_elsewhere(assertion: Any) -> bool:
         object_object_id=assertion.object_object_id,
         asserted_property__startswith="relationship.",
         reconciliation_status="accepted",
-    ).exclude(pk=assertion.pk)
+    ).exclude(pk=assertion.pk).exclude(
+        superseded_by__reconciliation_status="accepted"
+    )
     if any(
         is_curated_assertion(other)
         and _edge_predicate_uri(other.asserted_property) == predicate
