@@ -55,7 +55,8 @@ export function neighbourhood(
       slug: target.slug,
       category: target.category,
       beyond: related
-        .filter((r) => target.slug && r.because.some((s) => s.slug === target.slug))
+        // A shared place is not a hop: everything in a town would hang from it.
+        .filter((r) => target.slug && r.because.some((s) => s.slug === target.slug && s.kind !== "location"))
         .slice(0, MAX_BEYOND)
         .map(({ name, slug }) => ({ name, slug })),
     }));

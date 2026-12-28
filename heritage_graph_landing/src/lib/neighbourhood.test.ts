@@ -49,5 +49,9 @@ describe("the neighbourhood graph's data", () => {
     const graph = neighbourhood(relations, undefined, [shares("one", "hg-deity-1"), shares("two", "hg-deity-9")]);
     expect(graph.groups[0].nodes[0].beyond.map((n) => n.name)).toEqual(["one"]);
     expect(graph.groups[1].nodes[0].beyond).toEqual([]);
+    const town = { ...shares("three", "hg-location-1") };
+    town.because = [{ kind: "location", slug: "hg-location-1", name: "Test Town" }];
+    const at = neighbourhood([to("Located at", "Test Town", "hg-location-1")], undefined, [town]);
+    expect(at.groups[0].nodes[0].beyond).toEqual([]);
   });
 });
