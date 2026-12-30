@@ -4,8 +4,10 @@ import Link from "next/link";
 
 import { BrandLockup } from "@/components/BrandLockup";
 import { RecentlyViewed } from "@/components/footer/RecentlyViewed";
+import { LicenceLink } from "@/components/imdb/LicenceLink";
 import { APP_URL } from "@/lib/config";
 import { footerColumns } from "@/lib/footer-links";
+import { usePageLicence } from "@/lib/page-licence";
 import { useOfferedCategories } from "@/lib/use-offered-categories";
 import { useT } from "@/lib/use-t";
 
@@ -33,6 +35,8 @@ const LEGAL_TITLE = "Legal";
 
 export function Footer() {
   const t = useT("chrome");
+  const licence = usePageLicence();
+  const year = new Date().getFullYear();
   const all = footerColumns(useOfferedCategories());
   const columns = all.filter((c) => c.title !== LEGAL_TITLE);
   const legal = all.find((c) => c.title === LEGAL_TITLE)?.links ?? [];
@@ -105,7 +109,13 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t py-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl text-xs text-muted-foreground">
-            {t("footer.copyright", { year: new Date().getFullYear() })}
+            {licence ? (
+              <>
+                {t("footer.copyrightBefore", { year })} <LicenceLink licence={licence} />; {t("footer.copyrightAfter")}
+              </>
+            ) : (
+              t("footer.copyright", { year })
+            )}
           </p>
           {legal.length > 0 && (
             <nav aria-label={t("footer.groups.legal")} className="flex items-center gap-5">

@@ -23,6 +23,7 @@ import { WhereSection } from "@/components/imdb/sections/WhereSection";
 import type { HeritageRecord, RecordCard, RecordVersion } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
+import { PageLicence } from "@/lib/page-licence";
 import type { NearbyRecord, RelatedRecord } from "@/lib/record-source";
 import { placeOf } from "@/lib/record-insights";
 
@@ -152,6 +153,7 @@ export function TitlePage({ record, picks, because = [], nearby, versions = [], 
 
   return (
     <article>
+      {record.licence && <PageLicence name={record.licence.name} url={record.licence.url} />}
       <RecordHero record={record} layout={layout} versions={versions} />
       {anchors.length > 0 && <SubNav anchors={anchors} />}
 

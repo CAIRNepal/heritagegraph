@@ -2,6 +2,7 @@
 
 import { CircleCheck, CircleDashed, FileJson, Plus } from "lucide-react";
 
+import { RecordLicence } from "@/components/imdb/RecordLicence";
 import { PUBLIC_API_URL } from "@/lib/config";
 import { contributeHref, HOLDING_INTENT } from "@/lib/contribute-links";
 import type { HeritageRecord } from "@/lib/heritage-record";
@@ -140,7 +141,7 @@ export function RecordSidebarView({ record }: RecordSidebarViewProps) {
     });
   }
   if (record.slug !== record.wikidataId) rows.push({ label: t("recordId"), value: record.slug });
-  if (record.dataLicence) rows.push({ label: t("reuse"), value: record.dataLicence });
+  if (record.licence || record.dataLicence) rows.push({ label: t("reuse"), value: <RecordLicence record={record} /> });
   const dateLocale = t.locale === "tr" ? "tr-TR" : "en-GB";
   if (record.updatedAt && formatDate(record.updatedAt, dateLocale)) {
     rows.push({ label: t("updated"), value: formatDate(record.updatedAt, dateLocale) });

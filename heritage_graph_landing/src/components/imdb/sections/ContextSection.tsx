@@ -15,6 +15,7 @@ import { Reflections } from "./Reflections";
 import { Connections, ordered } from "./Connections";
 import { NeighbourhoodGraph } from "./NeighbourhoodGraph";
 import { KeywordList } from "./KeywordList";
+import { QuickFacts } from "./QuickFacts";
 import { SectionFrame } from "./SectionFrame";
 import { SensitivityNotes } from "./SensitivityNotes";
 
@@ -128,7 +129,7 @@ export function ContextSection({ section, record, related = [] }: ContextSection
         </div>,
       );
     case "catalogue":
-      return frame(<Catalogue rows={record.catalogue} />);
+      return frame(record.item ? <QuickFacts facts={record.item.facts} /> : <Catalogue rows={record.catalogue} />);
     case "conservation":
       return frame(
         <>

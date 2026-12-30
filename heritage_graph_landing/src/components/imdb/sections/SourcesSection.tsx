@@ -2,6 +2,8 @@
 
 import { ArchiveX, BookMarked, ExternalLink, ScrollText } from "lucide-react";
 
+import { HolderLink } from "@/components/imdb/HolderLink";
+import { RecordLicence } from "@/components/imdb/RecordLicence";
 import type { FieldProvenance, HeritageRecord, SourceCitation } from "@/lib/heritage-record";
 import { useT } from "@/lib/use-t";
 
@@ -130,13 +132,17 @@ export function SourcesSection({ record }: SourcesSectionProps) {
         </>
       )}
 
+      {record.item?.recordUrl && <HolderLink href={record.item.recordUrl} />}
+
       {fields.length > 0 && <FieldRows rows={fields} />}
 
       <dl className="divide-y border text-sm">
-        {record.dataLicence && (
+        {(record.licence || record.dataLicence) && (
           <div className="grid grid-cols-1 gap-1 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
             <dt className="label-caps text-muted-foreground">{t("sources.dataLicence")}</dt>
-            <dd className="min-w-0 break-words">{record.dataLicence}</dd>
+            <dd className="min-w-0 break-words">
+              <RecordLicence record={record} />
+            </dd>
           </div>
         )}
         <div className="grid grid-cols-1 gap-1 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">

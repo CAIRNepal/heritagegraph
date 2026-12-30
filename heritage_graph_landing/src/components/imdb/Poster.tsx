@@ -10,6 +10,8 @@ interface PosterProps {
   image?: MediaItem;
   /** Picks the icon on the no-image tile; a generic heritage-site icon otherwise. */
   category?: HeritageCategory;
+  /** What the no-image tile reads instead of the name, e.g. a reel number, and a line under it. */
+  tile?: { heading: string; detail?: string };
   /** Which rendition to load: cards use "thumb", heroes and lightboxes "medium" or "full". */
   size?: "thumb" | "medium" | "full";
   alt?: string;
@@ -31,7 +33,7 @@ function source(image: MediaItem, size: NonNullable<PosterProps["size"]>): strin
  * name, sized to the tile through a container query. Below 6rem wide only the
  * icon is drawn, because every small thumbnail already has the name beside it.
  */
-function NameTile({ name, category }: { name: string; category?: HeritageCategory }) {
+function NameTile({ name, category, detail }: { name: string; category?: HeritageCategory; detail?: string }) {
   return (
     // The outer box is the query container; container units (cqi) only resolve
     // against an ancestor, so padding and gap live on the inner box.
@@ -48,13 +50,18 @@ function NameTile({ name, category }: { name: string; category?: HeritageCategor
         >
           {name}
         </span>
+        {detail && (
+          <span className="hidden max-w-full text-sm text-muted-foreground [overflow-wrap:anywhere] [text-wrap:balance] @min-[12rem]:line-clamp-3">
+            {detail}
+          </span>
+        )}
       </div>
     </div>
   );
 }
 
 /** An image tile. Shows the record's name on a plain tile when there is no image or it fails to load. */
-export function Poster({ name, image, category, size = "thumb", alt, className, priority, fit = "cover" }: PosterProps) {
+export function Poster({ name, image, category, tile, size = "thumb", alt, className, priority, fit = "cover" }: PosterProps) {
   const url = image ? source(image, size) : undefined;
   const label = alt ?? name;
   if (image && url) {
@@ -75,8 +82,12 @@ export function Poster({ name, image, category, size = "thumb", alt, className, 
     );
   }
   return (
-    <div role="img" aria-label={label} className={cn("relative overflow-hidden bg-surface-high", className)}>
-      <NameTile name={name} category={category} />
+    <div
+      role="img"
+      aria-label={tile ? [label, tile.heading, tile.detail].filter(Boolean).join(", ") : label}
+      className={cn("relative overflow-hidden bg-surface-high", className)}
+    >
+      <NameTile name={tile?.heading ?? name} category={category} detail={tile?.detail} />
     </div>
   );
 }

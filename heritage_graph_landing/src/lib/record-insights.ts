@@ -1,6 +1,12 @@
 import { countryName } from "./countries";
-import { LOCATION_PREDICATES, PLACELESS_CATEGORIES, type HeritageRecord } from "@/lib/heritage-record";
+import {
+  LOCATION_PREDICATES,
+  PLACELESS_CATEGORIES,
+  type HeritageCategory,
+  type HeritageRecord,
+} from "@/lib/heritage-record";
 import { NEPAL_OUTLINE, NEPAL_VIEW_BOUNDS } from "@/lib/nepal-outline";
+import type { ItemEntry, ItemKey } from "@/lib/record-kinds";
 
 /**
  * Facts the record page can work out from what a record already holds, so a
@@ -157,6 +163,10 @@ export interface Holding {
  * to fill the gaps.
  */
 export function holdings(record: HeritageRecord): Holding[] {
+  return record.item ? itemHoldings(record, record.item) : holdingsOf(record);
+}
+
+function holdingsOf(record: HeritageRecord): Holding[] {
   // The record lists at most a page of links; the group totals count them all.
   const linkCount =
     record.relationGroups?.reduce((sum, g) => sum + g.total, 0) || record.relations.length;
@@ -209,4 +219,47 @@ export function holdings(record: HeritageRecord): Holding[] {
   return PLACELESS_CATEGORIES.has(record.category)
     ? items.filter((h) => h.key !== "place" || h.detail)
     : items;
+}
+
+/** The parts of a catalogue entry, by kind: each is held when any of its fields is stated. */
+const ITEM_PARTS: Partial<Record<HeritageCategory, [string, string, ItemKey[]][]>> = {
+  manuscripts: [
+    ["date", "Date", ["date", "dateText"]],
+    ["script", "Script and language", ["script", "language"]],
+    ["physical", "Physical description", ["material", "extent", "dimensions"]],
+    ["content", "Subject and author", ["subject", "author", "completeness"]],
+    ["keeper", "Keeper and number", ["keeper", "reference"]],
+  ],
+  objects: [
+    ["type", "Type", ["type"]],
+    ["date", "Date", ["date", "dateText"]],
+    ["material", "Material and size", ["material", "technique", "dimensions"]],
+    ["keeper", "Keeper and number", ["keeper", "reference"]],
+  ],
+  documents: [
+    ["authors", "Authors", ["author"]],
+    ["date", "Date", ["date", "dateText"]],
+    ["publisher", "Publisher", ["publisher"]],
+    ["identifier", "Identifier", ["identifier", "reference"]],
+    ["access", "Access note", ["access"]],
+  ],
+};
+
+function itemHoldings(record: HeritageRecord, item: ItemEntry): Holding[] {
+  const parts: Holding[] = (ITEM_PARTS[record.category] ?? []).map(([key, label, fields]) => ({
+    key,
+    label,
+    detail: [...new Set(item.facts.filter((f) => fields.includes(f.key)).map((f) => f.value))].join(", ") || undefined,
+  }));
+  // An object may also be somewhere and photographed; an empty row for either would ask for too much.
+  const general = holdingsOf(record);
+  const also = (key: string) => general.find((h) => h.key === key && (h.detail || key === "links" || key === "sources"));
+  const holder: Holding = {
+    key: "holder",
+    label: "Holder's own page",
+    ...(item.recordUrl ? { detail: "Linked", detailMsg: { key: "record.holdingDetail.linked" } } : {}),
+  };
+  return [...parts, also("photo"), also("place"), also("history"), holder, also("links"), also("sources")].filter(
+    (h): h is Holding => Boolean(h),
+  );
 }
