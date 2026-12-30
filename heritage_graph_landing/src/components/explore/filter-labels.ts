@@ -1,7 +1,7 @@
 import type { HgIconName } from "@/components/hg-icon";
-import type { RelationKey } from "@/lib/catalog-api";
+import type { CollectionKey, RelationKey } from "@/lib/catalog-api";
 
-export type FilterKey = RelationKey | "country" | "period" | "type" | "place";
+export type FilterKey = RelationKey | CollectionKey | "country" | "period" | "type" | "place";
 
 /** The icon that stands for each filter, in the panel and on its chip. */
 export const FILTER_ICON: Record<FilterKey, HgIconName> = {
@@ -13,6 +13,13 @@ export const FILTER_ICON: Record<FilterKey, HgIconName> = {
   period: "history",
   country: "map",
   place: "place",
+  script: "manuscript",
+  language: "language",
+  subject_area: "ontology",
+  object_type: "artifact",
+  material: "craft",
+  keeper: "heritage-site",
+  document_type: "document",
 };
 
 const TYPE_ICONS: Record<string, HgIconName> = {

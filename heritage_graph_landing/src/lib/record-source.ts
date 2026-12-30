@@ -1,4 +1,4 @@
-import type { ApiAppliedFilter, ApiMap, PeriodKey, RelationKey } from "./catalog-api";
+import type { ApiAppliedFilter, ApiMap, CollectionKey, PeriodKey, RelationKey } from "./catalog-api";
 import type { HeritageCategory, HeritageRecord, MediaItem, RecordCard, RecordVersion } from "./heritage-record";
 
 export interface ListOptions {
@@ -23,6 +23,7 @@ export interface BrowseParams {
   deity?: string;
   tradition?: string;
   festival?: string;
+  collection?: Partial<Record<CollectionKey, string>>;
   map?: boolean;
   bbox?: string;
   /** Ask for facet counts too. They cost more and have their own request budget. */
@@ -58,6 +59,9 @@ export interface BrowseFacets {
   period: { value: PeriodKey; count: number }[];
   /** Structure classes, parents before children, a parent counting its children. */
   typeTree?: { value: string; label: string; parent: string; count: number }[];
+  collection?: Partial<Record<CollectionKey, { value: string; count: number }[]>>;
+  /** How many record kinds hold results; absent without facets. */
+  kinds?: number;
   related?: Partial<Record<RelationKey, { value: string; name: string; count: number }[]>>;
 }
 

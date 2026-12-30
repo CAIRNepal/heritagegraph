@@ -16,7 +16,7 @@ import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES } from "@/lib/config";
 import { placeWithin } from "@/lib/countries";
 import { isHeritageCategory, type HeritageCategory } from "@/lib/heritage-record";
-import { RELATION_KEYS } from "@/lib/catalog-api";
+import { RELATION_KEYS, collectionKeys } from "@/lib/catalog-api";
 import { buildExploreHref, clearedFilters, parseExploreParams, relationFilters, MAX_PAGE } from "@/lib/explore-params";
 import type { BrowseResult } from "@/lib/record-source";
 import { recordSource } from "@/lib/record-source-instance";
@@ -61,10 +61,18 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       type: params.type,
       period: params.period,
       country: params.country,
+      collection: params.collection,
       facets: true,
     };
     try {
-      result = await recordSource.browse(query);
+      try {
+        result = await recordSource.browse(query);
+      } catch (e) {
+        // Only a list of one kind is numbered past the window; show the last page every list has.
+        if (!(e instanceof CatalogUnavailableError && e.status === 400 && params.page > MAX_PAGE)) throw e;
+        params.page = query.page = MAX_PAGE;
+        result = await recordSource.browse(query);
+      }
       const countries = result.map?.countries ?? [];
       if (onMap && !area && countries.length > 1) {
         area = countries[0].bbox;
@@ -99,7 +107,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const filterCount = activeFilterCount(params);
   // Paging returns to the top of the list, not of the page.
   const pageHref = (page: number) => `${buildExploreHref({ ...params, page })}#results`;
-  const pages = result ? Math.min(result.totalPages, MAX_PAGE) : 1;
+  // Pages past the window exist only for a list of one kind.
+  const reachesAll = result && (result.page > MAX_PAGE || (Boolean(params.category) && result.facets.kinds === 1));
+  const pages = result ? (reachesAll ? result.totalPages : Math.min(result.totalPages, MAX_PAGE)) : 1;
   const from = result ? (result.page - 1) * PAGE_SIZE + 1 : 0;
   const range = result && (
     <>
@@ -133,6 +143,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           {params.period && <input type="hidden" name="period" value={params.period} />}
           {params.country && <input type="hidden" name="country" value={params.country} />}
           {RELATION_KEYS.map((key) => params[key] && <input key={key} type="hidden" name={key} value={params[key]} />)}
+          {collectionKeys(params.category).map(
+            (key) => params.collection?.[key] && <input key={key} type="hidden" name={key} value={params.collection[key]} />,
+          )}
           {params.view && <input type="hidden" name="view" value={params.view} />}
           </ExploreSearchField>
           <button type="submit" className="label-caps flex items-center gap-2 bg-primary-fill px-5 text-primary-fill-foreground">
@@ -345,7 +358,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
               <div className="mt-8 flex flex-col gap-3">
                 <PageLinks page={result.page} pages={pages} href={pageHref} />
-                {result.totalPages > MAX_PAGE && (
+                {result.totalPages > pages && (
                   <p className="max-w-prose text-sm text-muted-foreground">
                     <T k="explore.results.capped" values={{ count: MAX_PAGE * PAGE_SIZE }} />
                   </p>
