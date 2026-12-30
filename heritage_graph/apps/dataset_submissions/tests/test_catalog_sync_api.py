@@ -280,7 +280,7 @@ class CatalogSyncApiTests(APITestCase):
         source = rec["sources"][0]
         self.assertEqual(source["name"], "Bhaktapur inventory")
         self.assertIn("Bhaktapur Museum", source["citation"])
-        self.assertIn(data["id"], source["citation"])
+        self.assertNotIn(data["id"], source["citation"])  # it is in the source's id
         self.assertIn("CC BY 4.0", rec["license"])
         self.assertNotIn("CAIR-Nepal", rec["license"])
 
@@ -311,17 +311,17 @@ class CatalogSyncApiTests(APITestCase):
         self.assertEqual(Deity.objects.count() + Monument.objects.count(), 0)
 
     def test_second_dataset_with_same_iris_updates_rows_without_duplicates(self):
-        self.publish(SAMPLE)
+        self.publish(SAMPLE, title="Inventory")  # a newer version renames
         ids = set(LodExternalIdentity.objects.values_list("id", flat=True))
         edges = HeritageAssertion.objects.count()
         self.assertEqual(edges, 2)
         renamed = SAMPLE.replace(b'"Bhairava"@en', b'"Bhairav"@en')
-        self.publish(renamed, title="Second inventory")
+        self.publish(renamed, title="Inventory")
         self.assertEqual(self.records(page_size=60)["total"], 4)
         self.assertEqual(set(LodExternalIdentity.objects.values_list("id", flat=True)), ids)
         self.assertEqual(HeritageAssertion.objects.count(), edges)
         rec = self.record_named("Bhairav")
-        self.assertEqual(rec["sources"][0]["name"], "Second inventory")
+        self.assertEqual(rec["sources"][0]["name"], "Inventory")
 
     def test_failed_sync_rolls_back_and_retry_creates_no_duplicates(self):
         sid = self.upload(SAMPLE)
@@ -429,7 +429,7 @@ class CatalogSyncApiTests(APITestCase):
         first = self.publish(SAMPLE)
         self.unpublish(first)
         self.assertEqual(self.statuses(), ["superseded", "superseded"])
-        second = self.publish(SAMPLE, title="Corrected inventory")
+        second = self.publish(SAMPLE, title="Corrected inventory", resubmission_of=first["id"])
         self.assertEqual(self.statuses(), ["accepted", "accepted"])
         marker = f"dataset:{second['id']}"
         self.assertEqual(
@@ -475,9 +475,10 @@ class CatalogSyncApiTests(APITestCase):
             + '    rdfs:label "Test placed temple"@en ;\n'
             + f"    crm:P55_has_current_location <{R}/location/{square.pk}> .\n"
         ).encode()
-        self.unpublish(self.publish(ttl))
+        first = self.publish(ttl)
+        self.unpublish(first)
         self.assertEqual(self.statuses(), ["superseded"])
-        self.publish(ttl, title="Corrected inventory")
+        self.publish(ttl, title="Corrected inventory", resubmission_of=first["id"])
         self.assertEqual(self.statuses(), ["accepted"])
 
     def test_a_link_a_curator_retired_stays_retired(self):

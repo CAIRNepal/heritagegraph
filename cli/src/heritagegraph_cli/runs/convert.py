@@ -162,7 +162,11 @@ def _source_citations(graph, subject) -> list[str]:
     rdflib = rdflib_module()
     hg, label = rdflib.Namespace(PLATFORM_HG), rdflib.RDFS.label
     lines = []
-    for node in sorted(graph.objects(subject, hg.mentionedInSource), key=str):
+    named = set(graph.objects(subject, hg.mentionedInSource))
+    # Where a claim about the record was taken from is a source of the record too.
+    for claim in graph.subjects(hg.assertsAbout, subject):
+        named |= set(graph.objects(claim, rdflib.URIRef("http://www.w3.org/ns/prov#wasDerivedFrom")))
+    for node in sorted(named, key=str):
         parts = [_first_text(graph, node, label)]
         publisher = next(graph.objects(node, hg.sourcePublisher), None)
         if publisher is not None:
@@ -172,6 +176,9 @@ def _source_citations(graph, subject) -> list[str]:
         )
         if retrieved:
             parts.append(f"retrieved {retrieved[:10]}")
+        citation = _first_text(graph, node, hg.sourceCitation)
+        if citation and citation != parts[0] and node not in set(graph.objects(subject, hg.mentionedInSource)):
+            parts.insert(1, citation)
         parts.append(_first_text(graph, node, hg.sourceUrl))
         line = ". ".join(p for p in parts if p)
         if not line and isinstance(node, rdflib.URIRef):
@@ -459,10 +466,14 @@ def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter, lat
             for actor in objects(name, production):
                 if late:
                     continue
+                # Said to be the scribe only where the graph says so.
+                said = [str(o) for o in graph.objects(actor, URIRef(CRM + "P3_has_note"))]
+                scribe = name.startswith(CRM) and any(t.startswith("Scribe as named") for t in said)
                 if actor in mapping:
-                    add(name, mapping[actor])
+                    add(DATASET_NS + "scribe" if scribe else name, mapping[actor])
                 elif words(actor):
                     opening = "Carried out by" if name.startswith(CRM) else "Commissioned by"
+                    opening = "Scribe" if scribe else opening
                     note(f"{opening}: {words(actor)}")
     edtf, wording, alternatives = _time_spans(graph, spans)
     created = [

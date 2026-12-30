@@ -71,5 +71,11 @@ class TooManyTriples(SubmissionValidationError):
     code = "too_many_triples"
 
 
+class PrivateContent(SubmissionValidationError):
+    """The file holds Kumari records or properties: nothing of it is accepted."""
+
+    code = "private_content"
+
+
 class ValidationTimeout(SubmissionValidationError):
     code = "validation_timeout"

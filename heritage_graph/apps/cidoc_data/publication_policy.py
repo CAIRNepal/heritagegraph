@@ -145,6 +145,64 @@ def withheld_property_q() -> Q:
     return Q(asserted_property__iregex=_WITHHELD_PATTERN)
 
 
+def has_private_content(graph) -> bool:
+    """True when a file holds a private class or a withheld property of ours."""
+    bases = ("https://cair-nepal.org/heritagegraph/", "https://w3id.org/heritagegraph/")
+    if private_file_subjects(graph):
+        return True
+    return any(
+        str(p).startswith(bases) and is_withheld_property(str(p))
+        for p in set(graph.predicates())
+    )
+
+
+#: A person a manuscript of this year or later names may be living.
+LIVING_FROM = 1945
+
+
+def without_living_people(graph):
+    """``graph`` without the links manuscripts dated 1945 or later make to people.
+
+    A person the file names only through such links is left out too. Returns
+    ``graph`` itself when there is nothing to remove.
+    """
+    from rdflib import Graph, URIRef
+    from rdflib.namespace import RDF
+
+    crm = "http://www.cidoc-crm.org/cidoc-crm/"
+    ontologies = ("https://cair-nepal.org/heritagegraph/", "https://w3id.org/heritagegraph/")
+    created = URIRef("http://purl.org/dc/terms/created")
+    late = {
+        subject
+        for subject, value in graph.subject_objects(created)
+        if "/resource/manuscript/" in str(subject)
+        and any(int(year) >= LIVING_FROM for year in re.findall(r"\d{4}", str(value)))
+    }
+    if not late:
+        return graph
+    people = set(graph.subjects(RDF.type, URIRef(crm + "E21_Person")))
+    links = {URIRef(crm + "P14_carried_out_by"), URIRef(crm + "P129_is_about")}
+    links |= {URIRef(base + name) for base in ontologies for name in ("commissionedBy", "dataset/scribe")}
+    dropped = {
+        (s, p, o)
+        for s in late
+        for p, o in graph.predicate_objects(s)
+        if p in links and (o in people or "/resource/person/" in str(o))
+    }
+    if not dropped:
+        return graph
+    only_late = {
+        person
+        for _s, _p, person in dropped
+        if all((s, p, person) in dropped for s, p in graph.subject_predicates(person))
+    }
+    kept = Graph()
+    for triple in graph:
+        if triple not in dropped and triple[0] not in only_late:
+            kept.add(triple)
+    return kept
+
+
 def has_publishable_label(instance: Any) -> bool:
     """True when a row carries a name that can identify it to a reader.
 

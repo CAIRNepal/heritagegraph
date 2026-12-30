@@ -9,6 +9,7 @@ Run:
     PYTHONUTF8=1 python manage.py test apps.dataset_submissions.tests.test_unpublish_command
 """
 
+import importlib
 import shutil
 import tempfile
 from io import StringIO
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from apps.cidoc_data.models import Deity, HeritageAssertion
 from apps.heritage_data import contributor_terms
+from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.cache import cache
@@ -25,7 +27,7 @@ from django.test import override_settings
 from rest_framework.test import APIClient, APITestCase
 
 from apps.dataset_submissions.importer import graph_iri_for, provenance_graph_iri
-from apps.dataset_submissions.models import DatasetCreatedRow, DatasetSubmission, DatasetSubmissionEvent
+from apps.dataset_submissions.models import DatasetCreatedRow, DatasetRowState, DatasetRowSupport, DatasetSubmission, DatasetSubmissionEvent
 from .test_import_api import count_graph
 from .test_upload_api import CC_BY, URL
 
@@ -123,7 +125,7 @@ class UnpublishDatasetCommandTests(APITestCase):
         sid = self.publish(ttl.encode())
         self.assertEqual(self.names(), {"New name", "Fresh deity"})
         self.run_cmd(sid, "--yes")
-        self.assertEqual(self.names(), {"New name"})
+        self.assertEqual(self.names(), {"Old name"})  # the dataset's text goes with it
         existing.refresh_from_db()
         self.assertEqual(existing.status, "accepted")
 
@@ -165,6 +167,12 @@ class UnpublishDatasetCommandTests(APITestCase):
     def test_submission_imported_before_tracking_leaves_rows_alone(self):
         sid = self.publish(SAMPLE)
         DatasetCreatedRow.objects.all().delete()  # as if imported before #163
+        DatasetRowSupport.objects.all().delete()
+        DatasetRowState.objects.all().delete()
+        backfill = importlib.import_module(
+            "apps.dataset_submissions.migrations.0009_backfill_row_support"
+        )
+        backfill.backfill(django_apps, None)
         self.run_cmd(sid, "--yes")
         self.assertEqual(self.names(), SAMPLE_NAMES)
         sub = DatasetSubmission.objects.get(pk=sid)

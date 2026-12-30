@@ -5,9 +5,10 @@ Contributors ask through a withdrawal request; this is the operator's direct rou
     python manage.py unpublish_dataset <submission_uuid> --dry-run
     python manage.py unpublish_dataset <submission_uuid> --yes
 
-Drops the submission's named graph and provenance graph, takes the catalog rows
-that this submission CREATED (tracked in ``DatasetCreatedRow``) out of the
-published state, and withdraws the relation assertions it contributed. The
+Drops the submission's named graph and provenance graph, takes this dataset's
+statements off the catalog rows it supports (``DatasetRowSupport``; a row it
+created that no other dataset states leaves the published state), and withdraws
+the relation assertions it contributed. The
 submission, its file and its events are untouched. Safe to run twice.
 """
 
@@ -48,6 +49,11 @@ class Command(BaseCommand):
             self.stdout.write(f"{verb} drop graph {g}")
         for r in found["rows"]:
             self.stdout.write(f"{verb} unpublish {type(r).__name__} {r.pk}: {r.name}")
+        if found["kept_rows"]:
+            self.stdout.write(
+                f"{len(found['kept_rows'])} catalog rows stay: another dataset states them "
+                "or they were a curator's own."
+            )
         if found["kept_edges"]:
             self.stdout.write(
                 f"{len(found['kept_edges'])} assertions stay: another dataset states them."

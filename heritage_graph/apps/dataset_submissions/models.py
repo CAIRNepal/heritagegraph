@@ -224,6 +224,68 @@ class DatasetAssertionSupport(models.Model):
         ]
 
 
+class DatasetRowSupport(models.Model):
+    """A dataset states the record a catalog row holds, and what it says of it.
+
+    The row is composed from every live support (``row_support``), so withdrawing
+    one dataset does not take the record from another.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="row_supports"
+    )
+    content_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.CASCADE)
+    object_id = models.CharField(max_length=64)
+    #: Name, fields, labels, citation and country as the file gives them. Null for a
+    #: support older than this table: read from the stored file when first needed.
+    facts = models.JSONField(null=True, blank=True)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_row_support"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["submission", "content_type", "object_id"],
+                name="uniq_dataset_row_support",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["content_type", "object_id"], name="ds_row_support_row")
+        ]
+
+
+class DatasetRowState(models.Model):
+    """What imports have done to one catalog row."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    content_type = models.ForeignKey("contenttypes.ContentType", on_delete=models.CASCADE)
+    object_id = models.CharField(max_length=64)
+    dataset_created = models.BooleanField(default=False)
+    #: A curator's row as it was before the first dataset wrote to it.
+    original = models.JSONField(null=True, blank=True)
+    #: Columns as the last import left them; a different value is a curator's edit.
+    written = models.JSONField(null=True, blank=True)
+    #: The withdrawal that unpublished the row. Only a correction of it republishes.
+    withdrawn_by = models.ForeignKey(
+        DatasetSubmission, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_row_state"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["content_type", "object_id"], name="uniq_dataset_row_state"
+            )
+        ]
+
+
 class WithdrawalStatus(models.TextChoices):
     PENDING = "pending", "Waiting"
     APPROVED = "approved", "Withdrawn"

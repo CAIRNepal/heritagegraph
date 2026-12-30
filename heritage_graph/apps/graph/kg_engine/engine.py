@@ -128,8 +128,10 @@ def without_private_triples(graph: Graph) -> Graph:
         PRIVATE_CLASS_NAMES,
         is_withheld_property,
         private_file_subjects,
+        without_living_people,
     )
 
+    graph = without_living_people(graph)
     private = {URIRef(iri) for iri in private_resource_iris()}
     # By path as well, so what is left out does not tell an uploader which ids exist.
     prefixes = private_resource_prefixes()

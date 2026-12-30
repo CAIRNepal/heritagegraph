@@ -215,7 +215,31 @@ def build_signals(entity, ctx: PageContext):
     return {"items": items} if items else None
 
 
+#: Kinds whose columns are not ontology slots, so no pagemap can list them: their
+#: facts are the ones the public catalog shows.
+CATALOG_FACT_DOMAINS = ("object", "manuscript", "document")
+
+
+def _catalog_facts(entity, domain: str):
+    from apps.cidoc_data import public_catalog as cat
+
+    kind = cat.KIND_BY_KEY[domain]
+    field_of = {label: field for field, label in kind.facts}
+    items = [
+        {
+            "field": field_of[fact["label"]],
+            "label": fact["label"],
+            "value": fact["value"],
+            "display": fact["value"],
+        }
+        for fact in cat.facts(kind, entity)
+    ]
+    return {"items": items} if items else None
+
+
 def build_facts(entity, ctx: PageContext):
+    if ctx.registry_key in CATALOG_FACT_DOMAINS and not ctx.pagemap.get("facts"):
+        return _catalog_facts(entity, ctx.registry_key)
     items = []
     for fact in ctx.pagemap.get("facts") or []:
         found = slot_value(entity, fact["field"])

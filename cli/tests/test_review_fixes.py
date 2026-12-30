@@ -122,3 +122,28 @@ def test_person_links_of_late_manuscripts_are_left_out():
     text = graph.serialize(format="nt")
     assert "Zlate" not in text
     assert text.count("P14_carried_out_by") == 1
+
+
+def test_the_source_a_claim_was_taken_from_is_a_source_of_the_record():
+    graph, _report = run(
+        'ex:g a hg:Guthi ; rdfs:label "Test Guthi" .\n'
+        "ex:a1 hg:assertsAbout ex:g ; <http://www.w3.org/ns/prov#wasDerivedFrom> ex:s1 .\n"
+        'ex:s1 a hg:DataSource ; rdfs:label "Test Survey 1999" ; hg:sourceCitation "Test Survey 1999" ;\n'
+        ' hg:sourceUrl "https://example.org/survey" .\n'
+    )
+    sources = [str(o) for s, p, o in graph if str(p).endswith("terms/source")]
+    assert sources == ["Test Survey 1999. https://example.org/survey"]
+
+
+def test_only_a_person_the_graph_calls_the_scribe_is_linked_as_scribe():
+    body = "".join(
+        f'ex:m{i} a {E22} ; rdfs:label "Test Ms {i}" ; crm:P2_has_type <https://example.org/type/object/manuscript> ;\n'
+        f" crm:P108i_was_produced_by ex:m{i}p .\n"
+        f"ex:m{i}p a crm:E12_Production ; crm:P14_carried_out_by ex:p{i} .\n"
+        f'ex:p{i} a crm:E21_Person ; rdfs:label "Test Person {i}" .\n'
+        for i in (1, 2)
+    )
+    body += 'ex:p1 crm:P3_has_note "Scribe as named in the catalogue entry."@en .\n'
+    graph, _report = run(body)
+    links = sorted(str(p).rsplit("/", 1)[-1] for s, p, o in graph if "/resource/person/" in str(o))
+    assert links == ["P14_carried_out_by", "scribe"]

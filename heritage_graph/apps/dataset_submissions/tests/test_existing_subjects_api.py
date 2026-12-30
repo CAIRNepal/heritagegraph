@@ -58,13 +58,13 @@ class ExistingSubjectsApiTests(APITestCase):
             contributor_terms.accept(u)
         self.n = 0
 
-    def upload(self, ttl: bytes):
+    def upload(self, ttl: bytes, title=None):
         self.n += 1
         self.client.force_authenticate(self.user)
         r = self.client.post(
             URL,
             {
-                "title": f"Dataset {self.n}",
+                "title": title or f"Dataset {self.n}",
                 "institution": "Museum",
                 "licence": CC_BY,
                 "file": SimpleUploadedFile("d.ttl", ttl + f"\n# {self.n}\n".encode()),
@@ -120,11 +120,11 @@ class ExistingSubjectsApiTests(APITestCase):
         self.assertEqual(existing.name, "New name")
 
     def test_iri_in_another_submissions_graph_warns_then_updates_not_duplicates(self):
-        a = self.upload(deity("shared", "Shared v1"))
+        a = self.upload(deity("shared", "Shared v1"), title="Shared list")
         self.assertEqual(self.approve(a["id"]).data["status"], "IMPORTED")
         row = Deity.objects.get()
 
-        b = self.upload(deity("shared", "Shared v2"))
+        b = self.upload(deity("shared", "Shared v2"), title="Shared list")  # a newer version
         found = b["validation_report"]["existing_subjects"]
         sources = {(e["subject"], e["source"]) for e in found}
         # A's import also created the catalog row, so both sources report it.

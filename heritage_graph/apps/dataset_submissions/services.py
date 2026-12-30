@@ -18,6 +18,7 @@ from django.db import IntegrityError, transaction
 from . import importer, storage
 from .exceptions import (
     DuplicateSubmission,
+    PrivateContent,
     SubmissionValidationError,
     TransitionConflict,
 )
@@ -148,6 +149,15 @@ def _fail(submission: DatasetSubmission, message: str) -> DatasetSubmission:
     )
 
 
+def _discard_files(submission: DatasetSubmission) -> None:
+    """Keep nothing of a file that must not be held."""
+    storage.delete_original(submission.storage_key)
+    for attached in submission.attachments.values():
+        storage.delete_original(attached["storage_key"])
+    submission.attachments = {}
+    DatasetSubmission.objects.filter(pk=submission.pk).update(attachments={})
+
+
 def _attempts(submission: DatasetSubmission) -> int:
     return DatasetSubmissionEvent.objects.filter(
         submission=submission, to_status=S.SUBMITTED, note=ATTEMPT_NOTE
@@ -180,6 +190,8 @@ def validate_one(submission: DatasetSubmission) -> DatasetSubmission:
             submission, data, budget=settings.DATASET_BACKGROUND_TIMEOUT_SECONDS
         )
     except SubmissionValidationError as exc:  # not Turtle, too many triples, too slow
+        if isinstance(exc, PrivateContent):
+            _discard_files(submission)
         return _fail(submission, exc.message)
 
 

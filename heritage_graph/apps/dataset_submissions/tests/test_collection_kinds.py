@@ -163,20 +163,6 @@ class CollectionKindTests(APITestCase):
         record = self.anon.get(f"{PUBLIC}hg-object-{row.pk}/").json()
         self.assertEqual(record["licence"]["name"], "CC BY 4.0")
 
-    def test_kumari_records_and_the_people_they_name_are_left_out(self):
-        data = self.publish(
-            ttl(
-                f'<{R}/kumaritenure/t1> a hg:KumariTenure ; rdfs:label "Zprivate tenure" ;\n'
-                f" crm:P14_carried_out_by <{R}/person/zprivate> .\n"
-                f'<{R}/person/zprivate> a crm:E21_Person ; rdfs:label "Zprivate Person"@en .\n'
-                f'<{R}/person/other> a crm:E21_Person ; rdfs:label "Test Other"@en .\n'
-            )
-        )
-        self.assertEqual(data["validation_report"]["private_left_out"]["subjects"], 2)
-        self.assertNotIn("Zprivate", str(data["validation_report"]))
-        self.assertEqual([p.name for p in Person.objects.all()], ["Test Other"])
-        self.assertNotIn("Zprivate", str(self.records(page_size=60)))
-
     def test_the_stated_structure_type_is_kept(self):
         self.publish(
             ttl(

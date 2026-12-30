@@ -14,14 +14,14 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from apps.cidoc_data.publication_policy import private_file_subjects
+from apps.cidoc_data.publication_policy import has_private_content
 from apps.graph.kg_engine.engine import without_private_triples
 from django.conf import settings
 from django.utils import timezone
 from rdflib import BNode, Graph, URIRef
 from rdflib.namespace import RDF, SH
 
-from .exceptions import ValidationTimeout
+from .exceptions import PrivateContent, ValidationTimeout
 from .turtle import count_graph, parse_turtle
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,6 @@ def new_report() -> dict:
         "existing_subjects": [],
         "existing_check": {"ok": True, "error": None},
         "catalog_preview": [],
-        "private_left_out": {"subjects": 0, "reason": ""},
         "generated_at": None,
     }
 
@@ -84,25 +83,15 @@ def left_out_step(ctx: ValidationContext) -> None:
 
 
 PRIVATE_REASON = (
-    "Kumari records and the people they name can identify living children; "
-    "they are not checked, published or loaded."
+    "This file has Kumari records or properties, which can identify living children. "
+    "Nothing in it is accepted."
 )
 
 
 def private_step(ctx: ValidationContext) -> None:
-    """Leave private records, and the people they name, out of every later step.
-
-    Only a count is reported: their addresses and labels may hold names.
-    """
-    private = private_file_subjects(ctx.graph)
-    if not private:
-        return
-    kept = Graph()
-    for s, p, o in ctx.graph:
-        if s not in private and o not in private:
-            kept.add((s, p, o))
-    ctx.graph = kept
-    ctx.report["private_left_out"] = {"subjects": len(private), "reason": PRIVATE_REASON}
+    """Refuse the whole file. No names or addresses are given: they may name a child."""
+    if has_private_content(ctx.graph):
+        raise PrivateContent(PRIVATE_REASON, details={"message": PRIVATE_REASON})
 
 
 def _local_name(iri: str) -> str:
@@ -306,9 +295,9 @@ def catalog_preview_step(ctx: ValidationContext) -> None:
 
 STEPS = [
     parse_step,
+    private_step,
     count_step,
     left_out_step,
-    private_step,
     shacl_step,
     namespace_step,
     existing_subjects_step,

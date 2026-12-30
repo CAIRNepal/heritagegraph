@@ -178,9 +178,10 @@ KINDS: tuple[Kind, ...] = (
         class_iri=HG + "ArchitecturalStructure",
         crm_label="E22 Human-Made Object",
         crm_iri=CRM + "E22_Human-Made_Object",
-        search=("name", "description", "note", "location_name"),
+        search=("name", "alternate_names", "description", "note", "location_name"),
         summary_fields=("description", "note"),
         facts=(
+            ("alternate_names", "Also known as"),
             ("structure_type", "Type"),
             ("architectural_style", "Architectural style"),
             ("construction_date", "Built"),
@@ -199,9 +200,10 @@ KINDS: tuple[Kind, ...] = (
         class_iri=HG + "BuddhistMonument",
         crm_label="E22 Human-Made Object",
         crm_iri=CRM + "E22_Human-Made_Object",
-        search=("name", "description", "note", "location_name"),
+        search=("name", "alternate_names", "description", "note", "location_name"),
         summary_fields=("description", "note"),
         facts=(
+            ("alternate_names", "Also known as"),
             ("monument_type", "Type"),
             ("construction_date", "Built"),
             ("location_name", "Location"),
@@ -377,9 +379,10 @@ KINDS: tuple[Kind, ...] = (
         class_iri=CRM + "E22_Human-Made_Object",
         crm_label="E22 Human-Made Object",
         crm_iri=CRM + "E22_Human-Made_Object",
-        search=("name", "description", "note", "keeper", "accession_number", "location_name"),
+        search=("name", "alternate_names", "description", "note", "keeper", "accession_number", "location_name"),
         summary_fields=("description", "note"),
         facts=(
+            ("alternate_names", "Also known as"),
             ("object_type", "Type"),
             ("date_text", "Date"),
             ("creation_date", "Years"),
@@ -402,9 +405,10 @@ KINDS: tuple[Kind, ...] = (
         class_iri=CRM + "E22_Human-Made_Object",
         crm_label="E22 Human-Made Object",
         crm_iri=CRM + "E22_Human-Made_Object",
-        search=("name", "description", "note", "author_text", "subject_area", "accession_number"),
+        search=("name", "alternate_names", "description", "note", "author_text", "subject_area", "accession_number"),
         summary_fields=("description", "note"),
         facts=(
+            ("alternate_names", "Also known as"),
             ("date_text", "Date"),
             ("creation_date", "Years"),
             ("script", "Script"),
@@ -428,9 +432,10 @@ KINDS: tuple[Kind, ...] = (
         class_iri=CRM + "E73_Information_Object",
         crm_label="E73 Information Object",
         crm_iri=CRM + "E73_Information_Object",
-        search=("name", "description", "note", "authors", "publisher", "identifier"),
+        search=("name", "alternate_names", "description", "note", "authors", "publisher", "identifier"),
         summary_fields=("description", "note"),
         facts=(
+            ("alternate_names", "Also known as"),
             ("document_type", "Type"),
             ("authors", "Authors"),
             ("publication_date", "Date"),
@@ -476,6 +481,7 @@ PREDICATE_LABELS: dict[str, tuple[str, str]] = {
     "bounds_tenure": ("Begins or ends tenure", "Tenure begun or ended by"),
     "carried_out_activity": ("Performed", "Performed by"),
     "carried_out_by": ("Carried out by", "Carried out"),
+    "scribe": ("Scribe", "Scribe of"),
     "confers_role": ("Confers the role", "Role conferred by"),
     "consecrated_by_event": ("Consecrated by", "Consecrated"),
     "consecrated_object": ("Consecrates", "Consecrated in"),
@@ -878,6 +884,8 @@ def type_of(kind: Kind, obj: Any) -> str:
     if not field or not kind.states(obj, field):
         return ""
     value = _text(getattr(obj, field, ""))
+    if field == "guthi_type" and value:
+        value = type_label(value)  # "TempleGuthi" reads "Temple Guthi", as in the facts
     return "" if value == UNSPECIFIED else value
 
 
@@ -2151,6 +2159,11 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
         external["wikipedia"] = wikipedia_url(dbpedia)
     links = relation_links(kind, obj)
     events, events_total = events_for(kind, obj)
+    from apps.dataset_submissions.row_support import stated_apart
+
+    other_sources, also_stated = stated_apart(obj)
+    sources = sources_for(obj)
+    sources += [s for s in other_sources if all(s["id"] != o["id"] for o in sources)]
     return {
         **base,
         "translations": translations_of(obj),
@@ -2165,7 +2178,9 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
         # Productions, consecrations, enshrinements and custody transfers.
         "events": events,
         "events_total": events_total,
-        "sources": sources_for(obj),
+        "sources": sources,
+        # What other datasets say of this record, each under its own licence.
+        "also_stated": also_stated,
         "field_provenance": field_provenance(obj),
         "ontology": {
             "class_label": kind.class_label,

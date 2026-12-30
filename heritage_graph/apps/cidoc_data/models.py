@@ -555,6 +555,7 @@ class ArchitecturalStructure(MetaData):
 
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=200)
+    alternate_names = models.TextField(blank=True, help_text="Separated by semicolons")
     structure_type = models.CharField(max_length=30, choices=STRUCTURE_TYPE_CHOICES)
     architectural_style = models.CharField(
         max_length=30, choices=ARCHITECTURAL_STYLE_CHOICES, blank=True
@@ -777,6 +778,7 @@ class Monument(MetaData):
 
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=200)
+    alternate_names = models.TextField(blank=True, help_text="Separated by semicolons")
     monument_type = models.CharField(max_length=30, blank=True)
     construction_date = models.CharField(max_length=100, blank=True)
     location_name = models.CharField(max_length=200, blank=True)
@@ -819,6 +821,7 @@ class HeritageObject(MetaData):
 
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=500)
+    alternate_names = models.TextField(blank=True, help_text="Separated by semicolons")
     object_type = models.CharField(max_length=300, blank=True)
     creation_date = models.CharField(
         max_length=100, blank=True, help_text="EDTF, only for Common Era dates"
@@ -848,6 +851,7 @@ class Manuscript(MetaData):
 
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=500)
+    alternate_names = models.TextField(blank=True, help_text="Separated by semicolons")
     creation_date = models.CharField(
         max_length=100, blank=True, help_text="EDTF, only for Common Era dates"
     )
@@ -888,6 +892,7 @@ class Document(MetaData):
 
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=500)
+    alternate_names = models.TextField(blank=True, help_text="Separated by semicolons")
     document_type = models.CharField(max_length=300, blank=True)
     authors = models.TextField(blank=True)
     publication_date = models.CharField(

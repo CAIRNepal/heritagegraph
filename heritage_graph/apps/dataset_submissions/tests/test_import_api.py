@@ -142,7 +142,7 @@ class ImportApiTests(APITestCase):
 
     # --- never published ---------------------------------------------------
 
-    def test_withheld_claims_and_private_records_are_not_loaded(self):
+    def test_a_link_to_a_private_record_is_not_loaded(self):
         tenure = KumariTenure.objects.create(name="Test Private Tenure", status="accepted")
         private = resource_uri_for_instance(tenure)
         r = "https://cair-nepal.org/heritagegraph/resource"
@@ -152,14 +152,9 @@ class ImportApiTests(APITestCase):
 @prefix hg: <{hg}> .
 <{r}/monument/1> a hg:ArchitecturalStructure ;
     rdfs:label "Test Temple" ;
-    hg:residence_structure <{r}/monument/2> ;
-    hg:embodiedDeity <{r}/deity/1> ;
     rdfs:seeAlso <{private}> .
-<{r}/person/1> a <http://www.cidoc-crm.org/cidoc-crm/E21_Person>, hg:KumariTenure ;
-    rdfs:label "Test Tenure In File" .
 <{r}/monument/2> a hg:ArchitecturalStructure ;
-    rdfs:label "Test House" ;
-    rdfs:seeAlso <{r}/person/1> .
+    rdfs:label "Test House" .
 """.encode()
         self.client.force_authenticate(self.user)
         response = self.client.post(

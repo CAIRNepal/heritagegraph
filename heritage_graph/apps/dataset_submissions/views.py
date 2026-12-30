@@ -153,14 +153,19 @@ class DatasetSubmissionViewSet(
             )
         if previous.contributor_id != user.id:
             raise PermissionDenied("You can only correct your own submissions.")
-        if previous.status not in (
+        unpublished = (
+            previous.status == SubmissionStatus.IMPORTED
+            and previous.row_supports.exists()
+            and not previous.row_supports.filter(withdrawn_at__isnull=True).exists()
+        )
+        if not unpublished and previous.status not in (
             SubmissionStatus.VALIDATION_FAILED,
             SubmissionStatus.CHANGES_REQUESTED,
             SubmissionStatus.REJECTED,
         ):
             raise TransitionConflict(
-                "Only a submission that failed validation, was returned or was rejected "
-                "can be corrected.",
+                "Only a submission that failed validation, was returned, was rejected or "
+                "was withdrawn can be corrected.",
                 details={"status": previous.status},
             )
         return previous

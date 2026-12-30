@@ -30,7 +30,10 @@ from apps.cidoc_data.models import (
     Location,
     LodExternalIdentity,
 )
-from apps.cidoc_data.publication_policy import private_file_subjects
+from apps.cidoc_data.publication_policy import (
+    private_file_subjects,
+    without_living_people,
+)
 from apps.search.signals import batched_reindex
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
@@ -38,8 +41,14 @@ from django.utils import timezone
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
-from . import storage
-from .models import DatasetAssertionSupport, DatasetCreatedRow, DatasetSubmission
+from . import row_support, storage
+from .models import (
+    DatasetAssertionSupport,
+    DatasetCreatedRow,
+    DatasetRowState,
+    DatasetRowSupport,
+    DatasetSubmission,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +61,10 @@ CHUNK_SIZE = 500  # records looked up and written together
 DCTERMS_SPATIAL = "http://purl.org/dc/terms/spatial"
 DCTERMS_CREATED = "http://purl.org/dc/terms/created"
 DCTERMS_SOURCE = URIRef("http://purl.org/dc/terms/source")
+ALT_LABEL = URIRef("http://www.w3.org/2004/02/skos/core#altLabel")
+# Where a record's other names go: the first of these columns its model has.
+ALIAS_COLUMNS = ("aliases", "alternate_names")
+REPORTED = 200  # entries of each list kept in the import report
 # The language a country's records are usually named in, tried when there is no English or
 # Nepali label, so a title is not picked alphabetically across many languages.
 FALLBACK_LANGUAGES = ("tr",)
@@ -168,6 +181,8 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
 }
 #: ``crm:P3_has_note`` openings that fill a column instead of the note.
 NOTE_COLUMNS: dict[str, tuple[tuple[str, str], ...]] = {
+    "guthi": (("Place: ", "location"),),
+    "festival": (("Places: ", "location_name"),),
     "object": (
         ("Medium: ", "material"),
         ("Material, as catalogued: ", "material"),
@@ -191,6 +206,24 @@ NOTE_COLUMNS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
 }
 LANGUAGE_NAMES = {
+    "ca": "Catalan",
+    "ce": "Chechen",
+    "da": "Danish",
+    "eo": "Esperanto",
+    "gl": "Galician",
+    "gu": "Gujarati",
+    "hr": "Croatian",
+    "hu": "Hungarian",
+    "id": "Indonesian",
+    "ko": "Korean",
+    "lv": "Latvian",
+    "mr": "Marathi",
+    "no": "Norwegian",
+    "pl": "Polish",
+    "pt": "Portuguese",
+    "sv": "Swedish",
+    "th": "Thai",
+    "uz": "Uzbek",
     "ar": "Arabic",
     "awa": "Awadhi",
     "bn": "Bengali",
@@ -218,6 +251,7 @@ LANGUAGE_NAMES = {
 #: Links of the collection and document kinds, which the registry has no slot for.
 RECORD_LINKS = {
     CRM + "P14_carried_out_by": "carried_out_by",
+    DATASET_NS + "scribe": "scribe",
     HG + "commissionedBy": "commissioned_by",
     CRM + "P129_is_about": "is_about",
     CRM + "P46i_forms_part_of": "is_component_of",
@@ -245,6 +279,7 @@ class PlannedSubject:
     fields: dict[str, Any]
     warnings: list[str] = field(default_factory=list)
     sources: list[str] = field(default_factory=list)  # where the file says this record came from
+    cut: list[str] = field(default_factory=list)  # columns too short for what the file says
 
 
 @dataclass
@@ -295,9 +330,14 @@ def _model_field(key: str, name: str):
     return cat.KIND_BY_KEY[key].model._meta.get_field(name)
 
 
-def _fit(key: str, name: str, value: str) -> str:
+def _fit(key: str, name: str, value: str, plan: PlannedSubject | None = None) -> str:
     limit = getattr(_model_field(key, name), "max_length", None)
-    return value[:limit] if limit else value
+    if not limit or len(value) <= limit:
+        return value
+    if plan is not None:
+        plan.cut.append(name)
+        plan.warnings.append(f"{plan.iri}: {name} cut to {limit} characters")
+    return value[:limit]
 
 
 def parse_iri(iri: str) -> tuple[str, str] | None:
@@ -342,13 +382,19 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
     if len(name) < 2:
         warnings.append(f"{iri}: no usable label; not published")
         return None
-    plan = PlannedSubject(iri, key, parsed[1], _fit(key, "name", name), labels, {})
+    plan = PlannedSubject(iri, key, parsed[1], "", labels, {})
+    plan.name = _fit(key, "name", name, plan)
+    _plan_aliases(graph, subject, plan, name)
     # A bare address names the item itself, so it goes first and becomes the record's link.
     plan.sources = sorted(
         {str(o).strip() for o in graph.objects(subject, DCTERMS_SOURCE) if str(o).strip()},
         key=lambda line: (not line.startswith("http"), line),
     )
     notes = _literals(graph, subject, P3_NOTE)
+    if notes and key not in ("object", "manuscript", "document"):
+        # Every note in the best language present, not the same text in several.
+        best = _lang_rank(notes[0])[0]
+        notes = [n for n in notes if _lang_rank(n)[0] == best]
     if key in NOTE_COLUMNS:
         for predicate, fname, mode in FIELD_MAP[key]:
             value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
@@ -357,16 +403,27 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
         _plan_notes(plan, notes)
         return plan
     if notes:
-        # Every note in the best language present: a file often splits address and description.
-        best = _lang_rank(notes[0])[0]
-        plan.fields[NOTE_FIELD.get(key, "note")] = "\n\n".join(
-            str(n).strip() for n in notes if _lang_rank(n)[0] == best
-        )
+        # A file often splits address and description over several notes.
+        plan.fields[NOTE_FIELD.get(key, "note")] = "\n\n".join(str(n).strip() for n in notes)
     for predicate, fname, mode in FIELD_MAP.get(key, ()):
         value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
         if value:
             plan.fields[fname] = value
     return plan
+
+
+def _plan_aliases(graph, subject, plan: PlannedSubject, name: str) -> None:
+    """``skos:altLabel``: the other names the record is known by."""
+    names = [str(o).strip() for o in _literals(graph, subject, ALT_LABEL)]
+    names = [n for n in dict.fromkeys(names) if n and n.casefold() != name.casefold()]
+    if not names:
+        return
+    have = {f.name for f in cat.KIND_BY_KEY[plan.key].model._meta.concrete_fields}
+    column = next((c for c in ALIAS_COLUMNS if c in have), None)
+    if column is None:
+        plan.warnings.append(f"{plan.iri}: other names are not kept for this kind of record")
+        return
+    plan.fields[column] = _fit(plan.key, column, "; ".join(names), plan)
 
 
 def _plan_notes(plan: PlannedSubject, notes: list[Literal]) -> None:
@@ -394,7 +451,7 @@ def _plan_notes(plan: PlannedSubject, notes: list[Literal]) -> None:
         else:
             kept.append(text)
     for fname, values in columns.items():
-        plan.fields[fname] = _fit(plan.key, fname, "; ".join(values))
+        plan.fields[fname] = _fit(plan.key, fname, "; ".join(values), plan)
     if kept:
         plan.fields["note"] = "\n\n".join(kept)
 
@@ -413,7 +470,7 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
         if mode == "languages":
             values = [LANGUAGE_NAMES.get(v.lower(), v) for v in values]
         text = "; ".join(dict.fromkeys(v for v in values if v))
-        return _fit(key, fname, text) if text else None
+        return _fit(key, fname, text, plan) if text else None
     first = objects[0]
     if mode == "iri_label" and isinstance(first, URIRef):
         labels = _labels(graph, first)
@@ -446,12 +503,13 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
         if text not in allowed:
             plan.warnings.append(f"{plan.iri}: '{text}' is not a valid {fname}; skipped")
             return None
-    return _fit(key, fname, text)
+    return _fit(key, fname, text, plan)
 
 
 def plan_catalog(graph: Graph) -> CatalogPlan:
     """Which subjects of ``graph`` become catalog rows, and with what field values."""
     plan = CatalogPlan()
+    graph = without_living_people(graph)
     private = private_file_subjects(graph)
     subjects = {s for s in graph.subjects() if isinstance(s, URIRef)} - private
     for subject in sorted(subjects, key=str):
@@ -556,9 +614,8 @@ def find_location(graph: Graph, iri: str):
 
 def citation_for(submission: DatasetSubmission) -> str:
     return (
-        f"{submission.title}. {submission.institution}. "
-        f"Licence: {cat.licence_label(submission.licence)} ({submission.licence}). "
-        f"HeritageGraph dataset submission {submission.id}."
+        f"{row_support.dataset_title(submission)}. {submission.institution}. "
+        f"Licence: {cat.licence_label(submission.licence)} ({submission.licence})."
     )
 
 
@@ -569,9 +626,11 @@ def ensure_data_source(submission: DatasetSubmission) -> DataSource:
     pid = graph_iri_for(submission)
     contributor = submission.contributor
     values = {
-        "name": submission.title[:300],
-        "source_type": "field_survey",
-        "citation": f"{citation_for(submission)} SHA-256 {submission.sha256}.",
+        # Readers see one name for every part of a split upload. The submission id
+        # is in ``pid`` and the file's checksum on the submission.
+        "name": row_support.dataset_title(submission)[:300],
+        "source_type": "web",
+        "citation": citation_for(submission),
         "license_iri": submission.licence,
         "datacite_publisher": submission.institution[:200],
         # Credit is the institution; a contributor's personal name is never published.
@@ -628,18 +687,22 @@ def _existing_rows(subjects: list[PlannedSubject]) -> tuple[dict, dict]:
     return rows, by_pk
 
 
-def _upsert_rows(subjects: list[PlannedSubject], submission, source) -> dict[str, Any]:
-    """Create or update the rows of ``subjects``; returns ``{iri: row}``.
+def _upsert_rows(
+    subjects: list[PlannedSubject], submission, report: dict
+) -> dict[str, Any]:
+    """Create or update the rows of ``subjects``; returns ``{iri: row}`` of those written.
 
-    Each row is still saved on its own (``save()`` and its signals); only the
-    lookups and the bookkeeping rows are batched.
+    A new row is published. An existing row that is not public is left exactly as
+    it is, unless withdrawing an earlier version of this dataset unpublished it.
+    Each row is saved on its own (``save()`` and its signals).
     """
     existing, by_pk = _existing_rows(subjects)
+    reader = row_support.StoredFacts()
     rows: dict[str, Any] = {}
     created: list[DatasetCreatedRow] = []
     identities: list[LodExternalIdentity] = []
     contributor = submission.contributor.get_username()
-    citation = citation_for(submission)
+    earlier = {s.pk for s in row_support.lineage(submission)[1:]}
     for plan in subjects:
         model = cat.KIND_BY_KEY[plan.key].model
         row = existing[plan.iri]
@@ -647,37 +710,74 @@ def _upsert_rows(subjects: list[PlannedSubject], submission, source) -> dict[str
             # created earlier in this chunk
             row = _pk_match(plan.key, by_pk[model].get(int(plan.token)), plan.labels)
         is_new = row is None
+        facts = row_support.facts_of(plan, submission)
+        others: list = []
         if is_new:
-            values = dict(plan.fields)
-            for fname in REQUIRED_CHOICE_FIELDS:
-                if hasattr(model, fname):
-                    values.setdefault(fname, "Other")
+            values = {f: "Other" for f in REQUIRED_CHOICE_FIELDS if hasattr(model, f)}
             if plan.key == "event":
-                values.setdefault("type", "historical")  # its class says so
-            row = model(name=plan.name, contributor=contributor, **values)
+                values["type"] = "historical"  # its class says so
+            row = model(
+                name=plan.name,
+                contributor=contributor,
+                status="accepted",
+                access_tier="public",
+                **values,
+            )
+            state = DatasetRowState(dataset_created=True, written={})
         else:
-            row.name = plan.name
-            for fname, value in plan.fields.items():
-                setattr(row, fname, value)
-        if plan.labels:
-            row.labels = plan.labels
-        row.status = "accepted"
-        row.access_tier = "public"
-        row.source = source
-        # The dataset is credited by ``source``; the record's own citation names
-        # where it came from.
-        row.source_citation = "\n".join(plan.sources) or citation
-        if submission.country:
-            row.country = submission.country
+            state = row_support.state_of(row)
+            state.written = row_support.written_before(row, state, reader)
+            if row_support.is_public_row(row):
+                state.withdrawn_by = None
+            elif (
+                row.status == row_support.WITHDRAWN_ROW_STATUS
+                and row.access_tier == "public"
+                and state.withdrawn_by_id in earlier
+            ):
+                row.status = "accepted"
+                state.withdrawn_by = None
+                report["restored"].append(plan.iri)
+            else:
+                report["left_alone"].append(plan.iri)
+                logger.warning(
+                    "Dataset submission %s: %s matches a record that is not public; left as it is",
+                    submission.id,
+                    plan.iri,
+                )
+                continue
+            # Only before the first dataset: after that the row holds dataset text.
+            first = not DatasetRowSupport.objects.filter(
+                content_type=_ct(model), object_id=str(row.pk)
+            ).exists()
+            if first and not state.dataset_created and state.original is None:
+                state.original = row_support.snapshot(row, row_support.managed_columns(plan.key))
+            others = [
+                (s.submission, reader.of(s, row))
+                for s in row_support.live_supports(row)
+                if s.submission_id != submission.pk
+            ]
+        composed = row_support.compose([*others, (submission, facts)])
+        kept = row_support.apply(row, state, composed, is_new=is_new)
+        if kept:
+            report["curator_kept"].append({"iri": plan.iri, "fields": kept})
+        if plan.cut:
+            report["cut"].append({"iri": plan.iri, "fields": plan.cut})
         row.save()
+        if is_new:
+            state.content_type, state.object_id = _ct(model), str(row.pk)
+        row_support.remember(row, state)
+        DatasetRowSupport.objects.update_or_create(
+            submission=submission,
+            content_type=_ct(model),
+            object_id=str(row.pk),
+            defaults={"facts": facts, "withdrawn_at": None},
+        )
         rows[plan.iri] = row
         if is_new:
             by_pk[model][row.pk] = row
             created.append(
                 DatasetCreatedRow(
-                    submission=submission,
-                    content_type=_ct(model),
-                    object_id=str(row.pk),
+                    submission=submission, content_type=_ct(model), object_id=str(row.pk)
                 )
             )
             identities.append(
@@ -800,10 +900,12 @@ def _sync_relations(
     """Create the accepted edges between catalog subjects (idempotent). Returns edges seen."""
     slots = _predicate_slots()
     marker = f"dataset:{submission.id}"
-    skipped = {iri for iri in (str(s) for s in graph.subjects() if isinstance(s, URIRef))} - set(rows)
+    skipped = {str(s) for s in graph.subjects() if isinstance(s, URIRef)} - set(rows)
     seen = 0
     for p in plan.subjects:
-        subject_row = rows[p.iri]
+        subject_row = rows.get(p.iri)
+        if subject_row is None:
+            continue  # left alone
         for _s, predicate, obj in graph.triples((URIRef(p.iri), None, None)):
             slot = slots.get((p.key, str(predicate)))
             if slot is None or not isinstance(obj, URIRef):
@@ -838,16 +940,34 @@ def sync_catalog(submission: DatasetSubmission) -> dict[str, int]:
     unknown enum values) are logged. Idempotent: re-running changes nothing.
     """
     graph = Graph().parse(data=storage.read_original(submission.storage_key), format="turtle")
+    graph = without_living_people(graph)
     plan = plan_catalog(graph)
     for warning in plan.warnings:
         logger.warning("Dataset submission %s: %s", submission.id, warning)
     if not plan.subjects:
         return {"rows": 0, "edges": 0}
     source = ensure_data_source(submission)
+    report: dict[str, list] = {"curator_kept": [], "left_alone": [], "restored": [], "cut": []}
     rows: dict[str, Any] = {}
     with batched_reindex():
         for start in range(0, len(plan.subjects), CHUNK_SIZE):
             chunk = plan.subjects[start : start + CHUNK_SIZE]
-            rows.update(_upsert_rows(chunk, submission, source))
+            rows.update(_upsert_rows(chunk, submission, report))
         edges = _sync_relations(graph, plan, rows, submission, source)
+    _record_import(submission, report)
     return {"rows": len(rows), "edges": edges}
+
+
+def _record_import(submission: DatasetSubmission, report: dict[str, list]) -> None:
+    """Say on the submission what the import did not write as the file has it."""
+    submission.validation_report = {
+        **(submission.validation_report or {}),
+        "import_report": {
+            name: {"count": len(found), "items": found[:REPORTED]}
+            for name, found in report.items()
+        },
+    }
+    # Not save(): the status on this object may be older than the row's.
+    DatasetSubmission.objects.filter(pk=submission.pk).update(
+        validation_report=submission.validation_report
+    )

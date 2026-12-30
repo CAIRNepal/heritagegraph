@@ -11,6 +11,7 @@ from apps.cidoc_data.models import HeritageAssertion
 from apps.cidoc_data.publication_policy import is_published_for_rdf
 from apps.graph.kg_engine.store import KnowledgeGraphStore
 
+from . import row_support
 from .catalog_sync import (
     DATASET_MARKER,
     attribute_edge,
@@ -26,7 +27,6 @@ from .models import (
 
 logger = logging.getLogger(__name__)
 
-WITHDRAWN_ROW_STATUS = "draft"  # withheld by publication_policy; curators can re-publish
 WITHDRAWN_EDGE_STATUS = "superseded"
 
 
@@ -34,21 +34,12 @@ class GraphDropFailed(Exception):
     pass
 
 
-def _created_rows(submission):
-    """Rows this submission created and is still the source of (others: leave alone)."""
-    pid = graph_iri_for(submission)
-    for record in submission.created_rows.select_related("content_type"):
-        model = record.content_type.model_class()
-        row = model.objects.filter(pk=record.object_id).select_related("source").first()
-        if row is None or row.source is None or row.source.pid != pid:
-            continue  # gone, or since taken over by another dataset
-        yield row
-
-
 def plan(submission) -> dict:
     """What unpublishing would touch. Changes nothing.
 
-    ``kept_edges`` are links another dataset also states: they stay, under it.
+    ``rows`` leave the public catalog. ``kept_rows`` stay, because another dataset
+    states them or because they were a curator's own. ``kept_edges`` are links
+    another dataset also states.
     """
     edges = list(
         HeritageAssertion.objects.filter(
@@ -61,9 +52,16 @@ def plan(submission) -> dict:
         for edge in edges
         if _other_supports(edge, submission).exists()
     }
+    rows, kept_rows = [], []
+    for row, others, state in row_support.rows_of(submission):
+        if others or not state.dataset_created:
+            kept_rows.append(row)
+        elif is_published_for_rdf(row):
+            rows.append(row)
     return {
         "graphs": [graph_iri_for(submission), provenance_graph_iri(submission)],
-        "rows": [r for r in _created_rows(submission) if is_published_for_rdf(r)],
+        "rows": rows,
+        "kept_rows": kept_rows,
         "edges": [e for e in edges if e.pk not in kept],
         "kept_edges": [e for e in edges if e.pk in kept],
     }
@@ -95,9 +93,7 @@ def unpublish(submission) -> dict:
         if not store.update(f"DROP SILENT GRAPH <{graph}>"):
             raise GraphDropFailed(f"The store could not drop graph {graph}.")
     with transaction.atomic():
-        for row in found["rows"]:
-            row.status = WITHDRAWN_ROW_STATUS
-            row.save()  # post_save removes the entity from graph/public
+        row_support.withdraw(submission)
         for edge in found["edges"]:
             edge.reconciliation_status = WITHDRAWN_EDGE_STATUS
             edge.save()
