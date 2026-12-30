@@ -4,7 +4,9 @@ import { KnowledgeListPage } from '@/components/knowledge/knowledge-list-page';
 export default function ObjectKnowledgePage() {
   return (
     <KnowledgeListPage domain="object">
-      <GenericDataTable config={objectTableConfig} />
+      <div className="hg-iast">
+        <GenericDataTable config={objectTableConfig} />
+      </div>
     </KnowledgeListPage>
   );
 }

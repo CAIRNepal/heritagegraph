@@ -4,7 +4,9 @@ import { KnowledgeListPage } from '@/components/knowledge/knowledge-list-page';
 export default function ManuscriptKnowledgePage() {
   return (
     <KnowledgeListPage domain="manuscript">
-      <GenericDataTable config={manuscriptTableConfig} />
+      <div className="hg-iast">
+        <GenericDataTable config={manuscriptTableConfig} />
+      </div>
     </KnowledgeListPage>
   );
 }
