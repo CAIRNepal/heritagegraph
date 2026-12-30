@@ -106,7 +106,7 @@ Only published records that already have a Wikidata item are matched, through DB
 7. **Only TLS images are surfaced**; an `http://` media URL is dropped by the backend.
 8. **The Monuments category merges two tables** (`ArchitecturalStructure` and `Monument`), which is why local references carry the kind.
 9. **Stale browser data.** "Saved" and "Recently viewed" live in `localStorage`. Entries from before the move to Wikidata ids are silently ignored.
-10. **The sitemap** is generated on demand and cached for a day; it walks the catalog (60 per request) and returns a partial sitemap, not a 500, if the backend is down.
+10. **The sitemap** is generated on demand and cached for a day; it follows the record-id cursor (or walks the catalog on an older backend) and returns a partial sitemap, not a 500, if the backend is down.
 
 ## Local development
 
