@@ -15,7 +15,7 @@ export function PeopleSection({ people }: PeopleSectionProps) {
       {people.map((c) => {
         const body = (
           <>
-            <Poster name={c.name} className="size-16 shrink-0 [border-radius:9999px]" />
+            <Poster name={c.name} category={c.category} className="size-16 shrink-0 [border-radius:9999px]" />
             <span className="min-w-0">
               <span className="block font-serif text-lg leading-5 [overflow-wrap:anywhere] group-hover:underline">
                 {c.name}

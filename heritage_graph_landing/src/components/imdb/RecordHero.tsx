@@ -74,7 +74,8 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
     : catalogued
       ? {
           heading: record.type || record.name,
-          detail: [item?.keeper, record.period, item ? "" : where].filter(Boolean).join(" · ") || undefined,
+          // A date quoted at length from the source belongs in the facts, not on the panel.
+          detail: [item?.keeper, record.period.length <= 40 ? record.period : "", item ? "" : where].filter(Boolean).join(" · ") || undefined,
         }
       : undefined;
 
