@@ -31,6 +31,10 @@ const SUBJECT_TYPE: Readonly<Record<string, string>> = {
   event: "event",
   // The relationship form cannot take an iconographic object as its subject yet.
   iconography: "",
+  // Nor an object, a manuscript or a document.
+  object: "",
+  manuscript: "",
+  document: "",
 };
 
 const REF_RE = /^hg-([a-z]+)-([0-9]{1,12})$/;

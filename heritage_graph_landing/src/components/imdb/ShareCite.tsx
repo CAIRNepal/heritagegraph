@@ -21,12 +21,14 @@ interface ShareCiteProps {
   version?: number;
   /** That version's permanent path (e.g. /heritage/hg-deity-4/v/3); the citation links there. */
   citePath?: string;
+  /** The licence of the record's data, named in the citation. */
+  licence?: { name: string; url?: string };
 }
 
 const BUTTON = "border border-current/40 px-3 py-1.5 text-sm hover:underline";
 
 /** Share (Web Share API, copy-link fallback) and Cite this (APA, MLA, Chicago). */
-export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceRemoved, version, citePath }: ShareCiteProps) {
+export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceRemoved, version, citePath, licence }: ShareCiteProps) {
   const t = useT("record.share");
   const [status, setStatus] = useState("");
   const [citeOpen, setCiteOpen] = useState(false);
@@ -71,6 +73,7 @@ export function ShareCite({ title, slug, identifier, updatedAt, basedOn, sourceR
       identifier,
       basedOn,
       sourceRemoved,
+      licence,
     });
   };
 

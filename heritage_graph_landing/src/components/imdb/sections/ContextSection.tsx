@@ -6,6 +6,7 @@ import { T } from "@/components/T";
 
 import { Poster } from "@/components/imdb/Poster";
 import { contributeHref } from "@/lib/contribute-links";
+import { cn } from "@/lib/utils";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
 import type { RelatedRecord } from "@/lib/record-source";
@@ -15,6 +16,7 @@ import { Reflections } from "./Reflections";
 import { Connections, ordered } from "./Connections";
 import { NeighbourhoodGraph } from "./NeighbourhoodGraph";
 import { KeywordList } from "./KeywordList";
+import { QuickFacts } from "./QuickFacts";
 import { SectionFrame } from "./SectionFrame";
 import { SensitivityNotes } from "./SensitivityNotes";
 
@@ -128,7 +130,7 @@ export function ContextSection({ section, record, related = [] }: ContextSection
         </div>,
       );
     case "catalogue":
-      return frame(<Catalogue rows={record.catalogue} />);
+      return frame(record.item ? <QuickFacts facts={record.item.facts} /> : <Catalogue rows={record.catalogue} />);
     case "conservation":
       return frame(
         <>
@@ -164,9 +166,16 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
   if (picks.length === 0) return null;
   return (
     <SectionFrame id="also-explored" title={<T k="recordSections.context.moreToExplore" />}>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
-          <li key={r.slug}>
+          <li
+            key={r.slug}
+            className={cn(
+              "min-w-0 [overflow-wrap:anywhere]",
+              // A long title has room for one line in this short tile; it is given in full below.
+              r.name.length > 30 && "[&_[data-slot=name-tile-name]]:!line-clamp-1",
+            )}
+          >
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
               <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
               <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>
@@ -194,7 +203,7 @@ export function HelpImprove({ name, recordRef }: HelpImproveProps) {
   ] as const;
   return (
     <SectionFrame id="improve" title={<T k="recordSections.improve.title" />}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
         <T k="recordSections.improve.prompt" values={{ name }} />
       </p>
       <ul className="flex flex-wrap gap-3">

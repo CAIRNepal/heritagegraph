@@ -25,13 +25,13 @@ function Rail({ titleKey, subtitleKey, items, href }: RailProps) {
           </span>
         )}
       </Link>
-      <ul className="flex snap-x gap-4 overflow-x-auto pb-3">
+      <ul className="hg-iast flex snap-x gap-4 overflow-x-auto pb-3">
         {items.map((r) => (
           <li key={r.slug} className="w-36 shrink-0 snap-start border bg-surface-low sm:w-40 md:w-48">
             <Link href={`/heritage/${r.slug}`} className="group block">
               <Poster name={r.name} image={r.image} category={r.category} className="aspect-[3/4] w-full" />
               <div className="space-y-1 p-3">
-                <p className="line-clamp-2 font-sans text-base leading-5 group-hover:underline">{r.name}</p>
+                <p className="line-clamp-2 font-sans text-base leading-5 [overflow-wrap:anywhere] group-hover:underline">{r.name}</p>
                 {r.nameNe && (
                   <p lang="ne" className="text-xs text-muted-foreground">
                     {r.nameNe}

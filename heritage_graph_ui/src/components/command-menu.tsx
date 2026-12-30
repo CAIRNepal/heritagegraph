@@ -39,6 +39,9 @@ const DOMAIN_MAP: Record<string, string> = {
   rituals: 'ritual',
   festivals: 'festival',
   monuments: 'monument',
+  objects: 'object',
+  manuscripts: 'manuscript',
+  documents: 'document',
 };
 
 type EntityHit = { id: string; label: string; domain: string; type: string };

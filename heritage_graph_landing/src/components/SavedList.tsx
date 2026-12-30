@@ -58,14 +58,14 @@ export function SavedList() {
   }
   if (state.status === "loading") return <p aria-busy="true">{t("saved.loading")}</p>;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {state.cards.map((r) => (
-        <li key={r.slug} className="border bg-surface-low">
+        <li key={r.slug} className="min-w-0 border bg-surface-low">
           <Link href={`/heritage/${r.slug}`} className="group flex gap-4 p-3 hover:bg-surface-high">
             <Poster name={r.name} image={r.image} category={r.category} className="size-20 shrink-0" />
             <span className="min-w-0">
               <span className="label-caps text-muted-foreground">{r.type}</span>
-              <span className="block font-serif text-lg leading-5 group-hover:underline">{r.name}</span>
+              <span className="block font-serif text-lg leading-5 [overflow-wrap:anywhere] group-hover:underline">{r.name}</span>
             </span>
           </Link>
         </li>

@@ -51,6 +51,9 @@ import {
   IconUsersGroup,
   IconX,
   type IconProps,
+  IconArchive,
+  IconBook,
+  IconFileText,
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
@@ -80,6 +83,9 @@ const journeyByRegistryKey: Record<string, Journey> = {
   structure: "places",
   iconography: "places",
   monument: "places",
+  object: "places",
+  manuscript: "sources",
+  document: "sources",
   deity: "places",
   tradition: "places",
   location: "places",
@@ -111,6 +117,9 @@ const ICON_BY_REGISTRY_KEY: Record<string, TablerIcon> = {
   structure: IconBuildingArch,
   iconography: IconPalette,
   monument: IconBuildingMonument,
+  object: IconArchive,
+  manuscript: IconBook,
+  document: IconFileText,
   deity: IconFlower,
   tradition: IconSeeding,
   location: IconMapPin,

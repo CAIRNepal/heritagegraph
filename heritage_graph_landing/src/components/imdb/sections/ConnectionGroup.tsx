@@ -161,7 +161,7 @@ export function ConnectionGroup({ label, here, items, recordId, groups }: Connec
           <span className="ml-2 tabular-nums">{t("connections.showing", { shown: shown.length, total })}</span>
         )}
       </h3>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {shown.map((r, i) => {
           const target = r.target;
           const body = (
@@ -170,13 +170,13 @@ export function ConnectionGroup({ label, here, items, recordId, groups }: Connec
                 <Poster name={target.name} image={target.image} category={target.category} className="size-14 shrink-0" />
               )}
               <span className="min-w-0">
-                <span className="block font-serif text-lg leading-5 group-hover:underline">{target.name}</span>
+                <span className="block font-serif text-lg leading-5 [overflow-wrap:anywhere] group-hover:underline">{target.name}</span>
                 <span className="block text-sm text-muted-foreground">{target.classLabel}</span>
               </span>
             </>
           );
           return (
-            <li key={keyOf(r)} className="flex flex-col">
+            <li key={keyOf(r)} className="flex min-w-0 flex-col">
               {target.slug ? (
                 <Link
                   href={`/heritage/${target.slug}`}

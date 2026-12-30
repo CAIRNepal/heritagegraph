@@ -48,7 +48,7 @@ export function RecentlyViewed() {
           {t("footer.recent.clear")}
         </button>
       </div>
-      <ul className="flex gap-4 overflow-x-auto pb-1">
+      <ul className="hg-iast flex gap-4 overflow-x-auto pb-1">
         {resolved.map((r) => (
           <li key={r.slug} className="w-28 shrink-0">
             <Link href={`/heritage/${r.slug}`} className="group block" aria-label={r.name}>

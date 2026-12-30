@@ -36,6 +36,9 @@ const CATEGORY_SUBTITLE: Record<HeritageCategory, string> = {
   traditions: "Religions, arts and crafts",
   iconography: "Images of the sacred",
   events: "Moments that shaped heritage",
+  objects: "Museum pieces and inscriptions",
+  manuscripts: "Catalogued texts and where they are kept",
+  documents: "Publications and archival records",
 };
 
 /** Records with an image first, then the rest; each id once; order otherwise kept. */

@@ -19,6 +19,7 @@ import {
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/heritage-record";
+import { ITEM_CATEGORIES, itemEntry, webAddress } from "@/lib/record-kinds";
 import type { RelatedRecord } from "@/lib/record-source";
 
 /**
@@ -261,18 +262,20 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     .filter((r) => r.predicate === "has_religious_tradition" && r.direction === "out")
     .map((r) => ({ kind: "culture" as const, label: r.target.name, ...(r.target.slug ? { slug: r.target.slug } : {}) }));
 
-  const when =
-    fact(api.facts, "Built") ||
-    fact(api.facts, "When") ||
-    fact(api.facts, "Born") ||
-    fact(api.facts, "Created") ||
-    fact(api.facts, "Began");
+  const item = ITEM_CATEGORIES.has(card.category) ? itemEntry(card.category, api) : undefined;
+  const when = item
+    ? item.date || item.dateText
+    : fact(api.facts, "Built") ||
+      fact(api.facts, "When") ||
+      fact(api.facts, "Born") ||
+      fact(api.facts, "Created") ||
+      fact(api.facts, "Began");
   const place =
     card.location ||
     relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate))?.target.name ||
     "";
 
-  const catalogue: LabelledValue[] = [...api.facts];
+  const catalogue: LabelledValue[] = item ? item.facts : [...api.facts];
 
   const linked = relations.flatMap((r) => (r.target.slug ? [r.target.slug] : []));
 
@@ -318,6 +321,8 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     citations: api.sources.map(toCitation),
     fieldProvenance: toFieldProvenance(api.field_provenance),
     dataLicence: api.license || undefined,
+    licence: api.licence?.name ? { name: api.licence.name, url: webAddress(api.licence.url) } : undefined,
+    item,
     updatedAt: api.updated_at ?? undefined,
     transliteration: "",
     tagline: [card.type, place].filter(Boolean).join(" · "),

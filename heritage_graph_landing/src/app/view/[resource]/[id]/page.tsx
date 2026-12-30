@@ -20,6 +20,9 @@ const LOCAL_KINDS: Record<HeritageCategory, string[]> = {
   traditions: ["tradition"],
   iconography: ["iconography"],
   events: ["event"],
+  objects: ["object"],
+  manuscripts: ["manuscript"],
+  documents: ["document"],
 };
 
 interface PageProps {

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { RecordNarrative } from "@/components/RecordNarrative";
-import { BookMarked, CalendarDays, Headphones, ImagePlus, Images, Landmark, MapPin } from "lucide-react";
+import { Archive, BookMarked, CalendarDays, Headphones, ImagePlus, Images, Landmark, MapPin } from "lucide-react";
 
+import { HolderLink } from "@/components/imdb/HolderLink";
 import { Poster } from "@/components/imdb/Poster";
 import { OlderVersionNotice, VersionHistory, versionHref } from "@/components/imdb/RecordVersion";
 import { ShareCite } from "@/components/imdb/ShareCite";
@@ -14,6 +15,7 @@ import { leadSentence } from "@/lib/lead-sentence";
 import { distanceMessage, whereLabel, yearsAgoMessage } from "@/lib/record-insights";
 import { useLayoutText } from "@/lib/use-layout-text";
 import { useT } from "@/lib/use-t";
+import { cn } from "@/lib/utils";
 
 interface RecordHeroProps {
   record: HeritageRecord;
@@ -63,9 +65,33 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   const withdrawn = record.withdrawnMedia;
   const sentence = leadSentence(record, tr.locale);
 
+  const item = record.item;
+  // The tile of an item without a photograph reads as its shelf label: number, then keeper.
+  const tile = item?.reference
+    ? { heading: item.reference, detail: item.keeper || undefined }
+    : item?.keeper
+      ? { heading: item.keeper }
+      : undefined;
+
   const facts: Fact[] = [];
   if (record.period) {
-    facts.push({ icon: CalendarDays, label: periodLabel, value: record.period, note: note(yearsAgoMessage(record.period)) });
+    // The normalised date, with the source's own wording beside it.
+    const written = !item?.dateText
+      ? undefined
+      : item.date && item.dateText !== item.date
+        ? t("asWritten", { text: item.dateText })
+        : item.date
+          ? undefined
+          : t("sourceWords");
+    facts.push({
+      icon: CalendarDays,
+      label: periodLabel,
+      value: record.period,
+      note: written ?? note(yearsAgoMessage(record.period)),
+    });
+  }
+  if (item?.keeper) {
+    facts.push({ icon: Archive, label: t("keeper"), value: item.keeper, note: item.reference || undefined });
   }
   if (where || record.coordinates) {
     facts.push({
@@ -110,6 +136,9 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
     });
   }
 
+  // A long title (a Sanskrit compound, a book's full title) steps down so it does not fill the screen.
+  const longName = record.name.length > 60;
+
   return (
     <header className="bg-hero text-hero-foreground">
       <div className="mx-auto max-w-7xl px-5 pt-6 pb-10 md:px-8 md:pb-12">
@@ -117,7 +146,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
         <nav aria-label={t("breadcrumb")} className="mb-6 text-sm opacity-80">
           <ol className="flex flex-wrap gap-x-2">
             {layout.breadcrumb.map((b, i) => (
-              <li key={b.label} className="flex gap-2">
+              <li key={b.label} className="flex min-w-0 gap-2 [overflow-wrap:anywhere]">
                 {i > 0 && <span aria-hidden>/</span>}
                 {b.href ? (
                   <Link href={b.href} className="underline-offset-4 hover:underline">
@@ -131,7 +160,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
           </ol>
         </nav>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
           {/* The photograph, whole: never cropped, framed in the hero's own dark. */}
           <figure className="order-2 m-0 lg:order-1">
             {hasImage ? (
@@ -144,9 +173,10 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 className="aspect-[4/3] max-h-[34rem] w-full bg-black/25"
               />
             ) : (
-              <Poster name={record.name} category={record.category} className="aspect-[4/3] w-full" />
+              <Poster name={record.name} category={record.category} tile={tile} className="aspect-[4/3] w-full" />
             )}
-            {!hasImage && canAddPhoto && (
+            {/* A catalogued item usually has none; asking for one there would read as a fault. */}
+            {!hasImage && canAddPhoto && !item && (
               <figcaption className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm opacity-85">
                 <span>{t("noPhoto")}</span>
                 <a
@@ -196,7 +226,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
             )}
           </figure>
 
-          <div className="order-1 flex flex-col gap-6 lg:order-2">
+          <div className="order-1 flex min-w-0 flex-col gap-6 lg:order-2">
             <div className="space-y-3">
               <p className="label-caps flex items-center gap-2 opacity-80">
                 <span className="size-2 bg-brand-gold" aria-hidden />
@@ -204,7 +234,10 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
               </p>
               <h1
                 data-hg-anchor="record-title"
-                className="text-4xl text-balance md:text-5xl lg:text-[3.4rem] lg:leading-[1.05]"
+                className={cn(
+                  "text-balance [overflow-wrap:anywhere]",
+                  longName ? "text-3xl md:text-4xl" : "text-4xl md:text-5xl lg:text-[3.4rem] lg:leading-[1.05]",
+                )}
               >
                 {record.name}
               </h1>
@@ -240,6 +273,8 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
               ))}
             </dl>
 
+            {item?.recordUrl && <HolderLink href={item.recordUrl} />}
+
             {record.themes.length > 0 && (
               <ul className="flex flex-wrap gap-2" aria-label={t("traditions")}>
                 {record.themes.map((theme) => (
@@ -266,6 +301,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 citePath={version ? versionHref(record.slug, version.number) : undefined}
                 basedOn={[...new Set(record.citations.filter((c) => !c.removed).map((c) => c.name).filter(Boolean))]}
                 sourceRemoved={record.citations.some((c) => c.removed)}
+                licence={record.licence}
               />
               {version && <VersionHistory slug={record.slug} shown={version} versions={versions} />}
             </div>

@@ -37,6 +37,9 @@ import {
   IconFingerprint,
   IconLink,
   IconAlertTriangle,
+  IconArchive,
+  IconBook,
+  IconFileText,
   IconLanguage,
   IconFolders,
   IconBriefcase,
@@ -175,17 +178,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         database: IconInvoice,
       };
 
+      // Catalogued kinds the registry does not mark navigable: they have their own list pages.
+      const catalogued = [
+        { key: 'object', icon: IconArchive },
+        { key: 'manuscript', icon: IconBook },
+        { key: 'document', icon: IconFileText },
+      ].map(({ key, icon }) => ({ title: t(key), url: `/knowledge/${key}`, icon }));
+      const listed = new Set(catalogued.map((c) => c.url));
+
       return Object.values(registry.classes)
         .filter((c) => c.navigable)
-        .slice()
-        .sort((a, b) => a.label.localeCompare(b.label))
         .map((c) => ({
           title: c.label,
           url: `/knowledge/${c.key}`,
           icon: c.icon ? iconMap[c.icon] : undefined,
-        }));
+        }))
+        .filter((c) => !listed.has(c.url))
+        .concat(catalogued)
+        .sort((a, b) => a.title.localeCompare(b.title));
     },
-    [registry.classes],
+    [registry.classes, t],
   );
 
   React.useEffect(() => {

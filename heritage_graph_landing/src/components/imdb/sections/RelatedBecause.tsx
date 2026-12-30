@@ -21,9 +21,9 @@ export function RelatedBecause({ records }: { records: RelatedRecord[] }) {
   if (records.length === 0) return null;
   return (
     <SectionFrame id="related-because" title={t("title")}>
-      <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
         {records.map((r) => (
-          <li key={r.slug} className="flex flex-col border bg-surface-low">
+          <li key={r.slug} className="flex min-w-0 flex-col border bg-surface-low [overflow-wrap:anywhere]">
             <Link href={`/heritage/${r.slug}`} className="group block">
               <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
               <span className="block px-3 pt-3 font-serif text-lg leading-5 group-hover:underline">{r.name}</span>

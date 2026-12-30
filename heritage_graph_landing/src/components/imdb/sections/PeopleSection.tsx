@@ -11,13 +11,13 @@ interface PeopleSectionProps {
 
 export function PeopleSection({ people }: PeopleSectionProps) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {people.map((c) => {
         const body = (
           <>
             <Poster name={c.name} className="size-16 shrink-0 [border-radius:9999px]" />
             <span className="min-w-0">
-              <span className="block font-serif text-lg leading-5 group-hover:underline">
+              <span className="block font-serif text-lg leading-5 [overflow-wrap:anywhere] group-hover:underline">
                 {c.name}
               </span>
               <span className="block text-sm text-muted-foreground">
@@ -29,7 +29,7 @@ export function PeopleSection({ people }: PeopleSectionProps) {
           </>
         );
         return (
-          <li key={c.name}>
+          <li key={c.name} className="min-w-0">
             {c.slug ? (
               <Link href={`/heritage/${c.slug}`} className="group flex items-center gap-4">
                 {body}
