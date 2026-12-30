@@ -63,6 +63,9 @@ from apps.cidoc_data.models import (
     SyncreticRelationship,
     Tradition,
     TransferOfCustody,
+    Document,
+    HeritageObject,
+    Manuscript,
 )
 from apps.cidoc_data.danam_import.constants import IMPORT_CONTRIBUTOR
 from django.contrib.contenttypes.models import ContentType
@@ -364,6 +367,80 @@ KINDS: tuple[Kind, ...] = (
         # ``Event`` also holds festivals and rituals entered as events; only the
         # historical ones are what this kind's class says they are.
         listed=lambda: Q(type="historical"),
+    ),
+    Kind(
+        key="object",
+        category="objects",
+        model=HeritageObject,
+        class_label="Object",
+        class_iri=CRM + "E22_Human-Made_Object",
+        crm_label="E22 Human-Made Object",
+        crm_iri=CRM + "E22_Human-Made_Object",
+        search=("name", "description", "note", "keeper", "accession_number", "location_name"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("object_type", "Type"),
+            ("date_text", "Date"),
+            ("creation_date", "Years"),
+            ("material", "Material"),
+            ("technique", "Technique"),
+            ("dimensions", "Dimensions"),
+            ("keeper", "Kept by"),
+            ("accession_number", "Accession number"),
+            ("location_name", "Place"),
+            ("record_url", "Record page"),
+        ),
+        location_field="location_name",
+        type_field="object_type",
+    ),
+    Kind(
+        key="manuscript",
+        category="manuscripts",
+        model=Manuscript,
+        class_label="Manuscript",
+        class_iri=CRM + "E22_Human-Made_Object",
+        crm_label="E22 Human-Made Object",
+        crm_iri=CRM + "E22_Human-Made_Object",
+        search=("name", "description", "note", "author_text", "subject_area", "accession_number"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("date_text", "Date"),
+            ("creation_date", "Years"),
+            ("script", "Script"),
+            ("language", "Language"),
+            ("material", "Material"),
+            ("extent", "Folios"),
+            ("dimensions", "Size"),
+            ("subject_area", "Subject"),
+            ("author_text", "Author of the text"),
+            ("completeness", "State"),
+            ("keeper", "Kept by"),
+            ("accession_number", "Reel number"),
+            ("record_url", "Record page"),
+        ),
+    ),
+    Kind(
+        key="document",
+        category="documents",
+        model=Document,
+        class_label="Document",
+        class_iri=CRM + "E73_Information_Object",
+        crm_label="E73 Information Object",
+        crm_iri=CRM + "E73_Information_Object",
+        search=("name", "description", "note", "authors", "publisher", "identifier"),
+        summary_fields=("description", "note"),
+        facts=(
+            ("document_type", "Type"),
+            ("authors", "Authors"),
+            ("publication_date", "Date"),
+            ("publisher", "Publisher"),
+            ("language", "Language"),
+            ("identifier_scheme", "Identifier scheme"),
+            ("identifier", "Identifier"),
+            ("record_url", "Record page"),
+            ("access_note", "Licence or limits of the document"),
+        ),
+        type_field="document_type",
     ),
 )
 
@@ -1944,7 +2021,11 @@ LICENCE_LABELS = {
     "https://creativecommons.org/publicdomain/zero/1.0/": "CC0 1.0",
     "https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0",
     "https://creativecommons.org/licenses/by-sa/4.0/": "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/3.0/igo/": "CC BY-SA 3.0 IGO",
+    "https://opendatacommons.org/licenses/odbl/1-0/": "ODbL 1.0",
+    "https://www.etalab.gouv.fr/licence-ouverte-open-licence": "Licence Ouverte 2.0",
 }
+CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/"
 
 
 def licence_label(iri: str) -> str:
@@ -1962,6 +2043,18 @@ def licence_text(obj: Any) -> str:
     holder = _text(src.datacite_publisher) or named
     credit = f" ({holder})" if holder else ""
     return f"Record data: {licence_label(iri)}{credit}. Images carry their own licences."
+
+
+def licence_of(obj: Any) -> dict[str, str]:
+    """``{name, url}`` of the licence on the record's data.
+
+    The licence of the dataset that supplied the record, held on its data
+    source. A record with none is under the catalog's own CC BY 4.0.
+    """
+    src = getattr(obj, "source", None)
+    iri = _text(getattr(src, "license_iri", "")) if src is not None else ""
+    iri = iri or CC_BY_4
+    return {"name": licence_label(iri), "url": web_url(iri)}
 
 
 def _version_entry(version: Any) -> dict[str, Any]:
@@ -2040,6 +2133,7 @@ def record(kind: Kind, obj: Any) -> dict[str, Any]:
         },
         "external_ids": external,
         "license": licence_text(obj),
+        "licence": licence_of(obj),
         "access_tier": _text(getattr(obj, "access_tier", "")),
         "updated_at": updated.isoformat() if updated else None,
         "withdrawn_media": withdrawn_media(obj),

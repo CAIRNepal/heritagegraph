@@ -58,7 +58,7 @@ _WRITE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
             CONTRIBUTE,
             r"^(?:persons|locations|events|historical_periods|traditions|sources|deities|guthis|structures"
             r"|rituals|festivals|productions|consecrations|enshrinements|transfers_of_custody"
-            r"|iconographic_objects|monuments|kumari_tenures|kumari_selections|kumari_retirements"
+            r"|iconographic_objects|monuments|objects|manuscripts|documents|kumari_tenures|kumari_selections|kumari_retirements"
             r"|syncretic_relationships|caste_groups|calendar_systems|person_revisions|data_sources"
             r"|assertions|contribute|assist)/",
         ),

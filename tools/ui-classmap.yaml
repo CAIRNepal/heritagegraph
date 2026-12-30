@@ -48,6 +48,36 @@ classes:
     category: conceptual
     icon: sparkles
 
+  # Manuscripts are E22 objects; the ontology has no class of their own. This row
+  # comes first so that the object row stays the one a relation to E22 points at.
+  - linkml: HumanMadeObject
+    key: manuscript
+    apiEndpoint: /cidoc/manuscripts/
+    label: Manuscript
+    labelPlural: Manuscripts
+    navigable: false
+    category: material
+    icon: book-open
+
+  - linkml: HumanMadeObject
+    key: object
+    apiEndpoint: /cidoc/objects/
+    label: Object
+    labelPlural: Objects
+    navigable: false
+    category: material
+    icon: box
+
+  # Before the source row, for the same reason.
+  - linkml: InformationObject
+    key: document
+    apiEndpoint: /cidoc/documents/
+    label: Document
+    labelPlural: Documents
+    navigable: false
+    category: provenance
+    icon: file-text
+
   - linkml: InformationObject
     key: source
     apiEndpoint: /cidoc/sources/

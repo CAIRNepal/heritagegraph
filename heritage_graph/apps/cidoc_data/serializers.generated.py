@@ -16,16 +16,19 @@ from .models import (
     CasteGroup,
     Consecration,
     Deity,
+    Document,
     Enshrinement,
     Event,
     Festival,
     Guthi,
+    HeritageObject,
     HistoricalPeriod,
     IconographicObject,
     KumariRetirement,
     KumariSelection,
     KumariTenure,
     Location,
+    Manuscript,
     Monument,
     Person,
     Production,
@@ -77,6 +80,14 @@ class DeityGeneratedSerializer(BaseRegistrySerializer):
         fields = "__all__"
 
 
+class DocumentGeneratedSerializer(BaseRegistrySerializer):
+    """Auto-generated serializer stub for Document (registry key: document)."""
+
+    class Meta:
+        model = Document
+        fields = "__all__"
+
+
 class EnshrinementGeneratedSerializer(BaseRegistrySerializer):
     """Auto-generated serializer stub for Enshrinement (registry key: enshrinement)."""
 
@@ -106,6 +117,14 @@ class GuthiGeneratedSerializer(BaseRegistrySerializer):
 
     class Meta:
         model = Guthi
+        fields = "__all__"
+
+
+class HeritageObjectGeneratedSerializer(BaseRegistrySerializer):
+    """Auto-generated serializer stub for HeritageObject (registry key: object)."""
+
+    class Meta:
+        model = HeritageObject
         fields = "__all__"
 
 
@@ -154,6 +173,14 @@ class LocationGeneratedSerializer(BaseRegistrySerializer):
 
     class Meta:
         model = Location
+        fields = "__all__"
+
+
+class ManuscriptGeneratedSerializer(BaseRegistrySerializer):
+    """Auto-generated serializer stub for Manuscript (registry key: manuscript)."""
+
+    class Meta:
+        model = Manuscript
         fields = "__all__"
 
 

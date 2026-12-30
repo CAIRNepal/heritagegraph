@@ -296,6 +296,71 @@ hg:deityShape a sh:NodeShape ;
       sh:nodeKind sh:IRI ;
     ]  .
 
+hg:documentShape a sh:NodeShape ;
+  rdfs:label "Shape for registry class document" ;
+  sh:targetClass <https://cair-nepal.org/heritagegraph/InformationObject> ;
+    sh:property [
+      sh:path <http://www.w3.org/2000/01/rdf-schema#label> ;
+      sh:nodeKind sh:Literal ;
+      sh:minCount 1 ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P129_is_about> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/documentedBy> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://schema.org/inLanguage> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/source_type> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/archival_location> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/persistentIdentifier> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/identifierScheme> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/sourceCreator> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/sourcePublisher> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/resourceType> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/publicationTimespan> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/sourceCitation> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/sourceUrl> ;
+      sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P3_has_note> ;
+      sh:nodeKind sh:Literal ;
+    ]  .
+
 hg:enshrinementShape a sh:NodeShape ;
   rdfs:label "Shape for registry class enshrinement" ;
   sh:targetClass <https://cair-nepal.org/heritagegraph/Enshrinement> ;
@@ -901,6 +966,39 @@ hg:locationShape a sh:NodeShape ;
       sh:nodeKind sh:IRI ;
     ]  .
 
+hg:manuscriptShape a sh:NodeShape ;
+  rdfs:label "Shape for registry class manuscript" ;
+  sh:targetClass <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object> ;
+    sh:property [
+      sh:path <http://www.w3.org/2000/01/rdf-schema#label> ;
+      sh:nodeKind sh:Literal ;
+      sh:minCount 1 ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P55_has_current_location> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P108i_was_produced_by> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P34i_was_assessed_by> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/participatesInRitual> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P30i_custody_transferred_through> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/documentedBy> ;
+      sh:nodeKind sh:IRI ;
+    ]  .
+
 hg:monumentShape a sh:NodeShape ;
   rdfs:label "Shape for registry class monument" ;
   sh:targetClass <https://cair-nepal.org/heritagegraph/BuddhistMonument> ;
@@ -971,6 +1069,39 @@ hg:monumentShape a sh:NodeShape ;
     ] ;
     sh:property [
       sh:path <https://cair-nepal.org/heritagegraph/hasAssertion> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/participatesInRitual> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P30i_custody_transferred_through> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <https://cair-nepal.org/heritagegraph/documentedBy> ;
+      sh:nodeKind sh:IRI ;
+    ]  .
+
+hg:objectShape a sh:NodeShape ;
+  rdfs:label "Shape for registry class object" ;
+  sh:targetClass <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object> ;
+    sh:property [
+      sh:path <http://www.w3.org/2000/01/rdf-schema#label> ;
+      sh:nodeKind sh:Literal ;
+      sh:minCount 1 ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P55_has_current_location> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P108i_was_produced_by> ;
+      sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+      sh:path <http://www.cidoc-crm.org/cidoc-crm/P34i_was_assessed_by> ;
       sh:nodeKind sh:IRI ;
     ] ;
     sh:property [

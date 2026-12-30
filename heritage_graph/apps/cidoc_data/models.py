@@ -535,7 +535,10 @@ class Guthi(MetaData):
 
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=200)
-    guthi_type = models.CharField(max_length=30, choices=GUTHI_TYPE_CHOICES)
+    # Blank: an imported list often does not say what kind a guthi is.
+    guthi_type = models.CharField(
+        max_length=30, choices=GUTHI_TYPE_CHOICES, blank=True
+    )
     location = models.CharField(max_length=200, blank=True)
     managed_structures = models.TextField(blank=True, help_text="Comma-separated")
     note = models.TextField(blank=True)
@@ -799,6 +802,110 @@ class Monument(MetaData):
         max_length=30, choices=EXISTENCE_STATUS_CHOICES, blank=True
     )
     note = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+# =====================================================================
+# COLLECTION AND DOCUMENT RECORDS
+# =====================================================================
+# Every descriptive column is optional free text in the source's wording; the
+# publication gate and access tier come from MetaData.
+
+
+class HeritageObject(MetaData):
+    """A museum object, inscription or other made thing (crm:E22)."""
+
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=500)
+    object_type = models.CharField(max_length=300, blank=True)
+    creation_date = models.CharField(
+        max_length=100, blank=True, help_text="EDTF, only for Common Era dates"
+    )
+    date_text = models.CharField(
+        max_length=300, blank=True, help_text="The date as the source words it"
+    )
+    material = models.TextField(blank=True)
+    technique = models.TextField(blank=True)
+    dimensions = models.TextField(blank=True)
+    keeper = models.CharField(max_length=300, blank=True)
+    accession_number = models.CharField(max_length=300, blank=True)
+    location_name = models.CharField(max_length=300, blank=True)
+    record_url = models.CharField(max_length=1000, blank=True)
+    note = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "cidoc_object"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+
+class Manuscript(MetaData):
+    """A manuscript as catalogued (crm:E22)."""
+
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=500)
+    creation_date = models.CharField(
+        max_length=100, blank=True, help_text="EDTF, only for Common Era dates"
+    )
+    date_text = models.CharField(
+        max_length=300, blank=True, help_text="The date as the source words it"
+    )
+    script = models.CharField(max_length=300, blank=True)
+    language = models.CharField(max_length=300, blank=True)
+    material = models.TextField(blank=True)
+    extent = models.CharField(max_length=300, blank=True, help_text="Folios")
+    dimensions = models.TextField(blank=True)
+    subject_area = models.CharField(max_length=300, blank=True)
+    author_text = models.TextField(blank=True)
+    completeness = models.CharField(max_length=300, blank=True)
+    keeper = models.CharField(max_length=300, blank=True)
+    accession_number = models.CharField(
+        max_length=300, blank=True, help_text="Reel number"
+    )
+    record_url = models.CharField(max_length=1000, blank=True)
+    note = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "cidoc_manuscript"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+
+class Document(MetaData):
+    """A reference, archival record or scan (crm:E73).
+
+    Not ``Source`` (requires authors and a type, has no ``name``, publisher,
+    language or identifier, and listing it would publish existing citation rows)
+    and not ``DataSource`` (provenance with a UUID key, which catalog claims
+    cannot point at, and no publication status).
+    """
+
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=500)
+    document_type = models.CharField(max_length=300, blank=True)
+    authors = models.TextField(blank=True)
+    publication_date = models.CharField(
+        max_length=100, blank=True, help_text="EDTF, only for Common Era dates"
+    )
+    publisher = models.CharField(max_length=300, blank=True)
+    language = models.CharField(max_length=300, blank=True)
+    identifier_scheme = models.CharField(max_length=200, blank=True)
+    identifier = models.CharField(max_length=500, blank=True)
+    record_url = models.CharField(max_length=1000, blank=True)
+    access_note = models.TextField(
+        blank=True, help_text="Licence or limits of the document itself"
+    )
+    note = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "cidoc_document"
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.name

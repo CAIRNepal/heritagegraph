@@ -567,6 +567,24 @@ class MonumentSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
         return ret
 
 
+class HeritageObjectSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
+    class Meta:
+        model = HeritageObject
+        fields = "__all__"
+
+
+class ManuscriptSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
+    class Meta:
+        model = Manuscript
+        fields = "__all__"
+
+
+class DocumentSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
+    class Meta:
+        model = Document
+        fields = "__all__"
+
+
 class KumariTenureSerializer(CulturalEntityLinkMixin, serializers.ModelSerializer):
     date_earliest = EDTFSerializerField(required=False, allow_blank=True)
     date_latest = EDTFSerializerField(required=False, allow_blank=True)

@@ -68,6 +68,9 @@ def _get_category_for_model(model_class):
         "TransferOfCustody": "transfer_of_custody",
         "IconographicObject": "artifact",
         "Monument": "monument",
+        "HeritageObject": "artifact",
+        "Manuscript": "document",
+        "Document": "document",
         "KumariTenure": "ritual",
         "KumariSelection": "ritual",
         "KumariRetirement": "ritual",
@@ -839,6 +842,24 @@ class MonumentViewSet(ContributionFlowMixin, viewsets.ModelViewSet):
     queryset = Monument.objects.all()
     serializer_class = MonumentSerializer
     search_fields = ["name", "location_name"]
+
+
+class HeritageObjectViewSet(ContributionFlowMixin, viewsets.ModelViewSet):
+    queryset = HeritageObject.objects.all()
+    serializer_class = HeritageObjectSerializer
+    search_fields = ["name", "keeper", "accession_number"]
+
+
+class ManuscriptViewSet(ContributionFlowMixin, viewsets.ModelViewSet):
+    queryset = Manuscript.objects.all()
+    serializer_class = ManuscriptSerializer
+    search_fields = ["name", "author_text", "accession_number"]
+
+
+class DocumentViewSet(ContributionFlowMixin, viewsets.ModelViewSet):
+    queryset = Document.objects.all()
+    serializer_class = DocumentSerializer
+    search_fields = ["name", "authors", "identifier"]
 
 
 class KumariTenureViewSet(ContributionFlowMixin, viewsets.ModelViewSet):
@@ -2424,6 +2445,9 @@ _CIDOC_REVERT_MAP = {
     "festivals": (Festival, FestivalSerializer),
     "iconographic_objects": (IconographicObject, IconographicObjectSerializer),
     "monuments": (Monument, MonumentSerializer),
+    "objects": (HeritageObject, HeritageObjectSerializer),
+    "manuscripts": (Manuscript, ManuscriptSerializer),
+    "documents": (Document, DocumentSerializer),
     "kumari_tenures": (KumariTenure, KumariTenureSerializer),
     "kumari_selections": (KumariSelection, KumariSelectionSerializer),
     "kumari_retirements": (KumariRetirement, KumariRetirementSerializer),

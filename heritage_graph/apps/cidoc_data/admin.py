@@ -32,6 +32,9 @@ from .models import (
     SyncreticRelationship,
     Tradition,
     TransferOfCustody,
+    Document,
+    HeritageObject,
+    Manuscript,
 )
 
 # =====================================================================
@@ -318,6 +321,15 @@ class MonumentAdmin(MetaDataMixin, admin.ModelAdmin):
     )
     list_filter = ("monument_type", "existence_status", "status", "created_at")
     search_fields = ("name", "location_name", "note")
+    ordering = ("-created_at",)
+    list_per_page = 25
+
+
+@admin.register(HeritageObject, Manuscript, Document)
+class CollectionRecordAdmin(MetaDataMixin, admin.ModelAdmin):
+    list_display = ("name", "status_colored", "contributor_short", "created_at")
+    list_filter = ("status", "created_at")
+    search_fields = ("name", "note")
     ordering = ("-created_at",)
     list_per_page = 25
 

@@ -45,6 +45,9 @@ router.register(r'enshrinements', EnshrinementViewSet)
 router.register(r'transfers_of_custody', TransferOfCustodyViewSet)
 router.register(r'iconographic_objects', IconographicObjectViewSet)
 router.register(r'monuments', MonumentViewSet)
+router.register(r'objects', HeritageObjectViewSet)
+router.register(r'manuscripts', ManuscriptViewSet)
+router.register(r'documents', DocumentViewSet)
 
 # Kumari / Syncretic / Social / Temporal models
 router.register(r'kumari_tenures', KumariTenureViewSet)

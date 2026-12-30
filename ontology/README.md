@@ -22,7 +22,7 @@ Generated companions (do not hand-edit):
 | Upstream HeritageGraph release merged | [v1.1.0](https://github.com/CAIRNepal/heritagegraphontology/releases/tag/v1.1.0) (2026-12-10), commit [`d8d03fc`](https://github.com/CAIRNepal/heritagegraphontology/commit/d8d03fc94df7210d88924d050c06f8a64bb4db64) |
 | Terms | 95 classes, 198 slots, 10 enumerations |
 | Schema sha256 | `dc548238c2c53587` |
-| Form registry version | `50ad3da70809277a` |
+| Form registry version | `c1fad72e8e19377d` |
 
 Upstream documentation: <https://cairnepal.github.io/heritagegraphontology/>. 
 The contribute forms are generated from the same schema and show this version. `make check` fails when this table, the forms or the schema disagree.

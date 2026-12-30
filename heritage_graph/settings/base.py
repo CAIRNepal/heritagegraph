@@ -618,6 +618,9 @@ DATASET_ALLOWED_LICENCES = [
     "https://creativecommons.org/publicdomain/zero/1.0/",  # CC0 1.0
     "https://creativecommons.org/licenses/by/4.0/",  # CC BY 4.0
     "https://creativecommons.org/licenses/by-sa/4.0/",  # CC BY-SA 4.0
+    "https://opendatacommons.org/licenses/odbl/1-0/",  # ODbL 1.0
+    "https://creativecommons.org/licenses/by-sa/3.0/igo/",  # CC BY-SA 3.0 IGO
+    "https://www.etalab.gouv.fr/licence-ouverte-open-licence",  # Licence Ouverte 2.0
 ]
 CONTRIBUTION_BUNDLE_RETENTION_DAYS = int(
     os.environ.get("CONTRIBUTION_BUNDLE_RETENTION_DAYS", "90")
