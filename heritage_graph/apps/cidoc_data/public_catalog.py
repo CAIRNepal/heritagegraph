@@ -1019,10 +1019,12 @@ def _cards_for_matches(matches) -> list[dict[str, Any]]:
 
 
 def _suggest_substring(q: str, category: str, limit: int) -> list[dict[str, Any]]:
+    from apps.search import versioning
     from django.core.cache import cache
 
+    # Versioned like the indexed suggestions: a withdrawal must not leave names behind.
     key = "suggest:v1:" + hashlib.md5(
-        f"{category}|{limit}|{q.casefold()}".encode()
+        f"{versioning.current()}|{category}|{limit}|{q.casefold()}".encode()
     ).hexdigest()
     hit = cache.get(key)
     if hit is not None:

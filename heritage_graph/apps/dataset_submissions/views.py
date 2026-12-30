@@ -1,4 +1,5 @@
 import logging
+import re
 
 from django.conf import settings
 from django.db.models import Q
@@ -16,6 +17,7 @@ from apps.heritage_data.models import Notification
 from . import catalog_sync, importer, services, storage, withdrawal
 from .exceptions import (
     DatasetSubmissionError,
+    EarlierPartWaiting,
     ExistingSubjectsUnacknowledged,
     FileTooLarge,
     SelfApprovalForbidden,
@@ -27,6 +29,7 @@ from .models import (
     DatasetSubmission,
     DatasetSubmissionEvent,
     DatasetWithdrawalRequest,
+    LIVE_STATUSES,
     SubmissionStatus,
     WithdrawalStatus,
 )
@@ -555,6 +558,26 @@ class DatasetSubmissionViewSet(
                 "approved in this version."
             )
 
+    @staticmethod
+    def _check_earlier_parts(submission):
+        """A link needs both ends imported, so a split upload is approved in order."""
+        part = re.search(r" \(part (\d+) of (\d+)\)$", submission.title)
+        if part is None:
+            return
+        number, total = int(part[1]), int(part[2])
+        base = submission.title[: part.start()]
+        waiting = DatasetSubmission.objects.filter(
+            contributor=submission.contributor_id,
+            title__in=[f"{base} (part {n} of {total})" for n in range(1, number)],
+            status__in=[s for s in LIVE_STATUSES if s != SubmissionStatus.IMPORTED],
+        ).values_list("title", flat=True)
+        if waiting:
+            raise EarlierPartWaiting(
+                "Approve the earlier parts first, or their links to this one are lost: "
+                + ", ".join(sorted(waiting))
+                + "."
+            )
+
     def _approve_and_import(self, request, submission, *, retry):
         """Approve (or retry) and import: here for a small file, in the background
         worker for a large one (``validates_in_background``), which then answers
@@ -577,6 +600,7 @@ class DatasetSubmissionViewSet(
             self._check_importable(request, submission, retry=True)
         note = "Retry import"
         if not retry:
+            self._check_earlier_parts(submission)
             note = "Approved" + self._existing_acknowledgement_note(request, submission)
         transition(submission, SubmissionStatus.APPROVED, actor=request.user, note=note)
         logger.info(

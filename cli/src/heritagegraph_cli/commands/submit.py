@@ -110,6 +110,14 @@ def _state(client: Client, submission_id: str) -> dict | None:
         raise
 
 
+def _held(client: Client, turtle: bytes) -> str | None:
+    """The id of this account's submission of exactly these bytes, if there is one."""
+    digest = hashlib.sha256(turtle).hexdigest()
+    found = client.paginate(BASE, params={"limit": 100})
+    rows = found.get("results", []) if isinstance(found, dict) else found
+    return next((r["id"] for r in rows if r.get("sha256") == digest and r.get("status") not in RETURNED), None)
+
+
 def _upload(client: Client, source: Path, files: list, meta: dict, attachments: list, report: dict, split: int):
     """Send every part, remembering each, and say plainly what was and was not sent."""
     previous = _receipt(source)
@@ -134,7 +142,16 @@ def _upload(client: Client, source: Path, files: list, meta: dict, attachments: 
         except HgError as exc:
             if not split:
                 raise
-            if exc.status == 429:
+            # The server took these bytes before, but no receipt says so (the answer
+            # was lost). That part is sent.
+            if exc.status == 409 and exc.code == "duplicate_file":
+                if found := _held(client, turtle):
+                    note(f"Part {number} of {len(files)} is already on the server as {found}; counted as sent.")
+                    answer = {"id": found, "status": "SUBMITTED"}
+                else:
+                    note(f"Part {number} of {len(files)} is already on the server, under another account; counted as sent.")
+                    continue
+            elif exc.status == 429:
                 raise HgError(
                     f"The server takes {DAILY_UPLOADS} dataset uploads a day from one account, and that is used up. "
                     f"{len(ids)} of {len(files)} part(s) are sent: {', '.join(ids) or 'none'}.",
@@ -143,9 +160,10 @@ def _upload(client: Client, source: Path, files: list, meta: dict, attachments: 
                     hint="Run the same command again tomorrow; parts already sent are skipped.",
                     details={"sent": ids, "remaining": len(files) - number + 1},
                 ) from exc
-            note(f"Part {number} of {len(files)} was not sent: {exc.message}")
-            failed.append({"part": number, "message": exc.message})
-            continue
+            else:
+                note(f"Part {number} of {len(files)} was not sent: {exc.message}")
+                failed.append({"part": number, "message": exc.message})
+                continue
         sent.append(answer)
         ids.append(answer["id"])
         done[key] = answer["id"]

@@ -1,5 +1,6 @@
 """Uploading in parts: what was sent is remembered, and a stop is explained."""
 
+import hashlib
 import json
 
 import httpx
@@ -88,3 +89,28 @@ def test_the_daily_limit_is_explained(hg, uploads, source):
     assert code == 9 and uploads.posts == 2
     assert "20" in err and "a day" in err and "sub-1" in err
     assert receipt(source)["parts"] == ["sub-1"]
+
+
+def test_a_part_the_server_already_has_counts_as_sent(hg, source, monkeypatch, uploads):
+    """The upload arrived but the answer was lost, so no receipt names it."""
+    held = {}
+
+    def server(request):
+        path = request.url.path
+        if request.method == "POST" and path == BASE:
+            body = request.read()
+            start = body.index(b"@prefix")
+            turtle = body[start : body.index(b"\r\n--", start)]
+            digest = hashlib.sha256(turtle).hexdigest()
+            if not held:
+                held[digest] = "sub-lost"
+                return httpx.Response(409, json={"error": "duplicate_file", "details": "Already submitted."})
+        if request.method == "GET" and path == BASE:
+            found = [{"id": i, "sha256": d, "status": "PENDING_REVIEW"} for d, i in held.items()]
+            return httpx.Response(200, json={"count": len(found), "next": None, "results": found})
+        return uploads(request)
+
+    monkeypatch.setattr(http, "transport", httpx.MockTransport(server))
+    code, out, err = hg("submit", str(source), *ARGS)
+    assert code == 0, (out, err)
+    assert receipt(source)["parts"] == ["sub-lost", "sub-1", "sub-2"]

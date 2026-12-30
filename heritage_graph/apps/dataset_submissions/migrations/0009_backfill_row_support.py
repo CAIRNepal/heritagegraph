@@ -13,6 +13,17 @@ GRAPH_NAMESPACE = "https://cair-nepal.org/heritagegraph/graph/submission/"
 WITHDRAWN = "draft"
 
 
+def _withdrawn_datasets(apps) -> set:
+    """Submissions that were unpublished: an approved request, or retired supports."""
+    Request = apps.get_model("dataset_submissions", "DatasetWithdrawalRequest")
+    Edge = apps.get_model("dataset_submissions", "DatasetAssertionSupport")
+    return set(
+        Request.objects.filter(status="approved").values_list("submission_id", flat=True)
+    ) | set(
+        Edge.objects.filter(withdrawn_at__isnull=False).values_list("submission_id", flat=True)
+    )
+
+
 def backfill(apps, schema_editor):
     ContentType = apps.get_model("contenttypes", "ContentType")
     Submission = apps.get_model("dataset_submissions", "DatasetSubmission")
@@ -21,15 +32,16 @@ def backfill(apps, schema_editor):
     State = apps.get_model("dataset_submissions", "DatasetRowState")
     namespace = getattr(settings, "DATASET_GRAPH_NAMESPACE", GRAPH_NAMESPACE)
 
-    supports = {}  # (content type id, object id) -> submission ids
-    created = set()
-    for row in Created.objects.all().iterator():
-        key = (row.content_type_id, row.object_id)
-        supports.setdefault(key, set()).add(row.submission_id)
-        created.add(key)
+    supports: dict = {}  # (content type id, object id) -> submission ids
+    created: dict = {}  # -> the submission that created the row
+    for type_id, object_id, submission in Created.objects.values_list(
+        "content_type_id", "object_id", "submission_id"
+    ).iterator():
+        supports.setdefault((type_id, object_id), set()).add(submission)
+        created[(type_id, object_id)] = submission
 
     by_pid = {f"{namespace}{s}": s for s in Submission.objects.values_list("pk", flat=True)}
-    sourced = {}  # key -> (the submission the row names, its status)
+    statuses: dict = {}
     for model in apps.get_app_config("cidoc_data").get_models():
         names = {f.name for f in model._meta.concrete_fields}
         if not {"source", "status"} <= names:
@@ -45,28 +57,34 @@ def backfill(apps, schema_editor):
             if pid in by_pid:
                 key = (content_type.pk, str(pk))
                 supports.setdefault(key, set()).add(by_pid[pid])
-                sourced[key] = (by_pid[pid], status)
+                statuses[key] = status
 
     now = timezone.now()
+    gone = _withdrawn_datasets(apps)
+    new_supports, new_states = [], []
     for key, submissions in supports.items():
-        holder, status = sourced.get(key, (None, None))
-        # A dataset's own row that is back in draft was withdrawn.
-        withdrawn = key in created and status == WITHDRAWN
-        for submission in submissions:
-            Support.objects.get_or_create(
+        creator = created.get(key)
+        # In draft because its dataset was withdrawn, not because a curator drafted it.
+        withdrawn = creator in gone and statuses.get(key) == WITHDRAWN
+        new_supports += [
+            Support(
                 content_type_id=key[0],
                 object_id=key[1],
                 submission_id=submission,
-                defaults={"withdrawn_at": now if withdrawn else None},
+                withdrawn_at=now if submission in gone else None,
             )
-        State.objects.get_or_create(
-            content_type_id=key[0],
-            object_id=key[1],
-            defaults={
-                "dataset_created": key in created,
-                "withdrawn_by_id": holder if withdrawn else None,
-            },
+            for submission in submissions
+        ]
+        new_states.append(
+            State(
+                content_type_id=key[0],
+                object_id=key[1],
+                dataset_created=key in created,
+                withdrawn_by_id=creator if withdrawn else None,
+            )
         )
+    Support.objects.bulk_create(new_supports, batch_size=1000, ignore_conflicts=True)
+    State.objects.bulk_create(new_states, batch_size=1000, ignore_conflicts=True)
 
 
 class Migration(migrations.Migration):

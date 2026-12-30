@@ -101,7 +101,8 @@ class UnpublishDatasetCommandTests(APITestCase):
 
     def run_cmd(self, sid, *args):
         out = StringIO()
-        call_command("unpublish_dataset", sid, *args, stdout=out, stderr=StringIO())
+        with self.captureOnCommitCallbacks(execute=True):  # the graphs go after commit
+            call_command("unpublish_dataset", sid, *args, stdout=out, stderr=StringIO())
         return out.getvalue()
 
     def test_records_leave_the_public_catalog_and_the_graphs_are_dropped(self):
@@ -145,7 +146,7 @@ class UnpublishDatasetCommandTests(APITestCase):
     def test_dry_run_changes_nothing(self):
         sid = self.publish(SAMPLE)
         sub = DatasetSubmission.objects.get(pk=sid)
-        out = self.run_cmd(sid, "--dry-run")
+        out = self.run_cmd(sid, "--dry-run", "--names")
         self.assertIn("Nyatapola Temple", out)
         self.assertEqual(self.names(), SAMPLE_NAMES)
         self.assertGreater(count_graph(graph_iri_for(sub)), 0)

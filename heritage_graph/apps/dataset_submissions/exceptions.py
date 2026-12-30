@@ -29,6 +29,12 @@ class TransitionConflict(DatasetSubmissionError):
     code = "invalid_transition"
 
 
+class EarlierPartWaiting(TransitionConflict):
+    """A later part of a split upload cannot go in before the earlier ones."""
+
+    code = "earlier_part_waiting"
+
+
 class DuplicateSubmission(DatasetSubmissionError):
     http_status = status.HTTP_409_CONFLICT
     code = "duplicate_file"

@@ -46,7 +46,6 @@ from .models import (
     DatasetAssertionSupport,
     DatasetCreatedRow,
     DatasetRowState,
-    DatasetRowSupport,
     DatasetSubmission,
 )
 
@@ -280,6 +279,8 @@ class PlannedSubject:
     warnings: list[str] = field(default_factory=list)
     sources: list[str] = field(default_factory=list)  # where the file says this record came from
     cut: list[str] = field(default_factory=list)  # columns too short for what the file says
+    whole_note: str = ""  # every note, before any fills a column
+    from_notes: set = field(default_factory=set)  # columns a note filled
 
 
 @dataclass
@@ -395,6 +396,7 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
         # Every note in the best language present, not the same text in several.
         best = _lang_rank(notes[0])[0]
         notes = [n for n in notes if _lang_rank(n)[0] == best]
+        plan.whole_note = "\n\n".join(str(n).strip() for n in notes)
     if key in NOTE_COLUMNS:
         for predicate, fname, mode in FIELD_MAP[key]:
             value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
@@ -450,6 +452,7 @@ def _plan_notes(plan: PlannedSubject, notes: list[Literal]) -> None:
             break
         else:
             kept.append(text)
+    plan.from_notes = set(columns)
     for fname, values in columns.items():
         plan.fields[fname] = _fit(plan.key, fname, "; ".join(values), plan)
     if kept:
@@ -521,6 +524,37 @@ def plan_catalog(graph: Graph) -> CatalogPlan:
 
 
 # ── resolving rows ───────────────────────────────────────────────────────
+
+
+#: Columns the importer before ``DatasetRowSupport`` did not take from a predicate.
+_ADDED_SINCE = frozenset({("structure", "structure_type")})
+
+
+def legacy_columns(plan: PlannedSubject, submission) -> dict:
+    """The columns the importer before ``DatasetRowSupport`` wrote for ``plan``.
+
+    Rows it wrote are compared with these, so that its wording is not taken for a
+    curator's. It kept every note in one column, cited internal addresses as they
+    stand, and ended its own citation with the submission id.
+    """
+    old = {
+        "name": plan.name,
+        "labels": dict(plan.labels),
+        "country": submission.country,
+        "source_citation": "\n".join(plan.sources)
+        or (
+            f"{submission.title}. {submission.institution}. "
+            f"Licence: {cat.licence_label(submission.licence)} ({submission.licence}). "
+            f"HeritageGraph dataset submission {submission.id}."
+        ),
+        NOTE_FIELD.get(plan.key, "note"): plan.whole_note,
+    }
+    for _predicate, fname, _mode in FIELD_MAP.get(plan.key, ()):
+        if fname not in plan.from_notes and (plan.key, fname) not in _ADDED_SINCE:
+            old[fname] = plan.fields.get(fname)
+    if plan.key == "guthi":
+        old["guthi_type"] = old.get("guthi_type") or "Other"
+    return old
 
 
 def _ct(model: type) -> ContentType:
@@ -689,16 +723,19 @@ def _existing_rows(subjects: list[PlannedSubject]) -> tuple[dict, dict]:
 
 def _upsert_rows(
     subjects: list[PlannedSubject], submission, report: dict
-) -> dict[str, Any]:
-    """Create or update the rows of ``subjects``; returns ``{iri: row}`` of those written.
+) -> tuple[dict[str, Any], int]:
+    """Create or update the rows of ``subjects``; returns ``{iri: row}`` and how
+    many were written.
 
     A new row is published. An existing row that is not public is left exactly as
-    it is, unless withdrawing an earlier version of this dataset unpublished it.
-    Each row is saved on its own (``save()`` and its signals).
+    it is, unless withdrawing an earlier version of this dataset unpublished it;
+    the dataset is still recorded as stating it, and its links are kept for when
+    the row returns. Each row is saved on its own (``save()`` and its signals).
     """
     existing, by_pk = _existing_rows(subjects)
-    reader = row_support.StoredFacts()
+    book = row_support.RowBook(existing.values())
     rows: dict[str, Any] = {}
+    written = 0
     created: list[DatasetCreatedRow] = []
     identities: list[LodExternalIdentity] = []
     contributor = submission.contributor.get_username()
@@ -723,10 +760,12 @@ def _upsert_rows(
                 access_tier="public",
                 **values,
             )
-            state = DatasetRowState(dataset_created=True, written={})
+            state = DatasetRowState(content_type=_ct(model), dataset_created=True, written={})
         else:
-            state = row_support.state_of(row)
-            state.written = row_support.written_before(row, state, reader)
+            state = book.state(row)
+            if state.written is None and not book.all_supports(row):
+                state.written = {}  # no dataset has written this row
+            state.written = row_support.written_before(row, state, book)
             if row_support.is_public_row(row):
                 state.withdrawn_by = None
             elif (
@@ -744,34 +783,30 @@ def _upsert_rows(
                     submission.id,
                     plan.iri,
                 )
+                book.keep_state(row, state)
+                book.support(row, submission, facts)
+                rows[plan.iri] = row
                 continue
-            # Only before the first dataset: after that the row holds dataset text.
-            first = not DatasetRowSupport.objects.filter(
-                content_type=_ct(model), object_id=str(row.pk)
-            ).exists()
-            if first and not state.dataset_created and state.original is None:
+            # Only while the row holds no dataset text.
+            if not state.dataset_created and state.original is None and not state.written:
                 state.original = row_support.snapshot(row, row_support.managed_columns(plan.key))
             others = [
-                (s.submission, reader.of(s, row))
-                for s in row_support.live_supports(row)
-                if s.submission_id != submission.pk
+                (s.submission, book.reader.of(s, row))
+                for s in book.live(row, without=submission.pk)
             ]
         composed = row_support.compose([*others, (submission, facts)])
-        kept = row_support.apply(row, state, composed, is_new=is_new)
+        kept = row_support.apply(row, state, composed, book, is_new=is_new)
         if kept:
             report["curator_kept"].append({"iri": plan.iri, "fields": kept})
         if plan.cut:
             report["cut"].append({"iri": plan.iri, "fields": plan.cut})
         row.save()
+        written += 1
         if is_new:
-            state.content_type, state.object_id = _ct(model), str(row.pk)
-        row_support.remember(row, state)
-        DatasetRowSupport.objects.update_or_create(
-            submission=submission,
-            content_type=_ct(model),
-            object_id=str(row.pk),
-            defaults={"facts": facts, "withdrawn_at": None},
-        )
+            state.object_id = str(row.pk)
+        row_support.remember(row, state, kept)
+        book.keep_state(row, state)
+        book.support(row, submission, facts)
         rows[plan.iri] = row
         if is_new:
             by_pk[model][row.pk] = row
@@ -789,6 +824,7 @@ def _upsert_rows(
                     import_pass=IMPORT_PASS,
                 )
             )
+    book.flush()
     DatasetCreatedRow.objects.bulk_create(created, ignore_conflicts=True)
     # A stale identity (its row is gone) is re-pointed at the new row.
     LodExternalIdentity.objects.bulk_create(
@@ -803,7 +839,7 @@ def _upsert_rows(
             "updated_at",
         ],
     )
-    return rows
+    return rows, written
 
 
 def _predicate_slots() -> dict[tuple[str, str], str]:
@@ -905,7 +941,7 @@ def _sync_relations(
     for p in plan.subjects:
         subject_row = rows.get(p.iri)
         if subject_row is None:
-            continue  # left alone
+            continue
         for _s, predicate, obj in graph.triples((URIRef(p.iri), None, None)):
             slot = slots.get((p.key, str(predicate)))
             if slot is None or not isinstance(obj, URIRef):
@@ -949,13 +985,16 @@ def sync_catalog(submission: DatasetSubmission) -> dict[str, int]:
     source = ensure_data_source(submission)
     report: dict[str, list] = {"curator_kept": [], "left_alone": [], "restored": [], "cut": []}
     rows: dict[str, Any] = {}
+    written = 0
     with batched_reindex():
         for start in range(0, len(plan.subjects), CHUNK_SIZE):
             chunk = plan.subjects[start : start + CHUNK_SIZE]
-            rows.update(_upsert_rows(chunk, submission, report))
+            found, count = _upsert_rows(chunk, submission, report)
+            rows.update(found)
+            written += count
         edges = _sync_relations(graph, plan, rows, submission, source)
     _record_import(submission, report)
-    return {"rows": len(rows), "edges": edges}
+    return {"rows": written, "edges": edges}
 
 
 def _record_import(submission: DatasetSubmission, report: dict[str, list]) -> None:
