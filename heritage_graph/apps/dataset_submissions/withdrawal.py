@@ -24,6 +24,7 @@ from .exceptions import TransitionConflict
 from .importer import graph_iri_for, provenance_graph_iri
 from .models import (
     DatasetAssertionSupport,
+    DatasetSubmission,
     DatasetWithdrawalRequest,
     WithdrawalStatus,
 )
@@ -88,12 +89,8 @@ def _plan(submission):
 
 def _hand_over(edge, submission) -> None:
     """Attribute a link to the next dataset that states it."""
-    other = (
-        edge.dataset_supports.filter(withdrawn_at__isnull=True)
-        .exclude(submission=submission)
-        .select_related("submission")[0]
-        .submission
-    )
+    support = edge.dataset_supports.filter(withdrawn_at__isnull=True).exclude(submission=submission)[0]
+    other = DatasetSubmission.objects.defer("validation_report").get(pk=support.submission_id)
     attribute_edge(
         edge, f"{DATASET_MARKER}{other.id}", other, ensure_data_source(other)
     )

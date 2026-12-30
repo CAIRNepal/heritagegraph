@@ -277,6 +277,15 @@ def managed_columns(key: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(n for n in names if n in have))
 
 
+def submissions_of(supports):
+    """The submissions of ``supports``, without their validation reports."""
+    return (
+        DatasetSubmission.objects.filter(pk__in={s.submission_id for s in supports})
+        .select_related("contributor")
+        .defer("validation_report")
+    )
+
+
 # ── many rows at once ────────────────────────────────────────────────────
 
 
@@ -302,11 +311,17 @@ class RowBook:
         for type_id, ids in by_type.items():
             for state in DatasetRowState.objects.filter(content_type_id=type_id, object_id__in=ids):
                 self.states[(type_id, state.object_id)] = state
-            found = DatasetRowSupport.objects.filter(
-                content_type_id=type_id, object_id__in=ids
-            ).select_related("submission", "submission__contributor").order_by("created_at")
+            found = list(
+                DatasetRowSupport.objects.filter(
+                    content_type_id=type_id, object_id__in=ids
+                ).order_by("created_at")
+            )
+            # Read apart from the supports: a submission's report can be megabytes,
+            # and a join would repeat it on every row.
+            for submission in submissions_of(found):
+                self.shared(submission)
             for support in found:
-                support.submission = self.shared(support.submission)
+                support.submission = self.submissions[support.submission_id]
                 self.supports.setdefault((type_id, support.object_id), []).append(support)
         self.source_pids = dict(
             DataSource.objects.filter(
@@ -599,9 +614,7 @@ def stated_apart(row: Any) -> tuple[list[dict], list[dict]]:
     supports = list(
         DatasetRowSupport.objects.filter(
             content_type=content_type_of(row), object_id=str(row.pk), withdrawn_at__isnull=True
-        )
-        .select_related("submission")
-        .order_by("created_at")
+        ).order_by("created_at")
     )
     # Facts not yet read from their file are left out: a public read opens none.
     supports = [s for s in supports if s.facts is not None and not s.facts.get("fallback")]
@@ -609,6 +622,9 @@ def stated_apart(row: Any) -> tuple[list[dict], list[dict]]:
         return [], []
     from .importer import graph_iri_for
 
+    found = {s.pk: s for s in submissions_of(supports)}
+    for support in supports:
+        support.submission = found[support.submission_id]
     composed = compose([(s.submission, s.facts) for s in supports])
     kind = next((k for k in cat.KINDS if k.model is type(row)), None)
     labels = dict(kind.facts) if kind else {}

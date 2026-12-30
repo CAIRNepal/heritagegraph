@@ -195,9 +195,9 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 ## 11. Decisions (implemented in ticket #163, unpublish)
 
 - Created vs updated is recorded at sync time in `DatasetCreatedRow` (`submission`, `content_type`, `object_id`; migration `0002`). Deriving it from `LodExternalIdentity` was rejected: the identity only keeps the SHA-256 of the batch, which is not unique per submission (the same file can be submitted twice), and `row.source` alone cannot tell created from updated because the sync moves `source` on updates.
-- Which datasets support a row is recorded in `DatasetRowSupport` (section 13). `unpublish_dataset` removes this dataset's support. A row another dataset still supports stays, rewritten from that dataset. A row a dataset created and nothing else supports leaves the published state. A curator's own row gets back what it held before the first dataset.
+- Which datasets support a row is recorded in `DatasetRowSupport` (section 13). `unpublish_dataset` removes this dataset's support. A row another dataset still supports stays, rewritten from that dataset. A row a dataset created and nothing else supports leaves the published state. A curator's own row gets back what it held before the first dataset; one matched before that was kept only loses the dataset's source. A created row a curator has since given another source stays public.
 - Withdrawn rows get `status="draft"` (withheld by `is_published_for_rdf` and `published_metadata_q`; the post_save projection removes them from graph/public; never deleted, a curator can re-publish). Assertions with `contributed_by="dataset:<uuid>"` and status `accepted` become `superseded`, unless another dataset also states the link (`dataset_submission_assertion_support`), in which case the row passes to that dataset and stands. A link withdrawn before that table existed cannot be told from one a curator retired, so an upload does not restore it. Edges re-marked by an upload before this rule cannot be told apart from the dataset's own and are withdrawn with it.
-- The graph and provenance graph are dropped with `DROP SILENT GRAPH`; a store failure raises `CommandError` (non-zero exit) before any database change.
+- The graph and provenance graph are dropped with `DROP SILENT GRAPH` after the database changes commit, and the cached public snapshot is discarded. A store that cannot be written is refused before any change; a drop that fails later is reported and fixed by running the command again.
 - No audit event: the transition table has no state for this and `transition()` cannot express a same-status event. The action is written to the ops log (`logger.warning`). The submission stays `IMPORTED`.
 - Idempotent: a second run finds nothing published and no accepted assertions, and reports 0.
 
@@ -249,10 +249,12 @@ A file holding a private class (`KumariTenure`, `KumariSelection`, `KumariRetire
 
 Code: `apps/dataset_submissions/row_support.py`.
 
-- **Publication.** Only a new row is published. An existing row that is not public (status or access tier) is left exactly as it is, with no links added. It comes back only when a submission corrects (`resubmission_of`) the withdrawn submission that unpublished it.
+- **Publication.** Only a new row is published. An existing row that is not public (status or access tier) is left exactly as it is, with no links added. It comes back only when a submission corrects (`resubmission_of`) the withdrawn submission that unpublished it. The dataset is still recorded as stating it, and its links show once the row is public.
 - **One primary dataset.** The dataset stating the most fields, then the freest licence, then institution and title, fills the name, fields, credit and licence. Upload order does not matter between datasets. The parts of a split upload and later uploads with the same contributor, institution, licence and title are one dataset, the newer overlaying the older.
 - **Other datasets.** One under the same licence or CC0 fills only empty columns (`field_sources` says which). Everything else is in the public record's `also_stated`, with its own source and licence.
-- **Curator edits.** A column changed since the last import is kept.
+- **Curator edits.** A column changed or emptied since the last import is kept, as is a source a curator set. Rows older than `DatasetRowState` are compared with both the current wording and the wording of the earlier importer.
+- **Public reads** use only the stored facts and never open a file. A row imported before `DatasetRowSupport` shows `also_stated` once an import or a withdrawal has touched it.
+- **Split uploads.** A later part cannot be approved while an earlier one waits.
 - **Import report.** `validation_report.import_report` lists `curator_kept`, `left_alone`, `restored` and `cut` (values too long for a column).
 - **Living people.** A manuscript dated 1945 or later gets no link to a person, and a person named only that way is not imported.
 - **Other names.** `skos:altLabel` fills `alternate_names` (`aliases` for people), shown as "Also known as" and searched.

@@ -526,6 +526,24 @@ class ReReviewTests(APITestCase):
             ["Test Deity"],
         )
 
+    def test_no_query_repeats_the_validation_report_for_each_row(self):
+        """The report of a large file is megabytes; joined to every support it
+        filled the disk when the database sorted them."""
+        first = self.publish(self.note("One"), title="A")
+        self.publish(self.note("Two"), title="B")
+        with CaptureQueriesContext(connection) as queries:
+            self.publish(self.note("Three"), title="C")
+            self.record_named("Test Deity")
+            self.withdraw(first)
+        joined = [
+            q["sql"][:200]
+            for q in queries
+            if q["sql"].startswith("SELECT")
+            and 'FROM "dataset_submission_row_support"' in q["sql"]
+            and "validation_report" in q["sql"]
+        ]
+        self.assertEqual(joined, [])
+
     # -- public reads --------------------------------------------------------
 
     def test_a_public_read_never_opens_a_stored_file(self):

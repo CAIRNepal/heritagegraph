@@ -70,7 +70,9 @@ python manage.py unpublish_dataset <submission_uuid> --dry-run
 python manage.py unpublish_dataset <submission_uuid> --yes
 ```
 
-It drops the dataset's graphs, sets the rows created only by this submission to draft (removing them from the catalog and the public graph), and withdraws its relations. Rows that existed before, or were taken over by a later dataset, stay. The submission stays `IMPORTED`; the audit trail is the ops log. Safe to repeat.
+It takes the dataset's statements off the records it supports, sets the records only this dataset created to draft (removing them from the catalog and the public graph), withdraws its relations, and then, once that is committed, drops its graphs and the cached public snapshot. Records that another dataset states, or that existed before, stay. A record a curator has since given another source stays public and is reported. Records are counted by kind; `--names` also lists them. The submission stays `IMPORTED`; the audit trail is the ops log. Safe to repeat: if the store fails after the records are withdrawn, run it again.
+
+To replace a published set, upload the new one without `resubmission_of`, approve it (every part, in order), then unpublish the old one. A later part of a split upload cannot be approved while an earlier one waits.
 
 ## Known limits (v1)
 
@@ -78,5 +80,5 @@ It drops the dataset's graphs, sets the rows created only by this submission to 
 - Sensitive material cannot be published.
 - No edit in place: a corrected file is a new submission.
 - Withdrawal requests and unpublishing have no page in the web app.
-- Updates overwrite fields present in the file, including on records other people created.
+- Updates overwrite fields present in the file, including on records other people created. A field a curator changed or emptied since the last import is kept.
 - Images, dates and several relations have no mapping yet (see the gaps list in `DATASET_SUBMISSION_MAPPING.md`).
