@@ -49,7 +49,7 @@ def drop(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("cidoc_data", "0032_nepal_collection_records")]
+    dependencies = [("cidoc_data", "0034_nepal_collection_records")]
 
     operations = [
         migrations.CreateModel(

@@ -71,7 +71,8 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
         result = await recordSource.browse({ ...query, bbox: area });
       }
     } catch (e) {
-      if (!(e instanceof CatalogUnavailableError && e.status === 429)) throw e;
+      // Over its facet budget (429) or too busy for facets (503): a list still comes.
+      if (!(e instanceof CatalogUnavailableError && (e.status === 429 || e.status === 503))) throw e;
       result = await recordSource.browse({ ...query, facets: false, map: false, bbox: undefined, pageSize: PAGE_SIZE });
       limited = true;
       onMap = false;

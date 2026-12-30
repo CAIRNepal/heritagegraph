@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("cidoc_data", "0031_record_content_language_and_translations"),
+        ("cidoc_data", "0033_relationship_claim_index"),
     ]
 
     operations = [

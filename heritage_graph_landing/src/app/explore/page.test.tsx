@@ -42,6 +42,13 @@ describe("explore when the facet budget is spent", () => {
     expect(html).not.toContain('role="alert"');
   });
 
+  it("does the same when the catalog is too busy for facets", async () => {
+    browse.mockRejectedValueOnce(new CatalogUnavailableError("busy", 503)).mockResolvedValueOnce(result);
+    const html = await open({});
+    expect(browse.mock.calls[1][0]).toMatchObject({ facets: false, map: false });
+    expect(html).toContain("Test Temple");
+  });
+
   it("says unavailable when the retry fails too", async () => {
     browse.mockImplementation(async () => {
       throw new CatalogUnavailableError("busy", 429);

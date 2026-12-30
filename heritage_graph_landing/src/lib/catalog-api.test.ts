@@ -44,6 +44,14 @@ describe("fetchCatalogRecord", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("does not ask a full backend again at once", async () => {
+    fetchMock.mockReturnValue(
+      Promise.resolve(new Response("{}", { status: 503, headers: { "Retry-After": "5" } })),
+    );
+    await expect(fetchCatalogList({ facets: true })).rejects.toMatchObject({ status: 503 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("recovers when the retry succeeds", async () => {
     fetchMock.mockReturnValueOnce(reply(502)).mockReturnValueOnce(reply(200, apiRecord()));
     await expect(fetchCatalogRecord("Q380384")).resolves.toMatchObject({ id: "Q380384" });

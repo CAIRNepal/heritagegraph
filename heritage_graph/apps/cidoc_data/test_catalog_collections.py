@@ -9,6 +9,7 @@ from apps.cidoc_data import public_catalog_views as views
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
     CatalogFacetValue,
+    Document,
     HeritageObject,
     Manuscript,
     Monument,
@@ -70,6 +71,23 @@ class CollectionFilterTests(APITestCase):
         )
         self.assertNotIn("material", facets)
         self.assertNotIn("script", self.get(facets=1)["facets"])
+
+    def test_shared_counts_keep_the_filters_apart(self):
+        """The counts behind facets are cached for a while across requests."""
+        Document.objects.create(name="Test Paper", language="English", status="accepted")
+
+        def counts(**params):
+            found = self.get(facets=1, **params)
+            return found["counts"]["manuscripts"], found["counts"]["documents"]
+
+        self.assertEqual(counts(category="manuscripts", language="Sanskrit"), (2, 1))
+        self.assertEqual(
+            counts(category="manuscripts", language="Newar (Nepal Bhasa)"), (1, 1)
+        )
+        self.assertEqual(counts(category="manuscripts"), (2, 1))
+        # The same filter value under the other category that has a language.
+        self.assertEqual(counts(category="documents", language="Sanskrit"), (2, 0))
+        self.assertEqual(counts(category="manuscripts", language="English"), (0, 1))
 
     def test_a_filter_needs_its_category(self):
         self.get(400, script="Newar")

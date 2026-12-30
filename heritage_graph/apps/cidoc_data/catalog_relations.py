@@ -45,8 +45,8 @@ def _props(codes: tuple[str, ...]) -> list[str]:
     return [f"relationship.{c}" for c in codes]
 
 
-def _assertions():
-    return cat.relation_assertions().exclude(
+def _assertions(among: list[str] | None = None):
+    return cat.relation_assertions(among).exclude(
         contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
     )
 
@@ -65,15 +65,15 @@ def places_within(pk: int) -> set[int]:
     live = cat._live_rows(Location).values("pk")
     seen = {pk}
     frontier = {pk}
+    located_in = ["relationship.located_in"]
     for _ in range(MAX_PLACE_DEPTH):
         if not frontier:
             break
         children = (
-            _assertions()
+            _assertions(located_in)
             .filter(
                 content_type=ct,
                 object_content_type=ct,
-                asserted_property="relationship.located_in",
                 object_object_id__in=frontier,
                 object_id__in=live,
             )
@@ -101,8 +101,12 @@ def matching_records(
     """
     theirs = cat._content_type(cat.KIND_BY_KEY[PARAMS[param]].model)
     targets = places if param == PLACE_PARAM else {pk}
-    out = _assertions().filter(object_content_type=theirs, object_object_id__in=targets)
-    back = _assertions().filter(content_type=theirs, object_id__in=targets)
+    model = cat.KIND_BY_KEY[PARAMS[param]].model
+    among = _props(codes) if codes else cat.properties_if_many(model, targets)
+    out = _assertions(among).filter(
+        object_content_type=theirs, object_object_id__in=targets
+    )
+    back = _assertions(among).filter(content_type=theirs, object_id__in=targets)
     if codes:
         out = out.filter(asserted_property__in=_props(codes))
         back = back.filter(asserted_property__in=_props(codes))
@@ -151,8 +155,10 @@ def facet_counts(
         if kind and pk in results[param].get(kind, ()):
             found[param].setdefault(target, set()).add((kind, pk))
 
+    # This reads every relation there is, in no particular order.
     rows = (
-        _assertions()
+        _assertions(cat.properties_in_use())
+        .order_by()
         .filter(
             Q(content_type__in=cts.values()) | Q(object_content_type__in=cts.values())
         )

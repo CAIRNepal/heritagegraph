@@ -354,6 +354,8 @@ async function request<T>(
       }
       if (!res.ok) {
         lastError = new CatalogUnavailableError(`Catalog error (${res.status})`, res.status);
+        // The backend says it is full: asking again at once only adds to that.
+        if (res.status === 503 && res.headers.get("Retry-After")) break;
         continue;
       }
       return (await res.json()) as T;
