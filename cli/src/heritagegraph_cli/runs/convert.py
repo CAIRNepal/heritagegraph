@@ -567,7 +567,7 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
             named = [*narrower.get(subject, ()), *graph.objects(subject, URIRef(PLATFORM_HG + "structureType"))]
             stated = sorted({_local(str(n)) for n in named} & set(STRUCTURE_TYPES))
             if len(stated) == 1:
-                out.add((target, URIRef(PLATFORM_HG + "structureType"), Literal(stated[0])))
+                out.add((target, URIRef(PLATFORM_HG + "structureType"), URIRef(f"{PLATFORM_HG}StructureType#{stated[0]}")))
         lines = _source_citations(graph, subject) + _links_elsewhere(graph, subject)
         lines += [f"{name}: {value}" for _iri, name, value in _identifiers(graph, subject)]
         for line in lines:

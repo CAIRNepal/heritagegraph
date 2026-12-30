@@ -87,6 +87,7 @@ PREFIXES = {"heritageGraph:": HG, "hg:": HG, "crm:": CRM}
 # target node when it is in the file, or a plain literal), literal (literals only).
 FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
     "structure": (
+        (HG + "structureType", "structure_type", "enum"),
         (HG + "hasArchitecturalStyle", "architectural_style", "enum"),
         (HG + "existenceStatus", "existence_status", "enum"),
         (GEO_WKT, "point", "wkt"),
@@ -423,6 +424,9 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
             text = unquote(str(first).rsplit("#", 1)[1]).strip()
     elif isinstance(first, Literal):
         text = str(first).strip()
+    elif mode == "enum":
+        # A vocabulary term as the shapes want it (``hg:StructureType#Temple``).
+        text = unquote(re.split(r"[#/]", str(first))[-1]).strip()
     elif mode == "literal":
         text = next((str(o).strip() for o in objects if isinstance(o, Literal)), "")
     else:

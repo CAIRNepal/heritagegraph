@@ -7,7 +7,14 @@ Run:
     python manage.py test apps.dataset_submissions.tests.test_collection_kinds
 """
 
-from apps.cidoc_data.models import Document, Guthi, HeritageObject, Manuscript, Person
+from apps.cidoc_data.models import (
+    ArchitecturalStructure,
+    Document,
+    Guthi,
+    HeritageObject,
+    Manuscript,
+    Person,
+)
 from django.conf import settings
 from django.test import override_settings
 from rest_framework.test import APITestCase
@@ -169,3 +176,12 @@ class CollectionKindTests(APITestCase):
         self.assertNotIn("Zprivate", str(data["validation_report"]))
         self.assertEqual([p.name for p in Person.objects.all()], ["Test Other"])
         self.assertNotIn("Zprivate", str(self.records(page_size=60)))
+
+    def test_the_stated_structure_type_is_kept(self):
+        self.publish(
+            ttl(
+                f'<{R}/structure/test-temple> a hg:ArchitecturalStructure ; rdfs:label "Test Temple"@en ;\n'
+                " hg:structureType <https://cair-nepal.org/heritagegraph/StructureType#Temple> .\n"
+            )
+        )
+        self.assertEqual(ArchitecturalStructure.objects.get().structure_type, "Temple")

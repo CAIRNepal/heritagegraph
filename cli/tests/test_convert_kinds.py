@@ -36,7 +36,7 @@ def test_a_narrower_class_is_published_as_its_parent_with_its_type():
     graph, report = run('ex:t a hg:Temple ; rdfs:label "Test Temple" .\n')
     assert kinds(report) == {"Test Temple": "structure"}
     assert report["published_as_parent_class"] == {"Temple": 1}
-    assert '"Temple"' in graph.serialize(format="nt")
+    assert "StructureType#Temple" in graph.serialize(format="nt")
 
 
 def test_adding_new_kinds_does_not_change_the_address_of_an_old_one():
