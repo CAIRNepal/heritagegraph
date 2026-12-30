@@ -1,12 +1,12 @@
 # Icons
 
-HeritageGraph has its own set of 40 line icons for heritage subjects and common actions. Use them in place of generic icons where they fit.
+HeritageGraph has its own set of 41 line icons for heritage subjects and common actions. Use them in place of generic icons where they fit.
 
 ## The set
 
 Same grid for all: 24px, 1.65 stroke, round caps, `currentColor` (they take the text colour).
 
-- **Heritage subjects:** `temple`, `stupa`, `chaitya`, `heritage-site`, `rest-house`, `mountain`, `place`, `deity`, `person`, `community`, `ritual`, `festival`, `consecration`, `enshrinement`, `dance`, `music`, `food`, `craft`, `manuscript`, `artifact`, `oral-history`, `language`
+- **Heritage subjects:** `temple`, `stupa`, `chaitya`, `heritage-site`, `rest-house`, `mountain`, `place`, `deity`, `person`, `community`, `ritual`, `festival`, `consecration`, `enshrinement`, `dance`, `music`, `food`, `craft`, `manuscript`, `document`, `artifact`, `oral-history`, `language`
 - **Knowledge and records:** `ontology`, `graph`, `provenance`, `history`, `custody-transfer`, `production`, `datasets`, `analytics`, `map`, `calendar`
 - **Actions and navigation:** `search`, `filter`, `upload`, `download`, `contribute`, `home`, `settings`, `help`
 
@@ -32,7 +32,7 @@ import { HgIcon } from "@/components/hg-icon";
 - Landing Explore page category tabs with counts (`app/explore/page.tsx`); the category-to-icon map is `lib/category-icons.ts`.
 - Heritage Museum toolbar: **Graph view** button.
 
-Category mapping: monuments `temple`, festivals `festival`, deities `deity`, people `person`, guthis `community`, rituals `ritual`, All `heritage-site`.
+Category mapping: monuments `temple`, festivals `festival`, deities `deity`, people `person`, guthis `community`, rituals `ritual`, objects `artifact`, manuscripts `manuscript`, documents `document`, All `heritage-site`.
 
 ## Adding or changing an icon
 

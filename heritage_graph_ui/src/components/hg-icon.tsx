@@ -1,11 +1,11 @@
 import type { SVGProps } from "react";
 
 /**
- * HeritageGraph icon set (40 line icons, 24px grid, 1.65 stroke, currentColor).
+ * HeritageGraph icon set (41 line icons, 24px grid, 1.65 stroke, currentColor).
  * Source SVGs live in public/icons/. Regenerate this file from them; do not hand-edit.
  * Documented in docs/en/guides/icons.md.
  */
-export type HgIconName = "analytics" | "artifact" | "calendar" | "chaitya" | "community" | "consecration" | "contribute" | "craft" | "custody-transfer" | "dance" | "datasets" | "deity" | "download" | "enshrinement" | "festival" | "filter" | "food" | "graph" | "help" | "heritage-site" | "history" | "home" | "language" | "manuscript" | "map" | "mountain" | "music" | "ontology" | "oral-history" | "person" | "place" | "production" | "provenance" | "rest-house" | "ritual" | "search" | "settings" | "stupa" | "temple" | "upload";
+export type HgIconName = "analytics" | "artifact" | "calendar" | "chaitya" | "community" | "consecration" | "contribute" | "craft" | "custody-transfer" | "dance" | "datasets" | "deity" | "document" | "download" | "enshrinement" | "festival" | "filter" | "food" | "graph" | "help" | "heritage-site" | "history" | "home" | "language" | "manuscript" | "map" | "mountain" | "music" | "ontology" | "oral-history" | "person" | "place" | "production" | "provenance" | "rest-house" | "ritual" | "search" | "settings" | "stupa" | "temple" | "upload";
 
 const SHAPES: Record<HgIconName, React.ReactNode> = {
   "analytics": (
@@ -43,6 +43,9 @@ const SHAPES: Record<HgIconName, React.ReactNode> = {
   ),
   "deity": (
     <><circle cx="12" cy="8" r="4"/><path d="M12 1v2m-8 1 2 2m14-2-2 2M5 21v-3a7 7 0 0 1 14 0v3M2 21h20"/></>
+  ),
+  "document": (
+    <><path d="M5 3h10l4 4v14H5V3zm10 0v4h4M8 11h8m-8 4h8m-8 3h4"/></>
   ),
   "download": (
     <><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></>
