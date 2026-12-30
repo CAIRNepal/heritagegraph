@@ -30,6 +30,7 @@ from apps.cidoc_data.models import (
     Location,
     LodExternalIdentity,
 )
+from apps.cidoc_data.publication_policy import private_file_subjects
 from apps.search.signals import batched_reindex
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
@@ -69,7 +70,16 @@ CLASS_KEY = {
     HG + "ReligiousTradition": "tradition",
     HG + "IconographicObject": "iconography",
     HG + "HistoricalEvent": "event",
+    CRM + "E73_Information_Object": "document",
 }
+# A manuscript and any other made object share one CRM class, so the key in the
+# resource IRI says which of the two a subject is.
+E22 = CRM + "E22_Human-Made_Object"
+E22_KEYS = ("object", "manuscript")
+# Upload-profile terms for catalogue columns the ontology has no predicate for.
+DATASET_NS = HG + "dataset/"
+DCTERMS = "http://purl.org/dc/terms/"
+SCHEMA_IN_LANGUAGE = "http://schema.org/inLanguage"
 TOKEN_RE = r"[A-Za-z0-9._-]{1,64}"
 PREFIXES = {"heritageGraph:": HG, "hg:": HG, "crm:": CRM}
 
@@ -122,6 +132,95 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
     "event": (
         (DCTERMS_CREATED, "start_date", "years"),
     ),
+    "object": (
+        (CRM + "P2_has_type", "object_type", "join"),
+        (DCTERMS_CREATED, "creation_date", "years"),
+        (HG + "recordedDate", "date_text", "join"),
+        (CRM + "P45_consists_of", "material", "join"),
+        (CRM + "P50_has_current_keeper", "keeper", "join"),
+        (CRM + "P1_is_identified_by", "accession_number", "join"),
+        (DCTERMS_SPATIAL, "location_name", "join"),
+        (HG + "sourceUrl", "record_url", "text"),
+    ),
+    "manuscript": (
+        (DATASET_NS + "script", "script", "join"),
+        (DATASET_NS + "subjectArea", "subject_area", "join"),
+        (SCHEMA_IN_LANGUAGE, "language", "languages"),
+        (DCTERMS_CREATED, "creation_date", "years"),
+        (HG + "recordedDate", "date_text", "join"),
+        (CRM + "P45_consists_of", "material", "join"),
+        (CRM + "P50_has_current_keeper", "keeper", "join"),
+        (CRM + "P1_is_identified_by", "accession_number", "join"),
+        (HG + "sourceUrl", "record_url", "text"),
+    ),
+    "document": (
+        (CRM + "P2_has_type", "document_type", "join"),
+        (HG + "sourceCreator", "authors", "join"),
+        (DCTERMS_CREATED, "publication_date", "years"),
+        (DCTERMS + "publisher", "publisher", "join"),
+        (SCHEMA_IN_LANGUAGE, "language", "languages"),
+        (HG + "identifierScheme", "identifier_scheme", "text"),
+        (HG + "persistentIdentifier", "identifier", "text"),
+        (HG + "sourceUrl", "record_url", "text"),
+        (DCTERMS + "rights", "access_note", "join"),
+    ),
+}
+#: ``crm:P3_has_note`` openings that fill a column instead of the note.
+NOTE_COLUMNS: dict[str, tuple[tuple[str, str], ...]] = {
+    "object": (
+        ("Medium: ", "material"),
+        ("Material, as catalogued: ", "material"),
+        ("Material: ", "material"),
+        ("Technique: ", "technique"),
+        ("Size: ", "dimensions"),
+    ),
+    "manuscript": (
+        ("Folios: ", "extent"),
+        ("Size: ", "dimensions"),
+        ("Material, as catalogued: ", "material"),
+        ("Author of the text, as catalogued: ", "author_text"),
+        ("State: ", "completeness"),
+        ("Date, as catalogued: ", "date_text"),
+    ),
+    "document": (
+        ("Rights: ", "access_note"),
+        ("Licence as stated: ", "access_note"),
+        ("Licence: ", "access_note"),
+        ("Images of the original: ", "access_note"),
+    ),
+}
+LANGUAGE_NAMES = {
+    "ar": "Arabic",
+    "awa": "Awadhi",
+    "bn": "Bengali",
+    "bo": "Tibetan",
+    "de": "German",
+    "en": "English",
+    "es": "Spanish",
+    "fa": "Persian",
+    "fr": "French",
+    "hi": "Hindi",
+    "it": "Italian",
+    "ja": "Japanese",
+    "la": "Latin",
+    "mai": "Maithili",
+    "ne": "Nepali",
+    "new": "Newar (Nepal Bhasa)",
+    "nl": "Dutch",
+    "pi": "Pali",
+    "pra": "Prakrit",
+    "ru": "Russian",
+    "sa": "Sanskrit",
+    "ur": "Urdu",
+    "zh": "Chinese",
+}
+#: Links of the collection and document kinds, which the registry has no slot for.
+RECORD_LINKS = {
+    CRM + "P14_carried_out_by": "carried_out_by",
+    HG + "commissionedBy": "commissioned_by",
+    CRM + "P129_is_about": "is_about",
+    CRM + "P46i_forms_part_of": "is_component_of",
+    HG + "hasDigitalRepresentation": "documented_in_source",
 }
 #: Where a ``crm:P3_has_note`` goes when the model has no ``note`` column.
 NOTE_FIELD = {
@@ -131,7 +230,8 @@ NOTE_FIELD = {
     "event": "description",
 }
 # Required choice fields: a new row gets "Other" when the file omits or garbles them.
-REQUIRED_CHOICE_FIELDS = ("structure_type", "ritual_type", "guthi_type")
+# Not guthi_type: sources often list a guthi without saying what kind it is.
+REQUIRED_CHOICE_FIELDS = ("structure_type", "ritual_type")
 
 
 @dataclass
@@ -212,6 +312,14 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
     iri = str(subject)
     types = {str(o) for o in graph.objects(subject, RDF.type)}
     keys = {CLASS_KEY[t] for t in types if t in CLASS_KEY}
+    if not keys and E22 in types:
+        parsed = parse_iri(iri)
+        if parsed is None or parsed[0] not in E22_KEYS:
+            warnings.append(
+                f"{iri}: an E22 object needs an IRI under object or manuscript; not published"
+            )
+            return None
+        keys = {parsed[0]}
     if not keys:
         return None  # unsupported class (or untyped): stays in the named graph only
     if len(keys) > 1:
@@ -240,6 +348,13 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
         key=lambda line: (not line.startswith("http"), line),
     )
     notes = _literals(graph, subject, P3_NOTE)
+    if key in NOTE_COLUMNS:
+        for predicate, fname, mode in FIELD_MAP[key]:
+            value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
+            if value:
+                plan.fields[fname] = value
+        _plan_notes(plan, notes)
+        return plan
     if notes:
         # Every note in the best language present: a file often splits address and description.
         best = _lang_rank(notes[0])[0]
@@ -253,10 +368,51 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
     return plan
 
 
+def _plan_notes(plan: PlannedSubject, notes: list[Literal]) -> None:
+    """Fill columns from notes with a fixed opening; every other note stays in ``note``.
+
+    A column a typed link already filled keeps that value, and a note that words
+    it differently stays in ``note``.
+    """
+    typed = set(plan.fields)
+    columns: dict[str, list[str]] = {}
+    kept: list[str] = []
+    for text in dict.fromkeys(str(n).strip() for n in notes):
+        for opening, fname in NOTE_COLUMNS[plan.key]:
+            value = text.removeprefix(opening).strip()
+            if value == text or not value:
+                continue
+            if fname in typed:
+                if value.casefold() != str(plan.fields[fname]).casefold():
+                    kept.append(text)
+            elif _fit(plan.key, fname, value) != value:
+                kept.append(text)  # too long for the column: nothing is cut
+            else:
+                columns.setdefault(fname, []).append(value)
+            break
+        else:
+            kept.append(text)
+    for fname, values in columns.items():
+        plan.fields[fname] = _fit(plan.key, fname, "; ".join(values))
+    if kept:
+        plan.fields["note"] = "\n\n".join(kept)
+
+
 def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | None:
     objects = sorted(graph.objects(subject, predicate), key=str)
     if not objects:
         return None
+    if mode in ("join", "languages"):
+        values = [
+            str(o).strip()
+            if isinstance(o, Literal)
+            else _labels(graph, o).get("en") or next(iter(_labels(graph, o).values()), "")
+            for o in objects
+        ]
+        if mode == "languages":
+            values = [LANGUAGE_NAMES.get(v.lower(), v) for v in values]
+        text = "; ".join(dict.fromkeys(v for v in values if v))
+        return _fit(key, fname, text) if text else None
     first = objects[0]
     if mode == "iri_label" and isinstance(first, URIRef):
         labels = _labels(graph, first)
@@ -292,7 +448,9 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
 def plan_catalog(graph: Graph) -> CatalogPlan:
     """Which subjects of ``graph`` become catalog rows, and with what field values."""
     plan = CatalogPlan()
-    for subject in sorted({s for s in graph.subjects() if isinstance(s, URIRef)}, key=str):
+    private = private_file_subjects(graph)
+    subjects = {s for s in graph.subjects() if isinstance(s, URIRef)} - private
+    for subject in sorted(subjects, key=str):
         planned = _plan_subject(graph, subject, plan.warnings)
         if planned is not None:
             plan.subjects.append(planned)
@@ -558,6 +716,8 @@ def _predicate_slots() -> dict[tuple[str, str], str]:
                     slot = base + slot[len(prefix) :]
                     break
             out[(key, slot)] = f["key"]
+    for key in ("object", "manuscript", "document"):
+        out.update({(key, predicate): code for predicate, code in RECORD_LINKS.items()})
     return out
 
 

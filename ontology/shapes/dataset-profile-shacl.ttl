@@ -3,7 +3,7 @@
 # generated-heritagegraph-minimal-shacl.ttl (inference off, no owl:imports).
 # Hand-written; keep the class list in step with the catalog's supported
 # classes (structure, monument, festival, deity, person, guthi, ritual,
-# location, tradition, iconography, event).
+# location, tradition, iconography, event, object, manuscript, document).
 
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -30,10 +30,12 @@ hgds:DatasetRecordShape a sh:NodeShape ;
         hg:ReligiousTradition
         hg:IconographicObject
         hg:HistoricalEvent
+        crm:E22_Human-Made_Object
+        crm:E73_Information_Object
       )
     ] ;
     sh:qualifiedMinCount 1 ;
-    sh:message "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)" ;
+    sh:message "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent, E22_Human-Made_Object, E73_Information_Object)" ;
   ] ;
   sh:property [
     sh:path rdfs:label ;

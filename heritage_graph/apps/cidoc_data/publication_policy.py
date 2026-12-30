@@ -71,6 +71,32 @@ PRIVATE_CLASS_NAMES = PRIVATE_MODEL_NAMES | {
 }
 
 
+def private_file_subjects(graph) -> set:
+    """Subjects of an RDF file that are private, and the people they name.
+
+    A Kumari record can identify a living child, and so can a person it names
+    (the holder of a tenure, the one enthroned), whatever the person's own
+    class. Takes an rdflib graph; reads nothing from the database.
+    """
+    from rdflib import URIRef
+    from rdflib.namespace import RDF
+
+    hg = "https://cair-nepal.org/heritagegraph/"
+    aliases = (hg, "https://w3id.org/heritagegraph/")
+    private = {
+        subject
+        for subject, cls in graph.subject_objects(RDF.type)
+        if any(str(cls) == base + name for base in aliases for name in PRIVATE_CLASS_NAMES)
+    }
+    person = URIRef("http://www.cidoc-crm.org/cidoc-crm/E21_Person")
+    people = set(graph.subjects(RDF.type, person))
+    named = set()
+    for node in private:
+        named |= {o for o in graph.objects(node) if o in people}
+        named |= {s for s in graph.subjects(None, node) if s in people}
+    return private | named
+
+
 #: The ontology's Kumari and Living Goddess slots. A claim using one can
 #: identify a living child whatever record it sits on, so it is not public.
 #: ``test_living_goddess_predicates`` derives the same list from the ontology.

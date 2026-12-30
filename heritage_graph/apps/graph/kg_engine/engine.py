@@ -127,6 +127,7 @@ def without_private_triples(graph: Graph) -> Graph:
     from apps.cidoc_data.publication_policy import (
         PRIVATE_CLASS_NAMES,
         is_withheld_property,
+        private_file_subjects,
     )
 
     private = {URIRef(iri) for iri in private_resource_iris()}
@@ -143,6 +144,8 @@ def without_private_triples(graph: Graph) -> Graph:
         for subject, _, cls in graph.triples((None, RDF.type, None))
         if str(cls).startswith(HG) and str(cls)[len(HG) :] in PRIVATE_CLASS_NAMES
     }
+
+    private |= private_file_subjects(graph)  # the people a private record names
 
     # Only HeritageGraph's own terms: another vocabulary may use the same words.
     def withheld(term) -> bool:

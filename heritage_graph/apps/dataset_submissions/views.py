@@ -42,7 +42,7 @@ from .serializers import (
 )
 from .throttles import DatasetUploadThrottle, DatasetValidateThrottle
 from .transitions import transition
-from .validation import shapes_paths, validate_turtle
+from .validation import upload_shapes, validate_turtle
 
 logger = logging.getLogger(__name__)
 
@@ -66,13 +66,20 @@ def _class_rules() -> dict[str, dict[str, str]]:
 
     Command line tools already installed treat every entry of ``classes`` as a
     record of its own. A place used to be folded into the record it locates, so
-    places go under their own key, which only newer tools read.
+    places go under their own key, which only newer tools read. So do the kinds
+    a newer tool derives from a CRM class: E22 alone does not say whether a
+    record is an object or a manuscript.
     """
     return {
         "classes": {
             iri: key
             for iri, key in catalog_sync.CLASS_KEY.items()
-            if key != "location"
+            if key not in ("location", "document")
+        },
+        "record_kinds": {
+            "object": catalog_sync.E22,
+            "manuscript": catalog_sync.E22,
+            "document": catalog_sync.CRM + "E73_Information_Object",
         },
         "place_classes": {
             iri: key
@@ -222,9 +229,7 @@ class DatasetSubmissionViewSet(
     @action(detail=False, methods=["get"])
     def shapes(self, request):
         """The SHACL shapes an upload is checked against, as one Turtle document."""
-        text = "\n".join(
-            path.read_text(encoding="utf-8") for path in shapes_paths() if path.is_file()
-        )
+        text = upload_shapes().serialize(format="turtle")
         return HttpResponse(text, content_type="text/turtle; charset=utf-8")
 
     @action(detail=False, methods=["get"])

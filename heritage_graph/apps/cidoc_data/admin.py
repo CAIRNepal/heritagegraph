@@ -9,12 +9,14 @@ from .models import (
     Consecration,
     DataSource,
     Deity,
+    Document,
     Enshrinement,
     EntityCluster,
     Event,
     Festival,
     Guthi,
     HeritageAssertion,
+    HeritageObject,
     HistoricalPeriod,
     IconographicObject,
     IdentityResolutionCandidate,
@@ -22,6 +24,7 @@ from .models import (
     KumariSelection,
     KumariTenure,
     Location,
+    Manuscript,
     Monument,
     Person,
     PersonRevision,
@@ -32,9 +35,6 @@ from .models import (
     SyncreticRelationship,
     Tradition,
     TransferOfCustody,
-    Document,
-    HeritageObject,
-    Manuscript,
 )
 
 # =====================================================================

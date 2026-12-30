@@ -429,7 +429,7 @@ class TransitionTests(APITestCase):
             DatasetSubmissionEvent.objects.all().delete()
 
     def test_licences_setting(self):
-        self.assertEqual(len(settings.DATASET_ALLOWED_LICENCES), 3)
+        self.assertEqual(len(settings.DATASET_ALLOWED_LICENCES), 6)
 
 
 @override_settings(CONTRIBUTOR_TERMS_REQUIRED=True)

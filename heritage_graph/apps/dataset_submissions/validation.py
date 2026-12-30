@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from apps.cidoc_data.publication_policy import private_file_subjects
 from apps.graph.kg_engine.engine import without_private_triples
 from django.conf import settings
 from django.utils import timezone
@@ -57,6 +58,7 @@ def new_report() -> dict:
         "existing_subjects": [],
         "existing_check": {"ok": True, "error": None},
         "catalog_preview": [],
+        "private_left_out": {"subjects": 0, "reason": ""},
         "generated_at": None,
     }
 
@@ -81,6 +83,28 @@ def left_out_step(ctx: ValidationContext) -> None:
     )
 
 
+PRIVATE_REASON = (
+    "Kumari records and the people they name can identify living children; "
+    "they are not checked, published or loaded."
+)
+
+
+def private_step(ctx: ValidationContext) -> None:
+    """Leave private records, and the people they name, out of every later step.
+
+    Only a count is reported: their addresses and labels may hold names.
+    """
+    private = private_file_subjects(ctx.graph)
+    if not private:
+        return
+    kept = Graph()
+    for s, p, o in ctx.graph:
+        if s not in private and o not in private:
+            kept.add((s, p, o))
+    ctx.graph = kept
+    ctx.report["private_left_out"] = {"subjects": len(private), "reason": PRIVATE_REASON}
+
+
 def _local_name(iri: str) -> str:
     return re.split(r"[#/]", iri.rstrip("/#"))[-1]
 
@@ -88,6 +112,27 @@ def _local_name(iri: str) -> str:
 def shapes_paths() -> list[Path]:
     ontology = getattr(settings, "DATASET_SHAPES_PATH", "") or ONTOLOGY_SHAPES_PATH
     return [Path(ontology), PROFILE_SHAPES_PATH]
+
+
+#: Constraints of the ontology shapes an upload is not held to: a list of guthis
+#: often does not say what kind each one is, and none is made up.
+UPLOAD_OPTIONAL = (("Guthi", "guthiType"),)
+
+
+def upload_shapes() -> Graph:
+    """The shapes an upload is checked against; raises when a file is missing."""
+    shapes = Graph()
+    for path in shapes_paths():
+        if not path.is_file():
+            raise FileNotFoundError(f"shapes file not found: {path}")
+        shapes.parse(str(path), format="turtle")
+    hg = "https://cair-nepal.org/heritagegraph/"
+    for cls, slot in UPLOAD_OPTIONAL:
+        for shape in shapes.subjects(SH.targetClass, URIRef(hg + cls)):
+            for prop in shapes.objects(shape, SH.property):
+                if (prop, SH.path, URIRef(hg + slot)) in shapes:
+                    shapes.remove((prop, SH.minCount, None))
+    return shapes
 
 
 def _shacl_failure(reason: str) -> dict:
@@ -104,11 +149,7 @@ def _run_shacl(data_graph: Graph) -> list[dict]:
     """Return every SHACL violation; raise on any problem running pyshacl."""
     import pyshacl  # lazy: a missing install must fail closed, not at import
 
-    shapes = Graph()
-    for path in shapes_paths():
-        if not path.is_file():
-            raise FileNotFoundError(f"shapes file not found: {path}")
-        shapes.parse(str(path), format="turtle")
+    shapes = upload_shapes()
     conforms, results, _text = pyshacl.validate(
         data_graph,
         shacl_graph=shapes,
@@ -267,6 +308,7 @@ STEPS = [
     parse_step,
     count_step,
     left_out_step,
+    private_step,
     shacl_step,
     namespace_step,
     existing_subjects_step,

@@ -661,6 +661,9 @@ _ENTITY_VIEWSETS = [
     "AssertionAwareRitualViewSet",
     "AssertionAwareDeityViewSet",
     "AssertionAwareGuthiViewSet",
+    "HeritageObjectViewSet",
+    "ManuscriptViewSet",
+    "DocumentViewSet",
 ]
 _WRITE_ACTIONS = ["create", "update", "partial_update", "destroy"]
 
