@@ -454,7 +454,7 @@ class ReReviewTests(APITestCase):
         self.assertEqual(self.import_report(fixed)["curator_kept"]["count"], 0)
 
     def test_a_record_a_curator_drafted_is_not_marked_withdrawn(self):
-        first = self.publish(self.note("One"), title="A")
+        self.publish(self.note("One"), title="A")
         Deity.objects.update(status="draft")
         self.backfill()
         self.assertIsNone(DatasetRowSupport.objects.get().withdrawn_at)
