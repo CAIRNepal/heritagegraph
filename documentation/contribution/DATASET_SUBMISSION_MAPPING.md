@@ -201,3 +201,46 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 - No audit event: the transition table has no state for this and `transition()` cannot express a same-status event. The action is written to the ops log (`logger.warning`). The submission stays `IMPORTED`.
 - Idempotent: a second run finds nothing published and no accepted assertions, and reports 0.
 
+## 12. Collection records, narrower classes and private records
+
+This section states what is true now where it differs from sections 3, 4, 6 and 10.
+
+### Classes
+
+| Key | Model | `rdf:type` in the uploaded file | Required |
+|---|---|---|---|
+| object | HeritageObject | `crm:E22_Human-Made_Object` | label |
+| manuscript | Manuscript | `crm:E22_Human-Made_Object` | label |
+| document | Document | `crm:E73_Information_Object` | label |
+
+The key in the resource IRI says whether an E22 is an object or a manuscript. An E22 under any other key is not published. `Source` and `DataSource` are not reused for documents: `Source` requires authors and a type and lists existing citation rows, and `DataSource` has a UUID key that claims cannot point at and no publication status.
+
+### Columns
+
+| Key | Typed links | `crm:P3_has_note` openings that fill a column |
+|---|---|---|
+| object | `crm:P2_has_type`, `dcterms:created` (EDTF years), `hg:recordedDate` (the source's words), `crm:P45_consists_of`, `crm:P50_has_current_keeper`, `crm:P1_is_identified_by` (accession number), `dcterms:spatial`, `hg:sourceUrl` | `Medium: `, `Material: `, `Material, as catalogued: `, `Technique: `, `Size: ` |
+| manuscript | `hg:dataset/script`, `hg:dataset/subjectArea`, `schema:inLanguage`, `dcterms:created`, `hg:recordedDate`, `crm:P45_consists_of`, `crm:P50_has_current_keeper`, `crm:P1_is_identified_by` (reel number), `hg:sourceUrl` | `Folios: `, `Size: `, `Material, as catalogued: `, `Author of the text, as catalogued: `, `State: `, `Date, as catalogued: ` |
+| document | `crm:P2_has_type`, `hg:sourceCreator`, `dcterms:created`, `dcterms:publisher`, `schema:inLanguage`, `hg:identifierScheme`, `hg:persistentIdentifier`, `hg:sourceUrl`, `dcterms:rights` | `Rights: `, `Licence: `, `Licence as stated: `, `Images of the original: ` |
+
+Every other note stays in `note`. A date is written as EDTF only where the graph gives Common Era bounds; otherwise only `date_text` holds the source's wording.
+
+Links of these kinds (`crm:P14_carried_out_by`, `hg:commissionedBy`, `crm:P129_is_about`, `crm:P46i_forms_part_of`, `hg:hasDigitalRepresentation`) become claims. The target may be in the same file or an earlier approved one, found by its `LodExternalIdentity`.
+
+### What `hg submit` does before upload
+
+- A narrower class (`hg:Temple`, `hg:Stupa`, `hg:DhungeDhara`, `hg:WaterStructure` and the like) is published as its parent; `hg:structureType` keeps the type where the model has the choice.
+- An E22 is a manuscript when its `crm:P2_has_type` says so or its digital representation is a text; a structure when it has a location and no keeper; otherwise an object.
+- `--split N` sends parts of at most N records. Each record keeps its sources, and a link's target is in the same part or an earlier one, so approve the parts in order. A group of records that link to each other and is larger than N is cut, and the links that then point forward are only made by uploading the earlier part again.
+
+### Guthi type
+
+An upload may give a guthi no `hg:guthiType`; the server removes that constraint from the shapes it applies and serves (`validation.upload_shapes`), and no value is made up.
+
+### Licences
+
+`DATASET_ALLOWED_LICENCES` holds CC0 1.0, CC BY 4.0, CC BY-SA 4.0, ODbL 1.0, CC BY-SA 3.0 IGO and Licence Ouverte 2.0. A public record states `licence: {name, url}` from the submission that supplied it; a record with no submission states CC BY 4.0.
+
+### Private records
+
+`KumariTenure`, `KumariSelection`, `KumariRetirement`, the Kumari event classes and every person they name are left out by `hg submit` and again by the server, from validation, the named graph and the catalog. Only a count is reported.
