@@ -8,8 +8,8 @@ from apps.graph.views import (
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .dbpedia_views import dbpedia_candidates, dbpedia_link
 from .catalog_listing import public_record_ids
+from .dbpedia_views import dbpedia_candidates, dbpedia_link
 from .public_catalog_views import (
     public_record,
     public_record_related,
