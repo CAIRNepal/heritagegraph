@@ -66,11 +66,16 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   const sentence = leadSentence(record, tr.locale);
 
   const item = record.item;
-  // The tile of an item without a photograph reads as its shelf label: number, then keeper.
+  // Without a photograph, the panel of an item or guthi says something the title does not:
+  // the shelf label where there is a number, else its kind with keeper, date or place.
+  const catalogued = Boolean(item) || record.category === "guthis";
   const tile = item?.reference
-    ? { heading: item.reference, detail: item.keeper || undefined }
-    : item?.keeper
-      ? { heading: item.keeper }
+    ? { heading: item.reference, detail: item.keeper || record.period || undefined }
+    : catalogued
+      ? {
+          heading: record.type || record.name,
+          detail: [item?.keeper, record.period, item ? "" : where].filter(Boolean).join(" · ") || undefined,
+        }
       : undefined;
 
   const facts: Fact[] = [];
@@ -173,7 +178,12 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 className="aspect-[4/3] max-h-[34rem] w-full bg-black/25"
               />
             ) : (
-              <Poster name={record.name} category={record.category} tile={tile} className="aspect-[4/3] w-full" />
+              <Poster
+                name={record.name}
+                category={record.category}
+                tile={tile}
+                className={cn("w-full", catalogued ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]")}
+              />
             )}
             {/* A catalogued item usually has none; asking for one there would read as a fault. */}
             {!hasImage && canAddPhoto && !item && (
