@@ -17,7 +17,7 @@ from ..client.http import Client
 from ..core import config, errors
 from ..core.errors import HgError
 from ..core.output import note
-from .convert import PLATFORM_HG, rdflib_module
+from .convert import PLATFORM_HG, private_subjects, rdflib_module
 
 SHAPES_ROUTE = "data/dataset-submissions/shapes/"
 # The server's settings, used when its rules do not say.
@@ -191,6 +191,12 @@ def check(turtle: bytes, rules: dict, host: str) -> dict:
         report["problems"].append(f"The file has more than {max_triples:,} triples.")
         return report
     _apply_aliases(graph, rules.get("accepted_namespaces", NAMESPACE_ALIASES))
+    # The server leaves private records out before it checks anything.
+    private = private_subjects(graph)
+    if private:
+        for triple in [t for t in graph if t[0] in private or t[2] in private]:
+            graph.remove(triple)
+    report["private_left_out"] = len(private)
     report["counts"] = {"triples": len(graph), "subjects": len(set(graph.subjects()))}
     report["namespace_errors"] = namespace_errors(graph, rules["resource_ns"])
     try:

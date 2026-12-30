@@ -61,7 +61,7 @@ def test_a_place_with_a_platform_address_is_a_record_when_the_server_takes_place
     assert RESOURCE + "location/square" in {r["to"] for r in report["records"]}
     assert report["left_out"] == []
     # A server that does not say so gets what it got before.
-    _, report = convert.convert(convert.load(data, "turtle"))
+    _, report = convert.convert(convert.load(data, "turtle"), {"place_classes": {}})
     assert [d["label"] for d in report["left_out"]] == ["Taumadhi"]
 
 

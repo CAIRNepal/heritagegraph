@@ -20,7 +20,11 @@ LICENCES = {
     "cc0": "https://creativecommons.org/publicdomain/zero/1.0/",
     "cc-by": "https://creativecommons.org/licenses/by/4.0/",
     "cc-by-sa": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "cc-by-sa-igo": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
+    "odbl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "etalab": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
 }
+LICENCE_NAMES = ", ".join(LICENCES)
 RECEIPT = "platform_submission.json"
 WAITING = {"SUBMITTED"}
 RETURNED = {"VALIDATION_FAILED", "CHANGES_REQUESTED", "REJECTED"}  # can be corrected and resent
@@ -41,6 +45,17 @@ def _source(path: Path) -> tuple[bytes, str]:
 
 
 def _rules(client: Client) -> dict:
+    """The built-in rules with the server's own over them."""
+    served = _served_rules(client)
+    rules = {**converter.DEFAULT_RULES, **served}
+    if served:
+        # A server that does not offer these does not take them.
+        for name in ("place_classes", "record_kinds"):
+            rules[name] = served.get(name) or {}
+    return rules
+
+
+def _served_rules(client: Client) -> dict:
     try:
         return client.get(BASE + "rules/")
     except HgError as exc:
@@ -73,11 +88,21 @@ def _receipt(path: Path) -> dict:
         return {}
 
 
+LEFT_OUT_SHOWN = 3
+
+
 def _print_report(report: dict) -> None:
     updates = sum(1 for r in report["records"] if r["updates_existing"])
     note(f"{len(report['records'])} record(s) will be submitted ({updates} update existing ones).")
+    by_reason: dict[str, list] = {}
     for item in report["left_out"]:
-        note(f"  left out: {item['label'] or item['subject']} ({item['reason']})")
+        by_reason.setdefault(item["reason"], []).append(item["label"] or item["subject"])
+    for reason, names in by_reason.items():
+        more = f" and {len(names) - LEFT_OUT_SHOWN} more" if len(names) > LEFT_OUT_SHOWN else ""
+        note(f"  left out: {', '.join(names[:LEFT_OUT_SHOWN])}{more} ({reason})")
+    private = report["private_left_out"]
+    if private["subjects"]:
+        note(f"  left out: {private['subjects']} subject(s). {private['reason']}.")
     for name, count in report["published_as_parent_class"].items():
         note(f"  {count} {name} record(s) are listed as their parent class, architectural structure")
     for name, count in report["links_left_out"].items():
@@ -90,7 +115,7 @@ def submit(
     source: Path = typer.Argument(..., help="A run directory, or a .ttl file."),
     title: str = typer.Option("", "--title", help="Name of the dataset (asked if missing)."),
     institution: str = typer.Option("", "--institution", help="Who to credit (asked if missing)."),
-    licence: str = typer.Option("", "--licence", help="cc0, cc-by, cc-by-sa or the licence address."),
+    licence: str = typer.Option("", "--licence", help=f"{LICENCE_NAMES} or the licence address."),
     description: str = typer.Option("", "--description", help="What the dataset holds."),
     rights: str = typer.Option("", "--rights-statement", help="Who holds rights, and any limits."),
     country: str = typer.Option("", "--country", help="Two-letter country code of the records (NP, TR)."),
@@ -105,6 +130,7 @@ def submit(
     skip_checks: bool = typer.Option(False, "--skip-checks", help="Upload despite open questions (asks you)."),
     server_check: bool = typer.Option(False, "--server-check", help="With --dry-run: validate on the server."),
     out: Path = typer.Option(None, "--out", help="Also write the converted Turtle here."),
+    split: int = typer.Option(0, "--split", min=0, help="Send parts of at most this many records, in order."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Convert and report; upload nothing."),
     yes: bool = typer.Option(False, "--yes", "-y"),
     watch: bool = typer.Option(False, "--watch"),
@@ -123,31 +149,52 @@ def submit(
             if code:
                 raise HgError("The run has open problems.", code="checks_failed", exit_code=errors.CHECKS_FAILED,
                               command=f"hg next {source}", details=(output or "").strip()[:2000] or None)  # fmt: skip
-    rules = {**converter.DEFAULT_RULES, **_rules(client)}
+    rules = _rules(client)
     graph, report = converter.convert(converter.load(data, format), rules, include_restricted=include_restricted)
     if include_restricted and not dry_run:
         prompts.require_person("Uploading restricted material, which becomes public if approved")
-    turtle = graph.serialize(format="turtle").encode("utf-8")
-    if out:
-        out.write_bytes(turtle)
-        note(f"Wrote {out}.")
     _print_report(report)
+    parts = converter.split(graph, report, split) if split and len(report["records"]) > split else []
+    files = []
+    for number, (members, part) in enumerate(parts, 1):
+        files.append((len(members), part.serialize(format="turtle").encode("utf-8")))
+        if out:
+            path = out.with_name(f"{out.stem}.part{number:03d}{out.suffix or '.ttl'}")
+            path.write_bytes(files[-1][1])
+            note(f"Wrote {path}.")
+    if not parts:
+        files.append((len(report["records"]), graph.serialize(format="turtle").encode("utf-8")))
+        if out:
+            out.write_bytes(files[0][1])
+            note(f"Wrote {out}.")
     if not report["records"]:
         raise HgError("Nothing here can be published.", code="nothing_to_submit", exit_code=errors.CHECKS_FAILED,
                       details=report["left_out"])  # fmt: skip
-    report["checks"] = checker.check(turtle, rules, client.host)
-    checker.enforce(report["checks"])
-    if report["checks"]["conforms"]:
+    checks = []
+    for number, (count, turtle) in enumerate(files, 1):
+        if parts:
+            note(f"Part {number} of {len(files)}: {count} record(s), {len(turtle) / 1048576:.1f} MB.")
+        checks.append(checker.check(turtle, rules, client.host))
+        checker.enforce(checks[-1])
+    if parts:
+        report["parts"] = [
+            {"records": count, "bytes": len(turtle), "checks": checked}
+            for (count, turtle), checked in zip(files, checks, strict=True)
+        ]
+    else:
+        report["checks"] = checks[0]
+    if all(c["conforms"] for c in checks):
         note("Upload checks passed on this computer; the server checks again.")
     if dry_run:
         if server_check:
             prompts.confirm("Send this content to the server to check it?", yes=yes)
-            report["server"] = client.post(BASE + "validate/", files=[("file", ("check.ttl", turtle))])
+            answers = [client.post(BASE + "validate/", files=[("file", ("check.ttl", t))]) for _, t in files]
+            report["server"] = answers if parts else answers[0]
         emit("submit.dry-run", report)
         return
 
     previous = _receipt(source)
-    if not resubmission_of and previous.get("id"):
+    if not resubmission_of and previous.get("id") and not parts:
         state = client.get(f"{BASE}{segment(previous['id'])}/")
         if state.get("status") in RETURNED:
             resubmission_of = previous["id"]
@@ -156,7 +203,7 @@ def submit(
     meta = {
         "title": title or prompts.ask("Title", flag="--title", default=default_title),
         "institution": institution or prompts.ask("Institution to credit", flag="--institution"),
-        "licence": licence or prompts.ask("Licence (cc0, cc-by, cc-by-sa)", flag="--licence"),
+        "licence": licence or prompts.ask(f"Licence ({LICENCE_NAMES})", flag="--licence"),
         "description": description,
         "rights_statement": rights,
         "contains_sensitive": "true" if sensitive else "false",
@@ -167,21 +214,37 @@ def submit(
     else:
         note("No --country given: these records will not be listed under any country.")
     if resubmission_of:
+        if parts:
+            raise errors.usage("--resubmission-of corrects one submission; send that part's file by itself.")
         meta["resubmission_of"] = resubmission_of
     if skip_checks and source.is_dir():
         prompts.require_person("Uploading without the run's checks")
-    prompts.confirm(f"Upload {len(report['records'])} record(s) to {client.host} for review?", yes=yes)
-    files = [("file", (f"{default_title[:40]}.ttl", turtle))]
-    files += _attachments(source, review_summary, evidence, rights_file)
-    created = client.post(BASE, data=meta, files=files)
-    if source.is_dir():
-        (source / RECEIPT).write_text(
-            json.dumps({"id": created["id"], "host": client.host, "report": report}, indent=2), encoding="utf-8"
-        )
+    of_parts = f" in {len(files)} parts" if parts else ""
+    prompts.confirm(f"Upload {len(report['records'])} record(s){of_parts} to {client.host} for review?", yes=yes)
+    attachments = _attachments(source, review_summary, evidence, rights_file)
+    sent = []
+    for number, (_count, turtle) in enumerate(files, 1):
+        label = f" (part {number} of {len(files)})" if parts else ""
+        upload = [("file", (f"{default_title[:40]}{f'-{number:03d}' if parts else ''}.ttl", turtle))]
+        sent.append(client.post(BASE, data={**meta, "title": meta["title"] + label}, files=upload + attachments))
+        if source.is_dir():
+            (source / RECEIPT).write_text(
+                json.dumps(
+                    {"id": sent[-1]["id"], "parts": [s["id"] for s in sent], "host": client.host, "report": report},
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+    if parts:
+        note("Approve the parts in order: a link needs its other end imported first.")
     if watch:
-        created = wait_for(client, created["id"])
-    emit("submit", {"submission": created, "report": report}, next_step=f"hg submission view {created['id']}")
-    if created.get("status") in FAILED:
+        sent = [wait_for(client, s["id"]) for s in sent]
+    emit(
+        "submit",
+        {"submission": sent[-1], "submissions": sent, "report": report},
+        next_step=f"hg submission view {sent[0]['id']}",
+    )
+    if any(s.get("status") in FAILED for s in sent):
         raise typer.Exit(errors.CHECKS_FAILED)
 
 
