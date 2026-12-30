@@ -15,6 +15,8 @@ BATCH_SIZE = 500
 
 # {model: {pk, ...}} saved inside ``batched_reindex``, else None.
 _batch: ContextVar[dict | None] = ContextVar("search_reindex_batch", default=None)
+# Set once a batch has asked for the version bump its new claims need.
+_claims_bumped: ContextVar[bool] = ContextVar("search_claims_bumped", default=False)
 
 
 def _kinds():
@@ -52,10 +54,12 @@ def batched_reindex():
         return
     pending: dict[type, dict] = {}
     token = _batch.set(pending)
+    bumped = _claims_bumped.set(False)
     try:
         yield
     finally:
         _batch.reset(token)
+        _claims_bumped.reset(bumped)
     if pending:
         transaction.on_commit(lambda: _reindex_many(pending))
 
@@ -122,9 +126,24 @@ def _on_structure(sender, instance, **kwargs):
 
 
 def _on_claim(sender, instance, **kwargs):
-    """A claim is not indexed, but cached relation facets are read from claims."""
-    if not kwargs.get("raw"):
-        transaction.on_commit(versioning.bump)
+    """A claim is not indexed, but cached relation facets are read from claims.
+
+    A bulk write accepts claims by the thousand, so inside ``batched_reindex``
+    they ask for one bump between them. A claim that is not accepted may be
+    one being taken down: it always asks for its own, as does a deletion
+    (``_on_claim_deleted``).
+    """
+    if kwargs.get("raw"):
+        return
+    if _batch.get() is not None and instance.reconciliation_status == "accepted":
+        if _claims_bumped.get():
+            return
+        _claims_bumped.set(True)
+    transaction.on_commit(versioning.bump)
+
+
+def _on_claim_deleted(sender, instance, **kwargs):
+    transaction.on_commit(versioning.bump)
 
 
 def _connect():
@@ -135,7 +154,7 @@ def _connect():
         _on_claim, sender=HeritageAssertion, dispatch_uid="search-claim"
     )
     post_delete.connect(
-        _on_claim, sender=HeritageAssertion, dispatch_uid="search-claim-del"
+        _on_claim_deleted, sender=HeritageAssertion, dispatch_uid="search-claim-del"
     )
 
     post_save.connect(
