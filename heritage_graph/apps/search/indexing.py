@@ -23,7 +23,10 @@ logger = logging.getLogger(__name__)
 
 ALIAS_FIELDS = ("aliases", "alternate_names")
 EXTRA_BODY_FIELDS = ("biography", "occupation", "religious_tradition")
-DATE_LABELS = ("Built", "When", "Born", "Died", "Created", "Began")
+DATE_LABELS = ("Built", "When", "Born", "Died", "Created", "Began", "Years")
+#: Dating columns under a label that other kinds use for the source's own wording
+#: ("Date" is ``date_text`` on an object, which may count in another era).
+DATE_FIELDS = ("publication_date",)
 MAX_BODY_CHARS = 4000
 _SPLIT = re.compile(r"[,;|\n]")
 
@@ -83,7 +86,7 @@ def _body(kind: cat.Kind, obj: Any) -> str:
 def _years(kind: cat.Kind, obj: Any) -> tuple[int, int] | None:
     ranges = []
     for field, label in kind.facts:
-        if label in DATE_LABELS:
+        if label in DATE_LABELS or field in DATE_FIELDS:
             parsed = parse_years(_clean(getattr(obj, field, "")))
             if parsed:
                 ranges.append(parsed)
@@ -219,6 +222,42 @@ def index_records(kind: cat.Kind, objs: list[Any]) -> None:
         )
         _write_vector(kind=kind.key, object_id__in=live)
     versioning.bump()
+
+
+MISSING_BATCH = 500
+
+
+def index_missing(
+    kinds: Iterable[str] | None = None, *, dry_run: bool = False
+) -> dict[str, int]:
+    """Index the published records that have no row, such as those of an import
+    that stopped after its commit. Returns ``{kind key: records}``; other rows
+    are left as they are.
+    """
+    wanted = set(kinds) if kinds else None
+    found: dict[str, int] = {}
+    for kind in cat.KINDS:
+        if wanted is not None and kind.key not in wanted:
+            continue
+        indexed = set(
+            SearchDocument.objects.filter(kind=kind.key).values_list(
+                "object_id", flat=True
+            )
+        )
+        missing = [
+            pk
+            for pk in cat.published(kind).values_list("pk", flat=True).iterator()
+            if str(pk) not in indexed
+        ]
+        if not missing:
+            continue
+        found[kind.key] = len(missing)
+        if dry_run:
+            continue
+        for start in range(0, len(missing), MISSING_BATCH):
+            chunk = missing[start : start + MISSING_BATCH]
+            index_records(kind, list(kind.model.objects.filter(pk__in=chunk)))
+    return found
 
 
 def reindex(

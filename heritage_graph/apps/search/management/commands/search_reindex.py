@@ -21,7 +21,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--missing",
             action="store_true",
-            help="Only kinds with published records and no rows (for container start).",
+            help="Only published records that have no row (for container start).",
         )
         parser.add_argument(
             "--embeddings",
@@ -48,26 +48,21 @@ class Command(BaseCommand):
                     f"Unknown kind '{k}'. Known: {', '.join(cat.KIND_BY_KEY)}"
                 )
         if opts["missing"]:
-            from apps.search.models import SearchDocument
-
-            indexed = set(SearchDocument.objects.values_list("kind", flat=True))
-            kinds = [
-                kind.key
-                for kind in cat.KINDS
-                if kind.key not in indexed
-                and (not kinds or kind.key in kinds)
-                and cat.published(kind).exists()
-            ]
-            if not kinds:
-                self.stdout.write("search index has every kind; skipping")
-                return
-        report = indexing.reindex(kinds, dry_run=opts["dry_run"])
-        verb = "would index" if opts["dry_run"] else "indexed"
-        for key, row in report.items():
-            self.stdout.write(
-                f"{key}: {verb} {row['indexed']}, removed {row['removed']}"
-            )
-        if opts["embeddings"]:
+            found = indexing.index_missing(kinds, dry_run=opts["dry_run"])
+            verb = "would index" if opts["dry_run"] else "indexed"
+            for key, n in found.items():
+                self.stdout.write(f"{key}: {verb} {n} missing")
+            if not found:
+                self.stdout.write("search index has every record; skipping")
+            kinds = list(found)
+        else:
+            report = indexing.reindex(kinds, dry_run=opts["dry_run"])
+            verb = "would index" if opts["dry_run"] else "indexed"
+            for key, row in report.items():
+                self.stdout.write(
+                    f"{key}: {verb} {row['indexed']}, removed {row['removed']}"
+                )
+        if opts["embeddings"] and (kinds or not opts["missing"]):
             from apps.search import semantic
 
             if opts["dry_run"]:

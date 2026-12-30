@@ -11,6 +11,7 @@ from __future__ import annotations
 from task_dispatch import safe_delay
 import logging
 import re
+import threading
 import uuid
 from typing import Any
 
@@ -34,6 +35,42 @@ HERITAGE_ASSERTION_PRIOR_ENTITY_CLUSTER_ID: dict[uuid.UUID, uuid.UUID | None] = 
 
 def rdf_sync_enabled() -> bool:
     return bool(getattr(settings, "RDF_SYNC_ENABLED", False))
+
+
+# One save often asks for the same projection several times: a link is written by
+# its own claim, by the record at each end, and a record with a thousand links
+# rewrites all of them. Store writes run after commit and read the database, so a
+# projection made after a request was queued already answers that request.
+_local = threading.local()
+_DONE_LIMIT = 200_000
+
+
+def _queued() -> int:
+    """A ticket for a projection about to be queued; later ones are larger."""
+    _local.ticket = getattr(_local, "ticket", 0) + 1
+    return _local.ticket
+
+
+def _done_after(key: tuple, ticket: int) -> bool:
+    return getattr(_local, "done", {}).get(key, 0) >= ticket
+
+
+def _mark_done(key: tuple, as_of: int) -> None:
+    """``key`` is in the store as the database was at ticket ``as_of``."""
+    done = getattr(_local, "done", None)
+    if done is None or len(done) >= _DONE_LIMIT:
+        done = _local.done = {}
+    done[key] = as_of
+
+
+def _publish_edge(engine: Any, edge: Any, ticket: int) -> None:
+    """Project a relationship claim unless that happened since ``ticket``."""
+    key = ("edge", edge.pk)
+    if _done_after(key, ticket):
+        return
+    as_of = getattr(_local, "ticket", 0)
+    if engine.publish_assertion(edge):
+        _mark_done(key, as_of)
 
 
 def _resource_uri(instance: Any) -> str:
@@ -66,8 +103,20 @@ def queue_relationship_assertion_projection(
         and ((instance.asserted_value or "").strip() or before.strip())
     ):
 
+        ticket = _queued()
+        linked = (
+            is_relationship_property(prop)
+            and instance.reconciliation_status == "accepted"
+        )
+
         def _run() -> None:
-            get_kg_engine().publish_assertion(instance)
+            if not linked:  # takedowns and literal values are never skipped
+                get_kg_engine().publish_assertion(instance)
+            elif not _done_after(("edge", instance.pk), ticket):
+                # The claim as committed: a skipped later save may have changed it.
+                edge = type(instance).objects.filter(pk=instance.pk).first()
+                if edge is not None:
+                    _publish_edge(get_kg_engine(), edge, ticket)
 
         transaction.on_commit(_run)
 
@@ -81,10 +130,26 @@ def queue_entity_projection(instance: Any | None = None, **_kwargs: object) -> N
     """
     if not rdf_sync_enabled() or instance is None:
         return
-    transaction.on_commit(lambda: _project_entity_now(instance))
+    ticket = _queued()
+    pk = instance.pk
+
+    def _run() -> None:
+        key = (instance._meta.label, pk)
+        if _done_after(key, ticket):
+            return
+        # The record as committed, not as this save held it.
+        row = type(instance)._default_manager.filter(pk=pk).first()
+        if row is None:
+            return  # deleted since; the delete removes it from the store
+        as_of = getattr(_local, "ticket", 0)
+        _project_entity_now(row, since=ticket)
+        _mark_done(key, as_of)
+
+    transaction.on_commit(_run)
 
 
-def _project_entity_now(instance: Any) -> None:
+def _project_entity_now(instance: Any, since: int | None = None) -> None:
+    """Write ``instance`` to the store. ``since`` skips links written after it."""
     from apps.cidoc_data.publication_policy import is_published_for_rdf
 
     if not is_published_for_rdf(instance):
@@ -104,10 +169,10 @@ def _project_entity_now(instance: Any) -> None:
         triples=triples,
         managed_predicate_iris=managed_preds,
     )
-    _publish_edges_touching(instance)
+    _publish_edges_touching(instance, since)
 
 
-def _publish_edges_touching(instance: Any) -> None:
+def _publish_edges_touching(instance: Any, since: int | None = None) -> None:
     """Project accepted edges that waited for this record to be published.
 
     An edge is held back while either end is unpublished, so a link to a
@@ -129,7 +194,10 @@ def _publish_edges_touching(instance: Any) -> None:
     engine = get_kg_engine()
     for edge in edges:
         try:
-            engine.publish_assertion(edge)
+            if since is None:
+                engine.publish_assertion(edge)
+            else:
+                _publish_edge(engine, edge, since)
         except Exception:
             logger.exception("Could not project edge %s", edge.pk)
 
