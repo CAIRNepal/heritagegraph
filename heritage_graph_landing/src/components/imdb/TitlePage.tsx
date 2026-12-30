@@ -152,7 +152,7 @@ export function TitlePage({ record, picks, because = [], nearby, versions = [], 
     : layout.anchors;
 
   return (
-    <article>
+    <article className={record.item ? "hg-iast" : undefined}>
       {record.licence && <PageLicence name={record.licence.name} url={record.licence.url} />}
       <RecordHero record={record} layout={layout} versions={versions} />
       {anchors.length > 0 && <SubNav anchors={anchors} />}

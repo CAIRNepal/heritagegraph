@@ -165,9 +165,9 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
   if (picks.length === 0) return null;
   return (
     <SectionFrame id="also-explored" title={<T k="recordSections.context.moreToExplore" />}>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
-          <li key={r.slug}>
+          <li key={r.slug} className="min-w-0 [overflow-wrap:anywhere] [&_[data-slot=name-tile-name]]:line-clamp-2">
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
               <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
               <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>
@@ -195,7 +195,7 @@ export function HelpImprove({ name, recordRef }: HelpImproveProps) {
   ] as const;
   return (
     <SectionFrame id="improve" title={<T k="recordSections.improve.title" />}>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
         <T k="recordSections.improve.prompt" values={{ name }} />
       </p>
       <ul className="flex flex-wrap gap-3">

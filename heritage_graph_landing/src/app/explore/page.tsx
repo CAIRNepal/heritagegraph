@@ -319,13 +319,13 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 </p>
                 <PageLinks compact page={result.page} pages={pages} href={pageHref} />
               </div>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              <ul className="hg-iast mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {result.items.map((r) => (
-                  <li key={r.slug} className="border bg-surface-low">
+                  <li key={r.slug} className="min-w-0 border bg-surface-low">
                     <Link href={`/heritage/${r.slug}`} className="group flex h-full gap-4 p-3 hover:bg-surface-high">
                       <Poster name={r.name} image={r.image} category={r.category} className="size-20 shrink-0" />
                       <span className="min-w-0">
-                        <span className="line-clamp-2 font-serif text-xl leading-6 break-words group-hover:underline">
+                        <span className="line-clamp-2 font-serif text-xl leading-6 [overflow-wrap:anywhere] group-hover:underline">
                           {r.name}
                         </span>
                         {mixedTypes && <span className="mt-1 block text-sm">{r.type}</span>}

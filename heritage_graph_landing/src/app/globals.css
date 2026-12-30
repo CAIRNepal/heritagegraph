@@ -482,15 +482,19 @@
 }
 
 /* World Heritage Tree: the served Jost build misplaces the macron on ū and ō (Shinbutsu-shūgō,
-   Hōkūleʻa). Inside the tree only, those vowels come from a local face with correct marks; every
-   other character, Turkish letters included, stays in Jost. */
+   Hōkūleʻa). Inside the tree and on catalogued items, whose Sanskrit titles are full of them
+   (Prajñāpāramitā), those vowels come from a local face with correct marks; every other
+   character, Turkish letters included, stays in Jost. */
 @font-face {
   font-family: "HG Macron Vowels";
   src: local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Roboto");
   unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B, U+0304;
 }
 .hgt-scope,
-.hgt-scope .font-sans {
+.hgt-scope .font-sans,
+.hg-iast,
+.hg-iast .font-sans,
+.hg-iast .label-caps {
   font-family: "HG Macron Vowels", var(--font-jost), var(--font-devanagari-sans), system-ui, sans-serif;
 }
 
