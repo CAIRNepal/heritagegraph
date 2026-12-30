@@ -1587,6 +1587,24 @@ class HeritageAssertion(models.Model):
             models.Index(fields=["reconciliation_status"]),
             models.Index(fields=["confidence"]),
             models.Index(fields=["asserted_property", "entity_cluster"]),
+            # Relations are a small part of all claims and are read as a whole for
+            # the public catalog's facets. Holds every column that read takes.
+            models.Index(
+                fields=[
+                    "asserted_property",
+                    "content_type",
+                    "object_id",
+                    "object_content_type",
+                    "object_object_id",
+                    "contributed_by",
+                    "id",
+                ],
+                condition=models.Q(
+                    reconciliation_status="accepted",
+                    asserted_property__startswith="relationship.",
+                ),
+                name="cidoc_claim_relationship",
+            ),
         ]
 
     def __str__(self):
