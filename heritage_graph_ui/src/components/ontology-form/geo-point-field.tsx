@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { HgIcon } from "@/components/hg-icon";
+import { CoordinateDigits } from "@/components/ontology-form/coordinate-digits";
 import { cn } from "@/lib/utils";
 import { OPENSTREETMAP_TILE_LAYER } from "@/lib/map-tiles";
 import { MAP_DEFAULT } from "@/lib/map-config";
@@ -31,11 +33,21 @@ export function GeoPointField({
   errorRing,
   preferInputsOnly = false,
 }: GeoPointFieldProps) {
+  const t = useTranslations("contribute.coordinates");
+  const markerTitle = t("markerTitle");
   const mapHostRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<import("leaflet").Map | null>(null);
   const markerRef = useRef<import("leaflet").Marker | null>(null);
+  const markerIconRef = useRef<import("leaflet").DivIcon | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
+
+  // Latest onChange, so the map is not torn down and rebuilt each time the
+  // parent re-renders with a new callback (every keystroke in a digit box).
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   const lat = value?.lat ?? "";
   const lng = value?.lng ?? "";
@@ -46,13 +58,22 @@ export function GeoPointField({
       // Guard: setView during/after teardown throws `_leaflet_pos` of undefined.
       if (!map || !(map as unknown as { _loaded?: boolean })._loaded) return;
       if (!markerRef.current) {
-        markerRef.current = L.marker([latNum, lngNum]).addTo(map);
+        markerRef.current = L.marker([latNum, lngNum], {
+          ...(markerIconRef.current ? { icon: markerIconRef.current } : {}),
+          title: markerTitle,
+          alt: markerTitle,
+          keyboard: false,
+        }).addTo(map);
       } else {
         markerRef.current.setLatLng([latNum, lngNum]);
       }
-      map.setView([latNum, lngNum], map.getZoom() > 14 ? map.getZoom() : 15);
+      // No pan animation: values change per typed digit, and an animation
+      // still running when the question changes throws `_leaflet_pos`.
+      map.setView([latNum, lngNum], map.getZoom() > 14 ? map.getZoom() : 15, {
+        animate: false,
+      });
     },
-    []
+    [markerTitle]
   );
 
   useEffect(() => {
@@ -62,16 +83,22 @@ export function GeoPointField({
       try {
         const L = await import("leaflet");
         await import("leaflet/dist/leaflet.css");
-        // Webpack rewrites leaflet's relative image paths against the page URL
-        // (`/contribute/...`), so markers 404 unless we pin absolute asset URLs.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        delete (L.Icon.Default.prototype as any)._getIconUrl;
-        L.Icon.Default.mergeOptions({
-          iconRetinaUrl:
-            "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-          iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-          shadowUrl:
-            "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+        // Draw the pin from the HeritageGraph icon set instead of Leaflet's
+        // default PNG, which loads from a CDN and shows as a broken image
+        // when that request is blocked or offline.
+        const { renderToStaticMarkup } = await import("react-dom/server");
+        markerIconRef.current = L.divIcon({
+          className: "",
+          html: renderToStaticMarkup(
+            <span className="flex flex-col items-center">
+              <span className="flex h-8 w-8 items-center justify-center border-2 border-primary-foreground bg-primary text-primary-foreground">
+                <HgIcon name="place" size={18} />
+              </span>
+              <span className="h-2.5 w-0.5 bg-primary" />
+            </span>
+          ),
+          iconSize: [32, 42],
+          iconAnchor: [16, 42],
         });
         if (cancelled || !mapHostRef.current) return;
         const el = mapHostRef.current;
@@ -93,7 +120,7 @@ export function GeoPointField({
         }).addTo(map);
         map.on("click", (e) => {
           const { lat: la, lng: ln } = e.latlng;
-          onChange({ lat: la.toFixed(6), lng: ln.toFixed(6) });
+          onChangeRef.current({ lat: la.toFixed(6), lng: ln.toFixed(6) });
           syncMarker(L, la, ln);
         });
         mapInstanceRef.current = map;
@@ -127,7 +154,7 @@ export function GeoPointField({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- map init once; marker syncs in a separate effect
-  }, [disabled, onChange, preferInputsOnly, syncMarker]);
+  }, [disabled, preferInputsOnly, syncMarker]);
 
   useEffect(() => {
     if (!mapReady || mapError) return;
@@ -178,28 +205,27 @@ export function GeoPointField({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2">
-        <Input
-          id={`${idPrefix}-lat`}
-          type="text"
-          inputMode="decimal"
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        <CoordinateDigits
+          idPrefix={idPrefix}
+          axis="lat"
           value={lat}
-          onChange={(e) => onChange({ ...value, lat: e.target.value, lng })}
-          placeholder="Latitude"
+          onChange={(next) => onChange({ ...value, lat: next, lng })}
+          onPastePair={(la, ln) => onChange({ lat: la, lng: ln })}
           disabled={disabled}
-          className={errorRing}
+          hasError={Boolean(errorRing)}
         />
-        <Input
-          id={`${idPrefix}-lng`}
-          type="text"
-          inputMode="decimal"
+        <CoordinateDigits
+          idPrefix={idPrefix}
+          axis="lng"
           value={lng}
-          onChange={(e) => onChange({ ...value, lat, lng: e.target.value })}
-          placeholder="Longitude"
+          onChange={(next) => onChange({ ...value, lat, lng: next })}
+          onPastePair={(la, ln) => onChange({ lat: la, lng: ln })}
           disabled={disabled}
-          className={errorRing}
+          hasError={Boolean(errorRing)}
         />
       </div>
+      <p className="text-xs text-muted-foreground">{t("pasteHint")}</p>
     </div>
   );
 }

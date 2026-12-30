@@ -13,6 +13,7 @@
 
 import { useMemo } from "react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 import type { OntologyClass, OntologyField } from "@/lib/ontology/types";
 import { inferRootLabel } from "@/lib/ontology/form-graph";
@@ -23,8 +24,16 @@ interface PreviewCardProps {
   formData: Record<string, unknown>;
   /** Display name to credit at the bottom; usually session?.user?.name. */
   contributorName?: string | null;
-  /** 0-100. Drives the readiness bar + readiness wording. */
-  progressPercent: number;
+  /** Kept for callers; the card no longer shows its own percentage. */
+  progressPercent?: number;
+  /**
+   * The questions the contributor is answering, in form order and with their
+   * contributor-facing labels. When given, every one is listed, filled or not,
+   * so skipped questions stay visible.
+   */
+  fields?: OntologyField[];
+  /** Jump to a question from its row in the list. */
+  onFieldClick?: (fieldKey: string) => void;
 }
 
 const MAX_DESC_CHARS = 220;
@@ -48,6 +57,17 @@ function stringify(value: unknown): string | null {
   }
   if (typeof value === "object") {
     const obj = value as Record<string, unknown>;
+    // A map point: { lat: "27.7172", lng: "85.3240" }. Both parts must be set.
+    if ("lat" in obj || "lng" in obj) {
+      const lat = String(obj.lat ?? "").trim();
+      const lng = String(obj.lng ?? "").trim();
+      if (!lat || !lng) return null;
+      const short = (n: string) => {
+        const num = Number(n.replace(",", "."));
+        return Number.isFinite(num) ? num.toFixed(4) : n;
+      };
+      return `${short(lat)}, ${short(lng)}`;
+    }
     if (typeof obj.name === "string" && obj.name.trim()) return obj.name.trim();
     if (typeof obj.label === "string" && obj.label.trim()) return obj.label.trim();
     if (typeof obj.title === "string" && obj.title.trim()) return obj.title.trim();
@@ -94,20 +114,14 @@ function selectChipFields(
   return out;
 }
 
-function readinessLabel(percent: number): string {
-  if (percent >= 100) return "Ready to submit";
-  if (percent >= 80) return "Almost ready";
-  if (percent >= 50) return "Coming together";
-  if (percent >= 20) return "Getting started";
-  return "Just beginning";
-}
-
 export function OntologyFormPreviewCard({
   ontologyClass,
   formData,
   contributorName,
-  progressPercent,
+  fields,
+  onFieldClick,
 }: PreviewCardProps) {
+  const t = useTranslations("contribute.preview");
   const rootLabel = useMemo(
     () => inferRootLabel(ontologyClass, formData) ?? null,
     [ontologyClass, formData]
@@ -121,11 +135,19 @@ export function OntologyFormPreviewCard({
     [ontologyClass, formData]
   );
 
-  // Lightly clamp the readiness bar so 0% never looks abandoned (endowed
-  // progress effect — Nunes & Drèze 2006). The form's own meter still shows
-  // the literal value; this is only for the preview's tone.
-  const displayedPercent = Math.max(8, Math.min(100, Math.round(progressPercent)));
   const isEmpty = !rootLabel && !description && chips.length === 0;
+  const fieldRows = useMemo(
+    () =>
+      (fields ?? []).map((field) => {
+        const raw = formData[field.key];
+        // Show a choice by the label on its card, not its stored value.
+        const option =
+          typeof raw === "string" ? field.options?.find((o) => o.value === raw) : undefined;
+        return { field, display: option ? option.label : stringify(raw) };
+      }),
+    [fields, formData]
+  );
+  const filledCount = fieldRows.filter((r) => r.display).length;
 
   return (
     <motion.aside
@@ -176,7 +198,51 @@ export function OntologyFormPreviewCard({
           </p>
         ) : null}
 
-        {chips.length > 0 ? (
+        {fieldRows.length > 0 ? (
+          <div className="space-y-1.5 pt-1">
+            <p className="text-[11px] font-medium text-muted-foreground">
+              {t("filledCount", { filled: filledCount, total: fieldRows.length })}
+            </p>
+            <ul className="max-h-[45vh] divide-y divide-border/60 overflow-y-auto border-y border-border/60">
+              {fieldRows.map(({ field, display }) => {
+                const row = (
+                  <>
+                    <span className="min-w-0 text-muted-foreground">{field.label}</span>
+                    <span
+                      className={cn(
+                        "min-w-0 truncate text-right",
+                        display ? "font-medium text-foreground" : "italic text-muted-foreground/80"
+                      )}
+                    >
+                      {display ?? t("notFilled")}
+                    </span>
+                  </>
+                );
+                const rowClass =
+                  "grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-2 py-1.5 text-left text-xs";
+                return (
+                  <li key={field.key}>
+                    {onFieldClick ? (
+                      <button
+                        type="button"
+                        onClick={() => onFieldClick(field.key)}
+                        className={cn(
+                          rowClass,
+                          "outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        )}
+                        title={t("jumpTo", { label: field.label })}
+                      >
+                        {row}
+                      </button>
+                    ) : (
+                      <div className={rowClass}>{row}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : chips.length > 0 ? (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {chips.map(({ field, display }) => (
               <span
@@ -198,32 +264,15 @@ export function OntologyFormPreviewCard({
         ) : null}
       </div>
 
-      {/* Footer: readiness + attribution */}
-      <div className="space-y-2 border-t border-border/60 px-4 py-3">
-        <div>
-          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-muted-foreground">
-            <span>{readinessLabel(progressPercent)}</span>
-            <span className="tabular-nums">{Math.round(progressPercent)}%</span>
-          </div>
-          <div
-            className="mt-1 h-1 w-full overflow-hidden bg-muted"
-            role="progressbar"
-            aria-valuenow={Math.round(progressPercent)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className="h-full bg-gradient-to-r from-hero-from via-hero-to to-hero-to transition-[width] duration-500 ease-out"
-              style={{ width: `${displayedPercent}%` }}
-            />
-          </div>
-        </div>
-        {contributorName ? (
+      {/* Footer: attribution. Progress is shown once, by the form's own
+          completeness meter and the question counter, not repeated here. */}
+      {contributorName ? (
+        <div className="border-t border-border/60 px-4 py-3">
           <p className="text-[11px] text-muted-foreground">
             Contributed by <span className="font-medium">{contributorName}</span>
           </p>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </motion.aside>
   );
 }
