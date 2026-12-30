@@ -53,17 +53,6 @@ def test_a_server_that_takes_no_new_kinds_gets_none():
     assert report["records"] == []
 
 
-def test_kumari_subjects_and_the_people_they_name_never_leave_the_computer():
-    graph, report = run(
-        'ex:t1 a hg:KumariTenure ; rdfs:label "Zprivate tenure" ; crm:P14_carried_out_by ex:p .\n'
-        'ex:p a crm:E21_Person ; rdfs:label "Zprivate Person" .\n'
-        'ex:q a crm:E21_Person ; rdfs:label "Test Other" .\n'
-    )
-    assert report["private_left_out"]["subjects"] == 2
-    assert "Zprivate" not in graph.serialize(format="nt") + str(report)
-    assert kinds(report) == {"Test Other": "person"}
-
-
 def test_split_keeps_links_pointing_backwards():
     body = "".join(f'ex:p{i} a crm:E21_Person ; rdfs:label "Test Person {i}" .\n' for i in range(5))
     body += "".join(

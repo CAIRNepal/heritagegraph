@@ -11,7 +11,7 @@ import hashlib
 import re
 from collections import Counter
 
-from ..core.errors import USAGE, HgError
+from ..core.errors import CHECKS_FAILED, USAGE, HgError
 
 PLATFORM_HG = "https://cair-nepal.org/heritagegraph/"
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
@@ -70,7 +70,25 @@ PRIVATE_CLASSES = tuple(
     for name in ("KumariTenure", "KumariSelection", "KumariRetirement", "KumariEnthronementEvent",
                  "KumariLifecycleEvent", "KumariRetirementEvent", "KumariSelectionEvent")
 )  # fmt: skip
-PRIVATE_REASON = "Kumari records and the people they name can identify living children"
+PRIVATE_REASON = (
+    "This file has Kumari records or properties, which can identify living children. "
+    "Nothing in it is converted or uploaded."
+)
+# The server's list (publication_policy.WITHHELD_SLOTS): the Kumari properties.
+WITHHELD_SLOTS = (
+    "assumes_role bounds_tenure confers_role embodied_deity ended_tenure_of enthroned_person "
+    "enthroned_through has_criterion has_provenance_assertion has_retirement_event initiated_tenure "
+    "is_critical_for_festival part_of_selection residence_structure retired_through role_deity "
+    "selected_person selected_through selection_criteria_met supported_by_institution"
+).split()
+WITHHELD = re.compile(
+    r"[/#](" + "|".join("[_-]?".join(s.split("_")) for s in WITHHELD_SLOTS) + r")$", re.IGNORECASE
+)
+# A person named by a manuscript of this year or later may be living.
+LIVING_FROM = 1945
+SIDDHAM = re.compile(r"IN\d{5}")
+PERSON_NOTES = ("Colophon, as transcribed", "Donor, as catalogued:", "Commentator, as catalogued:")
+ALT_LABEL = "http://www.w3.org/2004/02/skos/core#altLabel"
 RDFS_SEEALSO = "http://www.w3.org/2000/01/rdf-schema#seeAlso"
 SCHEMA_LANGUAGE = "http://schema.org/inLanguage"
 DATASET_NS = PLATFORM_HG + "dataset/"
@@ -188,24 +206,6 @@ def _links_elsewhere(graph, subject) -> list[str]:
     )
 
 
-def _production_dates(graph, subject) -> str:
-    """Gregorian year or year range of the record's production, as EDTF."""
-    rdflib = rdflib_module()
-    crm = rdflib.Namespace(CRM)
-    starts, ends = [], []
-    for production in graph.objects(subject, crm.P108i_was_produced_by):
-        for span in graph.objects(production, crm["P4_has_time-span"]):
-            for found, name in ((starts, "P82a_begin_of_the_begin"), (ends, "P82b_end_of_the_end")):
-                for value in graph.objects(span, crm[name]):
-                    year = re.match(r"(\d{4})-", str(value))
-                    if year:
-                        found.append(year.group(1))
-    years = sorted(set(starts + ends))
-    if not years:
-        return ""
-    return years[0] if len(years) == 1 else f"{years[0]}/{years[-1]}"
-
-
 def _place_name(graph, node) -> str:
     """The node's own label, else the labels of the places it falls within (district, province)."""
     rdflib = rdflib_module()
@@ -236,19 +236,12 @@ def _place_label(graph, node) -> str:
     return str(labels[0]) if labels else ""
 
 
-def private_subjects(graph) -> set:
-    """The private records of a graph and the people they name."""
+def refuse_private(graph) -> None:
+    """Raise when a graph holds any Kumari class or property. No names are given."""
     rdflib = rdflib_module()
-    private = {
-        s for s, o in graph.subject_objects(rdflib.RDF.type) if str(o) in PRIVATE_CLASSES
-    }
-    person = rdflib.URIRef(CRM + "E21_Person")
-    people = set(graph.subjects(rdflib.RDF.type, person))
-    named = set()
-    for node in private:
-        named |= {o for o in graph.objects(node) if o in people}
-        named |= {s for s in graph.subjects(None, node) if s in people}
-    return private | named
+    classes = any(str(o) in PRIVATE_CLASSES for o in graph.objects(None, rdflib.RDF.type))
+    if classes or any(WITHHELD.search(str(p)) for p in set(graph.predicates())):
+        raise HgError(PRIVATE_REASON, code="private_content", exit_code=CHECKS_FAILED)
 
 
 def _made_object_kind(graph, subject) -> str:
@@ -301,23 +294,103 @@ def _is_own_place(graph, subject) -> bool:
     return not any((None, rdflib.URIRef(p), subject) in graph for p in located)
 
 
-def _time_spans(graph, nodes) -> tuple[str, list[str]]:
-    """``(EDTF years, the source's own wording)`` of the time-spans of ``nodes``."""
+def _time_spans(graph, nodes) -> tuple[str, list[str], list[str]]:
+    """``(EDTF years, the source's own wording, alternatives)`` of the time-spans of ``nodes``.
+
+    Two spans that give different years are alternatives: no one normalised date
+    is stated, and ``alternatives`` lists what each gives.
+    """
     rdflib = rdflib_module()
-    years, wording = [], []
+    years, wording, stated = [], [], set()
     for span in nodes:
+        own = []
         for name in ("P82a_begin_of_the_begin", "P82b_end_of_the_end"):
             for value in graph.objects(span, rdflib.URIRef(CRM + name)):
                 year = re.match(r"(\d{4})-", str(value))
                 if year:
-                    years.append(year.group(1))
+                    own.append(year.group(1))
+        if own:
+            years += own
+            stated.add("/".join(sorted({min(own), max(own)})))
         wording += [str(o).strip() for o in graph.objects(span, rdflib.URIRef(PLATFORM_HG + "recordedDate"))]
     years = sorted(set(years))
     edtf = "" if not years else years[0] if len(years) == 1 else f"{years[0]}/{years[-1]}"
-    return edtf, list(dict.fromkeys(sorted(w for w in wording if w)))
+    alternatives = sorted(stated) if len(stated) > 1 else []
+    return "" if alternatives else edtf, list(dict.fromkeys(sorted(w for w in wording if w))), alternatives
 
 
-def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter):
+def _span_nodes(graph, subject) -> list:
+    rdflib = rdflib_module()
+    objects = lambda node, name: sorted(graph.objects(node, rdflib.URIRef(name)), key=str)  # noqa: E731
+    spans = objects(subject, PLATFORM_HG + "publicationTimespan") + objects(subject, CRM + "P4_has_time-span")
+    for made in objects(subject, "http://www.w3.org/ns/prov#wasGeneratedBy") + objects(
+        subject, CRM + "P108i_was_produced_by"
+    ):
+        spans += objects(made, CRM + "P4_has_time-span")
+    return spans
+
+
+def _is_late_manuscript(graph, subject) -> bool:
+    """Dated 1945 or later, by any year the graph gives for it."""
+    rdflib = rdflib_module()
+    values = [
+        o
+        for span in _span_nodes(graph, subject)
+        for name in ("P82a_begin_of_the_begin", "P82b_end_of_the_end")
+        for o in graph.objects(span, rdflib.URIRef(CRM + name))
+    ]
+    values += [o for p, o in graph.predicate_objects(subject) if _local(str(p)) == "dateCreated"]
+    years = [int(m.group(1)) for v in values if (m := re.match(r"(\d{4})", str(v)))]
+    return bool(years) and max(years) >= LIVING_FROM
+
+
+def _person_links(graph, subject):
+    """``(node, predicate, person)`` for every link from a record, or its making, to a person."""
+    rdflib = rdflib_module()
+    people = (CRM + "E21_Person", CRM + "E39_Actor")
+    nodes = [subject, *graph.objects(subject, rdflib.URIRef(CRM + "P108i_was_produced_by"))]
+    for node in nodes:
+        for predicate, value in graph.predicate_objects(node):
+            if any(str(t) in people for t in graph.objects(value, rdflib.RDF.type)):
+                yield node, predicate, value
+
+
+def _inscription_number(graph, subject) -> str:
+    """The Siddham inscription number the graph gives an object, else ""."""
+    rdflib = rdflib_module()
+    for type_iri, _name, value in _identifiers(graph, subject):
+        if type_iri.endswith("/siddham-inscription-number") and SIDDHAM.fullmatch(value):
+            return value.lower()
+    for record in sorted(graph.subjects(rdflib.URIRef(CRM + "P129_is_about"), subject), key=str):
+        number = _first_text(graph, record, rdflib.URIRef(PLATFORM_HG + "persistentIdentifier"))
+        page = f"siddham.network/inscription/{number.lower()}"
+        urls = graph.objects(record, rdflib.URIRef(PLATFORM_HG + "sourceUrl"))
+        if SIDDHAM.fullmatch(number) and any(page in str(u) for u in urls):
+            return number.lower()
+    return ""
+
+
+def _already_converted(graph, subject, found: set, kinds: dict, resource_ns: str) -> str:
+    """The kind of a subject that is already in the upload profile, else "".
+
+    Its address names its kind, its class agrees, and nothing it links to still
+    has to be folded into it.
+    """
+    rdflib = rdflib_module()
+    m = re.fullmatch(re.escape(resource_ns) + r"([a-z]+)/" + TOKEN.pattern, str(subject))
+    if not m or kinds.get(m.group(1)) not in found:
+        return ""
+    for predicate, value in graph.predicate_objects(subject):
+        if predicate == rdflib.RDF.type or isinstance(value, rdflib.Literal):
+            continue
+        text = str(value)
+        vocabulary = text.startswith(PLATFORM_HG) and "#" in text
+        if not (isinstance(value, rdflib.URIRef) and (text.startswith(resource_ns) or vocabulary)):
+            return ""
+    return m.group(1)
+
+
+def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter, late: bool = False):
     """``(predicate IRI, value)`` for an object, manuscript or document.
 
     The catalogue's columns are written as literals on the record itself, since
@@ -338,9 +411,11 @@ def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter):
 
     for value in graph.objects(subject, label):
         add(str(label), value)
-    for name in ("http://www.w3.org/2004/02/skos/core#altLabel", CRM + "P3_has_note"):
+    for name in (ALT_LABEL, CRM + "P3_has_note"):
         for value in objects(name):
-            add(name, value)
+            if not (late and str(value).startswith(PERSON_NOTES)):
+                add(name, value)
+    people = {person for _node, _p, person in _person_links(graph, subject)} if late else set()
     for value in objects(SCHEMA_LANGUAGE):
         add(SCHEMA_LANGUAGE, str(value))
 
@@ -370,11 +445,8 @@ def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter):
         else:
             add(DCTERMS + "source", f"{name}: {value}")
 
-    spans = objects(PLATFORM_HG + "publicationTimespan") + objects(CRM + "P4_has_time-span")
-    for creation in objects("http://www.w3.org/ns/prov#wasGeneratedBy"):
-        spans += objects(CRM + "P4_has_time-span", creation)
+    spans = _span_nodes(graph, subject)
     for production in objects(CRM + "P108i_was_produced_by"):
-        spans += objects(CRM + "P4_has_time-span", production)
         for place in objects(CRM + "P7_took_place_at", production):
             name = _place_name(graph, place)
             if not name:
@@ -385,16 +457,20 @@ def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter):
                 note(f"Place of production: {name}")
         for name in (CRM + "P14_carried_out_by", PLATFORM_HG + "commissionedBy"):
             for actor in objects(name, production):
+                if late:
+                    continue
                 if actor in mapping:
                     add(name, mapping[actor])
                 elif words(actor):
                     opening = "Carried out by" if name.startswith(CRM) else "Commissioned by"
                     note(f"{opening}: {words(actor)}")
-    edtf, wording = _time_spans(graph, spans)
+    edtf, wording, alternatives = _time_spans(graph, spans)
     created = [
         str(o) for p, o in graph.predicate_objects(subject) if _local(str(p)) == "dateCreated"
     ]
-    if not edtf and created and re.fullmatch(r"\d{4}", created[0][:4]):
+    if alternatives and not wording:
+        note(f"Dates given: {'; '.join(alternatives)}")
+    if not edtf and not alternatives and created and re.fullmatch(r"\d{4}", created[0][:4]):
         edtf = created[0][:4]
     add(DCTERMS + "created", edtf)
     for text in wording:
@@ -443,6 +519,8 @@ def _record_triples(graph, subject, kind: str, mapping: dict, lost: Counter):
 
     for name in RECORD_LINKS:
         for value in objects(name):
+            if value in people:
+                continue
             if value in mapping:
                 add(name, mapping[value])
             elif name.endswith("P129_is_about") and words(value):
@@ -471,9 +549,27 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
     graph = rdflib.Graph()
     for triple in source:
         graph.add(tuple(platform(t) for t in triple))
-    private = private_subjects(graph)
-    if private:
-        for triple in [t for t in graph if t[0] in private or t[2] in private]:
+    refuse_private(graph)
+    class_of = {kind: iri for iri, kind in classes.items()}
+    class_of.update(rules.get("record_kinds") or {})
+    described = set(graph.subjects())
+
+    late = {
+        s for s in graph.subjects(RDF.type, URIRef(CRM + "E22_Human-Made_Object"))
+        if _is_late_manuscript(graph, s) and _made_object_kind(graph, s) == "manuscript"
+    }  # fmt: skip
+    late_links = [(s, node, p, person) for s in late for node, p, person in _person_links(graph, s)]
+    named_late = {person for *_, person in late_links}
+    late_nodes = {node for _s, node, *_ in late_links} | late
+    # People no other record names are not listed at all.
+    late_people = {
+        person for person in named_late
+        if all(s in late_nodes or s not in described for s in graph.subjects(None, person))
+    }  # fmt: skip
+    for _s, node, predicate, person in late_links:
+        graph.remove((node, predicate, person))
+    for person in late_people:
+        for triple in list(graph.triples((person, None, None))):
             graph.remove(triple)
 
     dropped: list[dict] = []
@@ -488,10 +584,19 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
     narrower: dict = {}
     kind_of: dict = {}
     accepted: list = []
+    kept: dict = {}  # already converted: passed through unchanged
     for subject in sorted(set(graph.subjects()), key=str):
         if not isinstance(subject, URIRef):
             continue
         found = {str(t) for t in graph.objects(subject, RDF.type)}
+        done = _already_converted(graph, subject, found, class_of, resource_ns)
+        label = next(graph.objects(subject, RDFS.label), None)
+        if done and label is not None and len(str(label).strip()) >= 2:
+            if subject in restricted and not include_restricted:
+                dropped.append({"subject": str(subject), "label": str(label), "reason": "restricted source material"})
+                continue
+            kept[subject] = done
+            continue
         kinds, generalised = _classify(graph, subject, found, classes, {}, SUBCLASSES)
         later = not kinds
         if later:
@@ -527,6 +632,11 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
             continue
         ((kind, type_iri),) = kinds.items()
         accepted.append((later or own_place, str(subject), subject, kind, type_iri))
+    for subject, kind in kept.items():
+        mapping[subject] = subject
+        taken.add(subject)
+        kind_of[subject] = kind
+    numbered: dict = {}  # inscription number -> the object it addresses
     for _later, _name, subject, kind, type_iri in sorted(accepted, key=lambda a: a[:2]):
         live = LIVE_IRI.fullmatch(str(subject))
         existing = str(subject).startswith(resource_ns)
@@ -539,9 +649,14 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
                 token = (re.sub(r"[^A-Za-z0-9._-]", "-", token)[:50] or "x") + "-" + digest
             elif token.isdigit() and not existing:
                 token = f"new-{token}"  # a bare number would claim an existing record
-        target = URIRef(f"{resource_ns}{kind}/{token}")
-        if target in taken:
+        number = _inscription_number(graph, subject) if kind == "object" and not (live or existing) else ""
+        target = URIRef(f"{resource_ns}{kind}/{number or token}")
+        if number and numbered.get(number) == target:
+            pass  # the same inscription stated twice: one object
+        elif target in taken:
             target = URIRef(f"{target}-{hashlib.sha256(str(subject).encode()).hexdigest()[:8]}")
+        if number:
+            numbered.setdefault(number, target)
         mapping[subject] = target
         taken.add(target)
         types[subject] = URIRef(type_iri)
@@ -556,9 +671,15 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
     tradition = URIRef(PLATFORM_HG + "hasReligiousTradition")
     geometry = (URIRef(P168), URIRef(GEO_WKT))
     for subject, target in mapping.items():
+        if subject in kept:
+            for predicate, value in graph.predicate_objects(subject):
+                out.add((target, predicate, value))
+            continue
         out.add((target, RDF.type, types[subject]))
         if kind_of[subject] in record_kinds:
-            for predicate, value in _record_triples(graph, subject, kind_of[subject], mapping, lost):
+            for predicate, value in _record_triples(
+                graph, subject, kind_of[subject], mapping, lost, subject in late
+            ):
                 out.add((target, URIRef(predicate), value))
             continue
         for subclass in narrower.get(subject, ()):
@@ -572,14 +693,17 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
         lines += [f"{name}: {value}" for _iri, name, value in _identifiers(graph, subject)]
         for line in lines:
             out.add((target, URIRef(DCTERMS + "source"), Literal(line)))
-        built = _production_dates(graph, subject)
+        made = _span_nodes(graph, subject)
+        built, _wording, alternatives = _time_spans(graph, made)
+        if alternatives:
+            out.add((target, URIRef(CRM + "P3_has_note"), Literal(f"Dates given: {'; '.join(alternatives)}", lang="en")))
         if built:
             out.add((target, URIRef(DCTERMS + "created"), Literal(built)))
         for predicate, value in graph.predicate_objects(subject):
             if predicate == RDF.type:
                 continue
             if str(predicate) in FLATTENED:
-                if str(predicate) == CRM + "P108i_was_produced_by" and not built:
+                if str(predicate) == CRM + "P108i_was_produced_by" and not (built or alternatives):
                     lost[_local(str(predicate))] += 1
                 continue
             if predicate in geometry and isinstance(value, Literal):
@@ -615,8 +739,9 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
         "published_as_parent_class": dict(sorted(Counter(
             _local(t) for s in mapping for t in narrower.get(s, ())).items())),
         "restricted_left_out": 0 if include_restricted else len(restricted),
-        # A count only: the addresses and labels may hold names.
-        "private_left_out": {"subjects": len(private), "reason": PRIVATE_REASON if private else ""},
+        # Counts only: the people may be living.
+        "late_person_links_left_out": len(late_links),
+        "late_people_left_out": len(late_people),
         "triples": len(out),
     }  # fmt: skip
     return out, report

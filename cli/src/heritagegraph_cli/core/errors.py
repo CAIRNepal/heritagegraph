@@ -45,6 +45,7 @@ class HgError(Exception):
         self.hint = hint
         self.command = command
         self.details = details
+        self.status = 0  # the HTTP status, when the server answered
 
     def as_dict(self) -> dict:
         body = {"code": self.code, "message": self.message}

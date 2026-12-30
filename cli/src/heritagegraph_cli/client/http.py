@@ -165,7 +165,9 @@ class Client:
             hint = f"Retry in {_retry_after(response, 0)}s." if status == 429 else "Try again later."
         elif 300 <= status < 400:
             hint = f"The server redirected to {response.headers.get('location')}; set that as the host."
-        return HgError(message, code=code, exit_code=exit_code, hint=hint, command=command, details=details)
+        error = HgError(message, code=code, exit_code=exit_code, hint=hint, command=command, details=details)
+        error.status = status
+        return error
 
 
 def _retry_after(response: httpx.Response, attempt: int) -> int:

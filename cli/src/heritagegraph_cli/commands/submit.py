@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -30,6 +31,7 @@ WAITING = {"SUBMITTED"}
 RETURNED = {"VALIDATION_FAILED", "CHANGES_REQUESTED", "REJECTED"}  # can be corrected and resent
 FAILED = RETURNED | {"IMPORT_FAILED"}
 BASE = "data/dataset-submissions/"
+DAILY_UPLOADS = 20  # the server's "dataset_upload" limit, per account
 
 
 def _source(path: Path) -> tuple[bytes, str]:
@@ -81,11 +83,85 @@ def _attachments(source: Path, review_summary, evidence, rights) -> list:
     return found
 
 
-def _receipt(path: Path) -> dict:
+def _receipt_path(source: Path) -> Path:
+    return source / RECEIPT if source.is_dir() else source.with_name(source.name + ".hg-submit.json")
+
+
+def _receipt(source: Path) -> dict:
     try:
-        return json.loads((path / RECEIPT).read_text(encoding="utf-8")) if path.is_dir() else {}
+        return json.loads(_receipt_path(source).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def _fingerprint(graph) -> str:
+    """The same for the same statements, whatever their order or blank node names."""
+    term = lambda t: "_" if type(t).__name__ == "BNode" else t.n3()  # noqa: E731
+    lines = sorted(" ".join(map(term, triple)) for triple in graph)
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
+def _state(client: Client, submission_id: str) -> dict | None:
+    try:
+        return client.get(f"{BASE}{segment(submission_id)}/")
+    except HgError as exc:
+        if exc.exit_code == errors.NOT_FOUND:
+            return None
+        raise
+
+
+def _upload(client: Client, source: Path, files: list, meta: dict, attachments: list, report: dict, split: int):
+    """Send every part, remembering each, and say plainly what was and was not sent."""
+    previous = _receipt(source)
+    done = dict(previous.get("sent") or {}) if previous.get("host") == client.host else {}
+    name = source.resolve().stem.replace("_", " ")[:40]
+    sent, failed, ids = [], [], []
+    for number, (key, turtle) in enumerate(files, 1):
+        many = len(files) > 1
+        label = f" (part {number} of {len(files)})" if many else ""
+        extra = {}
+        if split and key in done and (state := _state(client, done[key])):
+            if state.get("status") not in RETURNED:
+                note(f"Part {number} of {len(files)} was already sent as {done[key]}; skipped.")
+                sent.append(state)
+                ids.append(done[key])
+                continue
+            extra = {"resubmission_of": done[key]}
+        upload = [("file", (f"{name}{f'-{number:03d}' if many else ''}.ttl", turtle))]
+        data = {**meta, **extra, "title": meta["title"] + label}
+        try:
+            answer = client.post(BASE, data=data, files=upload + attachments)
+        except HgError as exc:
+            if not split:
+                raise
+            if exc.status == 429:
+                raise HgError(
+                    f"The server takes {DAILY_UPLOADS} dataset uploads a day from one account, and that is used up. "
+                    f"{len(ids)} of {len(files)} part(s) are sent: {', '.join(ids) or 'none'}.",
+                    code="upload_limit",
+                    exit_code=errors.UNAVAILABLE,
+                    hint="Run the same command again tomorrow; parts already sent are skipped.",
+                    details={"sent": ids, "remaining": len(files) - number + 1},
+                ) from exc
+            note(f"Part {number} of {len(files)} was not sent: {exc.message}")
+            failed.append({"part": number, "message": exc.message})
+            continue
+        sent.append(answer)
+        ids.append(answer["id"])
+        done[key] = answer["id"]
+        _receipt_path(source).write_text(
+            json.dumps({"id": answer["id"], "parts": ids, "sent": done, "host": client.host, "report": report}, indent=2),
+            encoding="utf-8",
+        )
+    if failed:
+        raise HgError(
+            f"{len(failed)} of {len(files)} part(s) were not sent. Sent: {', '.join(ids) or 'none'}.",
+            code="upload_incomplete",
+            exit_code=errors.FAILURE,
+            hint="Run the same command again; parts already sent are skipped.",
+            details={"sent": ids, "failed": failed},
+        )
+    return sent
 
 
 LEFT_OUT_SHOWN = 3
@@ -100,9 +176,9 @@ def _print_report(report: dict) -> None:
     for reason, names in by_reason.items():
         more = f" and {len(names) - LEFT_OUT_SHOWN} more" if len(names) > LEFT_OUT_SHOWN else ""
         note(f"  left out: {', '.join(names[:LEFT_OUT_SHOWN])}{more} ({reason})")
-    private = report["private_left_out"]
-    if private["subjects"]:
-        note(f"  left out: {private['subjects']} subject(s). {private['reason']}.")
+    if report["late_person_links_left_out"]:
+        note(f"  left out: {report['late_person_links_left_out']} link(s) to people from manuscripts dated 1945 or "
+             f"later, who may be living, and {report['late_people_left_out']} person(s) named only there.")  # fmt: skip
     for name, count in report["published_as_parent_class"].items():
         note(f"  {count} {name} record(s) are listed as their parent class, architectural structure")
     for name, count in report["links_left_out"].items():
@@ -155,15 +231,17 @@ def submit(
         prompts.require_person("Uploading restricted material, which becomes public if approved")
     _print_report(report)
     parts = converter.split(graph, report, split) if split and len(report["records"]) > split else []
-    files = []
+    files, keys = [], []
     for number, (members, part) in enumerate(parts, 1):
         files.append((len(members), part.serialize(format="turtle").encode("utf-8")))
+        keys.append(_fingerprint(part))
         if out:
             path = out.with_name(f"{out.stem}.part{number:03d}{out.suffix or '.ttl'}")
             path.write_bytes(files[-1][1])
             note(f"Wrote {path}.")
     if not parts:
         files.append((len(report["records"]), graph.serialize(format="turtle").encode("utf-8")))
+        keys.append(_fingerprint(graph))
         if out:
             out.write_bytes(files[0][1])
             note(f"Wrote {out}.")
@@ -222,19 +300,8 @@ def submit(
     of_parts = f" in {len(files)} parts" if parts else ""
     prompts.confirm(f"Upload {len(report['records'])} record(s){of_parts} to {client.host} for review?", yes=yes)
     attachments = _attachments(source, review_summary, evidence, rights_file)
-    sent = []
-    for number, (_count, turtle) in enumerate(files, 1):
-        label = f" (part {number} of {len(files)})" if parts else ""
-        upload = [("file", (f"{default_title[:40]}{f'-{number:03d}' if parts else ''}.ttl", turtle))]
-        sent.append(client.post(BASE, data={**meta, "title": meta["title"] + label}, files=upload + attachments))
-        if source.is_dir():
-            (source / RECEIPT).write_text(
-                json.dumps(
-                    {"id": sent[-1]["id"], "parts": [s["id"] for s in sent], "host": client.host, "report": report},
-                    indent=2,
-                ),
-                encoding="utf-8",
-            )
+    uploads = [(key, turtle) for key, (_count, turtle) in zip(keys, files, strict=True)]
+    sent = _upload(client, source, uploads, meta, attachments, report, split)
     if parts:
         note("Approve the parts in order: a link needs its other end imported first.")
     if watch:
