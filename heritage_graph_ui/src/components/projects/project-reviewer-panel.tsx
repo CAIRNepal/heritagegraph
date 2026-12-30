@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { glassCard } from "@/lib/design";
 import type { ProjectActivityRow, ProjectDetail } from "@/lib/projects-api";
+import { useFormat } from "@/hooks/use-format";
 
 function revisionNotes(activity: ProjectActivityRow[]): string[] {
   return activity
@@ -23,6 +24,7 @@ export function ProjectReviewerPanel({
   project: ProjectDetail;
   activity: ProjectActivityRow[];
 }) {
+  const { date } = useFormat();
   if (project.state !== "in_review" && project.state !== "needs_revision") {
     return null;
   }
@@ -57,7 +59,7 @@ export function ProjectReviewerPanel({
           <dt className="text-xs text-muted-foreground">Submitted</dt>
           <dd className="font-medium text-xs">
             {project.submitted_at
-              ? new Date(project.submitted_at).toLocaleDateString()
+              ? date(project.submitted_at)
               : "—"}
           </dd>
         </div>

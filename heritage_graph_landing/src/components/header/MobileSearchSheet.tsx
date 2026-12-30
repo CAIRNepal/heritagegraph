@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 
 import { SearchCombobox } from "@/components/landing/SearchCombobox";
+import { useT } from "@/lib/use-t";
 
 interface MobileSearchSheetProps {
   onClose: () => void;
@@ -10,6 +11,7 @@ interface MobileSearchSheetProps {
 
 /** Full-width search sheet for small screens. Esc or backdrop closes it. */
 export function MobileSearchSheet({ onClose }: MobileSearchSheetProps) {
+  const t = useT("chrome");
   return (
     <div
       className="fixed inset-0 z-50 bg-scrim/50"
@@ -19,14 +21,14 @@ export function MobileSearchSheet({ onClose }: MobileSearchSheetProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label={t("header.search")}
         onClick={(e) => e.stopPropagation()}
         className="flex items-center gap-2 border-b bg-background p-3"
       >
         <SearchCombobox autoFocus onNavigate={onClose} />
         <button
           type="button"
-          aria-label="Close search"
+          aria-label={t("header.closeSearch")}
           onClick={onClose}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center border hover:border-foreground"
         >

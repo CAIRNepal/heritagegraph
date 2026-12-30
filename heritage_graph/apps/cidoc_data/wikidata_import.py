@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import languages
 from apps.cidoc_data.edtf_field import validate_edtf
 from apps.cidoc_data.identity_constants import IDENTITY_SAME_REFERENT_PROPERTY
 from apps.cidoc_data.models import (
@@ -80,10 +80,33 @@ EDGE_RULES: dict[tuple[str, str, str], str] = {
 SINGLE_VALUED = {"has_current_location", "took_place_at", "is_component_of"}
 PROPERTY_PREFERENCE = ["P276", "P131", "P706"]
 
-# A Nepali or Nepal Bhasa label must be in Devanagari; Wikidata carries a few
-# Latin-script values under "ne" that are not labels at all.
-DEVANAGARI_LANGS = {"ne", "new"}
-DEVANAGARI = re.compile("[\u0900-\u097F]")
+# Labels and descriptions are kept only in registered languages
+# (tools/languages.yaml), and only in the script the language is written in:
+# Wikidata carries a few Latin-script values under "ne" that are not labels.
+
+
+def _known_texts(values: dict | None) -> dict[str, str]:
+    """Wikidata ``{code: text}`` values in registered languages and their own script."""
+    out: dict[str, str] = {}
+    for code, text in (values or {}).items():
+        tag = languages.from_wikidata(code)
+        text = (text or "").strip()
+        if tag and text and languages.script_matches(tag, text):
+            out[tag] = text
+    return out
+
+
+def _description_translations(model, fields: dict[str, Any], ent: dict) -> dict[str, dict[str, str]]:
+    """Wikidata descriptions in other languages, as translations of the field the
+    English description fills (note, description...), when that field is translatable."""
+    from .translations import translatable_fields
+
+    english = (ent.get("descriptions") or {}).get("en", "")
+    slot = next((k for k, v in fields.items() if english and v == english), None)
+    if slot is None or slot not in translatable_fields(model):
+        return {}
+    others = {k: v for k, v in _known_texts(ent.get("descriptions")).items() if k != "en"}
+    return {slot: others} if others else {}
 
 TEMPLE_CLASSES = {"Q44539", "Q842402", "Q5393308", "Q697295", "Q1088552"}
 STUPA_CLASSES = {"Q180987"}
@@ -144,9 +167,10 @@ def _name(ent: dict) -> str:
     # Wikidata now keeps many items' default name under "mul" (Shiva, Q11378,
     # has mul "Shiva" and no "en"); without it such a record was named only in
     # Nepali and an English search found nothing.
-    labels = ent.get("labels") or {}
-    name = labels.get("en") or labels.get("mul") or labels.get("ne") or ""
-    return name.strip()[:200]
+    # After en and mul, any registered language will do (a Turkish item may
+    # have only "tr", a Nepali one only "ne").
+    picked = languages.pick(_known_texts(ent.get("labels")), ["en", "mul", "ne", "tr"])
+    return picked[1][:200] if picked else ""
 
 
 def ensure_data_source(retrieved: str) -> DataSource:
@@ -231,8 +255,8 @@ def _ensure_exact_match(
             asserted_property=IDENTITY_SAME_REFERENT_PROPERTY,
             entity_cluster__isnull=False,
             reconciliation_status="accepted",
-            supersedes__isnull=True,
         )
+        .exclude(superseded_by__reconciliation_status="accepted")
         .select_related("entity_cluster")
         .first()
     )
@@ -338,11 +362,10 @@ def upsert_entities(
             continue
         iri = WD + qid
         fields = _fields_for(key, ent, seeds.get(qid, {}))
-        labels = {
-            k: v
-            for k, v in (ent.get("labels") or {}).items()
-            if v and (k not in DEVANAGARI_LANGS or DEVANAGARI.search(v))
-        }
+        labels = _known_texts(ent.get("labels"))
+        translations = _description_translations(model, fields, ent)
+        if translations:
+            fields = {**fields, "content_language": "en", "translations": translations}
         image = media.get(ent.get("image") or "")
         evidence = {
             "status": "accepted",
@@ -377,6 +400,12 @@ def upsert_entities(
             report.bump(report.created, key)
         elif instance.contributor == CONTRIBUTOR:
             changed = []
+            # The name follows Wikidata only while it is still one of the labels
+            # the last import stored; a curator's rename is not one of them.
+            imported = (instance.labels or {}).values()
+            if instance.name != name and instance.name in imported:
+                instance.name = name
+                changed.append("name")
             for attr, value in {**fields, **evidence}.items():
                 if value not in ("", [], {}, None) and getattr(instance, attr, None) != value:
                     setattr(instance, attr, value)

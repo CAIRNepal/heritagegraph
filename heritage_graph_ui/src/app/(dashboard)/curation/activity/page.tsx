@@ -1,10 +1,11 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
+import { formatDate } from '@/lib/format';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -19,13 +20,8 @@ import { motion } from 'framer-motion';
 import { IconSparkles } from '@tabler/icons-react';
 import { fadeInUp, staggerContainer, glassCard } from '@/lib/design';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
+import { ListPager } from '@/components/list-pager';
+import { useListState } from '@/hooks/use-list-state';
 
 interface UserInfo { id: number; username: string; email: string; first_name: string; last_name: string; }
 interface ActivityItem {
@@ -67,7 +63,7 @@ const ICON_MAP: Record<string, { icon: typeof CheckCircle; cls: string; bg: stri
   conflict_resolved: { icon: Scale,         cls: 'text-primary',   bg: 'bg-primary/10' },
 };
 
-function relativeTime(d: string) {
+function relativeTime(d: string, locale: string) {
   const secs = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
   if (secs < 60) return 'just now';
   const mins = Math.floor(secs / 60);
@@ -77,7 +73,7 @@ function relativeTime(d: string) {
   const days = Math.floor(hrs / 24);
   if (days === 1) return 'yesterday';
   if (days < 30) return `${days}d ago`;
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDate(locale, d, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function fullName(u: UserInfo | null) {
   return u ? `${u.first_name} ${u.last_name}`.trim() || u.username : 'HeritageGraph';
@@ -101,16 +97,19 @@ function actionVerb(type: string) {
 }
 
 export default function ActivityLogPage() {
+  const { date, locale } = useFormat();
   const { data: session } = useSession();
   const router = useRouter();
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [actType, setActType] = useState('all');
-  const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
-  const perPage = 50;
+  const { page, pageSize: perPage, filters, setPage, setPageSize, setFilters } = useListState({
+    pageSize: 50,
+    filters: { type: 'all', sort: 'desc' },
+  });
+  const actType = filters.type;
+  const sortDir = filters.sort === 'asc' ? 'asc' : 'desc';
 
   const headers = useCallback(() => {
     const h: HeadersInit = { 'Content-Type': 'application/json' };
@@ -161,25 +160,15 @@ export default function ActivityLogPage() {
   }, [headers, actType, sortDir, perPage]);
 
   useEffect(() => {
-    setPage(1);
-  }, [session]);
-
-  useEffect(() => {
     load(page);
   }, [load, page]);
 
   const grouped = activities.reduce<Record<string, ActivityItem[]>>((acc, a) => {
-    const day = new Date(a.created_at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const day = date(a.created_at, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     if (!acc[day]) acc[day] = [];
     acc[day].push(a);
     return acc;
   }, {});
-
-  const totalPages = total > 0 ? Math.ceil(total / perPage) : 0;
-  const rangeFrom = total > 0 ? (page - 1) * perPage + 1 : 0;
-  const rangeTo = total > 0 ? Math.min(page * perPage, total) : 0;
-  const canPrev = page > 1;
-  const canNext = totalPages > 0 && page < totalPages;
 
   return (
     <>
@@ -206,11 +195,11 @@ export default function ActivityLogPage() {
         <motion.div initial="hidden" animate="show" variants={fadeInUp} className={`${glassCard} p-4`}>
           <div className="flex flex-col sm:flex-row gap-3 items-end">
             <div className="flex-1 flex gap-2">
-              <Select value={actType} onValueChange={v => { setActType(v); setPage(1); }}>
+              <Select value={actType} onValueChange={(type) => setFilters({ type })}>
                 <SelectTrigger className="w-52 border-primary/30"><SelectValue placeholder="Activity Type" /></SelectTrigger>
                 <SelectContent>{ACTIVITY_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
-              <Select value={sortDir} onValueChange={v => { setSortDir(v as 'desc' | 'asc'); setPage(1); }}>
+              <Select value={sortDir} onValueChange={(sort) => setFilters({ sort })}>
                 <SelectTrigger className="w-40 border-primary/30"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="desc">Newest first</SelectItem>
@@ -223,17 +212,6 @@ export default function ActivityLogPage() {
             </Button>
           </div>
         </motion.div>
-
-        {/* Count */}
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-primary dark:text-primary">
-            {total > 0 ? `Showing ${rangeFrom}–${rangeTo} of ${total.toLocaleString()}` : 'No results'}
-            {totalPages > 0 ? ` · Page ${page} of ${totalPages}` : ''}
-          </p>
-          <Badge variant="outline" className="gap-1 border-primary/30 text-primary dark:text-primary">
-            <Clock className="h-3 w-3" /> Timeline
-          </Badge>
-        </div>
 
         {/* Timeline */}
         {loading && activities.length === 0 ? (
@@ -253,7 +231,7 @@ export default function ActivityLogPage() {
             <p className="text-sm text-primary dark:text-primary">Activity will appear here as contributions are submitted and reviewed.</p>
           </div>
         ) : (
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={staggerContainer} className="space-y-6">
+          <motion.div id="activity-list" initial="hidden" animate="show" variants={staggerContainer} className="space-y-6">
             {Object.entries(grouped).map(([day, items]) => (
               <motion.div key={day} variants={fadeInUp}>
                 <div className="flex items-center gap-3 mb-3">
@@ -302,7 +280,7 @@ export default function ActivityLogPage() {
                                 </div>
                               )}
                             </div>
-                            <span className="text-xs text-primary dark:text-primary whitespace-nowrap mt-0.5">{relativeTime(a.created_at)}</span>
+                            <span className="text-xs text-primary dark:text-primary whitespace-nowrap mt-0.5">{relativeTime(a.created_at, locale)}</span>
                           </div>
                         </div>
                       </div>
@@ -311,34 +289,17 @@ export default function ActivityLogPage() {
                 </div>
               </motion.div>
             ))}
-            {totalPages > 1 && (
-              <Pagination className="pt-4">
-                <PaginationContent className="mx-auto">
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={e => {
-                        e.preventDefault();
-                        if (canPrev) setPage(p => p - 1);
-                      }}
-                      className={!canPrev ? 'pointer-events-none opacity-40' : undefined}
-                    />
-                  </PaginationItem>
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={e => {
-                        e.preventDefault();
-                        if (canNext) setPage(p => p + 1);
-                      }}
-                      className={!canNext ? 'pointer-events-none opacity-40' : undefined}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            )}
           </motion.div>
         )}
+        <ListPager
+          page={page}
+          pageSize={perPage}
+          total={total}
+          onPage={setPage}
+          onPageSize={setPageSize}
+          listId="activity-list"
+          busy={loading}
+        />
       </div>
     </>
   );

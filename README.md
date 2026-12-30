@@ -37,10 +37,10 @@ Clone the repository:
 git clone https://github.com/CAIRNepal/heritagegraph
 ```
 
-Switch to the working branch (`v1`):
+Switch to the working branch (`main`):
 
 ```bash
-git switch v1
+git switch main
 ```
 
 ### Quick Start with Docker (Recommended)
@@ -68,7 +68,7 @@ Once running, access:
 
 > 📖 **Full deployment guide**: See [documentation/deployment/DEPLOYMENT.md](documentation/deployment/DEPLOYMENT.md) for production setup, SSL, backups, and more.
 
-> 📖 **Dokploy**: Compose stack (`docker-compose-dokploy.yml`) and automatic Dokploy redeploy when **`v1`** advances are documented in [DOKPLOY.md](documentation/deployment/DOKPLOY.md) (GitHub Actions hook + optional Git webhook).
+> 📖 **Dokploy**: Compose stack (`docker-compose-dokploy.yml`) and redeploying from **`main`** are documented in [DOKPLOY.md](documentation/deployment/DOKPLOY.md) (GitHub Actions hook + optional Git webhook).
 
 ### Useful Commands
 
@@ -178,7 +178,7 @@ Access the backend at (development):
 
 ## 🤝 Contributing
 
-- Start from the `v1` branch.
+- Start from the `main` branch.
 - Open an issue or submit a PR with improvements.
 
 ---
@@ -230,8 +230,8 @@ artifacts with `make generate` or `make ontology`.
 | Platform schema ([`ontology/HeritageGraph.yaml`](ontology/HeritageGraph.yaml)) | **1.3.0** |
 | Upstream HeritageGraph release merged | [v1.1.0](https://github.com/CAIRNepal/heritagegraphontology/releases/tag/v1.1.0) (2026-12-10), commit [`d8d03fc`](https://github.com/CAIRNepal/heritagegraphontology/commit/d8d03fc94df7210d88924d050c06f8a64bb4db64) |
 | Terms | 95 classes, 198 slots, 10 enumerations |
-| Schema sha256 | `a1d5fdde5ed6b83f` |
-| Form registry version | `8ce90fc5d03453da` |
+| Schema sha256 | `dc548238c2c53587` |
+| Form registry version | `50ad3da70809277a` |
 
 Upstream documentation: <https://cairnepal.github.io/heritagegraphontology/>. 
 The contribute forms are generated from the same schema and show this version. `make check` fails when this table, the forms or the schema disagree.

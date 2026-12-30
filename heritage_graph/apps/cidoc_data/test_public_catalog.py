@@ -13,6 +13,7 @@ from apps.cidoc_data.models import (
     LodExternalIdentity,
     Person,
 )
+from apps.search import indexing
 from datetime import timedelta
 
 from django.contrib.contenttypes.models import ContentType
@@ -160,6 +161,36 @@ class PublicCatalogTest(APITestCase):
         self.assertLess(names.index("Local Person"), names.index("Test Temple"))
         self.assertLess(names.index("Test Deity"), names.index("Test Temple"))
 
+    def test_names_that_do_not_start_with_a_letter_come_last(self):
+        for name in ("(unnamed record)", '"T" plan', "12 Numbered", "\u0130stanbul", "Zeta"):
+            ArchitecturalStructure.objects.create(name=name, status="accepted")
+        rows = self.get(f"{LIST}?category=monuments&page_size=60").json()["results"]
+        names = [r["name"] for r in rows]
+        self.assertEqual(names[-3:], ['"T" plan', "(unnamed record)", "12 Numbered"])
+        # Each page is cut in the same order as the whole list.
+        paged = [
+            self.get(f"{LIST}?category=monuments&page_size=1&page={i + 1}").json()["results"][0]["name"]
+            for i in range(len(names))
+        ]
+        self.assertEqual(paged, names)
+
+    def test_facets_and_filters_follow_the_country(self):
+        for name, place, country in (
+            ("A Hamam", "Fatih", "TR"), ("B Hamam", "Fatih", "TR"), ("A Stupa", "Patan", "NP"),
+        ):  # fmt: skip
+            ArchitecturalStructure.objects.create(
+                name=name, location_name=place, country=country, status="accepted"
+            )
+        indexing.reindex()
+        body = self.get(f"{LIST}?country=TR&facets=1").json()
+        self.assertEqual(body["facets"]["place"], [{"place": "Fatih", "count": 2}])
+        body = self.get(f"{LIST}?country=NP&facets=1&q=stupa").json()
+        self.assertEqual(body["facets"]["place"], [{"place": "Patan", "count": 1}])
+        body = self.get(f"{LIST}?country=TR&place=Fatih&facets=1").json()
+        self.assertEqual((body["total"], len(body["results"])), (2, 2))
+        both = self.get(f"{LIST}?facets=1").json()["facets"]["place"]
+        self.assertEqual({p["place"] for p in both}, {"Fatih", "Patan"})
+
     def test_cards_carry_the_local_reference(self):
         row = next(
             r
@@ -195,6 +226,50 @@ class PublicCatalogTest(APITestCase):
     def test_unknown_references_are_404(self):
         for ref in ("Q1", "hg-structure-99999", "hg-nothing-1", "not a ref", "Q12abc"):
             self.assertEqual(self.get(f"{LIST}{ref}/").status_code, 404, ref)
+
+
+class PublicCatalogLanguageTest(APITestCase):
+    """The record states its own language and any published translations (ADR 0003)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.ota = Deity.objects.create(
+            name="Ayasofya",
+            status="accepted",
+            content_language="ota",
+            description="Ottoman inscription text",
+            translations={
+                "description": {"tr": "Osmanlica yazit", "xx": "unregistered", "en": " "},
+                "name": {"tr": "never exposed"},
+                "bogus_slot": {"tr": "never exposed"},
+            },
+        )
+        cls.plain = Deity.objects.create(name="Plain", status="accepted")
+
+    def test_record_states_content_language_and_clean_translations(self):
+        body = self.client.get(f"{LIST}hg-deity-{self.ota.pk}/").json()
+        self.assertEqual(body["content_language"], "ota")
+        self.assertEqual(body["translations"], {"description": {"tr": "Osmanlica yazit"}})
+
+    def test_cards_carry_content_language(self):
+        cards = self.client.get(f"{LIST}?category=deities").json()["results"]
+        by_name = {c["name"]: c for c in cards}
+        self.assertEqual(by_name["Ayasofya"]["content_language"], "ota")
+        self.assertEqual(by_name["Plain"]["content_language"], "")
+
+    def test_narrative_is_offered_in_each_translated_language(self):
+        body = self.client.get(f"{LIST}hg-deity-{self.ota.pk}/").json()
+        self.assertEqual(body["paragraphs"], ["Ottoman inscription text"])
+        self.assertEqual(
+            body["paragraphs_by_language"],
+            {"tr": [{"text": "Osmanlica yazit", "lang": "tr"}]},
+        )
+
+    def test_record_without_language_has_empty_defaults(self):
+        body = self.client.get(f"{LIST}hg-deity-{self.plain.pk}/").json()
+        self.assertEqual(body["content_language"], "")
+        self.assertEqual(body["translations"], {})
+        self.assertEqual(body["paragraphs_by_language"], {})
 
 
 class PublicCatalogLicenceTest(APITestCase):

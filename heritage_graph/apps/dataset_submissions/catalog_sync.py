@@ -1,7 +1,7 @@
 """Catalog sync step of the import (ticket #161).
 
-On approval, every subject of the dataset whose class is one of the seven the
-public catalog shows becomes (or updates) a published catalog row, and
+On approval, every subject of the dataset whose class is one the public
+catalog shows becomes (or updates) a published catalog row, and
 object-valued predicates between such subjects become accepted
 ``HeritageAssertion`` edges. The mapping rules are fixed in
 ``documentation/contribution/DATASET_SUBMISSION_MAPPING.md``.
@@ -23,11 +23,14 @@ from urllib.parse import unquote
 
 from apps.cidoc_data import public_catalog as cat
 from apps.cidoc_data.linkml_loader import get_effective_registry_payload
+from apps.cidoc_data.list_visibility import published_metadata_q
 from apps.cidoc_data.models import (
     DataSource,
     HeritageAssertion,
+    Location,
     LodExternalIdentity,
 )
+from apps.search.signals import batched_reindex
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
@@ -35,7 +38,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from . import storage
-from .models import DatasetCreatedRow, DatasetSubmission
+from .models import DatasetAssertionSupport, DatasetCreatedRow, DatasetSubmission
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +47,15 @@ CRM = cat.CRM
 GEO_WKT = "http://www.opengis.net/ont/geosparql#asWKT"
 P3_NOTE = URIRef(CRM + "P3_has_note")
 IMPORT_PASS = "dataset_submission"
+CHUNK_SIZE = 500  # records looked up and written together
+DCTERMS_SPATIAL = "http://purl.org/dc/terms/spatial"
+DCTERMS_CREATED = "http://purl.org/dc/terms/created"
+DCTERMS_SOURCE = URIRef("http://purl.org/dc/terms/source")
+# The language a country's records are usually named in, tried when there is no English or
+# Nepali label, so a title is not picked alphabetically across many languages.
+FALLBACK_LANGUAGES = ("tr",)
+# A year or a range of years, the only date form a file supplies.
+YEARS_RE = re.compile(r"\d{4}(/\d{4})?")
 
 CLASS_KEY = {
     HG + "ArchitecturalStructure": "structure",
@@ -53,6 +65,10 @@ CLASS_KEY = {
     CRM + "E21_Person": "person",
     HG + "Guthi": "guthi",
     HG + "RitualEvent": "ritual",
+    CRM + "E53_Place": "location",
+    HG + "ReligiousTradition": "tradition",
+    HG + "IconographicObject": "iconography",
+    HG + "HistoricalEvent": "event",
 }
 TOKEN_RE = r"[A-Za-z0-9._-]{1,64}"
 PREFIXES = {"heritageGraph:": HG, "hg:": HG, "crm:": CRM}
@@ -64,16 +80,21 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
         (HG + "hasArchitecturalStyle", "architectural_style", "enum"),
         (HG + "existenceStatus", "existence_status", "enum"),
         (GEO_WKT, "point", "wkt"),
+        (DCTERMS_CREATED, "construction_date", "years"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P55_has_current_location", "location_name", "iri_label"),
     ),
     "monument": (
         (HG + "existenceStatus", "existence_status", "enum"),
         (GEO_WKT, "point", "wkt"),
+        (DCTERMS_CREATED, "construction_date", "years"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P55_has_current_location", "location_name", "iri_label"),
     ),
     "festival": (
         (HG + "ritualType", "festival_type", "text"),
         (HG + "routeDescription", "route_description", "text"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P7_took_place_at", "location_name", "iri_label"),
     ),
     "ritual": (
@@ -81,14 +102,34 @@ FIELD_MAP: dict[str, tuple[tuple[str, str, str], ...]] = {
         (HG + "lunarDateTithi", "lunar_date_tithi", "text"),
         (HG + "recurrencePattern", "recurrence_pattern", "text"),
         (HG + "routeDescription", "route_description", "text"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
         (CRM + "P7_took_place_at", "location_name", "iri_label"),
         (CRM + "P14_carried_out_by", "performed_by", "literal"),
     ),
     "deity": ((HG + "hasReligiousTradition", "religious_tradition", "iri_label"),),
     "person": ((HG + "expertiseArea", "occupation", "text"),),
     "guthi": ((HG + "guthiType", "guthi_type", "enum"),),
+    "location": (
+        (GEO_WKT, "point", "wkt"),
+        (HG + "placeType", "type", "enum"),
+    ),
+    "tradition": (),
+    "iconography": (
+        (DCTERMS_CREATED, "creation_date", "years"),
+        (DCTERMS_SPATIAL, "location_name", "text"),
+        (CRM + "P55_has_current_location", "location_name", "iri_label"),
+    ),
+    "event": (
+        (DCTERMS_CREATED, "start_date", "years"),
+    ),
 }
-NOTE_FIELD = {"person": "biography"}
+#: Where a ``crm:P3_has_note`` goes when the model has no ``note`` column.
+NOTE_FIELD = {
+    "person": "biography",
+    "location": "description",
+    "tradition": "description",
+    "event": "description",
+}
 # Required choice fields: a new row gets "Other" when the file omits or garbles them.
 REQUIRED_CHOICE_FIELDS = ("structure_type", "ritual_type", "guthi_type")
 
@@ -102,6 +143,7 @@ class PlannedSubject:
     labels: dict[str, str]
     fields: dict[str, Any]
     warnings: list[str] = field(default_factory=list)
+    sources: list[str] = field(default_factory=list)  # where the file says this record came from
 
 
 @dataclass
@@ -158,7 +200,7 @@ def _fit(key: str, name: str, value: str) -> str:
 
 
 def parse_iri(iri: str) -> tuple[str, str] | None:
-    """``(key, token)`` for a resource IRI of one of the seven keys, else ``None``."""
+    """``(key, token)`` for a resource IRI of a catalog key, else ``None``."""
     ns = settings.HERITAGE_RESOURCE_NS
     m = re.fullmatch(re.escape(ns) + r"([a-z]+)/(" + TOKEN_RE + ")", iri)
     if not m or m.group(1) not in cat.KIND_BY_KEY:
@@ -184,14 +226,26 @@ def _plan_subject(graph: Graph, subject: URIRef, warnings: list[str]) -> Planned
         warnings.append(f"{iri}: IRI key '{parsed[0]}' does not match its class ({key}); not published")
         return None
     labels = _labels(graph, subject)
-    name = labels.get("en") or labels.get("ne") or next(iter(labels.values()), "")
+    preferred = ("en", "ne", *FALLBACK_LANGUAGES)
+    name = next((labels[lang] for lang in preferred if lang in labels), "") or next(
+        iter(labels.values()), ""
+    )
     if len(name) < 2:
         warnings.append(f"{iri}: no usable label; not published")
         return None
     plan = PlannedSubject(iri, key, parsed[1], _fit(key, "name", name), labels, {})
+    # A bare address names the item itself, so it goes first and becomes the record's link.
+    plan.sources = sorted(
+        {str(o).strip() for o in graph.objects(subject, DCTERMS_SOURCE) if str(o).strip()},
+        key=lambda line: (not line.startswith("http"), line),
+    )
     notes = _literals(graph, subject, P3_NOTE)
     if notes:
-        plan.fields[NOTE_FIELD.get(key, "note")] = str(notes[0]).strip()
+        # Every note in the best language present: a file often splits address and description.
+        best = _lang_rank(notes[0])[0]
+        plan.fields[NOTE_FIELD.get(key, "note")] = "\n\n".join(
+            str(n).strip() for n in notes if _lang_rank(n)[0] == best
+        )
     for predicate, fname, mode in FIELD_MAP.get(key, ()):
         value = _field_value(graph, subject, URIRef(predicate), fname, mode, key, plan)
         if value:
@@ -224,6 +278,9 @@ def _field_value(graph, subject, predicate, fname, mode, key, plan) -> str | Non
         if point is None:
             plan.warnings.append(f"{plan.iri}: unreadable coordinates '{text}'; skipped")
         return point
+    if mode == "years" and not YEARS_RE.fullmatch(text):
+        plan.warnings.append(f"{plan.iri}: '{text}' is not a year or year range; skipped")
+        return None
     if mode == "enum":
         allowed = {str(c[0]) for c in _model_field(key, fname).choices}
         if text not in allowed:
@@ -250,7 +307,20 @@ def _ct(model: type) -> ContentType:
     return ContentType.objects.get_for_model(model, for_concrete_model=True)
 
 
-def find_row(key: str, iri: str, token: str):
+def _same_name(row: Any, labels: dict[str, str]) -> bool:
+    """Whether a file's labels can name this row; True when the file gives none."""
+    given = {text.casefold() for text in labels.values()}
+    known = {row.name.casefold(), *(v.casefold() for v in cat.labels_of(row).values())}
+    return not given or bool(given & known)
+
+
+def _pk_match(key: str, row: Any, labels: dict[str, str]) -> Any:
+    """A row found by its number alone. A place must also carry the name: places
+    are numbered by imports, so a number in a file says little on its own."""
+    return row if row is None or key != "location" or _same_name(row, labels) else None
+
+
+def find_row(key: str, iri: str, token: str, labels: dict[str, str] | None = None):
     """The existing row for a subject IRI (mapping note, section 2), or ``None``.
 
     Order: a ``LodExternalIdentity`` bound to the IRI, then an all-digit token
@@ -263,7 +333,7 @@ def find_row(key: str, iri: str, token: str):
         if row is not None:
             return row
     if token.isdigit():
-        return model.objects.filter(pk=int(token)).first()
+        return _pk_match(key, model.objects.filter(pk=int(token)).first(), labels or {})
     return None
 
 
@@ -274,10 +344,49 @@ def catalog_preview(graph: Graph) -> list[dict[str, str]]:
             "iri": p.iri,
             "key": p.key,
             "label": p.name,
-            "action": "update" if find_row(p.key, p.iri, p.token) is not None else "create",
+            "action": "update"
+            if find_row(p.key, p.iri, p.token, p.labels) is not None
+            else "create",
         }
         for p in plan_catalog(graph).subjects
     ]
+
+
+#: Slots whose target is a place. A target the file does not describe itself is
+#: looked up among published places; the file's own places are rows like any other.
+PLACE_SLOTS = frozenset(
+    {
+        "has_current_location",
+        "hypothesized_location",
+        "took_place_at",
+        "start_place",
+        "end_place",
+        "route_places",
+    }
+)
+
+
+def find_location(graph: Graph, iri: str):
+    """The published Location ``iri`` names, or ``None``. Never creates one.
+
+    Order: a ``LodExternalIdentity`` bound to the IRI, then
+    ``<resource>/location/<pk>``. A pk match is refused when the file labels
+    the node with a name the row does not carry.
+    """
+    ct = _ct(Location)
+    rows = Location.objects.filter(published_metadata_q())
+    identity = LodExternalIdentity.objects.filter(external_iri=iri).first()
+    if identity is not None:
+        if identity.content_type_id != ct.id:
+            return None
+        return rows.filter(pk=identity.object_id).first()
+    m = re.fullmatch(
+        re.escape(settings.HERITAGE_RESOURCE_NS) + r"location/([0-9]+)", iri
+    )
+    row = rows.filter(pk=m.group(1)).first() if m else None
+    if row is None:
+        return None
+    return row if _same_name(row, _labels(graph, URIRef(iri))) else None
 
 
 # ── writing ──────────────────────────────────────────────────────────────
@@ -321,42 +430,118 @@ def ensure_data_source(submission: DatasetSubmission) -> DataSource:
     return source
 
 
-def _upsert_row(plan: PlannedSubject, submission, source):
-    model = cat.KIND_BY_KEY[plan.key].model
-    row = find_row(plan.key, plan.iri, plan.token)
-    created = row is None
-    if created:
-        values = dict(plan.fields)
-        for fname in REQUIRED_CHOICE_FIELDS:
-            if hasattr(model, fname):
-                values.setdefault(fname, "Other")
-        row = model(name=plan.name, contributor=submission.contributor.get_username(), **values)
-    else:
-        row.name = plan.name
-        for fname, value in plan.fields.items():
-            setattr(row, fname, value)
-    if plan.labels:
-        row.labels = plan.labels
-    row.status = "accepted"
-    row.access_tier = "public"
-    row.source = source
-    row.source_citation = citation_for(submission)
-    row.save()
-    if created:
-        DatasetCreatedRow.objects.get_or_create(
-            submission=submission, content_type=_ct(model), object_id=str(row.pk)
-        )
-        # A stale identity (its row is gone) is re-pointed at the new row.
-        LodExternalIdentity.objects.update_or_create(
-            external_iri=plan.iri,
-            defaults={
-                "content_type": _ct(model),
-                "object_id": str(row.pk),
-                "source_batch_sha256": submission.sha256,
-                "import_pass": IMPORT_PASS,
-            },
-        )
-    return row
+def _existing_rows(subjects: list[PlannedSubject]) -> tuple[dict, dict]:
+    """``find_row`` for many subjects with one query per table.
+
+    Returns ``({iri: row or None}, {model: {pk: row}})``; a new row is added to the
+    second so a later all-digit token naming its pk finds it.
+    """
+    iris = [p.iri for p in subjects]
+    identities = {
+        i.external_iri: i
+        for i in LodExternalIdentity.objects.filter(external_iri__in=iris)
+    }
+    wanted: dict[type, set] = {}
+    bound: dict[str, Any] = {}  # iri -> pk named by its identity
+    for p in subjects:
+        model = cat.KIND_BY_KEY[p.key].model
+        pks = wanted.setdefault(model, set())
+        identity = identities.get(p.iri)
+        if identity is not None and identity.content_type_id == _ct(model).id:
+            bound[p.iri] = model._meta.pk.to_python(identity.object_id)
+            pks.add(bound[p.iri])
+        if p.token.isdigit():
+            pks.add(int(p.token))
+    by_pk = {
+        model: model.objects.in_bulk(pks) if pks else {}
+        for model, pks in wanted.items()
+    }
+    rows = {}
+    for p in subjects:
+        cache = by_pk[cat.KIND_BY_KEY[p.key].model]
+        row = cache.get(bound.get(p.iri))
+        if row is None and p.token.isdigit():
+            row = _pk_match(p.key, cache.get(int(p.token)), p.labels)
+        rows[p.iri] = row
+    return rows, by_pk
+
+
+def _upsert_rows(subjects: list[PlannedSubject], submission, source) -> dict[str, Any]:
+    """Create or update the rows of ``subjects``; returns ``{iri: row}``.
+
+    Each row is still saved on its own (``save()`` and its signals); only the
+    lookups and the bookkeeping rows are batched.
+    """
+    existing, by_pk = _existing_rows(subjects)
+    rows: dict[str, Any] = {}
+    created: list[DatasetCreatedRow] = []
+    identities: list[LodExternalIdentity] = []
+    contributor = submission.contributor.get_username()
+    citation = citation_for(submission)
+    for plan in subjects:
+        model = cat.KIND_BY_KEY[plan.key].model
+        row = existing[plan.iri]
+        if row is None and plan.token.isdigit():
+            # created earlier in this chunk
+            row = _pk_match(plan.key, by_pk[model].get(int(plan.token)), plan.labels)
+        is_new = row is None
+        if is_new:
+            values = dict(plan.fields)
+            for fname in REQUIRED_CHOICE_FIELDS:
+                if hasattr(model, fname):
+                    values.setdefault(fname, "Other")
+            if plan.key == "event":
+                values.setdefault("type", "historical")  # its class says so
+            row = model(name=plan.name, contributor=contributor, **values)
+        else:
+            row.name = plan.name
+            for fname, value in plan.fields.items():
+                setattr(row, fname, value)
+        if plan.labels:
+            row.labels = plan.labels
+        row.status = "accepted"
+        row.access_tier = "public"
+        row.source = source
+        # The dataset is credited by ``source``; the record's own citation names
+        # where it came from.
+        row.source_citation = "\n".join(plan.sources) or citation
+        if submission.country:
+            row.country = submission.country
+        row.save()
+        rows[plan.iri] = row
+        if is_new:
+            by_pk[model][row.pk] = row
+            created.append(
+                DatasetCreatedRow(
+                    submission=submission,
+                    content_type=_ct(model),
+                    object_id=str(row.pk),
+                )
+            )
+            identities.append(
+                LodExternalIdentity(
+                    external_iri=plan.iri,
+                    content_type=_ct(model),
+                    object_id=str(row.pk),
+                    source_batch_sha256=submission.sha256,
+                    import_pass=IMPORT_PASS,
+                )
+            )
+    DatasetCreatedRow.objects.bulk_create(created, ignore_conflicts=True)
+    # A stale identity (its row is gone) is re-pointed at the new row.
+    LodExternalIdentity.objects.bulk_create(
+        identities,
+        update_conflicts=True,
+        unique_fields=["external_iri"],
+        update_fields=[
+            "content_type",
+            "object_id",
+            "source_batch_sha256",
+            "import_pass",
+            "updated_at",
+        ],
+    )
+    return rows
 
 
 def _predicate_slots() -> dict[tuple[str, str], str]:
@@ -376,6 +561,75 @@ def _predicate_slots() -> dict[tuple[str, str], str]:
     return out
 
 
+DATASET_MARKER = "dataset:"
+def attribute_edge(
+    edge: HeritageAssertion, marker: str, submission, source: DataSource
+) -> None:
+    edge.source = source
+    edge.source_citation = citation_for(submission)
+    edge.contributed_by = marker
+    edge.attributed_to_agent = marker
+
+
+def state_support(edge: HeritageAssertion, submission) -> None:
+    """Record that ``submission`` states this link."""
+    DatasetAssertionSupport.objects.update_or_create(
+        submission=submission,
+        assertion=edge,
+        defaults={"withdrawn_at": None, "retired_assertion": False},
+    )
+
+
+def _state_edge(lookup: dict, marker: str, submission, source: DataSource) -> int:
+    """Record that this dataset states a link. Returns 1 if the link stands.
+
+    A claim someone rejected, or that a curator or an import holds, is left
+    alone, as is one a curator retired. One link has one row; every dataset that
+    states it is recorded against that row.
+    """
+    claims = list(HeritageAssertion.objects.filter(**lookup).order_by("created_at"))
+    if any(c.reconciliation_status in ("rejected", "disputed") for c in claims):
+        return 0
+    accepted = [c for c in claims if c.reconciliation_status == "accepted"]
+    edge = next(
+        (c for c in accepted if c.contributed_by.startswith(DATASET_MARKER)), None
+    )
+    if edge is None and accepted:
+        return 0
+    if edge is not None and edge.contributed_by != marker:
+        # The holder may predate the support table.
+        holder = DatasetSubmission.objects.filter(
+            pk=edge.contributed_by.removeprefix(DATASET_MARKER)
+        ).first()
+        if holder is not None:
+            state_support(edge, holder)
+        state_support(edge, submission)
+        return 1
+    if edge is None:
+        superseded = [c for c in claims if c.reconciliation_status == "superseded"]
+        edge = next(
+            (
+                c
+                for c in superseded
+                if c.dataset_supports.filter(retired_assertion=True).exists()
+                # Replaced by a newer claim: that was a decision too.
+                and not c.superseded_by.filter(
+                    reconciliation_status="accepted"
+                ).exists()
+            ),
+            None,
+        )
+        if edge is None and superseded:
+            return 0
+    if edge is None:
+        edge = HeritageAssertion(**lookup, asserted_value="", confidence="likely")
+    edge.reconciliation_status = "accepted"
+    attribute_edge(edge, marker, submission, source)
+    edge.save()
+    state_support(edge, submission)
+    return 1
+
+
 def _sync_relations(
     graph: Graph, plan: CatalogPlan, rows: dict[str, Any], submission, source
 ) -> int:
@@ -393,11 +647,13 @@ def _sync_relations(
             target = rows.get(str(obj))
             if target is None and str(obj) not in skipped:
                 parsed = parse_iri(str(obj))
-                if parsed is not None:  # an existing row of a catalog class, outside the file
+                # An existing row outside the file; places are checked by name below.
+                if parsed is not None and parsed[0] != "location":
                     target = find_row(parsed[0], str(obj), parsed[1])
+            if target is None and slot in PLACE_SLOTS:
+                target = find_location(graph, str(obj))
             if target is None:
-                continue  # outside the seven classes, or itself not published
-            seen += 1
+                continue  # outside the catalog classes, or itself not published
             lookup = {
                 "content_type": _ct(type(subject_row)),
                 "object_id": subject_row.pk,
@@ -405,15 +661,7 @@ def _sync_relations(
                 "object_object_id": target.pk,
                 "asserted_property": f"relationship.{slot}",
             }
-            edge = HeritageAssertion.objects.filter(**lookup).first() or HeritageAssertion(
-                **lookup, asserted_value="", confidence="likely"
-            )
-            edge.reconciliation_status = "accepted"
-            edge.source = source
-            edge.source_citation = citation_for(submission)
-            edge.contributed_by = marker
-            edge.attributed_to_agent = marker
-            edge.save()
+            seen += _state_edge(lookup, marker, submission, source)
     return seen
 
 
@@ -432,6 +680,10 @@ def sync_catalog(submission: DatasetSubmission) -> dict[str, int]:
     if not plan.subjects:
         return {"rows": 0, "edges": 0}
     source = ensure_data_source(submission)
-    rows = {p.iri: _upsert_row(p, submission, source) for p in plan.subjects}
-    edges = _sync_relations(graph, plan, rows, submission, source)
+    rows: dict[str, Any] = {}
+    with batched_reindex():
+        for start in range(0, len(plan.subjects), CHUNK_SIZE):
+            chunk = plan.subjects[start : start + CHUNK_SIZE]
+            rows.update(_upsert_rows(chunk, submission, source))
+        edges = _sync_relations(graph, plan, rows, submission, source)
     return {"rows": len(rows), "edges": edges}

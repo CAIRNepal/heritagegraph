@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { languageInfo, textDirection } from "@/lib/languages";
 import type { HeaderSectionData } from "./types";
 
 interface HeaderSectionProps {
@@ -21,9 +22,17 @@ export function HeaderSection({ data }: HeaderSectionProps) {
           <h2 className="sr-only">{t("alternateNames")}</h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {data.alternate_names.map((alt) => (
-              <li key={alt.lang} lang={alt.lang}>
-                <span className="mr-1.5 text-xs uppercase tracking-wide">{alt.lang}</span>
-                {alt.value}
+              <li key={alt.lang}>
+                <abbr
+                  title={languageInfo(alt.lang).name}
+                  className="mr-1.5 text-xs uppercase tracking-wide no-underline"
+                >
+                  {alt.lang}
+                </abbr>
+                {/* <bdi> isolates right-to-left names (Ottoman) inside the left-to-right page. */}
+                <bdi lang={alt.lang} dir={alt.dir ?? textDirection(alt.lang)}>
+                  {alt.value}
+                </bdi>
               </li>
             ))}
           </ul>

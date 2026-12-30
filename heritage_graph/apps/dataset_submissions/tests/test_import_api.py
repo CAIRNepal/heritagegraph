@@ -17,6 +17,9 @@ import shutil
 import tempfile
 from unittest import mock
 
+from apps.cidoc_data.models import KumariTenure
+from apps.cidoc_data.rdf_publish import resource_uri_for_instance
+from apps.dataset_submissions import storage
 from apps.dataset_submissions.models import DatasetSubmission
 from apps.graph.kg_engine.partitions import GraphPartition
 from apps.graph.kg_engine.store import KnowledgeGraphStore
@@ -136,6 +139,63 @@ class ImportApiTests(APITestCase):
         before = count_graph(PUBLIC_GRAPH)
         self.approve(sid)
         self.assertEqual(count_graph(PUBLIC_GRAPH), before)
+
+    # --- never published ---------------------------------------------------
+
+    def test_withheld_claims_and_private_records_are_not_loaded(self):
+        tenure = KumariTenure.objects.create(name="Test Private Tenure", status="accepted")
+        private = resource_uri_for_instance(tenure)
+        r = "https://cair-nepal.org/heritagegraph/resource"
+        hg = "https://cair-nepal.org/heritagegraph/"
+        # No blank nodes or untyped subjects: the validator refuses them.
+        data = f"""@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix hg: <{hg}> .
+<{r}/monument/1> a hg:ArchitecturalStructure ;
+    rdfs:label "Test Temple" ;
+    hg:residence_structure <{r}/monument/2> ;
+    hg:embodiedDeity <{r}/deity/1> ;
+    rdfs:seeAlso <{private}> .
+<{r}/person/1> a <http://www.cidoc-crm.org/cidoc-crm/E21_Person>, hg:KumariTenure ;
+    rdfs:label "Test Tenure In File" .
+<{r}/monument/2> a hg:ArchitecturalStructure ;
+    rdfs:label "Test House" ;
+    rdfs:seeAlso <{r}/person/1> .
+""".encode()
+        self.client.force_authenticate(self.user)
+        response = self.client.post(
+            URL,
+            {
+                "title": "Withheld dataset",
+                "institution": "CAIR-Nepal",
+                "licence": CC_BY,
+                "contains_sensitive": "false",
+                "file": SimpleUploadedFile("w.ttl", data),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["status"], "PENDING_REVIEW", response.data)
+        sid = response.data["id"]
+        report = DatasetSubmission.objects.get(pk=sid).validation_report
+        # The reviewer is told before approving; four triples will load.
+        self.assertEqual(report["left_out_triples"], report["counts"]["triples"] - 4)
+        approved = self.approve(sid)
+        self.assertEqual(approved.status_code, 200, approved.data)
+        self.assertEqual(approved.data["status"], "IMPORTED")
+
+        rows = graph_rows(f"{GRAPH_NS}{sid}")
+        self.assertEqual(
+            {(s.removeprefix(r), p.rsplit("/", 1)[-1].rsplit("#", 1)[-1]) for s, p, _ in rows},
+            {
+                ("/monument/1", "type"),
+                ("/monument/1", "label"),
+                ("/monument/2", "type"),
+                ("/monument/2", "label"),
+            },
+            rows,
+        )
+        submission = DatasetSubmission.objects.get(pk=sid)
+        self.assertEqual(storage.read_original(submission.storage_key), data)
 
     # --- guards ------------------------------------------------------------
 

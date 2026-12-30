@@ -12,6 +12,7 @@ from ..client.http import Client, segment
 from ..core import errors, prompts
 from ..core.errors import HgError
 from ..core.output import emit, note
+from ..runs import check as checker
 from ..runs import convert as converter
 from . import runs
 
@@ -77,6 +78,8 @@ def _print_report(report: dict) -> None:
     note(f"{len(report['records'])} record(s) will be submitted ({updates} update existing ones).")
     for item in report["left_out"]:
         note(f"  left out: {item['label'] or item['subject']} ({item['reason']})")
+    for name, count in report["published_as_parent_class"].items():
+        note(f"  {count} {name} record(s) are listed as their parent class, architectural structure")
     for name, count in report["links_left_out"].items():
         note(f"  left out: {count} '{name}' link(s) to things the catalog cannot show")
     if report["restricted_left_out"]:
@@ -90,6 +93,7 @@ def submit(
     licence: str = typer.Option("", "--licence", help="cc0, cc-by, cc-by-sa or the licence address."),
     description: str = typer.Option("", "--description", help="What the dataset holds."),
     rights: str = typer.Option("", "--rights-statement", help="Who holds rights, and any limits."),
+    country: str = typer.Option("", "--country", help="Two-letter country code of the records (NP, TR)."),
     sensitive: bool = typer.Option(False, "--contains-sensitive", help="Flagged sets cannot be approved yet."),
     resubmission_of: str = typer.Option("", "--resubmission-of", help="Id of the submission this corrects."),
     include_restricted: bool = typer.Option(
@@ -119,8 +123,8 @@ def submit(
             if code:
                 raise HgError("The run has open problems.", code="checks_failed", exit_code=errors.CHECKS_FAILED,
                               command=f"hg next {source}", details=(output or "").strip()[:2000] or None)  # fmt: skip
-    graph, report = converter.convert(converter.load(data, format), _rules(client),
-                                      include_restricted=include_restricted)  # fmt: skip
+    rules = {**converter.DEFAULT_RULES, **_rules(client)}
+    graph, report = converter.convert(converter.load(data, format), rules, include_restricted=include_restricted)
     if include_restricted and not dry_run:
         prompts.require_person("Uploading restricted material, which becomes public if approved")
     turtle = graph.serialize(format="turtle").encode("utf-8")
@@ -131,6 +135,10 @@ def submit(
     if not report["records"]:
         raise HgError("Nothing here can be published.", code="nothing_to_submit", exit_code=errors.CHECKS_FAILED,
                       details=report["left_out"])  # fmt: skip
+    report["checks"] = checker.check(turtle, rules, client.host)
+    checker.enforce(report["checks"])
+    if report["checks"]["conforms"]:
+        note("Upload checks passed on this computer; the server checks again.")
     if dry_run:
         if server_check:
             prompts.confirm("Send this content to the server to check it?", yes=yes)
@@ -154,6 +162,10 @@ def submit(
         "contains_sensitive": "true" if sensitive else "false",
     }
     meta["licence"] = LICENCES.get(meta["licence"].lower(), meta["licence"])
+    if country:
+        meta["country"] = country.strip().upper()
+    else:
+        note("No --country given: these records will not be listed under any country.")
     if resubmission_of:
         meta["resubmission_of"] = resubmission_of
     if skip_checks and source.is_dir():

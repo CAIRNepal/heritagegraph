@@ -11,12 +11,34 @@ class NormalizeTest(SimpleTestCase):
         self.assertEqual(normalize("Pāṭan"), "patan")
         self.assertEqual(normalize("Kraków"), "krakow")
 
+    def test_turkish_names_meet_an_english_keyboard(self):
+        self.assertEqual(normalize("İstanbul"), "istanbul")
+        self.assertEqual(normalize("Aydın Kapısı"), "aydin kapisi")
+
     def test_devanagari_is_left_intact(self):
         word = "इन्द्रजात्रा"
         self.assertEqual(normalize(word), word)
 
+    def test_turkish_i_variants_meet(self):
+        for text in ["İstanbul", "ISTANBUL", "ıstanbul", "istanbul"]:
+            self.assertEqual(normalize(text), "istanbul")
+        self.assertEqual(normalize("Şişli Ağaç"), "sisli agac")
+
+    def test_arabic_script_folds_marks_and_letter_variants(self):
+        # Vowelled and unvowelled Ottoman spellings meet; Arabic yeh/kaf become Persian forms.
+        self.assertEqual(normalize("أَيَاصُوفْيَا"), normalize("ایاصوفیا"))
+        self.assertEqual(normalize("كتاب"), "کتاب")
+        self.assertEqual(normalize("كـتـاب"), "کتاب")  # tatweel
+
+    def test_devanagari_drops_only_nukta_and_joiners(self):
+        self.assertEqual(normalize("कि\u093cला"), "किला")
+        self.assertEqual(normalize("क्\u200dष"), "क्ष")
+
+    def test_native_digits_become_ascii(self):
+        self.assertEqual(normalize("١٢٣ ۴۵ ९८"), "123 45 98")
+
     def test_idempotent(self):
-        for text in ["Pāṭan Durbar", "  A  b ", "पाटन"]:
+        for text in ["Pāṭan Durbar", "  A  b ", "पाटन", "İstanbul", "أَيَاصُوفْيَا"]:
             self.assertEqual(normalize(normalize(text)), normalize(text))
 
     def test_empty_and_none(self):

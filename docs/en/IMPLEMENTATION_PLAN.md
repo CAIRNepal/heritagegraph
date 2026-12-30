@@ -1,7 +1,7 @@
 # HeritageGraph — Grounded Implementation Plan
 
 > Derived from `docs/en/plan.md` (the end-to-end LOD workflow spec) and the actual repo state as of 2026-06-15.
-> Branch: `v1`
+> Branch: `main`
 
 ---
 

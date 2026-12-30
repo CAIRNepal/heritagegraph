@@ -1,6 +1,6 @@
 # HeritageGraph — Final Plan (v1)
 
-> Owner: Nabin (CAIR-Nepal) · Branch: `v1` · Date: 2026-05-14
+> Owner: Nabin (CAIR-Nepal) · Branch: `main` · Date: 2026-05-14
 > Scope: project-based contribution, schema-driven UI, graph-DB write-through, OCR ingestion, domain-expert workflow.
 > Audience: implementer (you + Claude Code). Methodology paper companion: see `NPJ_HS_PAPER_PLAN.md`.
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -121,6 +122,7 @@ function IIIFViewerPlaceholder({ manifest }: { manifest: Record<string, unknown>
 }
 
 export default function DataSourceDetailPage() {
+  const { dateTime } = useFormat();
   const { id } = useParams<{ id: string }>();
   const { data: session } = useSession();
   const router = useRouter();
@@ -250,8 +252,8 @@ export default function DataSourceDetailPage() {
               <MetaRow label="Citation" value={source.citation} />
               <MetaRow label="URL" value={source.url} />
               <MetaRow label="Note" value={source.note} />
-              <MetaRow label="Created" value={new Date(source.created_at).toLocaleString()} />
-              <MetaRow label="Updated" value={new Date(source.updated_at).toLocaleString()} />
+              <MetaRow label="Created" value={dateTime(source.created_at)} />
+              <MetaRow label="Updated" value={dateTime(source.updated_at)} />
               <MetaRow label="HG class" value={source.hg_class} />
             </div>
           </motion.section>

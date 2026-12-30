@@ -21,9 +21,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+import languages
 from apps.cidoc_data.cidoc_registry_keys import registry_class_key_for_model
 from apps.cidoc_data.entity_page_config import (
-    ALTERNATE_NAME_LANGS,
     SECTION_TIERS,
     SIGNAL_FIELDS,
 )
@@ -179,12 +179,15 @@ def _preferred_name(entity, ctx: PageContext) -> str:
 
 
 def build_header(entity, ctx: PageContext):
+    """Name, alternate names and chips. Alternate names are every registered
+    content language the record has a label in, in registry order, each with its
+    text direction so right-to-left names render correctly (ADR 0003)."""
     name = _preferred_name(entity, ctx)
-    labels = getattr(entity, "labels", None) or {}
+    labels = languages.clean_map(getattr(entity, "labels", None))
     alternates = [
-        {"lang": lang, "value": str(labels[lang])}
-        for lang in ALTERNATE_NAME_LANGS
-        if labels.get(lang) and str(labels[lang]) != name
+        {"lang": lang.code, "dir": lang.dir, "value": labels[lang.code]}
+        for lang in languages.all_languages()
+        if lang.content and labels.get(lang.code) and labels[lang.code] != name
     ]
     chips = []
     for slot in (ctx.pagemap.get("header") or {}).get("chips") or []:

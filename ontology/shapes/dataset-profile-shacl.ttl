@@ -2,7 +2,8 @@
 # in an uploaded Turtle dataset. Validated together with
 # generated-heritagegraph-minimal-shacl.ttl (inference off, no owl:imports).
 # Hand-written; keep the class list in step with the catalog's supported
-# classes (structure, monument, festival, deity, person, guthi, ritual).
+# classes (structure, monument, festival, deity, person, guthi, ritual,
+# location, tradition, iconography, event).
 
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -25,10 +26,14 @@ hgds:DatasetRecordShape a sh:NodeShape ;
         crm:E21_Person
         hg:Guthi
         hg:RitualEvent
+        crm:E53_Place
+        hg:ReligiousTradition
+        hg:IconographicObject
+        hg:HistoricalEvent
       )
     ] ;
     sh:qualifiedMinCount 1 ;
-    sh:message "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent)" ;
+    sh:message "Record has no rdf:type the catalog supports (ArchitecturalStructure, BuddhistMonument, Festival, Deity, E21_Person, Guthi, RitualEvent, E53_Place, ReligiousTradition, IconographicObject, HistoricalEvent)" ;
   ] ;
   sh:property [
     sh:path rdfs:label ;

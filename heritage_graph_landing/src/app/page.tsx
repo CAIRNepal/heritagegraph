@@ -5,7 +5,8 @@ import { Provenance } from "@/components/landing/Provenance";
 import { RailsSkeleton } from "@/components/landing/Skeletons";
 import { CategoryStats, CategoryStatsView } from "@/components/landing/CategoryStats";
 import { CountryStats } from "@/components/landing/CountryStats";
-import { InkFigure } from "@/ink/InkFigure";
+import { T } from "@/components/T";
+import { HomeFigure } from "@/components/landing/LocalizedBits";
 import { InkStage } from "@/ink/InkStage";
 
 // Rendered per request, never at build time: a build has no backend to read, and a page
@@ -21,26 +22,24 @@ export default function HomePage() {
             so the three columns read as one composition rather than three floating parts. */}
         <section className="mx-auto grid grid-cols-2 items-end justify-center gap-x-6 gap-y-8 px-5 pb-12 pt-12 md:px-8 md:pb-16 md:pt-16 lg:grid-cols-[auto_minmax(0,44rem)_auto] lg:gap-x-12">
           <div data-ink-quiet className="col-span-2 text-center lg:order-2 lg:col-span-1">
-            {/* Trial: Jost Bold for the hero heading only (brand sans, already loaded as a variable font). */}
             <h1 className="text-balance font-sans text-[2.5rem] font-bold leading-[1.05] tracking-[-0.03em] md:text-[4rem]">
-              Explore Cultural Heritage
+              <T k="home.hero.title" />
             </h1>
             <p className="mx-auto mt-6 max-w-[56ch] font-serif text-xl text-muted-foreground">
-              Discover the people, places, events and traditions that make up the world&apos;s cultural heritage,
-              connected through an open linked-data graph.
+              <T k="home.hero.lede" />
             </p>
             <div data-hero-search className="mx-auto mt-8 text-left md:mt-10">
               <SearchBox />
             </div>
           </div>
-          <InkFigure
+          <HomeFigure
             id="pagoda"
-            alt="Ink drawing of a multi-roofed Newar pagoda temple, a monument type of the Kathmandu Valley."
+            altKey="home.hero.pagodaAlt"
             className="w-28 justify-self-end sm:w-32 lg:order-1 lg:w-44"
           />
-          <InkFigure
+          <HomeFigure
             id="stupa"
-            alt="Ink drawing of a stupa with a domed body and a tiered spire, a place of Buddhist ritual and pilgrimage."
+            altKey="home.hero.stupaAlt"
             className="w-[8.25rem] justify-self-start sm:w-[9.4rem] lg:order-3 lg:w-[12.9rem]"
           />
         </section>

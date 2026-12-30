@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from apps.graph.kg_engine.engine import without_private_triples
 from django.conf import settings
 from django.utils import timezone
 from rdflib import BNode, Graph, URIRef
@@ -71,6 +72,13 @@ def parse_step(ctx: ValidationContext) -> None:
 
 def count_step(ctx: ValidationContext) -> None:
     ctx.report["counts"] = count_graph(ctx.graph)
+
+
+def left_out_step(ctx: ValidationContext) -> None:
+    """For the reviewer: how many triples the import will not put in the graph."""
+    ctx.report["left_out_triples"] = len(ctx.graph) - len(
+        without_private_triples(ctx.graph)
+    )
 
 
 def _local_name(iri: str) -> str:
@@ -217,7 +225,7 @@ def existing_subjects_step(ctx: ValidationContext) -> None:
         for p in plan_catalog(ctx.graph).subjects:
             if p.iri not in valid_set:
                 continue
-            row = find_row(p.key, p.iri, p.token)
+            row = find_row(p.key, p.iri, p.token, p.labels)
             if row is not None:
                 found.append(
                     {
@@ -255,7 +263,15 @@ def catalog_preview_step(ctx: ValidationContext) -> None:
         ctx.report["catalog_preview"] = []
 
 
-STEPS = [parse_step, count_step, shacl_step, namespace_step, existing_subjects_step, catalog_preview_step]
+STEPS = [
+    parse_step,
+    count_step,
+    left_out_step,
+    shacl_step,
+    namespace_step,
+    existing_subjects_step,
+    catalog_preview_step,
+]
 
 
 def _conforms(report: dict) -> bool:

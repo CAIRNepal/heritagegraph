@@ -20,6 +20,7 @@ from apps.graph.kg_engine.uris import relationship_predicate_uri
 
 def export_rdfstar_trig(output_path: Path) -> int:
     from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import withheld_property_q
 
     prov_base = GraphPartition.PROVENANCE.uri(suffix="") or ""
     lines = [
@@ -32,7 +33,7 @@ def export_rdfstar_trig(output_path: Path) -> int:
     for assertion in HeritageAssertion.objects.filter(
         reconciliation_status="accepted",
         asserted_property__startswith="relationship.",
-    ).iterator():
+    ).exclude(withheld_property_q()).iterator():
         subj = resource_uri_for_instance_from_assertion(assertion)
         obj = resource_uri_for_object_assertion(assertion)
         if not subj or not obj:

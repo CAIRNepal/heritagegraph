@@ -1,5 +1,7 @@
 "use client";
 
+import { ClientPagedList } from "@/components/client-paged-list";
+import { useFormat } from "@/hooks/use-format";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -75,13 +77,14 @@ const TRANSITION_VARIANT: Record<string, "default" | "outline" | "destructive"> 
 };
 
 function CommentThread({ comment, depth = 0 }: { comment: ProjectCommentRow; depth?: number }) {
+  const { date } = useFormat();
   return (
     <div className={depth > 0 ? "ml-6 border-l border-primary/30 dark:border-primary/30 pl-4" : ""}>
       <div className={`${glassCard} p-3 mb-2`}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-xs font-medium">{comment.user.username}</span>
           <span className="text-[10px] text-muted-foreground">
-            {new Date(comment.created_at).toLocaleDateString()}
+            {date(comment.created_at)}
           </span>
         </div>
         <p className="text-sm text-foreground/90 whitespace-pre-wrap">{comment.comment}</p>
@@ -94,6 +97,7 @@ function CommentThread({ comment, depth = 0 }: { comment: ProjectCommentRow; dep
 }
 
 export default function ProjectDetailPage() {
+  const { date } = useFormat();
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const {
@@ -400,8 +404,10 @@ export default function ProjectDetailPage() {
           {project.entities.length === 0 ? (
             <p className="text-center py-10 text-muted-foreground text-sm">No entities linked yet.</p>
           ) : (
+            <ClientPagedList items={project.entities} prefix="entities">
+              {(rows) => (
             <div className="space-y-2">
-              {project.entities.map((e) => (
+              {rows.map((e) => (
                 <ProjectEntityRow
                   key={e.id}
                   slug={slug}
@@ -412,6 +418,8 @@ export default function ProjectDetailPage() {
                 />
               ))}
             </div>
+              )}
+            </ClientPagedList>
           )}
         </TabsContent>
 
@@ -426,8 +434,10 @@ export default function ProjectDetailPage() {
           {project.assets.length === 0 ? (
             <p className="text-center py-10 text-muted-foreground text-sm">No assets uploaded yet.</p>
           ) : (
+            <ClientPagedList items={project.assets} prefix="assets">
+              {(rows) => (
             <div className="grid gap-3 sm:grid-cols-2">
-              {project.assets.map((a) => (
+              {rows.map((a) => (
                 <ProjectAssetCard
                   key={a.id}
                   slug={slug}
@@ -438,6 +448,8 @@ export default function ProjectDetailPage() {
                 />
               ))}
             </div>
+              )}
+            </ClientPagedList>
           )}
         </TabsContent>
 
@@ -451,9 +463,9 @@ export default function ProjectDetailPage() {
         </TabsContent>
 
         <TabsContent value="comments" className="mt-4 space-y-4">
-          {comments.map((c) => (
-            <CommentThread key={c.comment_id} comment={c} />
-          ))}
+          <ClientPagedList items={comments} prefix="comments">
+            {(rows) => rows.map((c) => <CommentThread key={c.comment_id} comment={c} />)}
+          </ClientPagedList>
           <div className={`${glassCard} p-4 space-y-3`}>
             <Textarea
               value={commentText}
@@ -477,7 +489,10 @@ export default function ProjectDetailPage() {
           {activity.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-6">No activity yet.</p>
           ) : (
-            activity.map((a) => (
+            <ClientPagedList items={activity} prefix="activity">
+              {(rows) => (
+                <div className="space-y-2">
+                  {rows.map((a) => (
               <div key={a.id} className={`${glassCard} p-3 flex items-start gap-3 text-sm`}>
                 <span className="w-2 h-2 rounded-full bg-primary/10 mt-1.5 shrink-0" />
                 <div className="flex-1 min-w-0">
@@ -485,10 +500,13 @@ export default function ProjectDetailPage() {
                   <span className="text-muted-foreground ml-1">{a.action.replace(/_/g, " ")}</span>
                 </div>
                 <span className="text-xs text-muted-foreground shrink-0">
-                  {new Date(a.created_at).toLocaleDateString()}
+                  {date(a.created_at)}
                 </span>
               </div>
-            ))
+                  ))}
+                </div>
+              )}
+            </ClientPagedList>
           )}
         </TabsContent>
       </Tabs>

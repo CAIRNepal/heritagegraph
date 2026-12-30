@@ -48,6 +48,8 @@ class DatasetSubmission(models.Model):
     institution = models.CharField(max_length=300)
     licence = models.URLField(max_length=200)
     rights_statement = models.TextField(blank=True)
+    # ISO 3166-1 alpha-2 country of the records; copied to each catalog row on import.
+    country = models.CharField(max_length=2, blank=True, default="")
     contains_sensitive = models.BooleanField(default=False)
 
     original_filename = models.CharField(max_length=255, blank=True)  # display only
@@ -181,6 +183,43 @@ class DatasetCreatedRow(models.Model):
             models.UniqueConstraint(
                 fields=["submission", "content_type", "object_id"],
                 name="uniq_dataset_created_row",
+            )
+        ]
+
+
+class DatasetAssertionSupport(models.Model):
+    """A dataset states the link an assertion records.
+
+    One link has one assertion row, attributed to one dataset. This table holds
+    every dataset that states it, so withdrawing one does not take the link from
+    another, and a link a withdrawal retired can be told from one a curator
+    retired.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    submission = models.ForeignKey(
+        DatasetSubmission, on_delete=models.PROTECT, related_name="assertion_supports"
+    )
+    assertion = models.ForeignKey(
+        "cidoc_data.HeritageAssertion",
+        on_delete=models.CASCADE,
+        related_name="dataset_supports",
+    )
+    #: Set when the dataset is withdrawn; its statement no longer counts.
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    #: The withdrawal is what retired the assertion. Cleared once it is accepted
+    #: again, so a later retirement by a curator stands.
+    retired_assertion = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        db_table = "dataset_submission_assertion_support"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["submission", "assertion"],
+                name="uniq_dataset_assertion_support",
             )
         ]
 

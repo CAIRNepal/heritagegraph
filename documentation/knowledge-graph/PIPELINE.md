@@ -83,7 +83,7 @@ SHACL enforcement, external-authority reconciliation, LOD publishing, evaluation
   (`apps/heritage_data/views.py`) → an **accepted `relationship.*` HeritageAssertion**.
 - **Identity:** `EntityCluster` + `IdentityResolutionCandidate` queue at `/curation/identity`;
   deploy bootstrap runs `bootstrap_identity_clusters` and
-  `refresh_identity_candidates --auto-merge` (entrypoint). `canonical_record_selection`
+  `refresh_identity_candidates --auto-merge` (run by hand). `canonical_record_selection`
   ranks cluster members for museum hub display. `external_identifiers` → `owl:sameAs` when unambiguous.
 
 ### Stage 4 — Projection to RDF

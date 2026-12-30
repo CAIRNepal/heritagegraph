@@ -1,0 +1,69 @@
+{
+  "page": {
+    "title": "Public API",
+    "intro": "A read-only JSON API over the published HeritageGraph archive. No key or sign-in is needed. Pending, rejected and unpublished records are not returned.",
+    "baseUrl": "Base URL",
+    "schema": "OpenAPI schema",
+    "nav": "Endpoints",
+    "schemaHintPre": "Add",
+    "schemaHintPost": "for JSON."
+  },
+  "card": {
+    "parameters": "Parameters",
+    "name": "Name",
+    "type": "Type",
+    "description": "Description",
+    "responseShape": "Response shape"
+  },
+  "endpoints": {
+    "records": {
+      "title": "Records",
+      "summary": "Browse and search the published catalog: one page of record cards, with how many results each category holds. This is the endpoint this site is built on.",
+      "params": {
+        "category": "Optional. Omit for every category. Unknown values return 400.",
+        "q": "Optional text search across names (Nepali labels included) and descriptions.",
+        "has_image": "Only records with a credited image.",
+        "sort": "Default name. recent is newest first, across categories.",
+        "page": "1-based page.",
+        "page_size": "Default 24, maximum 60. Pages deeper than 600 results return 400: narrow the search."
+      },
+      "notes": "counts reflect the current q and has_image across all categories. id is the Wikidata QID when the record has one, else its local reference; ref is always the local reference."
+    },
+    "record": {
+      "title": "Record",
+      "summary": "One published record with its narrative, catalogue facts, credited images, sources, ontology class and its accepted relations to other published records.",
+      "params": {
+        "id": "A Wikidata QID (Q1062530) or a local reference (hg-structure-12). A non-canonical id redirects (308) to the canonical one."
+      },
+      "notes": "Unpublished, restricted and unknown records are 404. Relations come only from accepted claims whose other end is also published."
+    },
+    "graph": {
+      "title": "Knowledge graph",
+      "summary": "The reviewed public knowledge graph as nodes and edges, typed by ontology class, with provenance for every edge backed by a claim. The museum and the graph view render this.",
+      "params": {
+        "include_lux": "Also return Yale LUX collection records linked to the graph. Default none.",
+        "node_limit": "Default 2000, maximum 5000.",
+        "edge_limit": "Default 3000, maximum 10000."
+      },
+      "notes": "Served from a shared cache that is refreshed whenever the graph changes; the X-KG-Cache header says hit, stale (served while it rebuilds) or built. Records judged to be the same subject are merged into one node."
+    },
+    "neighborhood": {
+      "title": "Neighbourhood",
+      "summary": "Every edge into and out of one resource in the public graph, for expanding a node.",
+      "params": {
+        "uri": "The resource IRI (a node id from the graph).",
+        "limit": "Default 50, maximum 200.",
+        "include_lux": "Also follow links to Yale LUX records."
+      }
+    },
+    "relations": {
+      "title": "Record relations",
+      "summary": "All of one record's relations, a page at a time. A record itself lists at most 60; relation_groups says how many there are of each sort.",
+      "params": {
+        "predicate": "Only this predicate code.",
+        "direction": "Omit for both.",
+        "page_size": "Default 24, maximum 100."
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countryName, isCountryCode } from "./countries";
+import { countryName, isCountryCode, placeWithin } from "./countries";
 import { buildExploreHref, parseExploreParams } from "./explore-params";
 
 describe("countries", () => {
@@ -20,5 +20,14 @@ describe("countries", () => {
     expect(parseExploreParams({ country: "tr" }).country).toBe("TR");
     expect(parseExploreParams({ country: "<script>" }).country).toBeUndefined();
     expect(buildExploreHref({ country: "NP", category: "festivals" })).toBe("/explore?category=festivals&country=NP");
+  });
+});
+
+describe("placeWithin", () => {
+  it("drops the country only when the list is already limited to it", () => {
+    expect(placeWithin("Fatih, İstanbul, Türkiye", "TR")).toBe("Fatih, İstanbul");
+    expect(placeWithin("Fatih, İstanbul, Türkiye", undefined)).toBe("Fatih, İstanbul, Türkiye");
+    expect(placeWithin("Patan", "NP")).toBe("Patan");
+    expect(placeWithin("Fatih, Türkiye", "NP")).toBe("Fatih, Türkiye");
   });
 });

@@ -9,7 +9,9 @@ import { BrandMark } from "@/components/BrandMark";
 import { HgIcon } from "@/components/hg-icon";
 import { Wordmark } from "@/components/Wordmark";
 import { trapTabTarget } from "@/lib/header-search";
-import { MENU_GROUPS, type MenuLink } from "@/lib/menu-groups";
+import { menuGroups, type MenuLink } from "@/lib/menu-groups";
+import { useOfferedCategories } from "@/lib/use-offered-categories";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -32,6 +34,8 @@ function isCurrent(pathname: string, href: string) {
  * phone, so it reads as a drawer over the page (tap the strip to close).
  */
 export function MenuDrawer() {
+  const t = useT("chrome");
+  const groups = menuGroups(useOfferedCategories());
   const [open, setOpen] = useState(false);
   const id = useId();
   const pathname = usePathname() ?? "/";
@@ -78,7 +82,7 @@ export function MenuDrawer() {
       <button
         ref={triggerRef}
         type="button"
-        aria-label="Open menu"
+        aria-label={t("menu.open")}
         aria-expanded={open}
         aria-controls={id}
         aria-haspopup="dialog"
@@ -86,7 +90,7 @@ export function MenuDrawer() {
         className="inline-flex h-11 shrink-0 items-center gap-2 border px-3 hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <Menu className="h-4 w-4" aria-hidden />
-        <span className="label-caps hidden sm:inline">Menu</span>
+        <span className="label-caps hidden sm:inline">{t("menu.trigger")}</span>
       </button>
       {open && (
         <div
@@ -100,19 +104,19 @@ export function MenuDrawer() {
             id={id}
             role="dialog"
             aria-modal="true"
-            aria-label="Site menu"
+            aria-label={t("menu.siteMenu")}
             onClick={(e) => e.stopPropagation()}
             className="menu-panel flex h-full w-[min(22rem,calc(100vw-3rem))] flex-col border-r bg-background"
           >
             <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4">
-              <Link href="/" onClick={close} aria-label="HeritageGraph home" className="flex min-w-0 items-center gap-2.5">
+              <Link href="/" onClick={close} aria-label={t("header.homeAria")} className="flex min-w-0 items-center gap-2.5">
                 <BrandMark className="h-8 w-auto shrink-0" />
                 <Wordmark className="truncate text-xl" />
               </Link>
               <button
                 ref={closeRef}
                 type="button"
-                aria-label="Close menu"
+                aria-label={t("menu.close")}
                 onClick={close}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center border hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
@@ -120,14 +124,14 @@ export function MenuDrawer() {
               </button>
             </div>
 
-            <nav aria-label="Site menu" className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-              {MENU_GROUPS.map((g) => (
+            <nav aria-label={t("menu.siteMenu")} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+              {groups.map((g) => (
                 <section key={g.title} aria-labelledby={`${id}-${g.title}`} className="pt-5">
                   <h2
                     id={`${id}-${g.title}`}
                     className="label-caps mb-2.5 flex items-center gap-3 text-[0.6875rem] text-muted-foreground after:h-px after:flex-1 after:bg-border"
                   >
-                    {g.title}
+                    {t(g.titleKey)}
                   </h2>
                   <ul className={cn(g.compact ? "grid grid-cols-2 gap-1.5" : "flex flex-col gap-1.5")}>
                     {g.links.map((l) => (
@@ -154,6 +158,7 @@ interface MenuRowProps {
 }
 
 function MenuRow({ link, compact, current, onNavigate }: MenuRowProps) {
+  const t = useT("chrome");
   return (
     <Link
       href={link.href}
@@ -174,10 +179,10 @@ function MenuRow({ link, compact, current, onNavigate }: MenuRowProps) {
       >
         <HgIcon name={link.icon} size={16} />
       </span>
-      <span className="min-w-0 flex-1 truncate">{link.label}</span>
+      <span className="min-w-0 flex-1 truncate">{t(link.labelKey)}</span>
       {link.experimental && (
         <span className="label-caps shrink-0 border border-border px-1.5 py-0.5 text-[0.625rem] text-muted-foreground">
-          Experimental
+          {t("menu.experimental")}
         </span>
       )}
       {!compact && (

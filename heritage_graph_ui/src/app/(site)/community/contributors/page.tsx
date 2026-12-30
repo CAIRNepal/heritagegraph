@@ -1,16 +1,20 @@
 'use client';
 
 import { getPublicApiUrl } from '@/lib/api-base';
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { Leaderboard } from '@/app/(dashboard)/components/leaderboard-card';
 import { motion } from 'framer-motion';
 import { IconSparkles } from '@tabler/icons-react';
 import { fadeInUp, staggerContainer, glassCard } from '@/lib/design';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { ListPager } from '@/components/list-pager';
+import { ListEmpty, ListError, ListNoMatches, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
+import { ListSearch } from '@/components/list-controls';
 import {
   Table,
   TableBody,
@@ -20,16 +24,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  Search,
   GitFork,
   CheckCircle,
   FileText,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { toast } from 'sonner';
 
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 
@@ -54,12 +53,11 @@ interface Contributor {
 
 export default function ContributorsPage() {
   const { data: session } = useSession();
-  const [contributors, setContributors] = useState<Contributor[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
+  const t = useTranslations('list');
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { search: '' },
+  });
+  const { search } = filters;
 
   const getHeaders = useCallback(() => {
     const token = (session as any)?.accessToken;
@@ -69,37 +67,17 @@ export default function ContributorsPage() {
     };
   }, [session]);
 
-  const fetchContributors = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({
-        page: String(page),
-        page_size: '20',
-      });
-      if (search) params.set('search', search);
-
-      const data = await apiFetchJson<{
-        results?: Contributor[];
-        total_pages?: number;
-        count?: number;
-      }>(`${API_BASE}/data/api/contributors/?${params}`, { headers: getHeaders() });
-      setContributors(data.results || []);
-      setTotalPages(data.total_pages || 1);
-      setTotalCount(data.count || 0);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Could not load contributors.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [page, search, getHeaders]);
-
-  useEffect(() => {
-    fetchContributors();
-  }, [fetchContributors]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
+  const load = useCallback(async () => {
+    const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+    if (search) params.set('search', search);
+    return toListPage(
+      await apiFetchJson<{ results?: Contributor[]; count?: number }>(
+        `${API_BASE}/data/api/contributors/?${params}`,
+        { headers: getHeaders() },
+      ),
+    );
+  }, [page, pageSize, search, getHeaders]);
+  const { rows: contributors, total, loading, error, reload } = usePagedList(load);
 
   return (
     <div className="space-y-6">
@@ -115,7 +93,7 @@ export default function ContributorsPage() {
           </h1>
           <p className="text-hero-foreground/90 max-w-lg">
             HeritageGraph depends on its community to explore, preserve, and contribute to cultural knowledge.
-            {totalCount > 0 && <span className="font-medium text-hero-foreground"> {totalCount} contributors</span>}
+            {!search && total > 0 && <span className="font-medium text-hero-foreground"> {total} contributors</span>}
             {' '}and counting.
           </p>
         </motion.div>
@@ -136,25 +114,23 @@ export default function ContributorsPage() {
             <h2 className="text-xl font-bold text-foreground">
               All Contributors
             </h2>
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search contributors..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
-            </div>
+            <ListSearch
+              value={search}
+              onChange={(value) => setFilters({ search: value })}
+              label={t('searchPeople')}
+              className="sm:w-72"
+            />
           </div>
-          <div className="p-6">
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
+          <div id="contributor-list" className="p-6">
+            {error ? (
+              <ListError
+                message={getApiErrorMessage(error, 'Could not load contributors.')}
+                onRetry={() => void reload()}
+              />
+            ) : contributors === null ? (
+              <ListSkeleton />
             ) : contributors.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                No contributors found.
-              </div>
+              search ? <ListNoMatches onClear={() => setFilters({ search: '' })} /> : <ListEmpty title="No contributors found." />
             ) : (
               <>
                 <Table>
@@ -230,32 +206,15 @@ export default function ContributorsPage() {
                   </TableBody>
                 </Table>
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-between pt-4">
-                    <p className="text-sm text-muted-foreground">
-                      Page {page} of {totalPages} ({totalCount} total)
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={page <= 1}
-                        onClick={() => setPage(page - 1)}
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={page >= totalPages}
-                        onClick={() => setPage(page + 1)}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                <ListPager
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  onPage={setPage}
+                  onPageSize={setPageSize}
+                  listId="contributor-list"
+                  busy={loading}
+                />
               </>
             )}
           </div>

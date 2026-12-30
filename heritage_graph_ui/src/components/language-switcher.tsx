@@ -11,7 +11,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { type Locale, locales, LOCALE_COOKIE } from '@/i18n/routing';
+import { type Locale, switchLocales, LOCALE_COOKIE } from '@/i18n/routing';
+import { languageInfo } from '@/lib/languages';
 import { cn } from '@/lib/utils';
 
 function useSwitchLocale() {
@@ -26,10 +27,13 @@ function useSwitchLocale() {
   return { locale, isPending, switchLocale };
 }
 
-const TOGGLE_LABELS: Record<Locale, string> = { en: 'EN', ne: 'नेपाली' };
+/** Short toggle label: the language's own name, or its code for English. */
+function toggleLabel(loc: Locale): string {
+  return loc === 'en' ? 'EN' : languageInfo(loc).native;
+}
 
 /**
- * The bar's language switch: both languages in view, the current one filled,
+ * The bar's language switch: every offered language in view, the current one filled,
  * as on the landing site. One click, where the dropdown took two.
  */
 export function LanguageToggle({ className }: { className?: string }) {
@@ -37,7 +41,7 @@ export function LanguageToggle({ className }: { className?: string }) {
   const { locale, isPending, switchLocale } = useSwitchLocale();
   return (
     <div role="group" aria-label={t('switchTo')} className={cn('inline-flex h-11 shrink-0 border border-border text-xs', className)}>
-      {locales.map((loc) => (
+      {switchLocales.map((loc) => (
         <button
           key={loc}
           type="button"
@@ -50,7 +54,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             loc === locale ? 'bg-foreground font-medium text-background' : 'text-foreground underline-offset-4 hover:underline',
           )}
         >
-          {TOGGLE_LABELS[loc]}
+          {toggleLabel(loc)}
         </button>
       ))}
     </div>
@@ -80,11 +84,6 @@ export function LanguageSwitcher() {
     });
   }
 
-  const localeLabels: Record<Locale, { label: string }> = {
-    en: { label: 'English' },
-    ne: { label: 'नेपाली' },
-  };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -95,17 +94,17 @@ export function LanguageSwitcher() {
           aria-label={t('switchTo')}
         >
           <Globe className="size-4" aria-hidden="true" />
-          <span lang={locale}>{locale === 'en' ? 'EN' : 'ने'}</span>
+          <span lang={locale}>{locale.toUpperCase()}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[140px]">
-        {locales.map((loc) => (
+        {switchLocales.map((loc) => (
           <DropdownMenuItem
             key={loc}
             onClick={() => switchLocale(loc)}
             className={loc === locale ? 'bg-accent font-medium' : ''}
           >
-            <span lang={loc}>{localeLabels[loc].label}</span>
+            <span lang={loc}>{languageInfo(loc).native}</span>
             {loc === locale && (
               <Check className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
             )}

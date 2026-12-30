@@ -239,3 +239,34 @@ describe("buildPageLayout evidence and media sections", () => {
     expect(keys(makeRecord({ thenAndNow: pair }))).toEqual(["then-and-now"]);
   });
 });
+
+describe("what a category leads with", () => {
+  const rich = (category: HeritageRecord["category"]) =>
+    makeRecord({
+      category,
+      visit: { holder: "Test Holder" },
+      relations: [{ predicate: "dedicated_to", label: "Test", direction: "in", target: { name: "Test", classLabel: "Test" } }],
+      timeline: [{ label: "Test", events: [{ title: "Test", summary: "", date: "1700" }] }],
+    });
+  const page = (category: HeritageRecord["category"]) => {
+    const layout = buildPageLayout(rich(category));
+    const sections: string[] = layout.sections.map((s) => s.key).filter((k) => k !== "sources");
+    sections.splice(layout.whereIndex, 0, "where");
+    return sections;
+  };
+
+  it("a place, a deity and a tradition lead with what is connected to them", () => {
+    for (const category of ["places", "deities", "traditions"] as const) {
+      expect(page(category).slice(0, 3)).toEqual(["overview", "related", "where"]);
+    }
+  });
+
+  it("a festival leads with where, when and whom it honours", () => {
+    expect(page("festivals")).toEqual(["overview", "where", "provenance", "related"]);
+  });
+
+  it("puts where after the overview elsewhere, and first without one", () => {
+    expect(page("monuments")).toEqual(["overview", "where", "provenance", "related"]);
+    expect(buildPageLayout(makeRecord({ category: "places" })).whereIndex).toBe(0);
+  });
+});

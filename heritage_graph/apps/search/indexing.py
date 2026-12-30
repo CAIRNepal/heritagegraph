@@ -12,7 +12,6 @@ import re
 from typing import Any, Iterable
 
 from apps.cidoc_data import public_catalog as cat
-from apps.cidoc_data.list_visibility import published_metadata_q
 from django.db import connection, transaction
 
 from . import versioning
@@ -24,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 ALIAS_FIELDS = ("aliases", "alternate_names")
 EXTRA_BODY_FIELDS = ("biography", "occupation", "religious_tradition")
-DATE_LABELS = ("Built", "When", "Born", "Died")
+DATE_LABELS = ("Built", "When", "Born", "Died", "Created", "Began")
 MAX_BODY_CHARS = 4000
 _SPLIT = re.compile(r"[,;|\n]")
 
@@ -96,7 +95,7 @@ def document_row(
 ) -> dict[str, Any]:
     title = _clean(getattr(obj, "name", "")) or str(obj.pk)
     place = _clean(getattr(obj, kind.location_field, "")) if kind.location_field else ""
-    type_ = _clean(getattr(obj, kind.type_field, "")) if kind.type_field else ""
+    type_ = _clean(cat.type_of(kind, obj))
     years = _years(kind, obj)
     body = _body(kind, obj)
     return {
@@ -116,12 +115,12 @@ def document_row(
     }
 
 
-def _write_vector(doc_id) -> None:
+def _write_vector(**lookup) -> None:
     if connection.vendor != "postgresql":
         return
     from django.contrib.postgres.search import SearchVector
 
-    SearchDocument.objects.filter(pk=doc_id).update(
+    SearchDocument.objects.filter(**lookup).update(
         search_vector=SearchVector(
             "title_norm", "aliases_norm", weight="A", config="simple"
         )
@@ -143,9 +142,7 @@ def remove_record(kind_key: str, pk: Any) -> None:
 def index_record(kind: cat.Kind, obj: Any, *, bump: bool = True) -> bool:
     """Write the rows for one record. Returns False when it is not published."""
     oid = str(obj.pk)
-    is_published = (
-        kind.model.objects.filter(pk=obj.pk).filter(published_metadata_q()).exists()
-    )
+    is_published = cat.published(kind).filter(pk=obj.pk).exists()
     if not is_published:
         SearchDocument.objects.filter(kind=kind.key, object_id=oid).delete()
         SearchSuggestion.objects.filter(kind=kind.key, object_id=oid).delete()
@@ -172,10 +169,56 @@ def index_record(kind: cat.Kind, obj: Any, *, bump: bool = True) -> bool:
     doc, _ = SearchDocument.objects.update_or_create(
         kind=kind.key, object_id=oid, defaults=document_row(kind, obj, names)
     )
-    _write_vector(doc.pk)
+    _write_vector(pk=doc.pk)
     if bump:
         versioning.bump()
     return True
+
+
+@transaction.atomic
+def index_records(kind: cat.Kind, objs: list[Any]) -> None:
+    """``index_record`` for many records of one kind, with a few queries in all."""
+    published = set(
+        cat.published(kind)
+        .filter(pk__in=[obj.pk for obj in objs])
+        .values_list("pk", flat=True)
+    )
+    ids = [str(obj.pk) for obj in objs]
+    live = [str(obj.pk) for obj in objs if obj.pk in published]
+    hidden = [str(obj.pk) for obj in objs if obj.pk not in published]
+    SearchDocument.objects.filter(kind=kind.key, object_id__in=hidden).delete()
+    SearchSuggestion.objects.filter(kind=kind.key, object_id__in=hidden).delete()
+
+    stored = SearchSuggestion.objects.filter(kind=kind.key, object_id__in=ids)
+    curated = set(
+        stored.filter(source="curated").values_list("object_id", "normalized")
+    )
+    stored.exclude(source="curated").delete()
+    suggestions: list[SearchSuggestion] = []
+    documents: list[SearchDocument] = []
+    defaults: dict[str, Any] = {}
+    for obj in objs:
+        if obj.pk not in published:
+            continue
+        oid = str(obj.pk)
+        names = suggestion_rows(kind, obj)
+        suggestions.extend(
+            SearchSuggestion(kind=kind.key, object_id=oid, **row)
+            for row in names
+            if (oid, row["normalized"]) not in curated
+        )
+        defaults = document_row(kind, obj, names)
+        documents.append(SearchDocument(kind=kind.key, object_id=oid, **defaults))
+    SearchSuggestion.objects.bulk_create(suggestions)
+    if documents:
+        SearchDocument.objects.bulk_create(
+            documents,
+            update_conflicts=True,
+            unique_fields=["kind", "object_id"],
+            update_fields=[*defaults, "updated_at"],
+        )
+        _write_vector(kind=kind.key, object_id__in=live)
+    versioning.bump()
 
 
 def reindex(

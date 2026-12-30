@@ -83,7 +83,7 @@ describe("list and browse", () => {
     fetchCatalogList.mockResolvedValue(list([apiCard()], { total: 243, total_pages: 11, page: 2 }));
     const r = await apiRecordSource.browse({ q: "temple", page: 2 });
     expect(r).toMatchObject({ total: 243, totalPages: 11, page: 2 });
-    expect(r.counts).toEqual({ monuments: 223, festivals: 20, deities: 0, persons: 0, guthis: 0, rituals: 0 });
+    expect(r.counts).toEqual({ monuments: 223, festivals: 20, deities: 0, persons: 0, guthis: 0, rituals: 0, places: 0, traditions: 0, iconography: 0, events: 0 });
   });
 });
 
@@ -106,6 +106,12 @@ describe("cards", () => {
 });
 
 describe("browse facets", () => {
+  it("asks for facets only when the caller does", async () => {
+    fetchCatalogList.mockResolvedValue(list());
+    await apiRecordSource.browse({ pageSize: 1 });
+    expect(fetchCatalogList.mock.calls[0][0].facets).toBeFalsy();
+  });
+
   it("asks for facets, passes the filters and maps the counts", async () => {
     fetchCatalogList.mockResolvedValue(
       list([apiCard()], {
@@ -120,7 +126,7 @@ describe("browse facets", () => {
         },
       }),
     );
-    const r = await apiRecordSource.browse({ q: "temple", place: "Kathmandu", period: "1500-1768" });
+    const r = await apiRecordSource.browse({ q: "temple", place: "Kathmandu", period: "1500-1768", facets: true });
     expect(fetchCatalogList).toHaveBeenCalledWith(
       expect.objectContaining({ place: "Kathmandu", period: "1500-1768", facets: true }),
     );

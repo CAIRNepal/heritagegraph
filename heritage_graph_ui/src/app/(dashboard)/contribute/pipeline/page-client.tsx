@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from "@/hooks/use-format";
 import {
   useState,
   useEffect,
@@ -235,6 +236,7 @@ function pct(n: number) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function PipelinePage() {
+  const { number } = useFormat();
   const { data: session } = useSession();
   const [docs, setDocs] = useState<OcrDocument[]>([]);
   const [docsLoading, setDocsLoading] = useState(true);
@@ -459,7 +461,7 @@ export default function PipelinePage() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         Type: {selectedDoc.document_type.replace(/_/g, ' ')} ·{' '}
-                        {selectedDoc.raw_text ? `${selectedDoc.raw_text.length.toLocaleString()} chars` : 'No text'}
+                        {selectedDoc.raw_text ? `${number(selectedDoc.raw_text.length)} chars` : 'No text'}
                       </p>
                     </>
                   ) : (

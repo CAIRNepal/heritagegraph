@@ -36,7 +36,7 @@ export function useLocaleDate() {
       return formatDateAsBS(date, 'ne');
     }
 
-    return new Intl.DateTimeFormat('en-US', {
+    return new Intl.DateTimeFormat(locale, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -51,7 +51,7 @@ export function useLocaleDate() {
       return relativeTimeNe(date);
     }
 
-    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
     const diffMs = Date.now() - date.getTime();
     const diffSeconds = Math.floor(diffMs / 1000);
     const diffMinutes = Math.floor(diffSeconds / 60);

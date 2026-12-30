@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { downloadOriginal, fetchSubmission } from "@/lib/dataset-submission/api";
 import { LICENCES, STATUS_LABELS } from "@/lib/dataset-submission/constants";
+import { countryName } from "@/lib/dataset-submission/country";
 import type { DatasetSubmissionDetail } from "@/lib/dataset-submission/types";
 
 import { DatasetUploadForm, VALIDATION_POLL_MS } from "./DatasetUploadForm";
@@ -98,6 +99,7 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
           description: sub.description,
           institution: sub.institution,
           licence: sub.licence,
+          country: sub.country,
           rightsStatement: sub.rights_statement,
           containsSensitive: sub.contains_sensitive,
         }}
@@ -182,6 +184,12 @@ export function SubmissionDetail({ id }: SubmissionDetailProps) {
           <dd>{sub.institution}</dd>
           <dt className="text-muted-foreground">Licence</dt>
           <dd>{licenceLabel}</dd>
+          {sub.country ? (
+            <>
+              <dt className="text-muted-foreground">Country</dt>
+              <dd>{countryName(sub.country)}</dd>
+            </>
+          ) : null}
           {sub.description ? (
             <>
               <dt className="text-muted-foreground">Description</dt>

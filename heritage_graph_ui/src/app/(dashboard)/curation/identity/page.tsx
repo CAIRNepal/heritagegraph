@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { ArrowRight, Loader2 } from 'lucide-react';
@@ -13,7 +13,11 @@ import { useUserRoles } from '@/hooks/use-user-roles';
 import { AccessDenied } from '@/components/access-denied';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { getPublicApiUrl } from '@/lib/api-base';
-import { toast } from 'sonner';
+import { limitOffsetSearchParams } from '@/lib/drf-pagination';
+import { ListPager } from '@/components/list-pager';
+import { ListEmpty, ListError, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
 
 type CandidateRow = {
   id: string;
@@ -27,34 +31,21 @@ export default function IdentityQueuePage() {
   const { data: session } = useSession();
   const { isReviewer, isModerator, isLoading } = useUserRoles();
   const token = (session as { accessToken?: string } | null)?.accessToken;
-  const [tab, setTab] = useState('open');
-  const [rows, setRows] = useState<CandidateRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { status: 'open' },
+  });
+  const tab = filters.status;
 
   const load = useCallback(async () => {
-    if (!token) return;
-    const base = getPublicApiUrl();
-    setLoading(true);
-    try {
-      const data = await apiFetchJson<{ results?: CandidateRow[] } | CandidateRow[]>(
-        `${base}/api/v1/cidoc/identity-candidates/?status=${encodeURIComponent(tab)}`,
-        {
-          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-        }
-      );
-      const list = Array.isArray(data) ? data : data.results ?? [];
-      setRows(list);
-    } catch (e) {
-      toast.error(getApiErrorMessage(e, 'Could not load identity candidates.'));
-      setRows([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [tab, token]);
-
-  useEffect(() => {
-    if (token) void load();
-  }, [load, token]);
+    const qs = limitOffsetSearchParams(page, pageSize, { status: tab });
+    return toListPage(
+      await apiFetchJson<{ results?: CandidateRow[]; count?: number } | CandidateRow[]>(
+        `${getPublicApiUrl()}/api/v1/cidoc/identity-candidates/?${qs}`,
+        { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } },
+      ),
+    );
+  }, [tab, token, page, pageSize]);
+  const { rows, total, loading, error, reload } = usePagedList(token && isReviewer ? load : null);
 
   if (isLoading) {
     return (
@@ -81,15 +72,17 @@ export default function IdentityQueuePage() {
       <Alert className="border-muted">
         <AlertTitle>For operators</AlertTitle>
         <AlertDescription className="text-sm leading-relaxed">
-          This queue is filled mainly from heuristic jobs and merge escalations. In development you can seed
-          name-based duplicate pairs via{' '}
-          <code className="rounded bg-muted px-1 text-xs">manage.py refresh_identity_candidates</code> or{' '}
-          <code className="rounded bg-muted px-1 text-xs">make identity-candidates</code>.
-          Contributor duplicate suggestions use{' '}
-          <Link href="/contribute/entity-proposal" className="text-primary underline-offset-4 hover:underline">
-            entity proposals
-          </Link>
-          .
+          <p>
+            This queue is filled mainly from heuristic jobs and merge escalations. In development you can seed
+            name-based duplicate pairs via{' '}
+            <code className="rounded bg-muted px-1 text-xs">manage.py refresh_identity_candidates</code> or{' '}
+            <code className="rounded bg-muted px-1 text-xs">make identity-candidates</code>.
+            Contributor duplicate suggestions use{' '}
+            <Link href="/contribute/entity-proposal" className="text-primary underline-offset-4 hover:underline">
+              entity proposals
+            </Link>
+            .
+          </p>
         </AlertDescription>
       </Alert>
 
@@ -109,7 +102,7 @@ export default function IdentityQueuePage() {
         </Card>
       ) : null}
 
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs id="identity-candidates" value={tab} onValueChange={(status) => setFilters({ status })}>
         <TabsList>
           <TabsTrigger value="open">Open</TabsTrigger>
           <TabsTrigger value="deferred">Deferred</TabsTrigger>
@@ -117,12 +110,15 @@ export default function IdentityQueuePage() {
           <TabsTrigger value="rejected">Rejected</TabsTrigger>
         </TabsList>
         <TabsContent value={tab} className="mt-4 space-y-3">
-          {loading ? (
-            <div className="flex justify-center py-12 text-muted-foreground">
-              <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
-            </div>
+          {error ? (
+            <ListError
+              message={getApiErrorMessage(error, 'Could not load identity candidates.')}
+              onRetry={() => void reload()}
+            />
+          ) : rows === null ? (
+            <ListSkeleton />
           ) : !rows.length ? (
-            <p className="text-sm text-muted-foreground">No candidates in this tab.</p>
+            <ListEmpty title="No candidates in this tab." />
           ) : (
             rows.map((r) => (
               <Card key={r.id}>
@@ -150,6 +146,15 @@ export default function IdentityQueuePage() {
               </Card>
             ))
           )}
+          <ListPager
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPage={setPage}
+            onPageSize={setPageSize}
+            listId="identity-candidates"
+            busy={loading}
+          />
         </TabsContent>
       </Tabs>
     </div>

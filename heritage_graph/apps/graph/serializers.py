@@ -9,6 +9,13 @@ def triples_to_nt(triples: Iterable[tuple[str, str, str]]) -> str:
     return "\n".join(f"{iri(s)} {iri(p)} {o} ." for s, p, o in triples)
 
 
+def _label_lang(instance) -> str:
+    """The record's own language (ADR 0003), else the default content language."""
+    import languages
+
+    return languages.canonical(getattr(instance, "content_language", "")) or languages.default_content()
+
+
 def person_to_triples(person) -> tuple[str, list[tuple[str, str, str]]]:
     """
     Convert a cidoc_data.Person row to RDF triples.
@@ -19,7 +26,7 @@ def person_to_triples(person) -> tuple[str, list[tuple[str, str, str]]]:
     triples: list[tuple[str, str, str]] = [
         (subject, f"{NS.rdf}type", iri(f"{NS.crm}E21_Person")),
         (subject, f"{NS.rdf}type", iri(f"{NS.hg}Person")),
-        (subject, f"{NS.rdfs}label", literal(str(person.name or ""), lang="en")),
+        (subject, f"{NS.rdfs}label", literal(str(person.name or ""), lang=_label_lang(person))),
     ]
 
     if getattr(person, "birth_date", None):
@@ -62,7 +69,7 @@ def architectural_structure_to_triples(structure) -> tuple[str, list[tuple[str, 
     name = getattr(structure, "name", None) or getattr(structure, "title", None) or ""
     triples: list[tuple[str, str, str]] = [
         (subject, f"{NS.rdf}type", iri(f"{NS.hg}ArchitecturalStructure")),
-        (subject, f"{NS.rdfs}label", literal(str(name), lang="en")),
+        (subject, f"{NS.rdfs}label", literal(str(name), lang=_label_lang(structure))),
     ]
     description = getattr(structure, "description", None)
     if description:

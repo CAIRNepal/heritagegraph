@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { countryName } from "@/lib/dataset-submission/country";
 
+import { ClientPagedList } from "@/components/client-paged-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/components/contribute/dataset/MySubmissionsList";
 import { SubmissionStatusLabel, ValidationReport } from "@/components/contribute/dataset/ValidationReport";
@@ -22,6 +25,7 @@ import {
   retryImport,
 } from "@/lib/dataset-submission/api";
 import { LICENCES, STATUS_LABELS } from "@/lib/dataset-submission/constants";
+import { moderationErrorKey } from "@/lib/dataset-submission/moderation";
 import {
   existingSubjectIri,
   importFailureNote,
@@ -75,17 +79,6 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     };
   }, [token, id]);
 
-  function errorMessage(result: Extract<ModerationActionResult, { kind: "error" | "network_error" }>): string {
-    if (result.kind === "network_error") return t("networkError");
-    if (result.status === 403) {
-      return result.code === "self_approval" || /own submission/i.test(result.message)
-        ? t("selfApproval")
-        : t("forbidden");
-    }
-    if (result.status === 409) return result.code === "sensitive_blocked" ? t("sensitiveBlocked") : t("conflict");
-    return t("actionError");
-  }
-
   async function run(kind: Exclude<Busy, null>, call: (token: string) => Promise<ModerationActionResult>) {
     if (!token || busy) return;
     setBusy(kind);
@@ -94,7 +87,7 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     const result = await call(token);
     setBusy(null);
     if (result.kind !== "ok") {
-      setError(errorMessage(result));
+      setError(t(moderationErrorKey(result)));
       return;
     }
     const next = result.submission;
@@ -103,6 +96,7 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
     setReason("");
     // A failed import is HTTP 200 with status IMPORT_FAILED: never report it as success.
     if (next.status === "IMPORTED") setNotice(t("approvedDone"));
+    else if (next.status === "APPROVED") setNotice(t("approvedQueued"));
     else if (next.status === "REJECTED") setNotice(t("rejectedDone"));
     else if (next.status === "CHANGES_REQUESTED") setNotice(t("changesDone"));
   }
@@ -173,9 +167,10 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
   const sensitive = Boolean(sub.contains_sensitive);
   const licenceLabel = LICENCES.find((l) => l.iri === sub.licence)?.label ?? sub.licence;
   const canApprove = sub.status === "PENDING_REVIEW";
-  // APPROVED is only seen when the import never finished (the process died after approval).
-  const stranded = sub.status === "APPROVED";
-  const canRetry = sub.status === "IMPORT_FAILED" || stranded;
+  // APPROVED: a large file waiting for or in the background import, or an import
+  // that never finished (the process died after approval). Retry is safe for both.
+  const importing = sub.status === "APPROVED";
+  const canRetry = sub.status === "IMPORT_FAILED" || importing;
   const approveDisabled = busy !== null || sensitive || (needsAck && !acknowledged);
   const contributor = typeof sub.contributor === "string" ? sub.contributor : "";
   const failureNote = canRetry ? importFailureNote(sub.events) : "";
@@ -205,11 +200,14 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
       ) : null}
 
       {canRetry ? (
-        <section aria-labelledby="ds-import-failed" className="flex flex-col gap-1 border border-destructive p-3">
+        <section
+          aria-labelledby="ds-import-failed"
+          className={`flex flex-col gap-1 border p-3 ${importing ? "border-border" : "border-destructive"}`}
+        >
           <h2 id="ds-import-failed" className="text-lg font-semibold">
-            {stranded ? t("importIncompleteHeading") : t("importFailedHeading")}
+            {importing ? t("importIncompleteHeading") : t("importFailedHeading")}
           </h2>
-          {stranded ? (
+          {importing ? (
             <p className="text-sm">{t("importIncompleteBody")}</p>
           ) : (
             <>
@@ -261,6 +259,8 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
           <dd>{sub.institution}</dd>
           <dt className="text-muted-foreground">{t("licence")}</dt>
           <dd>{licenceLabel}</dd>
+          <dt className="text-muted-foreground">{t("country")}</dt>
+          <dd>{sub.country ? countryName(sub.country) : t("countryMissing")}</dd>
           {sub.description ? (
             <>
               <dt className="text-muted-foreground">{t("description")}</dt>
@@ -302,22 +302,26 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
           {existing.length > 0 ? (
             <>
               <p className="text-sm text-muted-foreground">{t("existingBody")}</p>
-              <ul className="list-disc space-y-1 pl-5 text-sm">
-                {existing.map((entry, i) => {
-                  const source =
-                    typeof entry === "object" && entry.source === "graph"
-                      ? t("existingSourceGraph")
-                      : typeof entry === "object" && entry.source === "catalog"
-                        ? t("existingSourceCatalog")
-                        : "";
-                  return (
-                    <li key={`${existingSubjectIri(entry)}-${i}`}>
-                      <span className="break-all font-mono">{existingSubjectIri(entry)}</span>
-                      {source ? <span className="text-muted-foreground"> ({source})</span> : null}
-                    </li>
-                  );
-                })}
-              </ul>
+              <ClientPagedList items={existing} prefix="existing">
+                {(visible) => (
+                  <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                    {visible.map((entry, i) => {
+                      const source =
+                        typeof entry === "object" && entry.source === "graph"
+                          ? t("existingSourceGraph")
+                          : typeof entry === "object" && entry.source === "catalog"
+                            ? t("existingSourceCatalog")
+                            : "";
+                      return (
+                        <li key={`${existingSubjectIri(entry)}-${i}`}>
+                          <span className="break-all font-mono">{existingSubjectIri(entry)}</span>
+                          {source ? <span className="text-muted-foreground"> ({source})</span> : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </ClientPagedList>
             </>
           ) : null}
           {report?.existing_check?.ok === false ? <p className="text-sm">{t("existingCheckFailed")}</p> : null}
@@ -342,12 +346,26 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
           <div className="flex flex-wrap items-center gap-3">
             {canApprove ? (
               <Button type="button" onClick={onApprove} disabled={approveDisabled}>
-                {busy === "approve" ? t("approving") : t("approve")}
+                {busy === "approve" ? (
+                  <>
+                    <Spinner data-icon="inline-start" aria-hidden />
+                    {t("approving")}
+                  </>
+                ) : (
+                  t("approve")
+                )}
               </Button>
             ) : null}
             {canRetry ? (
               <Button type="button" onClick={onRetry} disabled={busy !== null || sensitive}>
-                {busy === "retry" ? t("retrying") : t("retry")}
+                {busy === "retry" ? (
+                  <>
+                    <Spinner data-icon="inline-start" aria-hidden />
+                    {t("retrying")}
+                  </>
+                ) : (
+                  t("retry")
+                )}
               </Button>
             ) : null}
             {canApprove ? (
@@ -375,10 +393,24 @@ export function ModerationDetail({ id }: ModerationDetailProps) {
               <ReviewCommentEditor comments={comments} onChange={setComments} />
               <div className="flex gap-3">
                 <Button type="button" disabled={busy !== null} onClick={onRequestChanges}>
-                  {busy === "changes" ? t("sendingBack") : t("requestChanges")}
+                  {busy === "changes" ? (
+                    <>
+                      <Spinner data-icon="inline-start" aria-hidden />
+                      {t("sendingBack")}
+                    </>
+                  ) : (
+                    t("requestChanges")
+                  )}
                 </Button>
                 <Button type="button" variant="destructive" disabled={busy !== null} onClick={onConfirmReject}>
-                  {busy === "reject" ? t("rejecting") : t("rejectConfirm")}
+                  {busy === "reject" ? (
+                    <>
+                      <Spinner data-icon="inline-start" aria-hidden />
+                      {t("rejecting")}
+                    </>
+                  ) : (
+                    t("rejectConfirm")
+                  )}
                 </Button>
                 <Button
                   type="button"

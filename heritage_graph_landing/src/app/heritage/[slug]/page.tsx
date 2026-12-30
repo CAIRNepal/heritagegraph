@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { relatedSearch } from "@/components/imdb/ExploreFromRecord";
 import { TitlePage } from "@/components/imdb/TitlePage";
 import { SITE_URL } from "@/lib/config";
 import { isRecordId } from "@/lib/heritage-record";
 import { recordJsonLd, recordUrl, serializeJsonLd } from "@/lib/json-ld";
-import { placeOf } from "@/lib/record-insights";
+import { leadSentence } from "@/lib/lead-sentence";
+import { containingPlace } from "@/lib/record-insights";
 import { recordSource } from "@/lib/record-source-instance";
 
 // Pages are rendered on first request and then served from cache, refreshed in the
@@ -27,7 +29,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const record = await recordSource.get(slug);
     if (!record) return { title: "Not found | HeritageGraph", robots: { index: false } };
     const description =
-      record.summary || [record.type, record.location].filter(Boolean).join(" · ") || "A record in HeritageGraph.";
+      record.summary ||
+      leadSentence(record, "en") ||
+      [record.type, record.location].filter(Boolean).join(" · ") ||
+      "A record in HeritageGraph.";
     const image = record.media[0]?.mediumSrc ?? record.media[0]?.src;
     return {
       title: `${record.name} | HeritageGraph`,
@@ -59,23 +64,30 @@ export default async function HeritageRecordPage({ params }: PageProps) {
   // One URL per record: a local reference for a record that has a Wikidata id redirects to it.
   if (record.slug !== slug) permanentRedirect(`/heritage/${record.slug}`);
 
-  const place = placeOf(record);
-  const [more, samePlace, versions] = await Promise.all([
+  // "Also recorded in X" comes from relations to X, never from a text search for its name.
+  const place = containingPlace(record);
+  const [related, more, samePlace, versions, shared] = await Promise.all([
+    relatedSearch(record, recordSource),
     recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
-    place ? recordSource.search(place, { limit: 6 }).catch(() => []) : Promise.resolve([]),
+    place ? recordSource.atPlace(place.slug, { exclude: record.slug }).catch(() => []) : Promise.resolve([]),
     // The history list is a convenience; its failure must not take the page down.
     record.version ? recordSource.versions(record.slug).catch(() => []) : Promise.resolve([]),
+    recordSource.relatedBecause(record.slug).catch(() => []),
   ]);
-  const nearby = samePlace.filter((r) => r.slug !== record.slug).slice(0, 4);
-  const near = new Set(nearby.map((r) => r.slug));
-  const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug)).slice(0, 3);
+  const nearby = place && samePlace.length ? { place: place.name, records: samePlace } : undefined;
+  const near = new Set(samePlace.map((r) => r.slug));
+  // What Connections already lists is not offered again.
+  const linked = new Set(record.related);
+  const picks = more.filter((r) => r.slug !== record.slug && !near.has(r.slug) && !linked.has(r.slug)).slice(0, 3);
+  // "Where it is" already lists the neighbours: sharing only that place says nothing new.
+  const because = shared.filter((r) => !nearby || r.because.some((s) => s.slug !== place?.slug));
 
   return (
     <>
       {recordJsonLd(record, SITE_URL).map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />
       ))}
-      <TitlePage record={record} picks={picks} nearby={nearby} versions={versions} />
+      <TitlePage record={record} picks={picks} because={because} nearby={nearby} versions={versions} related={related} />
     </>
   );
 }

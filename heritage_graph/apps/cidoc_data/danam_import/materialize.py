@@ -38,6 +38,11 @@ from apps.cidoc_data.danam_import.constants import (
     STRUCTURE_TYPE_BY_RDF,
 )
 from apps.cidoc_data.danam_import.nq import NqIndex, Term, build_full_index
+from apps.cidoc_data.danam_import.place_links import (
+    Result,
+    link_places,
+    place_problem,
+)
 from apps.cidoc_data.identity_constants import IDENTITY_SAME_REFERENT_PROPERTY
 from apps.cidoc_data.models import (
     ArchitecturalStructure,
@@ -129,6 +134,37 @@ def _parse_wkt_point(wkt: str) -> str | None:
         return None
     lon, lat = m.group(1), m.group(2)
     return f"{lat},{lon}"
+
+
+def _place_name(location: Location | None, place_iri: str, label: str) -> str:
+    """What ``location_name`` should say: the place, or nothing."""
+    if location is None or place_problem(location.name, place_iri, label):
+        return ""
+    return _truncate(location.name, 200)
+
+
+def _link_place(
+    obj: ArchitecturalStructure,
+    subject: str,
+    place_iri: str | None,
+    report: ImportReport,
+) -> None:
+    result = Result()
+    link_places(
+        [obj.pk],
+        pairs={(subject, place_iri)} if place_iri else set(),
+        sha256=report.sha256,
+        apply=True,
+        result=result,
+    )
+    buckets = {
+        "links_created": report.created,
+        "link_replaced": report.updated,
+        "link_retired": report.updated,
+    }
+    for key, n in result.counts.items():
+        if key.startswith("link"):
+            report.bump(buckets.get(key, report.skipped), f"place_{key}", n)
 
 
 def _existence_status(index: NqIndex, subject: str) -> str:
@@ -281,8 +317,8 @@ def _ensure_identity_cluster(
             asserted_property=IDENTITY_SAME_REFERENT_PROPERTY,
             entity_cluster__isnull=False,
             reconciliation_status="accepted",
-            supersedes__isnull=True,
         )
+        .exclude(superseded_by__reconciliation_status="accepted")
         .select_related("entity_cluster")
         .first()
     )
@@ -440,6 +476,8 @@ def _upsert_structure(
                 )
             return obj
         changed_fields: list[str] = []
+        own_names = {obj.name.strip().casefold(), label.strip().casefold()}
+        self_named = obj.location_name.strip().casefold() in own_names
         if obj.name != label:
             obj.name = label
             changed_fields.append("name")
@@ -455,6 +493,9 @@ def _upsert_structure(
         if location and obj.has_current_location_id != location.pk:
             obj.has_current_location = location
             changed_fields.append("has_current_location")
+        if self_named:
+            obj.location_name = _place_name(location, place_iri, label)
+            changed_fields.append("location_name")
         if obj.status != IMPORT_STATUS:
             obj.status = IMPORT_STATUS
             changed_fields.append("status")
@@ -471,6 +512,7 @@ def _upsert_structure(
             report.bump(report.skipped, "structure_unchanged")
         _bind_identity(subject, obj, report.sha256, "structures")
         _ensure_identity_cluster(obj, label, ext, dry_run=False)
+        _link_place(obj, subject, place_iri, report)
         return obj
 
     if dry_run:
@@ -499,10 +541,11 @@ def _upsert_structure(
         status=IMPORT_STATUS,
         contributor=IMPORT_CONTRIBUTOR,
         title=label,
-        location_name=_truncate(label, 200),
+        location_name=_place_name(location, place_iri, label),
     )
     _bind_identity(subject, obj, report.sha256, "structures")
     _ensure_identity_cluster(obj, label, ext, dry_run=False)
+    _link_place(obj, subject, place_iri, report)
     report.bump(report.created, "ArchitecturalStructure")
     if len(report.samples) < 8:
         report.samples.append(

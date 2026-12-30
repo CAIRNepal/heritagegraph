@@ -17,6 +17,7 @@ You can contribute many records at once by uploading one Turtle (`.ttl`) file at
 |---|---|
 | Title, description | Shown to moderators. |
 | Institution | Credited on every record you publish. |
+| Country | Two-letter code of the records' country, such as `NP` or `TR` (`hg submit --country TR`). Without it the records are listed under no country. |
 | Licence | One of CC0 1.0, CC BY 4.0, CC BY-SA 4.0. Shown on each record's page. |
 | Rights statement | Optional free text on who holds rights and any conditions. |
 | Contains sensitive material | Tick if in doubt. See below. |
@@ -32,7 +33,7 @@ Every subject you want published must:
 
 ### IRI rules
 
-- `<key>` must match the class: `structure`, `monument`, `festival`, `deity`, `person`, `guthi`, `ritual`.
+- `<key>` must match the class: `structure`, `monument`, `festival`, `deity`, `person`, `guthi`, `ritual`, `location`, `tradition`, `iconography`, `event`.
 - `<token>` is any id you choose: letters, digits, `-`, `_`, `.`. Keep it stable; use the same IRI when you resubmit to update the same record.
 - An all-digit token that equals an existing record number refers to that record (an update). Use that only on purpose.
 - Everything you describe must sit under `https://cair-nepal.org/heritagegraph/resource/`. Subjects outside that namespace are reported as errors.
@@ -48,12 +49,27 @@ Every subject you want published must:
 | `crm:E21_Person` | `person` |
 | `hg:Guthi` | `guthi` |
 | `hg:RitualEvent` | `ritual` |
+| `crm:E53_Place` | `location` |
+| `hg:ReligiousTradition` | `tradition` |
+| `hg:IconographicObject` | `iconography` |
+| `hg:HistoricalEvent` | `event` |
+
+A place you describe is listed under Places once approved.
 
 Other classes are kept in the dataset's graph but do not become catalog records. A file with only unsupported classes publishes nothing visible. Which properties turn into which facts is listed in `DATASET_SUBMISSION_MAPPING.md`.
+
+The graph never receives Kumari records, claims about them, or Living Goddess properties: those triples are left out when the file is loaded. The stored file is not changed. The validation report says how many triples will be left out.
 
 ### Relations
 
 An object-valued predicate between two of your subjects (for example `hg:participatesInRitual` from a temple to a festival) becomes a relation shown on both records.
+
+## Checks on your computer
+
+The upload page and `hg submit` check the file before sending it, so a file that would fail is not uploaded. They check the size, the Turtle syntax (the upload page shows the line), the triple count, the resource namespace and the SHACL shapes, using the limits from `GET rules/` and the shapes from `GET shapes/`. The server checks every upload again and its result is the one that counts. Whether records already exist, and the catalog preview, are only known to the server.
+
+- **Upload page:** the check starts when you choose the file and runs in your browser. A file that fails cannot be uploaded. If the check cannot run (the shapes cannot be fetched, or the browser cannot run it), the page says so and lets you upload.
+- **`hg submit`:** the converted Turtle is checked, with `--dry-run` too. A failure stops with exit code 7; `--json` lists every problem. The SHACL part needs `pyshacl` from the `runs` extra (`uv tool install "heritagegraph-cli[runs]"`). The last fetched shapes are saved and used when the server cannot send them. If SHACL could not be checked, the command says so and does not report a pass. `--skip-checks` only waives a pipeline run's open questions, not these checks.
 
 ## Reading the validation report
 

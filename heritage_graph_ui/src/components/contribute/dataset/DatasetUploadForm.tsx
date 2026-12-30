@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ import { ContributorTermsDialog } from "@/components/contribute/contributor-term
 import { fetchContributorConsent, type ContributorConsent } from "@/lib/contributor-consent";
 import { fetchSubmission } from "@/lib/dataset-submission/api";
 import { LICENCES } from "@/lib/dataset-submission/constants";
+import { countryName } from "@/lib/dataset-submission/country";
+import { useLocalCheck } from "@/lib/dataset-submission/local-check/use-local-check";
 import { isTurtleFilename, uploadDatasetSubmission, type UploadProgress } from "@/lib/dataset-submission/upload";
 import type { DatasetSubmission } from "@/lib/dataset-submission/types";
 
@@ -26,6 +29,7 @@ export interface DatasetUploadInitialValues {
   description: string;
   institution: string;
   licence: string;
+  country?: string;
   rightsStatement: string;
   containsSensitive: boolean;
 }
@@ -47,10 +51,12 @@ function formatMb(bytes: number): string {
 
 export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: DatasetUploadFormProps = {}) {
   const { data: session } = useSession();
+  const t = useTranslations("datasetUpload");
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [description, setDescription] = useState(initialValues?.description ?? "");
   const [institution, setInstitution] = useState(initialValues?.institution ?? "");
   const [licence, setLicence] = useState(initialValues?.licence ?? "");
+  const [country, setCountry] = useState(initialValues?.country ?? "");
   const [rightsStatement, setRightsStatement] = useState(initialValues?.rightsStatement ?? "");
   const [containsSensitive, setContainsSensitive] = useState(initialValues?.containsSensitive ?? false);
   const [file, setFile] = useState<File | null>(null);
@@ -65,6 +71,9 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
   const [consent, setConsent] = useState<ContributorConsent | null>(null);
   const [termsOpen, setTermsOpen] = useState(false);
   const accessToken = session?.accessToken;
+  // The file is checked in the browser as soon as it is chosen.
+  const check = useLocalCheck(file && isTurtleFilename(file.name) ? file : null);
+  const blocked = check.kind === "checking" || check.kind === "failed";
 
   // Once every byte is sent the server checks the file: inside the request for a
   // small file, in the background for a large one (status SUBMITTED until done).
@@ -111,6 +120,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
     if (!file) return setFileError("Choose a .ttl file.");
     if (!isTurtleFilename(file.name)) return setFileError("Only .ttl (Turtle) files are accepted.");
     if (!accessToken) return setError("You need to be signed in to upload.");
+    if (blocked) return;
     void upload(file, accessToken);
   }
 
@@ -126,6 +136,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
       description,
       institution,
       licence,
+      country,
       rightsStatement,
       containsSensitive,
       resubmissionOf,
@@ -201,6 +212,20 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
           </select>
         </div>
         <div className="flex flex-col gap-1.5">
+          <Label htmlFor="ds-country">{t("country")}</Label>
+          <Input
+            id="ds-country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value.toUpperCase())}
+            maxLength={2}
+            aria-describedby="ds-country-hint"
+            className="w-24"
+          />
+          <p id="ds-country-hint" className="text-sm text-muted-foreground">
+            {country.length === 2 ? countryName(country) : t("countryHint")}
+          </p>
+        </div>
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds-rights">Rights statement (optional)</Label>
           <Textarea id="ds-rights" value={rightsStatement} onChange={(e) => setRightsStatement(e.target.value)} />
         </div>
@@ -228,6 +253,40 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
           />
           {fileError ? <p className="text-sm text-destructive">{fileError}</p> : null}
         </div>
+
+        {check.kind === "checking" ? (
+          <div className="flex flex-col gap-1.5" role="status" aria-live="polite">
+            <Progress aria-label={t("localCheck.label")} className="animate-pulse" value={100} />
+            <p className="text-sm text-muted-foreground">{t(`localCheck.${check.stage}`)}</p>
+          </div>
+        ) : null}
+        {check.kind === "unavailable" ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("localCheck.unavailable")}
+          </p>
+        ) : null}
+        {check.kind === "failed" ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {check.problem
+                ? t(`localCheck.${check.problem.code}`, {
+                    format: check.problem.code === "notTurtle" ? check.problem.format : "",
+                    size: check.problem.code === "tooLarge" ? formatMb(check.problem.limit) : "",
+                    limit: check.problem.code === "tooManyTriples" ? check.problem.limit : 0,
+                  })
+                : t("localCheck.failed")}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        {check.kind === "passed" ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("localCheck.passed")}
+          </p>
+        ) : null}
+        {/* Replaced by the server's report once the file has been sent. */}
+        {!submission && (check.kind === "passed" || check.kind === "failed") && check.report ? (
+          <ValidationReport report={check.report} />
+        ) : null}
 
         {error ? (
           <Alert variant="destructive">
@@ -273,7 +332,7 @@ export function DatasetUploadForm({ initialValues, resubmissionOf, heading }: Da
         ) : null}
 
         <div>
-          <Button type="submit" disabled={loading || queuedId !== null}>
+          <Button type="submit" disabled={loading || queuedId !== null || blocked}>
             {loading || queuedId ? "Uploading and validating…" : "Upload dataset"}
           </Button>
         </div>

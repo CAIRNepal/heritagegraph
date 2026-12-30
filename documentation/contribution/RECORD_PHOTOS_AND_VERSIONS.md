@@ -130,7 +130,7 @@ Hidden photos answer `404`, never `403`.
 
 ## Operations
 
-- **After deploying:** `python manage.py migrate`. The migration records version 1 for published records. `python manage.py backfill_published_versions` does the same for any published record still without a version (for example one imported later without review); it is safe to run repeatedly.
+- **After deploying:** `python manage.py migrate`. The migration records version 1 for published records. `python manage.py backfill_published_versions` does the same for any published record still without a version (for example one imported later without review); it is safe to run repeatedly. The container entrypoint runs it on start for the kinds added to the catalog later (places, traditions, iconography, events), so their records have a version 1 without a manual step.
 - **Backups:** originals and renditions live under `GALLERY_MEDIA_PRIVATE_ROOT`; back it up with the database. A version refers to photos by ID and checksum.
 
 ## Files

@@ -158,6 +158,10 @@ class ScopeMapTests(APITestCase):
             "/api/v1/cidoc/structures/1/revert/": "review",
             "/api/v1/cidoc/structures/1/photos/": "contribute",
             "/api/v1/auth/device/approve/": None,
+            "/api/v1/translations/suggestions/x/accept/": "review",
+            "/api/v1/translations/suggestions/x/reject/": "review",
+            "/api/v1/translations/suggestions/": "contribute",
+            "/api/v1/translations/suggestions/machine/": "contribute",
         }
         for path, scope in cases.items():
             self.assertEqual(tokens.required_scope("POST", path), scope, path)

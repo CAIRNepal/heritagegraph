@@ -153,7 +153,7 @@ export function MyComponent({ title, onAction }: MyComponentProps) {
 
 - Named exports; `interface` for props; destructure props in the signature.
 - Prefer server components. Add `"use client"` only when needed.
-- All user-visible strings come from `messages/en.json` through next-intl, not literals. **Nepali is paused:** Do not add any Nepali content or Nepali-facing feature for now: no new `ne.json` strings or keys, no new Nepali labels or translations, and no language switch or English-to-Nepali control in any UI. Keep the existing Nepali content as it is: do not remove or rewrite it, and leave `ne.json` and Nepali fields in the data untouched. Add new strings to `en.json` only. `check:locales` will report the missing `ne.json` keys; that is expected, so say so in the pull request instead of adding Nepali text.
+- All user-visible strings come from `messages/en.json` through next-intl, not literals. **Interface languages are English and Turkish; the Nepali interface is paused** ([ADR 0003](docs/adr/0003-multilingual-and-multimodal-graph.md)). Add new strings to `en.json` and `tr.json`. Do not add `ne.json` keys or a Nepali interface switch; keep the existing `ne.json` as it is. The landing site (`heritage_graph_landing`) has no next-intl: its strings are in `src/i18n/messages/{en,tr}/<area>.json`, read with `useT` or `<T>` (see AGENTS rule 13). Record *content* is a separate matter: Nepali, Turkish and other registry languages are allowed in data, and content in a right-to-left script (Ottoman, `ota`) gets `lang` and `dir` from the language registry.
 
 ### Styling
 
@@ -213,6 +213,18 @@ export function MyDataComponent() {
 - Environment variables use `${VAR:-default}`. Internal services use `expose`, not `ports`; Traefik handles external routing.
 - Networks: `proxy` (routed) and `backend` (internal).
 - Variable naming: `UPPER_SNAKE_CASE`; `NEXT_PUBLIC_` for browser-visible frontend values (inlined at build time); `DJANGO_` and `DB_` prefixes for Django and database; `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for OAuth.
+
+## Deploying
+
+Production runs on Dokploy from `docker-compose-dokploy.yml` on `main`. Deploy when the user asks for it, or as part of a task they said may be deployed.
+
+1. Push to `main` and check that CI has no new failures.
+2. If the change has a migration or a bulk data import follows, back up the database first (`pg_dump -Fc` in the `postgres` container).
+3. Run `python scripts/deploy_production.py --check` to see which commit will deploy, then `python scripts/deploy_production.py`. It triggers Dokploy's webhook and waits for the API to come back.
+4. Check the change on the live site. The script proves only that the API restarted.
+
+- The API is unavailable while the backend container restarts, so group changes instead of deploying each one. Keep work that grows with the number of records out of the blocking part of `heritage_graph/entrypoint.sh`.
+- The webhook address is a secret and this repository is public. The script reads it from `DOKPLOY_WEBHOOK_URL`, `.env.deploy` (ignored by git) or `~/.config/heritagegraph/deploy.env`. Never write the address, the server login or any passphrase into a tracked file, a commit message or a pull request.
 
 ## Git
 

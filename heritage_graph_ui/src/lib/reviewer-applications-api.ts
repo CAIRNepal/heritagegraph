@@ -33,7 +33,7 @@ export async function submitReviewerApplication(
   accessToken: string,
   message: string,
 ): Promise<ReviewerApplication> {
-  return apiFetchJson<ReviewerApplication>(dataApiPath("reviewer-applications"), {
+  return apiFetchJson<ReviewerApplication>(`${dataApiPath("reviewer-applications")}/`, {
     method: "POST",
     headers: authHeaders(accessToken),
     body: JSON.stringify({ message: message.trim() }),
@@ -42,7 +42,7 @@ export async function submitReviewerApplication(
 
 /** Cancel a pending application so the user can re-apply later. */
 export async function withdrawMyReviewerApplication(accessToken: string): Promise<void> {
-  await apiFetch(dataApiPath("reviewer-applications", "mine", "withdraw"), {
+  await apiFetch(`${dataApiPath("reviewer-applications", "mine", "withdraw")}/`, {
     method: "POST",
     headers: authHeaders(accessToken),
   });

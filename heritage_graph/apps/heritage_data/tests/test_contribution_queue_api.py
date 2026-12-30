@@ -42,6 +42,23 @@ class ContributionQueueApiTests(TestCase):
         for key in ("all", "new_claims", "conflicts", "flagged", "expiring", "forks"):
             self.assertIn(key, body)
 
+    def test_ordering_by_name_is_applied(self):
+        CulturalEntity.objects.create(
+            name="Aaa Shrine",
+            description="d",
+            category="monument",
+            status="pending_review",
+            contributor=self.contributor,
+        )
+        for ordering, expected in (
+            ("name", ["Aaa Shrine", "Test Stupa"]),
+            ("-name", ["Test Stupa", "Aaa Shrine"]),
+        ):
+            rows = self.client.get(
+                "/api/v1/data/contribution-queue/", {"ordering": ordering}
+            ).json()["results"]
+            self.assertEqual([r["name"] for r in rows], expected)
+
     def test_queue_tab_new_claims_filters_list(self):
         response = self.client.get(
             "/api/v1/data/contribution-queue/",

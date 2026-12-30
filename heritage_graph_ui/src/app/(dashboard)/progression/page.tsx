@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormat } from '@/hooks/use-format';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { signIn, useSession } from 'next-auth/react';
@@ -157,6 +158,7 @@ function LoadingSkeleton() {
 }
 
 export default function ProgressionPage() {
+  const { number } = useFormat();
   const { data: session, status } = useSession();
   const t = useTranslations('progression');
   const [progress, setProgress] = useState<UserProgress | null>(null);
@@ -257,22 +259,22 @@ export default function ProgressionPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Stat
                 label={t('record.submitted')}
-                value={progress.breakdown.entities.toLocaleString()}
+                value={number(progress.breakdown.entities)}
                 hint={t('record.submittedHint')}
               />
               <Stat
                 label={t('record.accepted')}
-                value={progress.breakdown.acceptedEntities.toLocaleString()}
+                value={number(progress.breakdown.acceptedEntities)}
                 hint={t('record.acceptedHint')}
               />
               <Stat
                 label={t('record.revisions')}
-                value={progress.breakdown.revisions.toLocaleString()}
+                value={number(progress.breakdown.revisions)}
                 hint={t('record.revisionsHint')}
               />
               <Stat
                 label={t('record.reviews')}
-                value={progress.breakdown.reviews.toLocaleString()}
+                value={number(progress.breakdown.reviews)}
                 hint={t('record.reviewsHint')}
               />
             </div>
@@ -293,7 +295,7 @@ export default function ProgressionPage() {
                           {t(`tracks.${id}.name`)}
                         </span>
                         <span className="font-mono tabular-nums text-muted-foreground">
-                          {(tp?.points ?? 0).toLocaleString()} {t('points')}
+                          {number(tp?.points ?? 0)} {t('points')}
                         </span>
                       </div>
                       <ProgressBar value={tp?.points ?? 0} max={tp?.nextTierPoints || 1} />
@@ -351,7 +353,7 @@ export default function ProgressionPage() {
                       <TableRow key={tier.id}>
                         <TableCell className="font-medium">{t(`tiers.${tier.id}`)}</TableCell>
                         <TableCell className="text-right font-mono tabular-nums">
-                          {tier.points.toLocaleString()}
+                          {number(tier.points)}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -444,7 +446,7 @@ export default function ProgressionPage() {
                           {row.institution || '—'}
                         </TableCell>
                         <TableCell className="text-right font-mono tabular-nums">
-                          {row.score.toLocaleString()}
+                          {number(row.score)}
                         </TableCell>
                       </TableRow>
                     ))}

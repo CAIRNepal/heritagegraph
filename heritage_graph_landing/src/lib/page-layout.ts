@@ -145,6 +145,8 @@ export interface PageLayout {
   anchors: Anchor[];
   badges: HeroBadge[];
   breadcrumb: BreadcrumbItem[];
+  /** How many of `sections` come before "Where it is". */
+  whereIndex: number;
 }
 
 export const CATEGORY_LABEL: Record<HeritageCategory, string> = {
@@ -154,6 +156,10 @@ export const CATEGORY_LABEL: Record<HeritageCategory, string> = {
   persons: "Person",
   guthis: "Guthi",
   rituals: "Ritual",
+  places: "Place",
+  traditions: "Tradition",
+  iconography: "Iconographic object",
+  events: "Historical event",
 };
 
 export const CATEGORY_PLURAL: Record<HeritageCategory, string> = {
@@ -163,6 +169,10 @@ export const CATEGORY_PLURAL: Record<HeritageCategory, string> = {
   persons: "People",
   guthis: "Guthis",
   rituals: "Rituals",
+  places: "Places",
+  traditions: "Traditions",
+  iconography: "Iconography",
+  events: "Events",
 };
 
 export const CONSERVATION_LABEL: Record<ConservationStatus, string> = {
@@ -180,6 +190,10 @@ const FACT_LABELS: Record<HeritageCategory, { period: string; origin: string }> 
   persons: { period: "Lifespan", origin: "Birthplace" },
   guthis: { period: "Founded", origin: "Based in" },
   rituals: { period: "Observed", origin: "Place" },
+  places: { period: "Date", origin: "Within" },
+  traditions: { period: "Date", origin: "Place" },
+  iconography: { period: "Created", origin: "Location" },
+  events: { period: "Began", origin: "Place" },
 };
 
 const PEOPLE_TITLE: Partial<Record<HeritageCategory, string>> = {
@@ -188,14 +202,113 @@ const PEOPLE_TITLE: Partial<Record<HeritageCategory, string>> = {
   persons: "Connections",
   deities: "Connections",
   rituals: "People and groups",
+  places: "Connections",
+  traditions: "Connections",
+  events: "People and groups",
 };
 
-/** People and deities lead with narrative; everything else leads with the timeline. */
+/** A place, deity or tradition is read by what is connected to it, before where it is. */
+const CONNECTIONS_FIRST: ReadonlySet<HeritageCategory> = new Set(["places", "deities", "traditions"]);
+const AHEAD_OF_WHERE: ReadonlySet<SectionKey> = new Set(["overview", "related", "gallery"]);
+
+/**
+ * People and deities lead with narrative; everything else leads with the timeline.
+ * A festival's connections (where it is held, whom it honours) follow its dates.
+ */
 function sectionOrder(category: HeritageCategory): SectionKey[] {
-  if (category !== "persons" && category !== "deities") return DEFAULT_ORDER;
-  const order: SectionKey[] = DEFAULT_ORDER.filter((k) => k !== "history");
-  order.splice(order.indexOf("provenance"), 0, "history");
+  let order = DEFAULT_ORDER;
+  const move = (keys: SectionKey[], before: SectionKey) => {
+    order = order.filter((k) => !keys.includes(k));
+    order.splice(order.indexOf(before), 0, ...keys);
+  };
+  if (category === "persons" || category === "deities") move(["history"], "provenance");
+  if (category === "festivals") move(["related"], "gallery");
+  if (CONNECTIONS_FIRST.has(category)) {
+    move(["related", "gallery"], order.find((k) => k !== "overview")!);
+  }
   return order;
+}
+
+/**
+ * Message key for each English label this module produces (section titles,
+ * anchors, crumbs, category, condition and fact labels). The English text stays
+ * the data; a component looks its translation up with `layoutTextKey`.
+ */
+const LAYOUT_TEXT_KEYS: Readonly<Record<string, string>> = {
+  "Overview": "record.layout.overview",
+  "Recognition": "record.layout.recognition",
+  "Timeline": "record.layout.timeline",
+  "Gallery": "record.layout.gallery",
+  "Documentaries and talks": "record.layout.documentaries",
+  "3D and deep zoom": "record.layout.viewers",
+  "Then and now": "record.layout.thenAndNow",
+  "People connected": "record.layout.peopleConnected",
+  "Visitor reflections": "record.layout.reflections",
+  "Connections": "record.layout.connections",
+  "Explore themes": "record.layout.themes",
+  "History and significance": "record.layout.history",
+  "Sensitivity and context notes": "record.layout.sensitivity",
+  "Did you know": "record.layout.didYouKnow",
+  "Featured exhibition": "record.layout.exhibition",
+  "FAQ": "record.layout.faq",
+  "Catalogue record": "record.layout.catalogue",
+  "Sources and provenance": "record.layout.sourcesProvenance",
+  "Physical and conservation data": "record.layout.conservation",
+  "News and research": "record.layout.news",
+  "People and groups": "record.layout.peopleGroups",
+  "Provenance": "record.layout.provenance",
+  "Stories": "record.layout.stories",
+  "Details": "record.layout.details",
+  "Sources": "record.layout.sources",
+  "Where": "record.layout.where",
+  "Home": "record.layout.home",
+  "Monument": "record.layout.monument",
+  "Festival": "record.layout.festival",
+  "Deity": "record.layout.deity",
+  "Person": "record.layout.person",
+  "Guthi": "record.layout.guthi",
+  "Ritual": "record.layout.ritual",
+  "Monuments": "record.layout.monuments",
+  "Festivals": "record.layout.festivals",
+  "Deities": "record.layout.deities",
+  "People": "record.layout.people",
+  "Guthis": "record.layout.guthis",
+  "Rituals": "record.layout.rituals",
+  "Iconographic object": "record.layout.iconographicObject",
+  "Historical event": "record.layout.historicalEvent",
+  "Tradition": "record.layout.tradition",
+  "Places": "record.layout.places",
+  "Traditions": "record.layout.traditions",
+  "Iconography": "record.layout.iconography",
+  "Events": "record.layout.events",
+  "Within": "record.layout.within",
+  "Created": "record.layout.created",
+  "Began": "record.layout.began",
+  "Good condition": "record.layout.good",
+  "Fair condition": "record.layout.fair",
+  "At risk": "record.layout.atRisk",
+  "Under restoration": "record.layout.restoration",
+  "Lost": "record.layout.lost",
+  "Built": "record.layout.built",
+  "Location": "record.layout.location",
+  "When": "record.layout.when",
+  "Era": "record.layout.era",
+  "Principal shrine": "record.layout.principalShrine",
+  "Lifespan": "record.layout.lifespan",
+  "Birthplace": "record.layout.birthplace",
+  "Founded": "record.layout.founded",
+  "Based in": "record.layout.basedIn",
+  "Observed": "record.layout.observed",
+  "Place": "record.layout.place",
+  "Material": "record.layout.material",
+  "Date": "record.layout.date",
+  "Kind": "record.layout.kind",
+  "Source": "record.layout.source",
+};
+
+/** The message key for one of this module's English labels, or undefined for anything else (record data). */
+export function layoutTextKey(text: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(LAYOUT_TEXT_KEYS, text) ? LAYOUT_TEXT_KEYS[text] : undefined;
 }
 
 export function buildPageLayout(record: HeritageRecord): PageLayout {
@@ -231,5 +344,9 @@ export function buildPageLayout(record: HeritageRecord): PageLayout {
     ...(record.material ? [{ label: "Material", value: record.material }] : []),
   ].filter((f) => f.value);
 
-  return { facts, sections, anchors, badges, breadcrumb };
+  const ahead = CONNECTIONS_FIRST.has(record.category) ? AHEAD_OF_WHERE : new Set<SectionKey>(["overview"]);
+  const next = sections.findIndex((s) => !ahead.has(s.key));
+  const whereIndex = next < 0 ? sections.length : next;
+
+  return { facts, sections, anchors, badges, breadcrumb, whereIndex };
 }

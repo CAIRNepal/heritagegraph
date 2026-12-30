@@ -1,12 +1,17 @@
+import { N } from "@/components/N";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { HgIcon } from "@/components/hg-icon";
+import { CategoryCellSr, CountryName, TLabelled } from "@/components/landing/LocalizedBits";
+import { T } from "@/components/T";
 import { CatalogUnavailableError } from "@/lib/catalog-api";
 import { CATEGORY_ICON } from "@/lib/category-icons";
 import { CATEGORIES, exploreCountryHref } from "@/lib/config";
 import { countryName } from "@/lib/countries";
 import type { HeritageCategory } from "@/lib/heritage-record";
+import { statColumns } from "@/lib/stat-columns";
+import { cn } from "@/lib/utils";
 import type { CountryTotal } from "@/lib/record-source";
 import { recordSource } from "@/lib/record-source-instance";
 
@@ -27,20 +32,23 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
   if (countries.length === 0) return null;
   const total = countries.reduce((sum, c) => sum + c.count, 0);
   const several = countries.length > 1;
-
   return (
     <section aria-labelledby="country-stats-h" className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b pb-4">
         <h2 id="country-stats-h" className="text-2xl md:text-3xl">
-          Heritage by country
+          <T k="home.countries.heading" />
         </h2>
-        <p className="text-sm text-muted-foreground">Published records, by the country they belong to.</p>
+        <p className="text-sm text-muted-foreground">
+          <T k="home.countries.subtitle" />
+        </p>
       </div>
 
       <ul>
         {countries.map((c) => {
           const name = countryName(c.code);
           const pct = share(c.count, total);
+          // A country's breakdown lists only what it holds.
+          const shown = CATEGORIES.filter((x) => (c.categories[x.slug as HeritageCategory] ?? 0) > 0);
           return (
             <li
               key={c.code}
@@ -51,7 +59,7 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
                   href={exploreCountryHref(c.code)}
                   className="group inline-flex w-fit items-baseline gap-2 font-serif text-4xl font-semibold leading-none hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-5xl"
                 >
-                  {name}
+                  <CountryName code={c.code} />
                   <ArrowRight
                     className="size-5 shrink-0 -translate-x-1 opacity-0 transition duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                     aria-hidden
@@ -63,9 +71,13 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
                     {c.code}
                   </abbr>
                   <span>
-                    <span className="font-medium tabular-nums text-foreground">{c.count.toLocaleString("en-US")}</span>{" "}
-                    published {c.count === 1 ? "record" : "records"}
-                    {several ? <>, {pct.toLocaleString("en-US")}% of the catalogue</> : null}
+                    <span className="font-medium tabular-nums text-foreground"><N value={c.count} /></span>{" "}
+                    <T k="home.countries.recordsLabel" values={{ count: c.count }} />
+                    {several ? (
+                      <>
+                        , <T k="home.countries.share" values={{ pct }} />
+                      </>
+                    ) : null}
                   </span>
                 </p>
 
@@ -76,44 +88,41 @@ export function CountryStatsView({ countries }: CountryStatsViewProps) {
                 ) : null}
               </div>
 
-              <ul
-                aria-label={`${name} by category`}
-                className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 xl:grid-cols-6"
+              <TLabelled
+                as="ul"
+                labelKey="home.countries.byCategory"
+                values={{ name }}
+                className="flex flex-wrap gap-px border bg-border"
               >
-                {CATEGORIES.map(({ slug, label }) => {
-                  const n = c.categories[slug as HeritageCategory] ?? 0;
-                  const body = (
-                    <>
+                {shown.map(({ slug, labelKey }) => (
+                  <li
+                    key={slug}
+                    className={cn(
+                      "min-w-0 grow basis-[calc(50%-1px)] bg-background sm:basis-[calc(33.333%-1px)]",
+                      statColumns(shown.length, "xl"),
+                    )}
+                  >
+                    <Link
+                      href={exploreCountryHref(c.code, slug)}
+                      className="group flex h-full flex-col gap-4 p-4 transition-colors hover:bg-surface-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    >
                       <span className="flex items-center gap-2 text-muted-foreground group-hover:text-foreground">
-                        <HgIcon
-                          name={CATEGORY_ICON[slug as HeritageCategory]}
-                          size={18}
-                          className={n > 0 ? "shrink-0 text-primary" : "shrink-0 opacity-50"}
-                        />
-                        <span className="label-caps">{label}</span>
+                        <HgIcon name={CATEGORY_ICON[slug as HeritageCategory]} size={18} className="shrink-0 text-primary" />
+                        <span className="label-caps">
+                          <T k={labelKey} />
+                        </span>
                       </span>
-                      <span className={n > 0 ? "font-serif text-3xl font-semibold tabular-nums leading-none" : "font-serif text-3xl font-semibold leading-none text-muted-foreground/60"}>
-                        {n > 0 ? n.toLocaleString("en-US") : "0"}
-                        <span className="sr-only"> {label.toLowerCase()} in {name}</span>
+                      <span className="font-serif text-3xl font-semibold tabular-nums leading-none">
+                        <N value={c.categories[slug as HeritageCategory] ?? 0} />
+                        <span className="sr-only">
+                          {" "}
+                          <CategoryCellSr slug={slug} code={c.code} />
+                        </span>
                       </span>
-                    </>
-                  );
-                  return (
-                    <li key={slug} className="bg-background">
-                      {n > 0 ? (
-                        <Link
-                          href={exploreCountryHref(c.code, slug)}
-                          className="group flex h-full flex-col gap-4 p-4 transition-colors hover:bg-surface-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                        >
-                          {body}
-                        </Link>
-                      ) : (
-                        <div className="flex h-full flex-col gap-4 p-4">{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                    </Link>
+                  </li>
+                ))}
+              </TLabelled>
             </li>
           );
         })}

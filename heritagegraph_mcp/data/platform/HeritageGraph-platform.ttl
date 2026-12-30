@@ -389,12 +389,15 @@ hg:accessProtocol a owl:ObjectProperty ;
     rdfs:subPropertyOf dcterms:accessRights ;
     skos:definition "Cultural access protocol for the thing or its record (e.g. restricted to initiates, secret or sacred, seasonal), set with the community concerned; a subproperty of dcterms:accessRights. Data under a restriction should not be published."@en .
 
-hg:architecturalStructures a owl:ObjectProperty ;
-    rdfs:label "architectural structures"@en ;
-    schema:domainIncludes hg:HistoricalEvent ;
-    schema:rangeIncludes hg:ArchitecturalStructure ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
-    skos:definition "Heritage structures affected by or present during this historical event"@en .
+hg:acted_on_behalf_of a owl:ObjectProperty ;
+    rdfs:label "Acts on behalf of"@en ;
+    owl:equivalentProperty prov:actedOnBehalfOf ;
+    skos:note "The platform's relation code for the acted_on_behalf_of slot; data may use it or http://www.w3.org/ns/prov#actedOnBehalfOf, so query both."@en .
+
+hg:architectural_structures a owl:ObjectProperty ;
+    rdfs:label "Structures involved"@en ;
+    owl:equivalentProperty hg:architecturalStructures ;
+    skos:note "The platform's relation code for the architectural_structures slot; data may use it or https://cair-nepal.org/heritagegraph/architecturalStructures, so query both."@en .
 
 hg:archival_location a owl:DatatypeProperty ;
     rdfs:label "archival location"@en ;
@@ -432,11 +435,20 @@ hg:asserts_about_event a owl:ObjectProperty ;
     schema:rangeIncludes hg:RitualEvent ;
     skos:definition "Event that is the subject of this assertion"@en .
 
-hg:assessesCandidate a owl:ObjectProperty ;
-    rdfs:label "assesses candidate"@en ;
-    schema:domainIncludes hg:RitualAssessment ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    skos:definition "Candidate being assessed."@en .
+hg:assesses_candidate a owl:ObjectProperty ;
+    rdfs:label "Assesses"@en ;
+    owl:equivalentProperty hg:assessesCandidate ;
+    skos:note "The platform's relation code for the assesses_candidate slot; data may use it or https://cair-nepal.org/heritagegraph/assessesCandidate, so query both."@en .
+
+hg:assigned_equivalent a owl:ObjectProperty ;
+    rdfs:label "Identified as equivalent to"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P141_assigned> ;
+    skos:note "The platform's relation code for the assigned_equivalent slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P141_assigned, so query both."@en .
+
+hg:assigned_to_deity a owl:ObjectProperty ;
+    rdfs:label "Claim about"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P140_assigned_attribute_to> ;
+    skos:note "The platform's relation code for the assigned_to_deity slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P140_assigned_attribute_to, so query both."@en .
 
 hg:assumesRole a owl:ObjectProperty ;
     rdfs:label "assumes role"@en ;
@@ -445,17 +457,31 @@ hg:assumesRole a owl:ObjectProperty ;
     rdfs:subPropertyOf hg:tenureOffice ;
     skos:definition "KumariRole held during this tenure."@en .
 
-hg:birthTimespan a owl:ObjectProperty ;
-    rdfs:label "birth timespan"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    skos:definition "Person's birth timespan (shortcut for crm:P98i_was_born / crm:P4_has_time-span)"@en .
+hg:birth_timespan a owl:ObjectProperty ;
+    rdfs:label "Born during"@en ;
+    owl:equivalentProperty hg:birthTimespan ;
+    skos:note "The platform's relation code for the birth_timespan slot; data may use it or https://cair-nepal.org/heritagegraph/birthTimespan, so query both."@en .
+
+hg:bounds_tenure a owl:ObjectProperty ;
+    rdfs:label "Begins or ends tenure"@en ;
+    owl:equivalentProperty hg:boundsTenure ;
+    skos:note "The platform's relation code for the bounds_tenure slot; data may use it or https://cair-nepal.org/heritagegraph/boundsTenure, so query both."@en .
 
 hg:calendarSystem a owl:ObjectProperty ;
     rdfs:label "has calendar system"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
     schema:rangeIncludes hg:CalendarSystem ;
     skos:definition "Calendar system used for date representation"@en .
+
+hg:carried_out_activity a owl:ObjectProperty ;
+    rdfs:label "Performed"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P14i_performed> ;
+    skos:note "The platform's relation code for the carried_out_activity slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P14i_performed, so query both."@en .
+
+hg:carried_out_by a owl:ObjectProperty ;
+    rdfs:label "Carried out by"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P14_carried_out_by> ;
+    skos:note "The platform's relation code for the carried_out_by slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P14_carried_out_by, so query both."@en .
 
 hg:commissioned_by a owl:ObjectProperty ;
     rdfs:label "Commissioned by"@en ;
@@ -470,12 +496,10 @@ hg:concernsEndowment a owl:ObjectProperty ;
     schema:rangeIncludes hg:Endowment ;
     skos:definition "Endowment founded, augmented, nationalised or alienated by this event."@en .
 
-hg:confersRole a owl:ObjectProperty ;
-    rdfs:label "confers role"@en ;
-    schema:domainIncludes hg:KumariEnthronementEvent,
-        hg:KumariSelectionEvent ;
-    schema:rangeIncludes hg:KumariRole ;
-    skos:definition "KumariRole conferred by this selection or enthronement event."@en .
+hg:confers_role a owl:ObjectProperty ;
+    rdfs:label "Confers the role"@en ;
+    owl:equivalentProperty hg:confersRole ;
+    skos:note "The platform's relation code for the confers_role slot; data may use it or https://cair-nepal.org/heritagegraph/confersRole, so query both."@en .
 
 hg:confidenceMethod a owl:ObjectProperty ;
     rdfs:label "confidence method"@en ;
@@ -489,11 +513,20 @@ hg:confidenceScore a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:decimal ;
     skos:definition "Degree of belief, between 0 and 1, that the asserted value is correct: 1 = certain, 0.5 = undecided, 0 = believed false. The assessor is either the agent the assertion is attributed to (prov:wasAttributedTo) or the activity that generated the assertion (prov:wasGeneratedBy), e.g. an extraction that codes how firmly the source states the claim; confidence_method says which, and by what rubric. Scores are comparable only when they share an assessor or a method."@en .
 
-hg:consecratedByEvent a owl:ObjectProperty ;
-    rdfs:label "consecrated by event"@en ;
-    schema:domainIncludes hg:Murti ;
-    schema:rangeIncludes hg:Consecration ;
-    skos:definition "Consecration event that activated this murti"@en .
+hg:consecrated_by_event a owl:ObjectProperty ;
+    rdfs:label "Consecrated by"@en ;
+    owl:equivalentProperty hg:consecratedByEvent ;
+    skos:note "The platform's relation code for the consecrated_by_event slot; data may use it or https://cair-nepal.org/heritagegraph/consecratedByEvent, so query both."@en .
+
+hg:consecrated_object a owl:ObjectProperty ;
+    rdfs:label "Consecrates"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P16_used_specific_object> ;
+    skos:note "The platform's relation code for the consecrated_object slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P16_used_specific_object, so query both."@en .
+
+hg:contains_structure a owl:ObjectProperty ;
+    rdfs:label "Contains"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P53i_is_former_or_current_location_of> ;
+    skos:note "The platform's relation code for the contains_structure slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P53i_is_former_or_current_location_of, so query both."@en .
 
 hg:custodianType a owl:DatatypeProperty ;
     rdfs:label "custodian type"@en ;
@@ -508,19 +541,6 @@ hg:custodyClosedBy a owl:ObjectProperty ;
     rdfs:subPropertyOf hg:tenureClosedBy ;
     skos:definition "Transfer of custody that ended the period."@en .
 
-hg:custodyHolder a owl:ObjectProperty ;
-    rdfs:label "custody holder"@en ;
-    schema:domainIncludes hg:CustodyPeriod ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    rdfs:subPropertyOf hg:tenureHolder ;
-    skos:definition "Actor (typically a Guthi) holding custody during the period."@en .
-
-hg:custodyObject a owl:ObjectProperty ;
-    rdfs:label "custody object"@en ;
-    schema:domainIncludes hg:CustodyPeriod ;
-    schema:rangeIncludes hg:AssertionSubject ;
-    skos:definition "Structure or object in custody during the period (any heritage structure, element or human-made object, e.g. a museum object)."@en .
-
 hg:custodyOpenedBy a owl:ObjectProperty ;
     rdfs:label "custody opened by"@en ;
     schema:domainIncludes hg:CustodyPeriod ;
@@ -528,11 +548,31 @@ hg:custodyOpenedBy a owl:ObjectProperty ;
     rdfs:subPropertyOf hg:tenureOpenedBy ;
     skos:definition "Transfer of custody that began the period."@en .
 
+hg:custody_holder a owl:ObjectProperty ;
+    rdfs:label "Held by"@en ;
+    owl:equivalentProperty hg:custodyHolder ;
+    skos:note "The platform's relation code for the custody_holder slot; data may use it or https://cair-nepal.org/heritagegraph/custodyHolder, so query both."@en .
+
+hg:custody_object a owl:ObjectProperty ;
+    rdfs:label "Custody of"@en ;
+    owl:equivalentProperty hg:custodyObject ;
+    skos:note "The platform's relation code for the custody_object slot; data may use it or https://cair-nepal.org/heritagegraph/custodyObject, so query both."@en .
+
 hg:dataQualityNote a owl:DatatypeProperty ;
     rdfs:label "data quality note"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Notes on data quality, completeness, or uncertainty"@en .
+
+hg:datacite_creator a owl:ObjectProperty ;
+    rdfs:label "Created by"@en ;
+    owl:equivalentProperty hg:sourceCreator ;
+    skos:note "The platform's relation code for the datacite_creator slot; data may use it or https://cair-nepal.org/heritagegraph/sourceCreator, so query both."@en .
+
+hg:datacite_publisher a owl:ObjectProperty ;
+    rdfs:label "Published by"@en ;
+    owl:equivalentProperty hg:sourcePublisher ;
+    skos:note "The platform's relation code for the datacite_publisher slot; data may use it or https://cair-nepal.org/heritagegraph/sourcePublisher, so query both."@en .
 
 hg:datePrecision a owl:ObjectProperty ;
     rdfs:label "has date precision"@en ;
@@ -540,11 +580,10 @@ hg:datePrecision a owl:ObjectProperty ;
     schema:rangeIncludes hg:DatePrecision ;
     skos:definition "The level of precision for a recorded date."@en .
 
-hg:deathTimespan a owl:ObjectProperty ;
-    rdfs:label "death timespan"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    skos:definition "Person's death timespan (shortcut for crm:P100i_died_in / crm:P4_has_time-span)"@en .
+hg:death_timespan a owl:ObjectProperty ;
+    rdfs:label "Died during"@en ;
+    owl:equivalentProperty hg:deathTimespan ;
+    skos:note "The platform's relation code for the death_timespan slot; data may use it or https://cair-nepal.org/heritagegraph/deathTimespan, so query both."@en .
 
 hg:dedicated_to a owl:ObjectProperty ;
     rdfs:label "Dedicated to"@en ;
@@ -552,31 +591,45 @@ hg:dedicated_to a owl:ObjectProperty ;
     schema:rangeIncludes hg:Deity ;
     skos:note "A relation code the platform publishes as-is; it has no slot of its own in the schema."@en .
 
-hg:destructionEvent a owl:ObjectProperty ;
-    rdfs:label "has destruction event"@en ;
-    schema:domainIncludes hg:ArchitecturalStructure ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E6_Destruction> ;
-    owl:inverseOf <http://www.cidoc-crm.org/cidoc-crm/P13_destroyed> ;
-    skos:definition "Event that destroyed this structure (if known)"@en .
+hg:depicts_deity a owl:ObjectProperty ;
+    rdfs:label "Depicts"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P62_depicts> ;
+    skos:note "The platform's relation code for the depicts_deity slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P62_depicts, so query both."@en .
 
-hg:dutyFor a owl:ObjectProperty ;
-    rdfs:label "duty for"@en ;
-    schema:domainIncludes hg:HereditaryRoleTenure ;
-    schema:rangeIncludes hg:RitualEvent ;
-    skos:definition "Ritual or festival the hereditary duty serves."@en .
+hg:destroyed a owl:ObjectProperty ;
+    rdfs:label "Destroyed"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P13_destroyed> ;
+    skos:note "The platform's relation code for the destroyed slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P13_destroyed, so query both."@en .
 
-hg:embodiedDeity a owl:ObjectProperty ;
-    rdfs:label "embodied deity"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
-        hg:KumariTenure ;
-    schema:rangeIncludes hg:Deity ;
-    skos:definition "Deity role embodied by participant"@en .
+hg:destruction_event a owl:ObjectProperty ;
+    rdfs:label "Destroyed by"@en ;
+    owl:equivalentProperty hg:destructionEvent ;
+    skos:note "The platform's relation code for the destruction_event slot; data may use it or https://cair-nepal.org/heritagegraph/destructionEvent, so query both."@en .
 
-hg:endPlace a owl:ObjectProperty ;
-    rdfs:label "end place"@en ;
-    schema:domainIncludes hg:RitualEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
-    skos:definition "Ending location of movement ritual"@en .
+hg:documented_in_source a owl:ObjectProperty ;
+    rdfs:label "Documented in"@en ;
+    owl:equivalentProperty hg:mentionedInSource ;
+    skos:note "The platform's relation code for the documented_in_source slot; data may use it or https://cair-nepal.org/heritagegraph/mentionedInSource, so query both."@en .
+
+hg:duty_for a owl:ObjectProperty ;
+    rdfs:label "Duty for"@en ;
+    owl:equivalentProperty hg:dutyFor ;
+    skos:note "The platform's relation code for the duty_for slot; data may use it or https://cair-nepal.org/heritagegraph/dutyFor, so query both."@en .
+
+hg:embodied_deity a owl:ObjectProperty ;
+    rdfs:label "Embodies"@en ;
+    owl:equivalentProperty hg:embodiedDeity ;
+    skos:note "The platform's relation code for the embodied_deity slot; data may use it or https://cair-nepal.org/heritagegraph/embodiedDeity, so query both."@en .
+
+hg:end_place a owl:ObjectProperty ;
+    rdfs:label "Ends at"@en ;
+    owl:equivalentProperty hg:endPlace ;
+    skos:note "The platform's relation code for the end_place slot; data may use it or https://cair-nepal.org/heritagegraph/endPlace, so query both."@en .
+
+hg:ended_tenure_of a owl:ObjectProperty ;
+    rdfs:label "Ended the tenure"@en ;
+    owl:equivalentProperty hg:endedTenureOf ;
+    skos:note "The platform's relation code for the ended_tenure_of slot; data may use it or https://cair-nepal.org/heritagegraph/endedTenureOf, so query both."@en .
 
 hg:endowedLand a owl:ObjectProperty ;
     rdfs:label "endowed land"@en ;
@@ -584,38 +637,51 @@ hg:endowedLand a owl:ObjectProperty ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
     skos:definition "Land (plots, fields) dedicated to the endowment."@en .
 
-hg:endowmentDonor a owl:ObjectProperty ;
-    rdfs:label "endowment donor"@en ;
-    schema:domainIncludes hg:EndowmentEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P23_transferred_title_from> ;
-    skos:definition "Person or group who gave the property (the donor in a founding or augmentation)."@en .
-
 hg:endowmentEventType a owl:ObjectProperty ;
     rdfs:label "has endowment event type"@en ;
     schema:domainIncludes hg:EndowmentEvent ;
     schema:rangeIncludes hg:EndowmentEventType ;
     skos:definition "Kind of endowment event (founding, augmentation, nationalisation, alienation)."@en .
 
-hg:endowmentRecipient a owl:ObjectProperty ;
-    rdfs:label "endowment recipient"@en ;
-    schema:domainIncludes hg:EndowmentEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P22_transferred_title_to> ;
-    skos:definition "Guthi or state body that received the property (e.g. the Guthi Sansthan in a nationalisation)."@en .
+hg:endowment_donor a owl:ObjectProperty ;
+    rdfs:label "Donated by"@en ;
+    owl:equivalentProperty hg:endowmentDonor ;
+    skos:note "The platform's relation code for the endowment_donor slot; data may use it or https://cair-nepal.org/heritagegraph/endowmentDonor, so query both."@en .
 
-hg:enthronedPerson a owl:ObjectProperty ;
-    rdfs:label "enthroned person"@en ;
-    schema:domainIncludes hg:KumariEnthronementEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    skos:definition "Girl enthroned as Kumari by this enthronement event."@en .
+hg:endowment_holder a owl:ObjectProperty ;
+    rdfs:label "Endowment held by"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P105_right_held_by> ;
+    skos:note "The platform's relation code for the endowment_holder slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P105_right_held_by, so query both."@en .
 
-hg:enthronedThrough a owl:ObjectProperty ;
-    rdfs:label "enthroned through"@en ;
-    schema:domainIncludes hg:KumariTenure ;
-    schema:rangeIncludes hg:KumariEnthronementEvent ;
-    rdfs:subPropertyOf hg:tenureOpenedBy ;
-    skos:definition "Enthronement event that activated this tenure."@en .
+hg:endowment_recipient a owl:ObjectProperty ;
+    rdfs:label "Received by"@en ;
+    owl:equivalentProperty hg:endowmentRecipient ;
+    skos:note "The platform's relation code for the endowment_recipient slot; data may use it or https://cair-nepal.org/heritagegraph/endowmentRecipient, so query both."@en .
+
+hg:enshrined_deity a owl:ObjectProperty ;
+    rdfs:label "Enshrines"@en ;
+    owl:equivalentProperty hg:enshrinedDeity ;
+    skos:note "The platform's relation code for the enshrined_deity slot; data may use it or https://cair-nepal.org/heritagegraph/enshrinedDeity, so query both."@en .
+
+hg:enshrined_in_structure a owl:ObjectProperty ;
+    rdfs:label "Enshrined in"@en ;
+    owl:equivalentProperty hg:enshrinedInStructure ;
+    skos:note "The platform's relation code for the enshrined_in_structure slot; data may use it or https://cair-nepal.org/heritagegraph/enshrinedInStructure, so query both."@en .
+
+hg:enshrines_deity_through_event a owl:ObjectProperty ;
+    rdfs:label "Deity installed by"@en ;
+    owl:equivalentProperty hg:enshrinesDeityThroughEvent ;
+    skos:note "The platform's relation code for the enshrines_deity_through_event slot; data may use it or https://cair-nepal.org/heritagegraph/enshrinesDeityThroughEvent, so query both."@en .
+
+hg:enthroned_person a owl:ObjectProperty ;
+    rdfs:label "Enthrones"@en ;
+    owl:equivalentProperty hg:enthronedPerson ;
+    skos:note "The platform's relation code for the enthroned_person slot; data may use it or https://cair-nepal.org/heritagegraph/enthronedPerson, so query both."@en .
+
+hg:enthroned_through a owl:ObjectProperty ;
+    rdfs:label "Enthroned through"@en ;
+    owl:equivalentProperty hg:enthronedThrough ;
+    skos:note "The platform's relation code for the enthroned_through slot; data may use it or https://cair-nepal.org/heritagegraph/enthronedThrough, so query both."@en .
 
 hg:entity_category a owl:ObjectProperty ;
     rdfs:label "category"@en ;
@@ -641,6 +707,11 @@ hg:expertiseArea a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Areas of expertise (e.g., Licchavi inscriptions, Sanskrit epigraphy, Newari archaeology)"@en .
 
+hg:generated a owl:ObjectProperty ;
+    rdfs:label "Produced"@en ;
+    owl:equivalentProperty prov:generated ;
+    skos:note "The platform's relation code for the generated slot; data may use it or http://www.w3.org/ns/prov#generated, so query both."@en .
+
 hg:guthiType a owl:ObjectProperty ;
     rdfs:label "has guthi type"@en ;
     schema:domainIncludes hg:Guthi ;
@@ -648,13 +719,10 @@ hg:guthiType a owl:ObjectProperty ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
     skos:definition "Type of Guthi (Si, Jatra, Temple)"@en .
 
-hg:hadParticipant a owl:ObjectProperty ;
-    rdfs:label "had participant"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
-        hg:KumariTenure,
-        hg:RitualEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Actor(s) participating in this period, situation or ritual without carrying it out (e.g. the Kumari in a chariot procession). The holder of a tenure is given with tenure_holder."@en .
+hg:had_participant a owl:ObjectProperty ;
+    rdfs:label "Participants"@en ;
+    owl:equivalentProperty hg:hadParticipant ;
+    skos:note "The platform's relation code for the had_participant slot; data may use it or https://cair-nepal.org/heritagegraph/hadParticipant, so query both."@en .
 
 hg:hasArchitecturalStyle a owl:ObjectProperty ;
     rdfs:label "has architectural style"@en ;
@@ -671,11 +739,25 @@ hg:hasConditionType a owl:ObjectProperty ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
     skos:definition "Categorization of the condition state"@en .
 
-hg:hasCriterion a owl:ObjectProperty ;
-    rdfs:label "has criterion"@en ;
-    schema:domainIncludes hg:KumariSelectionEvent ;
-    schema:rangeIncludes hg:SelectionCriterion ;
-    skos:definition "Eligibility criterion applied in this selection."@en .
+hg:has_assertion a owl:ObjectProperty ;
+    rdfs:label "Claims"@en ;
+    owl:equivalentProperty hg:hasAssertion ;
+    skos:note "The platform's relation code for the has_assertion slot; data may use it or https://cair-nepal.org/heritagegraph/hasAssertion, so query both."@en .
+
+hg:has_component a owl:ObjectProperty ;
+    rdfs:label "Made up of"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P46_is_composed_of> ;
+    skos:note "The platform's relation code for the has_component slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P46_is_composed_of, so query both."@en .
+
+hg:has_condition_assessment a owl:ObjectProperty ;
+    rdfs:label "Condition assessments"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P34i_was_assessed_by> ;
+    skos:note "The platform's relation code for the has_condition_assessment slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P34i_was_assessed_by, so query both."@en .
+
+hg:has_criterion a owl:ObjectProperty ;
+    rdfs:label "Criterion applied"@en ;
+    owl:equivalentProperty hg:hasCriterion ;
+    skos:note "The platform's relation code for the has_criterion slot; data may use it or https://cair-nepal.org/heritagegraph/hasCriterion, so query both."@en .
 
 hg:has_current_location a owl:ObjectProperty ;
     rdfs:label "Located at"@en ;
@@ -683,6 +765,16 @@ hg:has_current_location a owl:ObjectProperty ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
     owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P55_has_current_location> ;
     skos:note "The platform's relation code for the has_current_location slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P55_has_current_location, so query both."@en .
+
+hg:has_custody_event a owl:ObjectProperty ;
+    rdfs:label "Custody transfers"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P30i_custody_transferred_through> ;
+    skos:note "The platform's relation code for the has_custody_event slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P30i_custody_transferred_through, so query both."@en .
+
+hg:has_membership a owl:ObjectProperty ;
+    rdfs:label "Members"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P107_has_current_or_former_member> ;
+    skos:note "The platform's relation code for the has_membership slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P107_has_current_or_former_member, so query both."@en .
 
 hg:has_provenance_assertion a owl:ObjectProperty ;
     rdfs:label "has provenance assertion"@en ;
@@ -706,17 +798,36 @@ hg:has_retirement_event a owl:ObjectProperty ;
     owl:inverseOf hg:endedTenureOf ;
     skos:definition "Retirement event that ended this Living Goddess tenure"@en .
 
-hg:hypothesizedLocation a owl:ObjectProperty ;
-    rdfs:label "hypothesized location"@en ;
-    schema:domainIncludes hg:ArchitecturalStructure ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
-    skos:definition "Possible locations if the structure is lost"@en .
+hg:has_timespan a owl:ObjectProperty ;
+    rdfs:label "Dated to"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P4_has_time-span> ;
+    skos:note "The platform's relation code for the has_timespan slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P4_has_time-span, so query both."@en .
+
+hg:holds_custody_of a owl:ObjectProperty ;
+    rdfs:label "Custodian of"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P50i_is_current_keeper_of> ;
+    skos:note "The platform's relation code for the holds_custody_of slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P50i_is_current_keeper_of, so query both."@en .
+
+hg:hypothesized_location a owl:ObjectProperty ;
+    rdfs:label "Possibly located at"@en ;
+    owl:equivalentProperty hg:hypothesizedLocation ;
+    skos:note "The platform's relation code for the hypothesized_location slot; data may use it or https://cair-nepal.org/heritagegraph/hypothesizedLocation, so query both."@en .
 
 hg:identifierScheme a owl:DatatypeProperty ;
     rdfs:label "datacite identifier type"@en ;
     schema:domainIncludes hg:DataSource ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Type of identifier (DOI, ISBN, Handle, LocalArchiveID)"@en .
+
+hg:includes_ritual_event a owl:ObjectProperty ;
+    rdfs:label "Includes the ritual"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P9_consists_of> ;
+    skos:note "The platform's relation code for the includes_ritual_event slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P9_consists_of, so query both."@en .
+
+hg:initiated_tenure a owl:ObjectProperty ;
+    rdfs:label "Led to the tenure"@en ;
+    owl:equivalentProperty hg:initiatedTenure ;
+    skos:note "The platform's relation code for the initiated_tenure slot; data may use it or https://cair-nepal.org/heritagegraph/initiatedTenure, so query both."@en .
 
 hg:institutionalAffiliation a owl:DatatypeProperty ;
     rdfs:label "institutional affiliation"@en ;
@@ -731,13 +842,6 @@ hg:invokes_deity a owl:ObjectProperty ;
     owl:equivalentProperty hg:invokesDeity ;
     skos:note "The platform's relation code for the invokes_deity slot; data may use it or https://cair-nepal.org/heritagegraph/invokesDeity, so query both."@en .
 
-hg:isAboutDeity a owl:ObjectProperty ;
-    rdfs:label "is about deity"@en ;
-    schema:domainIncludes hg:Murti ;
-    schema:rangeIncludes hg:Deity ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P62_depicts> ;
-    skos:definition "Deity represented and ritually associated with the Murti"@en .
-
 hg:isCriticalForFestival a owl:DatatypeProperty ;
     rdfs:label "is critical for festival"@en ;
     schema:domainIncludes hg:KumariSelectionEvent,
@@ -745,11 +849,15 @@ hg:isCriticalForFestival a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:boolean ;
     skos:definition "Whether this ritual is essential for the festival's completion"@en .
 
-hg:isPrimaryForTradition a owl:ObjectProperty ;
-    rdfs:label "is primary for tradition"@en ;
-    schema:domainIncludes hg:CalendarSystem ;
-    schema:rangeIncludes hg:ReligiousTradition ;
-    skos:definition "Religious tradition(s) that use this calendar system for their rites. Calendars are not divided by religion in Nepal: Nepal Sambat is the era of the Newar ritual calendar, used by Newar Hindus and Buddhists alike, and Bikram Sambat is the official civil era"@en .
+hg:is_about a owl:ObjectProperty ;
+    rdfs:label "About"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P129_is_about> ;
+    skos:note "The platform's relation code for the is_about slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P129_is_about, so query both."@en .
+
+hg:is_about_deity a owl:ObjectProperty ;
+    rdfs:label "Represents"@en ;
+    owl:equivalentProperty hg:isAboutDeity ;
+    skos:note "The platform's relation code for the is_about_deity slot; data may use it or https://cair-nepal.org/heritagegraph/isAboutDeity, so query both."@en .
 
 hg:is_about_entity a owl:ObjectProperty ;
     rdfs:label "is about entity"@en ;
@@ -768,12 +876,32 @@ hg:is_component_of a owl:ObjectProperty ;
     owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P46i_forms_part_of> ;
     skos:note "The platform's relation code for the is_component_of slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P46i_forms_part_of, so query both."@en .
 
+hg:is_depicted_in a owl:ObjectProperty ;
+    rdfs:label "Depicted in"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P62i_is_depicted_by> ;
+    skos:note "The platform's relation code for the is_depicted_in slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P62i_is_depicted_by, so query both."@en .
+
+hg:is_enshrined_through_event a owl:ObjectProperty ;
+    rdfs:label "Enshrined through"@en ;
+    owl:equivalentProperty hg:isEnshrinedThroughEvent ;
+    skos:note "The platform's relation code for the is_enshrined_through_event slot; data may use it or https://cair-nepal.org/heritagegraph/isEnshrinedThroughEvent, so query both."@en .
+
+hg:is_invoked_in_ritual a owl:ObjectProperty ;
+    rdfs:label "Invoked in"@en ;
+    owl:equivalentProperty hg:isInvokedInRitual ;
+    skos:note "The platform's relation code for the is_invoked_in_ritual slot; data may use it or https://cair-nepal.org/heritagegraph/isInvokedInRitual, so query both."@en .
+
 hg:is_part_of_festival a owl:ObjectProperty ;
     rdfs:label "Part of festival"@en ;
     schema:domainIncludes hg:Festival ;
     schema:rangeIncludes hg:Festival ;
     owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P9i_forms_part_of> ;
     skos:note "The platform's relation code for the is_part_of_festival slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P9i_forms_part_of, so query both."@en .
+
+hg:is_primary_for_tradition a owl:ObjectProperty ;
+    rdfs:label "Calendar used by"@en ;
+    owl:equivalentProperty hg:isPrimaryForTradition ;
+    skos:note "The platform's relation code for the is_primary_for_tradition slot; data may use it or https://cair-nepal.org/heritagegraph/isPrimaryForTradition, so query both."@en .
 
 hg:lastKnownExistenceDate a owl:DatatypeProperty ;
     rdfs:label "last known existence date"@en ;
@@ -793,63 +921,65 @@ hg:lunarDateTithi a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Lunar day (tithi) by which the practice is timed, in free text (e.g. 'Bhadra Shukla Chaturdashi')."@en .
 
-hg:makesDeityPresent a owl:ObjectProperty ;
-    rdfs:label "makes deity present"@en ;
-    schema:domainIncludes hg:Consecration ;
-    schema:rangeIncludes hg:Deity ;
-    skos:definition "Deity made present through consecration"@en .
+hg:makes_deity_present a owl:ObjectProperty ;
+    rdfs:label "Makes present"@en ;
+    owl:equivalentProperty hg:makesDeityPresent ;
+    skos:note "The platform's relation code for the makes_deity_present slot; data may use it or https://cair-nepal.org/heritagegraph/makesDeityPresent, so query both."@en .
 
-hg:managedByGuthi a owl:ObjectProperty ;
-    rdfs:label "managed by guthi"@en ;
-    schema:domainIncludes hg:ArchitecturalStructure,
-        hg:RitualEvent ;
-    schema:rangeIncludes hg:Guthi ;
-    skos:definition "Guthi organization managing this structure or ritual"@en .
+hg:managed_by_guthi a owl:ObjectProperty ;
+    rdfs:label "Managed by"@en ;
+    owl:equivalentProperty hg:managedByGuthi ;
+    skos:note "The platform's relation code for the managed_by_guthi slot; data may use it or https://cair-nepal.org/heritagegraph/managedByGuthi, so query both."@en .
 
-hg:mandatedBy a owl:ObjectProperty ;
-    rdfs:label "mandated by"@en ;
-    schema:domainIncludes hg:HereditaryRoleTenure ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
-    skos:definition "Guthi or state body that mandates (and usually funds) the hereditary duty."@en .
+hg:mandated_by a owl:ObjectProperty ;
+    rdfs:label "Mandated by"@en ;
+    owl:equivalentProperty hg:mandatedBy ;
+    skos:note "The platform's relation code for the mandated_by slot; data may use it or https://cair-nepal.org/heritagegraph/mandatedBy, so query both."@en .
 
-hg:mentionedInSource a owl:ObjectProperty ;
-    rdfs:label "documented in source"@en ;
-    schema:domainIncludes hg:ArchitecturalStructure,
-        hg:SyncreticRelationship ;
-    schema:rangeIncludes hg:DataSource ;
-    skos:definition "Source(s) that mention/document this entity: the normative way to cite a source for a description of a heritage thing, event, actor or relationship. Distinct from was_derived_from, which is used only on assertions (I2 Belief) with was_attributed_to for the claimant. A source's own bibliographic data uses source_citation, datacite_creator, source_url and datacite_identifier. Entity-mention is not logical derivation."@en .
+hg:member_of_group a owl:ObjectProperty ;
+    rdfs:label "Member of"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P107i_is_current_or_former_member_of> ;
+    skos:note "The platform's relation code for the member_of_group slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P107i_is_current_or_former_member_of, so query both."@en .
 
-hg:partOfSelection a owl:ObjectProperty ;
-    rdfs:label "part of selection"@en ;
-    schema:domainIncludes hg:RitualAssessment ;
-    schema:rangeIncludes hg:KumariSelectionEvent ;
-    skos:definition "Selection event this assessment is part of."@en .
+hg:motivated_by a owl:ObjectProperty ;
+    rdfs:label "Prompted by"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P17_was_motivated_by> ;
+    skos:note "The platform's relation code for the motivated_by slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P17_was_motivated_by, so query both."@en .
 
-hg:participatesInRitual a owl:ObjectProperty ;
-    rdfs:label "participates in ritual"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object>,
-        hg:IconographicObject ;
-    schema:rangeIncludes hg:RitualEvent ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12i_was_present_at> ;
-    skos:definition "Rituals in which this structure participates"@en .
+hg:occurred_in_presence_of a owl:ObjectProperty ;
+    rdfs:label "In the presence of"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
+    skos:note "The platform's relation code for the occurred_in_presence_of slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of, so query both."@en .
 
-hg:performedByGroup a owl:ObjectProperty ;
-    rdfs:label "performed by group"@en ;
-    schema:domainIncludes hg:KumariRetirementEvent,
-        hg:KumariSelectionEvent,
-        hg:LivingGoddessRetirement,
-        hg:LivingGoddessSelection,
-        hg:RitualEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P14_carried_out_by> ;
-    skos:definition "Group (Guthi, caste) responsible for ritual"@en .
+hg:occurs_after a owl:ObjectProperty ;
+    rdfs:label "Follows"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P183i_starts_after_the_end_of> ;
+    skos:note "The platform's relation code for the occurs_after slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P183i_starts_after_the_end_of, so query both."@en .
 
-hg:performsRitual a owl:ObjectProperty ;
-    rdfs:label "performs ritual"@en ;
-    schema:domainIncludes hg:Guthi ;
-    schema:rangeIncludes hg:RitualEvent ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P14i_performed> ;
-    skos:definition "Rituals performed by this Guthi"@en .
+hg:occurs_before a owl:ObjectProperty ;
+    rdfs:label "Precedes"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P183_ends_before_the_start_of> ;
+    skos:note "The platform's relation code for the occurs_before slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P183_ends_before_the_start_of, so query both."@en .
+
+hg:part_of_selection a owl:ObjectProperty ;
+    rdfs:label "Part of the selection"@en ;
+    owl:equivalentProperty hg:partOfSelection ;
+    skos:note "The platform's relation code for the part_of_selection slot; data may use it or https://cair-nepal.org/heritagegraph/partOfSelection, so query both."@en .
+
+hg:participates_in_ritual a owl:ObjectProperty ;
+    rdfs:label "Takes part in the ritual"@en ;
+    owl:equivalentProperty hg:participatesInRitual ;
+    skos:note "The platform's relation code for the participates_in_ritual slot; data may use it or https://cair-nepal.org/heritagegraph/participatesInRitual, so query both."@en .
+
+hg:performed_by_group a owl:ObjectProperty ;
+    rdfs:label "Performed by"@en ;
+    owl:equivalentProperty hg:performedByGroup ;
+    skos:note "The platform's relation code for the performed_by_group slot; data may use it or https://cair-nepal.org/heritagegraph/performedByGroup, so query both."@en .
+
+hg:performs_ritual a owl:ObjectProperty ;
+    rdfs:label "Performs"@en ;
+    owl:equivalentProperty hg:performsRitual ;
+    skos:note "The platform's relation code for the performs_ritual slot; data may use it or https://cair-nepal.org/heritagegraph/performsRitual, so query both."@en .
 
 hg:persistentIdentifier a owl:DatatypeProperty ;
     rdfs:label "datacite identifier"@en ;
@@ -867,6 +997,11 @@ hg:platform-vocabulary a owl:Ontology ;
     dcterms:description "The classes and properties the HeritageGraph platform publishes, at the IRIs its data uses." ;
     dcterms:source <https://github.com/CAIRNepal/heritagegraph/blob/main/ontology/HeritageGraph.yaml> ;
     owl:versionInfo "1.3.0" .
+
+hg:produced_object a owl:ObjectProperty ;
+    rdfs:label "Produced"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P108_has_produced> ;
+    skos:note "The platform's relation code for the produced_object slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P108_has_produced, so query both."@en .
 
 hg:propositionLiteralValue a owl:DatatypeProperty ;
     rdfs:label "proposition object literal"@en ;
@@ -892,11 +1027,10 @@ hg:propositionSubject a owl:ObjectProperty ;
     schema:rangeIncludes hg:AssertionSubject ;
     skos:definition "Entity the proposition is about (plays the role of rdf:subject)."@en .
 
-hg:publicationTimespan a owl:ObjectProperty ;
-    rdfs:label "publication timespan"@en ;
-    schema:domainIncludes hg:DataSource ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
-    skos:definition "When source was published"@en .
+hg:publication_timespan a owl:ObjectProperty ;
+    rdfs:label "Published during"@en ;
+    owl:equivalentProperty hg:publicationTimespan ;
+    skos:note "The platform's relation code for the publication_timespan slot; data may use it or https://cair-nepal.org/heritagegraph/publicationTimespan, so query both."@en .
 
 hg:reconciliationStatus a owl:DatatypeProperty ;
     rdfs:label "reconciliation status"@en ;
@@ -916,18 +1050,21 @@ hg:recurrencePattern a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "How the practice this occurrence belongs to recurs (e.g. annual, monthly), in free text. It describes the practice, not the occurrence: each occurrence is its own RitualEvent with its own time-span."@en .
 
-hg:residenceStructure a owl:ObjectProperty ;
-    rdfs:label "residence structure"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
-        hg:KumariTenure ;
-    schema:rangeIncludes hg:ArchitecturalStructure ;
-    skos:definition "Structure where a person resides during a specific period. For Living Goddess, this is typically a Kumari Ghar (god-house)."@en .
+hg:residence_structure a owl:ObjectProperty ;
+    rdfs:label "Resides at"@en ;
+    owl:equivalentProperty hg:residenceStructure ;
+    skos:note "The platform's relation code for the residence_structure slot; data may use it or https://cair-nepal.org/heritagegraph/residenceStructure, so query both."@en .
 
 hg:resourceType a owl:DatatypeProperty ;
     rdfs:label "datacite resource type"@en ;
     schema:domainIncludes hg:DataSource ;
     schema:rangeIncludes xsd:string ;
     skos:definition "High-level DataCite resource type (Dataset, Text, Image, Audio, Interview)"@en .
+
+hg:retired_through a owl:ObjectProperty ;
+    rdfs:label "Retired through"@en ;
+    owl:equivalentProperty hg:retiredThrough ;
+    skos:note "The platform's relation code for the retired_through slot; data may use it or https://cair-nepal.org/heritagegraph/retiredThrough, so query both."@en .
 
 hg:ritualType a owl:ObjectProperty ;
     rdfs:label "has ritual type"@en ;
@@ -936,11 +1073,10 @@ hg:ritualType a owl:ObjectProperty ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
     skos:definition "Classification of ritual (puja, jatra, consecration)"@en .
 
-hg:roleDeity a owl:ObjectProperty ;
-    rdfs:label "role deity"@en ;
-    schema:domainIncludes hg:KumariRole ;
-    schema:rangeIncludes hg:Deity ;
-    skos:definition "Deity embodied by whoever holds this role (e.g., Taleju)."@en .
+hg:ritual_on_structure a owl:ObjectProperty ;
+    rdfs:label "Performed at"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P8_took_place_on_or_within> ;
+    skos:note "The platform's relation code for the ritual_on_structure slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P8_took_place_on_or_within, so query both."@en .
 
 hg:roleDuty a owl:DatatypeProperty ;
     rdfs:label "role duty"@en ;
@@ -948,12 +1084,15 @@ hg:roleDuty a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "The ritual duty held (e.g. building the festival chariot, performing the daily worship)."@en .
 
-hg:roleHolder a owl:ObjectProperty ;
-    rdfs:label "role holder"@en ;
-    schema:domainIncludes hg:HereditaryRoleTenure ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    rdfs:subPropertyOf hg:tenureHolder ;
-    skos:definition "Person or caste group holding the hereditary duty during this tenure."@en .
+hg:role_deity a owl:ObjectProperty ;
+    rdfs:label "Embodies"@en ;
+    owl:equivalentProperty hg:roleDeity ;
+    skos:note "The platform's relation code for the role_deity slot; data may use it or https://cair-nepal.org/heritagegraph/roleDeity, so query both."@en .
+
+hg:role_holder a owl:ObjectProperty ;
+    rdfs:label "Held by"@en ;
+    owl:equivalentProperty hg:roleHolder ;
+    skos:note "The platform's relation code for the role_holder slot; data may use it or https://cair-nepal.org/heritagegraph/roleHolder, so query both."@en .
 
 hg:routeDescription a owl:DatatypeProperty ;
     rdfs:label "route description"@en ;
@@ -961,18 +1100,20 @@ hg:routeDescription a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Text description of the procession route"@en .
 
-hg:routePlaces a owl:ObjectProperty ;
-    rdfs:label "route places"@en ;
-    schema:domainIncludes hg:RitualEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
-    skos:definition "Ordered list of places visited during movement ritual"@en .
+hg:route_places a owl:ObjectProperty ;
+    rdfs:label "Route passes through"@en ;
+    owl:equivalentProperty hg:routePlaces ;
+    skos:note "The platform's relation code for the route_places slot; data may use it or https://cair-nepal.org/heritagegraph/routePlaces, so query both."@en .
 
-hg:selectedPerson a owl:ObjectProperty ;
-    rdfs:label "selected person"@en ;
-    schema:domainIncludes hg:KumariSelectionEvent,
-        hg:LivingGoddessSelection ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    skos:definition "Person selected through a ritual selection process to assume a sacred role or office"@en .
+hg:selected_person a owl:ObjectProperty ;
+    rdfs:label "Selected"@en ;
+    owl:equivalentProperty hg:selectedPerson ;
+    skos:note "The platform's relation code for the selected_person slot; data may use it or https://cair-nepal.org/heritagegraph/selectedPerson, so query both."@en .
+
+hg:selected_through a owl:ObjectProperty ;
+    rdfs:label "Selected through"@en ;
+    owl:equivalentProperty hg:selectedThrough ;
+    skos:note "The platform's relation code for the selected_through slot; data may use it or https://cair-nepal.org/heritagegraph/selectedThrough, so query both."@en .
 
 hg:selectionCriteriaMet a owl:DatatypeProperty ;
     rdfs:label "selection criteria met"@en ;
@@ -988,18 +1129,6 @@ hg:sourceCitation a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Formal citation of source"@en .
 
-hg:sourceCreator a owl:ObjectProperty ;
-    rdfs:label "source creator"@en ;
-    schema:domainIncludes hg:DataSource ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Person or organization primarily responsible for creating the source"@en .
-
-hg:sourcePublisher a owl:ObjectProperty ;
-    rdfs:label "datacite publisher"@en ;
-    schema:domainIncludes hg:DataSource ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Entity responsible for making the source available"@en .
-
 hg:sourceUrl a owl:DatatypeProperty ;
     rdfs:label "source url"@en ;
     schema:domainIncludes hg:DataSource ;
@@ -1013,18 +1142,15 @@ hg:source_type a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Type of source: Manuscript, Inscription, FieldSurvey, PublishedBook, Archive, MuseumCollection, OralHistoryInterview, etc."@en .
 
-hg:startPlace a owl:ObjectProperty ;
-    rdfs:label "start place"@en ;
-    schema:domainIncludes hg:RitualEvent ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
-    skos:definition "Starting location of movement ritual"@en .
+hg:start_place a owl:ObjectProperty ;
+    rdfs:label "Starts at"@en ;
+    owl:equivalentProperty hg:startPlace ;
+    skos:note "The platform's relation code for the start_place slot; data may use it or https://cair-nepal.org/heritagegraph/startPlace, so query both."@en .
 
-hg:structureType a owl:ObjectProperty ;
-    rdfs:label "has structure type"@en ;
-    schema:domainIncludes hg:ArchitecturalStructure ;
-    schema:rangeIncludes hg:StructureType ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
-    skos:definition "Type of the structure from a controlled vocabulary or a local term list (e.g. bahah, dyochhen), finer than its class; a subproperty of crm:P2_has_type."@en .
+hg:structure_type a owl:ObjectProperty ;
+    rdfs:label "Structure type"@en ;
+    owl:equivalentProperty hg:structureType ;
+    skos:note "The platform's relation code for the structure_type slot; data may use it or https://cair-nepal.org/heritagegraph/structureType, so query both."@en .
 
 hg:succeeds a owl:ObjectProperty ;
     rdfs:label "succeeds"@en ;
@@ -1038,12 +1164,15 @@ hg:successionRule a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Rule by which the duty passes on (e.g. eldest son of the lineage; within the caste group)."@en .
 
-hg:supportedByInstitution a owl:ObjectProperty ;
-    rdfs:label "supported by institution"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
-        hg:KumariTenure ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
-    skos:definition "Institution(s) providing economic support (stipend, land endowment) or ritual support (priest salaries) for a Living Goddess during tenure. Extends Guthi role beyond structure management to person support."@en .
+hg:supersedes_assertion a owl:ObjectProperty ;
+    rdfs:label "Replaces the claim"@en ;
+    owl:equivalentProperty prov:wasRevisionOf ;
+    skos:note "The platform's relation code for the supersedes_assertion slot; data may use it or http://www.w3.org/ns/prov#wasRevisionOf, so query both."@en .
+
+hg:supported_by_institution a owl:ObjectProperty ;
+    rdfs:label "Supported by"@en ;
+    owl:equivalentProperty hg:supportedByInstitution ;
+    skos:note "The platform's relation code for the supported_by_institution slot; data may use it or https://cair-nepal.org/heritagegraph/supportedByInstitution, so query both."@en .
 
 hg:sustains a owl:ObjectProperty ;
     rdfs:label "sustains"@en ;
@@ -1057,6 +1186,11 @@ hg:syncreticType a owl:ObjectProperty ;
     schema:rangeIncludes hg:SyncreticType ;
     rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
     skos:definition "The kind of identification that a syncretic relationship records: Equivalence, Appropriation, Fusion, or Historical."@en .
+
+hg:tenure_holder a owl:ObjectProperty ;
+    rdfs:label "Held by"@en ;
+    owl:equivalentProperty hg:tenureHolder ;
+    skos:note "The platform's relation code for the tenure_holder slot; data may use it or https://cair-nepal.org/heritagegraph/tenureHolder, so query both."@en .
 
 hg:took_place_at a owl:ObjectProperty ;
     rdfs:label "Takes place at"@en ;
@@ -1072,18 +1206,40 @@ hg:traditionalRole a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Hereditary occupation or ritual duty"@en .
 
-hg:transferredToGuthi a owl:ObjectProperty ;
-    rdfs:label "transferred to guthi"@en ;
-    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E10_Transfer_of_Custody> ;
-    schema:rangeIncludes hg:Guthi ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P29_custody_received_by> ;
-    skos:definition "New custodian (Guthi)"@en .
+hg:transferred_from_actor a owl:ObjectProperty ;
+    rdfs:label "Transferred from"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P28_custody_surrendered_by> ;
+    skos:note "The platform's relation code for the transferred_from_actor slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P28_custody_surrendered_by, so query both."@en .
 
-hg:usedBy a owl:ObjectProperty ;
-    rdfs:label "used by"@en ;
-    schema:domainIncludes hg:IconographicObject ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Actor(s) who use, handle, or are responsible for this object in ritual contexts"@en .
+hg:transferred_object a owl:ObjectProperty ;
+    rdfs:label "Transfer of"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P30_transferred_custody_of> ;
+    skos:note "The platform's relation code for the transferred_object slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P30_transferred_custody_of, so query both."@en .
+
+hg:transferred_title_from a owl:ObjectProperty ;
+    rdfs:label "Title transferred from"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P23_transferred_title_from> ;
+    skos:note "The platform's relation code for the transferred_title_from slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P23_transferred_title_from, so query both."@en .
+
+hg:transferred_title_to a owl:ObjectProperty ;
+    rdfs:label "Title transferred to"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P22_transferred_title_to> ;
+    skos:note "The platform's relation code for the transferred_title_to slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P22_transferred_title_to, so query both."@en .
+
+hg:transferred_to_actor a owl:ObjectProperty ;
+    rdfs:label "Transferred to"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P29_custody_received_by> ;
+    skos:note "The platform's relation code for the transferred_to_actor slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P29_custody_received_by, so query both."@en .
+
+hg:transferred_to_guthi a owl:ObjectProperty ;
+    rdfs:label "Transferred to"@en ;
+    owl:equivalentProperty hg:transferredToGuthi ;
+    skos:note "The platform's relation code for the transferred_to_guthi slot; data may use it or https://cair-nepal.org/heritagegraph/transferredToGuthi, so query both."@en .
+
+hg:used a owl:ObjectProperty ;
+    rdfs:label "Used"@en ;
+    owl:equivalentProperty prov:used ;
+    skos:note "The platform's relation code for the used slot; data may use it or http://www.w3.org/ns/prov#used, so query both."@en .
 
 hg:usedEquipment a owl:DatatypeProperty ;
     rdfs:label "used equipment"@en ;
@@ -1097,6 +1253,21 @@ hg:usedMethod a owl:DatatypeProperty ;
     schema:rangeIncludes xsd:string ;
     skos:definition "Documentation method used"@en .
 
+hg:used_by a owl:ObjectProperty ;
+    rdfs:label "Used by"@en ;
+    owl:equivalentProperty hg:usedBy ;
+    skos:note "The platform's relation code for the used_by slot; data may use it or https://cair-nepal.org/heritagegraph/usedBy, so query both."@en .
+
+hg:used_materials a owl:ObjectProperty ;
+    rdfs:label "Materials used"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P125_used_object_of_type> ;
+    skos:note "The platform's relation code for the used_materials slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P125_used_object_of_type, so query both."@en .
+
+hg:used_technique a owl:ObjectProperty ;
+    rdfs:label "Technique used"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P33_used_specific_technique> ;
+    skos:note "The platform's relation code for the used_technique slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P33_used_specific_technique, so query both."@en .
+
 hg:verificationMethod a owl:DatatypeProperty ;
     rdfs:label "verification method"@en ;
     schema:domainIncludes hg:Verification ;
@@ -1109,12 +1280,65 @@ hg:verifiedAssertion a owl:ObjectProperty ;
     schema:rangeIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
     skos:definition "Assertions verified by this activity"@en .
 
-hg:verifiedByExpert a owl:ObjectProperty ;
-    rdfs:label "verified by expert"@en ;
-    schema:domainIncludes hg:Verification ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P14_carried_out_by> ;
-    skos:definition "Expert who performed verification"@en .
+hg:verified_by_expert a owl:ObjectProperty ;
+    rdfs:label "Verified by"@en ;
+    owl:equivalentProperty hg:verifiedByExpert ;
+    skos:note "The platform's relation code for the verified_by_expert slot; data may use it or https://cair-nepal.org/heritagegraph/verifiedByExpert, so query both."@en .
+
+hg:was_associated_with a owl:ObjectProperty ;
+    rdfs:label "Associated with"@en ;
+    owl:equivalentProperty prov:wasAssociatedWith ;
+    skos:note "The platform's relation code for the was_associated_with slot; data may use it or http://www.w3.org/ns/prov#wasAssociatedWith, so query both."@en .
+
+hg:was_attributed_to a owl:ObjectProperty ;
+    rdfs:label "Attributed to"@en ;
+    owl:equivalentProperty prov:wasAttributedTo ;
+    skos:note "The platform's relation code for the was_attributed_to slot; data may use it or http://www.w3.org/ns/prov#wasAttributedTo, so query both."@en .
+
+hg:was_attributed_to_agent a owl:ObjectProperty ;
+    rdfs:label "Claim made by"@en ;
+    owl:equivalentProperty prov:wasAttributedTo ;
+    skos:note "The platform's relation code for the was_attributed_to_agent slot; data may use it or http://www.w3.org/ns/prov#wasAttributedTo, so query both."@en .
+
+hg:was_derived_from a owl:ObjectProperty ;
+    rdfs:label "Derived from"@en ;
+    owl:equivalentProperty prov:wasDerivedFrom ;
+    skos:note "The platform's relation code for the was_derived_from slot; data may use it or http://www.w3.org/ns/prov#wasDerivedFrom, so query both."@en .
+
+hg:was_derived_from_source a owl:ObjectProperty ;
+    rdfs:label "Derived from the source"@en ;
+    owl:equivalentProperty prov:wasDerivedFrom ;
+    skos:note "The platform's relation code for the was_derived_from_source slot; data may use it or http://www.w3.org/ns/prov#wasDerivedFrom, so query both."@en .
+
+hg:was_documented_by a owl:ObjectProperty ;
+    rdfs:label "Documented by"@en ;
+    owl:equivalentProperty hg:documentedBy ;
+    skos:note "The platform's relation code for the was_documented_by slot; data may use it or https://cair-nepal.org/heritagegraph/documentedBy, so query both."@en .
+
+hg:was_generated_by a owl:ObjectProperty ;
+    rdfs:label "Created by"@en ;
+    owl:equivalentProperty prov:wasGeneratedBy ;
+    skos:note "The platform's relation code for the was_generated_by slot; data may use it or http://www.w3.org/ns/prov#wasGeneratedBy, so query both."@en .
+
+hg:was_influenced_by a owl:ObjectProperty ;
+    rdfs:label "Influenced by"@en ;
+    owl:equivalentProperty prov:wasInfluencedBy ;
+    skos:note "The platform's relation code for the was_influenced_by slot; data may use it or http://www.w3.org/ns/prov#wasInfluencedBy, so query both."@en .
+
+hg:was_informed_by a owl:ObjectProperty ;
+    rdfs:label "Informed by"@en ;
+    owl:equivalentProperty prov:wasInformedBy ;
+    skos:note "The platform's relation code for the was_informed_by slot; data may use it or http://www.w3.org/ns/prov#wasInformedBy, so query both."@en .
+
+hg:was_present_at a owl:ObjectProperty ;
+    rdfs:label "Present at"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P12i_was_present_at> ;
+    skos:note "The platform's relation code for the was_present_at slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P12i_was_present_at, so query both."@en .
+
+hg:was_produced_by_event a owl:ObjectProperty ;
+    rdfs:label "Produced by"@en ;
+    owl:equivalentProperty <http://www.cidoc-crm.org/cidoc-crm/P108i_was_produced_by> ;
+    skos:note "The platform's relation code for the was_produced_by_event slot; data may use it or http://www.cidoc-crm.org/cidoc-crm/P108i_was_produced_by, so query both."@en .
 
 hg:yearOffsetFromGregorian a owl:DatatypeProperty ;
     rdfs:label "year offset from gregorian"@en ;
@@ -1187,6 +1411,13 @@ hg:StructureType a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     skos:definition "A type of heritage structure from a controlled vocabulary or a community's own term list (a CIDOC-CRM E55 Type), e.g. the Newar bahah or bahi (Buddhist monastic courtyard), dyochhen (god-house), agam chhen (esoteric shrine house) or pitha (seat of a goddess). Link each term to AAT or Wikidata with SKOS mappings where an equivalent exists; local types need no new ontology class."@en .
 
+hg:architecturalStructures a owl:ObjectProperty ;
+    rdfs:label "architectural structures"@en ;
+    schema:domainIncludes hg:HistoricalEvent ;
+    schema:rangeIncludes hg:ArchitecturalStructure ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
+    skos:definition "Heritage structures affected by or present during this historical event"@en .
+
 hg:assertsAbout a owl:ObjectProperty ;
     rdfs:label "asserts about"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
@@ -1194,11 +1425,349 @@ hg:assertsAbout a owl:ObjectProperty ;
     owl:inverseOf hg:hasAssertion ;
     skos:definition "Heritage entity or event that is the subject of this assertion."@en .
 
+hg:assessesCandidate a owl:ObjectProperty ;
+    rdfs:label "assesses candidate"@en ;
+    schema:domainIncludes hg:RitualAssessment ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
+    skos:definition "Candidate being assessed."@en .
+
+hg:birthTimespan a owl:ObjectProperty ;
+    rdfs:label "birth timespan"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
+    skos:definition "Person's birth timespan (shortcut for crm:P98i_was_born / crm:P4_has_time-span)"@en .
+
 hg:commissionedBy a owl:ObjectProperty ;
     rdfs:label "commissioned by"@en ;
     schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E12_Production> ;
     schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
     skos:definition "Person or group who commissioned production"@en .
+
+hg:confersRole a owl:ObjectProperty ;
+    rdfs:label "confers role"@en ;
+    schema:domainIncludes hg:KumariEnthronementEvent,
+        hg:KumariSelectionEvent ;
+    schema:rangeIncludes hg:KumariRole ;
+    skos:definition "KumariRole conferred by this selection or enthronement event."@en .
+
+hg:consecratedByEvent a owl:ObjectProperty ;
+    rdfs:label "consecrated by event"@en ;
+    schema:domainIncludes hg:Murti ;
+    schema:rangeIncludes hg:Consecration ;
+    skos:definition "Consecration event that activated this murti"@en .
+
+hg:custodyHolder a owl:ObjectProperty ;
+    rdfs:label "custody holder"@en ;
+    schema:domainIncludes hg:CustodyPeriod ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf hg:tenureHolder ;
+    skos:definition "Actor (typically a Guthi) holding custody during the period."@en .
+
+hg:custodyObject a owl:ObjectProperty ;
+    rdfs:label "custody object"@en ;
+    schema:domainIncludes hg:CustodyPeriod ;
+    schema:rangeIncludes hg:AssertionSubject ;
+    skos:definition "Structure or object in custody during the period (any heritage structure, element or human-made object, e.g. a museum object)."@en .
+
+hg:deathTimespan a owl:ObjectProperty ;
+    rdfs:label "death timespan"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
+    skos:definition "Person's death timespan (shortcut for crm:P100i_died_in / crm:P4_has_time-span)"@en .
+
+hg:destructionEvent a owl:ObjectProperty ;
+    rdfs:label "has destruction event"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E6_Destruction> ;
+    owl:inverseOf <http://www.cidoc-crm.org/cidoc-crm/P13_destroyed> ;
+    skos:definition "Event that destroyed this structure (if known)"@en .
+
+hg:documents a owl:ObjectProperty ;
+    rdfs:label "records"@en ;
+    schema:domainIncludes hg:DocumentationActivity ;
+    schema:rangeIncludes hg:AssertionSubject ;
+    owl:inverseOf hg:documentedBy ;
+    skos:definition "Pre-existing heritage entity or event recorded by this documentation activity (inverse of was_documented_by)."@en .
+
+hg:dutyFor a owl:ObjectProperty ;
+    rdfs:label "duty for"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes hg:RitualEvent ;
+    skos:definition "Ritual or festival the hereditary duty serves."@en .
+
+hg:embodiedDeity a owl:ObjectProperty ;
+    rdfs:label "embodied deity"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
+        hg:KumariTenure ;
+    schema:rangeIncludes hg:Deity ;
+    skos:definition "Deity role embodied by participant"@en .
+
+hg:endPlace a owl:ObjectProperty ;
+    rdfs:label "end place"@en ;
+    schema:domainIncludes hg:RitualEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
+    skos:definition "Ending location of movement ritual"@en .
+
+hg:endowmentDonor a owl:ObjectProperty ;
+    rdfs:label "endowment donor"@en ;
+    schema:domainIncludes hg:EndowmentEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P23_transferred_title_from> ;
+    skos:definition "Person or group who gave the property (the donor in a founding or augmentation)."@en .
+
+hg:endowmentRecipient a owl:ObjectProperty ;
+    rdfs:label "endowment recipient"@en ;
+    schema:domainIncludes hg:EndowmentEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P22_transferred_title_to> ;
+    skos:definition "Guthi or state body that received the property (e.g. the Guthi Sansthan in a nationalisation)."@en .
+
+hg:enthronedPerson a owl:ObjectProperty ;
+    rdfs:label "enthroned person"@en ;
+    schema:domainIncludes hg:KumariEnthronementEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
+    skos:definition "Girl enthroned as Kumari by this enthronement event."@en .
+
+hg:enthronedThrough a owl:ObjectProperty ;
+    rdfs:label "enthroned through"@en ;
+    schema:domainIncludes hg:KumariTenure ;
+    schema:rangeIncludes hg:KumariEnthronementEvent ;
+    rdfs:subPropertyOf hg:tenureOpenedBy ;
+    skos:definition "Enthronement event that activated this tenure."@en .
+
+hg:hadParticipant a owl:ObjectProperty ;
+    rdfs:label "had participant"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
+        hg:KumariTenure,
+        hg:RitualEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Actor(s) participating in this period, situation or ritual without carrying it out (e.g. the Kumari in a chariot procession). The holder of a tenure is given with tenure_holder."@en .
+
+hg:hasCriterion a owl:ObjectProperty ;
+    rdfs:label "has criterion"@en ;
+    schema:domainIncludes hg:KumariSelectionEvent ;
+    schema:rangeIncludes hg:SelectionCriterion ;
+    skos:definition "Eligibility criterion applied in this selection."@en .
+
+hg:hasReligiousTradition a owl:ObjectProperty ;
+    rdfs:label "has religious tradition"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure,
+        hg:Deity ;
+    schema:rangeIncludes hg:ReligiousTradition ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
+    skos:definition "Religious tradition(s) within which this deity is venerated, or which use this structure (a temple, or a pavilion, rest house or water spout with a shrine)"@en .
+
+hg:hypothesizedLocation a owl:ObjectProperty ;
+    rdfs:label "hypothesized location"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
+    skos:definition "Possible locations if the structure is lost"@en .
+
+hg:isAboutDeity a owl:ObjectProperty ;
+    rdfs:label "is about deity"@en ;
+    schema:domainIncludes hg:Murti ;
+    schema:rangeIncludes hg:Deity ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P62_depicts> ;
+    skos:definition "Deity represented and ritually associated with the Murti"@en .
+
+hg:isPrimaryForTradition a owl:ObjectProperty ;
+    rdfs:label "is primary for tradition"@en ;
+    schema:domainIncludes hg:CalendarSystem ;
+    schema:rangeIncludes hg:ReligiousTradition ;
+    skos:definition "Religious tradition(s) that use this calendar system for their rites. Calendars are not divided by religion in Nepal: Nepal Sambat is the era of the Newar ritual calendar, used by Newar Hindus and Buddhists alike, and Bikram Sambat is the official civil era"@en .
+
+hg:makesDeityPresent a owl:ObjectProperty ;
+    rdfs:label "makes deity present"@en ;
+    schema:domainIncludes hg:Consecration ;
+    schema:rangeIncludes hg:Deity ;
+    skos:definition "Deity made present through consecration"@en .
+
+hg:managedByGuthi a owl:ObjectProperty ;
+    rdfs:label "managed by guthi"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure,
+        hg:RitualEvent ;
+    schema:rangeIncludes hg:Guthi ;
+    skos:definition "Guthi organization managing this structure or ritual"@en .
+
+hg:mandatedBy a owl:ObjectProperty ;
+    rdfs:label "mandated by"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
+    skos:definition "Guthi or state body that mandates (and usually funds) the hereditary duty."@en .
+
+hg:mentionedInSource a owl:ObjectProperty ;
+    rdfs:label "documented in source"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure,
+        hg:SyncreticRelationship ;
+    schema:rangeIncludes hg:DataSource ;
+    skos:definition "Source(s) that mention/document this entity: the normative way to cite a source for a description of a heritage thing, event, actor or relationship. Distinct from was_derived_from, which is used only on assertions (I2 Belief) with was_attributed_to for the claimant. A source's own bibliographic data uses source_citation, datacite_creator, source_url and datacite_identifier. Entity-mention is not logical derivation."@en .
+
+hg:partOfSelection a owl:ObjectProperty ;
+    rdfs:label "part of selection"@en ;
+    schema:domainIncludes hg:RitualAssessment ;
+    schema:rangeIncludes hg:KumariSelectionEvent ;
+    skos:definition "Selection event this assessment is part of."@en .
+
+hg:participatesInRitual a owl:ObjectProperty ;
+    rdfs:label "participates in ritual"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object>,
+        hg:IconographicObject ;
+    schema:rangeIncludes hg:RitualEvent ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12i_was_present_at> ;
+    skos:definition "Rituals in which this structure participates"@en .
+
+hg:performedByGroup a owl:ObjectProperty ;
+    rdfs:label "performed by group"@en ;
+    schema:domainIncludes hg:KumariRetirementEvent,
+        hg:KumariSelectionEvent,
+        hg:LivingGoddessRetirement,
+        hg:LivingGoddessSelection,
+        hg:RitualEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P14_carried_out_by> ;
+    skos:definition "Group (Guthi, caste) responsible for ritual"@en .
+
+hg:performsRitual a owl:ObjectProperty ;
+    rdfs:label "performs ritual"@en ;
+    schema:domainIncludes hg:Guthi ;
+    schema:rangeIncludes hg:RitualEvent ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P14i_performed> ;
+    skos:definition "Rituals performed by this Guthi"@en .
+
+hg:publicationTimespan a owl:ObjectProperty ;
+    rdfs:label "publication timespan"@en ;
+    schema:domainIncludes hg:DataSource ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span> ;
+    skos:definition "When source was published"@en .
+
+hg:residenceStructure a owl:ObjectProperty ;
+    rdfs:label "residence structure"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
+        hg:KumariTenure ;
+    schema:rangeIncludes hg:ArchitecturalStructure ;
+    skos:definition "Structure where a person resides during a specific period. For Living Goddess, this is typically a Kumari Ghar (god-house)."@en .
+
+hg:roleDeity a owl:ObjectProperty ;
+    rdfs:label "role deity"@en ;
+    schema:domainIncludes hg:KumariRole ;
+    schema:rangeIncludes hg:Deity ;
+    skos:definition "Deity embodied by whoever holds this role (e.g., Taleju)."@en .
+
+hg:roleHolder a owl:ObjectProperty ;
+    rdfs:label "role holder"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    rdfs:subPropertyOf hg:tenureHolder ;
+    skos:definition "Person or caste group holding the hereditary duty during this tenure."@en .
+
+hg:routePlaces a owl:ObjectProperty ;
+    rdfs:label "route places"@en ;
+    schema:domainIncludes hg:RitualEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
+    skos:definition "Ordered list of places visited during movement ritual"@en .
+
+hg:selectedPerson a owl:ObjectProperty ;
+    rdfs:label "selected person"@en ;
+    schema:domainIncludes hg:KumariSelectionEvent,
+        hg:LivingGoddessSelection ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
+    skos:definition "Person selected through a ritual selection process to assume a sacred role or office"@en .
+
+hg:sourceCreator a owl:ObjectProperty ;
+    rdfs:label "source creator"@en ;
+    schema:domainIncludes hg:DataSource ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Person or organization primarily responsible for creating the source"@en .
+
+hg:sourcePublisher a owl:ObjectProperty ;
+    rdfs:label "datacite publisher"@en ;
+    schema:domainIncludes hg:DataSource ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Entity responsible for making the source available"@en .
+
+hg:startPlace a owl:ObjectProperty ;
+    rdfs:label "start place"@en ;
+    schema:domainIncludes hg:RitualEvent ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E53_Place> ;
+    skos:definition "Starting location of movement ritual"@en .
+
+hg:structureType a owl:ObjectProperty ;
+    rdfs:label "has structure type"@en ;
+    schema:domainIncludes hg:ArchitecturalStructure ;
+    schema:rangeIncludes hg:StructureType ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
+    skos:definition "Type of the structure from a controlled vocabulary or a local term list (e.g. bahah, dyochhen), finer than its class; a subproperty of crm:P2_has_type."@en .
+
+hg:supportedByInstitution a owl:ObjectProperty ;
+    rdfs:label "supported by institution"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E4_Period>,
+        hg:KumariTenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E74_Group> ;
+    skos:definition "Institution(s) providing economic support (stipend, land endowment) or ritual support (priest salaries) for a Living Goddess during tenure. Extends Guthi role beyond structure management to person support."@en .
+
+hg:tenureOffice a owl:ObjectProperty ;
+    rdfs:label "tenure office"@en ;
+    schema:domainIncludes hg:HereditaryRoleTenure,
+        hg:Tenure ;
+    schema:rangeIncludes hg:Office ;
+    skos:definition "Office, role or duty held during the tenure."@en .
+
+hg:transferredToGuthi a owl:ObjectProperty ;
+    rdfs:label "transferred to guthi"@en ;
+    schema:domainIncludes <http://www.cidoc-crm.org/cidoc-crm/E10_Transfer_of_Custody> ;
+    schema:rangeIncludes hg:Guthi ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P29_custody_received_by> ;
+    skos:definition "New custodian (Guthi)"@en .
+
+hg:usedBy a owl:ObjectProperty ;
+    rdfs:label "used by"@en ;
+    schema:domainIncludes hg:IconographicObject ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Actor(s) who use, handle, or are responsible for this object in ritual contexts"@en .
+
+hg:verifiedByExpert a owl:ObjectProperty ;
+    rdfs:label "verified by expert"@en ;
+    schema:domainIncludes hg:Verification ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E21_Person> ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P14_carried_out_by> ;
+    skos:definition "Expert who performed verification"@en .
+
+prov:Agent a owl:Class ;
+    rdfs:label "Agent"@en ;
+    skos:definition "Direct LinkML representation of prov:Agent. Agents bear responsibility for activities or entities. PROV-O permits an individual agent also to be typed as an Entity, but does not define every Agent as a subclass of Entity."@en .
+
+hg:Consecration a owl:Class ;
+    rdfs:label "Consecration"@en ;
+    rdfs:subClassOf prov:Activity,
+        hg:RitualEvent ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
+    skos:definition "Ritual event that transforms an object into a sacred vessel (e.g., Prana Pratistha for Murti)"@en .
+
+hg:HistoricalEvent a owl:Class ;
+    rdfs:label "Historical event"@en ;
+    rdfs:subClassOf prov:Activity ;
+    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E5_Event> ;
+    skos:definition "Major event affecting heritage structures or ritual life (earthquake, epidemic, political transition, fire, flood)."@en .
+
+hg:Murti a owl:Class ;
+    rdfs:label "Murti"@en ;
+    rdfs:subClassOf hg:IconographicObject ;
+    skos:definition "Consecrated image or seat of a deity, figural or aniconic (e.g. a stone, a linga, a pitha), ritually activated to serve as divine presence (not merely depiction)"@en ;
+    skos:exactMatch <http://www.wikidata.org/entity/Q1781039> .
+
+hg:Office a owl:Class ;
+    rdfs:label "Office"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:definition "An office, role or duty that persons or groups hold for a period (a CIDOC-CRM E55 Type): the office is the type, a Tenure is the dated holding of it, the holder is the actor."@en .
+
+hg:TenureEvent a owl:Class ;
+    rdfs:label "Tenure event"@en ;
+    skos:definition "An event that opens or closes a Tenure: a ritual (an enthronement, a retirement), a transfer of custody, an endowment event, a documentation or historical event, any other activity, or a death."@en .
+
+hg:WaterStructure a owl:Class ;
+    rdfs:label "Water structure"@en ;
+    rdfs:subClassOf hg:ArchitecturalStructure ;
+    skos:definition "Engineered water supply systems with ritual and civic significance"@en .
 
 hg:documentedBy a owl:ObjectProperty ;
     rdfs:label "was documented by"@en ;
@@ -1219,13 +1788,6 @@ hg:documentedBy a owl:ObjectProperty ;
     rdfs:subPropertyOf prov:wasInfluencedBy ;
     owl:inverseOf hg:documents ;
     skos:definition "Documentation event that recorded this (pre-existing) entity or event. Uses hg:documentedBy (aligned to prov:wasInfluencedBy). NOTE: prov:wasGeneratedBy was incorrect: a stupa is not *generated by* the survey that records it."@en .
-
-hg:documents a owl:ObjectProperty ;
-    rdfs:label "records"@en ;
-    schema:domainIncludes hg:DocumentationActivity ;
-    schema:rangeIncludes hg:AssertionSubject ;
-    owl:inverseOf hg:documentedBy ;
-    skos:definition "Pre-existing heritage entity or event recorded by this documentation activity (inverse of was_documented_by)."@en .
 
 hg:enshrinedDeity a owl:ObjectProperty ;
     rdfs:label "enshrined deity"@en ;
@@ -1268,14 +1830,6 @@ hg:hasAssertion a owl:ObjectProperty ;
     owl:inverseOf hg:assertsAbout ;
     skos:definition "Provenance-bearing assertion made about this entity or event."@en .
 
-hg:hasReligiousTradition a owl:ObjectProperty ;
-    rdfs:label "has religious tradition"@en ;
-    schema:domainIncludes hg:ArchitecturalStructure,
-        hg:Deity ;
-    schema:rangeIncludes hg:ReligiousTradition ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> ;
-    skos:definition "Religious tradition(s) within which this deity is venerated, or which use this structure (a temple, or a pavilion, rest house or water spout with a shrine)"@en .
-
 hg:initiatedTenure a owl:ObjectProperty ;
     rdfs:label "initiated tenure"@en ;
     schema:domainIncludes hg:KumariSelectionEvent,
@@ -1284,6 +1838,14 @@ hg:initiatedTenure a owl:ObjectProperty ;
     rdfs:subPropertyOf hg:boundsTenure ;
     owl:inverseOf hg:selectedThrough ;
     skos:definition "Kumari tenure that was initiated by this selection event"@en .
+
+hg:invokesDeity a owl:ObjectProperty ;
+    rdfs:label "invokes deity"@en ;
+    schema:domainIncludes hg:RitualEvent ;
+    schema:rangeIncludes hg:Deity ;
+    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
+    owl:inverseOf hg:isInvokedInRitual ;
+    skos:definition "Deity invoked or made present through ritual"@en .
 
 hg:isEnshrinedThroughEvent a owl:ObjectProperty ;
     rdfs:label "is enshrined through event"@en ;
@@ -1315,87 +1877,12 @@ hg:selectedThrough a owl:ObjectProperty ;
     owl:inverseOf hg:initiatedTenure ;
     skos:definition "Selection event that preceded this tenure. Not a tenure-opening event: the tenure opens with the enthronement (enthroned_through, a subproperty of tenure_opened_by)."@en .
 
-hg:tenureOffice a owl:ObjectProperty ;
-    rdfs:label "tenure office"@en ;
-    schema:domainIncludes hg:HereditaryRoleTenure,
-        hg:Tenure ;
-    schema:rangeIncludes hg:Office ;
-    skos:definition "Office, role or duty held during the tenure."@en .
-
-prov:Agent a owl:Class ;
-    rdfs:label "Agent"@en ;
-    skos:definition "Direct LinkML representation of prov:Agent. Agents bear responsibility for activities or entities. PROV-O permits an individual agent also to be typed as an Entity, but does not define every Agent as a subclass of Entity."@en .
-
-hg:Consecration a owl:Class ;
-    rdfs:label "Consecration"@en ;
-    rdfs:subClassOf prov:Activity,
-        hg:RitualEvent ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E7_Activity> ;
-    skos:definition "Ritual event that transforms an object into a sacred vessel (e.g., Prana Pratistha for Murti)"@en .
-
-hg:HistoricalEvent a owl:Class ;
-    rdfs:label "Historical event"@en ;
-    rdfs:subClassOf prov:Activity ;
-    skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E5_Event> ;
-    skos:definition "Major event affecting heritage structures or ritual life (earthquake, epidemic, political transition, fire, flood)."@en .
-
-hg:Murti a owl:Class ;
-    rdfs:label "Murti"@en ;
-    rdfs:subClassOf hg:IconographicObject ;
-    skos:definition "Consecrated image or seat of a deity, figural or aniconic (e.g. a stone, a linga, a pitha), ritually activated to serve as divine presence (not merely depiction)"@en ;
-    skos:exactMatch <http://www.wikidata.org/entity/Q1781039> .
-
-hg:Office a owl:Class ;
-    rdfs:label "Office"@en ;
-    rdfs:subClassOf prov:Entity ;
-    skos:definition "An office, role or duty that persons or groups hold for a period (a CIDOC-CRM E55 Type): the office is the type, a Tenure is the dated holding of it, the holder is the actor."@en .
-
-hg:TenureEvent a owl:Class ;
-    rdfs:label "Tenure event"@en ;
-    skos:definition "An event that opens or closes a Tenure: a ritual (an enthronement, a retirement), a transfer of custody, an endowment event, a documentation or historical event, any other activity, or a death."@en .
-
-hg:WaterStructure a owl:Class ;
-    rdfs:label "Water structure"@en ;
-    rdfs:subClassOf hg:ArchitecturalStructure ;
-    skos:definition "Engineered water supply systems with ritual and civic significance"@en .
-
-hg:boundsTenure a owl:ObjectProperty ;
-    rdfs:label "bounds tenure"@en ;
-    schema:domainIncludes hg:KumariEnthronementEvent,
-        hg:KumariLifecycleEvent ;
-    schema:rangeIncludes hg:KumariTenure ;
-    skos:definition "The KumariTenure period that this lifecycle event bounds (initiates or terminates). Specialized by initiated_tenure (selection) and ended_tenure_of (retirement)."@en .
-
-hg:endedTenureOf a owl:ObjectProperty ;
-    rdfs:label "ended tenure of"@en ;
-    schema:domainIncludes hg:KumariRetirementEvent,
-        hg:LivingGoddessRetirement ;
-    schema:rangeIncludes hg:KumariTenure ;
-    rdfs:subPropertyOf hg:boundsTenure ;
-    owl:inverseOf hg:retiredThrough ;
-    skos:definition "Points from a KumariRetirementEvent to the tenure that it terminated. Enables reconstruction of the complete Kumari lifecycle."@en .
-
-hg:invokesDeity a owl:ObjectProperty ;
-    rdfs:label "invokes deity"@en ;
-    schema:domainIncludes hg:RitualEvent ;
-    schema:rangeIncludes hg:Deity ;
-    rdfs:subPropertyOf <http://www.cidoc-crm.org/cidoc-crm/P12_occurred_in_the_presence_of> ;
-    owl:inverseOf hg:isInvokedInRitual ;
-    skos:definition "Deity invoked or made present through ritual"@en .
-
 hg:tenureClosedBy a owl:ObjectProperty ;
     rdfs:label "tenure closed by"@en ;
     schema:domainIncludes hg:HereditaryRoleTenure,
         hg:Tenure ;
     schema:rangeIncludes hg:TenureEvent ;
     skos:definition "Event that closed the tenure (e.g. a retirement, a death, a transfer of custody)."@en .
-
-hg:tenureHolder a owl:ObjectProperty ;
-    rdfs:label "tenure holder"@en ;
-    schema:domainIncludes hg:KumariTenure,
-        hg:Tenure ;
-    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
-    skos:definition "Actor holding the office, duty or custody during the tenure."@en .
 
 hg:tenureOpenedBy a owl:ObjectProperty ;
     rdfs:label "tenure opened by"@en ;
@@ -1460,6 +1947,29 @@ hg:Verification a owl:Class ;
     rdfs:subClassOf hg:DocumentationActivity ;
     skos:broadMatch prov:Activity ;
     skos:definition "Process of cross-checking heritage claims against multiple sources"@en .
+
+hg:boundsTenure a owl:ObjectProperty ;
+    rdfs:label "bounds tenure"@en ;
+    schema:domainIncludes hg:KumariEnthronementEvent,
+        hg:KumariLifecycleEvent ;
+    schema:rangeIncludes hg:KumariTenure ;
+    skos:definition "The KumariTenure period that this lifecycle event bounds (initiates or terminates). Specialized by initiated_tenure (selection) and ended_tenure_of (retirement)."@en .
+
+hg:endedTenureOf a owl:ObjectProperty ;
+    rdfs:label "ended tenure of"@en ;
+    schema:domainIncludes hg:KumariRetirementEvent,
+        hg:LivingGoddessRetirement ;
+    schema:rangeIncludes hg:KumariTenure ;
+    rdfs:subPropertyOf hg:boundsTenure ;
+    owl:inverseOf hg:retiredThrough ;
+    skos:definition "Points from a KumariRetirementEvent to the tenure that it terminated. Enables reconstruction of the complete Kumari lifecycle."@en .
+
+hg:tenureHolder a owl:ObjectProperty ;
+    rdfs:label "tenure holder"@en ;
+    schema:domainIncludes hg:KumariTenure,
+        hg:Tenure ;
+    schema:rangeIncludes <http://www.cidoc-crm.org/cidoc-crm/E39_Actor> ;
+    skos:definition "Actor holding the office, duty or custody during the tenure."@en .
 
 hg:CalendarSystem a owl:Class ;
     rdfs:label "Calendar system"@en ;

@@ -1,5 +1,6 @@
 import { dataApiPath } from "@/lib/api-paths";
 import { apiFetchJson } from "@/lib/api-client";
+import { limitOffsetSearchParams } from "@/lib/drf-pagination";
 import type {
   ContributionKind,
   MyWorkDetail,
@@ -10,16 +11,16 @@ function authHeaders(token: string): HeadersInit {
   return { Authorization: `Bearer ${token}` };
 }
 
-/** One page of the signed-in contributor's own work, newest first. */
+/** One numbered page of the signed-in contributor's own work, newest first. */
 export function fetchMyWork(
   token: string,
-  opts: { cursor?: string | null; limit?: number } = {},
+  opts: { page: number; pageSize: number; stages?: readonly string[]; search?: string },
 ): Promise<MyWorkPage> {
-  const qs = new URLSearchParams();
-  if (opts.limit) qs.set("limit", String(opts.limit));
-  if (opts.cursor) qs.set("cursor", opts.cursor);
-  const suffix = qs.size > 0 ? `?${qs.toString()}` : "";
-  return apiFetchJson<MyWorkPage>(`${dataApiPath("my-work")}/${suffix}`, {
+  const qs = limitOffsetSearchParams(opts.page, opts.pageSize, {
+    stage: opts.stages?.join(","),
+    search: opts.search,
+  });
+  return apiFetchJson<MyWorkPage>(`${dataApiPath("my-work")}/?${qs}`, {
     headers: authHeaders(token),
   });
 }

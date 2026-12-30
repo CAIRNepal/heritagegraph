@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
 import Link from "next/link";
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -119,18 +120,6 @@ interface LinkedEvent {
 // Helpers
 // ─────────────────────────────────────────────────────────
 
-function formatDate(dateString: string): string {
-  try {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch {
-    return dateString;
-  }
-}
-
 function confidenceColor(c: string): string {
   switch (c) {
     case "certain":
@@ -196,6 +185,7 @@ function conditionBadge(condition: string) {
 // ─────────────────────────────────────────────────────────
 
 export default function StructureRecordPage() {
+  const { dateLong } = useFormat();
   const params = useParams();
   const router = useRouter();
   const { data: session } = useSession();
@@ -396,7 +386,7 @@ export default function StructureRecordPage() {
                   {record.created_at && (
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      Created {formatDate(record.created_at)}
+                      Created {dateLong(record.created_at)}
                     </span>
                   )}
                   {assertions.length > 0 && (
@@ -807,6 +797,7 @@ function ClaimsTab({
   pending: Assertion[];
   disputed: Assertion[];
 }) {
+  const { dateLong } = useFormat();
   if (assertions.length === 0) {
     return (
       <Card>
@@ -892,7 +883,7 @@ function ClaimsTab({
                           {assertion.contributed_by || "Unknown contributor"}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          · {formatDate(assertion.created_at)}
+                          · {dateLong(assertion.created_at)}
                         </span>
                       </div>
                     </div>
@@ -1006,7 +997,7 @@ function ClaimsTab({
                       </span>
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {formatDate(assertion.created_at)}
+                        {dateLong(assertion.created_at)}
                       </span>
                       <span className="capitalize flex items-center gap-1">
                         {statusIcon(assertion.reconciliation_status)}

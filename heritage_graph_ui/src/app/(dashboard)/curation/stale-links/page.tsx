@@ -1,13 +1,14 @@
 "use client";
 
+import { useFormat } from "@/hooks/use-format";
+import { formatDate as formatDateIntl } from "@/lib/format";
 import { dataApiPath } from "@/lib/api-paths";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -28,6 +29,11 @@ import { glassCard, fadeInUp } from "@/lib/design";
 import { motion } from "framer-motion";
 import { useUserRoles } from "@/hooks/use-user-roles";
 import { AccessDenied } from "@/components/access-denied";
+import { ListPager } from "@/components/list-pager";
+import { ListEmpty, ListError, ListSkeleton } from "@/components/list-states";
+import { useListState } from "@/hooks/use-list-state";
+import { toListPage, usePagedList } from "@/hooks/use-paged-list";
+import { limitOffsetSearchParams } from "@/lib/drf-pagination";
 
 interface ReconciledLinkDetail {
   id: string;
@@ -71,13 +77,9 @@ const ISSUE_COLORS: Record<string, string> = {
   supersession: "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
 };
 
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, locale: string): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return formatDateIntl(locale, iso, { year: "numeric", month: "short", day: "numeric" });
 }
 
 interface AlertCardProps {
@@ -88,6 +90,7 @@ interface AlertCardProps {
 }
 
 function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProps) {
+  const { locale } = useFormat();
   const link = alert.reconciled_link_detail;
   const [busy, setBusy] = useState(false);
 
@@ -139,7 +142,7 @@ function AlertCard({ alert, onResolve, onIgnore, onUpdateTarget }: AlertCardProp
           )}
           <p className="text-xs text-muted-foreground">{alert.detail}</p>
           <p className="text-xs text-muted-foreground">
-            Detected: {formatDate(alert.detected_at)}
+            Detected: {formatDate(alert.detected_at, locale)}
           </p>
         </div>
         <Badge className={ISSUE_COLORS[alert.issue_type] ?? ""}>
@@ -209,36 +212,22 @@ export default function StaleLinksPage() {
   const { isReviewer, isModerator, isLoading: rolesLoading } = useUserRoles();
   const token = (session as { accessToken?: string } | null)?.accessToken;
 
-  const [alerts, setAlerts] = useState<CuratorAlertRow[]>([]);
-  const [count, setCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState("open");
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    filters: { status: "open" },
+  });
+  const statusFilter = filters.status;
 
   const load = useCallback(async () => {
-    if (!token) return;
-    setLoading(true);
-    const params = new URLSearchParams({ status: statusFilter });
-    try {
-      const data = await apiFetchJson<AlertsResponse>(
-        `${dataApiPath("curator-alerts")}/?${params}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const list = Array.isArray(data)
-        ? (data as CuratorAlertRow[])
-        : (data.results ?? []);
-      setAlerts(list);
-      setCount(Array.isArray(data) ? list.length : (data.count ?? list.length));
-    } catch (e) {
-      toast.error(getApiErrorMessage(e, "Could not load curator alerts."));
-      setAlerts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [token, statusFilter]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+    const params = limitOffsetSearchParams(page, pageSize, { status: statusFilter });
+    return toListPage(
+      await apiFetchJson<AlertsResponse | CuratorAlertRow[]>(`${dataApiPath("curator-alerts")}/?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    );
+  }, [token, statusFilter, page, pageSize]);
+  const { rows: alerts, total: count, loading, error, reload } = usePagedList(
+    token && (isReviewer || isModerator) ? load : null,
+  );
 
   const handleResolve = async (id: string) => {
     try {
@@ -247,7 +236,7 @@ export default function StaleLinksPage() {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       });
       toast.success("Alert resolved.");
-      void load();
+      void reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, "Could not resolve alert."));
     }
@@ -260,7 +249,7 @@ export default function StaleLinksPage() {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       });
       toast.success("Alert ignored.");
-      void load();
+      void reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, "Could not ignore alert."));
     }
@@ -274,7 +263,7 @@ export default function StaleLinksPage() {
         body: JSON.stringify({ target_uri: newUri }),
       });
       toast.success("Link updated.");
-      void load();
+      void reload();
     } catch (e) {
       toast.error(getApiErrorMessage(e, "Could not update link."));
     }
@@ -318,7 +307,7 @@ export default function StaleLinksPage() {
       <div className="flex items-center gap-3">
         <Select
           value={statusFilter}
-          onValueChange={(v) => setStatusFilter(v)}
+          onValueChange={(status) => setFilters({ status })}
         >
           <SelectTrigger className="w-36 h-8 text-xs">
             <SelectValue placeholder="Status" />
@@ -332,7 +321,7 @@ export default function StaleLinksPage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => void load()}
+          onClick={() => void reload()}
           className="h-8 text-xs"
         >
           <IconRefresh className="w-3.5 h-3.5 mr-1" />
@@ -340,20 +329,23 @@ export default function StaleLinksPage() {
         </Button>
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <IconLoader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
+      {error ? (
+        <ListError
+          message={getApiErrorMessage(error, "Could not load curator alerts.")}
+          onRetry={() => void reload()}
+        />
+      ) : alerts === null ? (
+        <ListSkeleton />
       ) : alerts.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground text-sm">
-            {statusFilter === "open"
+        <ListEmpty
+          title={
+            statusFilter === "open"
               ? "No open alerts — all authority links are healthy."
-              : `No ${statusFilter} alerts found.`}
-          </CardContent>
-        </Card>
+              : `No ${statusFilter} alerts found.`
+          }
+        />
       ) : (
-        <div className="space-y-3">
+        <div id="curator-alerts" className="space-y-3">
           {alerts.map((alert) => (
             <AlertCard
               key={alert.id}
@@ -365,6 +357,15 @@ export default function StaleLinksPage() {
           ))}
         </div>
       )}
+      <ListPager
+        page={page}
+        pageSize={pageSize}
+        total={count}
+        onPage={setPage}
+        onPageSize={setPageSize}
+        listId="curator-alerts"
+        busy={loading}
+      />
     </motion.div>
   );
 }

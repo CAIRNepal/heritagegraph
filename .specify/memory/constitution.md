@@ -76,7 +76,7 @@ Sync Impact Report
 
 ## Workflow_Quality_Gates
 
-- Work MUST be based on the `v1` branch strategy.
+- Work MUST be based on the `main` branch strategy.
 - Commit messages MUST be imperative tense (e.g., “Add …”, “Fix …”).
 - Do not commit generated or local artifacts (e.g., `.env`, `node_modules/`, `__pycache__/`,
   `.next/`).

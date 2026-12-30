@@ -131,7 +131,40 @@ def _get_cultural_entity_id(instance):
     return None
 
 
-class CulturalEntityLinkMixin(serializers.Serializer):
+class MultilingualContentMixin:
+    """Validates the language fields every CIDOC record carries (ADR 0003).
+
+    ``labels`` and each slot in ``translations`` are ``{lang: text}`` maps in
+    registered content languages; ``translations`` may only name slots the
+    ontology marks translatable; ``content_language`` is a registered tag.
+    """
+
+    def validate_content_language(self, value):
+        from .translations import validate_language_tag
+
+        try:
+            return validate_language_tag(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc))
+
+    def validate_labels(self, value):
+        from .translations import clean_label_map
+
+        cleaned, errors = clean_label_map(value)
+        if errors:
+            raise serializers.ValidationError(errors)
+        return cleaned
+
+    def validate_translations(self, value):
+        from .translations import clean_translations
+
+        cleaned, errors = clean_translations(self.Meta.model, value)
+        if errors:
+            raise serializers.ValidationError(errors)
+        return cleaned
+
+
+class CulturalEntityLinkMixin(MultilingualContentMixin, serializers.Serializer):
     """Mixin to add cultural_entity_id to CIDOC serializers."""
 
     cultural_entity_id = serializers.SerializerMethodField()
@@ -154,7 +187,7 @@ class CulturalEntityLinkMixin(serializers.Serializer):
         return _get_cultural_entity_id(obj)
 
 
-class BaseRegistrySerializer(serializers.ModelSerializer):
+class BaseRegistrySerializer(MultilingualContentMixin, serializers.ModelSerializer):
     """
     Base serializer that validates inbound payloads against the LinkML-derived
     JSON Schema at .validate() time.

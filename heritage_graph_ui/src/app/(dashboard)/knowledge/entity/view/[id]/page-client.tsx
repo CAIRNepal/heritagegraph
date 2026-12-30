@@ -28,9 +28,6 @@ const API_BASE_URL = getPublicApiUrl();
 const fadeInUp = { initial: { opacity: 1, y: 10 }, animate: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
 const staggerContainer = { initial: { opacity: 1 }, animate: { opacity: 1, transition: { staggerChildren: 0.05 } } };
 
-function formatDate(dateString: string) {
-  try { return new Date(dateString).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); } catch { return dateString; }
-}
 function formatFieldValue(value: unknown, field?: OntologyField): string {
   if (value === null || value === undefined || value === "") return "—";
   if (Array.isArray(value)) return value.join(", ");

@@ -3,30 +3,23 @@
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { HgIcon } from "@/components/hg-icon";
+import type { MessageValues } from "@/i18n/translate";
 import { byokChat, ByokError, listByokModels } from "@/lib/chat/byok-client";
 import { BYOK_PROVIDERS, byokProvider, DEFAULT_BYOK_PROVIDER_ID } from "@/lib/chat/byok-providers";
 import { clearByok, saveByok, setByokEnabled, useByok, type ByokConfig } from "@/lib/chat/byok-store";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const FIELD = `w-full border border-border bg-background px-2 py-1.5 font-mono text-xs ${FOCUS}`;
 const BUTTON = `border border-border px-2.5 py-1.5 text-xs hover:bg-surface-container disabled:opacity-40 ${FOCUS}`;
 
-const ERRORS: Record<ByokError["code"], string> = {
-  unreachable: "Could not reach the provider. Check the base URL, and that it accepts requests from a browser.",
-  timeout: "The model took too long to answer.",
-  auth: "The provider rejected the API key.",
-  notFound: "The provider did not find that model or URL.",
-  rateLimit: "The provider is rate limiting this key. Try again shortly.",
-  http: "The provider returned an error.",
-  empty: "The model returned an empty answer.",
-};
-
-/** A sentence for a failure from the visitor's own provider. */
-export function byokMessage(error: unknown): string {
-  if (!(error instanceof ByokError)) return "Something went wrong. Please try again.";
+/** A sentence for a failure from the visitor's own provider. `t` is `useT("chat")`. */
+export function byokMessage(error: unknown, t: (key: string, values?: MessageValues) => string): string {
+  if (!(error instanceof ByokError)) return t("errors.generic");
   const vendor = error.details.vendor;
-  return vendor ? `${ERRORS[error.code]} It said: ${vendor}` : ERRORS[error.code];
+  const sentence = t(`byok.errors.${error.code}`);
+  return vendor ? `${sentence} ${t("byok.errors.vendorSaid", { message: vendor })}` : sentence;
 }
 
 function initialDraft(config: ByokConfig | null): ByokConfig {
@@ -46,6 +39,7 @@ function validBaseUrl(raw: string): boolean {
 }
 
 export function ModelSettings({ onClose }: { onClose: () => void }) {
+  const t = useT("chat");
   const { config, enabled } = useByok();
   const [own, setOwn] = useState(Boolean(config && enabled));
   const [draft, setDraft] = useState(() => initialDraft(config));
@@ -79,28 +73,28 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
     try {
       setNote({ error: false, text: await run() });
     } catch (e) {
-      setNote({ error: true, text: byokMessage(e) });
+      setNote({ error: true, text: byokMessage(e, t) });
     } finally {
       setBusy(false);
     }
   }
 
   const sources = [
-    { id: false, label: "HeritageGraph", hint: "Free. Answers from our hosted model.", icon: "stupa" as const },
-    { id: true, label: "Your own key", hint: "Any provider or local model, billed to you.", icon: "settings" as const },
+    { id: false, label: "HeritageGraph", hint: t("byok.hostedHint"), icon: "stupa" as const },
+    { id: true, label: t("byok.own"), hint: t("byok.ownHint"), icon: "settings" as const },
   ];
 
   return (
     <div className="flex-1 overflow-y-auto p-3">
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[12px] font-semibold">Model and API key</p>
+        <p className="text-[12px] font-semibold">{t("model.settings")}</p>
         <button type="button" onClick={onClose} className={`flex items-center gap-0.5 text-[11px] text-muted-foreground hover:text-foreground ${FOCUS}`}>
           <ChevronLeft size={12} aria-hidden />
-          Back to chat
+          {t("byok.back")}
         </button>
       </div>
 
-      <div role="radiogroup" aria-label="Model and API key" className="grid grid-cols-2 gap-1.5">
+      <div role="radiogroup" aria-label={t("model.settings")} className="grid grid-cols-2 gap-1.5">
         {sources.map((s) => (
           <button
             key={s.label}
@@ -121,18 +115,16 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
 
       {!own ? (
         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-          Answers come from the model HeritageGraph runs, within the message limits for this conversation. Switch to
-          your own key to choose the provider, base URL and model yourself.
+          {t("byok.hostedNote")}
         </p>
       ) : (
         <div className="mt-3 grid gap-3 text-xs">
           <p className="flex gap-2 border border-border bg-surface-container px-3 py-2 leading-relaxed">
             <HgIcon name="provenance" size={16} className="shrink-0" />
-            Your key stays in this browser and is sent only to {host || "the provider you set"}. HeritageGraph never
-            receives it.
+            {host ? t("byok.privacy", { host }) : t("byok.privacyNoHost")}
           </p>
           <label className="grid gap-1">
-            Provider
+            {t("byok.provider")}
             <select
               className={FIELD}
               value={draft.providerId}
@@ -151,18 +143,18 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
             </select>
           </label>
           <label className="grid gap-1">
-            Base URL
+            {t("byok.baseUrl")}
             <input className={FIELD} value={draft.baseUrl} onChange={(e) => change("baseUrl", e.target.value)} inputMode="url" autoComplete="off" spellCheck={false} />
-            {draft.baseUrl !== "" && !urlOk && <span className="text-error">Enter an https:// address (http:// only for localhost).</span>}
+            {draft.baseUrl !== "" && !urlOk && <span className="text-error">{t("byok.baseUrlInvalid")}</span>}
           </label>
           {provider.id !== "ollama" && (
             <label className="grid gap-1">
-              API key{provider.needsKey ? "" : " (optional)"}
+              {t("byok.apiKey")}{provider.needsKey ? "" : ` ${t("byok.optional")}`}
               <input type="password" className={FIELD} value={draft.apiKey} onChange={(e) => change("apiKey", e.target.value)} autoComplete="off" spellCheck={false} />
             </label>
           )}
           <label className="grid gap-1">
-            Model
+            {t("byok.model")}
             <input className={FIELD} value={draft.model} list="hg-chat-models" onChange={(e) => change("model", e.target.value)} autoComplete="off" spellCheck={false} />
           </label>
           <datalist id="hg-chat-models">
@@ -178,17 +170,17 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
               void probe(async () => {
                 const list = await listByokModels(draft);
                 setModels(list);
-                return list.length ? `${list.length} models found. Pick one from the model field.` : "The provider did not list any models.";
+                return list.length ? t("byok.modelsFound", { count: list.length }) : t("byok.noModels");
               })
             }
           >
-            List models
+            {t("byok.listModels")}
           </button>
           <label className="flex items-start gap-2">
             <input type="checkbox" checked={draft.remember} onChange={(e) => change("remember", e.target.checked)} />
             <span>
-              Remember on this device
-              <span className="block text-muted-foreground">Off: the key is forgotten when you close this tab.</span>
+              {t("byok.remember")}
+              <span className="block text-muted-foreground">{t("byok.rememberHint")}</span>
             </span>
           </label>
           {note && (
@@ -199,7 +191,7 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
           <div className="flex items-center justify-between gap-2">
             {config ? (
               <button type="button" className={`text-error ${FOCUS}`} onClick={() => { clearByok(); onClose(); }}>
-                Remove key
+                {t("byok.remove")}
               </button>
             ) : (
               <span />
@@ -212,11 +204,11 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
                 onClick={() =>
                   void probe(async () => {
                     await byokChat({ config: draft, system: "Reply with the single word: ready", messages: [{ role: "user", content: "ping" }], maxTokens: 16, timeoutMs: 30_000 });
-                    return "Connected. The model answered.";
+                    return t("byok.testOk");
                   })
                 }
               >
-                Test
+                {t("byok.test")}
               </button>
               <button
                 type="button"
@@ -227,7 +219,7 @@ export function ModelSettings({ onClose }: { onClose: () => void }) {
                   onClose();
                 }}
               >
-                Save
+                {t("byok.save")}
               </button>
             </div>
           </div>

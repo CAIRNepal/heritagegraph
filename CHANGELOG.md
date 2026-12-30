@@ -7,6 +7,26 @@ and the project aims to follow [Semantic Versioning](https://semver.org/spec/v2.
 ## [Unreleased]
 
 ### Added
+- **Record pages:** a lead sentence composed from published facts and accepted
+  relations, the evidence behind each connection, a small graph of the record's
+  neighbourhood, a section order per category, and records related through a
+  shared deity, festival, place or tradition
+  (`/cidoc/public/records/<ref>/related/`). Relation entries gain `evidence`.
+- **Explore by meaning:** the public catalog filters by `deity`, `tradition`,
+  `festival` and `within` (a place and the places inside it), filters a
+  structure class together with its subclasses, and returns clustered map points
+  with `map=1`. The public site's Explore page has these filters, removable
+  filter chips and a map view, and record pages of places, deities, traditions
+  and festivals link to the matching list. The map draws Nepal and Türkiye.
+- **Dataset validation report:** says how many triples the import will leave out
+  of the graph.
+- **Public catalog:** `category` can now be `places`, `traditions`, `iconography`
+  or `events`. A record carries `relation_groups` (totals per relation, and per
+  type at a place) and `events`, and `/cidoc/public/records/<ref>/relations/`
+  pages through every relation.
+- **Dataset checks on the contributor's computer:** the upload page and `hg submit`
+  (CLI 0.3.0) check size, Turtle syntax, triple count, namespace and SHACL before
+  sending a file. The server checks every upload as before.
 - **MCP server** (`heritagegraph_mcp/`, the `mcp` service on Dokploy): lets AI
   assistants query the published graph through the CARE SPARQL proxy, with
   record links and review status in every answer. A `SPARQL_SERVICE_KEY` gives

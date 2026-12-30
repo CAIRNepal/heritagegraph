@@ -70,8 +70,11 @@ export interface TypicalWait {
 }
 
 export interface MyWorkPage {
-  next: string | null;
+  /** Rows matching the stage filter and the search. */
+  count: number;
+  /** Rows per stage for the same search, whatever the stage filter is. */
+  stage_counts: Partial<Record<ContributionStage, number>>;
   results: MyWorkItem[];
-  /** Present on the first page only; null when there is too little data. */
+  /** Null when there is too little data. */
   typical_wait?: TypicalWait | null;
 }

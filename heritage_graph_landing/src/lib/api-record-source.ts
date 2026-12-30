@@ -4,12 +4,14 @@ import {
   CatalogNotFoundError,
   fetchCatalogList,
   fetchCatalogRecord,
+  fetchCatalogRelated,
+  fetchCatalogRelations,
   fetchCatalogSuggest,
   fetchCatalogVersions,
 } from "@/lib/catalog-api";
-import { toCard, toRecord, toVersion } from "@/lib/catalog-mapping";
-import { CATEGORIES_IN_ORDER, isRecordId, type HeritageCategory } from "@/lib/heritage-record";
-import type { BrowseFacets, BrowseResult, RecordSource } from "@/lib/record-source";
+import { toCard, toRecord, toRelated, toRelation, toVersion } from "@/lib/catalog-mapping";
+import { CATEGORIES_IN_ORDER, isRecordId, LOCATION_PREDICATES, type HeritageCategory } from "@/lib/heritage-record";
+import type { BrowseFacets, BrowseResult, NearbyRecord, RecordSource } from "@/lib/record-source";
 
 const MIN_QUERY = 2;
 const MAX_CARDS = 12;
@@ -22,7 +24,18 @@ function counts(raw: Record<string, number>): Record<HeritageCategory, number> {
 }
 
 function toFacets(raw: ApiFacets | undefined): BrowseFacets {
+  const tree = raw?.type_tree?.map(({ type, ...t }) => ({ value: type, ...t }));
+  const related = raw?.related
+    ? Object.fromEntries(
+        Object.entries(raw.related).map(([key, rows]) => [
+          key,
+          rows.map(({ id, ...row }) => ({ value: id, ...row })),
+        ]),
+      )
+    : undefined;
   return {
+    ...(tree ? { typeTree: tree } : {}),
+    ...(related ? { related } : {}),
     place: (raw?.place ?? []).map((f) => ({ value: f.place, count: f.count })),
     type: (raw?.type ?? []).map((f) => ({ value: f.type, count: f.count })),
     // Only buckets that hold something are worth a link.
@@ -40,6 +53,17 @@ export const apiRecordSource: RecordSource = {
       return toRecord(await fetchCatalogRecord(id, version));
     } catch (e) {
       if (e instanceof CatalogNotFoundError) return undefined;
+      throw e;
+    }
+  },
+
+  async relatedBecause(id) {
+    if (!isRecordId(id)) return [];
+    try {
+      return (await fetchCatalogRelated(id)).results.map(toRelated);
+    } catch (e) {
+      // A backend without the route answers 404, and so does a record that is gone.
+      if (e instanceof CatalogNotFoundError) return [];
       throw e;
     }
   },
@@ -66,18 +90,14 @@ export const apiRecordSource: RecordSource = {
     return data.results.map(toCard);
   },
 
-  async browse({ category, q, page = 1, pageSize = 24, sort = "name", place, type, period, country } = {}): Promise<BrowseResult> {
+  async browse({ category, q, page = 1, pageSize = 24, sort = "name", ...filters } = {}): Promise<BrowseResult> {
     const data = await fetchCatalogList({
       category,
       q: q?.trim() || undefined,
       page,
       pageSize,
       sort,
-      place,
-      type,
-      period,
-      country,
-      facets: true,
+      ...filters,
     });
     return {
       items: data.results.map(toCard),
@@ -86,6 +106,8 @@ export const apiRecordSource: RecordSource = {
       totalPages: data.total_pages,
       counts: counts(data.counts),
       facets: toFacets(data.facets),
+      applied: data.applied,
+      map: data.map,
       countries: Object.entries(data.countries ?? {})
         .map(([code, count]) => ({
           code,
@@ -94,6 +116,23 @@ export const apiRecordSource: RecordSource = {
         }))
         .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code)),
     };
+  },
+
+  async atPlace(placeId, { exclude, limit = 4 } = {}) {
+    if (!isRecordId(placeId)) return [];
+    try {
+      const data = await fetchCatalogRelations(placeId, { predicate: "", direction: "in", page: 1, pageSize: 48 });
+      const found = new Map<string, NearbyRecord>();
+      for (const r of data.results.map(toRelation)) {
+        const { slug, name, classLabel, category, image } = r.target;
+        if (!LOCATION_PREDICATES.has(r.predicate) || !slug || slug === exclude) continue;
+        found.set(slug, { slug, name, type: classLabel, category, image });
+      }
+      return [...found.values()].slice(0, limit);
+    } catch (e) {
+      if (e instanceof CatalogNotFoundError) return [];
+      throw e;
+    }
   },
 
   async cards(ids) {

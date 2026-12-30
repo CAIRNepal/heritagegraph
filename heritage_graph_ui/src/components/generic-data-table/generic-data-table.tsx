@@ -26,13 +26,8 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import {
   IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
-  IconChevronsLeft,
-  IconChevronsRight,
   IconGripVertical,
   IconLayoutColumns,
-  IconLoader,
   IconPlus,
   IconDownload,
 } from '@tabler/icons-react';
@@ -56,6 +51,7 @@ import {
 import { toast } from 'sonner';
 import { rankItem } from '@tanstack/match-sorter-utils';
 
+import { cn } from '@/lib/utils';
 import { apiFetch, apiUrl, getApiErrorMessage } from '@/lib/api-client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -69,14 +65,6 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Table as UITable,
   TableBody,
@@ -85,6 +73,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { ListFilter, ListSearch } from '@/components/list-controls';
+import { ListPager } from '@/components/list-pager';
+import { ListError, TableSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import {
@@ -253,22 +245,12 @@ export function GenericDataTable<TData>({
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [pagination, setPagination] = React.useState({
-    pageIndex: 0,
-    pageSize: 20,
-  });
   const [totalCount, setTotalCount] = React.useState(0);
-  const [searchQuery, setSearchQuery] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
 
   const serverListMode = useServerListMode(config);
 
-  React.useEffect(() => {
-    const t = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
-    return () => window.clearTimeout(t);
-  }, [searchQuery]);
-
   const sortableId = React.useId();
+  const listId = React.useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
     useSensor(TouchSensor, {}),
@@ -286,18 +268,21 @@ export function GenericDataTable<TData>({
   }, [config.tabs, config.showTabs]);
 
   const firstTabId = resolvedTabs?.[0]?.id ?? 'all';
-  const [activeTab, setActiveTab] = React.useState(() => {
-    if (config.defaultTabId) return config.defaultTabId;
-    if (resolvedTabs?.some((t) => t.id === 'approved')) return 'approved';
-    return firstTabId;
-  });
-
-  React.useEffect(() => {
-    if (!resolvedTabs?.length) return;
-    if (!resolvedTabs.some((t) => t.id === activeTab)) {
-      setActiveTab(config.defaultTabId ?? resolvedTabs[0].id);
-    }
-  }, [resolvedTabs, activeTab, config.defaultTabId]);
+  const defaultTab =
+    config.defaultTabId ??
+    (resolvedTabs?.some((tab) => tab.id === 'approved') ? 'approved' : firstTabId);
+  // Page, size, search and tab live in the URL; changing search or tab returns to page 1.
+  const list = useListState({ filters: { q: '', tab: defaultTab } });
+  const searchQuery = list.filters.q;
+  const activeTab =
+    !resolvedTabs || resolvedTabs.some((tab) => tab.id === list.filters.tab)
+      ? list.filters.tab
+      : defaultTab;
+  const setActiveTab = (tab: string) => list.setFilters({ tab });
+  const pagination = React.useMemo(
+    () => ({ pageIndex: list.page - 1, pageSize: list.pageSize }),
+    [list.page, list.pageSize],
+  );
 
   const rowIdKey = React.useMemo(
     () => (config.rowIdField ?? config.idField ?? 'id') as keyof TData,
@@ -396,9 +381,13 @@ export function GenericDataTable<TData>({
     enableRowSelection: config.enableSelection !== false,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onColumnFiltersChange: (updater) => {
+      setColumnFilters(updater);
+      // The whole list is in the browser here, so a filter changes how many pages there are.
+      if (!serverListMode) list.setPage(1, { replace: true });
+    },
     onColumnVisibilityChange: setColumnVisibility,
-    onPaginationChange: setPagination,
+    autoResetPageIndex: false,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -411,17 +400,13 @@ export function GenericDataTable<TData>({
       : undefined,
   });
 
-  React.useEffect(() => {
-    setPagination((p) => ({ ...p, pageIndex: 0 }));
-  }, [columnFilters, sorting, activeTab, debouncedSearch]);
-
   const buildListUrl = React.useCallback(() => {
     const params = new URLSearchParams();
     if (serverListMode) {
       params.set('limit', String(pagination.pageSize));
       params.set('offset', String(pagination.pageIndex * pagination.pageSize));
-      if (debouncedSearch && config.enableServerSearch !== false) {
-        params.set('search', debouncedSearch);
+      if (searchQuery && config.enableServerSearch !== false) {
+        params.set('search', searchQuery);
       }
       if (resolvedTabs?.length) {
         for (const [key, value] of Object.entries(statusQueryParamsForTab(activeTab))) {
@@ -438,15 +423,17 @@ export function GenericDataTable<TData>({
     serverListMode,
     pagination.pageSize,
     pagination.pageIndex,
-    debouncedSearch,
+    searchQuery,
     config.endpoint,
     config.enableServerSearch,
     resolvedTabs,
     activeTab,
   ]);
 
+  const latestLoad = React.useRef(0);
   const loadRows = React.useCallback(async () => {
     if (initialData) return;
+    const id = ++latestLoad.current;
 
     setFetchError(null);
     setLoading(true);
@@ -454,6 +441,7 @@ export function GenericDataTable<TData>({
     try {
       if (fetchFn) {
         const result = await fetchFn();
+        if (id !== latestLoad.current) return;
         setData(Array.isArray(result) ? result : []);
         setTotalCount(Array.isArray(result) ? result.length : 0);
         return;
@@ -469,6 +457,7 @@ export function GenericDataTable<TData>({
 
       const response = await apiFetch(buildListUrl(), { headers });
       const result = await response.json();
+      if (id !== latestLoad.current) return;
 
       let rows: TData[];
       let count = 0;
@@ -495,6 +484,7 @@ export function GenericDataTable<TData>({
       setData(rows);
       setTotalCount(count);
     } catch (error) {
+      if (id !== latestLoad.current) return;
       const message = getApiErrorMessage(
         error,
         'Could not load this table. Please try again.',
@@ -502,7 +492,7 @@ export function GenericDataTable<TData>({
       setFetchError(message);
       toast.error(message);
     } finally {
-      setLoading(false);
+      if (id === latestLoad.current) setLoading(false);
     }
   }, [initialData, fetchFn, session?.accessToken, buildListUrl, config.dataKey]);
 
@@ -543,34 +533,19 @@ export function GenericDataTable<TData>({
     [data, tabCountOverrides, serverListMode, activeTab, totalCount],
   );
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <IconLoader className="animate-spin h-8 w-8 text-muted-foreground" />
-      </div>
-    );
+  if (fetchError && data.length === 0) {
+    return <ListError message={fetchError} onRetry={() => void loadRows()} />;
   }
 
-  if (fetchError && data.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 h-64 px-4">
-        <p className="text-sm text-muted-foreground text-center max-w-md">
-          {fetchError}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void loadRows()}
-        >
-          Retry
-        </Button>
-      </div>
-    );
-  }
+  // Rows of the previous page stay, dimmed, while the next page loads.
+  const firstLoad = loading && data.length === 0;
 
   const renderTable = () => (
-    <div className="overflow-hidden border border-border">
+    <div
+      id={listId}
+      aria-busy={loading}
+      className={cn('overflow-hidden border border-border transition-opacity', loading && !firstLoad && 'opacity-60')}
+    >
       <DndContext
         collisionDetection={closestCenter}
         modifiers={[restrictToVerticalAxis]}
@@ -602,7 +577,8 @@ export function GenericDataTable<TData>({
                         {column.getCanFilter() ? (
                           <div className="w-full pt-2">
                             <Input
-                              placeholder={t('filter')}
+                              placeholder={serverListMode ? t('filterPage') : t('filter')}
+                              aria-label={`${serverListMode ? t('filterPage') : t('filter')} (${column.id})`}
                               value={(column.getFilterValue() as string) ?? ''}
                               onChange={(e) => column.setFilterValue(e.target.value)}
                               className="h-9 text-sm"
@@ -619,7 +595,9 @@ export function GenericDataTable<TData>({
               ))}
           </TableHeader>
           <TableBody className="**:data-[slot=table-cell]:first:w-10">
-            {table.getRowModel().rows?.length ? (
+            {firstLoad ? (
+              <TableSkeleton columns={table.getVisibleLeafColumns().length} />
+            ) : table.getRowModel().rows?.length ? (
               dragDropActive ? (
                 <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
                   {table.getRowModel().rows.map((row) => (
@@ -652,86 +630,29 @@ export function GenericDataTable<TData>({
     </div>
   );
 
+  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
   const renderPagination = () => (
-    <div className="flex items-center justify-between px-4">
-      <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
-        {serverListMode
-          ? `${totalCount} record(s)`
-          : t('rowsSelected', {
-              selected: table.getFilteredSelectedRowModel().rows.length,
-              total: table.getFilteredRowModel().rows.length,
-            })}
-      </div>
-      <div className="flex w-full items-center gap-8 lg:w-fit">
-        <div className="hidden items-center gap-2 lg:flex">
-          <Label htmlFor="rows-per-page" className="text-sm font-medium">
-            {t('pagination.rowsPerPage')}
-          </Label>
-          <Select
-            value={`${table.getState().pagination.pageSize}`}
-            onValueChange={(value) => {
-              table.setPageSize(Number(value));
-            }}
-          >
-            <SelectTrigger size="sm" className="w-20" id="rows-per-page">
-              <SelectValue placeholder={table.getState().pagination.pageSize} />
-            </SelectTrigger>
-            <SelectContent side="top">
-              {[10, 20, 30, 40, 50].map((pageSize) => (
-                <SelectItem key={pageSize} value={`${pageSize}`}>
-                  {pageSize}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex w-fit items-center justify-center text-sm font-medium">
-          Page {table.getState().pagination.pageIndex + 1} of{' '}
-          {table.getPageCount() || 1}
-        </div>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Button
-            variant="outline"
-            className="hidden h-8 w-8 p-0 lg:flex"
-            onClick={() => table.setPageIndex(0)}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <span className="sr-only">{t('pagination.first')}</span>
-            <IconChevronsLeft />
-          </Button>
-          <Button
-            variant="outline"
-            className="size-8"
-            size="icon"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <span className="sr-only">{t('pagination.previous')}</span>
-            <IconChevronLeft />
-          </Button>
-          <Button
-            variant="outline"
-            className="size-8"
-            size="icon"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            <span className="sr-only">{t('pagination.next')}</span>
-            <IconChevronRight />
-          </Button>
-          <Button
-            variant="outline"
-            className="hidden size-8 lg:flex"
-            size="icon"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
-          >
-            <span className="sr-only">{t('pagination.last')}</span>
-            <IconChevronsRight />
-          </Button>
-        </div>
-      </div>
+    <div>
+      {selectedCount > 0 ? (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {t('rowsSelected', { selected: selectedCount, total: table.getFilteredRowModel().rows.length })}
+        </p>
+      ) : null}
+      <ListPager
+        page={list.page}
+        pageSize={list.pageSize}
+        total={serverListMode ? totalCount : table.getFilteredRowModel().rows.length}
+        onPage={list.setPage}
+        onPageSize={list.setPageSize}
+        listId={listId}
+        busy={loading}
+      />
     </div>
+  );
+
+  const canSearch = serverListMode && config.enableServerSearch !== false;
+  const renderSearch = () => (
+    <ListSearch value={searchQuery} onChange={(q) => list.setFilters({ q })} label={t('searchLabel')} />
   );
 
   const renderHeader = () => {
@@ -825,17 +746,7 @@ export function GenericDataTable<TData>({
 
   const renderToolbar = () => (
     <div className="flex items-center justify-between px-4 lg:px-6 gap-3">
-      {serverListMode && config.enableServerSearch !== false ? (
-        <Input
-          placeholder={t('search')}
-          aria-label={t('searchLabel')}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="max-w-sm h-9"
-        />
-      ) : (
-        <div className="flex-1" />
-      )}
+      {canSearch ? renderSearch() : <div className="flex-1" />}
       <div className="flex items-center gap-2 ml-auto">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -900,6 +811,17 @@ export function GenericDataTable<TData>({
                 </Link>
               )}
             </div>
+          </div>
+          <div className="flex flex-col gap-3 px-4 sm:flex-row lg:px-6">
+            {canSearch ? renderSearch() : null}
+            {/* The tab strip needs a wide container; narrow ones get the same choice as a menu. */}
+            <ListFilter
+              label={t('status')}
+              value={activeTab}
+              onChange={setActiveTab}
+              options={resolvedTabs.map((tab) => ({ value: tab.id, label: String(tab.label) }))}
+              className="@4xl/main:hidden"
+            />
           </div>
           <TabsContent
             value={activeTab}

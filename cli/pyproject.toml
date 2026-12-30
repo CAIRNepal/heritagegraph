@@ -1,6 +1,6 @@
 [project]
 name = "heritagegraph-cli"
-version = "0.2.0"
+version = "0.3.0"
 description = "The HeritageGraph platform from the command line."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,9 +13,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Preparing datasets for upload needs RDF; the pipeline commands come from the
-# heritagegraph-skills package, installed from its repository.
-runs = ["rdflib>=7"]
+# Preparing datasets for upload needs RDF, and checking them before upload needs
+# SHACL; the pipeline commands come from the heritagegraph-skills package,
+# installed from its repository.
+runs = ["rdflib>=7", "pyshacl>=0.40"]
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -31,6 +32,7 @@ package = true
 dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "pyshacl>=0.40",
     "rdflib>=7",
     "ruff>=0.17.5",
 ]

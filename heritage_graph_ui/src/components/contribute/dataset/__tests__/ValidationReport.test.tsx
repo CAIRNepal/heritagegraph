@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it , vi } from "vitest";
+
+vi.mock("next-intl", async () => (await import("@/components/moderation/__tests__/testkit")).nextIntlMock());
 
 import { ValidationReport } from "../ValidationReport";
 import type { ValidationReportData } from "@/lib/dataset-submission/types";
@@ -34,6 +36,14 @@ describe("ValidationReport", () => {
   it("says 'Failed validation' for a failed submission", () => {
     render(<ValidationReport report={report({ conforms: false })} status="VALIDATION_FAILED" />);
     expect(screen.getByText("Failed validation")).toBeTruthy();
+  });
+
+  it("says how many triples the import will leave out, and nothing when none", () => {
+    render(<ValidationReport report={report({ left_out_triples: 3 })} />);
+    expect(screen.getByText(/3 triples will be left out/)).toBeTruthy();
+    cleanup();
+    render(<ValidationReport report={report({ left_out_triples: 0 })} />);
+    expect(screen.queryByText(/will be left out/)).toBeNull();
   });
 
   it("groups violations by record with plain property names", () => {

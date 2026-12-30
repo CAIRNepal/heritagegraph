@@ -172,6 +172,16 @@
   text-transform: uppercase;
 }
 
+/* A thin outline in the page colour, so map labels read over lines and land. */
+@utility map-halo {
+  text-shadow:
+    1px 0 0 var(--background),
+    -1px 0 0 var(--background),
+    0 1px 0 var(--background),
+    0 -1px 0 var(--background),
+    0 0 3px var(--background);
+}
+
 @utility text-display {
   font-family: var(--font-serif);
   font-size: 2.25rem;
@@ -450,5 +460,43 @@
   }
   [data-hg-highlight="leaving"] {
     animation-duration: 200ms;
+  }
+}
+
+/* Right-to-left record text in Arabic script (Ottoman Turkish). The page is never mirrored. */
+:lang(ota):not(:lang(ota-Latn)) {
+  font-family: var(--font-arabic), var(--font-sans);
+  line-height: 1.9;
+  letter-spacing: normal;
+}
+
+/* World Heritage Tree: the slide panel cross-fades as the camera glides (opacity only, so it holds
+   under reduced motion too). */
+@keyframes hgt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* World Heritage Tree: the served Jost build misplaces the macron on ū and ō (Shinbutsu-shūgō,
+   Hōkūleʻa). Inside the tree only, those vowels come from a local face with correct marks; every
+   other character, Turkish letters included, stays in Jost. */
+@font-face {
+  font-family: "HG Macron Vowels";
+  src: local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Roboto");
+  unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B, U+0304;
+}
+.hgt-scope,
+.hgt-scope .font-sans {
+  font-family: "HG Macron Vowels", var(--font-jost), var(--font-devanagari-sans), system-ui, sans-serif;
+}
+
+/* On a phone the chat button would sit on the explore map's markers. */
+@media (width < 40rem) {
+  html[data-map-in-view] [data-chat-launcher] {
+    visibility: hidden;
   }
 }

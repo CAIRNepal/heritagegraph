@@ -1,4 +1,20 @@
 {
+  "datasetUpload": {
+    "localCheck": {
+      "label": "Checking the file",
+      "reading": "Checking on your computer: reading the file...",
+      "parsing": "Checking on your computer: reading the Turtle...",
+      "shapes": "Checking on your computer: checking every record. A large file can take a minute.",
+      "passed": "Checked on your computer. The server checks it again after upload.",
+      "failed": "This file would fail the upload checks, so it has not been sent. Fix the problems below and choose the file again.",
+      "unavailable": "The file could not be checked on your computer. You can still upload it; the server checks it.",
+      "tooLarge": "The file is larger than the {size} limit, so it has not been sent. Split it into smaller .ttl files.",
+      "tooManyTriples": "The file has more than {limit, number} triples, so it has not been sent. Split it into smaller .ttl files.",
+      "notTurtle": "This looks like {format}. Only Turtle (.ttl) files are accepted."
+    },
+    "country": "Country code",
+    "countryHint": "Two letters, for example NP for Nepal or TR for Türkiye."
+  },
   "ontologyVersion": {
     "note": "Fields follow the HeritageGraph ontology {platform} (platform schema), merging the <link>upstream {upstream} release</link>."
   },
@@ -10,7 +26,46 @@
     "nextShort": "Next",
     "goTo": "Page {page}",
     "pageOf": "Page {page} of {pages}",
-    "range": "<n>{from}–{to}</n> of <n>{total}</n>"
+    "range": "<n>{from}–{to}</n> of <n>{total}</n>",
+    "rowsPerPage": "Rows per page"
+  },
+  "list": {
+    "searchOrganizations": "Search organizations",
+    "searchRecords": "Search records",
+    "searchProjects": "Search projects",
+    "searchPeople": "Search by name",
+    "category": "Category",
+    "status": "Status",
+    "refresh": "Refresh",
+    "loading": "Loading the list",
+    "errorTitle": "This list could not be loaded",
+    "retry": "Try again",
+    "noMatchesTitle": "Nothing matches",
+    "noMatchesBody": "Change the search or the filters to see more.",
+    "clearFilters": "Clear search and filters",
+    "clearSearch": "Clear search",
+    "noOption": "No option matches.",
+    "allActions": "All actions"
+  },
+  "datasetLists": {
+    "search": "Search by title or institution",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "mineEmpty": "Each dataset you upload is listed here with its status.",
+    "takeDownTitle": "Take down {title}?",
+    "takeDownBody": "Its records leave the public catalogue and the graph. This is recorded with your note."
+  },
+  "validationIssues": {
+    "summary": "{problems, plural, one {# problem} other {# problems}} in {records, plural, one {# record} other {# records}}",
+    "byKind": "Problems by property",
+    "kind": "Property",
+    "allKinds": "All properties",
+    "search": "Search by record or message"
+  },
+  "catalogPreview": {
+    "search": "Search by name or type",
+    "action": "Action",
+    "totals": "{create, plural, one {# record} other {# records}} would be created and {update, plural, one {# record} other {# records}} updated."
   },
   "common": {
     "appName": "HeritageGraph",
@@ -142,7 +197,8 @@
     "openMenu": "Open menu",
     "curatorWordmark": "Curator",
     "language": "Language",
-    "accountMenu": "Account menu for {name}"
+    "accountMenu": "Account menu for {name}",
+    "translationReview": "Translation review"
   },
   "user": {
     "home": "Home",
@@ -151,6 +207,50 @@
     "signOut": "Sign out"
   },
   "platformAdmin": {
+    "usersLead": "Everyone with an account. Open a person to see their work and set their reviewer role.",
+    "loadingUsers": "Loading people…",
+    "loadingUser": "Loading profile…",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "access": {
+      "label": "Filter by access",
+      "all": "Everyone",
+      "reviewer": "Reviewers",
+      "curator": "Expert curators",
+      "staff": "Staff",
+      "inactive": "Inactive"
+    },
+    "sort": {
+      "label": "Sort people",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "username": "Username, A to Z"
+    },
+    "total": "{count, plural, one {# person} other {# people}}",
+    "noUsersTitle": "Nobody found",
+    "showAll": "Show everyone",
+    "tryAgain": "Try again",
+    "contributor": "Contributor",
+    "groupChip": "{group} group",
+    "score": "Score {score}",
+    "noEmail": "No email on file",
+    "showEmail": "Show email",
+    "hideEmail": "Hide email",
+    "copyEmail": "Copy email",
+    "copied": "Copied",
+    "copyFailed": "Could not copy the email.",
+    "userMissing": "This account does not exist.",
+    "userLoadError": "Could not load this account.",
+    "profileLoadError": "Could not load the public profile.",
+    "viewPublicProfile": "View public profile",
+    "roleNow": "{name} is currently: {role}.",
+    "roleNone": "{name} has no reviewer role yet.",
+    "confirmTitle": "Make {name} a reviewer with the role “{role}”?",
+    "roleHints": {
+      "community_reviewer": "Approves clear cases, asks for changes and passes hard ones to an expert.",
+      "domain_expert": "Also verifies claims, adjusts confidence and settles conflicts. Joins the Moderators group.",
+      "expert_curator": "Full curation access, including this page and setting other people’s roles."
+    },
     "title": "Platform admin",
     "usersTitle": "Users",
     "userDetailTitle": "User",
@@ -1686,6 +1786,8 @@
     "search": "Search…",
     "searchLabel": "Search records",
     "filter": "Filter…",
+    "filterPage": "Filter this page",
+    "status": "Status",
     "columns": "Columns",
     "selectAll": "Select all rows",
     "selectRow": "Select row",
@@ -1759,6 +1861,170 @@
       "notPublished": "Photographs can be added to published records only. Add them to a draft by editing it.",
       "generic": "The photographs could not be sent. Please try again."
     }
+  },
+  "staffShortcuts": {
+    "label": "Curation and admin pages"
+  },
+  "profileTabs": {
+    "loading": "Loading…",
+    "loadFailed": "This list could not be loaded.",
+    "tryAgain": "Try again",
+    "unnamed": "Unnamed record",
+    "dataset": "Dataset: {name}",
+    "nav": "Work by {name}",
+    "backTo": "Back to {name}: {tab}",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "noMatch": "Nothing matches these filters",
+    "searchPlaceholder": {
+      "contributions": "Search records by name",
+      "reviews": "Search reviewed records",
+      "comments": "Search comments"
+    },
+    "sort": {
+      "label": "Sort by",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "name": "Name, A to Z"
+    },
+    "filter": {
+      "contributions": "Status",
+      "reviews": "Decision",
+      "activity": "Type of activity",
+      "all": {
+        "contributions": "All statuses",
+        "reviews": "All decisions",
+        "activity": "All activity"
+      }
+    },
+    "statuses": {
+      "draft": "Draft",
+      "pending_review": "In review",
+      "accepted": "Published",
+      "rejected": "Not accepted",
+      "pending_revision": "Changes requested",
+      "merged": "Merged",
+      "superseded": "Superseded"
+    },
+    "tabs": {
+      "contributions": "Contributions",
+      "reviews": "Reviews",
+      "comments": "Comments",
+      "activity": "Activity"
+    },
+    "empty": {
+      "contributions": "No contributions yet",
+      "reviews": "No reviews yet",
+      "comments": "No comments yet",
+      "activity": "No activity yet"
+    },
+    "emptyHint": {
+      "contributions": "Published records this person adds will be listed here.",
+      "reviews": "Decisions on published records will be listed here.",
+      "comments": "Comments left on records will be listed here.",
+      "activity": "Submissions, decisions and edits will be listed here."
+    },
+    "verdicts": {
+      "accept": "Accepted",
+      "accept_with_edits": "Accepted with edits",
+      "request_changes": "Requested changes",
+      "reject": "Rejected",
+      "escalate": "Escalated to an expert"
+    },
+    "activityTypes": {
+      "submitted": "Submitted",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "revised": "Revised",
+      "commented": "Commented",
+      "escalated": "Escalated to an expert",
+      "changes_requested": "Changes requested",
+      "flagged": "Flagged",
+      "conflict_resolved": "Conflict resolved"
+    }
+  },
+  "notificationBell": {
+    "title": "Notifications",
+    "openUnread": "Notifications, {count} unread",
+    "unread": "Unread",
+    "unreadOfTotal": "{unread} unread of {total}",
+    "total": "{count} total",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications yet",
+    "emptyHint": "Updates on your contributions and reviews will appear here.",
+    "loadError": "Notifications could not be loaded.",
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "loading": "Loading",
+    "types": {
+      "submission_update": "Submission",
+      "comment": "Comment",
+      "moderation": "Review",
+      "suggestion_review": "Edit suggestion",
+      "review_decision": "Decision",
+      "revision": "Revision",
+      "reaction": "Reaction",
+      "fork": "Fork",
+      "general": "General",
+      "project_state_changed": "Project update",
+      "project_comment": "Project comment"
+    }
+  },
+  "reviewWorkspace": {
+    "title": "Review workspace",
+    "lead": "Records waiting for a reviewer. Open one to check its claims and sources, or select several to open in tabs.",
+    "loading": "Loading queue…",
+    "refresh": "Refresh",
+    "listLabel": "Records to review",
+    "queues": {
+      "label": "Filter by queue",
+      "all": "All",
+      "new_claims": "New",
+      "conflicts": "Conflicts",
+      "flagged": "Flagged",
+      "expiring": "Waiting 14+ days"
+    },
+    "search": "Search",
+    "searchPlaceholder": "Search by name or description",
+    "clearSearch": "Clear search",
+    "sort": {
+      "label": "Sort records",
+      "priority": "Highest priority",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "updated": "Recently updated"
+    },
+    "selectPage": "Select all on this page",
+    "selectRow": "Select {name}",
+    "selected": "{count} selected",
+    "openTabs": "Open in tabs",
+    "tabsBlocked": "{count, plural, one {Your browser blocked # tab.} other {Your browser blocked # tabs.}} Allow pop-ups for this site, then try again.",
+    "total": "{count, plural, one {# record} other {# records}}",
+    "untitled": "Untitled record",
+    "unknownType": "Unknown type",
+    "by": "by {author}",
+    "score": "Contributor score {score}",
+    "submittedOn": "Submitted {date}",
+    "waiting": "{days, plural, =0 {New today} one {# day waiting} other {# days waiting}}",
+    "conflict": "Conflicts with a record",
+    "flags": "{count, plural, one {# flag} other {# flags}}",
+    "revisionPending": "Revision requested",
+    "emptyTitle": "Nothing waiting here",
+    "emptyBody": {
+      "all": "Every submitted record has been reviewed. New contributions will appear here.",
+      "new_claims": "No record is waiting for its first review.",
+      "conflicts": "No pending record contradicts an existing one.",
+      "flagged": "No pending record has an open flag.",
+      "expiring": "No record has waited 14 days or more."
+    },
+    "showAll": "Show all records",
+    "noMatchTitle": "No matching records",
+    "noMatchBody": "Nothing in this queue matches \"{search}\".",
+    "loadFailed": "Could not load the review queue.",
+    "tryAgain": "Try again",
+    "signIn": "Sign in with a reviewer account to see the queue.",
+    "signInAction": "Sign in"
   },
   "reviewPhotos": {
     "title": "{count, plural, one {Proposed photograph} other {# proposed photographs}}",
@@ -1896,7 +2162,9 @@
     "signInPrompt": "Sign in to see your contributions.",
     "untitled": "Untitled",
     "empty": "You haven't contributed anything yet.",
-    "loadMore": "Show more",
+    "search": "Search your contributions",
+    "needsYouCallout": "{count, plural, one {# contribution is} other {# contributions are}} waiting for you.",
+    "needsYouShow": "Show them",
     "submittedOn": "Submitted {date}",
     "wait": "Reviews are usually decided within {days, plural, one {# day} other {# days}} (the median of the last {sample} decisions).",
     "kinds": {
@@ -2374,7 +2642,7 @@
     "empty": "No records in this collection have a location yet.",
     "attribution": "Relief: AWS Terrain Tiles (SRTM) · Border: Natural Earth",
     "mapKey": "Map key",
-    "unlocatedNote": "{count, plural, one {# record here has no location yet} other {# records here have no location yet}}"
+    "unlocatedNote": "{count, plural, one {# record here is not on this map of Nepal} other {# records here are not on this map of Nepal}}"
   },
   "storyMode": {
     "library": {
@@ -2703,8 +2971,49 @@
     },
     "sendingBack": "Sending back…",
     "changesDone": "Sent back to the contributor with your note.",
+    "existingUnacknowledged": "This dataset updates existing records. Open it and confirm that before approving.",
+    "sessionExpired": "Your session has expired. Sign in again to continue.",
+    "tooManyRequests": "Too many requests. Wait a minute and try again.",
+    "statusFilter": "Status",
+    "anyStatus": "Any status",
+    "flagExistingCount": "{count, plural, one {Updates # existing record} other {Updates # existing records}}",
+    "flagExistingUnchecked": "May update existing records",
+    "flagSensitiveShort": "Flagged sensitive",
+    "bulk": {
+      "selectPage": "Select all on this page",
+      "selectRow": "Select {title}",
+      "selectAll": "Select all that can be approved",
+      "selectingAll": "Selecting…",
+      "selectAllError": "Could not load the whole queue. Nothing was selected.",
+      "nothingSelectable": "None of these datasets can be approved by you.",
+      "ownNotice": "{count, plural, one {You uploaded # of the datasets on this page. Another moderator must approve it.} other {You uploaded # of the datasets on this page. Another moderator must approve them.}}",
+      "yours": "Your upload",
+      "blockedOwn": "Your upload: another moderator must approve it",
+      "blockedSensitive": "Sensitive: cannot be approved",
+      "blockedImporting": "Already approved, import in progress",
+      "region": "Selected datasets",
+      "selected": "{count, plural, one {# dataset selected} other {# datasets selected}}",
+      "records": "{count, plural, one {# record} other {# records}}",
+      "clear": "Clear",
+      "approve": "Approve and import",
+      "confirmTitle": "{count, plural, one {Approve and import # dataset?} other {Approve and import # datasets?}}",
+      "confirmBody": "{records, plural, one {# record} other {# records}} will be published on the public site. Large files are imported in the background, one after another.",
+      "confirmRetry": "{count, plural, one {# of them failed to import before and will be tried again.} other {# of them failed to import before and will be tried again.}}",
+      "acknowledge": "{count, plural, one {# dataset updates records that already exist. I understand those records will change.} other {# datasets update records that already exist. I understand those records will change.}}",
+      "progress": "Approving {current} of {total}",
+      "keepOpen": "Keep this page open until it finishes.",
+      "stop": "Stop",
+      "stopping": "Stopping after this one…",
+      "doneTitle": "{count, plural, =0 {No datasets were approved} one {# dataset approved} other {# datasets approved}}",
+      "donePublished": "{count, plural, one {# is published.} other {# are published.}}",
+      "doneQueued": "{count, plural, one {# is being imported in the background.} other {# are being imported in the background.}}",
+      "doneSkipped": "{count, plural, one {# was not tried and is still selected.} other {# were not tried and are still selected.}}",
+      "doneFailed": "{count, plural, one {# needs attention:} other {# need attention:}}",
+      "importFailed": "Approved, but the import failed. Open it to see the error.",
+      "dismiss": "Dismiss"
+    },
     "title": "Dataset moderation queue",
-    "intro": "Datasets waiting for review, and approved datasets whose import failed. Oldest first.",
+    "intro": "Datasets waiting for review, and approved datasets whose import failed. Oldest first. Select several to approve them together.",
     "loading": "Loading the queue…",
     "empty": "Nothing is waiting for review.",
     "loadError": "Could not load the moderation queue.",
@@ -2732,6 +3041,8 @@
     "detailsHeading": "Details",
     "institution": "Institution",
     "licence": "Licence",
+    "country": "Country",
+    "countryMissing": "Not given: the records will not be listed under any country",
     "description": "Description",
     "rights": "Rights statement",
     "sensitiveField": "Sensitive material",
@@ -2775,8 +3086,9 @@
     "importFailedHeading": "Import failed",
     "importFailedBody": "The approval was accepted but the import did not complete. Error:",
     "importFailedNoNote": "No error message was recorded.",
-    "importIncompleteHeading": "Import did not finish",
-    "importIncompleteBody": "This submission was approved but the import did not finish. Retry the import to complete it.",
+    "importIncompleteHeading": "Import not finished",
+    "importIncompleteBody": "This submission is approved. A large file is imported in the background and can take several minutes; reload this page to check. If it stays like this, retry the import.",
+    "approvedQueued": "Approved. The import is running in the background.",
     "approvedDone": "Approved and published.",
     "rejectedDone": "Submission rejected.",
     "rejectionReason": "Rejection reason",
@@ -2934,5 +3246,152 @@
     "revoked": "Access revoked.",
     "confirmTitle": "Revoke this sign-in?",
     "confirmDescription": "The tool using it will stop working at once."
+  },
+  "contributeLanguage": {
+    "recordLanguage": "Language of this record's text",
+    "recordLanguageDefault": "English (default)",
+    "recordLanguageHelp": "The language you write the fields below in. Choose it when it is not English, for example Nepali, Turkish or Ottoman Turkish.",
+    "chipsLabel": "Other languages for {field}",
+    "alsoIn": "Also in",
+    "filled": "has text",
+    "removeConfirm": "Remove the {language} text you entered?",
+    "fieldIn": "{field} in {language}",
+    "placeholder": "Write it in {language}"
+  },
+  "translationReview": {
+    "eyebrow": "Curation",
+    "title": "Translation review",
+    "description": "People and machine drafts propose translations of published records. Nothing is published until a reviewer accepts it, and you cannot decide a suggestion you made yourself.",
+    "filterLabel": "Show suggestions",
+    "filters": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "loading": "Loading…",
+    "count": "{count, plural, =0 {No suggestions} one {# suggestion} other {# suggestions}}",
+    "loadError": "Could not load the translation queue.",
+    "retry": "Try again",
+    "empty": {
+      "pending": "Nothing is waiting for review.",
+      "other": "No suggestions here."
+    },
+    "fields": {
+      "description": "Description",
+      "note": "Note",
+      "traditional_role": "Traditional role",
+      "role_duty": "Role and duty",
+      "succession_rule": "Succession rule",
+      "route_description": "Route description"
+    },
+    "source": "Record text",
+    "suggested": "Suggested translation",
+    "origin": {
+      "human": "Contributor",
+      "machine": "Machine draft ({engine})"
+    },
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "lengthWarning": "The translation is much shorter or longer than the original. Check that nothing is missing or added.",
+    "suggestedBy": "Suggested by {name} on {date}",
+    "decidedBy": "{status} by {name} on {date}",
+    "unknownUser": "an unknown user",
+    "noteLabel": "Note for the record (optional)",
+    "notePlaceholder": "Why you accepted or rejected it",
+    "ownHint": "You suggested this, so another reviewer has to decide it.",
+    "accept": "Accept and publish",
+    "reject": "Reject",
+    "working": "Working…",
+    "acceptedToast": "Translation accepted and published.",
+    "rejectedToast": "Suggestion rejected.",
+    "errors": {
+      "own_suggestion": "Another reviewer has to decide your own suggestion.",
+      "source_changed": "The record's text changed after this was suggested. Reject it and suggest the translation again.",
+      "not_pending": "Someone else already decided this suggestion. Reload the list.",
+      "forbidden": "Only reviewers can decide a translation.",
+      "not_found": "This suggestion no longer exists.",
+      "generic": "Could not save your decision. Try again."
+    }
+  },
+  "cases": {
+    "eyebrow": "Case files",
+    "title": "How do we know?",
+    "lead": "Pick a moment in history. Read what the witnesses and writers said, see where they disagree, and decide how far each claim can be trusted.",
+    "loading": "Loading...",
+    "error": "The case files could not be loaded. Please try again.",
+    "notFound": "There is no case file at this address.",
+    "empty": "No case file has been published yet.",
+    "back": "All case files",
+    "counts": "{claims, plural, one {# claim} other {# claims}} from {sources, plural, one {# source} other {# sources}}",
+    "inReview": "In review",
+    "inReviewNote": "Only reviewers can see this case. A historian must check it before it is published.",
+    "stages": "Stages",
+    "next": "Next: {stage}",
+    "explore": {
+      "tab": "Explore",
+      "title": "What happened, in outline",
+      "lead": "The order of events and the people involved. Not every account agrees on the details.",
+      "sequence": "The night",
+      "people": "The people",
+      "hint": "What happened"
+    },
+    "compare": {
+      "tab": "Compare",
+      "title": "Who is telling us?",
+      "lead": "Before you trust an account, ask how its author knew and what they stood to gain. Open a source to see why it needs care.",
+      "caution": "Read with care",
+      "via": "Known here only through {author}.",
+      "read": "Read the source",
+      "hint": "Who is telling us",
+      "direct": "Sources we read",
+      "directNote": "Read by the editors in the original book or article.",
+      "reported": "Sources we know second-hand"
+    },
+    "assess": {
+      "tab": "Assess",
+      "title": "How well does each claim stand?",
+      "lead": "Read both sides, then choose. The editors' view appears after you do.",
+      "progress": "{done} of {of} weighed",
+      "same": "The editors agree with you: {assessment}",
+      "different": "The editors see it differently: {assessment}",
+      "conclusion": "What we can conclude",
+      "hint": "How sure can we be",
+      "position": "Claim {n} of {of}",
+      "finished": "Conclusion",
+      "all": "All claims",
+      "previous": "Previous claim",
+      "nextInList": "Next claim in the list",
+      "choose": "How well does this claim stand?",
+      "nextClaim": "Next claim",
+      "toConclusion": "See what we can conclude",
+      "yours": "You chose: {assessment}",
+      "byVerdict": "How the editors judged each claim"
+    },
+    "assessment": {
+      "agreed": "Accounts agree",
+      "contested": "Accounts conflict",
+      "weak": "Weakly supported"
+    },
+    "stance": {
+      "supports": "Supports",
+      "contradicts": "Disagrees",
+      "open": "Leaves it open"
+    },
+    "sourceCount": "{count, plural, one {# source} other {# sources}}",
+    "retry": "Try again",
+    "open": "Open the case",
+    "meaning": {
+      "agreed": "Several sources say the same, and none denies it.",
+      "contested": "Credible sources say opposite things.",
+      "weak": "Little or nothing reliable backs it."
+    },
+    "none": {
+      "supports": "None of these accounts supports it.",
+      "contradicts": "None of these accounts disagrees."
+    }
   }
 }

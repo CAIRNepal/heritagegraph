@@ -180,14 +180,14 @@ curl -sS "https://devapi.heritagegraph.xyz/api/v1/cidoc/kg/graph/?scope=reviewed
 
 Google Cloud Console: authorized redirect URI must include `https://dev.heritagegraph.xyz/api/auth/callback/google` for the devenv app.
 
-## Automatic redeploy on `v1`
+## Redeploying from `main`
 
 Deploy hooks and branch selection are configured in **Dokploy** and your **Git host**, not in `docker-compose-dokploy.yml`.
 
 ### 1. Dokploy source
 
 1. Open the **Compose** application → **Settings** / **Source** (labels may vary by Dokploy version).
-2. Set the Git **branch** to **`v1`** (production / build branch).
+2. Set the Git **branch** to **`main`** (production / build branch).
 3. Confirm the compose file path is **`docker-compose-dokploy.yml`** at the **repository root** and the build context is the **monorepo root** (see Quick checklist above).
 
 ### 2. Git provider webhook (alternative on GitHub)
@@ -208,13 +208,13 @@ Use that full URL (do **not** commit it into this repo):
 
 **Network:** The Git host must reach your Dokploy instance (firewall / port open). Prefer **HTTPS** if Dokploy or your reverse proxy exposes it; some orgs disallow plain **HTTP** webhooks.
 
-**GitHub “every branch” pushes:** The webhook fires on all branch pushes; Dokploy should build only the branch configured in step 1 (`v1`). If your Dokploy build runs on every hook regardless of branch, avoid using the repo webhook for every branch push—use the optional GitHub Actions workflow below (it runs **only** on `v1`), or push only to `v1` for production.
+**GitHub “every branch” pushes:** The webhook fires on all branch pushes; Dokploy should build only the branch configured in step 1 (`main`). If your Dokploy build runs on every hook regardless of branch, avoid using the repo webhook for every branch push—use the optional GitHub Actions workflow below (it runs only when started by hand).
 
 **Secrets:** The path token in the URL is a **secret**. Rotate it in Dokploy if it leaks, then update the Git webhook (and any CI secret).
 
-### 3. GitHub Actions (recommended on GitHub: only `v1` pushes trigger)
+### 3. GitHub Actions (manual run)
 
-Workflow [`.github/workflows/dokploy-deploy.yml`](../../.github/workflows/dokploy-deploy.yml) runs on **`push` to branch `v1`** and **`workflow_dispatch`** (manual run may require that branch’s workflow on the repo’s default branch; prefer a **push** to **`v1`** for a reliable hook).
+Workflow [`.github/workflows/dokploy-deploy.yml`](../../.github/workflows/dokploy-deploy.yml) is started by hand: GitHub → **Actions** → **Dokploy deploy hook** → **Run workflow**, on **`main`**.
 
 **Operator checklist:**
 
@@ -230,7 +230,7 @@ WEBHOOK_URL='https-or-http-url-from-dokploy-deployments'
 printf '%s' "$WEBHOOK_URL" | gh secret set DOKPLOY_WEBHOOK_URL --repo "$REPO_OWNER/$REPO_NAME"
 ```
 
-3. In Dokploy, confirm **Compose → Source**: branch **`v1`**, file **`docker-compose-dokploy.yml`** at repo root, monorepo build context (**§ Quick checklist** above).
+3. In Dokploy, confirm **Compose → Source**: branch **`main`**, file **`docker-compose-dokploy.yml`** at repo root, monorepo build context (**§ Quick checklist** above).
 
 **Do not use both** a repository webhook and this workflow with the secret set—you will trigger **two** deploys per push. Prefer either:
 
@@ -242,9 +242,9 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 ### 4. Verify
 
 1. Note the last deployment in Dokploy **Deployments** (e.g. last 10 list).
-2. Push a merge or commit to **`v1`** (or GitHub → **Actions** → **Dokploy deploy hook** → **Run workflow**) so the webhook POST runs.
+2. Start the workflow (GitHub → **Actions** → **Dokploy deploy hook** → **Run workflow**) so the webhook POST runs.
 3. In GitHub **Actions**, open the **“Dokploy deploy hook”** run and confirm **“Trigger Dokploy webhook”** did not skip (if **`DOKPLOY_WEBHOOK_URL`** was set).
-4. In Dokploy, confirm a **new** deployment appears and finishes; logs should show a clone/checkout of **`v1`**.
+4. In Dokploy, confirm a **new** deployment appears and finishes; logs should show a clone/checkout of **`main`**.
 
 ## OCR and async tasks
 
@@ -269,13 +269,68 @@ If the secret is not set, the workflow skips the POST (no failure) so you can re
 
 **To revive OCR:** restore the `ocr-worker` service in compose, build the `ocr-worker` Docker target, set `OCR_ENABLED=true`, and add `ANTHROPIC_API_KEY` for Claude Vision rescue. See [`../pipelines/OCR.md`](../pipelines/OCR.md).
 
-**Identity bootstrap:** `heritage_graph/entrypoint.sh` runs `bootstrap_identity_clusters` and `refresh_identity_candidates --auto-merge` on every backend start (idempotent).
+**Identity bootstrap:** `heritage_graph/entrypoint.sh` runs `bootstrap_identity_clusters` in the background on every backend start (idempotent). Duplicate detection and merging (`refresh_identity_candidates`) are run by hand.
 
 ## Migrations
 
 `MIGRATION_AUTO_REPAIR=1` is set for the **backend** service in this compose file. On startup, the entrypoint runs `repair_migration_history` before `migrate`, which fixes the common `InconsistentMigrationHistory` case (`admin` recorded before `users` with a custom user model).
 
 To disable after the database is healthy, set `MIGRATION_AUTO_REPAIR=0` (or remove it) in Dokploy and redeploy.
+
+## Graph and visibility maintenance
+
+Run this once after deploying the release that keeps Kumari records and Living Goddess claims off public surfaces and limits where a claim writes in the graph. There are no new migrations.
+
+In order:
+
+1. Back up PostgreSQL and the Oxigraph volume.
+2. Deploy.
+3. In the backend container, run `python manage.py rdf_rebuild`. The boot-time run uses `--if-empty` and skips a store that already has data. The command also removes private records and withheld claims from every named graph, drops queued inserts that carry them and discards the cached public dump. It stops with an error if the store refuses a removal; fix the store and run it again. Run it in the container that serves the API, because the dump is a file there.
+4. Run `python manage.py kg_purge_orphans`, review the list, then run it with `--apply`.
+5. Run `python manage.py report_kumari_persons` and give the list to a curator. It prints ids and counts only; `--show-names` adds names, so keep that output out of shared logs.
+6. Review past records with `python manage.py shell`:
+
+```python
+from apps.cidoc_data.models import HeritageAssertion as A
+
+# Claims that name a graph of their own. Only reviewers can set this now.
+A.objects.exclude(named_graph="").values_list(
+    "pk", "asserted_property", "named_graph", "reconciliation_status", "contributed_by"
+)
+
+# Claims marked replaced although no accepted claim replaces them.
+A.objects.filter(reconciliation_status="superseded").exclude(
+    superseded_by__reconciliation_status="accepted"
+).values_list("pk", "asserted_property", "contributed_by", "updated_at")
+```
+
+For the first list, check that the named graph holds what you expect; `rdf_load_tbox` and `rdf_rebuild` restore what the repository and the database hold; anything else comes back from the store backup. For the second, decide each claim again in the review queue.
+
+The `kg/graph` response cache can serve one earlier copy for up to `KG_GRAPH_CACHE_TTL` (15 minutes by default). A dataset or document graph loaded after the rebuild is not filtered until the next one.
+
+## Releasing the public catalog changes
+
+For the release that adds the new catalog categories, relation links and Explore filters. Do the [graph and visibility maintenance](#graph-and-visibility-maintenance) first if it has not been done; this needs its own, second `rdf_rebuild`.
+
+In order:
+
+1. Back up PostgreSQL and the Oxigraph volume.
+2. Deploy. The entrypoint indexes a category that has no search rows yet. `search_reindex --missing` skips a category that is only partly indexed; repair one with `python manage.py search_reindex --kind <kind>`.
+3. In the backend container, run `python manage.py import_wikidata_heritage --no-rebuild` to re-import the Wikidata snapshot: it gained labels, and a name that is still one Wikidata gave is updated (a curator's rename is kept). The rebuild in step 7 publishes it.
+4. Run `python manage.py report_connectivity` and keep the output.
+5. Link what is already held: `python manage.py link_danam_places <file.nq>` and `python manage.py link_text_relations` are dry runs; read them, then add `--apply`.
+6. Before rebuilding, review the claims marked replaced although no accepted claim replaces them (the second query under [graph and visibility maintenance](#graph-and-visibility-maintenance)) and decide each one in the review queue. The rebuild publishes what the database says.
+7. Run `python manage.py rdf_rebuild`.
+
+## Urgent takedown
+
+Unpublishing a record or disputing a claim takes it out of the API and the graph at once. The landing site keeps its own copy of catalog responses for `CATALOG_REVALIDATE_SECONDS` (300 by default), including rendered record pages, so clear it:
+
+```bash
+docker compose -p <project> -f docker-compose-dokploy.yml up -d --force-recreate --no-deps landing
+```
+
+The landing service mounts no volume, so a new container starts with an empty cache. Restarting the same container is not enough, because the cache is kept in its file system. Browsers may still show a response for up to 6 minutes (`max-age=60` plus `stale-while-revalidate=300`; the landing's own `/api` routes allow up to 15). If a CDN or caching proxy sits in front, purge it too.
 
 ## MCP server
 

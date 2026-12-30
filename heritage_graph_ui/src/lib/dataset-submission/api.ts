@@ -1,9 +1,12 @@
+import { toListPage, type ListPage } from "@/hooks/use-paged-list";
 import { dataApiPath } from "@/lib/api-paths";
+import { limitOffsetSearchParams } from "@/lib/drf-pagination";
 
 import type {
   DatasetSubmissionDetail,
   DatasetSubmissionListItem,
   ModerationActionResult,
+  ModerationQueueItem,
   ReviewComment,
   SubmissionAttachment,
   WithdrawalRequest,
@@ -13,16 +16,31 @@ function authHeaders(accessToken: string): HeadersInit {
   return { Authorization: `Bearer ${accessToken}` };
 }
 
-/** The contributor's own submissions, newest first. Accepts plain or paginated responses. */
-export async function fetchMySubmissions(accessToken: string): Promise<DatasetSubmissionListItem[]> {
-  const res = await fetch(`${dataApiPath("dataset-submissions")}/`, { headers: authHeaders(accessToken) });
+async function getList<T>(accessToken: string, url: string): Promise<ListPage<T>> {
+  const res = await fetch(url, { headers: authHeaders(accessToken) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const body: unknown = await res.json();
-  const rows = Array.isArray(body) ? body : (body as { results?: unknown }).results;
-  if (!Array.isArray(rows)) throw new Error("Unexpected response");
-  return [...(rows as DatasetSubmissionListItem[])].sort(
-    (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at),
-  );
+  const body = (await res.json()) as T[] | { results?: T[]; count?: number };
+  if (!Array.isArray(body) && !Array.isArray(body?.results)) throw new Error("Unexpected response");
+  return toListPage(body);
+}
+
+export interface ListQuery {
+  page: number;
+  pageSize: number;
+  search?: string;
+  status?: string;
+}
+
+function listUrl(path: string, { page, pageSize, search, status }: ListQuery): string {
+  return `${path}/?${limitOffsetSearchParams(page, pageSize, { search, status })}`;
+}
+
+/** One page of the contributor's own submissions, newest first. */
+export function fetchMySubmissions(
+  accessToken: string,
+  query: ListQuery,
+): Promise<ListPage<DatasetSubmissionListItem>> {
+  return getList(accessToken, listUrl(dataApiPath("dataset-submissions"), query));
 }
 
 export async function fetchSubmission(accessToken: string, id: string): Promise<DatasetSubmissionDetail> {
@@ -63,14 +81,11 @@ export function downloadAttachment(accessToken: string, id: string, file: Submis
 
 /** A contributor sees their own requests; a moderator sees those waiting for a decision. */
 export async function fetchWithdrawals(accessToken: string): Promise<WithdrawalRequest[]> {
-  const res = await fetch(`${dataApiPath("dataset-submissions", "withdrawals")}/`, {
-    headers: authHeaders(accessToken),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const body: unknown = await res.json();
-  const rows = Array.isArray(body) ? body : (body as { results?: unknown }).results;
-  if (!Array.isArray(rows)) throw new Error("Unexpected response");
-  return rows as WithdrawalRequest[];
+  return (await fetchWithdrawalsPage(accessToken, { page: 1, pageSize: 100 })).results;
+}
+
+export function fetchWithdrawalsPage(accessToken: string, query: ListQuery): Promise<ListPage<WithdrawalRequest>> {
+  return getList(accessToken, listUrl(dataApiPath("dataset-submissions", "withdrawals"), query));
 }
 
 async function postJson<T>(accessToken: string, url: string, body: unknown): Promise<T> {
@@ -97,22 +112,26 @@ export function decideWithdrawal(accessToken: string, requestId: string, decisio
   );
 }
 
-export interface ModerationQueue {
-  items: DatasetSubmissionListItem[];
-  count: number;
+/** One page of the moderator queue, oldest first. */
+export function fetchModerationQueue(
+  accessToken: string,
+  query: ListQuery,
+): Promise<ListPage<ModerationQueueItem>> {
+  return getList(accessToken, listUrl(dataApiPath("dataset-submissions", "queue"), query));
 }
 
-/** Moderator queue (oldest first, as the API orders it). Accepts plain or paginated responses. */
-export async function fetchModerationQueue(accessToken: string): Promise<ModerationQueue> {
-  const res = await fetch(`${dataApiPath("dataset-submissions", "queue")}/`, {
-    headers: authHeaders(accessToken),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const body: unknown = await res.json();
-  const rows = Array.isArray(body) ? body : (body as { results?: unknown }).results;
-  if (!Array.isArray(rows)) throw new Error("Unexpected response");
-  const count = Array.isArray(body) ? rows.length : Number((body as { count?: unknown }).count ?? rows.length);
-  return { items: rows as DatasetSubmissionListItem[], count };
+/** Every queue row matching the filters, across all pages. */
+export async function fetchWholeModerationQueue(
+  accessToken: string,
+  filters: Pick<ListQuery, "search" | "status">,
+): Promise<ModerationQueueItem[]> {
+  const pageSize = 100;
+  const rows: ModerationQueueItem[] = [];
+  for (let page = 1; ; page += 1) {
+    const { results, count } = await fetchModerationQueue(accessToken, { ...filters, page, pageSize });
+    rows.push(...results);
+    if (results.length === 0 || rows.length >= count) return rows;
+  }
 }
 
 async function postAction(

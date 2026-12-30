@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RecordNarrative } from "@/components/RecordNarrative";
 import { DocumentariesSection } from "@/components/imdb/sections/DocumentariesSection";
 import { GallerySection } from "@/components/imdb/sections/GallerySection";
 import { PeopleSection } from "@/components/imdb/sections/PeopleSection";
@@ -7,6 +8,7 @@ import { SourcesSection } from "@/components/imdb/sections/SourcesSection";
 import { ThenAndNow } from "@/components/imdb/sections/ThenAndNow";
 import { TimelineSection } from "@/components/imdb/sections/TimelineSection";
 import { ViewerPlaceholders } from "@/components/imdb/sections/ViewerPlaceholders";
+import { ExploreFromRecord, type RelatedSearch } from "@/components/imdb/ExploreFromRecord";
 import { RecordHero } from "@/components/imdb/RecordHero";
 import { SubNav } from "@/components/imdb/SubNav";
 import {
@@ -14,37 +16,26 @@ import {
   HelpImprove,
   VisitorsAlsoExplored,
 } from "@/components/imdb/sections/ContextSection";
-import { SectionFrame as Frame } from "@/components/imdb/sections/SectionFrame";
+import { RelatedBecause } from "@/components/imdb/sections/RelatedBecause";
+import { SectionFrame } from "@/components/imdb/RecordSectionFrame";
+import { T } from "@/components/T";
 import { WhereSection } from "@/components/imdb/sections/WhereSection";
 import type { HeritageRecord, RecordCard, RecordVersion } from "@/lib/heritage-record";
 import { RecordSidebar } from "@/components/imdb/RecordSidebar";
 import { buildPageLayout, type LayoutSection } from "@/lib/page-layout";
+import type { NearbyRecord, RelatedRecord } from "@/lib/record-source";
 import { placeOf } from "@/lib/record-insights";
 
-interface SectionFrameProps {
-  section: LayoutSection;
-  aside?: string;
-  children: React.ReactNode;
-}
-
-function SectionFrame({ section, aside, children }: SectionFrameProps) {
-  return (
-    <Frame id={section.id} title={section.title} aside={aside}>
-      {children}
-    </Frame>
-  );
-}
-
 interface RowsProps {
-  rows: { label: string; value: string }[];
+  rows: { labelKey: string; value: string }[];
 }
 
 function Rows({ rows }: RowsProps) {
   return (
     <dl className="divide-y border">
       {rows.map((d) => (
-        <div key={d.label} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-          <dt className="label-caps text-muted-foreground">{d.label}</dt>
+        <div key={d.labelKey} className="grid grid-cols-1 gap-1 p-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+          <dt className="label-caps text-muted-foreground"><T k={d.labelKey} /></dt>
           <dd className="min-w-0 break-words">{d.value}</dd>
         </div>
       ))}
@@ -55,23 +46,24 @@ function Rows({ rows }: RowsProps) {
 interface SectionBodyProps {
   section: LayoutSection;
   record: HeritageRecord;
+  related?: RelatedRecord[];
 }
 
-function SectionBody({ section, record }: SectionBodyProps) {
+function SectionBody({ section, record, related }: SectionBodyProps) {
   switch (section.key) {
     case "overview": {
       const visit = record.visit;
       const visitRows = visit
         ? [
-            { label: "Held by", value: visit.holder },
-            { label: "Where", value: visit.room ?? "" },
-            { label: "Hours", value: visit.hours ?? "" },
-            { label: "Directions", value: visit.directions ?? "" },
+            { labelKey: "record.titlePage.heldBy", value: visit.holder },
+            { labelKey: "record.titlePage.room", value: visit.room ?? "" },
+            { labelKey: "record.titlePage.hours", value: visit.hours ?? "" },
+            { labelKey: "record.titlePage.directions", value: visit.directions ?? "" },
           ].filter((r) => r.value)
         : [];
       return (
         <SectionFrame section={section}>
-          <p className="max-w-[65ch] font-sans text-lg">{record.summary}</p>
+          <RecordNarrative narrative={record.narrative} part="lead" className="max-w-[65ch] font-sans text-lg" />
           {visitRows.length > 0 && <Rows rows={visitRows} />}
         </SectionFrame>
       );
@@ -130,46 +122,51 @@ function SectionBody({ section, record }: SectionBodyProps) {
         </SectionFrame>
       );
     default:
-      return <ContextSection section={section} record={record} />;
+      return <ContextSection section={section} record={record} related={related} />;
   }
 }
 
 interface TitlePageProps {
   record: HeritageRecord;
   picks: RecordCard[];
-  /** Other records for the same place, for "Where it is". */
-  nearby?: RecordCard[];
+  /** Records sharing something with this one; they take the place of the picks. */
+  because?: RelatedRecord[];
+  /** Other records related to the place this one is in, for "Where it is". */
+  nearby?: { place: string; records: NearbyRecord[] };
   /** Published versions, newest first. */
   versions?: RecordVersion[];
+  /** The catalog narrowed to this record, for a place, deity, tradition or festival. */
+  related?: RelatedSearch;
 }
 
-export function TitlePage({ record, picks, nearby = [], versions = [] }: TitlePageProps) {
+export function TitlePage({ record, picks, because = [], nearby, versions = [], related }: TitlePageProps) {
   const layout = buildPageLayout(record);
   const hasWhere = Boolean(record.coordinates || placeOf(record));
-  // "Where it is" follows the overview (when there is one) and leads otherwise.
-  const lead = layout.sections[0]?.key === "overview" ? 1 : 0;
+  // Each category decides what comes before "Where it is".
+  const first = layout.sections.slice(0, layout.whereIndex);
+  const rest = layout.sections.slice(layout.whereIndex);
+  const at = layout.anchors.filter((a) => first.some((s) => s.id === a.id)).length;
   const anchors = hasWhere
-    ? [...layout.anchors.slice(0, lead), { id: "where", label: "Where" }, ...layout.anchors.slice(lead)]
+    ? [...layout.anchors.slice(0, at), { id: "where", label: "Where" }, ...layout.anchors.slice(at)]
     : layout.anchors;
-  const first = layout.sections.slice(0, lead);
-  const rest = layout.sections.slice(lead);
 
   return (
     <article>
       <RecordHero record={record} layout={layout} versions={versions} />
       {anchors.length > 0 && <SubNav anchors={anchors} />}
 
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-12 md:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
         <div className="space-y-14">
           {first.map((s) => (
-            <SectionBody key={s.key} section={s} record={record} />
+            <SectionBody key={s.key} section={s} record={record} related={because} />
           ))}
+          {related && <ExploreFromRecord record={record} search={related} />}
           <WhereSection record={record} nearby={nearby} />
           {rest.map((s) => (
-            <SectionBody key={s.key} section={s} record={record} />
+            <SectionBody key={s.key} section={s} record={record} related={because} />
           ))}
 
-          <VisitorsAlsoExplored picks={picks} />
+          {because.length > 0 ? <RelatedBecause records={because} /> : <VisitorsAlsoExplored picks={picks} />}
           <HelpImprove name={record.name} recordRef={record.ref} />
         </div>
 

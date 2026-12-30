@@ -134,6 +134,11 @@ Guided contributor paths and the LinkML-driven **`OntologyForm`** share the **sc
 | Client | `graph/reconciliation/dbpedia.py` (exact `owl:sameAs` by Wikidata item, one resource, scored name search, Commons licence lookup) |
 | Linking | `cidoc_data/dbpedia_enrichment.py`: identifier on the identity cluster, empty image and label fields filled with per-field provenance |
 | Batch | `manage.py reconcile_dbpedia [--apply] [--kind] [--limit] [--candidates REF]` |
+| Images by exact Q-ID | `manage.py apply_wikidata_images --snapshot FILE [--apply] [--limit]` |
+| Images by source IRI (heidICON, DANAM code) | `manage.py apply_record_images --snapshot FILE [--apply] [--limit]` |
+| Connectivity report | `manage.py report_connectivity [--json]` (`cidoc_data/connectivity_report.py`, read-only; tests `cidoc_data/test_connectivity_report.py`) |
+| Text relation links | `manage.py link_text_relations [--apply --author U]` (`cidoc_data/text_relations.py`; tests `cidoc_data/test_text_relations.py`) |
+| DANAM place links | `manage.py link_danam_places <import.nq> [--apply]` and the importer (`cidoc_data/danam_import/place_links.py`; tests `cidoc_data/test_danam_place_links.py`) |
 | Curator API | `GET /cidoc/dbpedia/candidates/`, `POST /cidoc/dbpedia/link/` (`IsPrivilegedCurator`) |
 | Public | `external_ids.dbpedia` and `external_ids.wikipedia` on `/cidoc/public/records/<ref>/`; shown in the landing record's "About this record" |
 | Tests | `cidoc_data/test_dbpedia.py` (no network) |
@@ -338,9 +343,10 @@ Photos of published records go through review; each accepted change becomes a nu
 
 | Layer | Files |
 |-------|-------|
-| Component | `heritage_graph_ui/src/components/data-table.tsx` (806 lines, TanStack + dnd-kit) |
-| Alt component | `heritage_graph_ui/src/components/data-table-alt.tsx` |
-| Features | Sorting, filtering, pagination, column visibility, drag-and-drop rows, drawer detail |
+| Table | `heritage_graph_ui/src/components/generic-data-table/` (TanStack; server search, tabs, column visibility, export) |
+| Pager | `heritage_graph_ui/src/components/list-pager.tsx`: the only pager of the app. Page, size and filters live in the URL through `hooks/use-list-state.ts` |
+| Loading a page | `hooks/use-paged-list.ts` for lists the API pages; `components/client-paged-list.tsx` for a list inside a larger answer |
+| Search, filters, states | `components/list-controls.tsx` (`ListSearch`, `ListFilter`), `components/list-states.tsx` (skeleton, empty, no matches, error) |
 
 ### Curator design language — Working
 
@@ -364,9 +370,12 @@ Do not edit `heritage_graph_ui/src/components/ui/`; restyle via tokens and utili
 | Design tokens | `heritage_graph_landing/src/app/globals.css` (DESIGN.md tokens; components use token utilities only) |
 | API client | `src/lib/api.ts` (discovery, featured, record, related), `src/lib/config.ts` (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, build-time) |
 | Chat (API) | `src/components/chat/ChatWidget.tsx`, `src/lib/assistant-client.ts` (assistant to `POST /api/v1/assistant/chat/`) |
+| Case files | `heritage_graph/apps/cases/` (content, checks, API) and `heritage_graph_ui/src/components/cases/`. How to add and publish one: `specs/012-case-files/README.md` |
 | Bring your own AI key (curator app) | `heritage_graph_ui/src/lib/llm/` (vendor presets, browser-only key store, client) and `src/components/llm/ByokSettingsForm.tsx` (provider, base URL, API key, model), shown inside the assistant panel by `src/components/chat/AssistantModelSettings.tsx` and in `ByokSettingsDialog.tsx` on story pages. With a key, the chat gets its grounded prompt and allowed routes from `POST /api/v1/assistant/context/`, calls the visitor's provider from the browser and resolves the reply in `src/lib/chat/assistant-reply.ts`; stories add an optional cited retelling (`src/components/story/story-ai-retelling.tsx`, `src/lib/stories/story-prompt.ts`) |
 | Public API | `apps/cidoc_data/views.py` (`public_discovery`, `public_featured`, `related_entities`), `openapi_public.py` (`/schema/`) |
 | Smoke check | `tests/run_landing_smoke.py` (see `tests/README.md`) |
+| Catalog categories | `apps/cidoc_data/public_catalog.py` (`KINDS`, `events_for`, `relation_page`); `GET /cidoc/public/records/`, `/<ref>/`, `/<ref>/relations/`. Places, traditions, iconography and events beside the original six; a category is offered only when it has records |
+| Record pages | `heritage_graph_landing`: `src/lib/lead-sentence.ts`, `neighbourhood.ts`, `page-layout.ts`; `components/imdb/sections/` (`ConnectionGroup` evidence, `NeighbourhoodGraph`, `RelatedBecause`). Backend `GET /cidoc/public/records/<ref>/related/` (`catalog_related.py`) |
 
 
 ---

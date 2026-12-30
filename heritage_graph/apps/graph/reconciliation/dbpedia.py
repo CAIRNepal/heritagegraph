@@ -25,6 +25,7 @@ from datetime import date
 from typing import Any, Iterable
 from urllib.parse import unquote
 
+import languages
 import requests
 
 logger = logging.getLogger(__name__)
@@ -44,8 +45,10 @@ COMMONS_FILE_RE = re.compile(
     r"^https?://commons\.wikimedia\.org/wiki/Special:FilePath/(?P<name>[^?]+)(\?.*)?$"
 )
 TRANSIENT_STATUS = {429, 502, 503, 504}
-DEVANAGARI = re.compile("[ऀ-ॿ]")
-DEVANAGARI_LANGS = {"ne", "new"}
+# Labels are kept in registered languages (tools/languages.yaml) and in their
+# own script; DBpedia tags labels with plain ISO codes, as Wikidata does.
+LABEL_LANGS = tuple(c for c in languages.wikidata_codes() if c != "mul")
+_LABEL_LANG_FILTER = ",".join(f'"{c}"' for c in LABEL_LANGS)
 # Nepal's bounding box, for candidates that carry coordinates but no country.
 NEPAL_LAT = (26.3, 30.5)
 NEPAL_LON = (80.0, 88.3)
@@ -199,7 +202,7 @@ SELECT ?wd ?s ?label ?thumb ?dep WHERE {{
   VALUES ?wd {{ {values} }}
   ?s <{_OWL_SAMEAS}> ?wd .
   FILTER(STRSTARTS(STR(?s), "{RESOURCE_PREFIX}"))
-  OPTIONAL {{ ?s <{_RDFS_LABEL}> ?label FILTER(LANG(?label) IN ("en","ne","new")) }}
+  OPTIONAL {{ ?s <{_RDFS_LABEL}> ?label FILTER(LANG(?label) IN ({_LABEL_LANG_FILTER})) }}
   OPTIONAL {{ ?s <{_DBO}thumbnail> ?thumb }}
   OPTIONAL {{ ?s <{_FOAF_DEPICTION}> ?dep }}
 }} LIMIT 4000"""
@@ -226,7 +229,7 @@ SELECT ?wd ?s ?label ?thumb ?dep WHERE {{
 SELECT ?label ?thumb ?dep ?wd WHERE {{
   <{resource}> <{_FOAF_TOPIC}> ?page .
   OPTIONAL {{ <{resource}> <{_RDFS_LABEL}> ?label
-    FILTER(LANG(?label) IN ("en","ne","new")) }}
+    FILTER(LANG(?label) IN ({_LABEL_LANG_FILTER})) }}
   OPTIONAL {{ <{resource}> <{_DBO}thumbnail> ?thumb }}
   OPTIONAL {{ <{resource}> <{_FOAF_DEPICTION}> ?dep }}
   OPTIONAL {{ <{resource}> <{_OWL_SAMEAS}> ?wd
@@ -377,8 +380,12 @@ def _match_from_rows(resource: str, rows: list[dict], qid: str) -> DbpediaMatch:
             text = lbl.get("value", "").strip()
             if lang == "en" and not label:
                 label = text
-            elif lang in DEVANAGARI_LANGS and DEVANAGARI.search(text):
-                labels.setdefault(lang, text)
+            elif (
+                lang != "en"
+                and languages.from_wikidata(lang)
+                and languages.script_matches(lang, text)
+            ):
+                labels.setdefault(languages.from_wikidata(lang), text)
         if not image:
             image = commons_file_from_url(_val(row, "thumb")) or commons_file_from_url(
                 _val(row, "dep")

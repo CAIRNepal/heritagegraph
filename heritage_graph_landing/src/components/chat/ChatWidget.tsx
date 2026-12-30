@@ -25,6 +25,7 @@ import { ByokError } from "@/lib/chat/byok-client";
 import { activeByokConfig, useByok } from "@/lib/chat/byok-store";
 import { APP_URL } from "@/lib/config";
 import { clearHighlight, highlightAnchor } from "@/lib/chat-highlight";
+import { useT } from "@/lib/use-t";
 import { byokMessage, ModelSettings } from "./ModelSettings";
 import { TurnstileChallenge } from "./TurnstileChallenge";
 
@@ -51,12 +52,12 @@ const ICON_BUTTON = `flex h-7 w-7 items-center justify-center hover:bg-surface-c
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 // The same opening words and suggestions as the curator app's assistant.
-const EMPTY = "Ask about Nepali cultural heritage, ask me to open a page, or ask for a story.";
-const CHIPS = ["What is HeritageGraph?", "Show me monuments", "How do I contribute?"];
+const CHIPS = ["chips.about", "chips.monuments", "chips.contribute"];
 /** The open panel and its conversation survive a reload of this tab. */
 const SAVED = "hg_chat_state";
 
 export function ChatWidget() {
+  const t = useT("chat");
   const router = useRouter();
   const byokState = useByok();
   const byok = activeByokConfig(byokState);
@@ -116,7 +117,7 @@ export function ChatWidget() {
   useEffect(() => {
     if (!open) return;
     void getAssistantStatus().then((s) => {
-      if (!s.enabled) setOffMessage(s.message || "The assistant is switched off for now.");
+      if (!s.enabled) setOffMessage(s.message || t("errors.off"));
     });
     void fetchStories().then(setStories);
   }, [open]);
@@ -164,7 +165,7 @@ export function ChatWidget() {
     } catch (err) {
       if (controller.signal.aborted) return;
       if (err instanceof ByokError) {
-        setError(byokMessage(err));
+        setError(byokMessage(err, t));
         return;
       }
       if (err instanceof AssistantError && err.captcha) {
@@ -172,8 +173,9 @@ export function ChatWidget() {
         setChallenge(true);
         return;
       }
-      if (err instanceof AssistantError && err.off) setOffMessage(err.message);
-      setError(err instanceof AssistantError ? err.message : "Something went wrong. Please try again.");
+      const text = err instanceof AssistantError ? (err.key ? t(err.key) : err.message) : t("errors.generic");
+      if (err instanceof AssistantError && err.off) setOffMessage(text);
+      setError(text);
     } finally {
       if (abortRef.current === controller) setLoading(false);
     }
@@ -225,7 +227,7 @@ export function ChatWidget() {
   }, [pendingStory, loading]);
 
   function point(anchorId: string) {
-    setHighlightNote(highlightAnchor(anchorId) ? null : "That part is not on this page. Open the record first.");
+    setHighlightNote(highlightAnchor(anchorId) ? null : t("highlight.missing"));
   }
 
   async function onToken(token: string) {
@@ -236,7 +238,7 @@ export function ChatWidget() {
       ok = false;
     }
     if (!ok) {
-      setChallengeError("The check did not pass. Please try again.");
+      setChallengeError(t("challenge.failed"));
       return;
     }
     setChallenge(false);
@@ -253,7 +255,7 @@ export function ChatWidget() {
         <div className="fixed bottom-[88px] right-4 z-50 sm:right-6">
           <section
             role="dialog"
-            aria-label="HeritageGraph Assistant"
+            aria-label={t("dialog.label")}
             onKeyDown={(e) => e.key === "Escape" && close()}
             className="flex max-h-[min(540px,calc(100dvh-7rem))] w-[min(340px,calc(100vw-2rem))] flex-col overflow-hidden border border-border bg-background text-foreground"
           >
@@ -263,16 +265,16 @@ export function ChatWidget() {
                   <HgIcon name="oral-history" size={15} />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-[12px] font-semibold leading-tight">HeritageGraph Assistant</h2>
+                  <h2 className="text-[12px] font-semibold leading-tight">{t("dialog.title")}</h2>
                   <button
                     type="button"
                     onClick={() => setView(view === "settings" ? "chat" : "settings")}
                     aria-expanded={view === "settings"}
-                    title="Model and API key"
+                    title={t("model.settings")}
                     className={`mt-0.5 flex max-w-[200px] items-center gap-1 text-[11px] leading-tight text-muted-foreground hover:text-foreground ${FOCUS}`}
                   >
                     <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${byok ? "bg-primary" : "bg-success"}`} />
-                    <span className="truncate font-mono">{byok ? byok.model : "HeritageGraph model"}</span>
+                    <span className="truncate font-mono">{byok ? byok.model : t("model.default")}</span>
                     <ChevronDown size={10} aria-hidden className="shrink-0" />
                   </button>
                 </div>
@@ -281,19 +283,19 @@ export function ChatWidget() {
                 <button
                   type="button"
                   onClick={() => setView(view === "settings" ? "chat" : "settings")}
-                  aria-label="Model and API key"
+                  aria-label={t("model.settings")}
                   aria-pressed={view === "settings"}
-                  title="Model and API key"
+                  title={t("model.settings")}
                   className={`${ICON_BUTTON} ${view === "settings" || byok ? "text-primary" : "text-muted-foreground"}`}
                 >
                   <HgIcon name="settings" size={14} />
                 </button>
                 {entries.length > 0 && (
-                  <button type="button" onClick={startOver} aria-label="New conversation" title="New conversation" className={ICON_BUTTON}>
+                  <button type="button" onClick={startOver} aria-label={t("newConversation")} title={t("newConversation")} className={ICON_BUTTON}>
                     <RotateCcw size={13} className="text-muted-foreground" aria-hidden />
                   </button>
                 )}
-                <button type="button" onClick={close} aria-label="Close chat" className={ICON_BUTTON}>
+                <button type="button" onClick={close} aria-label={t("launcher.close")} className={ICON_BUTTON}>
                   <X size={14} className="text-muted-foreground" aria-hidden />
                 </button>
               </div>
@@ -307,7 +309,7 @@ export function ChatWidget() {
                   {entries.length === 0 && (
                     <div className="space-y-3 py-6 text-center">
                       <HgIcon name="oral-history" size={28} className="mx-auto text-primary" />
-                      <p className="mx-auto max-w-[260px] text-[12px] leading-relaxed text-muted-foreground">{EMPTY}</p>
+                      <p className="mx-auto max-w-[260px] text-[12px] leading-relaxed text-muted-foreground">{t("greeting")}</p>
                       {!byok && (
                         <button
                           type="button"
@@ -315,7 +317,7 @@ export function ChatWidget() {
                           className={`inline-flex items-center gap-1.5 text-[11px] underline decoration-primary underline-offset-[3px] hover:text-primary ${FOCUS}`}
                         >
                           <HgIcon name="settings" size={12} />
-                          Use your own model and API key
+                          {t("model.useOwn")}
                         </button>
                       )}
                     </div>
@@ -339,7 +341,7 @@ export function ChatWidget() {
                       {m.navigatedTo && (
                         <p role="status" className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <ArrowRight size={10} aria-hidden />
-                          Opened {m.navigatedTo}
+                          {t("actions.opened", { label: m.navigatedTo })}
                         </p>
                       )}
                       {m.actions
@@ -351,12 +353,12 @@ export function ChatWidget() {
                               <div key={`nav-${a.path}`} className="flex flex-wrap gap-x-2">
                                 <button type="button" onClick={() => router.push(a.path)} className={ACTION_CLASS}>
                                   <ArrowRight size={10} aria-hidden />
-                                  Open {a.label}
+                                  {t("actions.open", { label: a.label })}
                                 </button>
                                 {rec && (
                                   <a href={`${APP_URL}/stories?tell=${encodeURIComponent(rec)}`} className={ACTION_CLASS}>
                                     <BookOpen size={10} aria-hidden />
-                                    Listen to the story of {a.label}
+                                    {t("actions.listen", { label: a.label })}
                                   </a>
                                 )}
                               </div>
@@ -366,14 +368,14 @@ export function ChatWidget() {
                             return (
                               <button key={`hl-${a.anchor_id}`} type="button" onClick={() => point(a.anchor_id)} className={ACTION_CLASS}>
                                 <Crosshair size={10} aria-hidden />
-                                Show on the page: {a.label}
+                                {t("actions.show", { label: a.label })}
                               </button>
                             );
                           }
                           return (
                             <button key={`story-${a.story_id}`} type="button" onClick={() => startStory(a.story_id)} className={ACTION_CLASS}>
                               <BookOpen size={10} aria-hidden />
-                              Start the story: {a.title}
+                              {t("actions.startStory", { title: a.title })}
                             </button>
                           );
                         })}
@@ -382,7 +384,7 @@ export function ChatWidget() {
 
                   {loading && (
                     <p className="w-fit bg-surface-container px-3.5 py-2.5 text-[13px] text-muted-foreground" role="status">
-                      <span className="animate-pulse motion-reduce:animate-none">Thinking...</span>
+                      <span className="animate-pulse motion-reduce:animate-none">{t("thinking")}</span>
                     </p>
                   )}
                   {highlightNote && (
@@ -391,20 +393,20 @@ export function ChatWidget() {
                     </p>
                   )}
                   {challenge && (
-                    <div role="group" aria-label="One quick check" className="space-y-2 border border-border p-3 text-[12px]">
-                      <p className="font-semibold">One quick check</p>
+                    <div role="group" aria-label={t("challenge.title")} className="space-y-2 border border-border p-3 text-[12px]">
+                      <p className="font-semibold">{t("challenge.title")}</p>
                       <p className="text-muted-foreground">
-                        Please complete this check to continue; your message will be sent afterwards.
+                        {t("challenge.body")}
                       </p>
                       {TURNSTILE_SITE_KEY ? (
                         <TurnstileChallenge
                           siteKey={TURNSTILE_SITE_KEY}
                           onToken={(t) => void onToken(t)}
-                          onError={() => setChallengeError("The check could not be loaded. Please try again later.")}
+                          onError={() => setChallengeError(t("challenge.loadFailed"))}
                         />
                       ) : (
                         <p role="alert" className="text-error">
-                          The check could not be loaded. Please try again later.
+                          {t("challenge.loadFailed")}
                         </p>
                       )}
                       {challengeError && (
@@ -424,7 +426,7 @@ export function ChatWidget() {
                       <p>{error}</p>
                       {lastIsUser && !challenge && (
                         <button type="button" onClick={() => void send(entries, storyRef.current)} className={`mt-2 underline ${FOCUS}`}>
-                          Try again
+                          {t("retry")}
                         </button>
                       )}
                     </div>
@@ -433,7 +435,7 @@ export function ChatWidget() {
                   {entries.length === 0 && !offMessage && (
                     <div className="pt-2">
                       <div className="flex flex-wrap gap-1.5 px-1">
-                        {CHIPS.map((chip) => (
+                        {CHIPS.map((key) => t(key)).map((chip) => (
                           <button
                             key={chip}
                             type="button"
@@ -446,7 +448,7 @@ export function ChatWidget() {
                       </div>
                       {stories.length > 0 && (
                         <div className="mt-3 border-t border-border pt-2">
-                          <h3 className="px-1 pb-1 text-[11px] font-semibold">Guided stories</h3>
+                          <h3 className="px-1 pb-1 text-[11px] font-semibold">{t("stories.heading")}</h3>
                           <ul className="space-y-1">
                             {stories.map((s) => (
                               <li key={s.id}>
@@ -473,10 +475,10 @@ export function ChatWidget() {
           {activeStory && (
             <div role="group" aria-label={activeStory.summary.title} className="border-t px-3 py-2">
               <p className="text-xs font-medium">
-                Step {activeStory.step} of {activeStory.summary.steps.length}:{" "}
+                {t("story.step", { step: activeStory.step, total: activeStory.summary.steps.length })}{" "}
                 {activeStory.summary.steps[activeStory.step - 1]?.title}
               </p>
-              <p className="text-xs text-muted-foreground">Each step is told from published records only.</p>
+              <p className="text-xs text-muted-foreground">{t("story.note")}</p>
               <div className="mt-2 flex items-center gap-2">
                 <button
                   type="button"
@@ -485,7 +487,7 @@ export function ChatWidget() {
                   className="inline-flex h-9 items-center gap-1 border px-2 text-xs hover:bg-surface-low focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3 w-3" aria-hidden />
-                  Back
+                  {t("story.back")}
                 </button>
                 <button
                   type="button"
@@ -495,7 +497,7 @@ export function ChatWidget() {
                   }
                   className="inline-flex h-9 items-center gap-1 bg-primary-fill px-2 text-xs text-primary-fill-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40"
                 >
-                  Next
+                  {t("story.next")}
                   <ChevronRight className="h-3 w-3" aria-hidden />
                 </button>
                 <button
@@ -506,14 +508,14 @@ export function ChatWidget() {
                   }}
                   className="ml-auto text-xs underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                  End story
+                  {t("story.end")}
                 </button>
               </div>
             </div>
           )}
 
                 {remaining !== null && remaining <= 5 && (
-                  <p className="px-3 pb-1 text-[11px] text-muted-foreground">{remaining} messages left in this conversation</p>
+                  <p className="px-3 pb-1 text-[11px] text-muted-foreground">{t("remaining", { count: remaining })}</p>
                 )}
 
                 <form
@@ -529,8 +531,8 @@ export function ChatWidget() {
                     value={input}
                     maxLength={CHAT_MAX_USER_CHARS}
                     disabled={inputDisabled}
-                    placeholder="Ask something..."
-                    aria-label="Ask something..."
+                    placeholder={t("input.placeholder")}
+                    aria-label={t("input.placeholder")}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
@@ -542,7 +544,7 @@ export function ChatWidget() {
                   />
                   <button
                     type="submit"
-                    aria-label="Send message"
+                    aria-label={t("input.send")}
                     disabled={loading || !input.trim() || inputDisabled}
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-fill text-primary-fill-foreground hover:opacity-90 disabled:opacity-30 ${FOCUS}`}
                   >
@@ -557,8 +559,9 @@ export function ChatWidget() {
 
       <button
         ref={launcherRef}
+        data-chat-launcher
         type="button"
-        aria-label={open ? "Close chat" : "Open chat"}
+        aria-label={open ? t("launcher.close") : t("launcher.open")}
         onClick={() => (open ? close() : setOpen(true))}
         className={`fixed bottom-6 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary-fill text-primary-fill-foreground sm:right-6 ${FOCUS}`}
       >

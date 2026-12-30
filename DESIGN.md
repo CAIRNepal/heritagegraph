@@ -253,7 +253,7 @@ The brand's one recurring shape is the circle: the ring of the symbol, the graph
 ### Buttons
 Confident and flat. Text is set in tracked capitals and states change through fill colour alone.
 - **Shape:** square in both apps.
-- **Primary:** a `--primary-fill` crimson with white label text. On the landing site (Curator access, Contribute, the explore search submit, the chat launcher) it is 44px tall with 20px side padding (16px in the header) and deepens to `--primary-container` on hover. In the curator app (`archivalPrimaryButton` in `lib/shell-styles.ts`) it is 36px with 16px padding, label-caps text, and drops to 90% on hover.
+- **Primary:** a `--primary-fill` crimson with white label text. On the landing site (Curator access, Contribute, the explore search submit, the chat launcher) it is 44px tall with 20px side padding (16px in the header) and deepens to `--primary-container` on hover. In the curator app (`archivalPrimaryButton` in `heritage_graph_ui/src/lib/shell-styles.ts`) it is 36px with 16px padding, label-caps text, and drops to 90% on hover.
 - **Focus:** a 2px outline offset by 2px, in crimson or Night Teal, on the landing site. In the curator app it is a 3px ring at half strength.
 - **Ink:** a Night Teal fill with ivory text that turns crimson on hover. It is used only for the hero search submit. The active language toggle shares the Night Teal fill as a selected state.
 - **Outline:** a hairline border with no fill. On hover the border darkens to the foreground colour.

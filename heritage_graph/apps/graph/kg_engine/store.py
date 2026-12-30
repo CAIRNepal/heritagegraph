@@ -316,6 +316,22 @@ class KnowledgeGraphStore:
         # Graph may not exist yet — treat as empty.
         return True
 
+    def insert_triples(self, *, graph_uri: str, triples: list[Any]) -> bool:
+        """Add triples to a named graph, leaving what is there."""
+        from apps.cidoc_data.rdf_entity_projection import (
+            INSERT_PREFIX_LINES,
+            sparql_insert_for_triples,
+        )
+
+        if not graph_uri:
+            return False
+        if not triples:
+            return True
+        fragment = sparql_insert_for_triples(triples, graph_uri=graph_uri)
+        return self.update(
+            INSERT_PREFIX_LINES + fragment.removeprefix(INSERT_PREFIX_LINES)
+        )
+
     def replace_named_graph_triples(
         self, *, graph_uri: str, triples: list[Any]
     ) -> bool:

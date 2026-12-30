@@ -64,13 +64,14 @@ def _assertion_provenance_map() -> dict[tuple[str, str, str], dict]:
     publishes under its slot_uri (`has_current_location` →
     `crm:P55_has_current_location`), so a code key never matched those edges."""
     from apps.cidoc_data.models import HeritageAssertion
+    from apps.cidoc_data.publication_policy import withheld_property_q
     from apps.graph.kg_engine.uris import relationship_predicate_uri
 
     out: dict[tuple[str, str, str], dict] = {}
     qs = HeritageAssertion.objects.filter(
         asserted_property__startswith="relationship.",
         reconciliation_status="accepted",
-    ).select_related("source")
+    ).exclude(withheld_property_q()).select_related("source")
     for a in qs.iterator():
         s = _resource_uri_from_ct(a.content_type_id, a.object_id)
         o = _resource_uri_from_ct(a.object_content_type_id, a.object_object_id)

@@ -151,12 +151,21 @@ export async function listProjectsPage(
     ordering?: string;
     visibility?: string;
     state?: string;
+    search?: string;
+    /** One numbered page; leave out for the API's first page. */
+    page?: number;
+    pageSize?: number;
   }
 ): Promise<ProjectsListPage> {
   const ordering = opts?.ordering ?? "-updated_at";
   const params = new URLSearchParams({ ordering });
   if (opts?.visibility) params.set("visibility", opts.visibility);
   if (opts?.state) params.set("state", opts.state);
+  if (opts?.search) params.set("search", opts.search);
+  if (opts?.pageSize) {
+    params.set("limit", String(opts.pageSize));
+    params.set("offset", String(((opts.page ?? 1) - 1) * opts.pageSize));
+  }
 
   const url =
     opts?.nextUrl && opts.nextUrl.length > 0
@@ -242,7 +251,7 @@ export async function listProjectActivity(
   accessToken: string
 ): Promise<ProjectActivityRow[]> {
   const data = await apiFetchJson<ProjectActivityRow[] | { results: ProjectActivityRow[] }>(
-    projectsPath(slug, "/activity/"),
+    projectsPath(slug, "/activity/?limit=500"),
     { headers: authHeaders(accessToken) }
   );
   return Array.isArray(data) ? data : (data.results ?? []);
@@ -253,7 +262,7 @@ export async function listProjectComments(
   accessToken: string
 ): Promise<ProjectCommentRow[]> {
   const data = await apiFetchJson<ProjectCommentRow[] | { results: ProjectCommentRow[] }>(
-    projectsPath(slug, "/comments/"),
+    projectsPath(slug, "/comments/?limit=500"),
     { headers: authHeaders(accessToken) }
   );
   return Array.isArray(data) ? data : (data.results ?? []);

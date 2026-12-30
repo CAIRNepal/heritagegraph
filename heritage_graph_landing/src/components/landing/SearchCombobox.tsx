@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 
 import { Poster } from "@/components/imdb/Poster";
 import {
-  SEARCH_SCOPES,
+  searchScopes,
   scopeCategory,
   searchKeyAction,
   toSuggestions,
@@ -16,6 +16,8 @@ import {
 import { fetchSuggestions } from "@/lib/client-records";
 import type { HeritageCategory, RecordCard } from "@/lib/heritage-record";
 import { useLanguage } from "@/lib/use-language";
+import { useOfferedCategories } from "@/lib/use-offered-categories";
+import { useT } from "@/lib/use-t";
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 200;
@@ -40,6 +42,8 @@ export function SearchCombobox({
 }: SearchComboboxProps) {
   const router = useRouter();
   const language = useLanguage();
+  const scopes = searchScopes(useOfferedCategories());
+  const t = useT("home");
   const uid = useId();
   const listId = `${uid}-list`;
   const [scope, setScope] = useState<SearchScope>("all");
@@ -125,14 +129,14 @@ export function SearchCombobox({
       className="relative flex w-full items-center border border-outline bg-background focus-within:border-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground"
     >
       <select
-        aria-label="Search scope"
+        aria-label={t("combobox.scope")}
         value={scope}
         onChange={(e) => setScope(e.target.value as SearchScope)}
         className="h-10 border-r bg-surface-low px-2 text-sm outline-none"
       >
-        {SEARCH_SCOPES.map((s) => (
+        {scopes.map((s) => (
           <option key={s.key} value={s.key}>
-            {s.label}
+            {s.key === "all" ? t("combobox.scopeAll") : t(`categories.${s.key}`)}
           </option>
         ))}
       </select>
@@ -140,7 +144,7 @@ export function SearchCombobox({
         ref={inputRef}
         type="text"
         role="combobox"
-        aria-label="Search the archive"
+        aria-label={t("search.label")}
         aria-autocomplete="list"
         aria-expanded={expanded}
         aria-controls={listId}
@@ -148,7 +152,7 @@ export function SearchCombobox({
         autoComplete="off"
         autoFocus={autoFocus}
         value={query}
-        placeholder="Search HeritageGraph"
+        placeholder={t("combobox.placeholder")}
         onChange={(e) => {
           setQuery(e.target.value);
           if (e.target.value.trim().length < MIN_CHARS) setOpen(false);
@@ -160,18 +164,22 @@ export function SearchCombobox({
       />
       <button
         type="submit"
-        aria-label="Search"
+        aria-label={t("search.submit")}
         className="inline-flex h-10 w-10 items-center justify-center hover:bg-surface-high"
       >
         <Search className="size-4" aria-hidden />
       </button>
       <div aria-live="polite" className="sr-only">
-        {expanded ? `${suggestions.length} suggestions available` : failed ? "Suggestions are unavailable; press Enter to search." : ""}
+        {expanded
+          ? t("combobox.available", { count: suggestions.length })
+          : failed
+            ? t("combobox.unavailable")
+            : ""}
       </div>
       <ul
         id={listId}
         role="listbox"
-        aria-label="Suggestions"
+        aria-label={t("combobox.suggestions")}
         hidden={!expanded}
         className="absolute inset-x-0 top-full z-50 border bg-background shadow-lg"
       >

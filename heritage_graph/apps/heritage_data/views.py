@@ -58,6 +58,7 @@ from .permissions import (
     forbid_own_proposal,
     forbid_self_review,
     is_reviewer_or_staff,
+    private_entities,
     scope_entities_for_user,
     CanCurateQRContributions,
     IsAuthorOrStaff,
@@ -263,6 +264,8 @@ class CommentViewSet(viewsets.ModelViewSet):
     queryset = Comments.objects.all().order_by("-created_at")
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsAuthorOrStaff]
+    search_fields = ["comment", "submission__name"]
+    ordering_fields = ["created_at"]
 
     def get_queryset(self):
         """Comments on records the caller may read, plus the caller's own.
@@ -821,6 +824,10 @@ class PlatformAdminUserViewSet(viewsets.ReadOnlyModelViewSet):
     """
     List/detail of Django users for the in-app platform admin UI.
     Staff or expert curators (read-only).
+
+    ``?access=`` narrows the list: ``reviewer`` (active reviewer role, or the
+    Reviewers/Moderators group), ``curator`` (active expert curators), ``staff``
+    or ``inactive``. Any other value is ignored.
     """
 
     permission_classes = [IsAuthenticated, IsStaffOrExpertCurator]
@@ -831,11 +838,24 @@ class PlatformAdminUserViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ["-date_joined"]
 
     def get_queryset(self):
-        return (
-            User.objects.all()
-            .select_related("reviewer_role")
-            .prefetch_related("groups")
+        queryset = User.objects.select_related("reviewer_role").prefetch_related(
+            "groups"
         )
+        access = self.request.query_params.get("access")
+        if access == "reviewer":
+            in_group = User.objects.filter(groups__name__in=["Reviewers", "Moderators"])
+            return queryset.filter(
+                Q(reviewer_role__is_active=True) | Q(pk__in=in_group.values("pk"))
+            )
+        if access == "curator":
+            return queryset.filter(
+                reviewer_role__is_active=True, reviewer_role__role="expert_curator"
+            )
+        if access == "staff":
+            return queryset.filter(is_staff=True)
+        if access == "inactive":
+            return queryset.filter(is_active=False)
+        return queryset
 
 
 @csrf_exempt
@@ -1342,6 +1362,11 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(Q(status="accepted") | Q(contributor=user))
             else:
                 queryset = queryset.filter(status="accepted")
+            if not is_reviewer_or_staff(user):
+                hidden = private_entities()
+                if user.is_authenticated:
+                    hidden = hidden.exclude(contributor=user)
+                queryset = queryset.exclude(pk__in=hidden.values("pk"))
             # Records linked to a private project stay with that project's members.
             queryset = _exclude_private_project_entities(queryset, user)
         else:
@@ -1578,9 +1603,10 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = ContributionQueueSerializer
-    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["category", "status"]
     search_fields = ["name", "description"]
+    ordering_fields = ["created_at", "name"]
 
     def get_permissions(self):
         """
@@ -1803,10 +1829,15 @@ class UserReviewDecisionsListView(generics.ListAPIView):
     List of a reviewer's decisions (for user profile), limited to records the
     caller may read.
     GET /data/api/review-decisions-profile/?reviewer=<user_uuid>
+    Optional: ``verdict=``, ``search=`` (record name), ``ordering=created_at``.
     """
 
     permission_classes = [AllowAny]
     serializer_class = ReviewDecisionProfileSerializer
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ["verdict"]
+    search_fields = ["entity__name"]
+    ordering_fields = ["created_at"]
 
     def get_queryset(self):
         reviewer = (self.request.query_params.get("reviewer") or "").strip()
@@ -2856,14 +2887,16 @@ class ReviewerRoleViewSet(viewsets.ModelViewSet):
                 {"error": "User not found"}, status=status.HTTP_404_NOT_FOUND
             )
 
+        defaults = {
+            "role": serializer.validated_data["role"],
+            "assigned_by": request.user,
+            "is_active": True,
+        }
+        # Changing only the role must not erase the expertise already recorded.
+        if "expertise_areas" in serializer.validated_data:
+            defaults["expertise_areas"] = serializer.validated_data["expertise_areas"]
         role, created = ReviewerRole.objects.update_or_create(
-            user=user,
-            defaults={
-                "role": serializer.validated_data["role"],
-                "expertise_areas": serializer.validated_data.get("expertise_areas", []),
-                "assigned_by": request.user,
-                "is_active": True,
-            },
+            user=user, defaults=defaults
         )
 
         role_slug = serializer.validated_data["role"]
@@ -3058,7 +3091,7 @@ class OrganizationViewSet(viewsets.ModelViewSet):
     """
 
     filter_backends = [SearchFilter, OrderingFilter]
-    search_fields = ["name", "short_name", "description"]
+    search_fields = ["name", "short_name", "description", "country"]
     ordering_fields = ["name", "created_at"]
     ordering = ["name"]
 

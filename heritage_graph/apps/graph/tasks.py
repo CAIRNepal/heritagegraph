@@ -111,6 +111,7 @@ def export_nanopubs_for_merge(self, merge_request_id: str) -> dict:
         from django.conf import settings
 
         from apps.cidoc_data.models import HeritageAssertion
+        from apps.cidoc_data.publication_policy import withheld_property_q
         from apps.graph.kg_engine.nanopub_export import nanopub_trig_for_assertion
         from apps.heritage_data.models import MergeRequest
 
@@ -123,7 +124,7 @@ def export_nanopubs_for_merge(self, merge_request_id: str) -> dict:
         assertions = HeritageAssertion.objects.filter(
             project_id=project_id,
             reconciliation_status="accepted",
-        )
+        ).exclude(withheld_property_q())
 
         count = 0
         for assertion in assertions.iterator():

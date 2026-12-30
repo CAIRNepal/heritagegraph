@@ -110,7 +110,7 @@ When a contributor submits via any CIDOC contribute route (`ContributionFlowMixi
 
 **Contributor UX:** `DuplicateContributionAlert` (`src/components/contribute/duplicate-contribution-alert.tsx`) is mounted in `OntologyForm`. Before submit it can call `GET /api/v1/cidoc/entity-clusters/suggest-duplicates/?q=…&type_scope=…` and recommend **edit existing** when a richer canonical member exists (`canonical_record_selection`).
 
-**Ops:** `make identity-candidates` or deploy entrypoint runs `refresh_identity_candidates --auto-merge` for safe same-label merges.
+**Ops:** `make identity-candidates` runs `refresh_identity_candidates --auto-merge` for same-label merges. It is run by hand, never on deploy.
 
 **Edit existing records:** append `?id=<pk>` to `/contribute/<domain>` (same as knowledge view → Edit).
 
@@ -290,18 +290,7 @@ Add `Model`, `Serializer`, `ViewSet`, `router.register(...)`, and migrations.
 
 ### Step 3 — Create page stubs (Frontend)
 
-**Knowledge list page** — `src/app/(dashboard)/knowledge/inscription/page.tsx`:
-
-```tsx
-"use client";
-import OntologyDataTable from "@/components/ontology-data-table";
-import { getOntologyClass } from "@/lib/ontology";
-
-export default function InscriptionKnowledgePage() {
-  const cls = getOntologyClass("inscription")!;
-  return <OntologyDataTable ontologyClass={cls} />;
-}
-```
+**Knowledge list page** — no file needed: `src/app/(dashboard)/knowledge/[domain]/page.tsx` builds the list from the registry entry with `GenericDataTable`.
 
 **Contribute form page** — `src/app/(dashboard)/contribute/inscription/page.tsx`:
 
@@ -572,7 +561,7 @@ python manage.py migrate
 | `src/components/pwa-register.tsx` | Registers `/public/sw.js` in production |
 | `src/components/knowledge/why-we-believe-panel.tsx` | Public “Why we believe this” assertions panel |
 | `src/app/(dashboard)/review/page.tsx` | Reviewer workspace (queue + bulk open) |
-| `src/components/ontology-data-table.tsx` | Generic auto-generated knowledge data table |
+| `src/components/generic-data-table/` | Knowledge list table: server search, tabs, paging |
 | `src/components/contribute/step-wizard.tsx` | Multi-step form container |
 | `src/components/contribute/step-indicator.tsx` | Step progress bar |
 | `src/components/contribute/type-picker.tsx` | Visual type selector cards |

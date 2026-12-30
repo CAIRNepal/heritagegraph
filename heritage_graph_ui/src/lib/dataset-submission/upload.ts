@@ -9,6 +9,8 @@ export interface DatasetUploadInput {
   description: string;
   institution: string;
   licence: string;
+  /** ISO 3166-1 alpha-2 code of the records' country. */
+  country?: string;
   rightsStatement: string;
   containsSensitive: boolean;
   /** Id of the failed/rejected submission this upload corrects. */
@@ -74,6 +76,7 @@ export async function uploadDatasetSubmission(input: DatasetUploadInput): Promis
   form.append("rights_statement", input.rightsStatement.trim());
   form.append("contains_sensitive", input.containsSensitive ? "true" : "false");
 
+  if (input.country?.trim()) form.append("country", input.country.trim().toUpperCase());
   if (input.resubmissionOf) form.append("resubmission_of", input.resubmissionOf);
 
   // XMLHttpRequest rather than fetch: only it reports how much of the body has been sent.

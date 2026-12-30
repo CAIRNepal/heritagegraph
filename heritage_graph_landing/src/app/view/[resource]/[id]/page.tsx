@@ -16,6 +16,10 @@ const LOCAL_KINDS: Record<HeritageCategory, string[]> = {
   persons: ["person"],
   guthis: ["guthi"],
   rituals: ["ritual"],
+  places: ["location"],
+  traditions: ["tradition"],
+  iconography: ["iconography"],
+  events: ["event"],
 };
 
 interface PageProps {

@@ -439,11 +439,16 @@ def _run(op: Op, ids: dict, values: dict) -> None:
             prompts.require_person(op.person)
         elif op.confirm:
             prompts.confirm(op.confirm, yes=values["yes"])
-    perform(
+    data = perform(
         client, op.method, path, body=body, params=params, dry_run=values["dry_run"],
         everything=values["all"], limit=values["limit"], output=values["output"],
         kind=op.name.replace(" ", "."),
     )  # fmt: skip
+    if op.name in ("submission approve", "submission retry") and data and data.get("status") == "APPROVED":
+        note(
+            "Approved. The import is running in the background; "
+            f"check it with: hg submission view {ids['id']}"
+        )
 
 
 def _dest(option: str) -> str:

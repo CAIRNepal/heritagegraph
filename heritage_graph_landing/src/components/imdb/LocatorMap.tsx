@@ -1,4 +1,7 @@
+"use client";
+
 import { KATHMANDU, projector } from "@/lib/record-insights";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 interface LocatorMapProps {
@@ -17,18 +20,22 @@ const W = 640;
  * needs no map tiles, no script and no third-party request.
  */
 export function LocatorMap({ lat, lng, label, className }: LocatorMapProps) {
+  const t = useT("record.locator");
   const { height, project, outline } = projector(W);
   const [x, y] = project(lng, lat);
   const [kx, ky] = project(KATHMANDU.lng, KATHMANDU.lat);
-  // Labels flip to the left of their marker when they would run off the right edge.
-  const flip = x > W * 0.72;
+  // The label goes right of its marker, else left, else under the frame's centre,
+  // by a rough width for this type size, so a long name is never cut off.
+  const width = label.length * 16;
+  const anchor = x + 18 + width <= W + 8 ? "start" : x - 18 - width >= -8 ? "end" : "middle";
+  const labelX = anchor === "start" ? x + 18 : anchor === "end" ? x - 18 : W / 2;
   const sameSpot = Math.hypot(x - kx, y - ky) < 40;
 
   return (
     <svg
       viewBox={`-8 -40 ${W + 16} ${height + 56}`}
       role="img"
-      aria-label={`Map of Nepal marking ${label}`}
+      aria-label={t("label", { label })}
       className={cn("block h-auto w-full", className)}
     >
       <polygon points={outline} className="fill-surface-high stroke-outline" strokeWidth={1.25} strokeLinejoin="round" />
@@ -46,9 +53,9 @@ export function LocatorMap({ lat, lng, label, className }: LocatorMapProps) {
         <circle cx={x} cy={y} r={26} className="fill-brand-gold/25 motion-safe:animate-pulse" />
         <circle cx={x} cy={y} r={10} className="fill-brand-gold stroke-background" strokeWidth={3} />
         <text
-          x={flip ? x - 18 : x + 18}
-          y={y - 18}
-          textAnchor={flip ? "end" : "start"}
+          x={labelX}
+          y={anchor === "middle" ? y - 36 : y - 18}
+          textAnchor={anchor}
           className="fill-foreground font-serif text-[30px]"
         >
           {label}

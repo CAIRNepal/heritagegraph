@@ -4,7 +4,7 @@
 # Run `make` or `make help` to see all commands.
 # ================================================================
 
-.PHONY: story-grammar story-grammar-check ontology ontology-check ontology-version ontology-version-check ontology-upstream-status viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
+.PHONY: story-grammar story-grammar-check languages languages-check ontology ontology-check ontology-version ontology-version-check ontology-upstream-status viz-config viz-config-check shacl shacl-check mcp-vocab mcp-vocab-check \
 	mcp-test mcp-image mcp-smoke mcp-eval \
         crm-bridge crm-bridge-check skos-vocab skos-vocab-check \
         serializers serializers-check entityrefs entityrefs-check contribute-routes-check \
@@ -70,6 +70,12 @@ viz-config: ## Regenerate viz-config, enums, ontology-graph.ts, ontology_config.
 viz-config-check: ## CI: fail if viz/namespace artifacts are out of date
 	$(GEN_PY) tools/gen_heritage_viz_config.py --check
 
+languages: ## Regenerate the language registry (Python and TypeScript) from tools/languages.yaml
+	$(GEN_PY) tools/gen_languages.py
+
+languages-check: ## CI: fail if the generated language registry is out of date
+	$(GEN_PY) tools/gen_languages.py --check
+
 story-grammar: ## Regenerate the story grammar and lenses (Python and TypeScript) from tools/story-*.yaml
 	$(GEN_PY) tools/gen_story_grammar.py
 
@@ -124,6 +130,12 @@ serializers: ## Regenerate serializers.generated.py from HeritageGraph.yaml
 
 serializers-check: ## CI: fail if serializers.generated.py is out of date
 	$(GEN_PY) tools/generate_serializers.py --check
+
+structure-types: ## Regenerate the structure subtype tree from HeritageGraph.yaml
+	$(GEN_PY) tools/gen_structure_types.py
+
+structure-types-check: ## CI: fail if the structure subtype tree is out of date
+	$(GEN_PY) tools/gen_structure_types.py --check
 
 entityrefs: $(VENV_PY) ## Rebuild EntityRef edges from legacy CharField relation columns
 	cd $(BACKEND) && DJANGO_ENV=development ../$(VENV_PY) manage.py rebuild_entityrefs
@@ -192,10 +204,10 @@ schema-diff: ## Compare two ontology YAML files: OLD=ontology/HeritageGraph.yaml
 	fi
 	$(GEN_PY) tools/schema_diff.py $(OLD) $(NEW)
 
-generate: ontology viz-config shacl owl-ttl crm-bridge skos-vocab serializers ontology-version entityrefs story-grammar schema-rebuild registry-alignment ## Full pipeline from ontology/HeritageGraph.yaml
+generate: ontology viz-config shacl owl-ttl crm-bridge skos-vocab serializers structure-types ontology-version entityrefs story-grammar languages schema-rebuild registry-alignment ## Full pipeline from ontology/HeritageGraph.yaml
 	@echo "==> Full ontology pipeline complete (registry, viz, SHACL, CRM bridge, SKOS, serializers, entityrefs, DB snapshot, alignment report)"
 
-check: ontology-check ontology-version-check shacl-check owl-ttl-check mcp-vocab-check crm-bridge-check skos-vocab-check serializers-check entityrefs-check story-grammar-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
+check: ontology-check ontology-version-check shacl-check owl-ttl-check mcp-vocab-check crm-bridge-check skos-vocab-check serializers-check structure-types-check entityrefs-check story-grammar-check languages-check contribute-routes-check registry-alignment-check ## CI: verify all generated files are up to date (no side-effects)
 	@echo "==> All ontology pipeline checks passed"
 
 # ================================================================

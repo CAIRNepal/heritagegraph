@@ -59,11 +59,13 @@ hg auth logout
 ```
 hg record create structure -f name="Test chaitya" --dry-run
 hg submit data.ttl --dry-run     # report only, uploads nothing
-hg submit data.ttl --title "Patan chaityas" --institution "Your institution" --licence cc-by
+hg submit data.ttl --title "Patan chaityas" --institution "Your institution" --licence cc-by --country NP
 hg submission list
 hg submission view <id>
 hg submission withdraw <id> --reason "The community withdrew consent"
 ```
+
+`hg submit` checks the converted file on your computer first (size, triple count, namespace and SHACL) and stops with exit code 7 if the server would refuse it; see [the dataset upload guide](../documentation/contribution/DATASET_UPLOAD_GUIDE.md#checks-on-your-computer).
 
 A dataset goes to a moderator before anything is published. With it you can send `--review-summary`, `--evidence` and `--rights-file`; only you and moderators can read them.
 

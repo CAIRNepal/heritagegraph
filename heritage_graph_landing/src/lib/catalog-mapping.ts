@@ -1,7 +1,8 @@
-import type { ApiCard, ApiImage, ApiRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
+import type { ApiCard, ApiImage, ApiRecord, ApiRelatedRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
 import { PUBLIC_API_URL } from "@/lib/config";
 import {
   isHeritageCategory,
+  LOCATION_PREDICATES,
   type ConnectedPerson,
   type FieldProvenance,
   type HeritageCategory,
@@ -9,13 +10,16 @@ import {
   type LabelledValue,
   type MediaItem,
   type RecordCard,
+  type Confidence,
   type RecordRelation,
+  type RelationEvidence,
   type RecordVersion,
   type SourceCitation,
   type ThemeTag,
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/heritage-record";
+import type { RelatedRecord } from "@/lib/record-source";
 
 /**
  * Backend payload -> the types the pages render. Pure, so it is tested without a network.
@@ -31,8 +35,10 @@ function category(value: string | null | undefined): HeritageCategory {
   return isHeritageCategory(value) ? value : CATEGORY_FALLBACK;
 }
 
-function humanize(value: string): string {
-  const s = value.replace(/[_-]+/g, " ").trim();
+export function humanize(value: string): string {
+  // Class names ("DhungeDhara") read as words; the backend's labels do the same.
+  let s = value.replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ").replace(/[_-]+/g, " ").trim();
+  if (s === s.toUpperCase()) s = s.replace(/\u0130/g, "i").toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -69,6 +75,10 @@ export function toCard(api: ApiCard): RecordCard {
     category: category(api.category),
     name: api.name,
     nameNe: api.name_ne,
+    nameLocal: api.name_local || undefined,
+    nameLocalLang: api.name_local_lang || undefined,
+    labels: api.labels,
+    contentLanguage: api.content_language || undefined,
     matchedLabel: api.matched_label || undefined,
     summary: api.summary,
     type: api.type ? humanize(api.type) : api.class_label,
@@ -78,7 +88,14 @@ export function toCard(api: ApiCard): RecordCard {
   };
 }
 
-function toRelation(r: ApiRelation): RecordRelation {
+export function toRelated(api: ApiRelatedRecord): RelatedRecord {
+  return {
+    ...toCard(api),
+    because: api.because.map(({ kind, id, name }) => ({ kind, slug: id, name })),
+  };
+}
+
+export function toRelation(r: ApiRelation): RecordRelation {
   const linkable = r.target.linkable && !!r.target.id;
   return {
     predicate: r.predicate,
@@ -88,9 +105,28 @@ function toRelation(r: ApiRelation): RecordRelation {
       slug: linkable ? r.target.id : undefined,
       name: r.target.name,
       category: linkable ? category(r.target.category) : undefined,
-      classLabel: r.target.class_label,
+      classLabel: r.target.type || r.target.class_label,
       image: r.target.image ? toMedia(r.target.image, r.target.name, 0) : undefined,
     },
+    syncreticType: r.syncretic_type || undefined,
+    evidence: toEvidence(r),
+    targetLinked: r.target_linked,
+  };
+}
+
+const CONFIDENCES: readonly string[] = ["certain", "likely", "uncertain", "speculative"];
+
+function toEvidence(r: ApiRelation): RelationEvidence | undefined {
+  const confidence = CONFIDENCES.includes(r.evidence?.confidence ?? "")
+    ? (r.evidence!.confidence as Confidence)
+    : undefined;
+  const source = r.evidence?.source;
+  const citation = r.source_citation ?? "";
+  if (!confidence && !citation && !source) return undefined;
+  return {
+    confidence,
+    citation,
+    source: source ? { ...source, url: /^https?:\/\//i.test(source.url) ? source.url : "" } : undefined,
   };
 }
 
@@ -99,13 +135,14 @@ function fact(facts: ApiRecord["facts"], label: string): string {
 }
 
 /** Catalogue facts that date a record (mirrors the backend's dating facts). */
-const DATE_FACTS = new Set(["Built", "When", "Born", "Died"]);
+const DATE_FACTS = new Set(["Built", "When", "Born", "Died", "Created", "Began"]);
 
 /** A sortable year from a formatted date ("c. 1702", "325 CE", "200 BCE"), else null. */
 function yearOf(date: string): number | null {
-  const m = date.match(/(\d{1,4})/);
+  // Unknown digits count as zero: "17XX" is the 1700s, not the year 17.
+  const m = date.match(/(\d{1,4})([Xx]{0,3})/);
   if (!m) return null;
-  const year = Number(m[1]);
+  const year = Number(m[1]) * 10 ** m[2].length;
   return /BCE?/i.test(date) ? -year : year;
 }
 
@@ -169,8 +206,10 @@ export function toPeople(api: ApiRecord): ConnectedPerson[] {
 
 /**
  * A timeline from what is recorded: the record's own dating facts plus related
- * records that carry a date, in year order. Fewer than two dated events is not
- * a timeline (the hero already shows a single date), so it stays empty.
+ * records that carry a date, and the productions, consecrations, enshrinements
+ * and transfers of custody that concern it, in year order. Without any of those
+ * events, fewer than two dated entries is not a timeline (the hero already shows
+ * a single date), so it stays empty.
  */
 export function toTimeline(api: ApiRecord): TimelineEra[] {
   const events: TimelineEvent[] = [];
@@ -181,13 +220,27 @@ export function toTimeline(api: ApiRecord): TimelineEra[] {
   }
   for (const r of api.relations) {
     if (!r.target.date || !r.target.name) continue;
+    // "Place of · Built" reads as nonsense; a record standing here says so.
+    const here = r.direction === "in" && LOCATION_PREDICATES.has(r.predicate);
     events.push({
       title: r.target.name,
-      summary: [r.label, r.target.date_label].filter(Boolean).join(" · "),
+      summary: here ? "" : [r.label, r.target.date_label].filter(Boolean).join(" · "),
       date: r.target.date,
+      ...(here ? { here: r.target.date_label ?? "" } : {}),
     });
   }
-  if (events.length < 2) return [];
+  for (const e of api.events ?? []) {
+    events.push({
+      title: e.name || e.label,
+      summary: e.label,
+      date: e.date,
+      type: e.type,
+      earliest: e.date_earliest,
+      latest: e.date_latest,
+      parts: e.parts.map((p) => ({ role: p.role, name: p.name, slug: p.id || undefined })),
+    });
+  }
+  if (events.length < 2 && !api.events?.length) return [];
   // Undated-looking values keep their order, after every dated one.
   const year = (e: TimelineEvent) => yearOf(e.date) ?? Number.MAX_SAFE_INTEGER;
   events.sort((a, b) => year(a) - year(b));
@@ -203,24 +256,40 @@ export function toRecord(api: ApiRecord): HeritageRecord {
   const relations = api.relations.filter((r) => r.target.name).map(toRelation);
   const [lead, ...more] = api.paragraphs;
 
-  // A tradition is a culture the record belongs to; it has no page of its own yet,
-  // so it is shown as a tag, not a link.
+  // A tradition is a culture the record belongs to, shown as a tag that opens its page.
   const themes: ThemeTag[] = relations
     .filter((r) => r.predicate === "has_religious_tradition" && r.direction === "out")
-    .map((r) => ({ kind: "culture" as const, label: r.target.name }));
+    .map((r) => ({ kind: "culture" as const, label: r.target.name, ...(r.target.slug ? { slug: r.target.slug } : {}) }));
 
-  const when = fact(api.facts, "Built") || fact(api.facts, "When") || fact(api.facts, "Born");
+  const when =
+    fact(api.facts, "Built") ||
+    fact(api.facts, "When") ||
+    fact(api.facts, "Born") ||
+    fact(api.facts, "Created") ||
+    fact(api.facts, "Began");
   const place =
     card.location ||
-    relations.find((r) => r.direction === "out" && /location|place/i.test(r.predicate))?.target.name ||
+    relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate))?.target.name ||
     "";
 
   const catalogue: LabelledValue[] = [...api.facts];
 
   const linked = relations.flatMap((r) => (r.target.slug ? [r.target.slug] : []));
 
+  const own = card.contentLanguage || undefined;
+  const narrative = {
+    own: api.paragraphs.map((text) => ({ text, lang: own })),
+    byLanguage: Object.fromEntries(
+      Object.entries(api.paragraphs_by_language ?? {}).map(([lang, ps]) => [
+        lang,
+        ps.map((p) => ({ text: p.text, lang: p.lang || undefined })),
+      ]),
+    ),
+  };
+
   return {
     ...card,
+    narrative,
     ref: api.ref,
     wikidataId: api.wikidata_id ?? undefined,
     dbpediaUrl: api.external_ids?.dbpedia || undefined,
@@ -240,6 +309,11 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       crmIri: api.ontology.crm_iri,
     },
     relations,
+    relationGroups: api.relation_groups?.map(({ syncretic_type, monument_confidence, ...g }) => ({
+      ...g,
+      monumentConfidence: monument_confidence,
+      syncreticType: syncretic_type || undefined,
+    })),
     coordinates: api.coordinates ?? undefined,
     citations: api.sources.map(toCitation),
     fieldProvenance: toFieldProvenance(api.field_provenance),

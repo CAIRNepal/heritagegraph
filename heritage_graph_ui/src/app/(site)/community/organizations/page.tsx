@@ -1,7 +1,8 @@
 'use client';
 
 import { getPublicApiUrl } from '@/lib/api-base';
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,11 +13,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { Building2, Globe, MapPin, Users, Plus, Search, LogIn, LogOut, CheckCircle2, Crown } from 'lucide-react';
+import { Building2, Globe, MapPin, Users, Plus, LogIn, LogOut, CheckCircle2, Crown } from 'lucide-react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { IconSparkles } from '@tabler/icons-react';
 import { fadeInUp, staggerContainer, glassCard } from '@/lib/design';
+import { ListPager } from '@/components/list-pager';
+import { ListError, ListNoMatches, ListSkeleton } from '@/components/list-states';
+import { useListState } from '@/hooks/use-list-state';
+import { toListPage, usePagedList } from '@/hooks/use-paged-list';
+import { limitOffsetSearchParams } from '@/lib/drf-pagination';
+import { ListSearch } from '@/components/list-controls';
 import { resolveMediaSrc } from '@/lib/resolve-media-src';
 import { apiFetch, apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 
@@ -33,10 +40,25 @@ export default function OrganizationsPage() {
   const { data: sessionData } = useSession();
   const session = sessionData as CustomSession | null;
 
-  const [orgs, setOrgs] = useState<Organization[]>([]);
   const [myOrgs, setMyOrgs] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const t = useTranslations('list');
+  const { page, pageSize, filters, setPage, setPageSize, setFilters } = useListState({
+    pageSize: 24,
+    pageSizes: [12, 24, 48, 96],
+    filters: { search: '' },
+  });
+  const { search } = filters;
+  const loadOrgs = useCallback(
+    async () =>
+      toListPage(
+        await apiFetchJson<{ results?: Organization[]; count?: number } | Organization[]>(
+          `${API}/data/api/organizations/?${limitOffsetSearchParams(page, pageSize, { search })}`,
+          { headers: { Accept: 'application/json' } },
+        ),
+      ),
+    [page, pageSize, search],
+  );
+  const { rows: orgs, total, loading, error, reload, setRows: setOrgs } = usePagedList(loadOrgs);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [joiningId, setJoiningId] = useState<string | null>(null);
@@ -47,20 +69,6 @@ export default function OrganizationsPage() {
     Authorization: `Bearer ${session?.accessToken ?? ''}`,
     Accept: 'application/json',
   });
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await apiFetchJson<{ results?: Organization[] } | Organization[]>(
-          `${API}/data/api/organizations/`,
-          { headers: { Accept: 'application/json' } }
-        );
-        setOrgs(Array.isArray(data) ? data : data.results || []);
-      } catch {
-        toast.error('Could not load organizations. Please refresh the page.');
-      } finally { setLoading(false); }
-    })();
-  }, []);
 
   useEffect(() => {
     if (!session?.accessToken) return;
@@ -93,7 +101,7 @@ export default function OrganizationsPage() {
         headers: { 'Content-Type': 'application/json', ...(authHeaders() as Record<string, string>) },
         body: JSON.stringify(body),
       });
-      setOrgs(prev => [created, ...prev]); setMyOrgs(prev => [...prev, created.id]);
+      void reload(); setMyOrgs(prev => [...prev, created.id]);
       setForm({ name: '', short_name: '', description: '', website: '', country: '', focus_areas: '' });
       setIsCreateOpen(false); toast.success(`${created.name} created!`);
     } catch (err: unknown) {
@@ -109,7 +117,7 @@ export default function OrganizationsPage() {
         headers: authHeaders() as Record<string, string>,
       });
       setMyOrgs(prev => [...prev, orgId]);
-      setOrgs(prev => prev.map(o => o.id === orgId ? { ...o, member_count: o.member_count + 1 } : o));
+      setOrgs(prev => prev && prev.map(o => o.id === orgId ? { ...o, member_count: o.member_count + 1 } : o));
       toast.success('Joined organization!');
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, 'Could not join this organization.'));
@@ -124,26 +132,12 @@ export default function OrganizationsPage() {
         headers: authHeaders() as Record<string, string>,
       });
       setMyOrgs(prev => prev.filter(id => id !== orgId));
-      setOrgs(prev => prev.map(o => o.id === orgId ? { ...o, member_count: Math.max(0, o.member_count - 1) } : o));
+      setOrgs(prev => prev && prev.map(o => o.id === orgId ? { ...o, member_count: Math.max(0, o.member_count - 1) } : o));
       toast.success('Left organization');
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, 'Could not leave this organization.'));
     } finally { setJoiningId(null); }
   };
-
-  const filtered = orgs.filter(o => {
-    const q = search.toLowerCase();
-    return !q || o.name.toLowerCase().includes(q) || o.short_name.toLowerCase().includes(q)
-      || o.description?.toLowerCase().includes(q) || o.country?.toLowerCase().includes(q);
-  });
-
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary/30 border-r-transparent" />
-      </div>
-    );
-  }
 
   return (
     <>
@@ -209,24 +203,34 @@ export default function OrganizationsPage() {
         {/* Search */}
         <motion.div initial="hidden" animate="show" variants={fadeInUp}>
           <div className={`${glassCard} p-4`}>
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-              <Input placeholder="Search organizations…" value={search} onChange={e => setSearch(e.target.value)}
-                className="pl-9 border-primary/30" />
-            </div>
+            <ListSearch
+              value={search}
+              onChange={(value) => setFilters({ search: value })}
+              label={t('searchOrganizations')}
+              className="sm:max-w-md"
+            />
           </div>
         </motion.div>
 
         {/* Grid */}
-        {filtered.length === 0 ? (
+        {error ? (
+          <ListError
+            message={getApiErrorMessage(error, 'Could not load organizations.')}
+            onRetry={() => void reload()}
+          />
+        ) : orgs === null ? (
+          <ListSkeleton rows={6} />
+        ) : orgs.length === 0 && search ? (
+          <ListNoMatches onClear={() => setFilters({ search: '' })} />
+        ) : orgs.length === 0 ? (
           <motion.div initial="hidden" animate="show" variants={fadeInUp} className={`${glassCard} text-center py-20`}>
             <Building2 className="h-14 w-14 mx-auto mb-3 text-primary" />
             <h3 className="text-lg font-medium mb-1 text-primary dark:text-primary">No organizations found</h3>
-            <p className="text-sm text-primary dark:text-primary">{search ? 'Try a different search term.' : 'Be the first to create one!'}</p>
+            <p className="text-sm text-primary dark:text-primary">Be the first to create one!</p>
           </motion.div>
         ) : (
-          <motion.div initial="hidden" animate="show" variants={staggerContainer} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filtered.map(org => {
+          <motion.div id="organization-list" initial="hidden" animate="show" variants={staggerContainer} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {orgs.map(org => {
               const isMember = myOrgs.includes(org.id);
               const isOwner = org.owner_username === session?.user?.username;
               return (
@@ -308,6 +312,16 @@ export default function OrganizationsPage() {
             })}
           </motion.div>
         )}
+        <ListPager
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPage={setPage}
+          pageSizes={[12, 24, 48, 96]}
+          onPageSize={setPageSize}
+          listId="organization-list"
+          busy={loading}
+        />
       </div>
     </>
   );

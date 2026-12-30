@@ -528,8 +528,8 @@ class EntityPageTest(AccessLayerFixture):
         self.assertEqual(
             header["alternate_names"],
             [
-                {"lang": "en", "value": "Zpub Page Structure Alt"},
-                {"lang": "ne", "value": "Zpub नेपाली नाम"},
+                {"lang": "en", "dir": "ltr", "value": "Zpub Page Structure Alt"},
+                {"lang": "ne", "dir": "ltr", "value": "Zpub नेपाली नाम"},
             ],
         )
         chip_values = {c["value"] for c in header["chips"]}
@@ -727,6 +727,8 @@ ROUTE_COVERAGE.update(
         "KnowledgeGraphGraphView": "exempt: RDF store; scope=all is staff-only",
         "public_records": "PublicCatalogLeakTest",
         "public_record": "PublicCatalogLeakTest",
+        "public_record_relations": "PublicCatalogLeakTest",
+        "public_record_related": "PublicCatalogLeakTest",
         "public_suggest": "PublicCatalogLeakTest",
         "dbpedia_candidates": "exempt: curators only (test_dbpedia: anonymous and ordinary user are refused)",
         "dbpedia_link": "exempt: write; curators only (test_dbpedia)",
@@ -777,6 +779,13 @@ NON_ENTITY_PREFIXES = (
     # its routes are listed with anonymous and forbidden cases in
     # apps/stories/tests/test_hardening.py (ROUTE_COVERAGE, LibraryAccessTest).
     "api/v1/stories/",
+    # Translation suggestions resolve their target only through public_catalog
+    # (published, public-tier rows) and decisions need a privileged curator;
+    # see apps/translation_review/tests/test_suggestions.py.
+    "api/v1/translations/",
+    # Curated text files, no CIDOC rows; anonymous and forbidden cases are in
+    # apps/cases/tests.py (CaseAccessTest).
+    "api/v1/cases/",
     "auth/",
     "api/user/",
     "api/token/",
@@ -804,6 +813,42 @@ class PublicCatalogLeakTest(AccessLayerFixture):
                 pk = self.hidden_deity[t].pk
                 resp = client.get(f"{API}/public/records/hg-deity-{pk}/")
                 self.assertEqual(resp.status_code, 404, f"{who} {t}")
+
+    def test_relation_pages_are_clean_and_hidden_rows_are_404(self):
+        for who, client in self.strangers().items():
+            self.assert_clean(
+                client.get(
+                    f"{API}/public/records/hg-deity-{self.hub.pk}/relations/?page_size=100"
+                ),
+                who,
+            )
+            for t in HIDDEN_TIERS:
+                pk = self.hidden_deity[t].pk
+                resp = client.get(f"{API}/public/records/hg-deity-{pk}/relations/")
+                self.assertEqual(resp.status_code, 404, f"{who} {t}")
+
+    def test_related_records_are_clean_and_hidden_rows_are_404(self):
+        for who, client in self.strangers().items():
+            self.assert_clean(
+                client.get(f"{API}/public/records/hg-deity-{self.hub.pk}/related/"),
+                who,
+            )
+            for t in HIDDEN_TIERS:
+                pk = self.hidden_deity[t].pk
+                resp = client.get(f"{API}/public/records/hg-deity-{pk}/related/")
+                self.assertEqual(resp.status_code, 404, f"{who} {t}")
+
+    def test_filters_facets_and_map_are_clean_for_strangers(self):
+        url = f"{API}/public/records/"
+        for who, client in self.strangers().items():
+            for params in (
+                {"facets": 1, "map": 1},
+                {"facets": 1, "map": 1, "deity": f"hg-deity-{self.hub.pk}"},
+            ):
+                self.assert_clean(client.get(url, params), who)
+            for t in HIDDEN_TIERS:
+                resp = client.get(url, {"deity": f"hg-deity-{self.hidden_deity[t].pk}"})
+                self.assertEqual(resp.status_code, 400, f"{who} {t}")
 
     def test_suggest_is_clean_and_never_offers_hidden_rows(self):
         for who, client in self.strangers().items():

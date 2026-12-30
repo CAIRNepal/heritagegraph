@@ -82,6 +82,11 @@ class DatasetSubmissionApiTests(APITestCase):
         self.assertIn(b"sh:", self.client.get(f"{URL}shapes/").content)
         self.assertEqual(rules.data["resource_ns"], f"{R}/")
         self.assertIn("monument", rules.data["classes"].values())
+        # Older command line tools take every entry of "classes" as a record of
+        # its own, and would publish the places they used to fold into one.
+        place = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
+        self.assertNotIn(place, rules.data["classes"])
+        self.assertEqual(rules.data["place_classes"], {place: "location"})
         report = self.client.post(
             f"{URL}validate/",
             {"file": SimpleUploadedFile("data.ttl", BROKEN_TTL)},

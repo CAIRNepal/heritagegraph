@@ -11,6 +11,7 @@ import { MenuDrawer } from "@/components/MenuDrawer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SearchCombobox } from "@/components/landing/SearchCombobox";
 import { APP_URL } from "@/lib/config";
+import { useT } from "@/lib/use-t";
 import { isTypingTarget } from "@/lib/header-search";
 import { focusHeroSearch, useHeroSearchInView } from "@/lib/use-hero-search-in-view";
 
@@ -19,9 +20,10 @@ import { SavedLink } from "./SavedLink";
 
 /** Sticky site header: menu, logo, scoped search, saved, language, theme, curator access. */
 export function Header() {
+  const t = useT("chrome");
   const searchRef = useRef<HTMLInputElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  // On the home page the hero already carries a search; the bar's steps aside while it is on screen.
+  // The home and Explore pages carry their own search; the bar's steps aside while it is on screen.
   const heroInView = useHeroSearchInView();
   const heroInViewRef = useRef(heroInView);
   heroInViewRef.current = heroInView;
@@ -52,7 +54,7 @@ export function Header() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-          aria-label="HeritageGraph home"
+          aria-label={t("header.homeAria")}
           onPointerEnter={(e) => replayBrandMotion(e.currentTarget)}
           onFocus={(e) => replayBrandMotion(e.currentTarget)}
         >
@@ -70,7 +72,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-2">
           <button
             type="button"
-            aria-label="Open search"
+            aria-label={t("header.openSearch")}
             onClick={() => setSheetOpen(true)}
             hidden={heroInView}
             className="inline-flex h-11 w-11 items-center justify-center border hover:border-foreground lg:hidden"
@@ -86,9 +88,9 @@ export function Header() {
             rel="noopener noreferrer"
             className="label-caps hidden h-11 items-center gap-2 bg-primary-fill px-4 text-primary-fill-foreground hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex"
           >
-            Curator access
+            {t("header.curatorAccess")}
             <ExternalLink className="size-3.5" aria-hidden />
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only">{t("header.opensInNewTab")}</span>
           </a>
         </div>
       </div>

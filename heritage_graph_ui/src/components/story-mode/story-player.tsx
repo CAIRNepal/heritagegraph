@@ -43,6 +43,7 @@ import {
 import { spokenYears } from '@/lib/stories/speech';
 import { archivalPrimaryButton, archivalSecondaryButton } from '@/lib/shell-styles';
 import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/use-format';
 
 interface Props {
   slug: string;
@@ -70,6 +71,7 @@ function questionFor(story: Story, ref: string): { question: string; predicate: 
 
 export function StoryPlayer({ slug, startChapter = 0, startSentence = 0, autoplay = false }: Props) {
   const t = useTranslations('storyMode.player');
+  const { date } = useFormat();
   const [story, setStory] = useState<Story | null>(null);
   const [chapters, setChapters] = useState<Record<number, Chapter>>({});
   const [chIdx, setChIdx] = useState(startChapter);
@@ -434,7 +436,7 @@ export function StoryPlayer({ slug, startChapter = 0, startSentence = 0, autopla
                   <dt className="text-muted-foreground">{t('howPlan')}</dt><dd>{story.plan.beats.map((b) => b.title).join(' > ')}</dd>
                   <dt className="text-muted-foreground">{t('howFacts')}</dt><dd>{story.facts.length}</dd>
                   <dt className="text-muted-foreground">{t('howVersion')}</dt><dd>{story.prompt_version}</dd>
-                  <dt className="text-muted-foreground">{t('howDate')}</dt><dd>{new Date(story.created_at).toLocaleDateString('en-GB')}</dd>
+                  <dt className="text-muted-foreground">{t('howDate')}</dt><dd>{date(story.created_at)}</dd>
                 </dl>
                 <Button asChild variant="outline" className={cn('mt-3', archivalSecondaryButton)}>
                   <Link href={`/heritage/${encodeURIComponent(story.subject_ref)}`}>{t('openRecord')}</Link>

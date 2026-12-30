@@ -159,6 +159,22 @@ class MetaData(models.Model):
         blank=True,
         help_text='Labels by BCP-47 tag, e.g. {"en": "Indra Jatra", "ne": "इन्द्रजात्रा"}.',
     )
+    # Multilingual content (ADR 0003). The record's own text fields (name, note,
+    # description, ...) stay single strings in `content_language`; the same text
+    # in other languages lives in `translations`, keyed by slot then BCP-47 tag.
+    # Only slots the ontology marks `translatable` may appear, in registered
+    # languages (tools/languages.yaml); the serializer enforces both.
+    content_language = models.CharField(
+        max_length=16,
+        blank=True,
+        default="",
+        help_text="BCP-47 tag of the record's own text fields (e.g. en, ne, tr). Blank means not stated.",
+    )
+    translations = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Text in other languages by slot then BCP-47 tag, e.g. {"note": {"tr": "…", "ne": "…"}}.',
+    )
     media = models.JSONField(
         default=list,
         blank=True,

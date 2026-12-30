@@ -62,6 +62,13 @@ export interface ApiCard {
   class_label: string;
   name: string;
   name_ne: string;
+  /** The name in the record's own language, when it differs from ``name``. */
+  name_local?: string;
+  name_local_lang?: string;
+  /** Names by BCP-47 tag (ADR 0003); absent from backends older than the language registry. */
+  labels?: Record<string, string>;
+  /** The registered tag of the record's own text ("ota" for Ottoman Turkish); empty when not stated. */
+  content_language?: string;
   summary: string;
   type: string;
   location: string;
@@ -92,17 +99,33 @@ export interface ApiSource {
   removal_reason: string;
 }
 
+/** A card with what it shares with the record that was asked about. */
+export type ApiRelatedRecord = ApiCard & {
+  because: { kind: "deity" | "festival" | "location" | "tradition"; id: string; name: string }[];
+};
+
 export interface ApiRelation {
   predicate: string;
   label: string;
   direction: "out" | "in";
   source_citation: string;
+  /** Absent from backends older than identification types. */
+  syncretic_type?: string;
+  /** Outgoing dedications, invocations and traditions only. */
+  target_linked?: number;
+  /** Only where an accepted claim states a confidence or a registered source. */
+  evidence?: {
+    confidence: string;
+    source: { name: string; citation: string; url: string; removed: boolean } | null;
+  };
   target: {
     id: string;
     wikidata_id: string | null;
     name: string;
     category: string | null;
     class_label: string;
+    /** The type the record holds, "" for none. */
+    type?: string;
     image: ApiImage | null;
     linkable: boolean;
     /** The related record's own dating fact, e.g. date_label "Built", date "1702". */
@@ -111,13 +134,58 @@ export interface ApiRelation {
   };
 }
 
+export interface ApiRelationGroup {
+  predicate: string;
+  direction: "out" | "in";
+  label: string;
+  total: number;
+  type?: string;
+  syncretic_type?: string;
+  monuments?: number;
+  /** The weakest confidence among what is counted, "" for certain or unstated. */
+  confidence?: "" | "certain" | "likely" | "uncertain" | "speculative";
+  monument_confidence?: "" | "certain" | "likely" | "uncertain" | "speculative";
+}
+
+/** One page of a record's relations (``…/records/<ref>/relations/``). */
+export interface ApiRelationPage {
+  id: string;
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  groups: ApiRelationGroup[];
+  results: ApiRelation[];
+}
+
+/** A production, consecration, enshrinement or transfer of custody that concerns a record. */
+export interface ApiEvent {
+  type: string;
+  label: string;
+  name: string;
+  /** Formatted for reading; empty when the event states no date. */
+  date: string;
+  date_earliest: string;
+  date_latest: string;
+  parts: { role: string; name: string; id: string; category: string | null }[];
+  source_citation: string;
+}
+
 export interface ApiRecord extends ApiCard {
   labels: Record<string, string>;
+  /** Published translations, `{field: {lang: text}}`. */
+  translations?: Record<string, Record<string, string>>;
   paragraphs: string[];
+  /** The narrative in each language that has a published translation, each paragraph tagged with its language. */
+  paragraphs_by_language?: Record<string, { text: string; lang: string }[]>;
   facts: { label: string; value: string }[];
   coordinates: { lat: number; lng: number } | null;
   media: ApiImage[];
   relations: ApiRelation[];
+  /** Absent from backends older than relation totals and dated events. */
+  relation_groups?: ApiRelationGroup[];
+  events?: ApiEvent[];
+  events_total?: number;
   sources: ApiSource[];
   field_provenance: Record<string, string>;
   ontology: { class_label: string; class_iri: string; crm_label: string; crm_iri: string };
@@ -129,6 +197,33 @@ export interface ApiRecord extends ApiCard {
   /** Absent from backends older than version history. */
   withdrawn_media?: ApiWithdrawnMedia[];
   version?: ApiVersionInfo | null;
+}
+
+/** The record a relation filter names. */
+export interface ApiAppliedFilter {
+  id: string;
+  name: string;
+}
+
+export interface ApiMapCluster {
+  lat: number;
+  lng: number;
+  count: number;
+  /** ``west,south,east,north`` that opens the cluster; absent or empty when it cannot open. */
+  bbox?: string;
+  /** Named when the cluster is one record, or records too close to separate. */
+  records?: { id: string; name: string; category: string }[];
+}
+
+export interface ApiMap {
+  bbox: [number, number, number, number] | null;
+  /** ``west,south,east,north`` around every point, whatever area is shown. */
+  extent?: string;
+  /** The countries with points, most first, each with the area that opens it. */
+  countries?: { code: string; mapped: number; bbox: string }[];
+  clusters: ApiMapCluster[];
+  mapped: number;
+  not_mapped: number;
 }
 
 export interface ApiList {
@@ -146,6 +241,10 @@ export interface ApiList {
   results: ApiCard[];
   /** Present when the request asked for `facets`. */
   facets?: ApiFacets;
+  /** The records named by the relation filters in the request. */
+  applied?: Partial<Record<RelationKey, ApiAppliedFilter>>;
+  /** Present when the request asked for `map`. */
+  map?: ApiMap;
 }
 
 export interface ApiFacets {
@@ -153,7 +252,13 @@ export interface ApiFacets {
   place: { place: string; count: number }[];
   type: { type: string; count: number }[];
   period: { period: string; count: number }[];
+  type_tree?: { type: string; label: string; parent: string; count: number }[];
+  related?: Partial<Record<RelationKey, { id: string; name: string; count: number }[]>>;
 }
+
+/** Filters that name another record; each is also the query parameter. */
+export const RELATION_KEYS = ["within", "deity", "tradition", "festival"] as const;
+export type RelationKey = (typeof RELATION_KEYS)[number];
 
 export const PERIOD_KEYS = ["before-1000", "1000-1500", "1500-1768", "1768-1950", "after-1950"] as const;
 export type PeriodKey = (typeof PERIOD_KEYS)[number];
@@ -172,6 +277,13 @@ export interface ListParams {
   country?: string;
   /** Ask for facet counts for this search. */
   facets?: boolean;
+  within?: string;
+  deity?: string;
+  tradition?: string;
+  festival?: string;
+  /** Ask for the map points of this search, optionally inside ``bbox``. */
+  map?: boolean;
+  bbox?: string;
 }
 
 export class CatalogNotFoundError extends Error {
@@ -193,6 +305,7 @@ export class CatalogUnavailableError extends Error {
 
 const TIMEOUT_MS = Number(process.env.CATALOG_TIMEOUT_MS) || 8000;
 const RETRIES = 1;
+const RELATED_TIMEOUT_MS = 2000;
 
 const BASE = "/api/v1/cidoc/public/records/";
 const SUGGEST = "/api/v1/cidoc/public/suggest/";
@@ -216,15 +329,20 @@ const INTERNAL_HEADERS: Record<string, string> = {
     : {}),
 };
 
-async function request<T>(path: string, params: URLSearchParams, what: string): Promise<T> {
+async function request<T>(
+  path: string,
+  params: URLSearchParams,
+  what: string,
+  { timeoutMs = TIMEOUT_MS, retries = RETRIES } = {},
+): Promise<T> {
   const query = params.toString();
   const url = `${API_URL}${path}${query ? `?${query}` : ""}`;
   let lastError: unknown;
-  for (let attempt = 0; attempt <= RETRIES; attempt++) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, {
         headers: { Accept: "application/json", ...INTERNAL_HEADERS },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
         next: { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
       });
       if (res.status === 404) throw new CatalogNotFoundError(what);
@@ -262,6 +380,9 @@ export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
   if (p.period) params.set("period", p.period);
   if (p.country) params.set("country", p.country);
   if (p.facets) params.set("facets", "1");
+  for (const key of RELATION_KEYS) if (p[key]) params.set(key, p[key]);
+  if (p.map) params.set("map", "1");
+  if (p.map && p.bbox) params.set("bbox", p.bbox);
   return request<ApiList>(BASE, params, "catalog list");
 }
 
@@ -283,6 +404,17 @@ export function fetchCatalogRecord(id: string, version?: number): Promise<ApiRec
   return request<ApiRecord>(path, new URLSearchParams(), version ? `${id} version ${version}` : id);
 }
 
+/** Records sharing a deity, festival, place or tradition with this one. */
+export function fetchCatalogRelated(id: string): Promise<{ id: string; results: ApiRelatedRecord[] }> {
+  return request<{ id: string; results: ApiRelatedRecord[] }>(
+    `${BASE}${encodeURIComponent(id)}/related/`,
+    new URLSearchParams(),
+    `${id} related`,
+    // An extra of the page: it must not hold the record back.
+    { timeoutMs: RELATED_TIMEOUT_MS, retries: 0 },
+  );
+}
+
 /** Every published version of a record, newest first. */
 export function fetchCatalogVersions(id: string): Promise<{ id: string; versions: ApiVersion[] }> {
   return request<{ id: string; versions: ApiVersion[] }>(
@@ -290,4 +422,26 @@ export function fetchCatalogVersions(id: string): Promise<{ id: string; versions
     new URLSearchParams(),
     `${id} versions`,
   );
+}
+
+export async function fetchCatalogRelations(
+  id: string,
+  params: {
+    predicate: string;
+    direction: string;
+    page: number;
+    pageSize: number;
+    type?: string;
+    syncreticType?: string;
+  },
+): Promise<ApiRelationPage> {
+  const sp = new URLSearchParams({
+    predicate: params.predicate,
+    direction: params.direction,
+    page: String(params.page),
+    page_size: String(params.pageSize),
+  });
+  if (params.type) sp.set("type", params.type);
+  if (params.syncreticType) sp.set("syncretic_type", params.syncreticType);
+  return request<ApiRelationPage>(`${BASE}${encodeURIComponent(id)}/relations/`, sp, id);
 }

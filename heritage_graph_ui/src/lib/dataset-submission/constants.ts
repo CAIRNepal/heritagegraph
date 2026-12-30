@@ -21,6 +21,10 @@ export const SUPPORTED_CLASSES = [
   "crm:E21_Person",
   "hg:Guthi",
   "hg:RitualEvent",
+  "crm:E53_Place",
+  "hg:ReligiousTradition",
+  "hg:IconographicObject",
+  "hg:HistoricalEvent",
 ] as const;
 
 /** Status shown in words, never by colour alone. */

@@ -1,13 +1,20 @@
 import Link from "next/link";
 
+import { LayoutText } from "@/components/LayoutText";
+import { RecordNarrative } from "@/components/RecordNarrative";
+import { T } from "@/components/T";
+
 import { Poster } from "@/components/imdb/Poster";
 import { contributeHref } from "@/lib/contribute-links";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
+import type { RelatedRecord } from "@/lib/record-source";
 
 import { Catalogue } from "./Catalogue";
 import { Reflections } from "./Reflections";
-import { Connections } from "./Connections";
+import { Connections, ordered } from "./Connections";
+import { NeighbourhoodGraph } from "./NeighbourhoodGraph";
+import { KeywordList } from "./KeywordList";
 import { SectionFrame } from "./SectionFrame";
 import { SensitivityNotes } from "./SensitivityNotes";
 
@@ -29,11 +36,13 @@ export const CONTEXT_SECTION_KEYS: ReadonlySet<SectionKey> = new Set<SectionKey>
 interface ContextSectionProps {
   section: LayoutSection;
   record: HeritageRecord;
+  /** Records sharing something with this one: the graph's hop beyond. */
+  related?: RelatedRecord[];
 }
 
-export function ContextSection({ section, record }: ContextSectionProps) {
+export function ContextSection({ section, record, related = [] }: ContextSectionProps) {
   const frame = (children: React.ReactNode, aside?: string) => (
-    <SectionFrame id={section.id} title={section.title} aside={aside}>
+    <SectionFrame id={section.id} title={<LayoutText text={section.title} />} aside={aside}>
       {children}
     </SectionFrame>
   );
@@ -42,7 +51,17 @@ export function ContextSection({ section, record }: ContextSectionProps) {
     case "stories":
       return frame(<Reflections reflections={record.reflections} />);
     case "related":
-      return frame(<Connections relations={record.relations} />);
+      return frame(
+        <>
+          <NeighbourhoodGraph
+            name={record.name}
+            relations={ordered(record.relations, record.category)}
+            groups={record.relationGroups}
+            related={related}
+          />
+          <Connections relations={record.relations} groups={record.relationGroups} recordId={record.slug} category={record.category} />
+        </>,
+      );
     case "themes":
       return frame(
         <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
@@ -66,20 +85,10 @@ export function ContextSection({ section, record }: ContextSectionProps) {
       return frame(
         <>
           <div className="space-y-4 font-sans text-lg">
-            {record.essay?.paragraphs.map((p) => (
-              <p key={p.slice(0, 32)} className="max-w-[65ch]">
-                {p}
-              </p>
-            ))}
+            {record.essay && <RecordNarrative narrative={record.narrative} part="more" className="max-w-[65ch]" />}
           </div>
           <p className="text-xs text-muted-foreground">{record.essay?.source}</p>
-          <ul className="flex flex-wrap gap-2" aria-label="Keywords">
-            {record.essay?.keywords.map((k) => (
-              <li key={k} className="border px-3 py-1 text-sm">
-                {k}
-              </li>
-            ))}
-          </ul>
+          <KeywordList keywords={record.essay?.keywords ?? []} />
         </>,
       );
     case "sensitivity":
@@ -102,7 +111,7 @@ export function ContextSection({ section, record }: ContextSectionProps) {
               <p className="font-serif text-2xl">{record.exhibition.title}</p>
               <p className="mt-2 text-sm opacity-80">{record.exhibition.blurb}</p>
               <Link href={record.exhibition.href} className="mt-4 inline-block underline">
-                Visit the exhibition
+                <T k="recordSections.context.visitExhibition" />
               </Link>
             </div>,
           )
@@ -154,7 +163,7 @@ interface VisitorsAlsoExploredProps {
 export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
   if (picks.length === 0) return null;
   return (
-    <SectionFrame id="also-explored" title="More to explore">
+    <SectionFrame id="also-explored" title={<T k="recordSections.context.moreToExplore" />}>
       <ul className="grid gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
           <li key={r.slug}>
@@ -179,23 +188,23 @@ interface HelpImproveProps {
 /** Always shown: contributing happens in the main app, on this record's own form. */
 export function HelpImprove({ name, recordRef }: HelpImproveProps) {
   const actions = [
-    { label: "Suggest an edit", intent: "edit" },
-    { label: "Add a source", intent: "sources" },
-    { label: "Report an issue", intent: "report" },
+    { labelKey: "recordSections.improve.edit", intent: "edit" },
+    { labelKey: "recordSections.improve.sources", intent: "sources" },
+    { labelKey: "recordSections.improve.report", intent: "report" },
   ] as const;
   return (
-    <SectionFrame id="improve" title="Help improve this record">
+    <SectionFrame id="improve" title={<T k="recordSections.improve.title" />}>
       <p className="text-sm text-muted-foreground">
-        Know something about {name} that is missing or wrong?
+        <T k="recordSections.improve.prompt" values={{ name }} />
       </p>
       <ul className="flex flex-wrap gap-3">
-        {actions.map(({ label, intent }) => (
-          <li key={label}>
+        {actions.map(({ labelKey, intent }) => (
+          <li key={labelKey}>
             <a
               href={contributeHref(recordRef, intent)}
               className="inline-block border px-4 py-2 text-sm hover:underline"
             >
-              {label}
+              <T k={labelKey} />
             </a>
           </li>
         ))}

@@ -1,8 +1,8 @@
 import logging
 
 from django.conf import settings
-from django.db import transaction
 from django.db.models import Q
+from django.db.models.fields.json import KeyTransform
 from django.http import Http404, HttpResponse
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import mixins, permissions, status, viewsets
@@ -33,6 +33,7 @@ from .models import (
 from .permissions import IsModerator, IsOwnerOrModerator, is_moderator
 from .serializers import (
     DatasetActivitySerializer,
+    QueueSerializer,
     ReviewCommentSerializer,
     SubmissionCreateSerializer,
     SubmissionDetailSerializer,
@@ -60,6 +61,27 @@ def _format_size(n: int) -> str:
     return f"{n // (1024 * 1024)} MB" if n >= 1024 * 1024 else f"{n} bytes"
 
 
+def _class_rules() -> dict[str, dict[str, str]]:
+    """The classes an upload may publish, as ``rules`` states them.
+
+    Command line tools already installed treat every entry of ``classes`` as a
+    record of its own. A place used to be folded into the record it locates, so
+    places go under their own key, which only newer tools read.
+    """
+    return {
+        "classes": {
+            iri: key
+            for iri, key in catalog_sync.CLASS_KEY.items()
+            if key != "location"
+        },
+        "place_classes": {
+            iri: key
+            for iri, key in catalog_sync.CLASS_KEY.items()
+            if key == "location"
+        },
+    }
+
+
 class DatasetSubmissionViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -71,6 +93,8 @@ class DatasetSubmissionViewSet(
     )
     permission_classes = [permissions.IsAuthenticated, IsOwnerOrModerator]
     parser_classes = [MultiPartParser]
+    # ``?search=`` on the caller's own list and on the moderator queue.
+    search_fields = ["title", "institution"]
 
     def get_permissions(self):
         if self.action in ("rules", "shapes"):
@@ -82,7 +106,9 @@ class DatasetSubmissionViewSet(
         return super().get_permissions()
 
     def get_serializer_class(self):
-        if self.action in ("list", "queue"):
+        if self.action == "queue":
+            return QueueSerializer
+        if self.action == "list":
             return SubmissionListSerializer
         return SubmissionDetailSerializer
 
@@ -97,7 +123,9 @@ class DatasetSubmissionViewSet(
     def get_queryset(self):
         qs = super().get_queryset()
         if self.action == "list":
-            return qs.filter(contributor=self.request.user)
+            qs = qs.filter(contributor=self.request.user)
+            wanted = (self.request.query_params.get("status") or "").strip()
+            return qs.filter(status=wanted) if wanted else qs
         return qs
 
     def handle_exception(self, exc):
@@ -207,7 +235,7 @@ class DatasetSubmissionViewSet(
                 "format": "turtle",
                 "resource_ns": settings.HERITAGE_RESOURCE_NS,
                 "accepted_namespaces": settings.HERITAGE_NAMESPACE_ALIASES,
-                "classes": catalog_sync.CLASS_KEY,
+                **_class_rules(),
                 "licences": settings.DATASET_ALLOWED_LICENCES,
                 "max_bytes": settings.DATASET_MAX_UPLOAD_BYTES,
                 "max_triples": settings.DATASET_MAX_TRIPLES,
@@ -281,6 +309,10 @@ class DatasetSubmissionViewSet(
                 SubmissionStatus.IMPORT_FAILED,
             ],
         }
+        # A background import attempt is not a status change.
+        qs = qs.exclude(
+            from_status=SubmissionStatus.APPROVED, to_status=SubmissionStatus.APPROVED
+        )
         if wanted:
             qs = qs.filter(to_status__in=status_for.get(wanted, []))
         qs = qs.order_by("-created_at")
@@ -292,14 +324,31 @@ class DatasetSubmissionViewSet(
 
     @action(detail=False, methods=["get"])
     def queue(self, request):
-        """Moderator queue: waiting, stranded-approved and failed-import submissions, oldest first."""
-        qs = self.get_queryset().filter(
-            status__in=[
-                SubmissionStatus.PENDING_REVIEW,
-                SubmissionStatus.APPROVED,
-                SubmissionStatus.IMPORT_FAILED,
-            ]
-        ).order_by("created_at")
+        """Moderator queue: waiting, stranded-approved and failed-import submissions, oldest first.
+
+        ``?status=`` narrows it to one of those three.
+        """
+        statuses = [
+            SubmissionStatus.PENDING_REVIEW,
+            SubmissionStatus.APPROVED,
+            SubmissionStatus.IMPORT_FAILED,
+        ]
+        wanted = (request.query_params.get("status") or "").strip()
+        if wanted:
+            statuses = [s for s in statuses if s == wanted]
+        # The report of a large dataset is megabytes; read only the two parts a row shows.
+        qs = (
+            self.get_queryset()
+            .prefetch_related(None)
+            .filter(status__in=statuses)
+            .defer("validation_report")
+            .annotate(
+                existing_subjects=KeyTransform("existing_subjects", "validation_report"),
+                existing_check=KeyTransform("existing_check", "validation_report"),
+            )
+            .order_by("created_at", "id")
+        )
+        qs = self.filter_queryset(qs)
         page = self.paginate_queryset(qs)
         serializer = self.get_serializer(page if page is not None else qs, many=True)
         if page is not None:
@@ -497,39 +546,39 @@ class DatasetSubmissionViewSet(
             )
 
     def _approve_and_import(self, request, submission, *, retry):
+        """Approve (or retry) and import: here for a small file, in the background
+        worker for a large one (``validates_in_background``), which then answers
+        APPROVED at once."""
         pk = submission.pk
+        background = services.validates_in_background(submission.size_bytes)
         self._check_importable(request, submission, retry=retry)
         if retry and submission.status == SubmissionStatus.APPROVED:
             # Stranded APPROVED (the process died between approval and import): no
-            # new transition, just run the import. The row lock makes a concurrent
-            # retry wait, then see IMPORTED and get a 409.
-            with transaction.atomic():
-                locked = DatasetSubmission.objects.select_for_update().get(pk=submission.pk)
-                self._check_importable(request, locked, retry=True)
-                if locked.status != SubmissionStatus.APPROVED:
-                    # Became IMPORT_FAILED while we waited: take the normal path below.
-                    submission = locked
-                else:
-                    logger.info(
-                        "Moderator %s resumed the import of approved submission %s",
-                        request.user.pk, locked.pk,
-                    )
-                    importer.import_submission(locked)
-                    submission = None
-            if submission is None:
-                submission = self.get_queryset().get(pk=pk)
-                self._log_import_outcome(submission)
-                return Response(self.get_serializer(submission).data)
+            # new transition, just run the import. For a large file the worker does
+            # that by itself.
+            logger.info(
+                "Moderator %s asked to resume the import of submission %s", request.user.pk, pk
+            )
+            if background or importer.import_locked(pk) is not None:
+                return self._import_response(pk)
+            # Someone else finished it while we waited for the lock: 409 if it was
+            # imported, otherwise (IMPORT_FAILED) take the normal path below.
+            submission = self.get_queryset().get(pk=pk)
+            self._check_importable(request, submission, retry=True)
         note = "Retry import"
         if not retry:
             note = "Approved" + self._existing_acknowledgement_note(request, submission)
         transition(submission, SubmissionStatus.APPROVED, actor=request.user, note=note)
         logger.info(
             "Moderator %s %s submission %s",
-            request.user.pk, "retried the import of" if retry else "approved", submission.pk,
+            request.user.pk, "retried the import of" if retry else "approved", pk,
         )
-        importer.import_submission(submission)
-        submission = self.get_queryset().get(pk=submission.pk)
+        if not background:
+            importer.import_locked(pk)
+        return self._import_response(pk)
+
+    def _import_response(self, pk):
+        submission = self.get_queryset().get(pk=pk)
         self._log_import_outcome(submission)
         return Response(self.get_serializer(submission).data)
 
@@ -546,9 +595,10 @@ class DatasetSubmissionViewSet(
     def approve(self, request, pk=None):
         """Approve and import into the submission's own named graph.
 
-        Answers 200 with the submission once approval was accepted; a failed
-        import shows as status IMPORT_FAILED with the error in the last event's
-        note (use retry-import).
+        Answers 200 with the submission once approval was accepted. A large file
+        is imported by the background worker: the status is APPROVED until it
+        finishes. A failed import shows as status IMPORT_FAILED with the error in
+        the last event's note (use retry-import).
         """
         return self._approve_and_import(request, self.get_object(), retry=False)
 
@@ -560,5 +610,6 @@ class DatasetSubmissionViewSet(
     )
     def retry_import(self, request, pk=None):
         """IMPORT_FAILED -> APPROVED, then run the import again; for a stranded APPROVED
-        submission just run the import (409 for any other status)."""
+        submission just run the import (409 for any other status). A large file is
+        imported by the background worker, as on approve."""
         return self._approve_and_import(request, self.get_object(), retry=True)

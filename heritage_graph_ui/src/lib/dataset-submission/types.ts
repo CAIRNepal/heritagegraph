@@ -66,6 +66,8 @@ export interface ValidationReportData {
   conforms: boolean;
   parse: { ok: boolean; error: string | null; line: number | null };
   counts: { triples: number; subjects: number };
+  /** Triples the import will not put in the graph. Absent from reports made before this was counted. */
+  left_out_triples?: number;
   shacl: { violations: ShaclViolation[] };
   namespace_errors: NamespaceError[];
   existing_subjects: ExistingSubject[];
@@ -107,11 +109,22 @@ export interface DatasetSubmissionListItem {
   triple_count?: number;
 }
 
+/** A moderator queue row: the list item plus what decides whether it can be approved. */
+export interface ModerationQueueItem extends DatasetSubmissionListItem {
+  contains_sensitive?: boolean;
+  /** Uploaded by the signed-in moderator, who may not approve it. */
+  is_own?: boolean;
+  existing_count?: number;
+  needs_acknowledgement?: boolean;
+}
+
 export interface DatasetSubmissionDetail extends DatasetSubmission {
   review_comments?: ReviewComment[];
   attachments?: SubmissionAttachment[];
   description: string;
   institution: string;
+  /** ISO 3166-1 alpha-2 code; empty when the uploader gave none. */
+  country?: string;
   licence: string;
   rights_statement: string;
   contains_sensitive: boolean;

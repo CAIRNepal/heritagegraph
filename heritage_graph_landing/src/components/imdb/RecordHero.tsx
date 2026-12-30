@@ -1,13 +1,19 @@
+"use client";
+
 import Link from "next/link";
+import { RecordNarrative } from "@/components/RecordNarrative";
 import { BookMarked, CalendarDays, Headphones, ImagePlus, Images, Landmark, MapPin } from "lucide-react";
 
 import { Poster } from "@/components/imdb/Poster";
 import { OlderVersionNotice, VersionHistory, versionHref } from "@/components/imdb/RecordVersion";
 import { ShareCite } from "@/components/imdb/ShareCite";
 import { APP_URL } from "@/lib/config";
-import type { HeritageRecord, RecordVersion } from "@/lib/heritage-record";
+import { STORY_CATEGORIES, type HeritageRecord, type RecordVersion } from "@/lib/heritage-record";
 import type { PageLayout } from "@/lib/page-layout";
-import { distanceNote, whereLabel, yearsAgo } from "@/lib/record-insights";
+import { leadSentence } from "@/lib/lead-sentence";
+import { distanceMessage, whereLabel, yearsAgoMessage } from "@/lib/record-insights";
+import { useLayoutText } from "@/lib/use-layout-text";
+import { useT } from "@/lib/use-t";
 
 interface RecordHeroProps {
   record: HeritageRecord;
@@ -28,6 +34,7 @@ export function addPhotoHref(ref: string): string {
 
 interface Fact {
   icon: typeof CalendarDays;
+  /** An English layout label (translated on render) or record data. */
   label: string;
   value: React.ReactNode;
   note?: string;
@@ -41,6 +48,10 @@ interface Fact {
  * answers what, when, where and on whose word in the first screen.
  */
 export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
+  const t = useT("record.hero");
+  const lt = useLayoutText();
+  const tr = useT();
+  const note = (m: ReturnType<typeof distanceMessage>) => (m ? tr(m.key, m.values) : undefined);
   const lead = record.media[0];
   const hasImage = Boolean(lead?.thumbSrc || lead?.mediumSrc || lead?.src);
   const photos = record.media.filter((m) => m.kind === "image").length;
@@ -50,17 +61,18 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
   // Photos are proposed against the record as it is now, never against an old version.
   const canAddPhoto = Boolean(record.ref) && (!version || version.isLatest);
   const withdrawn = record.withdrawnMedia;
+  const sentence = leadSentence(record, tr.locale);
 
   const facts: Fact[] = [];
   if (record.period) {
-    facts.push({ icon: CalendarDays, label: periodLabel, value: record.period, note: yearsAgo(record.period) });
+    facts.push({ icon: CalendarDays, label: periodLabel, value: record.period, note: note(yearsAgoMessage(record.period)) });
   }
   if (where || record.coordinates) {
     facts.push({
       icon: MapPin,
       label: "Where",
-      value: where || "Place not recorded",
-      note: distanceNote(record.coordinates),
+      value: where || t("placeNotRecorded"),
+      note: note(distanceMessage(record.coordinates, record.name)),
     });
   }
   facts.push({
@@ -73,12 +85,17 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
     const live = record.citations.filter((c) => !c.removed);
     const removed = record.citations.length - live.length;
     const names = [...new Set(live.map((c) => c.name).filter(Boolean))];
-    const label = record.citations.length === 0 ? "No source recorded" : live.length === 0 ? "Source removed" : names.join(", ") || "Cited";
-    const note =
+    const label =
+      record.citations.length === 0
+        ? t("noSource")
+        : live.length === 0
+          ? t("sourceRemoved")
+          : names.join(", ") || t("cited");
+    const sourceNote =
       removed > 0 && live.length > 0
-        ? `${removed} cited source${removed === 1 ? " has" : "s have"} been removed`
+        ? t("removedSources", { count: removed })
         : record.wikidataId
-          ? `Item ${record.wikidataId}`
+          ? t("item", { id: record.wikidataId })
           : undefined;
     // Always shown, and always a way to the full trail: provenance is never tucked away.
     facts.push({
@@ -89,7 +106,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
           {label}
         </a>
       ),
-      note,
+      note: sourceNote,
     });
   }
 
@@ -97,14 +114,14 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
     <header className="bg-hero text-hero-foreground">
       <div className="mx-auto max-w-7xl px-5 pt-6 pb-10 md:px-8 md:pb-12">
         {version && !version.isLatest && <OlderVersionNotice slug={record.slug} version={version} />}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm opacity-80">
+        <nav aria-label={t("breadcrumb")} className="mb-6 text-sm opacity-80">
           <ol className="flex flex-wrap gap-x-2">
             {layout.breadcrumb.map((b, i) => (
               <li key={b.label} className="flex gap-2">
                 {i > 0 && <span aria-hidden>/</span>}
                 {b.href ? (
                   <Link href={b.href} className="underline-offset-4 hover:underline">
-                    {b.label}
+                    {lt(b.label)}
                   </Link>
                 ) : (
                   <span aria-current="page">{b.label}</span>
@@ -131,28 +148,30 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
             )}
             {!hasImage && canAddPhoto && (
               <figcaption className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm opacity-85">
-                <span>No photograph of this record yet.</span>
+                <span>{t("noPhoto")}</span>
                 <a
                   href={addPhotoHref(record.ref!)}
                   className="inline-flex items-center gap-1.5 underline underline-offset-4"
                 >
                   <ImagePlus className="size-4" aria-hidden />
-                  Add a photograph
+                  {t("addPhoto")}
                 </a>
               </figcaption>
             )}
-            {canAddPhoto && (
+            {canAddPhoto && STORY_CATEGORIES.has(record.category) && (
               <p className="mt-2 text-sm">
                 <a href={listenHref(record.ref!)} className="inline-flex items-center gap-1.5 underline underline-offset-4">
                   <Headphones className="size-4" aria-hidden />
-                  Listen to its story
+                  {t("listen")}
                 </a>
               </p>
             )}
             {withdrawn.length > 0 && (
               <p role="note" className="mt-2 text-xs opacity-75">
-                {withdrawn.length === 1 ? "A photograph was" : `${withdrawn.length} photographs were`} withdrawn from
-                this record: {[...new Set(withdrawn.map((w) => w.reason).filter(Boolean))].join("; ") || "no reason given"}.
+                {t("withdrawn", {
+                  count: withdrawn.length,
+                  reason: [...new Set(withdrawn.map((w) => w.reason).filter(Boolean))].join("; ") || t("noReason"),
+                })}
               </p>
             )}
             {hasImage && (
@@ -170,7 +189,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                 {photos > 1 && (
                   <a href="#gallery" className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
                     <Images className="size-3.5" aria-hidden />
-                    {photos} photographs
+                    {t("photographs", { count: photos })}
                   </a>
                 )}
               </figcaption>
@@ -181,7 +200,7 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
             <div className="space-y-3">
               <p className="label-caps flex items-center gap-2 opacity-80">
                 <span className="size-2 bg-brand-gold" aria-hidden />
-                {layout.breadcrumb[1]?.label ?? record.category} · {record.type}
+                {lt(layout.breadcrumb[1]?.label ?? record.category)} · {record.type}
               </p>
               <h1
                 data-hg-anchor="record-title"
@@ -189,21 +208,31 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
               >
                 {record.name}
               </h1>
-              {record.nameNe && (
+              {record.nameNe && record.nameNe.trim() !== record.name.trim() && (
                 <p className="font-serif text-xl opacity-85" lang="ne">
                   {record.nameNe}
                 </p>
               )}
-              {record.summary && <p className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90">{record.summary}</p>}
+              {record.nameLocal && record.nameLocal.trim() !== record.name.trim() && (
+                <p className="font-serif text-xl opacity-85" lang={record.nameLocalLang}>
+                  {record.nameLocal}
+                </p>
+              )}
+              {sentence && (
+                <p data-testid="lead-sentence" className="max-w-[40ch] border-l-2 border-brand-gold pl-3 font-serif text-xl leading-snug md:text-2xl">
+                  {sentence}
+                </p>
+              )}
+              <RecordNarrative narrative={record.narrative} part="lead" className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90" />
             </div>
 
             {/* Hairlines between the cells come from a 1px gap over a rule-coloured ground. */}
-            <dl className="grid grid-cols-2 gap-px border border-current/20 bg-current/20">
+            <dl className="grid grid-cols-2 gap-px border border-current/20 bg-current/20 [&>div:last-child:nth-child(odd)]:col-span-2">
               {facts.map((f) => (
                 <div key={f.label} className="flex flex-col gap-2 bg-hero p-3 sm:flex-row sm:gap-3 sm:p-4">
                   <f.icon className="mt-0.5 size-4 shrink-0 text-brand-gold" aria-hidden />
                   <div className="min-w-0">
-                    <dt className="label-caps opacity-70">{f.label}</dt>
+                    <dt className="label-caps opacity-70">{lt(f.label)}</dt>
                     <dd className="mt-1 font-serif text-lg leading-tight break-words sm:text-xl">{f.value}</dd>
                     {f.note && <dd className="mt-1 text-sm opacity-75">{f.note}</dd>}
                   </div>
@@ -212,10 +241,16 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
             </dl>
 
             {record.themes.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label="Traditions">
-                {record.themes.map((t) => (
-                  <li key={`${t.kind}-${t.label}`} className="border border-current/40 px-3 py-1 text-sm">
-                    {t.label}
+              <ul className="flex flex-wrap gap-2" aria-label={t("traditions")}>
+                {record.themes.map((theme) => (
+                  <li key={`${theme.kind}-${theme.label}`} className="border border-current/40 px-3 py-1 text-sm">
+                    {theme.slug ? (
+                      <Link href={`/heritage/${theme.slug}`} className="underline-offset-4 hover:underline">
+                        {theme.label}
+                      </Link>
+                    ) : (
+                      theme.label
+                    )}
                   </li>
                 ))}
               </ul>

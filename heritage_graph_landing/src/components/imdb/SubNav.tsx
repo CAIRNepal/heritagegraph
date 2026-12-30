@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 
 import type { Anchor } from "@/lib/page-layout";
+import { useLayoutText } from "@/lib/use-layout-text";
 import { pickActiveSection } from "@/lib/scroll-spy";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 interface SubNavProps {
@@ -12,6 +14,8 @@ interface SubNavProps {
 
 /** Sticky anchor sub-navigation; highlights the section currently in view. */
 export function SubNav({ anchors }: SubNavProps) {
+  const t = useT("record.subnav");
+  const lt = useLayoutText();
   const [active, setActive] = useState<string | undefined>(anchors[0]?.id);
 
   useEffect(() => {
@@ -36,7 +40,7 @@ export function SubNav({ anchors }: SubNavProps) {
   }, [anchors]);
 
   return (
-    <nav aria-label="On this page" className="sticky top-16 z-30 border-b bg-background">
+    <nav aria-label={t("label")} className="sticky top-16 z-30 border-b bg-background">
       <ul className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-5 py-3 text-sm md:px-8">
         {anchors.map((a) => (
           <li key={a.id}>
@@ -48,7 +52,7 @@ export function SubNav({ anchors }: SubNavProps) {
                 active === a.id && "border-accent font-semibold text-accent",
               )}
             >
-              {a.label}
+              {lt(a.label)}
             </a>
           </li>
         ))}

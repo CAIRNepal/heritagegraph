@@ -23,6 +23,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { JourneyIcon, JourneyStage } from "@/lib/how-it-works";
+import { useT } from "@/lib/use-t";
 import { cn } from "@/lib/utils";
 
 import { JourneyScene } from "./JourneyScene";
@@ -45,10 +46,10 @@ const STEP_MS = 5200;
 
 interface JourneyProps {
   stages: JourneyStage[];
-  /** Accessible name of the whole walkthrough. */
-  label: string;
-  /** Text on the marker that travels along the rail. */
-  marker: string;
+  /** Message key of the accessible name of the whole walkthrough. */
+  labelKey: string;
+  /** Message key of the text on the marker that travels along the rail. */
+  markerKey: string;
 }
 
 function StageLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -70,7 +71,8 @@ function StageLink({ href, children }: { href: string; children: React.ReactNode
  * happens there. It plays only while on screen, never for visitors who prefer reduced motion, and the
  * Pause button (and picking a stage) stops it; every stage is also reachable as a plain button.
  */
-export function Journey({ stages, label, marker }: JourneyProps) {
+export function Journey({ stages, labelKey, markerKey }: JourneyProps) {
+  const t = useT();
   const n = stages.length;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -107,7 +109,7 @@ export function Journey({ stages, label, marker }: JourneyProps) {
   const centre = ((index + 0.5) / n) * 100;
 
   return (
-    <div ref={rootRef} role="group" aria-label={label} className="border bg-surface-low">
+    <div ref={rootRef} role="group" aria-label={t(labelKey)} className="border bg-surface-low">
       <div className="relative flex items-center justify-between gap-4 border-b px-4 py-3 md:px-6">
         {/* Time until the next step; shown only while playing. */}
         {playing ? (
@@ -119,7 +121,7 @@ export function Journey({ stages, label, marker }: JourneyProps) {
           />
         ) : null}
         <p className="text-sm text-muted-foreground">
-          Step {index + 1} of {n}
+          {t("howItWorks.ui.stepOf", { current: index + 1, total: n })}
         </p>
         <button
           type="button"
@@ -128,7 +130,7 @@ export function Journey({ stages, label, marker }: JourneyProps) {
           className="label-caps inline-flex h-9 items-center gap-2 border px-3 hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {playing ? <Pause aria-hidden className="size-3.5" /> : <Play aria-hidden className="size-3.5" />}
-          {playing ? "Pause" : "Play"}
+          {playing ? t("howItWorks.ui.pause") : t("howItWorks.ui.play")}
         </button>
       </div>
 
@@ -140,7 +142,7 @@ export function Journey({ stages, label, marker }: JourneyProps) {
             style={{ transform: `translateX(${centre}%)` }}
           >
             <span className="label-caps relative inline-block -translate-x-1/2 whitespace-nowrap bg-brand-gold px-2.5 py-1 text-[0.6875rem] text-black">
-              {marker}
+              {t(markerKey)}
               <span className="absolute left-1/2 top-full size-0 -translate-x-1/2 border-x-[6px] border-t-[6px] border-x-transparent border-t-brand-gold" />
             </span>
           </div>
@@ -189,9 +191,9 @@ export function Journey({ stages, label, marker }: JourneyProps) {
                         state === "active" ? "font-semibold text-foreground" : "text-muted-foreground group-hover:text-foreground",
                       )}
                     >
-                      {s.title}
+                      {t(`howItWorks.journey.${s.id}.title`)}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{s.actor}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{t(`howItWorks.journey.${s.id}.actor`)}</span>
                   </span>
                 </button>
               </li>
@@ -223,14 +225,14 @@ export function Journey({ stages, label, marker }: JourneyProps) {
                 <p className="mt-4 inline-flex items-center gap-2 border bg-surface-low px-3 py-1.5 text-sm">
                   <Eye aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                   <span>
-                    <span className="text-muted-foreground">Who can see it: </span>
-                    {st.visibility}
+                    <span className="text-muted-foreground">{t("howItWorks.ui.whoCanSee")}</span>
+                    {t(`howItWorks.journey.${st.id}.visibility`)}
                   </span>
                 </p>
                 {st.link ? (
                   <div className="mt-5">
                     <StageLink href={st.link.href}>
-                      {st.link.label}
+                      {t(`howItWorks.journey.${st.id}.linkLabel`)}
                       <ArrowRight aria-hidden className="size-4" />
                     </StageLink>
                   </div>
@@ -242,9 +244,9 @@ export function Journey({ stages, label, marker }: JourneyProps) {
                   <span className="flex size-10 shrink-0 items-center justify-center bg-brand-teal text-white">
                     <StIcon aria-hidden className="size-5" />
                   </span>
-                  <h3 className="font-serif text-2xl leading-8 md:text-3xl md:leading-9">{st.title}</h3>
+                  <h3 className="font-serif text-2xl leading-8 md:text-3xl md:leading-9">{t(`howItWorks.journey.${st.id}.title`)}</h3>
                 </div>
-                <p className="mt-4 max-w-[60ch] font-sans text-lg text-muted-foreground">{st.summary}</p>
+                <p className="mt-4 max-w-[60ch] font-sans text-lg text-muted-foreground">{t(`howItWorks.journey.${st.id}.summary`)}</p>
                 <ul className="mt-5 flex flex-col gap-3 border-t pt-5">
                   {st.steps.map((step, k) => (
                     <li
@@ -253,16 +255,17 @@ export function Journey({ stages, label, marker }: JourneyProps) {
                       style={active ? { animationDelay: `${60 + k * 60}ms` } : undefined}
                     >
                       <Check aria-hidden className="mt-1 size-4 shrink-0 text-teal-ink" />
-                      <span>{step}</span>
+                      <span>{t(`howItWorks.journey.${st.id}.steps.${k}`)}</span>
                     </li>
                   ))}
                 </ul>
                 {st.branches ? (
                   <dl className="mt-6 grid gap-2 border-t pt-4">
-                    <dt className="label-caps text-secondary">Other outcomes</dt>
-                    {st.branches.map((br) => (
+                    <dt className="label-caps text-secondary">{t("howItWorks.ui.otherOutcomes")}</dt>
+                    {st.branches.map((br, bi) => (
                       <dd key={br.label} className="text-sm">
-                        <span className="font-semibold">{br.label}.</span> <span className="text-muted-foreground">{br.text}</span>
+                        <span className="font-semibold">{t(`howItWorks.journey.${st.id}.branches.${bi}.label`)}.</span>{" "}
+                        <span className="text-muted-foreground">{t(`howItWorks.journey.${st.id}.branches.${bi}.text`)}</span>
                       </dd>
                     ))}
                   </dl>

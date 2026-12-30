@@ -2,15 +2,32 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
+
+from apps.cidoc_data import catalog_map, catalog_related, catalog_relations
 from apps.cidoc_data import public_catalog as cat
+from apps.heritage_data.throttles import (
+    AnonOrTrustedServerRateThrottle,
+    CatalogFacetThrottle,
+)
 from apps.search import services as search_services
+from apps.search import versioning
 from apps.search.dates import PERIOD_BY_KEY
-from django.db.models import Count
+from django.core.cache import cache
+from django.db.models import Case, CharField, Count, IntegerField, Q, When
+from django.db.models.functions import Cast
 from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+    throttle_classes,
+)
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 DEFAULT_PAGE_SIZE = 24
 MAX_PAGE_SIZE = 60
@@ -23,6 +40,20 @@ SORTS = ("name", "recent")
 # a CDN may serve a stale one while revalidating. Records change rarely.
 _cache = cache_control(public=True, max_age=60, stale_while_revalidate=300)
 
+#: How long facets and map points are kept. An indexing or claim change
+#: moves the version in the key, so a takedown does not wait for this.
+EXPLORE_CACHE_SECONDS = 60
+
+
+def _cached(name: str, filters: list, compute):
+    digest = hashlib.md5(json.dumps(filters).encode()).hexdigest()
+    key = f"catalog:{name}:{versioning.current()}:{digest}"
+    found = cache.get(key)
+    if found is None:
+        found = compute()
+        cache.set(key, found, EXPLORE_CACHE_SECONDS)
+    return found
+
 
 def _int(request, name: str, default: int) -> int | None:
     raw = request.GET.get(name)
@@ -34,8 +65,24 @@ def _int(request, name: str, default: int) -> int | None:
         return None
 
 
+# A name that does not start with a letter: "(unnamed record)", quotes, house numbers.
+# Such records are listed after the named ones. Same pattern in SQL and in Python.
+NOT_A_LETTER_FIRST = r"^[ -@\[-`{-~]"
+_not_a_letter_first = re.compile(NOT_A_LETTER_FIRST)
+
+
+def _name_key(name: str) -> tuple[bool, str]:
+    return (bool(_not_a_letter_first.match(name)), name.casefold())
+
+
 def _order(qs, sort: str):
-    return qs.order_by("-created_at", "-id") if sort == "recent" else qs.order_by("name", "id")
+    if sort == "recent":
+        return qs.order_by("-created_at", "-id")
+    return qs.annotate(
+        _symbol_first=Case(
+            When(name__regex=NOT_A_LETTER_FIRST, then=1), default=0, output_field=IntegerField()
+        )
+    ).order_by("_symbol_first", "name", "id")
 
 
 @extend_schema(
@@ -46,17 +93,26 @@ def _order(qs, sort: str):
         OpenApiParameter("q", str, description="Text search across names (including Nepali labels) and descriptions."),
         OpenApiParameter("has_image", bool, description="Only records with a credited image."),
         OpenApiParameter("place", str, description="Only records at this place (a value from the facets)."),
-        OpenApiParameter("type", str, description="Only records of this type (a value from the facets)."),
+        OpenApiParameter("type", str, description="Only records of this type (a value from the facets). A structure class in facets.type_tree includes the classes under it."),
+        OpenApiParameter("deity", str, description="Only records linked to this deity (record reference: QID or hg-deity-<n>)."),
+        OpenApiParameter("tradition", str, description="Only records linked to this tradition (record reference)."),
+        OpenApiParameter("festival", str, description="Only records linked to this festival (record reference)."),
+        OpenApiParameter("within", str, description="Only records at this place or at a place inside it (record reference of a place)."),
+        OpenApiParameter("map", bool, description="Include clustered map points for the current results."),
+        OpenApiParameter("bbox", str, description="With map: only points in west,south,east,north (degrees)."),
         OpenApiParameter("period", str, description="before-1000, 1000-1500, 1500-1768, 1768-1950 or after-1950."),
         OpenApiParameter("facets", bool, description="Include facet counts for the current search."),
         OpenApiParameter("country", str, description="Only records of this country (ISO 3166-1 alpha-2, e.g. NP, TR)."),
-        OpenApiParameter("sort", str, description="name (default) or recent."),
+        OpenApiParameter("sort", str, description="name (default; names not starting with a letter come last) or recent."),
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description=f"Default {DEFAULT_PAGE_SIZE}, maximum {MAX_PAGE_SIZE}."),
     ],
 )
 @api_view(["GET"])
 @permission_classes([AllowAny])
+@throttle_classes(
+    [AnonOrTrustedServerRateThrottle, UserRateThrottle, CatalogFacetThrottle]
+)
 @_cache
 def public_records(request):
     category = (request.GET.get("category") or "").strip()
@@ -74,6 +130,15 @@ def public_records(request):
     if country and not (len(country) == 2 and country.isalpha()):
         return Response({"error": "country must be an ISO 3166-1 alpha-2 code."}, status=400)
     faceted = bool(place or type_ or period)
+    want_map = (request.GET.get("map") or "").lower() in ("1", "true", "yes")
+    bbox = None
+    if want_map and (raw_bbox := (request.GET.get("bbox") or "").strip()):
+        bbox = catalog_map.parse_bbox(raw_bbox)
+        if bbox is None:
+            return Response(
+                {"error": "bbox must be west,south,east,north in degrees."},
+                status=400,
+            )
 
     if category and category not in cat.CATEGORIES:
         return Response({"error": f"Unknown category '{category}'."}, status=400)
@@ -88,9 +153,53 @@ def public_records(request):
     if page * size > MAX_WINDOW:
         return Response({"error": "Page is too deep; narrow the search."}, status=400)
 
-    conditions: dict[object, object] = {}
+    chosen: dict[str, int] = {}
+    applied: dict[str, dict[str, str]] = {}
+    for param in catalog_relations.PARAMS:
+        ref = (request.GET.get(param) or "").strip()
+        if not ref:
+            continue
+        found = catalog_relations.resolve_filter(param, ref)
+        if found is None:
+            # The same answer for a hidden record as for one that never was.
+            return Response(
+                {"error": f"{param} does not name a published record of that kind."},
+                status=400,
+            )
+        target_kind, target = found
+        qid = cat.qids_for(target_kind.model, [target.pk]).get(str(target.pk))
+        chosen[param] = target.pk
+        applied[param] = {
+            "id": cat.public_id(target_kind, target.pk, qid),
+            "name": target.name,
+        }
+    places = (
+        catalog_relations.places_within(chosen[catalog_relations.PLACE_PARAM])
+        if catalog_relations.PLACE_PARAM in chosen
+        else set()
+    )
+    matches = {
+        param: catalog_relations.matching_records(param, pk, places)
+        for param, pk in chosen.items()
+    }
 
-    def queryset(kind, with_country=True):
+    conditions: dict[object, object] = {}
+    built: dict[tuple, object] = {}
+    tallies: dict[tuple, dict[str, int]] = {}
+
+    def left_out(without: str) -> str:
+        """``without``, or "" when that filter is not in use anyway."""
+        in_use = {"place": place, "type": type_, "period": period, **matches}
+        return without if in_use.get(without) else ""
+
+    def queryset(kind, with_country=True, without=""):
+        """``without`` names one filter to leave out."""
+        key = (kind.key, with_country and bool(country), left_out(without))
+        if key not in built:
+            built[key] = build(kind, with_country, without)
+        return built[key]
+
+    def build(kind, with_country, without):
         qs = cat.published(kind)
         if country and with_country:
             qs = qs.filter(country=country)
@@ -99,22 +208,48 @@ def public_records(request):
             if kind.key not in conditions:
                 conditions[kind.key] = cat.search_q(kind, q)
             qs = qs.filter(conditions[kind.key]).distinct()
-        if faceted:
+        narrow = tuple(
+            "" if without == name else value
+            for name, value in (("place", place), ("type", type_), ("period", period))
+        )
+        if any(narrow):
             # Facet filters come from the search index (published rows only).
-            if ("facet", kind.key) not in conditions:
-                conditions[("facet", kind.key)] = search_services.filter_ids(
-                    kind.key, place=place, type_=type_, period=period
+            if (kind.key, narrow) not in conditions:
+                conditions[(kind.key, narrow)] = search_services.filter_ids(
+                    kind.key, place=narrow[0], type_=narrow[1], period=narrow[2]
                 )
-            qs = qs.filter(pk__in=conditions[("facet", kind.key)])
+            qs = qs.annotate(_ref=Cast("pk", CharField())).filter(
+                _ref__in=conditions[(kind.key, narrow)]
+            )
         if has_image:
             qs = qs.exclude(media=[])
+        for param, matched in matches.items():
+            if param != without:
+                qs = qs.filter(catalog_relations.filter_q(kind, matched))
         return qs
+
+    def by_country(kind, without="") -> dict[str, int]:
+        """Matches per country code, ignoring the country filter: one query
+        that every count of the response is read from."""
+        key = (kind.key, left_out(without))
+        if key not in tallies:
+            tallies[key] = dict(
+                queryset(kind, with_country=False, without=without)
+                .values_list("country")
+                .annotate(n=Count("pk", distinct=True))
+                .order_by()
+            )
+        return tallies[key]
+
+    def count(kind, without="") -> int:
+        found = by_country(kind, without)
+        return found.get(country, 0) if country else sum(found.values())
 
     # Counts per category always reflect the current query, so the UI can show
     # how many results each tab would hold.
     counts = dict.fromkeys(cat.CATEGORIES, 0)
     for kind in cat.KINDS:
-        counts[kind.category] += queryset(kind).count()
+        counts[kind.category] += count(kind)
 
     kinds = [k for k in cat.KINDS if not category or k.category == category]
 
@@ -123,33 +258,36 @@ def public_records(request):
     country_counts: dict[str, int] = {}
     country_categories: dict[str, dict[str, int]] = {}
     for kind in kinds:
-        rows = (
-            queryset(kind, with_country=False)
-            .exclude(country="")
-            .values_list("country")
-            .annotate(n=Count("pk"))
-        )
-        for code, n in rows:
+        for code, n in by_country(kind).items():
+            if not code:
+                continue
             country_counts[code] = country_counts.get(code, 0) + n
             per = country_categories.setdefault(code, {})
             per[kind.category] = per.get(kind.category, 0) + n
 
-    total = sum(queryset(k).count() for k in kinds)
+    total = sum(count(k) for k in kinds)
     window = page * size
 
     keyed: list[tuple] = []
+    sources = 0
     for kind in kinds:
+        if not count(kind):
+            continue
         objs = list(_order(queryset(kind), sort)[:window])
+        sources += bool(objs)
         for obj, row in zip(objs, cat.cards(kind, objs)):
             # "recent" merges kinds by when each record was created; ids are
             # QIDs or hg- refs and say nothing about age across models.
             key = (
-                (row["name"].casefold(), row["id"])
+                (*_name_key(row["name"]), row["id"])
                 if sort == "name"
                 else (-(obj.created_at.timestamp() if obj.created_at else 0), row["id"])
             )
             keyed.append((key, row))
-    keyed.sort(key=lambda kr: kr[0])
+    # One source is already in database order. Sorting it again by Python's rules,
+    # which place letters such as "İ" differently, would repeat or drop records between pages.
+    if sources > 1:
+        keyed.sort(key=lambda kr: kr[0])
     rows = [row for _, row in keyed]
     results = rows[(page - 1) * size : window]
 
@@ -168,11 +306,69 @@ def public_records(request):
         "total_pages": max(1, -(-total // size)),
         "results": results,
     }
+    if applied:
+        payload["applied"] = applied
+    # Everything that decides which records match, and nothing that only moves the map.
+    filters = [category, q, has_image, place, type_, period, country, sorted(chosen.items())]
     if want_facets:
         # Additive: only present when asked for, so existing clients see no change.
-        payload["facets"] = search_services.facets_for(
-            q, category=category, place=place, type_=type_, period=period
+        def index_rows(without: str):
+            """The index rows of the results with one filter left out."""
+            narrow = {"place": place, "type_": type_, "period": period}
+            if not (q or chosen or has_image or country):
+                narrow.pop("type_" if without == "type" else without, None)
+                return search_services.index_rows(
+                    tuple(k.key for k in kinds), **narrow
+                )
+            # The index knows none of these, so it is narrowed to the results.
+            rows = Q(pk__in=[])
+            for kind in kinds:
+                found = by_country(kind, without)
+                if not (found if without == "country" else count(kind, without)):
+                    continue
+                refs = queryset(
+                    kind, with_country=without != "country", without=without
+                ).annotate(_text=Cast("pk", CharField()))
+                rows |= Q(kind=kind.key, object_id__in=refs.values("_text"))
+            return search_services.index_rows(tuple(k.key for k in kinds)).filter(rows)
+
+        def related():
+            ids: dict[str, dict[str, set[int]]] = {}
+
+            def of(without: str):
+                if without not in ids:
+                    ids[without] = {
+                        kind.key: set(
+                            queryset(kind, without=without).values_list("pk", flat=True)
+                        )
+                        if count(kind, without)
+                        else set()
+                        for kind in kinds
+                    }
+                return ids[without]
+
+            return catalog_relations.facet_counts(
+                {p: of(left_out(p)) for p in catalog_relations.PARAMS},
+                chosen,
+            )
+
+        payload["facets"] = _cached(
+            "facets",
+            filters,
+            lambda: {
+                **search_services.catalog_facets(index_rows),
+                "related": related(),
+            },
         )
+    if want_map:
+        points, not_mapped = _cached(
+            "points",
+            filters,
+            lambda: catalog_map.points_for(
+                [(k, queryset(k)) for k in kinds if count(k)]
+            ),
+        )
+        payload["map"] = catalog_map.map_for(points, not_mapped, bbox)
     return Response(payload)
 
 
@@ -223,6 +419,88 @@ def public_record(request, ref: str):
     # Alias references (a QID asked for as hg-… or the reverse) point at the canonical id.
     payload["canonical"] = payload["id"] == ref
     return Response(payload)
+
+
+@extend_schema(
+    operation_id="public_record_relations",
+    summary="All of one record's relations, a page at a time",
+    description=(
+        "A record lists at most 60 relations; ``relation_groups`` says how many "
+        "there are of each sort. This pages through all of them, or one group."
+    ),
+    parameters=[
+        OpenApiParameter("predicate", str, description="Only this predicate code."),
+        OpenApiParameter("direction", str, description="out or in; omit for both."),
+        OpenApiParameter(
+            "type", str, description="Records at a place only: this record type."
+        ),
+        OpenApiParameter(
+            "syncretic_type", str, description="Only this kind of identification."
+        ),
+        OpenApiParameter("page", int),
+        OpenApiParameter(
+            "page_size",
+            int,
+            description=(
+                f"Default {cat.RELATION_PAGE_SIZE}, "
+                f"maximum {cat.MAX_RELATION_PAGE_SIZE}."
+            ),
+        ),
+    ],
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_record_relations(request, ref: str):
+    direction = (request.GET.get("direction") or "").strip()
+    if direction not in ("", "in", "out"):
+        return Response({"error": "direction must be 'in' or 'out'."}, status=400)
+    page = _int(request, "page", 1)
+    size = _int(request, "page_size", cat.RELATION_PAGE_SIZE)
+    if page is None or size is None:
+        return Response({"error": "page and page_size must be integers."}, status=400)
+    found = cat.resolve(ref)
+    if found is None:
+        return Response({"error": "Record not found."}, status=404)
+    kind, obj = found
+    qid = cat.qids_for(kind.model, [obj.pk]).get(str(obj.pk))
+    payload = cat.relation_page(
+        kind,
+        obj,
+        predicate=(request.GET.get("predicate") or "").strip(),
+        direction=direction,
+        type_=(request.GET.get("type") or "").strip(),
+        syncretic_type=(request.GET.get("syncretic_type") or "").strip(),
+        page=max(1, page),
+        page_size=min(max(1, size), cat.MAX_RELATION_PAGE_SIZE),
+    )
+    return Response({"id": cat.public_id(kind, obj.pk, qid), **payload})
+
+
+@extend_schema(
+    operation_id="public_record_related",
+    summary="Records sharing a deity, tradition, festival or place with this one",
+    description=(
+        "Each result is a card with ``because``: the shared records, each with "
+        "its ``kind``, ``id`` and ``name``. Records directly related to this one "
+        "are left out, and a shared country or province is not a reason."
+    ),
+)
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@_cache
+def public_record_related(request, ref: str):
+    found = cat.resolve(ref)
+    if found is None:
+        return Response({"error": "Record not found."}, status=404)
+    kind, obj = found
+    qid = cat.qids_for(kind.model, [obj.pk]).get(str(obj.pk))
+    results = _cached(
+        "related",
+        [kind.key, obj.pk],
+        lambda: catalog_related.related_records(kind, obj),
+    )
+    return Response({"id": cat.public_id(kind, obj.pk, qid), "results": results})
 
 
 @extend_schema(

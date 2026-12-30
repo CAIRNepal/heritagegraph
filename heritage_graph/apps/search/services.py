@@ -13,11 +13,13 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import asdict, dataclass, field
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from apps.cidoc_data import public_catalog as cat
+from apps.cidoc_data import structure_types
 from django.core.cache import cache
-from django.db.models import Count, Q
+from django.db.models import CharField, Count, Q
+from django.db.models.functions import Cast
 
 from . import versioning
 from .backends import get_backend
@@ -187,7 +189,14 @@ def _filtered(
     if place:
         qs = qs.filter(place__iexact=place)
     if type_:
-        qs = qs.filter(type__iexact=type_)
+        # A class in the ontology's structure tree takes in the classes under it.
+        wanted = Q(pk__in=[])
+        for value in structure_types.expand(type_):
+            if structure_types.node_of(value):
+                wanted |= Q(type__iregex=structure_types.pattern(value))
+            else:
+                wanted |= Q(type__iexact=value)
+        qs = qs.filter(wanted)
     if period:
         if period not in PERIOD_BY_KEY:
             raise SearchInputError(f"Unknown period '{period}'.")
@@ -330,40 +339,91 @@ def _did_you_mean(nq: str, kinds: tuple[str, ...]) -> list[str]:
     return labels[:3]
 
 
-def filter_ids(
-    kind_key: str, *, place: str = "", type_: str = "", period: str = ""
-) -> list[str]:
-    """Record ids of one kind that satisfy the facet filters (published index rows)."""
+def filter_ids(kind_key: str, *, place: str = "", type_: str = "", period: str = ""):
+    """Record ids (as text) of one kind that satisfy the facet filters.
+
+    A lazy queryset, for use as a subquery: a period can hold most of the
+    catalog, so the ids are never listed or cut off here.
+    """
     qs = _filtered(
         kinds=(kind_key,),
         place=clean_query(place, 200),
         type_=clean_query(type_, 100),
         period=period,
     )
-    return list(qs.values_list("object_id", flat=True)[:5000])
+    return qs.order_by().values("object_id")
 
 
-def facets_for(
-    q: str = "",
-    *,
-    category: str = "",
-    place: str = "",
-    type_: str = "",
-    period: str = "",
-) -> dict[str, Any]:
-    """Facet counts for a query and filters, as ``search`` would return them."""
-    qs = _filtered(
-        kinds=_kind_keys(category=category),
+def _merged(qs, column: str, key_of) -> list[tuple[str, int, list[str]]]:
+    """``(spelling, count, spellings)`` per value of ``column``, largest first.
+    Values the filter treats as one are one, under their commonest spelling.
+    """
+    rows = (
+        qs.exclude(**{column: ""})
+        .values_list(column)
+        .annotate(count=Count("pk"))
+        .order_by("-count", column)
+    )
+    merged: dict[str, list] = {}
+    for value, n in rows:
+        row = merged.setdefault(key_of(value), [value, 0, []])
+        row[1] += n
+        row[2].append(value)
+    return sorted(
+        (tuple(row) for row in merged.values()), key=lambda r: (-r[1], r[0])
+    )
+
+
+def catalog_facets(rows_without: Callable[[str], Any]) -> dict[str, Any]:
+    """The public catalog's index facets.
+
+    ``rows_without(facet)`` is the index rows of the results with that facet's
+    own filter taken off, so a count is what choosing the value returns.
+    ``""`` takes nothing off.
+    """
+    type_rows = rows_without("type").order_by()
+    types = _merged(
+        type_rows, "type", lambda v: structure_types.node_of(v) or v.lower()
+    )
+    tree = structure_types.tree_counts(
+        {value: n for value, n, _spellings in types}
+    )
+    in_tree = {row["type"]: row["count"] for row in tree}
+    return {
+        "kind": _facets(rows_without(""))["kind"],
+        "place": [
+            {"place": value, "count": n}
+            for value, n, _ in _merged(
+                rows_without("place").order_by(), "place", str.lower
+            )[:20]
+        ],
+        # A class counts what choosing it returns: itself and the classes under it.
+        "type": sorted(
+            (
+                {
+                    "type": value,
+                    "count": in_tree.get(structure_types.node_of(value), n),
+                }
+                for value, n, _ in types
+            ),
+            key=lambda r: (-r["count"], r["type"]),
+        )[:20],
+        "period": _facets(rows_without("period"))["period"],
+        # The ontology's structure classes, a parent counting its children.
+        "type_tree": tree,
+    }
+
+
+def index_rows(
+    kinds: tuple[str, ...], *, place: str = "", type_: str = "", period: str = ""
+):
+    """Index rows of ``kinds`` under the facet filters."""
+    return _filtered(
+        kinds=kinds,
         place=clean_query(place, 200),
         type_=clean_query(type_, 100),
         period=period,
     )
-    nq = normalize(clean_query(q))
-    if nq:
-        qs = SearchDocument.objects.filter(
-            pk__in=get_backend().match(qs, nq).values("pk")
-        )
-    return _facets(qs)
 
 
 # ── retrieval for AI consumers ──────────────────────────────────────────

@@ -10,7 +10,11 @@ export type HeritageCategory =
   | "deities"
   | "persons"
   | "guthis"
-  | "rituals";
+  | "rituals"
+  | "places"
+  | "traditions"
+  | "iconography"
+  | "events";
 
 export interface LabelledValue {
   label: string;
@@ -20,6 +24,8 @@ export interface LabelledValue {
 export interface ThemeTag {
   kind: "period" | "culture" | "material" | "technique";
   label: string;
+  /** Present when the thing named has a page of its own. */
+  slug?: string;
 }
 
 /** A designation or inscription, e.g. UNESCO World Heritage 1979. */
@@ -38,10 +44,30 @@ export interface Conservation {
   data: LabelledValue[];
 }
 
+/** Who or what took part in a dated event: "Place: ...", "Carried out by: ...". */
+export interface EventPart {
+  role: string;
+  name: string;
+  /** Present only when the named record has a page of its own. */
+  slug?: string;
+}
+
 export interface TimelineEvent {
   title: string;
   summary: string;
+  /** Empty when the record of the event states no date. */
   date: string;
+  parts?: EventPart[];
+  /** Which sort of dated event this is (production, consecration, ...). */
+  type?: string;
+  /** The ends of an event's date range, "" for an unknown end. */
+  earliest?: string;
+  latest?: string;
+  /**
+   * Set for a record that stands at this place: what its date is of ("Built"),
+   * or "". It is worded in the reader's language, in place of `summary`.
+   */
+  here?: string;
 }
 
 export interface TimelineEra {
@@ -129,6 +155,18 @@ export interface NewsLink {
   url: string;
 }
 
+/** One paragraph and the language it is written in (absent when not stated). */
+export interface TaggedText {
+  text: string;
+  lang?: string;
+}
+
+/** The record's narrative as written, and in each language it has been published in. */
+export interface Narrative {
+  own: TaggedText[];
+  byLanguage: Record<string, TaggedText[]>;
+}
+
 export interface Essay {
   paragraphs: string[];
   source: string;
@@ -149,6 +187,13 @@ export interface RecordCard {
   category: HeritageCategory;
   name: string;
   nameNe: string;
+  /** The name in the record's own language (``nameLocalLang``), when it differs from ``name``. */
+  nameLocal?: string;
+  nameLocalLang?: string;
+  /** Names by BCP-47 tag, e.g. `{ ne: "...", tr: "..." }`. */
+  labels?: Record<string, string>;
+  /** The registered tag of the record's own text; empty or absent when not stated. */
+  contentLanguage?: string;
   /** The alias that matched a search, when it differs from the name. */
   matchedLabel?: string;
   summary: string;
@@ -161,6 +206,17 @@ export interface RecordCard {
 }
 
 /** A link between records, named by its ontology predicate (e.g. "dedicated_to"). */
+export type Confidence = "certain" | "likely" | "uncertain" | "speculative";
+
+/** What the accepted claim behind a relation holds in support of it. */
+export interface RelationEvidence {
+  confidence?: Confidence;
+  /** The citation written on the claim itself. */
+  citation: string;
+  /** A registered source; `url` is "" unless it is a web address still in use. */
+  source?: { name: string; citation: string; url: string; removed: boolean };
+}
+
 export interface RecordRelation {
   predicate: string;
   /** Reader-facing label for this direction, e.g. "Dedicated to". */
@@ -171,9 +227,31 @@ export interface RecordRelation {
     slug?: string;
     name: string;
     category?: HeritageCategory;
+    /** The type the record holds ("Temple"), else its class. */
     classLabel: string;
     image?: MediaItem;
   };
+  /** For an identification of two deities: which kind it is, "" when unstated. */
+  syncreticType?: string;
+  evidence?: RelationEvidence;
+  /** How many public records hold this same relation to the target. */
+  targetLinked?: number;
+}
+
+/** How many links of one sort a record has; the page may hold only some of them. */
+export interface RelationGroup {
+  predicate: string;
+  direction: "out" | "in";
+  label: string;
+  total: number;
+  /** At a place: the type of the records counted. */
+  type?: string;
+  syncreticType?: string;
+  /** How many of them are monuments; absent from older backends. */
+  monuments?: number;
+  /** The weakest confidence among them, and among the monuments; "" for certain. */
+  confidence?: Confidence | "";
+  monumentConfidence?: Confidence | "";
 }
 
 export interface RecordOntology {
@@ -229,6 +307,8 @@ export interface WithdrawnPhoto {
 }
 
 export interface HeritageRecord extends RecordCard {
+  /** The lead and essay paragraphs with their languages, for reading in the visitor's language. */
+  narrative: Narrative;
   /** The record's own row, `hg-<kind>-<pk>`, even when the URL id is a QID. Drives contribute links. */
   ref?: string;
   /** The Wikidata item, when the record is linked to one. */
@@ -241,6 +321,8 @@ export interface HeritageRecord extends RecordCard {
   withdrawnMedia: WithdrawnPhoto[];
   ontology?: RecordOntology;
   relations: RecordRelation[];
+  /** Absent from backends that do not count relations by group. */
+  relationGroups?: RelationGroup[];
   coordinates?: { lat: number; lng: number };
   /** Evidence trail: who says this, in what words. */
   citations: SourceCitation[];
@@ -284,7 +366,45 @@ export const CATEGORIES_IN_ORDER: HeritageCategory[] = [
   "persons",
   "guthis",
   "rituals",
+  "places",
+  "traditions",
+  "iconography",
+  "events",
 ];
+
+/** Categories added later: offered to visitors only once they hold a published record. */
+export const OPTIONAL_CATEGORIES: ReadonlySet<HeritageCategory> = new Set<HeritageCategory>([
+  "places",
+  "traditions",
+  "iconography",
+  "events",
+]);
+
+/** The categories to offer: every original one, and each later one that has a record. */
+/** Predicates that say where a record is. A hypothesised location is not one. */
+export const LOCATION_PREDICATES: ReadonlySet<string> = new Set([
+  "has_current_location",
+  "located_in",
+  "took_place_at",
+  "start_place",
+]);
+
+/** Categories that are not anywhere: a country a row carries is not their location. */
+export const PLACELESS_CATEGORIES: ReadonlySet<string> = new Set(["traditions", "deities"]);
+
+/** Categories the story player was written for. */
+export const STORY_CATEGORIES: ReadonlySet<string> = new Set([
+  "monuments",
+  "festivals",
+  "deities",
+  "persons",
+  "guthis",
+  "rituals",
+]);
+
+export function offeredCategories(counts?: Partial<Record<string, number>> | null): HeritageCategory[] {
+  return CATEGORIES_IN_ORDER.filter((c) => !OPTIONAL_CATEGORIES.has(c) || (counts?.[c] ?? 0) > 0);
+}
 
 export function isHeritageCategory(value: string | null | undefined): value is HeritageCategory {
   return !!value && (CATEGORIES_IN_ORDER as string[]).includes(value);

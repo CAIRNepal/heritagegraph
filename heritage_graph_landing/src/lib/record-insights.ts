@@ -1,5 +1,5 @@
 import { countryName } from "./countries";
-import type { HeritageRecord } from "@/lib/heritage-record";
+import { LOCATION_PREDICATES, PLACELESS_CATEGORIES, type HeritageRecord } from "@/lib/heritage-record";
 import { NEPAL_OUTLINE, NEPAL_VIEW_BOUNDS } from "@/lib/nepal-outline";
 
 /**
@@ -25,6 +25,20 @@ export function yearsAgo(value: string, now: Date = new Date()): string | undefi
   const n = now.getUTCFullYear() - year;
   if (n < 1) return undefined;
   return n === 1 ? "1 year ago" : `${n.toLocaleString("en-GB")} years ago`;
+}
+
+/** A translatable message: `t(key, values)` renders it in the interface language. */
+export interface Msg {
+  key: string;
+  values?: Record<string, string | number>;
+}
+
+/** The same sentence as `yearsAgo`, as a message for the interface language. */
+export function yearsAgoMessage(value: string, now: Date = new Date()): Msg | undefined {
+  const year = plainYear(value);
+  if (year === undefined) return undefined;
+  const n = now.getUTCFullYear() - year;
+  return n < 1 ? undefined : { key: "record.insights.yearsAgo", values: { count: n } };
 }
 
 /** Great-circle distance in kilometres. */
@@ -58,6 +72,14 @@ export function fromKathmandu(at: { lat: number; lng: number }): string {
   return `About ${km} km ${compassPoint(KATHMANDU, at)} of Kathmandu`;
 }
 
+/** The same sentence as `fromKathmandu`, as a message for the interface language. */
+export function fromKathmanduMessage(at: { lat: number; lng: number }): Msg {
+  const d = distanceKm(KATHMANDU, at);
+  if (d < 5) return { key: "record.insights.inKathmandu" };
+  const km = d < 20 ? Math.round(d) : Math.round(d / 5) * 5;
+  return { key: "record.insights.fromKathmandu", values: { km, point: compassPoint(KATHMANDU, at).replace("-", "_") } };
+}
+
 /** True when the point falls inside the map's frame of Nepal. */
 export function inNepalFrame(at: { lat: number; lng: number }): boolean {
   const b = NEPAL_VIEW_BOUNDS;
@@ -69,8 +91,11 @@ export function projector(width: number) {
   const b = NEPAL_VIEW_BOUNDS;
   const k = Math.cos((((b.north + b.south) / 2) * Math.PI) / 180);
   const scale = width / ((b.east - b.west) * k);
-  const height = (b.north - b.south) * scale;
-  const project = (lng: number, lat: number) => [(lng - b.west) * k * scale, (b.north - lat) * scale] as const;
+  // Rounded: server and browser differ in the last digits, which breaks hydration.
+  const round = (v: number) => Math.round(v * 100) / 100;
+  const height = round((b.north - b.south) * scale);
+  const project = (lng: number, lat: number) =>
+    [round((lng - b.west) * k * scale), round((b.north - lat) * scale)] as const;
   const outline = NEPAL_OUTLINE.map(([lng, lat]) => project(lng, lat).map((v) => v.toFixed(1)).join(",")).join(" ");
   return { width, height, project, outline };
 }
@@ -78,8 +103,17 @@ export function projector(width: number) {
 /** The place a record is at: its location field, else its "located at" relation. */
 export function placeOf(record: HeritageRecord): string {
   if (record.origin) return record.origin;
-  const rel = record.relations.find((r) => r.direction === "out" && /location|located|place/i.test(`${r.predicate} ${r.label}`));
+  const rel = record.relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate));
   return rel?.target.name ?? "";
+}
+
+/** The linked place record this one is in, the source for "also recorded in". */
+export function containingPlace(record: HeritageRecord): { slug: string; name: string } | undefined {
+  const rel = record.relations.find(
+    (r) =>
+      r.direction === "out" && LOCATION_PREDICATES.has(r.predicate) && r.target.slug && r.target.category === "places",
+  );
+  return rel?.target.slug ? { slug: rel.target.slug, name: rel.target.name } : undefined;
 }
 
 /**
@@ -89,7 +123,7 @@ export function placeOf(record: HeritageRecord): string {
 export function whereLabel(record: HeritageRecord): string {
   const place = placeOf(record);
   const country = record.country ? countryName(record.country) : "";
-  if (!place) return country;
+  if (!place) return PLACELESS_CATEGORIES.has(record.category) ? "" : country;
   if (!country || place.toLowerCase().includes(country.toLowerCase())) return place;
   return `${place}, ${country}`;
 }
@@ -99,11 +133,22 @@ export function distanceNote(at: { lat: number; lng: number } | undefined): stri
   return at && inNepalFrame(at) ? fromKathmandu(at) : undefined;
 }
 
+/**
+ * The same as `distanceNote`, as a message for the interface language. `name` is
+ * the record's: Kathmandu's own page gives no distance from Kathmandu.
+ */
+export function distanceMessage(at: { lat: number; lng: number } | undefined, name?: string): Msg | undefined {
+  if (name === KATHMANDU.name) return undefined;
+  return at && inNepalFrame(at) ? fromKathmanduMessage(at) : undefined;
+}
+
 export interface Holding {
   key: string;
   label: string;
   /** What the record has, e.g. "1 photograph"; undefined when it has nothing here. */
   detail?: string;
+  /** `detail` as a message, when it is wording of ours (a count, "Mapped") and not record data. */
+  detailMsg?: Msg;
 }
 
 /**
@@ -112,26 +157,56 @@ export interface Holding {
  * to fill the gaps.
  */
 export function holdings(record: HeritageRecord): Holding[] {
+  // The record lists at most a page of links; the group totals count them all.
+  const linkCount =
+    record.relationGroups?.reduce((sum, g) => sum + g.total, 0) || record.relations.length;
   const photos = record.media.filter((m) => m.kind === "image").length;
   const paragraphs = (record.summary ? 1 : 0) + (record.essay?.paragraphs.length ?? 0);
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   // A one-line summary ("Hindu temple in Tansen, Nepal") is a label, not a description.
   const described = paragraphs > 1 || record.summary.length > 120;
-  return [
-    { key: "photo", label: "Photographs", detail: photos ? plural(photos, "photograph", "photographs") : undefined },
-    { key: "place", label: "Location", detail: record.coordinates ? "Mapped" : placeOf(record) || undefined },
+  const items: Holding[] = [
+    {
+      key: "photo",
+      label: "Photographs",
+      detail: photos ? plural(photos, "photograph", "photographs") : undefined,
+      detailMsg: photos ? { key: "record.holdingDetail.photos", values: { count: photos } } : undefined,
+    },
+    {
+      key: "place",
+      label: "Location",
+      detail: record.coordinates ? "Mapped" : placeOf(record) || undefined,
+      detailMsg: record.coordinates ? { key: "record.holdingDetail.mapped" } : undefined,
+    },
     { key: "date", label: "Date", detail: record.period || undefined },
-    { key: "nepali", label: "Name in Nepali", detail: record.nameNe || undefined },
-    { key: "history", label: "History and description", detail: described ? plural(paragraphs, "paragraph", "paragraphs") : undefined },
+    // Asked only of records that may be Nepali: elsewhere it is not a gap.
+    ...(!record.country || record.country === "NP"
+      ? [{ key: "nepali", label: "Name in Nepali", detail: record.nameNe || undefined }]
+      : []),
+    {
+      key: "history",
+      label: "History and description",
+      detail: described ? plural(paragraphs, "paragraph", "paragraphs") : undefined,
+      detailMsg: described ? { key: "record.holdingDetail.paragraphs", values: { count: paragraphs } } : undefined,
+    },
     {
       key: "links",
       label: "Connections",
-      detail: record.relations.length ? plural(record.relations.length, "link", "links") : undefined,
+      detail: linkCount ? plural(linkCount, "link", "links") : undefined,
+      detailMsg: linkCount ? { key: "record.holdingDetail.links", values: { count: linkCount } } : undefined,
     },
     {
       key: "sources",
       label: "Sources",
       detail: record.citations.length ? [...new Set(record.citations.map((c) => c.name).filter(Boolean))].join(", ") || "Cited" : undefined,
+      detailMsg:
+        record.citations.length && ![...new Set(record.citations.map((c) => c.name).filter(Boolean))].length
+          ? { key: "record.holdingDetail.cited" }
+          : undefined,
     },
   ];
+  // A tradition or a deity is not somewhere, so a missing location is not a gap.
+  return PLACELESS_CATEGORIES.has(record.category)
+    ? items.filter((h) => h.key !== "place" || h.detail)
+    : items;
 }
