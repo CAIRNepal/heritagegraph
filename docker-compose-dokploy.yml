@@ -73,7 +73,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
+          # RocksDB keeps recent writes in memory (up to 128 MB per index) until it
+          # flushes them, whatever the size of the data. Sustained imports peak near
+          # 2 GB, and a 2 GB limit was OOM killed between 2.3 and 3.4 million quads
+          # written in a row. Restarting releases it; it is not a leak.
+          memory: 2560M
           cpus: "1.0"
         reservations:
           memory: 128M
