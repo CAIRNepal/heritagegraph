@@ -6,6 +6,7 @@ import { T } from "@/components/T";
 
 import { Poster } from "@/components/imdb/Poster";
 import { contributeHref } from "@/lib/contribute-links";
+import { cn } from "@/lib/utils";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
 import type { RelatedRecord } from "@/lib/record-source";
@@ -167,7 +168,14 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
     <SectionFrame id="also-explored" title={<T k="recordSections.context.moreToExplore" />}>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
-          <li key={r.slug} className="min-w-0 [overflow-wrap:anywhere] [&_[data-slot=name-tile-name]]:!line-clamp-2">
+          <li
+            key={r.slug}
+            className={cn(
+              "min-w-0 [overflow-wrap:anywhere]",
+              // A long title has room for one line in this short tile; it is given in full below.
+              r.name.length > 30 && "[&_[data-slot=name-tile-name]]:!line-clamp-1",
+            )}
+          >
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
               <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
               <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>

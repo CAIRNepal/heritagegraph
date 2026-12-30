@@ -113,7 +113,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const mixedTypes = new Set(result?.items.map((r) => r.type)).size > 1;
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-10">
+    <section className="hg-iast mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-10">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-12">
         <h1 className="text-display">
           <T k="explore.title" />
@@ -319,7 +319,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
                 </p>
                 <PageLinks compact page={result.page} pages={pages} href={pageHref} />
               </div>
-              <ul className="hg-iast mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {result.items.map((r) => (
                   <li key={r.slug} className="min-w-0 border bg-surface-low">
                     <Link href={`/heritage/${r.slug}`} className="group flex h-full gap-4 p-3 hover:bg-surface-high">
