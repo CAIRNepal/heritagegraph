@@ -42,40 +42,29 @@ export type ItemKey =
 /** Fact labels, lower case, by what they state. */
 const LABELS: Record<string, ItemKey> = {
   "type": "type",
-  "object type": "type",
-  "document type": "type",
+  // For objects and manuscripts "Date" is the source's words and "Years" the normalised date;
+  // a document has only its "Date".
   "date": "date",
-  "created": "date",
-  "published": "date",
-  "publication date": "date",
-  "date as stated": "dateText",
-  "date as written": "dateText",
-  "date text": "dateText",
+  "years": "date",
   "script": "script",
   "language": "language",
   "material": "material",
-  "materials": "material",
   "technique": "technique",
-  "extent": "extent",
   "folios": "extent",
   "dimensions": "dimensions",
+  "size": "dimensions",
   "subject": "subject",
-  "subject area": "subject",
-  "author": "author",
+  "author of the text": "author",
   "authors": "author",
-  "completeness": "completeness",
+  "state": "completeness",
   "publisher": "publisher",
   "identifier scheme": "identifierScheme",
   "identifier": "identifier",
-  "keeper": "keeper",
   "kept by": "keeper",
   "accession number": "reference",
   "reel number": "reference",
-  "location": "location",
-  "access": "access",
-  "access note": "access",
-  "record": "recordUrl",
-  "record url": "recordUrl",
+  "place": "location",
+  "licence or limits of the document": "access",
   "record page": "recordUrl",
 };
 
@@ -104,7 +93,7 @@ const ORDER: Partial<Record<HeritageCategory, ItemKey[]>> = {
     "subject", "author", "completeness", "keeper", "reference",
   ],
   objects: [
-    "type", "date", "dateText", "material", "technique", "dimensions", "location", "keeper", "reference",
+    "type", "date", "dateText", "material", "technique", "dimensions", "keeper", "reference", "location",
   ],
   documents: ["type", "author", "date", "dateText", "publisher", "language", "identifier", "access"],
 };
@@ -114,34 +103,26 @@ export function webAddress(value: string | null | undefined): string | undefined
   return /^https?:\/\/[^\s]+$/i.test(v) ? v : undefined;
 }
 
-export interface ItemSource {
-  facts: LabelledValue[];
-  /** Taken when the payload states them outside `facts`. */
-  record_url?: string;
-  date_text?: string;
-  external_ids?: Record<string, string>;
-}
-
-export function itemEntry(category: HeritageCategory, api: ItemSource): ItemEntry {
+export function itemEntry(category: HeritageCategory, api: { facts: LabelledValue[] }): ItemEntry {
   const facts: ItemFact[] = api.facts
     .filter((f) => f.value?.trim())
-    .map((f) => ({ label: f.label, value: f.value.trim(), key: LABELS[f.label.trim().toLowerCase()] ?? "other" }));
+    .map((f) => {
+      const label = f.label.trim();
+      const key = LABELS[label.toLowerCase()] ?? "other";
+      const value = f.value.trim();
+      if (label.toLowerCase() === "date" && category !== "documents") {
+        return { key: "dateText" as const, label: "Date as stated", value };
+      }
+      return { key, label: label.toLowerCase() === "years" ? "Date" : label, value };
+    });
   const value = (key: ItemKey) => facts.find((f) => f.key === key)?.value ?? "";
-
-  const recordUrl =
-    webAddress(api.record_url) ?? webAddress(api.external_ids?.record_url) ?? webAddress(value("recordUrl"));
-  const stated = api.date_text?.trim() ?? "";
-  if (stated && !value("dateText")) facts.push({ key: "dateText", label: "Date as stated", value: stated });
+  const recordUrl = webAddress(value("recordUrl"));
 
   // "DOI" and "10.1000/x" are one fact to a reader.
   const scheme = value("identifierScheme");
   let shown = facts.filter((f) => f.key !== "recordUrl" && f.key !== "identifierScheme");
   if (scheme) {
     shown = shown.map((f) => (f.key === "identifier" ? { ...f, value: `${scheme} ${f.value}` } : f));
-  }
-  // A manuscript's accession number is the number of the reel it was filmed on.
-  if (category === "manuscripts") {
-    shown = shown.map((f) => (f.key === "reference" ? { ...f, label: "Reel number" } : f));
   }
   const date = value("date");
   const dateText = value("dateText");

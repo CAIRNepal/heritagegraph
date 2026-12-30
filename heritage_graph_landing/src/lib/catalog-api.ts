@@ -193,9 +193,6 @@ export interface ApiRecord extends ApiCard {
   license: string;
   /** The licence of the record's data; absent from backends older than per-record licences. */
   licence?: { name: string; url: string } | null;
-  /** The holder's own page and the source's wording of a date, for objects, manuscripts and documents. */
-  record_url?: string;
-  date_text?: string;
   access_tier: string;
   updated_at: string | null;
   canonical: boolean;

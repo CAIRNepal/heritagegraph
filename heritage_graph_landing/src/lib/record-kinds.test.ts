@@ -32,8 +32,8 @@ describe("the three item kinds", () => {
       recordUrl: "https://catalogue.example.org/T-12-34",
     });
     expect(record.item!.facts.map((f) => f.label)).toEqual([
-      "Created", "Date as stated", "Script", "Language", "Material", "Extent", "Subject",
-      "Completeness", "Keeper", "Reel number",
+      "Date", "Date as stated", "Script", "Language", "Material", "Folios", "Subject",
+      "State", "Kept by", "Reel number",
     ]);
     // A manuscript is not "in" the country that keeps it.
     expect(buildPageLayout(record).sections.map((s) => s.title)).toEqual(["Quick facts", "Sources and provenance"]);
@@ -42,8 +42,7 @@ describe("the three item kinds", () => {
   it("states no empty fact, repeats no date and joins an identifier to its scheme", () => {
     const entry = itemEntry("documents", {
       facts: [
-        { label: "Published", value: "2004" },
-        { label: "Date as stated", value: "2004" },
+        { label: "Date", value: "2004" },
         { label: "Publisher", value: "  " },
         { label: "Identifier scheme", value: "DOI" },
         { label: "Identifier", value: "10.0000/test" },
@@ -51,22 +50,22 @@ describe("the three item kinds", () => {
       ],
     });
     expect(entry.facts.map((f) => [f.label, f.value])).toEqual([
-      ["Published", "2004"],
+      ["Date", "2004"],
       ["Identifier", "DOI 10.0000/test"],
       ["Something new", "kept"],
     ]);
   });
 
   it("uses the source's words as the date when none could be read", () => {
-    const record = toRecord(apiObject({ date_text: "reign of a test king" }));
+    const record = toRecord(apiObject({ facts: [{ label: "Date", value: "reign of a test king" }] }));
     expect(record.period).toBe("reign of a test king");
+    expect(record.item!.facts.map((f) => f.label)).toEqual(["Date as stated"]);
   });
 
   it("links only to web addresses", () => {
-    expect(itemEntry("objects", { facts: [], record_url: "javascript:alert(1)" }).recordUrl).toBeUndefined();
-    expect(itemEntry("objects", { facts: [{ label: "Record URL", value: "https://m.example.org/1" }] }).recordUrl).toBe(
-      "https://m.example.org/1",
-    );
+    const page = (value: string) => itemEntry("objects", { facts: [{ label: "Record page", value }] });
+    expect(page("javascript:alert(1)").recordUrl).toBeUndefined();
+    expect(page("https://m.example.org/1")).toMatchObject({ recordUrl: "https://m.example.org/1", facts: [] });
   });
 
   it("counts what each kind holds", () => {
