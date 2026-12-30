@@ -46,7 +46,7 @@ describe("a manuscript page", () => {
         <Footer />
       </>,
     );
-    expect(document.body.textContent).toContain("Record data is open under CC BY 4.0");
+    expect(document.body.textContent).toContain("Each record names the licence of its data");
     expect(screen.queryByRole("link", { name: /View at the holding institution/ })).toBeNull();
   });
 });
