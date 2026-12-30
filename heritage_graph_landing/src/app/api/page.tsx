@@ -44,7 +44,11 @@ const endpoints: Endpoint[] = [
       { name: "has_image", type: "boolean", descriptionKey: "apiDocs.endpoints.records.params.has_image", description: "Only records with a credited image." },
       { name: "sort", type: "name | recent", descriptionKey: "apiDocs.endpoints.records.params.sort", description: "Default name. recent is newest first, across categories." },
       { name: "page", type: "integer", descriptionKey: "apiDocs.endpoints.records.params.page", description: "1-based page." },
-      { name: "page_size", type: "integer", descriptionKey: "apiDocs.endpoints.records.params.page_size", description: "Default 24, maximum 60. Pages deeper than 600 results return 400: narrow the search." },
+      { name: "page_size", type: "integer", descriptionKey: "apiDocs.endpoints.records.params.page_size", description: "Default 24, maximum 60. Where several record kinds are merged, pages deeper than 600 results return 400: narrow the search or use cursor." },
+      { name: "cursor", type: "string", descriptionKey: "apiDocs.endpoints.records.params.cursor", description: "Walks any list by name: send *, then each answer's next_cursor until it is null. page is then ignored." },
+      { name: "script, language, subject_area", type: "string", descriptionKey: "apiDocs.endpoints.records.params.manuscriptFilters", description: "With category=manuscripts only; any other category answers 400." },
+      { name: "object_type, material, keeper", type: "string", descriptionKey: "apiDocs.endpoints.records.params.objectFilters", description: "With category=objects only." },
+      { name: "document_type, language", type: "string", descriptionKey: "apiDocs.endpoints.records.params.documentFilters", description: "With category=documents only." },
     ],
     curl: `curl "${BASE}/public/records/?category=monuments&q=stupa&page_size=12"`,
     fetch: `const res = await fetch(

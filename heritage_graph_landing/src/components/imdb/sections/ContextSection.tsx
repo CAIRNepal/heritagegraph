@@ -6,7 +6,6 @@ import { T } from "@/components/T";
 
 import { Poster } from "@/components/imdb/Poster";
 import { contributeHref } from "@/lib/contribute-links";
-import { cn } from "@/lib/utils";
 import type { HeritageRecord, RecordCard } from "@/lib/heritage-record";
 import { type LayoutSection, type SectionKey } from "@/lib/page-layout";
 import type { RelatedRecord } from "@/lib/record-source";
@@ -130,7 +129,16 @@ export function ContextSection({ section, record, related = [] }: ContextSection
         </div>,
       );
     case "catalogue":
-      return frame(record.item ? <QuickFacts facts={record.item.facts} /> : <Catalogue rows={record.catalogue} />);
+      return frame(
+        record.item ? (
+          <>
+            <QuickFacts facts={record.item.facts} />
+            <RecordNarrative narrative={record.narrative} part="all" className="max-w-[65ch]" />
+          </>
+        ) : (
+          <Catalogue rows={record.catalogue} />
+        ),
+      );
     case "conservation":
       return frame(
         <>
@@ -168,16 +176,9 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
     <SectionFrame id="also-explored" title={<T k="recordSections.context.moreToExplore" />}>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
-          <li
-            key={r.slug}
-            className={cn(
-              "min-w-0 [overflow-wrap:anywhere]",
-              // A long title has room for one line in this short tile; it is given in full below.
-              r.name.length > 30 && "[&_[data-slot=name-tile-name]]:!line-clamp-1",
-            )}
-          >
+<li key={r.slug} className="min-w-0 [overflow-wrap:anywhere]">
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
-              <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
+              <Poster name={r.name} image={r.image} category={r.category} className="aspect-[4/3] w-full" />
               <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>
               <p className="px-3 pb-3 text-xs text-muted-foreground">{r.type}</p>
             </Link>

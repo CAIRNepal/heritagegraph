@@ -132,7 +132,7 @@ export function SourcesSection({ record }: SourcesSectionProps) {
         </>
       )}
 
-      {record.item?.recordUrl && <HolderLink href={record.item.recordUrl} />}
+      {record.item?.recordUrl && <HolderLink href={record.item.recordUrl} plain />}
 
       {fields.length > 0 && <FieldRows rows={fields} />}
 

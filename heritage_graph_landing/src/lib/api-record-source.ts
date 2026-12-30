@@ -1,5 +1,7 @@
 import {
   type ApiFacets,
+  type CollectionKey,
+  COLLECTION_FILTERS,
   type PeriodKey,
   CatalogNotFoundError,
   fetchCatalogList,
@@ -33,7 +35,14 @@ function toFacets(raw: ApiFacets | undefined): BrowseFacets {
         ]),
       )
     : undefined;
+  const collection: NonNullable<BrowseFacets["collection"]> = {};
+  for (const key of new Set<CollectionKey>(Object.values(COLLECTION_FILTERS).flat())) {
+    const rows = raw?.[key] as ({ count: number } & Partial<Record<CollectionKey, string>>)[] | undefined;
+    if (rows) collection[key] = rows.map((r) => ({ value: r[key]!, count: r.count }));
+  }
   return {
+    ...(Object.keys(collection).length ? { collection } : {}),
+    ...(raw?.kind ? { kinds: raw.kind.filter((k) => k.count > 0).length } : {}),
     ...(tree ? { typeTree: tree } : {}),
     ...(related ? { related } : {}),
     place: (raw?.place ?? []).map((f) => ({ value: f.place, count: f.count })),

@@ -31,8 +31,9 @@ describe("a manuscript page", () => {
     );
     expect(screen.getAllByText("Test Archive").length).toBeGreaterThan(0);
     expect(screen.getByText("As the source words it: NS 836")).toBeTruthy();
-    const holder = screen.getAllByRole("link", { name: /View at the holding institution/ });
+    const holder = screen.getAllByRole("link", { name: /View the original record/ });
     expect(holder[0].getAttribute("href")).toBe("https://catalogue.example.org/T-12-34");
+    expect(holder[0].textContent).toContain("catalogue.example.org");
     // About, Sources and the footer all name it.
     expect(screen.getAllByRole("link", { name: "CC0 1.0" })).toHaveLength(3);
     expect(document.body.textContent).not.toContain("CC BY 4.0");
@@ -46,7 +47,7 @@ describe("a manuscript page", () => {
         <Footer />
       </>,
     );
-    expect(document.body.textContent).toContain("Record data is open under CC BY 4.0");
-    expect(screen.queryByRole("link", { name: /View at the holding institution/ })).toBeNull();
+    expect(document.body.textContent).toContain("Each record names the licence of its data");
+    expect(screen.queryByRole("link", { name: /View the original record/ })).toBeNull();
   });
 });

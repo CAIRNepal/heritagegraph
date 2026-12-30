@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Quote, Copy, Check } from "lucide-react";
 
 import {
@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { getPublicApiUrl } from "@/lib/api-base";
 
 const PUBLISHER = "HeritageGraph (CAIR-Nepal)";
-const LICENSE_LABEL = "CC BY 4.0";
-const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
+const DEFAULT_LICENCE = { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" };
 
 function yearOf(s?: string): number {
   if (s) {
@@ -38,6 +38,8 @@ interface CiteEntityDialogProps {
   date?: string;
   id: string;
   trigger?: React.ReactNode;
+  /** The record's public reference (`hg-<kind>-<pk>`), to cite its own licence. */
+  recordRef?: string;
 }
 
 export function CiteEntityDialog({
@@ -47,7 +49,26 @@ export function CiteEntityDialog({
   date,
   id,
   trigger,
+  recordRef,
 }: CiteEntityDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [licence, setLicence] = useState(DEFAULT_LICENCE);
+
+  // Imported records name their own licence; a record the public catalog does not list keeps the default.
+  useEffect(() => {
+    if (!open || !recordRef) return;
+    let current = true;
+    fetch(`${getPublicApiUrl()}/api/v1/cidoc/public/records/${encodeURIComponent(recordRef)}/`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { licence?: { name?: string; url?: string } } | null) => {
+        if (current && data?.licence?.name) setLicence({ name: data.licence.name, url: data.licence.url ?? "" });
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [open, recordRef]);
+
   const [copied, setCopied] = useState<string | null>(null);
 
   const url = useMemo(
@@ -64,7 +85,7 @@ export function CiteEntityDialog({
   author       = {${authorStr}},
   year         = {${year}},
   howpublished = {${PUBLISHER}},
-  note         = {${typeLabel}. Licensed under ${LICENSE_LABEL}},
+  note         = {${typeLabel}. Licensed under ${licence.name}},
   url          = {${url}}
 }`;
 
@@ -76,7 +97,7 @@ export function CiteEntityDialog({
       `PB  - ${PUBLISHER}`,
       `KW  - ${typeLabel}`,
       `UR  - ${url}`,
-      `M2  - Licensed under ${LICENSE_LABEL}`,
+      `M2  - Licensed under ${licence.name}`,
       "ER  - ",
     ].join("\n");
 
@@ -90,7 +111,7 @@ export function CiteEntityDialog({
         url,
         datePublished: String(year),
         publisher: { "@type": "Organization", name: "CAIR-Nepal" },
-        license: LICENSE_URL,
+        license: licence.url || licence.name,
         creator: (authorList.length ? authorList : ["HeritageGraph contributors"]).map((a) => ({
           "@type": "Person",
           name: a,
@@ -101,7 +122,7 @@ export function CiteEntityDialog({
     );
 
     return { bibtex, ris, jsonld };
-  }, [title, id, authorStr, authorList, year, typeLabel, url]);
+  }, [title, id, authorStr, authorList, year, typeLabel, url, licence]);
 
   const copy = async (key: string, text: string) => {
     try {
@@ -132,7 +153,7 @@ export function CiteEntityDialog({
   );
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger ?? (
           <Button size="sm" variant="ghost">
@@ -146,12 +167,12 @@ export function CiteEntityDialog({
           <DialogDescription>
             Reusable under{" "}
             <a
-              href={LICENSE_URL}
+              href={licence.url || undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              {LICENSE_LABEL}
+              {licence.name}
             </a>{" "}
             with attribution. Copy a citation in your preferred format.
           </DialogDescription>

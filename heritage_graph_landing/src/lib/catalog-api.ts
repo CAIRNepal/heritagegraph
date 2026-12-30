@@ -255,12 +255,35 @@ export interface ApiFacets {
   type: { type: string; count: number }[];
   period: { period: string; count: number }[];
   type_tree?: { type: string; label: string; parent: string; count: number }[];
+  /** The collection filters of the category asked for, each a list of `{[key]: value, count}`. */
+  script?: ({ script: string } & { count: number })[];
+  language?: ({ language: string } & { count: number })[];
+  subject_area?: ({ subject_area: string } & { count: number })[];
+  object_type?: ({ object_type: string } & { count: number })[];
+  material?: ({ material: string } & { count: number })[];
+  keeper?: ({ keeper: string } & { count: number })[];
+  document_type?: ({ document_type: string } & { count: number })[];
   related?: Partial<Record<RelationKey, { id: string; name: string; count: number }[]>>;
 }
 
 /** Filters that name another record; each is also the query parameter. */
 export const RELATION_KEYS = ["within", "deity", "tradition", "festival"] as const;
 export type RelationKey = (typeof RELATION_KEYS)[number];
+
+/**
+ * Filters only one category has; each is also the query parameter. The backend answers 400 to a
+ * parameter sent with any other category.
+ */
+export const COLLECTION_FILTERS = {
+  objects: ["object_type", "material", "keeper"],
+  manuscripts: ["script", "language", "subject_area"],
+  documents: ["document_type", "language"],
+} as const;
+export type CollectionKey = (typeof COLLECTION_FILTERS)[keyof typeof COLLECTION_FILTERS][number];
+
+export function collectionKeys(category: string | undefined): readonly CollectionKey[] {
+  return COLLECTION_FILTERS[category as keyof typeof COLLECTION_FILTERS] ?? [];
+}
 
 export const PERIOD_KEYS = ["before-1000", "1000-1500", "1500-1768", "1768-1950", "after-1950"] as const;
 export type PeriodKey = (typeof PERIOD_KEYS)[number];
@@ -283,6 +306,8 @@ export interface ListParams {
   deity?: string;
   tradition?: string;
   festival?: string;
+  /** Sent only with the category that has them. */
+  collection?: Partial<Record<CollectionKey, string>>;
   /** Ask for the map points of this search, optionally inside ``bbox``. */
   map?: boolean;
   bbox?: string;
@@ -335,7 +360,7 @@ async function request<T>(
   path: string,
   params: URLSearchParams,
   what: string,
-  { timeoutMs = TIMEOUT_MS, retries = RETRIES } = {},
+  { timeoutMs = TIMEOUT_MS, retries = RETRIES, revalidate = REVALIDATE_SECONDS } = {},
 ): Promise<T> {
   const query = params.toString();
   const url = `${API_URL}${path}${query ? `?${query}` : ""}`;
@@ -345,7 +370,7 @@ async function request<T>(
       const res = await fetch(url, {
         headers: { Accept: "application/json", ...INTERNAL_HEADERS },
         signal: AbortSignal.timeout(timeoutMs),
-        next: { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
+        next: { revalidate, tags: ["catalog"] },
       });
       if (res.status === 404) throw new CatalogNotFoundError(what);
       // 4xx other than 404 means we sent something wrong; retrying will not help.
@@ -385,9 +410,22 @@ export function fetchCatalogList(p: ListParams = {}): Promise<ApiList> {
   if (p.country) params.set("country", p.country);
   if (p.facets) params.set("facets", "1");
   for (const key of RELATION_KEYS) if (p[key]) params.set(key, p[key]);
+  for (const key of collectionKeys(p.category)) if (p.collection?.[key]) params.set(key, p.collection[key]);
   if (p.map) params.set("map", "1");
   if (p.map && p.bbox) params.set("bbox", p.bbox);
   return request<ApiList>(BASE, params, "catalog list");
+}
+
+export interface ApiIdPage {
+  ids: { id: string; category: string }[];
+  next_cursor: string | null;
+}
+
+/** Ids of every published record, a few thousand at a time. A 404 means the backend predates it. */
+export function fetchCatalogIds(cursor?: string): Promise<ApiIdPage> {
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  return request<ApiIdPage>("/api/v1/cidoc/public/record-ids/", params, "catalog ids", { revalidate: 86_400 });
 }
 
 /**

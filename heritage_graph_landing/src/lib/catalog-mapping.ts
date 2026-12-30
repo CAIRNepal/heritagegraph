@@ -19,7 +19,7 @@ import {
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/heritage-record";
-import { ITEM_CATEGORIES, itemEntry, webAddress } from "@/lib/record-kinds";
+import { ITEM_CATEGORIES, cardSummary, itemEntry, itemNotes, webAddress } from "@/lib/record-kinds";
 import type { RelatedRecord } from "@/lib/record-source";
 
 /**
@@ -81,7 +81,7 @@ export function toCard(api: ApiCard): RecordCard {
     labels: api.labels,
     contentLanguage: api.content_language || undefined,
     matchedLabel: api.matched_label || undefined,
-    summary: api.summary,
+    summary: cardSummary(category(api.category), api.summary),
     type: api.type ? humanize(api.type) : api.class_label,
     location: api.location,
     country: (api.country ?? "").toUpperCase(),
@@ -145,6 +145,12 @@ function yearOf(date: string): number | null {
   if (!m) return null;
   const year = Number(m[1]) * 10 ** m[2].length;
   return /BCE?/i.test(date) ? -year : year;
+}
+
+/** A source typed on the record that only repeats the start of a registered one adds nothing. */
+function repeatsRegistered(source: ApiRecord["sources"][number], all: ApiRecord["sources"]): boolean {
+  const said = source.citation.trim();
+  return source.kind === "inline" && said !== "" && all.some((s) => s.kind === "registered" && s.citation.startsWith(said));
 }
 
 export function toCitation(s: ApiRecord["sources"][number]): SourceCitation {
@@ -255,8 +261,6 @@ export function toVersion(v: ApiVersion): RecordVersion {
 export function toRecord(api: ApiRecord): HeritageRecord {
   const card = toCard(api);
   const relations = api.relations.filter((r) => r.target.name).map(toRelation);
-  const [lead, ...more] = api.paragraphs;
-
   // A tradition is a culture the record belongs to, shown as a tag that opens its page.
   const themes: ThemeTag[] = relations
     .filter((r) => r.predicate === "has_religious_tradition" && r.direction === "out")
@@ -270,6 +274,9 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       fact(api.facts, "Born") ||
       fact(api.facts, "Created") ||
       fact(api.facts, "Began");
+  const notes = (text: string) => (item ? itemNotes(text, api.facts) : text);
+  const paragraphs = api.paragraphs.map(notes).filter(Boolean);
+  const [lead, ...more] = paragraphs;
   const place =
     card.location ||
     relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate))?.target.name ||
@@ -281,11 +288,11 @@ export function toRecord(api: ApiRecord): HeritageRecord {
 
   const own = card.contentLanguage || undefined;
   const narrative = {
-    own: api.paragraphs.map((text) => ({ text, lang: own })),
+    own: paragraphs.map((text) => ({ text, lang: own })),
     byLanguage: Object.fromEntries(
       Object.entries(api.paragraphs_by_language ?? {}).map(([lang, ps]) => [
         lang,
-        ps.map((p) => ({ text: p.text, lang: p.lang || undefined })),
+        ps.map((p) => ({ text: notes(p.text), lang: p.lang || undefined })).filter((p) => p.text),
       ]),
     ),
   };
@@ -318,7 +325,7 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       syncreticType: syncretic_type || undefined,
     })),
     coordinates: api.coordinates ?? undefined,
-    citations: api.sources.map(toCitation),
+    citations: api.sources.filter((s) => !repeatsRegistered(s, api.sources)).map(toCitation),
     fieldProvenance: toFieldProvenance(api.field_provenance),
     dataLicence: api.license || undefined,
     licence: api.licence?.name ? { name: api.licence.name, url: webAddress(api.licence.url) } : undefined,
@@ -335,8 +342,9 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     media: api.media.map((m, i) => toMedia(m, api.name, i)),
     people: toPeople(api),
     reflections: [],
+    // An item's notes are shown together under its entry, not split into an essay.
     essay:
-      more.length > 0 ? { paragraphs: more, source: api.sources[0]?.name ?? "", keywords: [] } : undefined,
+      !item && more.length > 0 ? { paragraphs: more, source: api.sources[0]?.name ?? "", keywords: [] } : undefined,
     sensitivity: [],
     didYouKnow: [],
     faq: [],

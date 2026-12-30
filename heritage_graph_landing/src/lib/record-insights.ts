@@ -256,7 +256,7 @@ function itemHoldings(record: HeritageRecord, item: ItemEntry): Holding[] {
   const also = (key: string) => general.find((h) => h.key === key && (h.detail || key === "links" || key === "sources"));
   const holder: Holding = {
     key: "holder",
-    label: "Holder's own page",
+    label: "Original record",
     ...(item.recordUrl ? { detail: "Linked", detailMsg: { key: "record.holdingDetail.linked" } } : {}),
   };
   return [...parts, also("photo"), also("place"), also("history"), holder, also("links"), also("sources")].filter(

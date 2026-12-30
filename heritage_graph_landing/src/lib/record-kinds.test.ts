@@ -7,7 +7,7 @@ import { offeredCategories } from "@/lib/heritage-record";
 import { recordJsonLd } from "@/lib/json-ld";
 import { buildPageLayout } from "@/lib/page-layout";
 import { holdings } from "@/lib/record-insights";
-import { itemEntry } from "@/lib/record-kinds";
+import { cardSummary, itemEntry, itemNotes } from "@/lib/record-kinds";
 import { apiDocument, apiManuscript, apiObject } from "@/test/item-fixtures";
 
 const ITEMS = ["objects", "manuscripts", "documents"] as const;
@@ -104,5 +104,44 @@ describe("the three item kinds", () => {
     expect(record.licence).toBeUndefined();
     const [entity] = recordJsonLd(record, "https://example.org") as Record<string, unknown>[];
     expect(entity.license).toBe("https://creativecommons.org/licenses/by/4.0/");
+  });
+});
+
+describe("an item's notes", () => {
+  const facts = [{ label: "Material", value: "Palm leaf" }];
+
+  it("drops a line that only repeats a fact", () => {
+    expect(itemNotes("Colophon: iti\n\nMaterial, as catalogued: palm-leaf", facts)).toBe("Colophon: iti");
+  });
+
+  it("keeps a line that says more", () => {
+    const note = "Material, as catalogued: Nepali palm leaf";
+    expect(itemNotes(note, facts)).toBe(note);
+  });
+});
+
+describe("an identifier under a scheme that is a phrase", () => {
+  it("reads number first, and labels the shelf with the number alone", () => {
+    const entry = itemEntry("documents", {
+      facts: [
+        { label: "Identifier scheme", value: "Number printed in the source" },
+        { label: "Identifier", value: "X_1" },
+      ],
+    });
+    expect(entry.facts[0].value).toBe("X_1 (number printed in the source)");
+    expect(entry.reference).toBe("X_1");
+  });
+});
+
+describe("cardSummary", () => {
+  const note = "Place, as given by the museum: Nepal\n\nDate given by the museum: 1960 to 1969";
+
+  it("leaves field lines off the card of an item or guthi, keeping prose", () => {
+    expect(cardSummary("objects", note)).toBe("");
+    expect(cardSummary("guthis", "Place: Kirtipur\n\nSome access is restricted.")).toBe("Some access is restricted.");
+  });
+
+  it("does not touch other categories", () => {
+    expect(cardSummary("monuments", note)).toBe(note);
   });
 });

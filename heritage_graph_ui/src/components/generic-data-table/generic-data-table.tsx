@@ -787,7 +787,7 @@ export function GenericDataTable<TData>({
           className="w-full flex-col justify-start gap-6"
         >
           <div className="flex items-center justify-between px-4 lg:px-6">
-            <TabsList className="**:data-[slot=badge]:bg-muted-foreground/30 hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:px-1 @4xl/main:flex flex-wrap h-auto min-h-9">
+            <TabsList className="**:data-[slot=badge]:bg-muted-foreground/30 hidden **:data-[slot=badge]:h-5 **:data-[slot=badge]:min-w-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:px-1 @4xl/main:flex flex-wrap h-auto min-h-9">
               {resolvedTabs.map((tab) => {
                 const n = tabBadge(tab);
                 return (

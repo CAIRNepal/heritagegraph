@@ -303,6 +303,19 @@
   }
 }
 
+/* Jost, at least in the subset next/font serves, draws the macron after its vowel instead of over
+   it (Nīlatantra). Catalogued items are full of them, so those vowels come from a local face there,
+   as on the public site; every other character stays in Jost. */
+@font-face {
+  font-family: "HG Macron Vowels";
+  src: local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Roboto");
+  unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B, U+0304;
+}
+.hg-iast,
+.hg-iast .font-sans {
+  font-family: "HG Macron Vowels", var(--font-jost), var(--font-devanagari), system-ui, sans-serif;
+}
+
 /*
  * Nepali typography. Inter and Newsreader have no Devanagari coverage, so
  * ne.json strings fell back to an arbitrary system face. Rebinding the two

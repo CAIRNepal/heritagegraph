@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import { Labelled } from "@/app/explore/explore-labels";
-import { activeFilters, filterValueLabel } from "@/components/explore/ExploreFilters";
+import { activeFilters, filterValueLabel, withFilter } from "@/components/explore/ExploreFilters";
 import { FILTER_ICON } from "@/components/explore/filter-labels";
 import { HgIcon } from "@/components/hg-icon";
 import { T } from "@/components/T";
@@ -25,7 +25,7 @@ export function FilterChips({ params, result }: FilterChipsProps) {
         return (
           <li key={key} className="max-w-full">
             <Link
-              href={buildExploreHref({ ...params, [key]: undefined, page: 1, bbox: undefined })}
+              href={buildExploreHref(withFilter(params, key, undefined))}
               className="flex min-h-11 items-center gap-2 border border-outline bg-surface-low px-3 py-1 text-sm hover:border-foreground lg:min-h-9"
             >
               <HgIcon name={FILTER_ICON[key]} size={16} className="shrink-0 text-primary" />

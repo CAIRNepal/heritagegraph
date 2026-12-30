@@ -25,7 +25,11 @@
         "has_image": "Only records with a credited image.",
         "sort": "Default name. recent is newest first, across categories.",
         "page": "1-based page.",
-        "page_size": "Default 24, maximum 60. Pages deeper than 600 results return 400: narrow the search."
+        "page_size": "Default 24, maximum 60. Where several record kinds are merged, pages deeper than 600 results return 400: narrow the search or use cursor.",
+        "cursor": "Walks any list by name: send *, then each answer's next_cursor until it is null. page is then ignored.",
+        "manuscriptFilters": "With category=manuscripts only; any other category answers 400.",
+        "objectFilters": "With category=objects only.",
+        "documentFilters": "With category=documents only."
       },
       "notes": "counts reflect the current q and has_image across all categories. id is the Wikidata QID when the record has one, else its local reference; ref is always the local reference."
     },

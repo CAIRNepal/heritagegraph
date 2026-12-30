@@ -12,6 +12,7 @@ Browser ──► Landing (Next.js server) ──► Backend  /api/v1/cidoc/publ
 ```
 
 - **Pages** (`/`, `/heritage/<id>`, `/explore`) are rendered on the server. Backend reads are cached for `CATALOG_REVALIDATE_SECONDS` (default 300). To drop it at once, see [Urgent takedown](DOKPLOY.md#urgent-takedown).
+- **Sitemap** (`/sitemap.xml`) lists every record from `GET /cidoc/public/record-ids/`, following its cursor. Above 50,000 addresses it is an index of `/sitemaps/<n>.xml` parts. A backend without that endpoint gives the first 600 records of each category (`src/lib/sitemap.ts`).
 - **Search suggestions and "recently viewed"** are fetched by the browser from the landing site's own route handlers (`/api/suggest`, `/api/cards`), which call the backend. The browser never needs the backend URL for these.
 - **The chat widget** is the one exception: it calls the assistant API directly from the browser, so `NEXT_PUBLIC_API_URL` must be reachable by visitors and the backend's `CORS_ALLOWED_ORIGINS` must include the landing origin.
 
@@ -105,7 +106,7 @@ Only published records that already have a Wikidata item are matched, through DB
 7. **Only TLS images are surfaced**; an `http://` media URL is dropped by the backend.
 8. **The Monuments category merges two tables** (`ArchitecturalStructure` and `Monument`), which is why local references carry the kind.
 9. **Stale browser data.** "Saved" and "Recently viewed" live in `localStorage`. Entries from before the move to Wikidata ids are silently ignored.
-10. **The sitemap** is generated on demand and cached for a day; it walks the catalog (60 per request) and returns a partial sitemap, not a 500, if the backend is down.
+10. **The sitemap** is generated on demand and cached for a day; it follows the record-id cursor (or walks the catalog on an older backend) and returns a partial sitemap, not a 500, if the backend is down.
 
 ## Local development
 
