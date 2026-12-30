@@ -49,10 +49,8 @@ def _is_broad(pk: int) -> bool:
     the top. Sharing one says nothing about two records.
     """
     ct = cat._content_type(Location)
-    claims = rel._assertions().filter(
-        content_type=ct,
-        object_content_type=ct,
-        asserted_property="relationship.located_in",
+    claims = rel._assertions(["relationship.located_in"]).filter(
+        content_type=ct, object_content_type=ct
     )
     live = cat._live_rows(Location).values("pk")
     if not claims.filter(object_object_id=pk, object_id__in=live).exists():
@@ -101,9 +99,8 @@ def _published_among(records_by_type: dict) -> int:
 
 def _stating_a_tradition() -> int:
     """How many public records state a tradition."""
-    claims = rel._assertions().filter(
-        asserted_property="relationship.has_religious_tradition",
-        object_content_type=cat._content_type(cat.KIND_BY_KEY["tradition"].model),
+    claims = rel._assertions(["relationship.has_religious_tradition"]).filter(
+        object_content_type=cat._content_type(cat.KIND_BY_KEY["tradition"].model)
     )
     claims = claims.exclude(confidence__in=WEAK)
     return sum(

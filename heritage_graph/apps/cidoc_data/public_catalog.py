@@ -37,6 +37,7 @@ from apps.cidoc_data.names import NormName, norm_name
 from apps.cidoc_data.publication_policy import (
     TEST_ASSERTION_CONTRIBUTORS,
     is_curated_assertion,
+    is_withheld_property,
     withheld_property_q,
 )
 from apps.cidoc_data.structure_types import type_label
@@ -1088,18 +1089,59 @@ def _marks_attribution(assertion: Any) -> bool:
     return _text(assertion.crminf_conclusion).lower() in ATTRIBUTION_CODES
 
 
-def relation_assertions():
-    """Assertions that may show as a relation, before the ends are checked."""
+#: From this many claims on a record, its reads put the withheld rule to each
+#: property name in use instead of to each row. Below it, the rows are cheaper.
+MANY_CLAIMS = 500
+
+
+def _accepted_relationships():
+    return HeritageAssertion.objects.filter(
+        reconciliation_status="accepted",
+        asserted_property__startswith="relationship.",
+        object_content_type__isnull=False,
+    )
+
+
+def properties_in_use():
+    """Every relationship property an accepted claim uses."""
+    return list(
+        _accepted_relationships()
+        .order_by()
+        .values_list("asserted_property", flat=True)
+        .distinct()
+    )
+
+
+def properties_if_many(model: type, pks: Iterable[int]) -> list[str] | None:
+    """``properties_in_use`` when the records have many claims, else ``None``."""
+    ct = _content_type(model)
+    claims = HeritageAssertion.objects.filter(
+        Q(content_type=ct, object_id__in=pks)
+        | Q(object_content_type=ct, object_object_id__in=pks)
+    )
+    many = claims.order_by()[:MANY_CLAIMS].count() == MANY_CLAIMS
+    return properties_in_use() if many else None
+
+
+def relation_assertions(among: Iterable[str] | None = None):
+    """Assertions that may show as a relation, before the ends are checked.
+
+    ``among`` is the property names the caller reads, for reads of many rows.
+    The withheld rule is then put to each name, not to each row, and the query
+    takes only the names that passed: one not in ``among``, such as a property
+    first used after the names were read, is left out.
+    """
     # An uncorrelated subquery: ``exclude(superseded_by__...)`` is planned as one
     # lookup per row, which is quadratic for a record with thousands of links.
     superseded = HeritageAssertion.objects.filter(
         reconciliation_status="accepted", supersedes__isnull=False
     ).values("supersedes_id")
-    return HeritageAssertion.objects.filter(
-        reconciliation_status="accepted",
-        asserted_property__startswith="relationship.",
-        object_content_type__isnull=False,
-    ).exclude(pk__in=superseded).exclude(withheld_property_q())
+    shown = _accepted_relationships().exclude(pk__in=superseded)
+    if among is None:
+        return shown.exclude(withheld_property_q())
+    return shown.filter(
+        asserted_property__in=[p for p in among if not is_withheld_property(p)]
+    )
 
 
 @dataclass(frozen=True)
@@ -1278,7 +1320,7 @@ def relation_links(kind: Kind, obj: Any, *, care_free: bool = False) -> list[_Li
     queries. ``care_free`` leaves out related records that carry care labels.
     """
     ct = _content_type(kind.model)
-    base = relation_assertions().exclude(
+    base = relation_assertions(properties_if_many(kind.model, [obj.pk])).exclude(
         contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
     )
     links: list[_Link] = []
@@ -1396,9 +1438,9 @@ def _linked_counts(links: list[_Link]) -> dict[tuple[str, type, int], int]:
     for link in links:
         if link.direction == "out" and link.predicate in RANKED_PREDICATES:
             wanted.setdefault((link.predicate, link.model), set()).add(link.pk)
-    base = relation_assertions().exclude(
-        contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
-    )
+    base = relation_assertions(
+        [f"relationship.{predicate}" for predicate, _model in wanted]
+    ).exclude(contributed_by__in=TEST_ASSERTION_CONTRIBUTORS)
     counts: dict[tuple[str, type, int], int] = {}
     for (predicate, model), pks in wanted.items():
         rows = base.filter(
@@ -1677,7 +1719,7 @@ def events_for(kind: Kind, obj: Any) -> tuple[list[dict[str, Any]], int]:
     and carry no care labels.
     """
     ct = _content_type(kind.model)
-    base = relation_assertions().exclude(
+    base = relation_assertions(properties_if_many(kind.model, [obj.pk])).exclude(
         contributed_by__in=TEST_ASSERTION_CONTRIBUTORS
     )
     types = {_content_type(e.model).pk: e for e in EVENT_TYPES}

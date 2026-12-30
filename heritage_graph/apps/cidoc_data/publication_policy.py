@@ -99,11 +99,12 @@ WITHHELD_SLOTS = frozenset(
     }
 )
 
-# Any spelling: snake or camel case, bare, prefixed, or a full IRI.
+# Any spelling: snake or camel case, bare, prefixed, or a full IRI. White space
+# around it changes nothing, in the database as in Python.
 _WITHHELD_PATTERN = (
-    r"(^|[.:/#])("
+    r"(^\s*|[.:/#])("
     + "|".join("[_-]?".join(slot.split("_")) for slot in sorted(WITHHELD_SLOTS))
-    + r")$"
+    + r")\s*$"
 )
 _WITHHELD_RE = re.compile(_WITHHELD_PATTERN, re.IGNORECASE)
 
