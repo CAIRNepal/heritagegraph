@@ -39,7 +39,7 @@ Any error rolls back and gives `IMPORT_FAILED`. The response is still HTTP 200, 
 
 ### Large files are imported in the background
 
-A file of at least `DATASET_BACKGROUND_VALIDATION_MIN_BYTES` (production: 2 MB) is not imported inside the request. Approve answers at once with status `APPROVED`, and the `datasetvalidator` service (`manage.py validate_submissions --loop`) imports approved files, oldest first. Reload the page, or run `hg submission view <id>`, until the status is `IMPORTED` or `IMPORT_FAILED`. Each attempt is recorded in the history; after `DATASET_BACKGROUND_MAX_ATTEMPTS` (default 3) attempts that never finished, the status becomes `IMPORT_FAILED`. With the graph projection on, the records can appear in `graph/public` and in search shortly after the status reads `IMPORTED`. If it stays `APPROVED`, check that the service is running.
+A file of at least `DATASET_BACKGROUND_VALIDATION_MIN_BYTES` (production: 100 KB) is not imported inside the request. Approve answers at once with status `APPROVED`, and the `datasetvalidator` service (`manage.py validate_submissions --loop`) imports approved files, oldest first. Reload the page, or run `hg submission view <id>`, until the status is `IMPORTED` or `IMPORT_FAILED`. Each attempt is recorded in the history; after `DATASET_BACKGROUND_MAX_ATTEMPTS` (default 3) attempts that never finished, the status becomes `IMPORT_FAILED`. With the graph projection on, the records can appear in `graph/public` and in search shortly after the status reads `IMPORTED`. If it stays `APPROVED`, check that the service is running.
 
 ## Reject
 
