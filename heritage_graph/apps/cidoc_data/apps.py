@@ -9,3 +9,7 @@ class CidocDataConfig(AppConfig):
         from apps.cidoc_data import rdf_signals
 
         rdf_signals.connect_signals()
+
+        from apps.cidoc_data import catalog_collections
+
+        catalog_collections.connect_signals()

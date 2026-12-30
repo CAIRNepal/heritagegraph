@@ -733,6 +733,7 @@ ROUTE_COVERAGE.update(
         "public_record_relations": "PublicCatalogLeakTest",
         "public_record_related": "PublicCatalogLeakTest",
         "public_suggest": "PublicCatalogLeakTest",
+        "public_record_ids": "PublicCatalogLeakTest",
         "dbpedia_candidates": "exempt: curators only (test_dbpedia: anonymous and ordinary user are refused)",
         "dbpedia_link": "exempt: write; curators only (test_dbpedia)",
         "AssistSuggestFieldView": "exempt: write-side authoring assist",
@@ -852,6 +853,14 @@ class PublicCatalogLeakTest(AccessLayerFixture):
             for t in HIDDEN_TIERS:
                 resp = client.get(url, {"deity": f"hg-deity-{self.hidden_deity[t].pk}"})
                 self.assertEqual(resp.status_code, 400, f"{who} {t}")
+
+    def test_the_id_list_names_no_hidden_row(self):
+        for who, client in self.strangers().items():
+            body = client.get(f"{API}/public/record-ids/", {"category": "deities"}).json()
+            listed = {row["id"] for row in body["ids"]}
+            self.assertIn(f"hg-deity-{self.hub.pk}", listed, who)
+            for t in HIDDEN_TIERS:
+                self.assertNotIn(f"hg-deity-{self.hidden_deity[t].pk}", listed, f"{who} {t}")
 
     def test_suggest_is_clean_and_never_offers_hidden_rows(self):
         for who, client in self.strangers().items():

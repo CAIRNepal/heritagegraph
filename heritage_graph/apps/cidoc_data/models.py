@@ -2265,3 +2265,30 @@ class PromotionAudit(models.Model):
 
     def __str__(self):
         return f"{self.actor}: {self.domain} {self.old_tier}->{self.new_tier}"
+
+
+class CatalogFacetValue(models.Model):
+    """One value of one explore filter of a collection record.
+
+    A column may hold several values ("Newar; Sanskrit"), which no index can
+    search. Kept in step by ``catalog_collections``; holds nothing of its own.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(max_length=16)
+    object_id = models.PositiveBigIntegerField()
+    facet = models.CharField(max_length=32)
+    value = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "cidoc_catalog_facet_value"
+        ordering = ["kind", "facet", "value", "object_id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "facet", "value", "object_id"],
+                name="cidoc_facet_value_unique",
+            )
+        ]
+        indexes = [models.Index(fields=["kind", "object_id"], name="cidoc_facet_record")]

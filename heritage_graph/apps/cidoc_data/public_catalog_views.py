@@ -6,7 +6,13 @@ import hashlib
 import json
 import re
 
-from apps.cidoc_data import catalog_map, catalog_related, catalog_relations
+from apps.cidoc_data import (
+    catalog_collections,
+    catalog_listing,
+    catalog_map,
+    catalog_related,
+    catalog_relations,
+)
 from apps.cidoc_data import public_catalog as cat
 from apps.heritage_data.throttles import (
     AnonOrTrustedServerRateThrottle,
@@ -104,6 +110,11 @@ def _order(qs, sort: str):
         OpenApiParameter("facets", bool, description="Include facet counts for the current search."),
         OpenApiParameter("country", str, description="Only records of this country (ISO 3166-1 alpha-2, e.g. NP, TR)."),
         OpenApiParameter("sort", str, description="name (default; names not starting with a letter come last) or recent."),
+        OpenApiParameter("cursor", str, description="Instead of page: the records after the last answer, by name. Start with *; follow next_cursor until it is null."),
+        *[
+            OpenApiParameter(p, str, description="Collection filter; needs its category (objects, manuscripts or documents).")
+            for p in catalog_collections.PARAMS
+        ],
         OpenApiParameter("page", int),
         OpenApiParameter("page_size", int, description=f"Default {DEFAULT_PAGE_SIZE}, maximum {MAX_PAGE_SIZE}."),
     ],
@@ -150,8 +161,12 @@ def public_records(request):
         return Response({"error": "page and page_size must be integers."}, status=400)
     page = max(1, page)
     size = min(max(1, size), MAX_PAGE_SIZE)
-    if page * size > MAX_WINDOW:
-        return Response({"error": "Page is too deep; narrow the search."}, status=400)
+    cursor = request.GET.get("cursor")
+    if cursor is not None and sort != "name":
+        return Response({"error": "cursor lists records by name only."}, status=400)
+    fields, problem = catalog_collections.read(request, category)
+    if problem:
+        return Response({"error": problem}, status=400)
 
     chosen: dict[str, int] = {}
     applied: dict[str, dict[str, str]] = {}
@@ -189,7 +204,7 @@ def public_records(request):
 
     def left_out(without: str) -> str:
         """``without``, or "" when that filter is not in use anyway."""
-        in_use = {"place": place, "type": type_, "period": period, **matches}
+        in_use = {"place": place, "type": type_, "period": period, **matches, **fields}
         return without if in_use.get(without) else ""
 
     def queryset(kind, with_country=True, without=""):
@@ -226,7 +241,7 @@ def public_records(request):
         for param, matched in matches.items():
             if param != without:
                 qs = qs.filter(catalog_relations.filter_q(kind, matched))
-        return qs
+        return catalog_collections.apply(kind, qs, category, fields, without)
 
     def by_country(kind, without="") -> dict[str, int]:
         """Matches per country code, ignoring the country filter: one query
@@ -268,12 +283,22 @@ def public_records(request):
     total = sum(count(k) for k in kinds)
     window = page * size
 
+    # Past the window only a list of one kind is served by number: the database
+    # cuts the page itself, so no earlier row is read into memory.
+    deep = cursor is None and window > MAX_WINDOW
+    holding = [k for k in kinds if count(k)] if deep else []
+    if deep and (len(holding) != 1 or window - size >= total):
+        return Response(
+            {"error": "Page is too deep; narrow the search or use cursor."}, status=400
+        )
+
     keyed: list[tuple] = []
     sources = 0
-    for kind in kinds:
+    for kind in kinds if cursor is None else ():
         if not count(kind):
             continue
-        objs = list(_order(queryset(kind), sort)[:window])
+        start = window - size if deep else 0
+        objs = list(_order(queryset(kind), sort)[start:window])
         sources += bool(objs)
         for obj, row in zip(objs, cat.cards(kind, objs)):
             # "recent" merges kinds by when each record was created; ids are
@@ -289,7 +314,15 @@ def public_records(request):
     if sources > 1:
         keyed.sort(key=lambda kr: kr[0])
     rows = [row for _, row in keyed]
-    results = rows[(page - 1) * size : window]
+    results = rows if deep else rows[(page - 1) * size : window]
+    next_cursor = None
+    if cursor is not None:
+        try:
+            results, next_cursor = catalog_listing.page_after(
+                [k for k in kinds if count(k)], queryset, _order, _name_key, cursor, size
+            )
+        except catalog_listing.BadCursor:
+            return Response({"error": "Invalid cursor."}, status=400)
 
     payload = {
         "q": q,
@@ -306,16 +339,19 @@ def public_records(request):
         "total_pages": max(1, -(-total // size)),
         "results": results,
     }
+    if cursor is not None:
+        payload["next_cursor"] = next_cursor
     if applied:
         payload["applied"] = applied
     # Everything that decides which records match, and nothing that only moves the map.
     filters = [category, q, has_image, place, type_, period, country, sorted(chosen.items())]
+    filters.append(sorted(fields.items()))
     if want_facets:
         # Additive: only present when asked for, so existing clients see no change.
         def index_rows(without: str):
             """The index rows of the results with one filter left out."""
             narrow = {"place": place, "type_": type_, "period": period}
-            if not (q or chosen or has_image or country):
+            if not (q or chosen or fields or has_image or country):
                 narrow.pop("type_" if without == "type" else without, None)
                 return search_services.index_rows(
                     tuple(k.key for k in kinds), **narrow
@@ -358,6 +394,7 @@ def public_records(request):
             lambda: {
                 **search_services.catalog_facets(index_rows),
                 "related": related(),
+                **catalog_collections.facets(category, kinds, queryset),
             },
         )
     if want_map:

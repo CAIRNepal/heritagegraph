@@ -9,6 +9,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .dbpedia_views import dbpedia_candidates, dbpedia_link
+from .catalog_listing import public_record_ids
 from .public_catalog_views import (
     public_record,
     public_record_related,
@@ -148,6 +149,7 @@ urlpatterns = [
     path("featured/", public_featured, name="public-featured"),
     path("related/", related_entities, name="related-entities"),
     path("public/records/", public_records, name="public-records"),
+    path("public/record-ids/", public_record_ids, name="public-record-ids"),
     path("public/suggest/", public_suggest, name="public-suggest"),
     path("public/records/<str:ref>/", public_record, name="public-record"),
     path("dbpedia/candidates/", dbpedia_candidates, name="dbpedia-candidates"),
