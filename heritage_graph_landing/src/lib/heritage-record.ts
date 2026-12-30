@@ -166,6 +166,15 @@ export interface DataLicence {
   url?: string;
 }
 
+/** What another dataset states about a record. It carries that dataset's licence, not the record's. */
+export interface AlsoStated {
+  source: string;
+  institution?: string;
+  licence: DataLicence;
+  citation?: string;
+  facts: (LabelledValue & { url?: string })[];
+}
+
 /** One paragraph and the language it is written in (absent when not stated). */
 export interface TaggedText {
   text: string;
@@ -337,6 +346,7 @@ export interface HeritageRecord extends RecordCard {
   coordinates?: { lat: number; lng: number };
   /** Evidence trail: who says this, in what words. */
   citations: SourceCitation[];
+  alsoStated?: AlsoStated[];
   /** Per-field provenance, e.g. "Names and labels: Wikidata Q123, retrieved ...". */
   fieldProvenance?: FieldProvenance[];
   /** Licence statement for the record's data. */

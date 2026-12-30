@@ -1,6 +1,7 @@
-import type { ApiCard, ApiImage, ApiRecord, ApiRelatedRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
+import type { ApiAlsoStated, ApiCard, ApiImage, ApiRecord, ApiRelatedRecord, ApiRelation, ApiVersion } from "@/lib/catalog-api";
 import { PUBLIC_API_URL } from "@/lib/config";
 import {
+  type AlsoStated,
   isHeritageCategory,
   LOCATION_PREDICATES,
   type ConnectedPerson,
@@ -19,7 +20,7 @@ import {
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/heritage-record";
-import { ITEM_CATEGORIES, cardSummary, itemEntry, itemNotes, webAddress } from "@/lib/record-kinds";
+import { ITEM_CATEGORIES, cardSummary, guthiNotes, itemEntry, itemNotes, webAddress } from "@/lib/record-kinds";
 import type { RelatedRecord } from "@/lib/record-source";
 
 /**
@@ -258,6 +259,16 @@ export function toVersion(v: ApiVersion): RecordVersion {
   return { number: v.number, publishedAt: v.published_at, summary: v.summary, photoCount: v.photo_count };
 }
 
+function toAlsoStated(a: ApiAlsoStated): AlsoStated {
+  return {
+    source: a.source,
+    institution: a.institution || undefined,
+    licence: { name: a.licence, url: webAddress(a.licence_url) },
+    citation: a.citation || undefined,
+    facts: a.facts.map((f) => ({ label: f.label, value: f.value, url: webAddress(f.value) })),
+  };
+}
+
 export function toRecord(api: ApiRecord): HeritageRecord {
   const card = toCard(api);
   const relations = api.relations.filter((r) => r.target.name).map(toRelation);
@@ -275,14 +286,17 @@ export function toRecord(api: ApiRecord): HeritageRecord {
       fact(api.facts, "Created") ||
       fact(api.facts, "Began");
   const notes = (text: string) => (item ? itemNotes(text, api.facts) : text);
-  const paragraphs = api.paragraphs.map(notes).filter(Boolean);
+  const guthi = card.category === "guthis" ? guthiNotes(api.paragraphs) : undefined;
+  const paragraphs = guthi ? guthi.prose : api.paragraphs.map(notes).filter(Boolean);
   const [lead, ...more] = paragraphs;
   const place =
     card.location ||
     relations.find((r) => r.direction === "out" && LOCATION_PREDICATES.has(r.predicate))?.target.name ||
     "";
 
-  const catalogue: LabelledValue[] = item ? item.facts : [...api.facts];
+  // A fact the record already states (its place, say) is not repeated from the notes.
+  const fromNotes = (guthi?.facts ?? []).filter((n) => !api.facts.some((f) => f.value === n.value));
+  const catalogue: LabelledValue[] = item ? item.facts : [...api.facts, ...fromNotes];
 
   const linked = relations.flatMap((r) => (r.target.slug ? [r.target.slug] : []));
 
@@ -292,7 +306,9 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     byLanguage: Object.fromEntries(
       Object.entries(api.paragraphs_by_language ?? {}).map(([lang, ps]) => [
         lang,
-        ps.map((p) => ({ text: notes(p.text), lang: p.lang || undefined })).filter((p) => p.text),
+        ps
+          .map((p) => ({ text: guthi ? guthiNotes([p.text]).prose.join("") : notes(p.text), lang: p.lang || undefined }))
+          .filter((p) => p.text),
       ]),
     ),
   };
@@ -330,6 +346,7 @@ export function toRecord(api: ApiRecord): HeritageRecord {
     dataLicence: api.license || undefined,
     licence: api.licence?.name ? { name: api.licence.name, url: webAddress(api.licence.url) } : undefined,
     item,
+    alsoStated: (api.also_stated ?? []).map(toAlsoStated),
     updatedAt: api.updated_at ?? undefined,
     transliteration: "",
     tagline: [card.type, place].filter(Boolean).join(" · "),

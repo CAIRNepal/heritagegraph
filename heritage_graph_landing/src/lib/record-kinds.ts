@@ -18,6 +18,7 @@ export const ITEM_CATEGORIES: ReadonlySet<HeritageCategory> = new Set<HeritageCa
 ]);
 
 export type ItemKey =
+  | "aka"
   | "type"
   | "date"
   | "dateText"
@@ -42,6 +43,7 @@ export type ItemKey =
 
 /** Fact labels, lower case, by what they state. */
 const LABELS: Record<string, ItemKey> = {
+  "also known as": "aka",
   "type": "type",
   // For objects and manuscripts "Date" is the source's words and "Years" the normalised date;
   // a document has only its "Date".
@@ -90,13 +92,13 @@ export interface ItemEntry {
 /** Which facts come first; the rest keep their order after these. */
 const ORDER: Partial<Record<HeritageCategory, ItemKey[]>> = {
   manuscripts: [
-    "date", "dateText", "script", "language", "material", "extent", "dimensions",
+    "aka", "date", "dateText", "script", "language", "material", "extent", "dimensions",
     "subject", "author", "completeness", "keeper", "reference",
   ],
   objects: [
-    "type", "date", "dateText", "material", "technique", "dimensions", "keeper", "reference", "location",
+    "aka", "type", "date", "dateText", "material", "technique", "dimensions", "keeper", "reference", "location",
   ],
-  documents: ["type", "author", "date", "dateText", "publisher", "language", "identifier", "access"],
+  documents: ["aka", "type", "author", "date", "dateText", "publisher", "language", "identifier", "access"],
 };
 
 /** A year with unknown digits in words: "17XX" is the 1700s, "171X" the 1710s. */
@@ -126,6 +128,36 @@ export function itemNotes(text: string, facts: LabelledValue[]): string {
     .join("\n\n");
 }
 
+/** A note line that states one field: "Duties: Festivals and worship". */
+const FIELD_LINE = /^(\p{Lu}[^:.\n]{2,80}): (.+)$/u;
+
+/** Said on the record itself; on a card it repeats down the whole list and tells the records apart no better. */
+const BOOK_LICENCE = /\s*The licence stated is that of the book[^.…]*[.…]?/g;
+
+/**
+ * A guthi's notes state its duties, community and standing as "Field: value" lines. They are
+ * read as facts; what is left is its prose.
+ */
+export function guthiNotes(paragraphs: string[]): { prose: string[]; facts: LabelledValue[] } {
+  const stated = new Map<string, string[]>();
+  const prose = paragraphs
+    .map((paragraph) =>
+      paragraph
+        .split(/\n+/)
+        .filter((line) => {
+          const field = FIELD_LINE.exec(line.trim());
+          if (!field) return true;
+          const values = stated.get(field[1]) ?? [];
+          if (!values.includes(field[2])) stated.set(field[1], [...values, field[2]]);
+          return false;
+        })
+        .join("\n")
+        .trim(),
+    )
+    .filter(Boolean);
+  return { prose, facts: [...stated].map(([label, values]) => ({ label, value: values.join("; ") })) };
+}
+
 /**
  * A card's preview of an item or guthi. Their notes are often "Field: value" lines,
  * which run together in two clamped lines, so only the prose among them is shown.
@@ -134,8 +166,9 @@ export function cardSummary(category: HeritageCategory, text: string): string {
   if (category !== "guthis" && !ITEM_CATEGORIES.has(category)) return text;
   return text
     .split(/\n+/)
-    .filter((line) => !/^\p{Lu}[^:.\n]{2,80}: /u.test(line.trim()))
+    .filter((line) => !FIELD_LINE.test(line.trim()))
     .join(" ")
+    .replace(BOOK_LICENCE, "")
     .trim();
 }
 

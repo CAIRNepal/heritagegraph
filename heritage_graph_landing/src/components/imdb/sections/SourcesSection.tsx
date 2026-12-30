@@ -2,6 +2,7 @@
 
 import { ArchiveX, BookMarked, ExternalLink, ScrollText } from "lucide-react";
 
+import { AlsoStatedList } from "@/components/imdb/sections/AlsoStatedList";
 import { HolderLink } from "@/components/imdb/HolderLink";
 import { RecordLicence } from "@/components/imdb/RecordLicence";
 import type { FieldProvenance, HeritageRecord, SourceCitation } from "@/lib/heritage-record";
@@ -156,6 +157,8 @@ export function SourcesSection({ record }: SourcesSectionProps) {
           </div>
         )}
       </dl>
+
+      {record.alsoStated && record.alsoStated.length > 0 && <AlsoStatedList statements={record.alsoStated} />}
     </div>
   );
 }

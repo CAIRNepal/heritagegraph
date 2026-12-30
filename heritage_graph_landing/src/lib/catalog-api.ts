@@ -171,6 +171,16 @@ export interface ApiEvent {
   source_citation: string;
 }
 
+/** What another dataset states about a record, under that dataset's own licence. */
+export interface ApiAlsoStated {
+  source: string;
+  institution: string;
+  licence: string;
+  licence_url: string;
+  citation: string;
+  facts: { label: string; value: string }[];
+}
+
 export interface ApiRecord extends ApiCard {
   labels: Record<string, string>;
   /** Published translations, `{field: {lang: text}}`. */
@@ -187,6 +197,8 @@ export interface ApiRecord extends ApiCard {
   events?: ApiEvent[];
   events_total?: number;
   sources: ApiSource[];
+  /** Absent from backends older than shared records. */
+  also_stated?: ApiAlsoStated[];
   field_provenance: Record<string, string>;
   ontology: { class_label: string; class_iri: string; crm_label: string; crm_iri: string };
   external_ids: Record<string, string>;
