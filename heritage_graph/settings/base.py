@@ -240,6 +240,10 @@ CURATOR_APP_URL = os.environ.get("CURATOR_APP_URL", "http://localhost:3000")
 # to get the trusted_server throttle scope. Empty disables it (anon rules).
 LANDING_SERVER_KEY = os.environ.get("LANDING_SERVER_KEY", "")
 
+# Catalog facet and map requests one worker process serves at once; the rest get
+# 503. Keep it below the threads per worker (apps/cidoc_data/catalog_cache.py).
+CATALOG_EXPLORE_SLOTS = int(os.environ.get("CATALOG_EXPLORE_SLOTS") or 2)
+
 # The public SPARQL proxy is a plain Django view, outside DRF throttling, so it
 # reads its own limit. Every request there can scan the whole store.
 SPARQL_THROTTLE_RATE = os.environ.get("THROTTLE_SPARQL", "20/min")

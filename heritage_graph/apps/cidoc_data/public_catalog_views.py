@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 
 from apps.cidoc_data import catalog_map, catalog_related, catalog_relations
 from apps.cidoc_data import public_catalog as cat
+from apps.cidoc_data.catalog_cache import cached, limit_explore
 from apps.heritage_data.throttles import (
     AnonOrTrustedServerRateThrottle,
     CatalogFacetThrottle,
 )
 from apps.search import services as search_services
-from apps.search import versioning
 from apps.search.dates import PERIOD_BY_KEY
-from django.core.cache import cache
 from django.db.models import Case, CharField, Count, IntegerField, Q, When
 from django.db.models.functions import Cast
 from django.views.decorators.cache import cache_control
@@ -40,21 +37,6 @@ SORTS = ("name", "recent")
 # a CDN may serve a stale one while revalidating. Records change rarely.
 _cache = cache_control(public=True, max_age=60, stale_while_revalidate=300)
 
-#: How long facets and map points are kept. An indexing or claim change
-#: moves the version in the key, so a takedown does not wait for this.
-EXPLORE_CACHE_SECONDS = 60
-
-
-def _cached(name: str, filters: list, compute):
-    digest = hashlib.md5(json.dumps(filters).encode()).hexdigest()
-    key = f"catalog:{name}:{versioning.current()}:{digest}"
-    found = cache.get(key)
-    if found is None:
-        found = compute()
-        cache.set(key, found, EXPLORE_CACHE_SECONDS)
-    return found
-
-
 def _int(request, name: str, default: int) -> int | None:
     raw = request.GET.get(name)
     if raw in (None, ""):
@@ -76,6 +58,9 @@ def _name_key(name: str) -> tuple[bool, str]:
 
 
 def _order(qs, sort: str):
+    """The "name" order has an index matching it exactly on the large tables
+    (migration 0032); change both together.
+    """
     if sort == "recent":
         return qs.order_by("-created_at", "-id")
     return qs.annotate(
@@ -113,6 +98,7 @@ def _order(qs, sort: str):
 @throttle_classes(
     [AnonOrTrustedServerRateThrottle, UserRateThrottle, CatalogFacetThrottle]
 )
+@limit_explore
 @_cache
 def public_records(request):
     category = (request.GET.get("category") or "").strip()
@@ -207,7 +193,7 @@ def public_records(request):
             # Built once per kind: the search index lookup behind it is not free.
             if kind.key not in conditions:
                 conditions[kind.key] = cat.search_q(kind, q)
-            qs = qs.filter(conditions[kind.key]).distinct()
+            qs = qs.filter(conditions[kind.key])
         narrow = tuple(
             "" if without == name else value
             for name, value in (("place", place), ("type", type_), ("period", period))
@@ -233,12 +219,29 @@ def public_records(request):
         that every count of the response is read from."""
         key = (kind.key, left_out(without))
         if key not in tallies:
-            tallies[key] = dict(
-                queryset(kind, with_country=False, without=without)
-                .values_list("country")
-                .annotate(n=Count("pk", distinct=True))
-                .order_by()
-            )
+            # No join can repeat a row (see ``test_catalog_speed``), so a plain
+            # count, which the covering index answers on its own.
+            def tally() -> dict[str, int]:
+                return dict(
+                    queryset(kind, with_country=False, without=without)
+                    .values_list("country")
+                    .annotate(n=Count("pk"))
+                    .order_by()
+                )
+
+            if want_facets or want_map:
+                # What decides the rows counted, and nothing else: the category,
+                # the country, the sort and the map view all share one count.
+                narrowing = [
+                    "" if without == name else value
+                    for name, value in (("place", place), ("type", type_), ("period", period))
+                ]
+                relations = sorted((p, pk) for p, pk in chosen.items() if p != without)
+                tallies[key] = cached(
+                    "tally", [kind.key, q, has_image, narrowing, relations], tally
+                )
+            else:
+                tallies[key] = tally()
         return tallies[key]
 
     def count(kind, without="") -> int:
@@ -352,7 +355,7 @@ def public_records(request):
                 chosen,
             )
 
-        payload["facets"] = _cached(
+        payload["facets"] = cached(
             "facets",
             filters,
             lambda: {
@@ -361,7 +364,7 @@ def public_records(request):
             },
         )
     if want_map:
-        points, not_mapped = _cached(
+        points, not_mapped = cached(
             "points",
             filters,
             lambda: catalog_map.points_for(
@@ -495,7 +498,7 @@ def public_record_related(request, ref: str):
         return Response({"error": "Record not found."}, status=404)
     kind, obj = found
     qid = cat.qids_for(kind.model, [obj.pk]).get(str(obj.pk))
-    results = _cached(
+    results = cached(
         "related",
         [kind.key, obj.pk],
         lambda: catalog_related.related_records(kind, obj),

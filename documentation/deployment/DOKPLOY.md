@@ -324,7 +324,7 @@ In order:
 
 ## Urgent takedown
 
-Unpublishing a record or disputing a claim takes it out of the API and the graph at once. The landing site keeps its own copy of catalog responses for `CATALOG_REVALIDATE_SECONDS` (300 by default), including rendered record pages, so clear it:
+Unpublishing a record or disputing a claim takes it out of the API and the graph at once. A change made with a bulk `update()`, which sends no signal, can stay in the catalog's cached counts, facets and map points for up to 60 seconds. The landing site keeps its own copy of catalog responses for `CATALOG_REVALIDATE_SECONDS` (300 by default), including rendered record pages, so clear it:
 
 ```bash
 docker compose -p <project> -f docker-compose-dokploy.yml up -d --force-recreate --no-deps landing
