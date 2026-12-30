@@ -98,6 +98,11 @@ const ORDER: Partial<Record<HeritageCategory, ItemKey[]>> = {
   documents: ["type", "author", "date", "dateText", "publisher", "language", "identifier", "access"],
 };
 
+/** A year with unknown digits in words: "17XX" is the 1700s, "171X" the 1710s. */
+function readable(date: string): string {
+  return date.replace(/\b(\d{2})XX\b/g, "$100s").replace(/\b(\d{3})X\b/g, "$10s");
+}
+
 export function webAddress(value: string | null | undefined): string | undefined {
   const v = (value ?? "").trim();
   return /^https?:\/\/[^\s]+$/i.test(v) ? v : undefined;
@@ -113,7 +118,8 @@ export function itemEntry(category: HeritageCategory, api: { facts: LabelledValu
       if (label.toLowerCase() === "date" && category !== "documents") {
         return { key: "dateText" as const, label: "Date as stated", value };
       }
-      return { key, label: label.toLowerCase() === "years" ? "Date" : label, value };
+      if (label.toLowerCase() === "years") return { key, label: "Date", value: readable(value) };
+      return { key, label, value };
     });
   const value = (key: ItemKey) => facts.find((f) => f.key === key)?.value ?? "";
   const recordUrl = webAddress(value("recordUrl"));

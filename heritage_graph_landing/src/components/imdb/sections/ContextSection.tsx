@@ -167,7 +167,7 @@ export function VisitorsAlsoExplored({ picks }: VisitorsAlsoExploredProps) {
     <SectionFrame id="also-explored" title={<T k="recordSections.context.moreToExplore" />}>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {picks.slice(0, 3).map((r) => (
-          <li key={r.slug} className="min-w-0 [overflow-wrap:anywhere] [&_[data-slot=name-tile-name]]:line-clamp-2">
+          <li key={r.slug} className="min-w-0 [overflow-wrap:anywhere] [&_[data-slot=name-tile-name]]:!line-clamp-2">
             <Link href={`/heritage/${r.slug}`} className="group block border bg-surface-low">
               <Poster name={r.name} image={r.image} category={r.category} className="aspect-video w-full" />
               <p className="p-3 font-serif leading-5 group-hover:underline">{r.name}</p>

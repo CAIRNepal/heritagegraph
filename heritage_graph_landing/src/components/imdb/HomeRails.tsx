@@ -25,7 +25,7 @@ function Rail({ titleKey, subtitleKey, items, href }: RailProps) {
           </span>
         )}
       </Link>
-      <ul className="flex snap-x gap-4 overflow-x-auto pb-3">
+      <ul className="hg-iast flex snap-x gap-4 overflow-x-auto pb-3">
         {items.map((r) => (
           <li key={r.slug} className="w-36 shrink-0 snap-start border bg-surface-low sm:w-40 md:w-48">
             <Link href={`/heritage/${r.slug}`} className="group block">

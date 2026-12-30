@@ -62,6 +62,10 @@ describe("the three item kinds", () => {
     expect(record.item!.facts.map((f) => f.label)).toEqual(["Date as stated"]);
   });
 
+  it("words an uncertain year", () => {
+    expect(itemEntry("objects", { facts: [{ label: "Years", value: "17XX to 185X" }] }).date).toBe("1700s to 1850s");
+  });
+
   it("links only to web addresses", () => {
     const page = (value: string) => itemEntry("objects", { facts: [{ label: "Record page", value }] });
     expect(page("javascript:alert(1)").recordUrl).toBeUndefined();
