@@ -155,8 +155,8 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 | Field | Value |
 |---|---|
 | `name` | submission title |
-| `source_type` | `"field_survey"` (closest of `SOURCE_CATEGORY_CHOICES`; there is no "dataset" choice) |
-| `citation` | `"<title>. <institution>. Licence: <licence name> <licence IRI>. HeritageGraph dataset submission <uuid>, SHA-256 <hash>."` |
+| `source_type` | `"web"` (Web Resource; a catalogue or museum list is not a field survey) |
+| `citation` | `"<title>. <institution>. Licence: <licence name> (<licence IRI>)."` The title loses a `(part i of n)` ending. The submission id is in `pid`; the SHA-256 is on the submission. |
 | `pid` | graph IRI `.../graph/submission/<uuid>` (`url` stays blank) |
 | `datacite_publisher` | institution (the default is `"CAIR-Nepal"`, so set it) |
 | `datacite_creator` | contributor display name |
@@ -195,7 +195,7 @@ Saving a row fires `rdf_signals.queue_entity_projection` via `transaction.on_com
 ## 11. Decisions (implemented in ticket #163, unpublish)
 
 - Created vs updated is recorded at sync time in `DatasetCreatedRow` (`submission`, `content_type`, `object_id`; migration `0002`). Deriving it from `LodExternalIdentity` was rejected: the identity only keeps the SHA-256 of the batch, which is not unique per submission (the same file can be submitted twice), and `row.source` alone cannot tell created from updated because the sync moves `source` on updates.
-- `unpublish_dataset` acts on a row only if it is in `DatasetCreatedRow` for the submission AND its `source.pid` is still this submission's graph IRI. A row a later dataset updated (its `source` moved) stays published. Submissions imported before the table existed have no tracked rows, so every row counts as "updated, leave alone"; only their graphs are dropped and their assertions withdrawn.
+- Which datasets support a row is recorded in `DatasetRowSupport` (section 13). `unpublish_dataset` removes this dataset's support. A row another dataset still supports stays, rewritten from that dataset. A row a dataset created and nothing else supports leaves the published state. A curator's own row gets back what it held before the first dataset.
 - Withdrawn rows get `status="draft"` (withheld by `is_published_for_rdf` and `published_metadata_q`; the post_save projection removes them from graph/public; never deleted, a curator can re-publish). Assertions with `contributed_by="dataset:<uuid>"` and status `accepted` become `superseded`, unless another dataset also states the link (`dataset_submission_assertion_support`), in which case the row passes to that dataset and stands. A link withdrawn before that table existed cannot be told from one a curator retired, so an upload does not restore it. Edges re-marked by an upload before this rule cannot be told apart from the dataset's own and are withdrawn with it.
 - The graph and provenance graph are dropped with `DROP SILENT GRAPH`; a store failure raises `CommandError` (non-zero exit) before any database change.
 - No audit event: the transition table has no state for this and `transition()` cannot express a same-status event. The action is written to the ops log (`logger.warning`). The submission stays `IMPORTED`.
@@ -243,4 +243,18 @@ An upload may give a guthi no `hg:guthiType`; the server removes that constraint
 
 ### Private records
 
-`KumariTenure`, `KumariSelection`, `KumariRetirement`, the Kumari event classes and every person they name are left out by `hg submit` and again by the server, from validation, the named graph and the catalog. Only a count is reported.
+A file holding a private class (`KumariTenure`, `KumariSelection`, `KumariRetirement`, the Kumari event classes) or a withheld Kumari property is refused whole, by `hg submit` and by the server (`400`, error `private_content`). No name or address is given, and nothing is stored; a file validated in the background is deleted.
+
+## 13. Records that several datasets state
+
+Code: `apps/dataset_submissions/row_support.py`.
+
+- **Publication.** Only a new row is published. An existing row that is not public (status or access tier) is left exactly as it is, with no links added. It comes back only when a submission corrects (`resubmission_of`) the withdrawn submission that unpublished it.
+- **One primary dataset.** The dataset stating the most fields, then the freest licence, then institution and title, fills the name, fields, credit and licence. Upload order does not matter between datasets. The parts of a split upload and later uploads with the same contributor, institution, licence and title are one dataset, the newer overlaying the older.
+- **Other datasets.** One under the same licence or CC0 fills only empty columns (`field_sources` says which). Everything else is in the public record's `also_stated`, with its own source and licence.
+- **Curator edits.** A column changed since the last import is kept.
+- **Import report.** `validation_report.import_report` lists `curator_kept`, `left_alone`, `restored` and `cut` (values too long for a column).
+- **Living people.** A manuscript dated 1945 or later gets no link to a person, and a person named only that way is not imported.
+- **Other names.** `skos:altLabel` fills `alternate_names` (`aliases` for people), shown as "Also known as" and searched.
+- **Notes into columns.** A guthi's `Place: ` and a festival's `Places: ` notes fill the location.
+- **Internal addresses.** A `dct:source` that is an address of the source graph becomes the imported document's title, or is left out.
