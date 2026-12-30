@@ -126,6 +126,19 @@ export function itemNotes(text: string, facts: LabelledValue[]): string {
     .join("\n\n");
 }
 
+/**
+ * A card's preview of an item or guthi. Their notes are often "Field: value" lines,
+ * which run together in two clamped lines, so only the prose among them is shown.
+ */
+export function cardSummary(category: HeritageCategory, text: string): string {
+  if (category !== "guthis" && !ITEM_CATEGORIES.has(category)) return text;
+  return text
+    .split(/\n+/)
+    .filter((line) => !/^\p{Lu}[^:.\n]{2,80}: /u.test(line.trim()))
+    .join(" ")
+    .trim();
+}
+
 export function itemEntry(category: HeritageCategory, api: { facts: LabelledValue[] }): ItemEntry {
   const facts: ItemFact[] = api.facts
     .filter((f) => f.value?.trim())

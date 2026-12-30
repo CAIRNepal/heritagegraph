@@ -19,7 +19,7 @@ import {
   type TimelineEra,
   type TimelineEvent,
 } from "@/lib/heritage-record";
-import { ITEM_CATEGORIES, itemEntry, itemNotes, webAddress } from "@/lib/record-kinds";
+import { ITEM_CATEGORIES, cardSummary, itemEntry, itemNotes, webAddress } from "@/lib/record-kinds";
 import type { RelatedRecord } from "@/lib/record-source";
 
 /**
@@ -81,7 +81,7 @@ export function toCard(api: ApiCard): RecordCard {
     labels: api.labels,
     contentLanguage: api.content_language || undefined,
     matchedLabel: api.matched_label || undefined,
-    summary: api.summary,
+    summary: cardSummary(category(api.category), api.summary),
     type: api.type ? humanize(api.type) : api.class_label,
     location: api.location,
     country: (api.country ?? "").toUpperCase(),
