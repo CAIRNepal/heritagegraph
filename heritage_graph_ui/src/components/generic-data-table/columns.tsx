@@ -31,6 +31,10 @@ import type {
   FestivalRecord,
   IconographyRecord,
   MonumentRecord,
+  BaseRecord,
+  ObjectRecord,
+  ManuscriptRecord,
+  DocumentRecord,
   DataTableConfig,
 } from './types';
 import { culturalEntityViewHref } from '@/lib/knowledge/cultural-entity-view-href';
@@ -1834,4 +1838,120 @@ export const monumentTableConfig: DataTableConfig<MonumentRecord> = {
     label: 'Add Monument',
     href: '/contribute/monument',
   },
+};
+
+// ============================================
+// OBJECT, MANUSCRIPT AND DOCUMENT COLUMNS
+// ============================================
+
+/** The three catalogued kinds share a shape: a linked title, stated fields, then review status. */
+function itemColumns<T extends BaseRecord>(
+  domain: 'object' | 'manuscript' | 'document',
+  fields: [keyof T & string, string][],
+): ColumnDef<T>[] {
+  return [
+    {
+      accessorKey: 'name',
+      header: 'Name',
+      cell: ({ row }) => (
+        <Link
+          href={`/knowledge/${domain}/view/${row.original.id}`}
+          className="font-medium text-primary [overflow-wrap:anywhere] hover:underline"
+        >
+          {row.original.name || '-'}
+        </Link>
+      ),
+      enableHiding: false,
+      enableColumnFilter: true,
+    },
+    ...fields.map(
+      ([key, header]): ColumnDef<T> => ({
+        accessorKey: key,
+        header,
+        cell: ({ row }) => <span className="text-sm">{String(row.original[key] || '-')}</span>,
+        enableColumnFilter: true,
+      }),
+    ),
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => {
+        const status = row.original.status;
+        if (!status) return '-';
+        return (
+          <Badge variant="outline" className={getStatusColor(status)}>
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
+        );
+      },
+      enableColumnFilter: true,
+    },
+  ];
+}
+
+export const objectColumns = itemColumns<ObjectRecord>('object', [
+  ['object_type', 'Type'],
+  ['date_text', 'Date'],
+  ['material', 'Material'],
+  ['keeper', 'Kept by'],
+  ['accession_number', 'Accession number'],
+]);
+
+export const manuscriptColumns = itemColumns<ManuscriptRecord>('manuscript', [
+  ['accession_number', 'Reel number'],
+  ['subject_area', 'Subject'],
+  ['script', 'Script'],
+  ['language', 'Language'],
+  ['date_text', 'Date'],
+  ['keeper', 'Kept by'],
+]);
+
+export const documentColumns = itemColumns<DocumentRecord>('document', [
+  ['document_type', 'Type'],
+  ['authors', 'Authors'],
+  ['publication_date', 'Date'],
+  ['publisher', 'Publisher'],
+  ['identifier', 'Identifier'],
+]);
+
+export const objectTableConfig: DataTableConfig<ObjectRecord> = {
+  exportName: 'object',
+  endpoint: '/cidoc/objects/',
+  columns: objectColumns,
+  dataKey: 'results',
+  viewBasePath: '/knowledge/object',
+  title: 'Objects',
+  description: 'Browse museum objects and inscriptions.',
+  showHeader: true,
+  serverPagination: true,
+  enableServerSearch: true,
+  addAction: { label: 'Add Object', href: '/contribute/object' },
+};
+
+export const manuscriptTableConfig: DataTableConfig<ManuscriptRecord> = {
+  exportName: 'manuscript',
+  endpoint: '/cidoc/manuscripts/',
+  columns: manuscriptColumns,
+  dataKey: 'results',
+  viewBasePath: '/knowledge/manuscript',
+  title: 'Manuscripts',
+  description: 'Browse catalogued manuscripts.',
+  showHeader: true,
+  serverPagination: true,
+  enableServerSearch: true,
+  addAction: { label: 'Add Manuscript', href: '/contribute/manuscript' },
+};
+
+export const documentTableConfig: DataTableConfig<DocumentRecord> = {
+  exportName: 'document',
+  endpoint: '/cidoc/documents/',
+  columns: documentColumns,
+  dataKey: 'results',
+  viewBasePath: '/knowledge/document',
+  title: 'Documents',
+  description: 'Browse references, archival records and scans.',
+  showHeader: true,
+  serverPagination: true,
+  enableServerSearch: true,
+  addAction: { label: 'Add Document', href: '/contribute/document' },
 };

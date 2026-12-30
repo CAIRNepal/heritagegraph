@@ -247,3 +247,31 @@ export interface MonumentRecord extends BaseRecord {
   existence_status?: string;
   note?: string;
 }
+
+/** Museum object or inscription (CIDOC E22). */
+export interface ObjectRecord extends BaseRecord {
+  object_type?: string;
+  date_text?: string;
+  material?: string;
+  keeper?: string;
+  accession_number?: string;
+}
+
+/** Catalogued manuscript (CIDOC E22). */
+export interface ManuscriptRecord extends BaseRecord {
+  date_text?: string;
+  script?: string;
+  language?: string;
+  subject_area?: string;
+  keeper?: string;
+  accession_number?: string;
+}
+
+/** Reference, archival record or scan (CIDOC E73). */
+export interface DocumentRecord extends BaseRecord {
+  document_type?: string;
+  authors?: string;
+  publication_date?: string;
+  publisher?: string;
+  identifier?: string;
+}

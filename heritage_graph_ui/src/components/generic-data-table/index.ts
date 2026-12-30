@@ -24,6 +24,9 @@ export {
   festivalColumns,
   iconographyColumns,
   monumentColumns,
+  objectColumns,
+  manuscriptColumns,
+  documentColumns,
   // Pre-configured table configs
   personTableConfig,
   locationTableConfig,
@@ -39,4 +42,7 @@ export {
   festivalTableConfig,
   iconographyTableConfig,
   monumentTableConfig,
+  objectTableConfig,
+  manuscriptTableConfig,
+  documentTableConfig,
 } from './columns';
