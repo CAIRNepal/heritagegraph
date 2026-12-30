@@ -50,6 +50,17 @@ function renderValue(
   return <span className="whitespace-pre-wrap">{formatted}</span>;
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** A field outside the ontology that says nothing to a reader: empty, a bare id, or the name again. */
+function saysNothing(key: string, value: unknown, name: unknown): boolean {
+  if (value === null || value === undefined || value === "") return true;
+  if (typeof value === "string") return UUID.test(value);
+  if (typeof value !== "object") return false;
+  const held = Object.values(value as object);
+  return held.length === 0 || (key === "labels" && held.every((v) => v === name));
+}
+
 type GridRow =
   | { kind: "section"; label: string; description?: string }
   | { kind: "field"; field: OntologyField; value: unknown };
@@ -128,7 +139,7 @@ export function EntityMetadataGrid({
   }
 
   const extraEntries = Object.entries(record).filter(
-    ([k, v]) => !knownKeys.has(k) && v !== null && v !== undefined && v !== "" && !k.startsWith("_"),
+    ([k, v]) => !knownKeys.has(k) && !k.startsWith("_") && !saysNothing(k, v, record.name),
   );
   if (extraEntries.length > 0) {
     rows.push({ kind: "section", label: "Additional information" });
@@ -138,7 +149,7 @@ export function EntityMetadataGrid({
         field: {
           key,
           label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-          type: "text",
+          type: typeof value === "string" && /^https?:\/\/\S+$/.test(value) ? "url" : "text",
         } as OntologyField,
         value,
       });
@@ -213,7 +224,7 @@ export function EntityMetadataGrid({
             <div key={row.field.key + String(i)} className="min-w-0 space-y-1 border-b border-border py-3">
               <dt className="label-caps text-muted-foreground">{row.field.label}</dt>
               <dd className="text-sm text-foreground tabular-figures">
-                {fromOntology ? (
+                {fromOntology || row.field.type === "url" ? (
                   renderValue(row.field, row.value, formatted)
                 ) : (
                   <span className="whitespace-pre-wrap break-words">{formatted}</span>

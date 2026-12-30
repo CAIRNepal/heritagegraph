@@ -288,6 +288,7 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
         authors={authorNames}
         date={createdAt}
         id={String(id)}
+        recordRef={`hg-${domain}-${id}`}
       />
       <Button
         size="sm"
@@ -302,8 +303,11 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
     </>
   );
 
+  // Catalogued items are titled in transliteration; see `.hg-iast`.
+  const iast = domain === "object" || domain === "manuscript" || domain === "document";
+
   return (
-    <>
+    <div className={iast ? "hg-iast contents" : "contents"}>
       <EntityViewHeader
         displayName={displayName}
         nepaliName={nepaliNameFromRecord(record)}
@@ -507,6 +511,6 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
           />
         </div>
       </div>
-    </>
+    </div>
   );
 }
