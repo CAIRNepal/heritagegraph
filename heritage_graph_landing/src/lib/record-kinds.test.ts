@@ -7,7 +7,7 @@ import { offeredCategories } from "@/lib/heritage-record";
 import { recordJsonLd } from "@/lib/json-ld";
 import { buildPageLayout } from "@/lib/page-layout";
 import { holdings } from "@/lib/record-insights";
-import { itemEntry } from "@/lib/record-kinds";
+import { itemEntry, itemNotes } from "@/lib/record-kinds";
 import { apiDocument, apiManuscript, apiObject } from "@/test/item-fixtures";
 
 const ITEMS = ["objects", "manuscripts", "documents"] as const;
@@ -104,5 +104,31 @@ describe("the three item kinds", () => {
     expect(record.licence).toBeUndefined();
     const [entity] = recordJsonLd(record, "https://example.org") as Record<string, unknown>[];
     expect(entity.license).toBe("https://creativecommons.org/licenses/by/4.0/");
+  });
+});
+
+describe("an item's notes", () => {
+  const facts = [{ label: "Material", value: "Palm leaf" }];
+
+  it("drops a line that only repeats a fact", () => {
+    expect(itemNotes("Colophon: iti\n\nMaterial, as catalogued: palm-leaf", facts)).toBe("Colophon: iti");
+  });
+
+  it("keeps a line that says more", () => {
+    const note = "Material, as catalogued: Nepali palm leaf";
+    expect(itemNotes(note, facts)).toBe(note);
+  });
+});
+
+describe("an identifier under a scheme that is a phrase", () => {
+  it("reads number first, and labels the shelf with the number alone", () => {
+    const entry = itemEntry("documents", {
+      facts: [
+        { label: "Identifier scheme", value: "Number printed in the source" },
+        { label: "Identifier", value: "X_1" },
+      ],
+    });
+    expect(entry.facts[0].value).toBe("X_1 (number printed in the source)");
+    expect(entry.reference).toBe("X_1");
   });
 });

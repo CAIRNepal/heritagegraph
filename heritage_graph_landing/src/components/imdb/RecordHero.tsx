@@ -256,7 +256,10 @@ export function RecordHero({ record, layout, versions = [] }: RecordHeroProps) {
                   {sentence}
                 </p>
               )}
-              <RecordNarrative narrative={record.narrative} part="lead" className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90" />
+              {/* A catalogue's notes run long; an item's are read under its entry. */}
+              {!item && (
+                <RecordNarrative narrative={record.narrative} part="lead" className="max-w-[46ch] font-sans text-lg leading-relaxed opacity-90" />
+              )}
             </div>
 
             {/* Hairlines between the cells come from a 1px gap over a rule-coloured ground. */}

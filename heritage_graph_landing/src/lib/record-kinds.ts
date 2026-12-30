@@ -9,6 +9,7 @@
  */
 
 import type { HeritageCategory, LabelledValue } from "@/lib/heritage-record";
+import { languageName } from "@/lib/language-name";
 
 export const ITEM_CATEGORIES: ReadonlySet<HeritageCategory> = new Set<HeritageCategory>([
   "objects",
@@ -108,6 +109,23 @@ export function webAddress(value: string | null | undefined): string | undefined
   return /^https?:\/\/[^\s]+$/i.test(v) ? v : undefined;
 }
 
+const plain = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+/**
+ * An item's notes without the lines that only repeat a fact ("Material, as catalogued: palm-leaf"
+ * beside the fact "Palm leaf"). A note that says more than the fact is kept.
+ */
+export function itemNotes(text: string, facts: LabelledValue[]): string {
+  const stated = new Set(facts.map((f) => plain(f.value)));
+  return text
+    .split(/\n{2,}/)
+    .filter((block) => {
+      const said = /^[^:\n]{3,60}: ([^\n]+)$/.exec(block.trim());
+      return !said || !stated.has(plain(said[1]));
+    })
+    .join("\n\n");
+}
+
 export function itemEntry(category: HeritageCategory, api: { facts: LabelledValue[] }): ItemEntry {
   const facts: ItemFact[] = api.facts
     .filter((f) => f.value?.trim())
@@ -119,6 +137,8 @@ export function itemEntry(category: HeritageCategory, api: { facts: LabelledValu
         return { key: "dateText" as const, label: "Date as stated", value };
       }
       if (label.toLowerCase() === "years") return { key, label: "Date", value: readable(value) };
+      // Several languages arrive as one value, "Sanskrit; mr".
+      if (key === "language") return { key, label, value: value.split("; ").map(languageName).join("; ") };
       return { key, label, value };
     });
   const value = (key: ItemKey) => facts.find((f) => f.key === key)?.value ?? "";
@@ -127,8 +147,11 @@ export function itemEntry(category: HeritageCategory, api: { facts: LabelledValu
   // "DOI" and "10.1000/x" are one fact to a reader.
   const scheme = value("identifierScheme");
   let shown = facts.filter((f) => f.key !== "recordUrl" && f.key !== "identifierScheme");
+  // A scheme that is a phrase ("Number printed in the source") follows the identifier instead.
+  const phrase = scheme.includes(" ");
   if (scheme) {
-    shown = shown.map((f) => (f.key === "identifier" ? { ...f, value: `${scheme} ${f.value}` } : f));
+    const worded = (id: string) => (phrase ? `${id} (${scheme.toLowerCase()})` : `${scheme} ${id}`);
+    shown = shown.map((f) => (f.key === "identifier" ? { ...f, value: worded(f.value) } : f));
   }
   const date = value("date");
   const dateText = value("dateText");
@@ -143,7 +166,8 @@ export function itemEntry(category: HeritageCategory, api: { facts: LabelledValu
     date,
     dateText,
     keeper: value("keeper"),
-    reference: shown.find((f) => f.key === "reference")?.value ?? shown.find((f) => f.key === "identifier")?.value ?? "",
+    reference:
+      value("reference") || (phrase ? value("identifier") : (shown.find((f) => f.key === "identifier")?.value ?? "")),
     recordUrl,
     facts: shown,
   };
