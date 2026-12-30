@@ -29,8 +29,8 @@ export async function relatedSearch(record: HeritageRecord, source: RecordSource
   try {
     const query = { [filter]: record.slug, pageSize: 1 };
     const result = await source.browse({ ...query, facets: true }).catch((e) => {
-      // Out of facet budget: keep the link, without the types.
-      if (e instanceof CatalogUnavailableError && e.status === 429) return source.browse(query);
+      // Out of facet budget, or too busy for facets: keep the link, without the types.
+      if (e instanceof CatalogUnavailableError && (e.status === 429 || e.status === 503)) return source.browse(query);
       throw e;
     });
     return result.total > 0 ? { filter, result } : undefined;
