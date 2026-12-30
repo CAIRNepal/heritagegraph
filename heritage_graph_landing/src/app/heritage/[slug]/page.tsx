@@ -68,7 +68,8 @@ export default async function HeritageRecordPage({ params }: PageProps) {
   const place = containingPlace(record);
   const [related, more, samePlace, versions, shared] = await Promise.all([
     relatedSearch(record, recordSource),
-    recordSource.list({ category: record.category, limit: 8, withImage: true }).catch(() => []),
+    // Catalogued items rarely have a photograph, so they are not asked to.
+    recordSource.list({ category: record.category, limit: 8, withImage: !record.item }).catch(() => []),
     place ? recordSource.atPlace(place.slug, { exclude: record.slug }).catch(() => []) : Promise.resolve([]),
     // The history list is a convenience; its failure must not take the page down.
     record.version ? recordSource.versions(record.slug).catch(() => []) : Promise.resolve([]),

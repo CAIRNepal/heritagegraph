@@ -8,7 +8,7 @@ import { CountryStatsView } from "./CountryStats";
 
 const counts = {
   monuments: 3, festivals: 1, deities: 1, persons: 1, guthis: 0, rituals: 0,
-  places: 0, traditions: 0, iconography: 0, events: 0,
+  places: 0, traditions: 0, iconography: 0, events: 0, objects: 0, manuscripts: 0, documents: 0,
 };
 
 describe("categories with nothing in them", () => {

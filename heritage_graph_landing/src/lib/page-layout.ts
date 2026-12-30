@@ -1,4 +1,5 @@
 import type { ConservationStatus, HeritageCategory, HeritageRecord } from "./heritage-record";
+import { ITEM_CATEGORIES } from "./record-kinds";
 
 export type SectionKey =
   | "overview"
@@ -160,6 +161,9 @@ export const CATEGORY_LABEL: Record<HeritageCategory, string> = {
   traditions: "Tradition",
   iconography: "Iconographic object",
   events: "Historical event",
+  objects: "Object",
+  manuscripts: "Manuscript",
+  documents: "Document",
 };
 
 export const CATEGORY_PLURAL: Record<HeritageCategory, string> = {
@@ -173,6 +177,9 @@ export const CATEGORY_PLURAL: Record<HeritageCategory, string> = {
   traditions: "Traditions",
   iconography: "Iconography",
   events: "Events",
+  objects: "Objects",
+  manuscripts: "Manuscripts",
+  documents: "Documents",
 };
 
 export const CONSERVATION_LABEL: Record<ConservationStatus, string> = {
@@ -194,6 +201,9 @@ const FACT_LABELS: Record<HeritageCategory, { period: string; origin: string }> 
   traditions: { period: "Date", origin: "Place" },
   iconography: { period: "Created", origin: "Location" },
   events: { period: "Began", origin: "Place" },
+  objects: { period: "Date", origin: "Location" },
+  manuscripts: { period: "Date", origin: "Place" },
+  documents: { period: "Published", origin: "Place" },
 };
 
 const PEOPLE_TITLE: Partial<Record<HeritageCategory, string>> = {
@@ -223,6 +233,8 @@ function sectionOrder(category: HeritageCategory): SectionKey[] {
   };
   if (category === "persons" || category === "deities") move(["history"], "provenance");
   if (category === "festivals") move(["related"], "gallery");
+  // A catalogued item is read by its entry first.
+  if (ITEM_CATEGORIES.has(category)) move(["catalogue"], "provenance");
   if (CONNECTIONS_FIRST.has(category)) {
     move(["related", "gallery"], order.find((k) => k !== "overview")!);
   }
@@ -283,6 +295,14 @@ const LAYOUT_TEXT_KEYS: Readonly<Record<string, string>> = {
   "Events": "record.layout.events",
   "Within": "record.layout.within",
   "Created": "record.layout.created",
+  "Object": "record.layout.object",
+  "Manuscript": "record.layout.manuscript",
+  "Document": "record.layout.document",
+  "Objects": "record.layout.objects",
+  "Manuscripts": "record.layout.manuscripts",
+  "Documents": "record.layout.documents",
+  "Quick facts": "record.layout.quickFacts",
+  "Published": "record.layout.published",
   "Began": "record.layout.began",
   "Good condition": "record.layout.good",
   "Fair condition": "record.layout.fair",
@@ -317,7 +337,12 @@ export function buildPageLayout(record: HeritageRecord): PageLayout {
   const sections = present.map((def) => ({
     key: def.key,
     id: def.key,
-    title: def.key === "people" ? (PEOPLE_TITLE[record.category] ?? def.title) : def.title,
+    title:
+      def.key === "people"
+        ? (PEOPLE_TITLE[record.category] ?? def.title)
+        : def.key === "catalogue" && ITEM_CATEGORIES.has(record.category)
+          ? "Quick facts"
+          : def.title,
   }));
   const anchors = present.flatMap((def) =>
     def.anchor ? [{ id: def.key as string, label: def.anchor }] : [],

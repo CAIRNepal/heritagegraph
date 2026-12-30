@@ -21,6 +21,8 @@ export interface CitationSource {
   basedOn?: string[];
   /** True when a source the record cited has since been removed; the citation says so. */
   sourceRemoved?: boolean;
+  /** The licence of the record's data, when the record states one. */
+  licence?: { name: string; url?: string };
   /**
    * The published version being cited. With it, `url` should be that version's permanent
    * address, so a reader who follows the citation later sees the same facts and photographs.
@@ -44,6 +46,9 @@ function provenanceNote(s: CitationSource): string {
   const parts: string[] = [];
   if (s.basedOn?.length) parts.push(`Data from: ${s.basedOn.join("; ")}.`);
   if (s.sourceRemoved) parts.push("A source this record once cited has since been removed.");
+  if (s.licence) {
+    parts.push(`Data licence: ${s.licence.name}${s.licence.url ? ` (${s.licence.url})` : ""}.`);
+  }
   return parts.join(" ");
 }
 

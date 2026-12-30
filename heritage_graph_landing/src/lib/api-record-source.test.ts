@@ -83,7 +83,7 @@ describe("list and browse", () => {
     fetchCatalogList.mockResolvedValue(list([apiCard()], { total: 243, total_pages: 11, page: 2 }));
     const r = await apiRecordSource.browse({ q: "temple", page: 2 });
     expect(r).toMatchObject({ total: 243, totalPages: 11, page: 2 });
-    expect(r.counts).toEqual({ monuments: 223, festivals: 20, deities: 0, persons: 0, guthis: 0, rituals: 0, places: 0, traditions: 0, iconography: 0, events: 0 });
+    expect(r.counts).toEqual({ monuments: 223, festivals: 20, deities: 0, persons: 0, guthis: 0, rituals: 0, places: 0, traditions: 0, iconography: 0, events: 0, objects: 0, manuscripts: 0, documents: 0 });
   });
 });
 

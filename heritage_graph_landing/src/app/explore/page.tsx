@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Explore | HeritageGraph",
-  description: "Search and browse cultural heritage: monuments, festivals, deities, people, guthis, rituals, places and traditions.",
+  description: "Search and browse cultural heritage: monuments, festivals, deities, people, guthis, rituals, places, traditions, objects, manuscripts and documents.",
 };
 
 const PAGE_SIZE = 24;

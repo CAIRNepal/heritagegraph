@@ -1,3 +1,5 @@
+import type { ItemEntry } from "@/lib/record-kinds";
+
 /**
  * The heritage record: everything a record page can show. Optional or empty
  * fields mean "no data"; the page layout hides the matching sections.
@@ -14,7 +16,10 @@ export type HeritageCategory =
   | "places"
   | "traditions"
   | "iconography"
-  | "events";
+  | "events"
+  | "objects"
+  | "manuscripts"
+  | "documents";
 
 export interface LabelledValue {
   label: string;
@@ -153,6 +158,12 @@ export interface NewsLink {
   title: string;
   source: string;
   url: string;
+}
+
+export interface DataLicence {
+  name: string;
+  /** Only ever an http(s) address. */
+  url?: string;
 }
 
 /** One paragraph and the language it is written in (absent when not stated). */
@@ -330,6 +341,10 @@ export interface HeritageRecord extends RecordCard {
   fieldProvenance?: FieldProvenance[];
   /** Licence statement for the record's data. */
   dataLicence?: string;
+  /** The licence of this record's data by name, from the submission it came from. */
+  licence?: DataLicence;
+  /** The catalogue entry of an object, manuscript or document; absent for other kinds. */
+  item?: ItemEntry;
   updatedAt?: string;
   /** Latin-script transliteration of the Nepali name, when known. */
   transliteration: string;
@@ -370,6 +385,9 @@ export const CATEGORIES_IN_ORDER: HeritageCategory[] = [
   "traditions",
   "iconography",
   "events",
+  "objects",
+  "manuscripts",
+  "documents",
 ];
 
 /** Categories added later: offered to visitors only once they hold a published record. */
@@ -378,6 +396,9 @@ export const OPTIONAL_CATEGORIES: ReadonlySet<HeritageCategory> = new Set<Herita
   "traditions",
   "iconography",
   "events",
+  "objects",
+  "manuscripts",
+  "documents",
 ]);
 
 /** The categories to offer: every original one, and each later one that has a record. */
@@ -390,7 +411,7 @@ export const LOCATION_PREDICATES: ReadonlySet<string> = new Set([
 ]);
 
 /** Categories that are not anywhere: a country a row carries is not their location. */
-export const PLACELESS_CATEGORIES: ReadonlySet<string> = new Set(["traditions", "deities"]);
+export const PLACELESS_CATEGORIES: ReadonlySet<string> = new Set(["traditions", "deities", "manuscripts", "documents"]);
 
 /** Categories the story player was written for. */
 export const STORY_CATEGORIES: ReadonlySet<string> = new Set([

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const BASE = `${PUBLIC_API_URL}/api/v1/cidoc`;
 const CATEGORY_KEYS =
-  "monuments | festivals | deities | persons | guthis | rituals | places | traditions | iconography | events";
+  "monuments | festivals | deities | persons | guthis | rituals | places | traditions | iconography | events | objects | manuscripts | documents";
 
 const CARD = `{
       "id": "Q1062530",
@@ -56,7 +56,8 @@ const data = await res.json();`,
   "category": "monuments",
   "counts": { "monuments": 0, "festivals": 0, "deities": 0,
               "persons": 0, "guthis": 0, "rituals": 0, "places": 0,
-              "traditions": 0, "iconography": 0, "events": 0 },
+              "traditions": 0, "iconography": 0, "events": 0,
+              "objects": 0, "manuscripts": 0, "documents": 0 },
   "total": 0,
   "page": 1,
   "page_size": 12,
@@ -111,6 +112,7 @@ const record = await res.json();`,
   "ontology": { "class_label": "...", "class_iri": "...", "crm_label": "...", "crm_iri": "..." },
   "external_ids": { "wikidata": "https://www.wikidata.org/wiki/Q1062530" },
   "license": "...",
+  "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" },
   "updated_at": "2026-01-01T00:00:00+00:00"
 }`,
     notesKey: "apiDocs.endpoints.record.notes",
