@@ -31,7 +31,7 @@ from ..models import (
     SubmissionStatus,
 )
 from . import test_catalog_sync_api as sync
-from .test_catalog_sync_api import _TMP_STORE, CC0, CC_BY_SA, HEAD, PUBLIC, R, URL
+from .test_catalog_sync_api import _TMP_STORE, CC0, CC_BY_SA, HEAD, URL, R
 from .test_upload_api import CC_BY
 
 TTL_HEAD = HEAD + (

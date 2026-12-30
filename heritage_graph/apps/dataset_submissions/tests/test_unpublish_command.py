@@ -27,7 +27,13 @@ from django.test import override_settings
 from rest_framework.test import APIClient, APITestCase
 
 from apps.dataset_submissions.importer import graph_iri_for, provenance_graph_iri
-from apps.dataset_submissions.models import DatasetCreatedRow, DatasetRowState, DatasetRowSupport, DatasetSubmission, DatasetSubmissionEvent
+from apps.dataset_submissions.models import (
+    DatasetCreatedRow,
+    DatasetRowState,
+    DatasetRowSupport,
+    DatasetSubmission,
+    DatasetSubmissionEvent,
+)
 from .test_import_api import count_graph
 from .test_upload_api import CC_BY, URL
 
