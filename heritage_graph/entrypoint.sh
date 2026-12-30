@@ -206,8 +206,12 @@ fi
     log_info "Upkeep: assertion provenance..."
     nice -n 10 python manage.py backfill_assertion_provenance \
         || log_warn "backfill_assertion_provenance failed."
-    nice -n 10 python manage.py kg_rigor_audit \
-        || log_warn "kg_rigor_audit reported violations (see above)."
+    # Opt-in: on a large graph the audit needs more memory than the server
+    # container has, and takes it from the requests being served.
+    if [ "${RUN_KG_RIGOR_AUDIT:-false}" = "true" ]; then
+        nice -n 10 python manage.py kg_rigor_audit \
+            || log_warn "kg_rigor_audit reported violations (see above)."
+    fi
     log_info "Upkeep finished."
 ) &
 

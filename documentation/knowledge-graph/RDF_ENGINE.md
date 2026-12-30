@@ -111,7 +111,7 @@ an idempotent bootstrap sequence:
 2. Wait for Oxigraph → `rdf_load_tbox` → `rdf_rebuild --if-empty`
 3. `bootstrap_identity_clusters`
 4. `refresh_identity_candidates --auto-merge`
-5. `backfill_assertion_provenance` + advisory `kg_rigor_audit`
+5. `backfill_assertion_provenance`, then the advisory `kg_rigor_audit` when `RUN_KG_RIGOR_AUDIT=true`
 
 Failures in steps 2–5 are logged as warnings so the API still starts; Postgres remains the system of record.
 
