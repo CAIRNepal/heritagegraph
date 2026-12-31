@@ -172,7 +172,7 @@ hg:HistoricalPeriod a owl:Class ;
     rdfs:label "Historical period"@en ;
     skos:broadMatch <http://www.cidoc-crm.org/cidoc-crm/E4_Period> ;
     skos:closeMatch <http://www.europeana.eu/schemas/edm/TimeSpan> ;
-    skos:definition "A named, time-bounded historical period of Nepal (e.g., Lichhavi, Malla, Shah). A temporal frame within which heritage entities and events are situated â€” distinct from a single HistoricalEvent."@en .
+    skos:definition "A named, time-bounded historical period of Nepal (e.g., Lichhavi, Malla, Shah). A temporal frame within which heritage entities and events are situated — distinct from a single HistoricalEvent."@en .
 
 hg:Homa a owl:NamedIndividual,
         hg:RitualType ;
@@ -781,7 +781,7 @@ hg:has_provenance_assertion a owl:ObjectProperty ;
     schema:domainIncludes hg:LivingGoddessRetirement,
         hg:LivingGoddessSelection ;
     schema:rangeIncludes <http://www.cidoc-crm.org/extensions/crminf/I2_Belief> ;
-    skos:definition "Sourced statements about this item â€” who claimed what, and where it is documented. Optional for most contributors."@en .
+    skos:definition "Sourced statements about this item — who claimed what, and where it is documented. Optional for most contributors."@en .
 
 hg:has_religious_tradition a owl:ObjectProperty ;
     rdfs:label "Tradition"@en ;
@@ -1104,6 +1104,10 @@ hg:route_places a owl:ObjectProperty ;
     rdfs:label "Route passes through"@en ;
     owl:equivalentProperty hg:routePlaces ;
     skos:note "The platform's relation code for the route_places slot; data may use it or https://cair-nepal.org/heritagegraph/routePlaces, so query both."@en .
+
+hg:scribe a owl:ObjectProperty ;
+    rdfs:label "Scribe"@en ;
+    skos:note "A relation code the platform publishes as-is; it has no slot of its own in the schema."@en .
 
 hg:selected_person a owl:ObjectProperty ;
     rdfs:label "Selected"@en ;

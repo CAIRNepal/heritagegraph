@@ -149,7 +149,10 @@ def _upload(client: Client, source: Path, files: list, meta: dict, attachments: 
                     note(f"Part {number} of {len(files)} is already on the server as {found}; counted as sent.")
                     answer = {"id": found, "status": "SUBMITTED"}
                 else:
-                    note(f"Part {number} of {len(files)} is already on the server, under another account; counted as sent.")
+                    note(
+                        f"Part {number} of {len(files)} is already on the server, "
+                        "under another account; counted as sent."
+                    )
                     continue
             elif exc.status == 429:
                 raise HgError(
@@ -168,7 +171,9 @@ def _upload(client: Client, source: Path, files: list, meta: dict, attachments: 
         ids.append(answer["id"])
         done[key] = answer["id"]
         _receipt_path(source).write_text(
-            json.dumps({"id": answer["id"], "parts": ids, "sent": done, "host": client.host, "report": report}, indent=2),
+            json.dumps(
+                {"id": answer["id"], "parts": ids, "sent": done, "host": client.host, "report": report}, indent=2
+            ),
             encoding="utf-8",
         )
     if failed:

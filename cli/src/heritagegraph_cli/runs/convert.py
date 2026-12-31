@@ -699,7 +699,8 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
             named = [*narrower.get(subject, ()), *graph.objects(subject, URIRef(PLATFORM_HG + "structureType"))]
             stated = sorted({_local(str(n)) for n in named} & set(STRUCTURE_TYPES))
             if len(stated) == 1:
-                out.add((target, URIRef(PLATFORM_HG + "structureType"), URIRef(f"{PLATFORM_HG}StructureType#{stated[0]}")))
+                structure_type = URIRef(f"{PLATFORM_HG}StructureType#{stated[0]}")
+                out.add((target, URIRef(PLATFORM_HG + "structureType"), structure_type))
         lines = _source_citations(graph, subject) + _links_elsewhere(graph, subject)
         lines += [f"{name}: {value}" for _iri, name, value in _identifiers(graph, subject)]
         for line in lines:
@@ -707,7 +708,8 @@ def convert(source, rules: dict | None = None, *, include_restricted: bool = Fal
         made = _span_nodes(graph, subject)
         built, _wording, alternatives = _time_spans(graph, made)
         if alternatives:
-            out.add((target, URIRef(CRM + "P3_has_note"), Literal(f"Dates given: {'; '.join(alternatives)}", lang="en")))
+            dates = f"Dates given: {'; '.join(alternatives)}"
+            out.add((target, URIRef(CRM + "P3_has_note"), Literal(dates, lang="en")))
         if built:
             out.add((target, URIRef(DCTERMS + "created"), Literal(built)))
         for predicate, value in graph.predicate_objects(subject):
