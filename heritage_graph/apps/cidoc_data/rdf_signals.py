@@ -169,20 +169,27 @@ def _project_entity_now(instance: Any, since: int | None = None) -> None:
         triples=triples,
         managed_predicate_iris=managed_preds,
     )
-    _publish_edges_touching(instance, since)
+    _publish_edges_touching(instance, since, cleared=managed_preds)
 
 
-def _publish_edges_touching(instance: Any, since: int | None = None) -> None:
+def _publish_edges_touching(
+    instance: Any, since: int | None = None, cleared: frozenset | set = frozenset()
+) -> None:
     """Project accepted edges that waited for this record to be published.
 
     An edge is held back while either end is unpublished, so a link to a
     record still in review only appears once that record is accepted too.
+
+    ``cleared`` are the predicates that writing the record just emptied: its own
+    links by those are gone from the store, whoever wrote them before, so they
+    are written whatever ``since`` says.
     """
     from django.contrib.contenttypes.models import ContentType
     from django.db.models import Q
 
     from apps.cidoc_data.models import HeritageAssertion
     from apps.graph.kg_engine.engine import get_kg_engine
+    from apps.graph.kg_engine.uris import relationship_predicate_uri
 
     ct = ContentType.objects.get_for_model(instance, for_concrete_model=True)
     edges = HeritageAssertion.objects.filter(
@@ -196,6 +203,11 @@ def _publish_edges_touching(instance: Any, since: int | None = None) -> None:
         try:
             if since is None:
                 engine.publish_assertion(edge)
+            elif (
+                (edge.content_type_id, edge.object_id) == (ct.pk, instance.pk)
+                and relationship_predicate_uri(edge.asserted_property) in cleared
+            ):
+                _publish_edge(engine, edge, _queued())
             else:
                 _publish_edge(engine, edge, since)
         except Exception:
