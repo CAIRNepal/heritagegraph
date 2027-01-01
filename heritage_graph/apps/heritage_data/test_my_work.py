@@ -285,6 +285,32 @@ class MyWorkTest(APITestCase):
         agni = self.client.get(URL, {"offset": 0, "search": "built by"}).json()
         self.assertEqual([i["kind"] for i in agni["results"]], ["relationship"])
 
+    def test_resubmitted_work_counts_as_in_review(self):
+        waiting = self.entity(name="Waiting", status_="pending_revision")
+        answered = self.entity(name="Answered", status_="pending_revision")
+        start = timezone.now()
+
+        def event(entity, kind, minute):
+            activity = Activity.objects.create(
+                entity=entity, user=self.other, activity_type=kind
+            )
+            Activity.objects.filter(pk=activity.pk).update(
+                created_at=start + timedelta(minutes=minute)
+            )
+
+        event(waiting, "changes_requested", 1)
+        event(answered, "changes_requested", 1)
+        event(answered, "revised", 2)
+        self.client.force_authenticate(self.me)
+        body = self.client.get(URL, {"offset": 0, "stage": "needs_you"}).json()
+        self.assertEqual([i["title"] for i in body["results"]], ["Waiting"])
+        self.assertEqual(body["count"], 1)
+        self.assertEqual(body["stage_counts"], {"needs_you": 1, "in_review": 1})
+        # Asked again after the resubmission: back with the contributor.
+        event(answered, "changes_requested", 3)
+        body = self.client.get(URL, {"offset": 0, "stage": "needs_you"}).json()
+        self.assertEqual(body["count"], 2)
+
     def test_numbered_pages_need_sign_in_and_a_numeric_offset(self):
         self.assertIn(self.client.get(URL, {"offset": 0}).status_code, (401, 403))
         self.client.force_authenticate(self.me)

@@ -74,13 +74,9 @@ def compute_triage_components(
         str(x).strip() for x in (policy.get("tier_rank_json") or []) if str(x).strip()
     ]
 
-    if entity.status == "pending_review":
-        from django.utils import timezone
+    from apps.heritage_data.review_queue import days_in_review as waiting_days
 
-        delta = timezone.now() - entity.created_at
-        days_in_review = max(0, delta.days)
-    else:
-        days_in_review = 0
+    days_in_review = waiting_days(entity)
 
     age_norm = min(1.0, float(days_in_review) / float(s_max))
 
@@ -167,6 +163,10 @@ def compute_triage_priority(
         "has_contradiction": c.has_contradiction,
         "worst_tier_label": c.worst_tier_label,
         "worst_source_type": c.worst_source_type,
+        # Place in the policy's trust order, 1 being the most trusted kind.
+        "source_tier": c.source_rank + 1 if c.worst_tier_label != "unknown" else None,
+        "source_tier_count": len(policy.get("tier_rank_json") or [])
+        or len(DEFAULT_TIER_ORDER_BEST_TO_WORST),
         "tie_breakers": {
             "unresolved_flag_count": c.unresolved_flag_count,
             "created_at": entity.created_at.isoformat(),

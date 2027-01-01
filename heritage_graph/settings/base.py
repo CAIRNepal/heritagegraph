@@ -22,6 +22,9 @@ INSTALLED_APPS = [
     "apps.translation_review",
     "apps.cases",
     "apps.graph",
+    "apps.review_support",
+    "apps.stewardship",
+    "apps.contributor_support",
     "django_prometheus",
     # "djoser",
     "rest_framework_simplejwt.token_blacklist",
@@ -125,10 +128,16 @@ STATIC_URL = "static/"
 
 # WhiteNoise: serve and compress static files from the app itself
 STORAGES = {
+    # Uploaded files (data sources, profile images). Overriding STORAGES drops
+    # Django's default entry, without which every such upload fails.
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "/media/"
 
 # Gallery media (heritage_data.Media) lives OUTSIDE the public MEDIA_ROOT and is
 # served only by the gated /gallery-media/ endpoint. Distinct from any bundle

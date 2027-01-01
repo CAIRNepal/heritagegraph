@@ -72,10 +72,16 @@ router.register(r"curator-alerts", views.CuratorAlertViewSet, basename="curatora
 router.register(r"project-assertion-history", views.ProjectAssertionHistoryViewSet, basename="projectassertionhistory")
 
 urlpatterns = [
+    path("contributor-aids/", include("apps.heritage_data.contributor_aids_urls")),
     # Canonical API prefix for this app (kept for backwards compatibility)
     path("api/", include(router.urls)),
     # Preferred (clean) prefix for app resources: /data/<resource>/
     path("", include(router.urls)),
+    # Admin workspace pages.
+    path("", include("apps.heritage_data.admin_insights_urls")),
+
+    # Read-only aids for the record review page.
+    path("api/review-aids/", include("apps.heritage_data.review_aids")),
 
     # Review workspace and decision endpoints
     path(

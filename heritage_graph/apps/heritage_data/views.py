@@ -2,10 +2,10 @@ import json
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.utils import timezone
@@ -25,7 +25,12 @@ from rest_framework import (
     viewsets,
 )
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+from rest_framework.exceptions import (
+    MethodNotAllowed,
+    NotFound,
+    PermissionDenied,
+    ValidationError,
+)
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
@@ -33,6 +38,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from . import review_queue
 from .models import (
     Activity,
     CulturalEntity,
@@ -72,6 +78,11 @@ from .permissions import (
 )
 from apps.cidoc_data.pagination import OptInLimitOffsetPagination
 from .contributor_terms import require_accepted as require_contributor_terms
+from .reviewer_roles import (
+    ACCESS_FILTERS,
+    delete_reviewer_role,
+    set_reviewer_role,
+)
 from .serializers import UserSerializer as _PublicUserSerializer
 from .serializers import *
 from .throttles import (
@@ -826,8 +837,9 @@ class PlatformAdminUserViewSet(viewsets.ReadOnlyModelViewSet):
     Staff or expert curators (read-only).
 
     ``?access=`` narrows the list: ``reviewer`` (active reviewer role, or the
-    Reviewers/Moderators group), ``curator`` (active expert curators), ``staff``
-    or ``inactive``. Any other value is ignored.
+    Reviewers/Moderators group), ``curator`` (active expert curators), ``staff``,
+    ``inactive``, or ``leftover`` (role removed, still in a review group). Any
+    other value is ignored. ``summary/`` counts each filter.
     """
 
     permission_classes = [IsAuthenticated, IsStaffOrExpertCurator]
@@ -838,24 +850,28 @@ class PlatformAdminUserViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ["-date_joined"]
 
     def get_queryset(self):
-        queryset = User.objects.select_related("reviewer_role").prefetch_related(
-            "groups"
-        )
+        queryset = User.objects.select_related(
+            "reviewer_role__assigned_by"
+        ).prefetch_related("groups")
+        # summary/ counts every filter, so it starts from everyone.
         access = self.request.query_params.get("access")
-        if access == "reviewer":
-            in_group = User.objects.filter(groups__name__in=["Reviewers", "Moderators"])
-            return queryset.filter(
-                Q(reviewer_role__is_active=True) | Q(pk__in=in_group.values("pk"))
-            )
-        if access == "curator":
-            return queryset.filter(
-                reviewer_role__is_active=True, reviewer_role__role="expert_curator"
-            )
-        if access == "staff":
-            return queryset.filter(is_staff=True)
-        if access == "inactive":
-            return queryset.filter(is_active=False)
+        if self.action == "list" and access in ACCESS_FILTERS:
+            return queryset.filter(ACCESS_FILTERS[access])
         return queryset
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        """How many people each ``?access=`` filter would list, for the same search."""
+        people = self.filter_queryset(self.get_queryset())
+        return Response(
+            people.aggregate(
+                all=Count("pk"),
+                **{
+                    name: Count("pk", filter=condition)
+                    for name, condition in ACCESS_FILTERS.items()
+                },
+            )
+        )
 
 
 @csrf_exempt
@@ -1347,6 +1363,8 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
         #    entity shows up under Pending instead of vanishing;
         #  - everyone else sees only accepted (the public, reviewed corpus).
         if self.action == "list":
+            from apps.contributor_support.privacy import exclude_restricted_wrappers
+
             user = self.request.user
             params = self.request.query_params
             requested_status = (params.get("status") or "").strip().lower()
@@ -1369,6 +1387,8 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
                 queryset = queryset.exclude(pk__in=hidden.values("pk"))
             # Records linked to a private project stay with that project's members.
             queryset = _exclude_private_project_entities(queryset, user)
+            # An accepted record can still be restricted to its community.
+            queryset = exclude_restricted_wrappers(queryset, user)
         else:
             # Detail and custom actions: same scope as every other read path
             # (published, own, project member, or reviewer/staff review material).
@@ -1521,10 +1541,11 @@ class CulturalEntityViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get"], url_path="lineage")
     def lineage(self, request, pk=None):
-        """Return the full fork tree rooted at this entity's root."""
+        """Return the fork tree this entity belongs to, as far as the caller may read."""
         entity = self.get_object()
-        root = entity.root_entity if entity.root_entity_id else entity
-        serializer = ForkLineageNodeSerializer(root)
+        visible = scope_entities_for_user(CulturalEntity.objects.all(), request.user)
+        root = visible.filter(pk=entity.root_entity_id).first() or entity
+        serializer = ForkLineageNodeSerializer(root, context={"visible": visible})
         return Response(serializer.data)
 
     @action(detail=True, methods=["get"], url_path="child-forks")
@@ -1619,12 +1640,14 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
 
     def _queue_base(self):
         """Pending records this user may see in the queue."""
+        from apps.review_support.services.interest import exclude_declared
+
         qs = CulturalEntity.objects.filter(
             status__in=["pending_review", "pending_revision"]
         )
         user = self.request.user
         if is_reviewer_or_staff(user):
-            return scope_entities_for_user(qs, user)
+            return exclude_declared(scope_entities_for_user(qs, user), user)
         return qs.filter(contributor=user)
 
     def get_queryset(self):
@@ -1715,12 +1738,18 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
         )
 
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def moderate(self, request, pk=None):
         """
         Moderate a contribution (accept or reject).
         Only for authenticated editors.
         """
-        entity = self.get_object()
+        from apps.review_support.services.decisions import guard_moderation
+
+        # Scoped lookup first, then the row lock the decision view also takes.
+        entity = CulturalEntity.objects.select_for_update().get(
+            pk=self.get_object().pk
+        )
         forbid_self_review(request.user, entity, "moderate")
         serializer = ModerationActionSerializer(data=request.data)
 
@@ -1729,6 +1758,7 @@ class ContributionQueueViewSet(viewsets.ReadOnlyModelViewSet):
 
         action = serializer.validated_data["action"]
         comment = serializer.validated_data.get("comment", "")
+        guard_moderation(request.user, entity, action)
 
         from apps.cidoc_data.registry_slots import MissingEvidence
 
@@ -1821,7 +1851,10 @@ class ActivityViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(user__username=username)
         elif user.is_authenticated and not user.is_staff:
             qs = qs.filter(Q(user=user) | Q(entity__contributor=user))
-        return qs.select_related("user", "entity")
+
+        from apps.review_support.services.blind import hide_blind_activities
+
+        return hide_blind_activities(qs, user).select_related("user", "entity")
 
 
 class UserReviewDecisionsListView(generics.ListAPIView):
@@ -1843,11 +1876,17 @@ class UserReviewDecisionsListView(generics.ListAPIView):
         reviewer = (self.request.query_params.get("reviewer") or "").strip()
         if not reviewer:
             return ReviewDecision.objects.none()
+
+        from apps.review_support.services.blind import hide_blind_decisions
+
         return (
-            scope_entities_for_user(
-                ReviewDecision.objects.filter(reviewer_id=reviewer),
+            hide_blind_decisions(
+                scope_entities_for_user(
+                    ReviewDecision.objects.filter(reviewer_id=reviewer),
+                    self.request.user,
+                    entity_path="entity",
+                ),
                 self.request.user,
-                entity_path="entity",
             )
             .select_related("entity")
             .order_by("-created_at")
@@ -1882,11 +1921,14 @@ class ReviewQueueViewSet(viewsets.ReadOnlyModelViewSet):
         return [permissions.IsAuthenticated(), IsCommunityReviewer()]
 
     def get_queryset(self):
+        from apps.review_support.services.escalation import escalated_to_me
+        from apps.review_support.services.interest import exclude_declared
+
         queryset = (
-            CulturalEntity.objects.filter(
-                status__in=["pending_review", "pending_revision"]
+            review_queue.pending_entities()
+            .select_related(
+                "contributor", "current_revision__created_by", "cidoc_content_type"
             )
-            .select_related("contributor", "current_revision")
             .prefetch_related(
                 "activities", "review_flags", "review_decisions", "revisions"
             )
@@ -1895,33 +1937,15 @@ class ReviewQueueViewSet(viewsets.ReadOnlyModelViewSet):
         # Filter by queue tab type
         queue_type = self.request.query_params.get("queue_type", "all")
 
-        if queue_type == "new_claims":
-            queryset = queryset.filter(
-                status="pending_review", review_decisions__isnull=True
-            )
-        elif queue_type == "conflicts":
-            queryset = queryset.filter(
-                review_flags__flag_type="contradiction", review_flags__is_resolved=False
-            ).distinct()
-        elif queue_type == "flagged":
-            queryset = (
-                queryset.filter(review_flags__is_resolved=False)
-                .exclude(review_flags__flag_type="contradiction")
-                .distinct()
-            )
-        elif queue_type == "expiring":
-            from datetime import timedelta
-
-            cutoff = timezone.now() - timedelta(days=14)
-            queryset = queryset.filter(status="pending_review", created_at__lt=cutoff)
+        queryset = exclude_declared(queryset, self.request.user)
+        if queue_type == "escalated":
+            queryset = escalated_to_me(queryset, self.request.user)
+        else:
+            queryset = review_queue.filter_queue(queryset, queue_type)
 
         stale_raw = (self.request.query_params.get("stale_days") or "").strip()
         if stale_raw.isdigit() and int(stale_raw) > 0:
-            from datetime import timedelta
-
-            days = int(stale_raw)
-            cutoff = timezone.now() - timedelta(days=days)
-            queryset = queryset.filter(status="pending_review", created_at__lte=cutoff)
+            queryset = review_queue.waiting_longer_than(queryset, int(stale_raw))
 
         if (
             self.request.query_params.get("contradictions_only") or ""
@@ -1940,7 +1964,8 @@ class ReviewQueueViewSet(viewsets.ReadOnlyModelViewSet):
 
         return queryset
 
-    def list(self, request, *args, **kwargs):
+    def _ordered_rows(self, request):
+        """Every row of the requested queue in display order, with its worst source."""
         from apps.heritage_data.services.triage_scoring import (
             get_active_triage_policy_dict,
             sort_key_for_entity,
@@ -1960,7 +1985,7 @@ class ReviewQueueViewSet(viewsets.ReadOnlyModelViewSet):
         rows = list(queryset)
         worst_map: dict[str, str | None] = {}
         for e in rows:
-            worst_map[str(e.entity_id)] = worst_source_type_for_entity(e)
+            worst_map[str(e.entity_id)] = worst_source_type_for_entity(e, policy=policy)
 
         if min_worst_i is not None:
             from apps.heritage_data.services.triage_scoring import (
@@ -2006,12 +2031,16 @@ class ReviewQueueViewSet(viewsets.ReadOnlyModelViewSet):
             reverse = ordering.startswith("-")
             rows.sort(key=lambda ent: ent.updated_at.timestamp(), reverse=reverse)
         else:
+            # The key already sorts the highest priority first.
             rows.sort(
                 key=lambda ent: sort_key_for_entity(
                     ent, worst_source_type=worst_map[str(ent.entity_id)], policy=policy
-                ),
-                reverse=True,
+                )
             )
+        return rows, worst_map
+
+    def list(self, request, *args, **kwargs):
+        rows, worst_map = self._ordered_rows(request)
 
         try:
             page = max(1, int(request.query_params.get("page", 1)))
@@ -2063,43 +2092,47 @@ class ReviewQueueViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=["get"])
     def queue_counts(self, request):
         """Return counts for each queue tab."""
-        base = CulturalEntity.objects.filter(
-            status__in=["pending_review", "pending_revision"]
+        from apps.review_support.services.interest import queue_counts_for
+
+        return Response(queue_counts_for(request.user))
+
+    @action(detail=True, methods=["get"])
+    def position(self, request, pk=None):
+        """Where a record sits in the requested queue, and what comes next.
+
+        Takes the same filters and ordering as the list. ``next_open`` is the
+        next record this reviewer can decide: not their own, not one they have
+        decided, not one waiting on its contributor.
+        """
+        rows, _ = self._ordered_rows(request)
+        index = next(
+            (i for i, e in enumerate(rows) if str(e.entity_id) == str(pk)), None
         )
-        from datetime import timedelta
+        # A record already decided has left the queue: start from the top.
+        after = rows if index is None else rows[index + 1 :]
 
-        from django.utils import timezone
-
-        cutoff = timezone.now() - timedelta(days=14)
-
-        new_claims = base.filter(
-            status="pending_review", review_decisions__isnull=True
-        ).count()
-
-        conflicts = (
-            base.filter(
-                review_flags__flag_type="contradiction", review_flags__is_resolved=False
-            )
-            .distinct()
-            .count()
-        )
-
-        flagged = (
-            base.filter(review_flags__is_resolved=False)
-            .exclude(review_flags__flag_type="contradiction")
-            .distinct()
-            .count()
-        )
-
-        expiring = base.filter(status="pending_review", created_at__lt=cutoff).count()
+        def ref(entity):
+            if entity is None:
+                return None
+            return {"entity_id": str(entity.entity_id), "name": entity.name}
 
         return Response(
             {
-                "new_claims": new_claims,
-                "conflicts": conflicts,
-                "flagged": flagged,
-                "expiring": expiring,
-                "total": base.count(),
+                "count": len(rows),
+                "position": None if index is None else index + 1,
+                "previous": ref(rows[index - 1]) if index else None,
+                "next": ref(after[0]) if index is not None and after else None,
+                "next_open": ref(
+                    next(
+                        (
+                            e
+                            for e in after
+                            if str(e.entity_id) != str(pk)
+                            and review_queue.is_open_to(e, request.user)
+                        ),
+                        None,
+                    )
+                ),
             }
         )
 
@@ -2669,9 +2702,11 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
     serializer_class = ReviewDecisionCreateSerializer
     permission_classes = [permissions.IsAuthenticated, IsCommunityReviewer]
 
+    @transaction.atomic
     def create(self, request, entity_id=None, *args, **kwargs):
+        # Lock the row: two reviewers deciding at once must see each other.
         try:
-            entity = CulturalEntity.objects.get(entity_id=entity_id)
+            entity = CulturalEntity.objects.select_for_update().get(entity_id=entity_id)
         except CulturalEntity.DoesNotExist:
             return Response(
                 {"error": "Entity not found"}, status=status.HTTP_404_NOT_FOUND
@@ -2682,20 +2717,88 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
         )
         serializer.is_valid(raise_exception=True)
 
+        from apps.review_support.services.decisions import ensure_can_decide
+        from apps.review_support.services.escalation import (
+            notify_expert,
+            validate_escalation,
+        )
+        from apps.review_support.services.interest import declared_reviewer_ids
+        from apps.review_support.services.reasons import (
+            clean_reason_code,
+            record_reason,
+        )
+        from apps.review_support.services.settlement import hold_for_settlement
+
+        # Refused after declaring an interest, and while a dispute is open.
+        ensure_can_decide(request.user, entity)
+
         verdict = serializer.validated_data["verdict"]
         feedback = serializer.validated_data.get("feedback", "")
+        reason_code = clean_reason_code(request.data.get("reason_code"))
 
-        # Nobody publishes or rejects their own work (or a revision they wrote).
-        if verdict in ("accept", "accept_with_edits", "reject"):
+        # Nobody decides their own work (or a revision they wrote). Asking an
+        # expert to look at it decides nothing, so that stays open.
+        if verdict != "escalate":
             forbid_self_review(request.user, entity, "decide on")
+
+        from apps.cidoc_data.canonical_status import (
+            CanonicalStatus,
+            to_canonical_status,
+        )
+
+        current = to_canonical_status(entity.status)
+        # Sending back and escalating are steps inside a review. From a stale tab
+        # they would pull a published record out of publication.
+        if (
+            verdict in ("request_changes", "escalate")
+            and current != CanonicalStatus.PENDING_REVIEW
+        ) or (
+            verdict == "accept" and current == CanonicalStatus.ACCEPTED
+        ):
+            return Response(
+                {
+                    "error": "This record has already been decided "
+                    f"({entity.status.replace('_', ' ')}), so nothing was changed. "
+                    "Reload the page to see the outcome."
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        expert = serializer.validated_data.get("escalated_to")
+        if verdict == "escalate" and expert:
+            validate_escalation(request.user, entity, expert)
+
+        revision = entity.current_revision or entity.get_latest_revision()
+        if verdict == "accept":
+            from .dual_review import REQUIRED_APPROVALS, status_for
+
+            dual = status_for(entity)
+            if dual["required"] and request.user.username in dual["approvals"]:
+                # Already counted: repeating it adds no approval and must not
+                # log a second decision or notify the other reviewers again.
+                return Response(
+                    {
+                        "status": "awaiting_second_review",
+                        "detail": "Your approval is already recorded. A second "
+                        "reviewer must also accept this record.",
+                        "approvals": dual["approvals"],
+                        "needed": REQUIRED_APPROVALS,
+                    },
+                    status=status.HTTP_202_ACCEPTED,
+                )
 
         # Create the review decision record
         decision = ReviewDecision.objects.create(
             entity=entity,
             reviewer=request.user,
-            revision_reviewed=entity.get_latest_revision(),
+            revision_reviewed=revision,
             **serializer.validated_data,
         )
+        record_reason(decision, reason_code)
+        # A rejection against a first approval waits for an expert curator.
+        held = hold_for_settlement(decision)
+        if held:
+            return Response(held, status=status.HTTP_202_ACCEPTED)
 
         from apps.cidoc_data.registry_slots import MissingEvidence
 
@@ -2703,7 +2806,7 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
         from .models import IllegalStatusTransition
 
         # Apply the verdict
-        if verdict in ("accept", "accept_with_edits", "reject"):
+        if verdict in ("accept", "reject"):
             try:
                 if verdict == "reject":
                     entity.reject_contribution(request.user, feedback)
@@ -2717,12 +2820,16 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
                     activity_type="commented",
                     comment=f"First approval by {request.user.username}; awaiting a second reviewer.",
                 )
-                for other in User.objects.filter(reviewer_role__is_active=True).exclude(
-                    pk__in=[request.user.pk, entity.contributor_id]
-                ):
+                others = (
+                    User.objects.filter(reviewer_role__is_active=True)
+                    .exclude(pk__in=[request.user.pk, entity.contributor_id])
+                    .exclude(pk__in=declared_reviewer_ids(entity))
+                )
+                for other in others:
                     Notification.objects.create(
                         user=other,
-                        actor=request.user,
+                        # No actor: the second review is blind to the first.
+                        actor=None,
                         notification_type="submission_update",
                         message=f'"{entity.name}" needs a second reviewer before it is published.',
                         entity=entity,
@@ -2758,6 +2865,7 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
                 activity_type="escalated",
                 comment=feedback,
             )
+            notify_expert(decision)
 
         # Handle conflict resolution
         conflict_handling = serializer.validated_data.get(
@@ -2780,7 +2888,6 @@ class SubmitReviewDecisionView(generics.CreateAPIView):
         # Notify contributor about the review decision
         verdict_labels = {
             "accept": "accepted",
-            "accept_with_edits": "accepted with edits",
             "reject": "rejected",
             "request_changes": "sent back for changes",
             "escalate": "escalated to an expert",
@@ -2824,7 +2931,17 @@ class ReviewFlagViewSet(viewsets.ModelViewSet):
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        return ReviewFlag.objects.select_related("entity", "flagged_by", "resolved_by")
+        """Every flag for reviewers; anyone else sees only the flags they raised.
+
+        A flag names its reporter and can describe a sensitive or unpublished
+        record, so it is not for every signed-in account.
+        """
+        flags = ReviewFlag.objects.select_related(
+            "entity", "flagged_by", "resolved_by"
+        )
+        if is_reviewer_or_staff(self.request.user):
+            return flags
+        return flags.filter(flagged_by=self.request.user)
 
     def perform_create(self, serializer):
         serializer.save(flagged_by=self.request.user)
@@ -2851,7 +2968,7 @@ class ReviewerRoleViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action == "my_role":
             return [permissions.IsAuthenticated()]
-        if self.action == "assign":
+        if self.action in ["assign", "revoke"]:
             return [permissions.IsAuthenticated(), IsExpertCurator()]
         if self.action in ["create", "update", "partial_update", "destroy"]:
             return [permissions.IsAuthenticated(), IsExpertCurator()]
@@ -2887,34 +3004,45 @@ class ReviewerRoleViewSet(viewsets.ModelViewSet):
                 {"error": "User not found"}, status=status.HTTP_404_NOT_FOUND
             )
 
-        defaults = {
-            "role": serializer.validated_data["role"],
-            "assigned_by": request.user,
-            "is_active": True,
-        }
-        # Changing only the role must not erase the expertise already recorded.
-        if "expertise_areas" in serializer.validated_data:
-            defaults["expertise_areas"] = serializer.validated_data["expertise_areas"]
-        role, created = ReviewerRole.objects.update_or_create(
-            user=user, defaults=defaults
+        # Areas left out of the request keep what is already recorded.
+        role, created = set_reviewer_role(
+            request.user,
+            user,
+            role=serializer.validated_data["role"],
+            expertise_areas=serializer.validated_data.get("expertise_areas"),
         )
-
-        role_slug = serializer.validated_data["role"]
-        try:
-            reviewers_g = Group.objects.get(name="Reviewers")
-            moderators_g = Group.objects.get(name="Moderators")
-            user.groups.add(reviewers_g)
-            if role_slug in ("domain_expert", "expert_curator"):
-                user.groups.add(moderators_g)
-            else:
-                user.groups.remove(moderators_g)
-        except Group.DoesNotExist:
-            pass
-
         return Response(
             ReviewerRoleSerializer(role).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+    @action(detail=True, methods=["post"])
+    def revoke(self, request, pk=None):
+        """Deactivate a role and leave both review groups. The role stays on
+        record, so it can be restored with ``assign``."""
+        role, _ = set_reviewer_role(
+            request.user, self.get_object().user, is_active=False
+        )
+        return Response(ReviewerRoleSerializer(role).data)
+
+    def create(self, request, *args, **kwargs):
+        # ``user`` is read-only on the serializer, so this could only ever crash.
+        raise MethodNotAllowed(
+            "POST", detail="Use reviewer-roles/assign/ with a user_id and a role."
+        )
+
+    def perform_update(self, serializer):
+        changes = serializer.validated_data
+        serializer.instance, _ = set_reviewer_role(
+            self.request.user,
+            serializer.instance.user,
+            role=changes.get("role"),
+            is_active=changes.get("is_active", serializer.instance.is_active),
+            expertise_areas=changes.get("expertise_areas"),
+        )
+
+    def perform_destroy(self, instance):
+        delete_reviewer_role(self.request.user, instance.user)
 
 
 class ReviewerApplicationViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
@@ -2987,29 +3115,11 @@ class ReviewerDashboardView(APIView):
 
         now = timezone.now()
         week_ago = now - timedelta(days=7)
-        expiry_cutoff = now - timedelta(days=14)
 
-        # Queue counts
-        base_queue = CulturalEntity.objects.filter(
-            status__in=["pending_review", "pending_revision"]
-        )
-        queue_count = base_queue.count()
-        conflicts_count = (
-            base_queue.filter(
-                review_flags__flag_type="contradiction", review_flags__is_resolved=False
-            )
-            .distinct()
-            .count()
-        )
-        flagged_count = (
-            base_queue.filter(review_flags__is_resolved=False)
-            .exclude(review_flags__flag_type="contradiction")
-            .distinct()
-            .count()
-        )
-        expiring_count = base_queue.filter(
-            status="pending_review", created_at__lt=expiry_cutoff
-        ).count()
+        from apps.review_support.services.blind import hide_blind_activities
+        from apps.review_support.services.interest import queue_counts_for
+
+        counts = queue_counts_for(user)
 
         # This week's stats
         decisions_this_week = ReviewDecision.objects.filter(
@@ -3042,9 +3152,9 @@ class ReviewerDashboardView(APIView):
         reviewer_role = getattr(user, "reviewer_role", None)
 
         # Recent domain activity
-        recent_activity = Activity.objects.select_related("entity", "user").order_by(
-            "-created_at"
-        )[:10]
+        recent_activity = hide_blind_activities(
+            Activity.objects.select_related("entity", "user"), user
+        ).order_by("-created_at")[:10]
 
         recent_domain_activity = [
             {
@@ -3059,10 +3169,10 @@ class ReviewerDashboardView(APIView):
         ]
 
         data = {
-            "queue_count": queue_count,
-            "conflicts_count": conflicts_count,
-            "flagged_count": flagged_count,
-            "expiring_count": expiring_count,
+            "queue_count": counts["total"],
+            "conflicts_count": counts["conflicts"],
+            "flagged_count": counts["flagged"],
+            "expiring_count": counts["expiring"],
             "resolved_this_week": resolved_this_week,
             "accepted_this_week": accepted_this_week,
             "rejected_this_week": rejected_this_week,
@@ -3408,6 +3518,17 @@ class ReactionViewSet(viewsets.ViewSet):
 # =====================================================================
 
 
+# Markers that describe one photo change to one record. A fork or a merge is a
+# change of its own and must not be reviewed as that earlier photo change.
+_PHOTO_CHANGE_KEYS = ("_change", "_photos", "_change_summary")
+
+
+def _without_photo_change(data) -> dict:
+    if not isinstance(data, dict):
+        return {}
+    return {k: v for k, v in data.items() if k not in _PHOTO_CHANGE_KEYS}
+
+
 class _ForkConflict(Exception):
     """A fork is no longer in a state that allows the requested decision."""
 
@@ -3450,9 +3571,7 @@ class ForkViewSet(viewsets.ViewSet):
 
         changes = request.data.get("changes", {})
 
-        original_data = (
-            latest_revision.data if isinstance(latest_revision.data, dict) else {}
-        )
+        original_data = _without_photo_change(latest_revision.data)
         fork_data = {**original_data, **changes}
 
         # Compute diff_summary
@@ -3578,12 +3697,15 @@ class ForkViewSet(viewsets.ViewSet):
     @action(detail=True, methods=["post"], permission_classes=[IsReviewerOrAdmin])
     def merge(self, request, pk=None):
         """Stage the fork's changes as a new revision on the parent."""
+        from apps.review_support.services.decisions import ensure_can_decide
+
         from .models import IllegalStatusTransition, _require_transition
 
         try:
             with transaction.atomic():
                 fork = self._locked_active_fork(request, pk)
                 parent, forked = self._lock_entities(fork)
+                ensure_can_decide(request.user, parent, forked)
                 forked_rev = forked.revisions.order_by("-revision_number").first()
                 if not forked_rev:
                     return Response(
@@ -3594,14 +3716,10 @@ class ForkViewSet(viewsets.ViewSet):
                 _require_transition(parent, "pending_review")
 
                 parent_rev = parent.revisions.order_by("-revision_number").first()
-                parent_data = (
-                    parent_rev.data
-                    if parent_rev and isinstance(parent_rev.data, dict)
-                    else {}
+                parent_data = _without_photo_change(
+                    parent_rev.data if parent_rev else None
                 )
-                forked_data = (
-                    forked_rev.data if isinstance(forked_rev.data, dict) else {}
-                )
+                forked_data = _without_photo_change(forked_rev.data)
                 parent.create_revision(request.user, {**parent_data, **forked_data})
 
                 # The fork's own wrapper is left as it is: "merged" is a
@@ -3636,6 +3754,7 @@ class ForkViewSet(viewsets.ViewSet):
     def promote(self, request, pk=None):
         """Fork becomes the canonical entity; original is superseded."""
         from apps.cidoc_data.registry_slots import MissingEvidence
+        from apps.review_support.services.decisions import ensure_can_decide
 
         from .dual_review import AwaitingSecondReview
         from .models import IllegalStatusTransition, _require_transition
@@ -3644,6 +3763,7 @@ class ForkViewSet(viewsets.ViewSet):
             with transaction.atomic():
                 fork = self._locked_active_fork(request, pk)
                 parent, forked = self._lock_entities(fork)
+                ensure_can_decide(request.user, parent, forked)
                 forbid_self_review(request.user, forked, "promote")
                 _require_transition(parent, "superseded")
                 # Acceptance runs the real accept path: legal transition,
@@ -3685,6 +3805,8 @@ class ForkViewSet(viewsets.ViewSet):
     @action(detail=True, methods=["post"], permission_classes=[IsReviewerOrAdmin])
     def reject(self, request, pk=None):
         """Reject a fork with required reason."""
+        from apps.review_support.services.decisions import ensure_can_decide
+
         from .models import IllegalStatusTransition, _require_transition
 
         rejection_reason = request.data.get("reason", "")
@@ -3697,7 +3819,8 @@ class ForkViewSet(viewsets.ViewSet):
         try:
             with transaction.atomic():
                 fork = self._locked_active_fork(request, pk)
-                _, forked = self._lock_entities(fork)
+                parent, forked = self._lock_entities(fork)
+                ensure_can_decide(request.user, parent, forked)
                 _require_transition(forked, "rejected")
 
                 fork.fork_status = "rejected"

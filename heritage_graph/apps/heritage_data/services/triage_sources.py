@@ -24,9 +24,37 @@ def _collect_source_types_from_json(obj: Any, out: set[str]) -> None:
             _collect_source_types_from_json(item, out)
 
 
-def worst_source_type_for_entity(entity: CulturalEntity) -> str | None:
+def _declared_source_type(data: dict[str, Any], tiers: list[str]) -> str | None:
+    """The kind of source the contributor chose, when it has a trust tier.
+
+    The form stores it as ``_source_kind``; a cited DataSource carries its own.
+    Both use the same vocabulary as the tiers. "image" and "pdf" describe a file
+    format, not how far to trust it, so they stay unranked.
     """
-    Best-effort: read contributor `source_type` strings from latest/current revision JSON.
+    kind = str(data.get("_source_kind") or "").strip().lower()
+    if not kind and data.get("source"):
+        from apps.cidoc_data.models import DataSource
+        from django.core.exceptions import ValidationError
+
+        raw = data["source"]
+        pk = raw.get("id") if isinstance(raw, dict) else raw
+        try:
+            kind = (
+                DataSource.objects.filter(pk=pk)
+                .values_list("source_type", flat=True)
+                .first()
+                or ""
+            )
+        except (ValueError, TypeError, ValidationError):
+            return None
+    return kind if kind in tiers else None
+
+
+def worst_source_type_for_entity(
+    entity: CulturalEntity, *, policy: dict[str, Any] | None = None
+) -> str | None:
+    """
+    Best-effort: read the contributor's source kind from latest/current revision JSON.
     HeritageAssertion GFK uses integer object_id and does not attach UUID CulturalEntity rows.
     """
     rev = entity.current_revision or entity.get_latest_revision()
@@ -38,16 +66,12 @@ def worst_source_type_for_entity(entity: CulturalEntity) -> str | None:
             data = json.loads(data)
         except json.JSONDecodeError:
             return None
-    found: set[str] = set()
-    _collect_source_types_from_json(data, found)
-    if not found:
-        return None
     from apps.heritage_data.services.triage_scoring import (
         DEFAULT_TIER_ORDER_BEST_TO_WORST,
         get_active_triage_policy_dict,
     )
 
-    policy = get_active_triage_policy_dict()
+    policy = policy or get_active_triage_policy_dict()
     order = [
         str(x).strip().lower()
         for x in (policy.get("tier_rank_json") or [])
@@ -55,6 +79,13 @@ def worst_source_type_for_entity(entity: CulturalEntity) -> str | None:
     ]
     if not order:
         order = list(DEFAULT_TIER_ORDER_BEST_TO_WORST)
+    found: set[str] = set()
+    _collect_source_types_from_json(data, found)
+    declared = _declared_source_type(data, order) if isinstance(data, dict) else None
+    if declared:
+        found.add(declared)
+    if not found:
+        return None
     worst = None
     worst_idx = -1
     for st in found:

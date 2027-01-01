@@ -155,9 +155,44 @@ def _entities(user, cursor, n):
     return list(qs.order_by("-updated_at", "-pk")[:n])
 
 
+def _entity_stage(raw_status, activities) -> Stage:
+    """``pending_revision`` also covers work the contributor has already sent
+    back (a revision, or a new fork): that waits for a reviewer, not for them."""
+    stage = entity_stage(raw_status)
+    if stage == Stage.NEEDS_YOU:
+        for a in activities:  # newest first
+            if a.activity_type == "changes_requested":
+                break
+            if a.activity_type == "revised":
+                return Stage.IN_REVIEW
+    return stage
+
+
+def _answered_requests(entity_ids) -> set[Any]:
+    """Of these ``pending_revision`` records, those already sent back to a reviewer.
+
+    The same rule as ``_entity_stage``, for many records in one query, so the
+    counts and stage filters agree with the stage each row shows.
+    """
+    from .models import Activity
+
+    latest: dict[Any, str] = {}
+    if entity_ids:
+        for pk, event in (
+            Activity.objects.filter(
+                entity_id__in=entity_ids,
+                activity_type__in=("changes_requested", "revised"),
+            )
+            .order_by("-created_at")
+            .values_list("entity_id", "activity_type")
+        ):
+            latest.setdefault(pk, event)
+    return {pk for pk, event in latest.items() if event == "revised"}
+
+
 def _entity_item(e) -> dict[str, Any]:
-    stage = entity_stage(e.status)
     activities = list(e.activities.all())
+    stage = _entity_stage(e.status, activities)
     return {
         "kind": KIND_ENTITY,
         "id": str(e.entity_id),
@@ -427,9 +462,16 @@ def _index(user, search: str = "") -> list[tuple[datetime, str, Any, Stage]]:
     else:
         proposal_rows = proposals.values_list("updated_at", "pk", "status")
 
-    rows = [
-        (ts, KIND_ENTITY, pk, entity_stage(st))
+    entity_rows = [
+        (ts, pk, entity_stage(st))
         for ts, pk, st in entities.values_list("updated_at", "pk", "status")
+    ]
+    answered = _answered_requests(
+        [pk for _ts, pk, stage in entity_rows if stage == Stage.NEEDS_YOU]
+    )
+    rows = [
+        (ts, KIND_ENTITY, pk, Stage.IN_REVIEW if pk in answered else stage)
+        for ts, pk, stage in entity_rows
     ]
     rows += [
         (ts, KIND_RELATIONSHIP, pk, relationship_stage(st))

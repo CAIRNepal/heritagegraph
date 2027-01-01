@@ -334,6 +334,9 @@ def create_revision(self, user, form_data):
     
     # Update entity status
     self.status = 'pending_revision'
+    # Acceptance publishes ``current_revision``: point it at the new revision,
+    # or a reviewer would accept the text this one replaces.
+    self.current_revision = new_revision
     self.save()
     
     # Log the activity

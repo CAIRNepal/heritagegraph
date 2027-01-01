@@ -28,6 +28,7 @@ import time
 from collections import OrderedDict
 
 import requests as http_requests
+from apps.stewardship.auth_guard import ensure_active
 from apps.users.auth_audit import record_auth_event
 from apps.users.models import AuthEvent
 from django.contrib.auth import get_user_model
@@ -63,6 +64,7 @@ class DevHeaderAuthentication(authentication.BaseAuthentication):
             return None
 
         user, _created = User.objects.get_or_create(email=email)
+        ensure_active(user)
         UserProfile.objects.get_or_create(user=user)
         record_auth_event(
             request,
@@ -307,6 +309,7 @@ class GoogleTokenAuthentication(authentication.BaseAuthentication):
         user, created = User.objects.get_or_create(
             email=email,
         )
+        ensure_active(user)
 
         user.email = email
         if hasattr(user, "first_name"):
@@ -464,6 +467,7 @@ class GitHubTokenAuthentication(authentication.BaseAuthentication):
         user, created = User.objects.get_or_create(
             email=email,
         )
+        ensure_active(user)
 
         # Always sync core fields from GitHub
         user.email = email

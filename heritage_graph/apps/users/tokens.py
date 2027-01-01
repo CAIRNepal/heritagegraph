@@ -45,6 +45,9 @@ _WRITE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         # Reading with a POST body, and ending this token's own session.
         (READ, r"^(?:kg/query|sparql|assistant/|stories/(?:tell|plan|narrator)/|search/(?:click|match)|auth/tokens/current)"),
         (ADMIN, r"^(?:reviewer-roles|platform-admin|partner-institutions)/"),
+        # Anyone may report a record; every other stewardship write is for admins.
+        (CONTRIBUTE, r"^stewardship/reports/$"),
+        (ADMIN, r"^stewardship/"),
         (ADMIN, r"^reviewer-applications/[^/]+/(?:approve|reject)/"),
         (MODERATE, r"^dataset-submissions/(?:[^/]+/(?:approve|reject|retry-import|request-changes)|withdrawals/[^/]+/decide)/"),
         (MODERATE, rf"^{_PROPOSALS}/[^/]+/(?:approve|reject|publish)/"),
@@ -52,6 +55,9 @@ _WRITE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         (MODERATE, r"^(?:moderations/|contribution-queue/[^/]+/moderate/|projects/[^/]+/rollback-merge/)"),
         (MODERATE, r"^submission-suggestions/[^/]+/(?:approve|reject)/"),
         (REVIEW, r"^(?:review-workspace|entity-clusters|identity-candidates|dbpedia|curator-alerts|reconciled-links)/"),
+        (REVIEW, r"^review-support/"),
+        (REVIEW, r"^contribute-support/(?:inscriptions|sightings)/[^/]+/review/"),
+        (CONTRIBUTE, r"^contribute-support/"),
         (REVIEW, r"^(?:review-flags/[^/]+/resolve/|public-contributions/[^/]+/|forks/[^/]+/(?:merge|reject|promote)/)"),
         (REVIEW, r"^(?:gallery-media/[^/]+/withdraw/|stories/[^/]+/withdraw/|[a-z_]+/[^/]+/revert/)"),
         (

@@ -188,6 +188,26 @@ class MetaData(models.Model):
     class Meta:
         abstract = True
 
+    # The access tier this row had when last read or written; None if unknown.
+    stored_access_tier = None
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        instance.stored_access_tier = instance.__dict__.get("access_tier")
+        return instance
+
+    def refresh_from_db(self, *args, **kwargs):
+        super().refresh_from_db(*args, **kwargs)
+        # A partial refresh may leave an unsaved tier behind: ask again on save.
+        self.stored_access_tier = None
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        fields = kwargs.get("update_fields")
+        if fields is None or "access_tier" in fields:
+            self.stored_access_tier = self.__dict__.get("access_tier")
+
     @property
     def has_recorded_source(self) -> bool:
         """True when the record carries any evidence trail at all."""

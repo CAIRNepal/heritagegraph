@@ -69,6 +69,7 @@ urlpatterns = [
     path("api/v1/data/", include("apps.heritage_data.urls")),
     path("api/v1/data/", include("apps.dataset_submissions.urls")),
     path("api/v1/data/", include("apps.document_processing.urls")),
+    path("api/v1/data/review-support/", include("apps.review_support.urls")),
     path("api/v1/cidoc/", include("apps.cidoc_data.urls")),
     path("api/v1/graph/", include("apps.graph.urls")),
     path("api/v1/assistant/", include("apps.assistant.urls")),
@@ -76,6 +77,8 @@ urlpatterns = [
     path("api/v1/translations/", include("apps.translation_review.urls")),
     path("api/v1/cases/", include("apps.cases.urls")),
     path("api/v1/search/", include("apps.search.urls")),
+    path("api/v1/stewardship/", include("apps.stewardship.urls")),
+    path("api/v1/contribute-support/", include("apps.contributor_support.urls")),
     # Device sign-in and API tokens for tools such as the hg command line
     path("api/v1/auth/", include("apps.users.auth_urls")),
 

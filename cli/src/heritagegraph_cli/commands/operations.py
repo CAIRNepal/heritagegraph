@@ -245,8 +245,6 @@ def _operations() -> list[Op]:
         _get("review view", "data/api/review-workspace/{entity}/", "Everything needed to decide."),
         _post("review approve", DECIDE, "Accept and publish.", body={"verdict": "accept"}, options=("feedback",),
               person="Publishing a record"),
-        _post("review accept-with-edits", DECIDE, "Accept with edits.", body={"verdict": "accept_with_edits"},
-              options=("feedback",), person="Publishing a record"),
         _post("review request-changes", DECIDE, "Send back to the contributor.",
               body={"verdict": "request_changes"}, options=("feedback",), required=("feedback",)),
         _post("review reject", DECIDE, "Reject.", body={"verdict": "reject"}, options=("feedback",),

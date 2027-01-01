@@ -1,8 +1,13 @@
+from apps.review_support.list_serializers import (
+    BlindActivityListSerializer,
+    BlindDecisionListSerializer,
+)
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.serializers import ModelSerializer, ValidationError
 
+from . import review_queue
 from .models import (
     ActivityLog,
     Comments,
@@ -15,6 +20,7 @@ from .models import (
     SubmissionVersion,
     UserProfile,
 )
+from .permissions import scope_entities_for_user
 
 User = get_user_model()
 from apps.cidoc_data.models import EntityCluster
@@ -494,6 +500,13 @@ class UserSerializer(serializers.ModelSerializer):
         return data
 
     def get_contributor_score(self, obj):
+        # The same few people appear on every row of a list: count once each.
+        scores = self.context.setdefault("_contributor_scores", {})
+        if obj.pk not in scores:
+            scores[obj.pk] = self._contributor_score(obj)
+        return scores[obj.pk]
+
+    def _contributor_score(self, obj):
         try:
             accepted = CulturalEntity.objects.filter(
                 contributor=obj, status="accepted"
@@ -530,6 +543,7 @@ class ActivitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Activity
+        list_serializer_class = BlindActivityListSerializer
         fields = [
             "activity_id",
             "user",
@@ -632,7 +646,9 @@ class MyContributionSerializer(CulturalEntityListSerializer):
         return list(obj.activities.all())
 
     def get_activities(self, obj):
-        return ActivitySerializer(self._activities(obj), many=True).data
+        return ActivitySerializer(
+            self._activities(obj), many=True, context=self.context
+        ).data
 
     def get_latest_feedback(self, obj):
         for a in self._activities(obj):
@@ -755,20 +771,75 @@ def triage_display_for_entity(
     from apps.heritage_data.services.triage_scoring import (
         compute_triage_components,
         compute_triage_priority,
+        get_active_triage_policy_dict,
     )
     from apps.heritage_data.services.triage_sources import worst_source_type_for_entity
+
+    # Four fields of every row ask for this; work it out once per row.
+    cache = context.setdefault("_triage_display", {})
+    if entity.pk in cache:
+        return cache[entity.pk]
+    policy = context.setdefault("_triage_policy", None)
+    if policy is None:
+        policy = context["_triage_policy"] = get_active_triage_policy_dict()
 
     m = context.get("triage_worst_sources")
     if m is not None:
         worst = m.get(str(entity.entity_id))
     else:
-        worst = worst_source_type_for_entity(entity)
-    p, breakdown = compute_triage_priority(entity, worst_source_type=worst)
-    comps = compute_triage_components(entity, worst_source_type=worst)
-    return p, breakdown, comps.worst_tier_label, worst
+        worst = worst_source_type_for_entity(entity, policy=policy)
+    p, breakdown = compute_triage_priority(
+        entity, worst_source_type=worst, policy=policy
+    )
+    comps = compute_triage_components(entity, worst_source_type=worst, policy=policy)
+    cache[entity.pk] = (p, breakdown, comps.worst_tier_label, worst)
+    return cache[entity.pk]
 
 
-class ContributionQueueSerializer(serializers.ModelSerializer):
+class ReviewStateFields(serializers.Serializer):
+    """Whose turn a record is, since when, and where the viewer stands on it."""
+
+    review_state = serializers.SerializerMethodField()
+    state_since = serializers.SerializerMethodField()
+    has_source = serializers.SerializerMethodField()
+    awaiting_second_review = serializers.SerializerMethodField()
+    viewer_is_author = serializers.SerializerMethodField()
+    viewer_verdict = serializers.SerializerMethodField()
+
+    FIELDS = [
+        "review_state",
+        "state_since",
+        "has_source",
+        "awaiting_second_review",
+        "viewer_is_author",
+        "viewer_verdict",
+    ]
+
+    def _viewer(self):
+        return getattr(self.context.get("request"), "user", None)
+
+    def get_review_state(self, obj):
+        return review_queue.review_state(obj)
+
+    def get_state_since(self, obj):
+        return review_queue.state_since(obj)
+
+    def get_has_source(self, obj):
+        return review_queue.names_a_source(obj)
+
+    def get_awaiting_second_review(self, obj):
+        return review_queue.awaiting_second_review(obj)
+
+    def get_viewer_is_author(self, obj):
+        from .permissions import user_authored_entity
+
+        return user_authored_entity(self._viewer(), obj)
+
+    def get_viewer_verdict(self, obj):
+        return review_queue.viewer_verdict(obj, self._viewer())
+
+
+class ContributionQueueSerializer(ReviewStateFields, serializers.ModelSerializer):
     contributor = UserSerializer(read_only=True)
     current_revision = RevisionSerializer(read_only=True)
     latest_revision = serializers.SerializerMethodField()
@@ -810,6 +881,7 @@ class ContributionQueueSerializer(serializers.ModelSerializer):
             "triage_breakdown",
             "worst_source_tier",
             "worst_source_type",
+            *ReviewStateFields.FIELDS,
         ]
 
     def get_record_type(self, obj):
@@ -818,33 +890,33 @@ class ContributionQueueSerializer(serializers.ModelSerializer):
     def get_latest_revision(self, obj):
         latest = obj.get_latest_revision()
         if latest:
-            return RevisionSerializer(latest).data
+            # Only the score cache is shared: this nested copy never shows emails.
+            scores = self.context.setdefault("_contributor_scores", {})
+            return RevisionSerializer(
+                latest, context={"_contributor_scores": scores}
+            ).data
         return None
 
     def get_activity_count(self, obj):
-        return obj.activities.count()
+        return len(obj.activities.all())
 
     def get_flag_count(self, obj):
         if hasattr(obj, "review_flags"):
-            return obj.review_flags.filter(is_resolved=False).count()
+            return sum(not f.is_resolved for f in obj.review_flags.all())
         return 0
 
     def get_has_conflicts(self, obj):
         """Check if this entity has unresolved conflict flags."""
         if hasattr(obj, "review_flags"):
-            return obj.review_flags.filter(
-                flag_type="contradiction", is_resolved=False
-            ).exists()
+            return any(
+                f.flag_type == "contradiction" and not f.is_resolved
+                for f in obj.review_flags.all()
+            )
         return False
 
     def get_days_in_review(self, obj):
-        """Days since entity entered pending_review status."""
-        if obj.status == "pending_review":
-            from django.utils import timezone
-
-            delta = timezone.now() - obj.created_at
-            return delta.days
-        return 0
+        """Days a reviewer has kept the latest submission waiting."""
+        return review_queue.days_in_review(obj)
 
     def get_is_fork(self, obj):
         return obj.parent_entity_id is not None
@@ -1000,11 +1072,30 @@ class PlatformAdminUserSerializer(serializers.ModelSerializer):
             rr = obj.reviewer_role
         except ReviewerRole.DoesNotExist:
             return None
+        setter = rr.assigned_by
         return {
             "id": str(rr.id),
             "role": rr.role,
             "is_active": rr.is_active,
+            "expertise_areas": rr.expertise_areas or [],
+            "assigned_by": setter
+            and (f"{setter.first_name} {setter.last_name}".strip() or setter.username),
+            "updated_at": rr.updated_at,
+            "lock": self._role_lock(rr),
         }
+
+    def _role_lock(self, role):
+        """Why the caller may not lower or remove this role (see reviewer_roles)."""
+        from .reviewer_roles import active_curators, role_lock
+
+        # Shared by every row of a list, so the curators are looked up once.
+        if "curator_ids" not in self.context:
+            self.context["curator_ids"] = set(
+                active_curators().values_list("user_id", flat=True)
+            )
+        return role_lock(
+            self.context["request"].user, role, self.context["curator_ids"]
+        )
 
 
 class ReviewDecisionSerializer(serializers.ModelSerializer):
@@ -1013,6 +1104,7 @@ class ReviewDecisionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ReviewDecision
+        list_serializer_class = BlindDecisionListSerializer
         fields = [
             "id",
             "entity",
@@ -1074,6 +1166,15 @@ class ReviewDecisionCreateSerializer(serializers.ModelSerializer):
         verdict = data.get("verdict")
         request = self.context.get("request")
 
+        # Retired: it published the record unchanged. Old decisions keep it.
+        if verdict == "accept_with_edits":
+            raise serializers.ValidationError(
+                {
+                    "verdict": "Accept with edits is no longer available. "
+                    "Accept the record as it is, or request changes."
+                }
+            )
+
         # Community reviewers cannot override confidence
         if data.get("confidence_override") and hasattr(request.user, "reviewer_role"):
             role = request.user.reviewer_role
@@ -1082,11 +1183,21 @@ class ReviewDecisionCreateSerializer(serializers.ModelSerializer):
                     "Community reviewers cannot override confidence scores."
                 )
 
-        # Reject requires feedback
-        if verdict == "reject" and not data.get("feedback"):
+        # The contributor has to be told what was wrong or what to change.
+        if (
+            verdict in ("reject", "request_changes")
+            and not (data.get("feedback") or "").strip()
+        ):
             raise serializers.ValidationError(
                 "Feedback is required when rejecting a submission."
+                if verdict == "reject"
+                else "Feedback is required when requesting changes."
             )
+
+        if verdict in ("request_changes", "escalate"):
+            # The record stays in review, so its contradiction stays open.
+            data["conflict_handling"] = "not_applicable"
+            return data
 
         # Conflict handling required if there are conflicts
         entity = self.context.get("entity")
@@ -1136,8 +1247,16 @@ class ReviewFlagCreateSerializer(serializers.ModelSerializer):
         model = ReviewFlag
         fields = ["entity", "flag_type", "reason"]
 
+    def validate_entity(self, entity):
+        """Only a record the reporter can read, so ids cannot be probed."""
+        user = getattr(self.context.get("request"), "user", None)
+        readable = scope_entities_for_user(CulturalEntity.objects.all(), user)
+        if not readable.filter(pk=entity.pk).exists():
+            raise serializers.ValidationError("Record not found.")
+        return entity
 
-class ReviewWorkspaceSerializer(serializers.ModelSerializer):
+
+class ReviewWorkspaceSerializer(ReviewStateFields, serializers.ModelSerializer):
     """
     The full three-panel review workspace context:
     - Entity state + provenance history (left panel)
@@ -1192,15 +1311,19 @@ class ReviewWorkspaceSerializer(serializers.ModelSerializer):
             "triage_breakdown",
             "worst_source_tier",
             "worst_source_type",
+            *ReviewStateFields.FIELDS,
         ]
 
     def get_record_type(self, obj):
         return record_type_label(obj)
 
     def get_dual_review(self, obj):
+        from apps.review_support.services.blind import redact_dual_review
+
         from .dual_review import status_for
 
-        return status_for(obj)
+        user = getattr(self.context.get("request"), "user", None)
+        return redact_dual_review(obj, user, status_for(obj))
 
     def get_proposal(self, obj):
         """Links, values and evidence the revision under review proposes."""
@@ -1381,6 +1504,8 @@ class OrganizationListSerializer(serializers.ModelSerializer):
             "owner_username",
             "created_at",
         ]
+        # Platform staff verify an organisation; its own admins cannot.
+        read_only_fields = ["is_verified"]
 
 
 class OrganizationDetailSerializer(serializers.ModelSerializer):
@@ -1491,6 +1616,14 @@ class NotificationSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["notification_id", "user", "created_at"]
+
+    def to_representation(self, instance):
+        from apps.review_support.services.blind import redact_notification
+
+        user = getattr(self.context.get("request"), "user", None)
+        return redact_notification(
+            instance, super().to_representation(instance), user
+        )
 
     def get_actor_display_name(self, obj):
         if obj.actor:
@@ -1666,12 +1799,15 @@ class ForkLineageNodeSerializer(serializers.ModelSerializer):
         }
 
     def get_children(self, obj):
+        visible = self.context.get("visible", CulturalEntity.objects.none())
         children = (
-            CulturalEntity.objects.filter(parent_entity=obj)
+            visible.filter(parent_entity=obj)
             .select_related("contributor")
             .order_by("-created_at")
         )
-        return ForkLineageNodeSerializer(children, many=True).data
+        return ForkLineageNodeSerializer(
+            children, many=True, context=self.context
+        ).data
 
 
 # =====================================================================
@@ -2709,7 +2845,7 @@ class MergeRequestCreateSerializer(serializers.ModelSerializer):
         fields = ["project", "summary", "justification", "scope"]
 
 
-from .models import ReconciledLink, CuratorAlert  # noqa: E402
+from .models import CuratorAlert, ReconciledLink  # noqa: E402
 
 
 class ReconciledLinkSerializer(serializers.ModelSerializer):

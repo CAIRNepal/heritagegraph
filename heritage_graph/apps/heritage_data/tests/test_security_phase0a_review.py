@@ -48,14 +48,27 @@ class SelfApprovalTests(Phase0ABase):
             format="json",
         )
 
-    def test_reviewer_cannot_accept_or_reject_their_own_contribution(self):
-        for verdict in ("accept", "accept_with_edits", "reject"):
+    def test_reviewer_cannot_decide_their_own_contribution(self):
+        for verdict in ("accept", "reject", "request_changes"):
             entity = self.make_entity(self.reviewer, "pending_review", verdict)
             resp = self._decide(self.reviewer, entity, verdict)
             self.assertEqual(resp.status_code, 403, (verdict, resp.content))
             entity.refresh_from_db()
             self.assertEqual(entity.status, "pending_review")
             self.assertFalse(ReviewDecision.objects.filter(entity=entity).exists())
+
+    def test_reviewer_may_ask_an_expert_about_their_own_contribution(self):
+        entity = self.make_entity(self.reviewer, "pending_review", "mine")
+        resp = self._decide(self.reviewer, entity, "escalate")
+        self.assertEqual(resp.status_code, 201, resp.content)
+
+    def test_accept_with_edits_is_retired(self):
+        entity = self.make_entity(self.contributor, "pending_review", "old")
+        resp = self._decide(self.reviewer, entity, "accept_with_edits")
+        self.assertEqual(resp.status_code, 400, resp.content)
+        self.assertIn("no longer available", str(resp.content))
+        entity.refresh_from_db()
+        self.assertEqual(entity.status, "pending_review")
 
     def test_reviewer_cannot_approve_a_revision_they_authored(self):
         entity = self.make_entity(self.contributor, "pending_review", "merged-in")

@@ -240,9 +240,12 @@ def scope_entities_for_user(qs, user, entity_path=""):
     * everyone else: published (``accepted``) records only;
     * records linked to a non-public project stay hidden from people who are
       not members of that project (own contributions excepted);
-    * wrappers of private records are for their contributor and reviewers.
+    * wrappers of private records are for their contributor and reviewers;
+    * so are records whose access tier is not public.
     """
     from django.db.models import Q
+
+    from apps.contributor_support.privacy import exclude_restricted_wrappers
 
     from .models import Project, ProjectEntity
 
@@ -280,7 +283,7 @@ def scope_entities_for_user(qs, user, entity_path=""):
     if authed:
         allowed |= Q(**{f"{p}contributor": user})
         allowed |= private & Q(**{f"{p}pk__in": in_member_project})
-    return qs.filter(allowed)
+    return exclude_restricted_wrappers(qs.filter(allowed), user, entity_path)
 
 
 def can_manage_project_members(user, project) -> bool:

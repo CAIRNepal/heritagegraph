@@ -164,8 +164,15 @@ def changes(since, *, kind: str = "", limit: int = 100) -> list[dict]:
 
 def gap_fields(kind) -> list[str]:
     fields = {f.name for f in kind.model._meta.fields}
-    wanted = [name for name, _ in kind.facts] + [kind.location_field, kind.type_field, "point"]
+    wanted = [name for name, _ in kind.facts] + [kind.location_field, kind.type_field, "point", "description"]
     return [f for f in dict.fromkeys(wanted) if f and f in fields]
+
+
+def _blank(kind, obj, name: str) -> bool:
+    # A record whose summary comes from another field (a note, a biography) does
+    # not read as missing a description, so it is not reported as one.
+    names = kind.summary_fields if name == "description" else (name,)
+    return all(getattr(obj, n, None) in (None, "", [], {}) for n in names)
 
 
 def gaps(*, kind: str, field: str = "", limit: int = 50) -> dict:
@@ -178,7 +185,7 @@ def gaps(*, kind: str, field: str = "", limit: int = 50) -> dict:
         raise ValueError("Unknown field. Choose one of: " + ", ".join(allowed))
     rows, counts = [], {name: 0 for name in ([field] if field else allowed)}
     for obj in cat.published(k).order_by("pk").iterator():
-        missing = [n for n in counts if getattr(obj, n, None) in (None, "", [], {})]
+        missing = [n for n in counts if _blank(k, obj, n)]
         for name in missing:
             counts[name] += 1
         if missing and len(rows) < limit:

@@ -48,7 +48,7 @@ def _reserved(url: str, body: dict) -> bool:
 
     path = urlsplit(url).path
     if "/review-workspace/" in path and path.endswith("/decide/"):
-        return body.get("verdict") in ("accept", "accept_with_edits", "reject")
+        return body.get("verdict") in ("accept", "reject")
     if "/contributor-consent/" in path:
         return "accept" in body
     return bool(re.search(
