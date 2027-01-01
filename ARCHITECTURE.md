@@ -93,7 +93,7 @@ Published records are never edited in place. An edit stages a new `Revision` for
 
 ### Ontology
 
-The schema is `ontology/HeritageGraph.yaml` (v1.2.0): event-centric CIDOC-CRM with PROV-O provenance. `make generate` turns it into the registry JSON the UI reads, Django serializers, minimal SHACL, the OWL TBox, a CRM bridge and SKOS vocabularies. `tools/ui-classmap.yaml` decides which classes get API endpoints and forms; some LinkML classes (Material, Technique, LinkedArt interop) exist only in the graph. Registry keys map to models in `cidoc_registry_keys.py`. The backend serves the merged registry at `GET /api/v1/cidoc/schema/registry/`, including approved schema extensions.
+The schema is `ontology/HeritageGraph.yaml` (version in [README.md](README.md#ontology-version)): event-centric CIDOC-CRM with PROV-O provenance. `make generate` turns it into the registry JSON the UI reads, Django serializers, minimal SHACL, the OWL TBox, a CRM bridge and SKOS vocabularies. `tools/ui-classmap.yaml` decides which classes get API endpoints and forms; some LinkML classes (Material, Technique, LinkedArt interop) exist only in the graph. Registry keys map to models in `cidoc_registry_keys.py`. The backend serves the merged registry at `GET /api/v1/cidoc/schema/registry/`, including approved schema extensions.
 
 ### Provenance and identity
 
@@ -136,7 +136,7 @@ Because the graph is derived, drift is possible. `rdf_rebuild` reprojects live r
 
 The curator app uses the Next.js App Router with three route groups:
 
-- `(site)`: public shell (landing, museum, atlas map lens, stories, records, about, methods, team).
+- `(site)`: public shell (museum, atlas map lens, stories, records, about, methods, team).
 - `(entity)`: public, server-rendered entity pages at `/knowledge/<domain>/view/<id>`. The layout chooses the workspace shell for signed-in users and the public shell for anonymous ones.
 - `(dashboard)`: signed-in shell with the sidebar (contribute, curation, knowledge, community, account).
 

@@ -103,6 +103,10 @@ Not self-service. An expert curator (or admin) assigns `domain_expert` or `exper
 and `Moderators`. Assigning `community_reviewer` removes `Moderators`. An admin can also add the
 `Moderators` group directly.
 
+Removing a role on the same page (`POST /api/v1/data/reviewer-roles/<id>/revoke/`) switches it off and
+takes the person out of both groups; the role stays on record and can be restored. The API refuses to
+lower or remove your own role, or the role of the only active expert curator.
+
 ### An admin
 Not self-service, and there is no application form. An existing admin sets `is_staff` in Django admin
 or creates a superuser, then runs the setup command so the groups and role exist:

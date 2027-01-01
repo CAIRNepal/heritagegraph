@@ -230,7 +230,7 @@ A three-persona review workflow for expert-reviewed heritage claims with conflic
 | Layer | Files |
 |-------|-------|
 | Backend view | `heritage_data/views.py` → `SubmitReviewDecisionView` (applies verdict, logs Activity) |
-| Backend model | `heritage_data/models.py` → `ReviewDecision` (verdict: accept/accept_with_edits/request_changes/reject/escalate) |
+| Backend model | `heritage_data/models.py` → `ReviewDecision` (verdict: accept/request_changes/reject/escalate; `accept_with_edits` is retired and kept only on old decisions) |
 | Backend serializer | `heritage_data/serializers.py` → `ReviewDecisionSerializer`, `ReviewDecisionCreateSerializer` |
 | Backend URL | `POST /data/review-workspace/<uuid:entity_id>/decide/` |
 | Conflict handling | `supersedes`, `coexist`, `existing_stands`, `refines`, `disputed` |

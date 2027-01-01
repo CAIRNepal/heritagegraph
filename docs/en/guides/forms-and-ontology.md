@@ -362,7 +362,7 @@ A `null` or empty status is treated as published, because it marks the legacy cu
 flowchart TD
     Q["Review queue<br/>pending_review and pending_revision"] --> W["Review workspace<br/>diff, sources, flags"]
     W --> DEC{"ReviewDecision verdict"}
-    DEC -- accept / accept_with_edits --> G1{"Own work?"}
+    DEC -- accept --> G1{"Own work?"}
     G1 -- yes --> X1["Blocked: forbid_self_review"]
     G1 -- no --> G2{"Sensitive record?<br/>dual review rules"}
     G2 -- yes, first approval --> H["202 awaiting_second_review"]

@@ -209,8 +209,9 @@ This project includes comprehensive documentation designed to help both human de
 
 ## 📜 License
 
-HeritageGraph is released under the [MIT License](LICENSE) — code, ontology, and data. If you
-use it in your research, please cite it (see [`CITATION.cff`](CITATION.cff)).
+The code is released under the [MIT License](LICENSE). The ontology and CAIR-Nepal's own data are
+released under [CC BY 4.0](LICENSE-DATA). Records, images and datasets from other sources keep the
+licence of their source, which is shown with them. If you use HeritageGraph in your research, please cite it (see [`CITATION.cff`](CITATION.cff)).
 
 
 ## Nepal Cultural Heritage Linked Open Data (NCHLOD)
@@ -236,6 +237,11 @@ artifacts with `make generate` or `make ontology`.
 Upstream documentation: <https://cairnepal.github.io/heritagegraphontology/>. 
 The contribute forms are generated from the same schema and show this version. `make check` fails when this table, the forms or the schema disagree.
 <!-- ontology-version:end -->
+
+The two numbers are separate version lines. The platform schema is what the app, the forms and the
+API use: the upstream release plus the platform's own additions. The upstream release is the
+published ontology. The MCP server bundles that release together with a vocabulary file generated
+from the platform schema.
 
 To move to a newer upstream release: put its `HeritageGraph.yaml` in `ontology/upstream/`, update
 `ontology/ontology-lock.json` (version, tag, commit, file, sha256, and a new `platform_version`),

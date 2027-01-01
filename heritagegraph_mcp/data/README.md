@@ -17,7 +17,8 @@ The server is self-contained: everything it needs ships in this folder and is us
 ## The platform vocabulary and profile
 
 The HeritageGraph platform publishes its data with the IRIs its LinkML schema
-(`ontology/HeritageGraph.yaml`, version 1.2.0) assigns, and with `hg:<code>` for
+(`ontology/HeritageGraph.yaml`, versioned separately from the published ontology;
+see "Ontology version" in the repository README) assigns, and with `hg:<code>` for
 relations that have no slot. `HeritageGraph.ttl` above is the 1.1.0 release and
 declares neither, so on its own the guard would reject correct queries over the
 live graph. Both files are loaded together (`HG_ONTOLOGY_FILES`).

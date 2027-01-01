@@ -76,7 +76,6 @@ Model: `ReviewDecision`. Workspace: `GET /data/review-workspace/<uuid>/`, decide
 | Value | Meaning |
 |-------|---------|
 | `accept` | Publish this assertion |
-| `accept_with_edits` | Modify before publishing |
 | `request_changes` | Send back to contributor |
 | `reject` | Do not publish |
 | `escalate` | Beyond reviewer’s domain |

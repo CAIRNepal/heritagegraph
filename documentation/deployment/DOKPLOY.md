@@ -92,7 +92,7 @@ Leave `INTERNAL_BACKEND_URL` and `LANDING_API_INTERNAL_URL` unset: they default 
 
 > **Why the defaults are not enough.** The compose defaults point at `*.heritagegraph.xyz`. On any other domain you must set `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` and `ALLOWED_HOSTS` yourself, or sign-in works in the browser but API calls are blocked (CORS) and Django admin login fails (CSRF).
 
-**Build-time variables:** `NEXT_PUBLIC_API_URL` and `NEXTAUTH_URL` (which feeds `NEXT_PUBLIC_APP_URL`) are compiled into the `frontend` and `landing` bundles. Set them **before the first build**. Changing them later does nothing until you rebuild without cache.
+**Build-time variables:** `NEXT_PUBLIC_API_URL`, `NEXTAUTH_URL` (which feeds `NEXT_PUBLIC_APP_URL`) and `LANDING_SITE_URL` (which feeds `NEXT_PUBLIC_LANDING_URL`, where signing out goes) are compiled into the `frontend` and `landing` bundles. Set them **before the first build**. Changing them later does nothing until you rebuild without cache.
 
 ### Step 4: Domains and TLS
 

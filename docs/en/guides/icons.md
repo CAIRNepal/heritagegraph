@@ -28,7 +28,6 @@ import { HgIcon } from "@/components/hg-icon";
 
 ## Where they are used
 
-- Curator home category tiles (`components/landing/CategoryGrid.tsx`): icon beside each category and its count.
 - Landing Explore page category tabs with counts (`app/explore/page.tsx`); the category-to-icon map is `lib/category-icons.ts`.
 - Heritage Museum toolbar: **Graph view** button.
 
