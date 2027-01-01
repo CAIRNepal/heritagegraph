@@ -189,7 +189,7 @@ def add_slots(g: Graph, sv) -> None:
 def _module_constant(path: Path, name: str):
     """A literal constant from a platform module, read without importing it
     (importing would need Django and a configured database)."""
-    tree = ast.parse(path.read_text())
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     for node in tree.body:
         target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
         if isinstance(target, ast.Name) and target.id == name and node.value is not None:
@@ -222,7 +222,7 @@ def add_relation_codes(g: Graph, sv, repo_root: Path = REPO_ROOT) -> None:
 
     rules = _module_constant(repo_root / WIKIDATA_IMPORT.relative_to(REPO_ROOT), "EDGE_RULES")
     labels = _module_constant(repo_root / PUBLIC_CATALOG.relative_to(REPO_ROOT), "PREDICATE_LABELS")
-    classmap = yaml.safe_load((repo_root / CLASSMAP.relative_to(REPO_ROOT)).read_text())
+    classmap = yaml.safe_load((repo_root / CLASSMAP.relative_to(REPO_ROOT)).read_text(encoding="utf-8"))
     by_key = _class_for_key(sv, classmap)
 
     ends: dict = {}
@@ -293,7 +293,7 @@ def main(argv=None) -> int:
         print(f"error: schema not found: {args.schema}", file=sys.stderr)
         return 1
     text = render(build(load_schema(args.schema)))
-    existing = args.out.read_text() if args.out.is_file() else None
+    existing = args.out.read_text(encoding="utf-8") if args.out.is_file() else None
 
     if args.check:
         if existing != text:
@@ -303,7 +303,7 @@ def main(argv=None) -> int:
         return 0
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(text)
+    args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {args.out} ({len(text.splitlines())} lines)")
     return 0
 
