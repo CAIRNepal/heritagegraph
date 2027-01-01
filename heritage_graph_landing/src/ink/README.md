@@ -32,4 +32,3 @@ A figure starts as a faint wash and fills with ink as the visitor moves the curs
 
 - No colour outside the tokens: ink is `--ink` (ivory on the dark ground), greys are `--ink-wash-*`.
 - Every effect needs a reduced-motion path; nothing may need the effect to be read or reached.
-- The landing copy is the source. After editing, `cp heritage_graph_landing/src/ink/* heritage_graph_ui/src/ink/`.

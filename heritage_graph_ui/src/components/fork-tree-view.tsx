@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   GitFork,
   Loader2,
@@ -17,15 +19,18 @@ import { cn } from "@/lib/utils";
 import { useForks, type ForkLineageNode } from "@/hooks/use-contributions";
 import { FORK_STATUS_COLORS, FORK_REASON_COLORS } from "@/components/fork-button";
 import { formatDistanceToNow } from "date-fns";
-import { toast } from "sonner";
 
 function TreeNode({
   node,
   depth = 0,
+  currentId,
 }: {
   node: ForkLineageNode;
   depth?: number;
+  currentId: string;
 }) {
+  const t = useTranslations("recordActions.versions");
+  const isCurrent = node.entity_id === currentId;
   const [expanded, setExpanded] = useState(depth < 2);
   const hasChildren = node.children && node.children.length > 0;
   const statusColor = node.fork_info
@@ -36,7 +41,11 @@ function TreeNode({
     <div>
       <a
         href={`/knowledge/entity/view/${node.entity_id}`}
-        className="flex items-start gap-2 p-2 text-sm hover:bg-muted/50 transition-colors group"
+        aria-current={isCurrent ? "page" : undefined}
+        className={cn(
+          "flex items-start gap-2 p-2 text-sm hover:bg-muted/50 transition-colors group",
+          isCurrent && "bg-muted",
+        )}
       >
         {hasChildren ? (
           <Button
@@ -64,6 +73,9 @@ function TreeNode({
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium truncate">{node.name}</span>
+            {isCurrent ? (
+              <span className="text-xs text-muted-foreground">{t("current")}</span>
+            ) : null}
             <Badge
               className={cn("text-[10px] border-0", statusColor)}
             >
@@ -114,6 +126,7 @@ function TreeNode({
               key={child.entity_id}
               node={child}
               depth={depth + 1}
+              currentId={currentId}
             />
           ))}
         </div>
@@ -128,40 +141,30 @@ interface ForkTreeViewProps {
 }
 
 export function ForkTreeView({ entityId, className }: ForkTreeViewProps) {
+  const t = useTranslations("recordActions.versions");
   const { getLineage } = useForks();
   const [lineage, setLineage] = useState<ForkLineageNode | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const loadTree = useCallback(async () => {
-    setLoading(true);
+    setFailed(false);
     try {
-      const data = await getLineage(entityId);
-      setLineage(data);
-      setLoaded(true);
+      setLineage(await getLineage(entityId));
     } catch {
-      toast.error("Failed to load fork tree");
-    } finally {
-      setLoading(false);
+      setFailed(true);
     }
   }, [entityId, getLineage]);
 
-  if (!loaded) {
+  useEffect(() => {
+    void loadTree();
+  }, [loadTree]);
+
+  if (failed) {
     return (
-      <div className={cn("space-y-3", className)}>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={loadTree}
-          disabled={loading}
-          className="gap-1.5"
-        >
-          {loading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <GitFork className="h-3.5 w-3.5" />
-          )}
-          Load Fork Tree
+      <div role="alert" className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
+        <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
+        <Button variant="outline" size="sm" onClick={() => void loadTree()}>
+          {t("tryAgain")}
         </Button>
       </div>
     );
@@ -169,8 +172,9 @@ export function ForkTreeView({ entityId, className }: ForkTreeViewProps) {
 
   if (!lineage) {
     return (
-      <p className={cn("text-sm text-muted-foreground", className)}>
-        Failed to load fork tree.
+      <p role="status" className={cn("flex items-center gap-2 text-sm text-muted-foreground", className)}>
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        {t("loading")}
       </p>
     );
   }
@@ -179,21 +183,7 @@ export function ForkTreeView({ entityId, className }: ForkTreeViewProps) {
   const hasForks = totalNodes > 1;
 
   if (!hasForks) {
-    return (
-      <div className={cn("space-y-2", className)}>
-        <p className="text-sm text-muted-foreground">
-          No forks yet. Be the first to fork this contribution.
-        </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-1.5 text-xs"
-          onClick={() => window.location.href = `/curation/forks?entity=${entityId}`}
-        >
-          <ArrowLeftRight className="h-3 w-3" /> Open in Fork Viewer
-        </Button>
-      </div>
-    );
+    return <p className={cn("text-sm text-muted-foreground", className)}>{t("empty")}</p>;
   }
 
   return (
@@ -202,20 +192,17 @@ export function ForkTreeView({ entityId, className }: ForkTreeViewProps) {
         <div className="flex items-center gap-2">
           <GitFork className="h-4 w-4" />
           <h4 className="text-sm font-medium">
-            Fork Tree ({totalNodes} nodes)
+            {t("heading", { count: totalNodes })}
           </h4>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-1.5 text-xs"
-          onClick={() => window.location.href = `/curation/forks?entity=${entityId}`}
-        >
-          <ArrowLeftRight className="h-3 w-3" /> Open in Fork Viewer
+        <Button asChild variant="ghost" size="sm" className="gap-1.5 text-xs">
+          <Link href={`/curation/forks?entity=${entityId}`}>
+            <ArrowLeftRight className="h-3 w-3" aria-hidden /> {t("compare")}
+          </Link>
         </Button>
       </div>
       <ScrollArea className="max-h-[400px]">
-        <TreeNode node={lineage} />
+        <TreeNode node={lineage} currentId={entityId} />
       </ScrollArea>
     </div>
   );

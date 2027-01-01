@@ -5,28 +5,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { MessageCircle } from 'lucide-react';
 import { useChatStore } from '@/lib/chat/useChatStore';
-import { useChatContext } from '@/providers/ChatContextProvider';
 import { ChatPanel } from './ChatPanel';
 
 export function ChatWidget() {
   const t = useTranslations('chat');
-  const { surface, currentPath } = useChatContext();
   const { isOpen, toggle } = useChatStore();
   const [launcherVisible, setLauncherVisible] = useState(false);
 
-  // Landing page: show launcher after scroll > 300px
-  // Everywhere else: show immediately
-  useEffect(() => {
-    if (surface === 'public' && currentPath === '/') {
-      const handler = () => {
-        setLauncherVisible(window.scrollY > 300);
-      };
-      handler();
-      window.addEventListener('scroll', handler, { passive: true });
-      return () => window.removeEventListener('scroll', handler);
-    }
-    setLauncherVisible(true);
-  }, [surface, currentPath]);
+  // Only after mounting, so the server render has no launcher.
+  useEffect(() => setLauncherVisible(true), []);
 
   // Note: ⌘K / Ctrl-K is owned by the global command palette (CommandMenu).
   // The chat is opened via its launcher button or the "Ask AI assistant" entry

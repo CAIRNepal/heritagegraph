@@ -173,10 +173,9 @@ const nextConfig: NextConfig = {
    * Legacy URLs.
    *
    * An earlier migration moved the authenticated UI off `/dashboard` onto the
-   * site root and left blanket `/dashboard*` redirects behind. The 2026-08
-   * entry redesign puts the public UNESCO page at `/` and moves the dashboard
-   * back to `/dashboard`, so a redirect on that exact path would make the
-   * dashboard unreachable — it 308'd straight back to `/`.
+   * site root and left blanket `/dashboard*` redirects behind. The dashboard is
+   * back at `/dashboard` and `/` leads to it (the public home page is the
+   * landing site's), so a redirect on that exact path would loop.
    *
    * `:path+` (one or more segments) keeps the legacy sub-path redirects working
    * — `/dashboard/team` still resolves to `/team` — while leaving `/dashboard`
@@ -185,6 +184,8 @@ const nextConfig: NextConfig = {
    */
   async redirects() {
     return [
+      // Temporary on purpose: browsers keep a permanent one for good.
+      { source: '/', destination: '/dashboard', permanent: false },
       { source: '/dashboard/:path+', destination: '/:path*', permanent: true },
       { source: '/discover', destination: '/about', permanent: true },
       { source: '/discover/', destination: '/about', permanent: true },

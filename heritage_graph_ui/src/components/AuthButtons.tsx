@@ -26,13 +26,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signIn } from 'next-auth/react';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { SimpleRankAvatar, tierConfig, TierType } from '@/components/rank-avatar';
 import { apiFetch, apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getPublicApiUrl } from '@/lib/api-base';
 import { dataApiPath } from '@/lib/api-paths';
+import { signOutToLanding } from '@/lib/sign-out';
 
 const API_BASE = getPublicApiUrl();
 
@@ -139,7 +140,7 @@ export default function AuthSection() {
         confirmVariant="destructive"
         onConfirm={async () => {
           setSignOutConfirmOpen(false);
-          await signOut({ callbackUrl: '/' });
+          await signOutToLanding();
         }}
       />
       <DropdownMenu>

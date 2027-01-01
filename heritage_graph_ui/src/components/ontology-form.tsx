@@ -16,6 +16,9 @@ import { OntologyVersionNote } from "@/components/ontology-form/ontology-version
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { BookCitationHelper } from "@/components/contribute/aids/book-citation";
+import { DateAids } from "@/components/contribute/aids/date-fields";
+import { useSubmissionExtras } from "@/components/contribute/support/submission-extras";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -535,6 +538,7 @@ function FieldRenderer({
             className={errorRing}
           />
           <p className="text-xs text-muted-foreground">{DATE_FORMAT_LEGEND}</p>
+          <DateAids onChange={(v) => onChange(field.key, v)} disabled={disabled} />
           {errorFooter}
         </div>
       );
@@ -973,6 +977,7 @@ export default function OntologyForm({
     ? null
     : (searchParams.get("id")?.trim() || null);
   const isEditMode = Boolean(recordId);
+  const extras = useSubmissionExtras();
   const { data: session, status } = useSession();
   const { registry, schemaVersion, getOntologyClass } = useOntology();
   const isSignedIn = status === "authenticated";
@@ -1026,7 +1031,6 @@ export default function OntologyForm({
   /** Prevents double draft hydration (e.g. React StrictMode) for the same storage key. */
   const draftAppliedForKey = useRef<string | null>(null);
   /** Record id the edit loader last loaded; null while creating. */
-  const loadedRecordIdRef = useRef<string | null>(null);
   const ingestionHandoffAppliedRef = useRef(false);
   /** After IndexedDB draft load for new entries, so resume pick runs after draft merge. */
   const [draftHydrated, setDraftHydrated] = useState(isEditMode);
@@ -1102,27 +1106,33 @@ export default function OntologyForm({
       />
     ) : null;
 
+  // The session and the query string change while someone is typing (tab refocus,
+  // token refresh, moving between steps). Read them through a ref so that only a
+  // different record or type resets the form; anything else would erase the input.
+  const accessToken = (session as { accessToken?: string } | null)?.accessToken;
+  const loadContext = useRef({ accessToken, ontologyClass, pathname, router, searchParams });
   useEffect(() => {
-    if (!recordId) {
-      // Only wipe the form when leaving edit mode. This effect also re-runs
-      // when the session loads or the URL query changes (?step=), and in
-      // create mode that used to throw away what the contributor had typed.
-      if (loadedRecordIdRef.current !== null) setFormData({});
-      loadedRecordIdRef.current = null;
-      setEditLoad("ok");
-      setLoadError(null);
-      setRecordMeta(null);
-      return;
-    }
-    loadedRecordIdRef.current = String(recordId);
+    loadContext.current = { accessToken, ontologyClass, pathname, router, searchParams };
+  });
+
+  useEffect(() => {
+    if (recordId) return;
+    setFormData({});
+    setEditLoad("ok");
+    setLoadError(null);
+    setRecordMeta(null);
+  }, [recordId, ontologyClass.key]);
+
+  const hasToken = Boolean(accessToken);
+  useEffect(() => {
+    if (!recordId) return;
+    const { accessToken: token, ontologyClass, pathname, router } = loadContext.current;
     let cancelled = false;
     (async () => {
       setEditLoad("loading");
       setLoadError(null);
       try {
         const url = `${baseUrl}${ontologyClass.apiEndpoint}${encodeURIComponent(recordId)}/`;
-        const token = (session as { accessToken?: string } | null)
-          ?.accessToken;
         const data = await apiFetchJson<Record<string, unknown>>(url, {
           headers: {
             Accept: "application/json",
@@ -1153,7 +1163,7 @@ export default function OntologyForm({
         setEditLoad("ok");
         const loadedSections = ontologyClass.sections || [{ key: "basic" }];
         if (loadedSections.length > 1 && pathname) {
-          const p = new URLSearchParams(searchParams.toString());
+          const p = new URLSearchParams(loadContext.current.searchParams.toString());
           p.set("step", loadedSections[0].key);
           router.replace(`${pathname}?${p.toString()}`, { scroll: false });
         }
@@ -1170,15 +1180,7 @@ export default function OntologyForm({
     return () => {
       cancelled = true;
     };
-  }, [
-    baseUrl,
-    ontologyClass,
-    recordId,
-    session,
-    pathname,
-    router,
-    searchParams,
-  ]);
+  }, [baseUrl, ontologyClass.key, recordId, hasToken, registry.schema_version]);
   const postSubmitPath =
     redirectTo || `/knowledge/${ontologyClass.key}`;
 
@@ -1377,8 +1379,7 @@ export default function OntologyForm({
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
 
   useEffect(() => {
-    // Until the saved draft has loaded, saving would write the still-empty
-    // form over it and lose the contributor's earlier work.
+    // Until the saved draft has been read, an autosave would replace it with an empty one.
     if (isEditMode || !draftHydrated) return;
     const handle = window.setTimeout(() => {
       void saveOntologyFormDraft(draftStorageKey, {
@@ -1391,6 +1392,7 @@ export default function OntologyForm({
   }, [
     formData,
     draftStorageKey,
+    draftHydrated,
     isEditMode,
     draftHydrated,
     schemaVersion,
@@ -1901,6 +1903,8 @@ export default function OntologyForm({
     setFormData((prev) => ({ ...prev, __source: next }));
   // The cultural-entity wrapper endpoint has no source columns; CIDOC records do.
   const asksForSource = !ontologyClass.apiEndpoint.includes("cultural-entities");
+  // Who may see it, who told it, photos: asked once, with a new record.
+  const asksExtras = asksForSource && !isEditMode;
   const sourceReady = !asksForSource || sourceAnswerComplete(sourceAnswer);
 
   const openSubmitConfirm = () => {
@@ -1910,6 +1914,11 @@ export default function OntologyForm({
       toast.error("Say where this came from before submitting.", {
         description: "Name a source, or describe it and choose its kind, and say how sure you are.",
       });
+      return;
+    }
+    const extrasProblem = asksExtras ? extras.problem() : null;
+    if (extrasProblem) {
+      toast.error(extrasProblem);
       return;
     }
     if (!isSignedIn) {
@@ -1932,6 +1941,7 @@ export default function OntologyForm({
       const payload = {
         ...buildOntologyFormPayload(ontologyClass.fields, formData),
         ...(asksForSource ? sourceAnswerPayload(sourceAnswer) : {}),
+        ...(asksExtras ? extras.payload() : {}),
       };
 
       // The CulturalEntity endpoint ("entity" class) is not a flat CIDOC resource:
@@ -2004,7 +2014,15 @@ export default function OntologyForm({
 
       await clearOntologyFormDraft(draftStorageKey);
 
+      const extrasNext = asksExtras
+        ? await extras.afterCreate(String(created.cultural_entity_id ?? ""))
+        : null;
+
       setSubmitConfirmOpen(false);
+      if (extrasNext) {
+        router.push(extrasNext);
+        return;
+      }
       toast.success(
         `"${(formData.name as string) || (formData.title as string) || "Entry"}" submitted`,
         {
@@ -2231,7 +2249,6 @@ export default function OntologyForm({
     "outline outline-1 outline-offset-8 outline-primary/60";
 
   const duplicateLabel = inferRootLabel(ontologyClass, formData);
-  const accessToken = (session as { accessToken?: string } | null)?.accessToken;
   const duplicateAlert = !isEditMode ? (
     <DuplicateContributionAlert
       label={duplicateLabel}
@@ -2404,11 +2421,18 @@ export default function OntologyForm({
   );
 
   const sourcePrompt = (
-    <SourcePrompt
-      value={sourceAnswer}
-      onChange={setSourceAnswer}
-      disabled={!isSignedIn}
-    />
+    <div className="space-y-4">
+      <SourcePrompt
+        value={sourceAnswer}
+        onChange={setSourceAnswer}
+        disabled={!isSignedIn}
+      />
+      <BookCitationHelper
+        value={sourceAnswer}
+        onChange={setSourceAnswer}
+        disabled={!isSignedIn}
+      />
+    </div>
   );
 
   const clearButton = (
@@ -2443,6 +2467,16 @@ export default function OntologyForm({
           },
         ]
       : []),
+    ...(asksExtras
+      ? [
+          {
+            key: "contributor-extras",
+            sectionLabel: extras.sectionLabel,
+            answered: true,
+            content: extras.panel,
+          },
+        ]
+      : []),
   ];
 
   // Rows mode: consecutive questions grouped under their section heading.
@@ -2472,6 +2506,7 @@ export default function OntologyForm({
             {sourcePrompt}
           </section>
         ) : null}
+        {asksExtras ? extras.panel : null}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
         {clearButton}

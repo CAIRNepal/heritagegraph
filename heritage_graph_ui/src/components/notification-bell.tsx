@@ -46,7 +46,7 @@ function resolveNotificationLink(notification: Notification): string {
   if (notification.entity_id) {
     return `/knowledge/entity/view/${notification.entity_id}`;
   }
-  return "/";
+  return "/dashboard";
 }
 
 function NotificationItem({

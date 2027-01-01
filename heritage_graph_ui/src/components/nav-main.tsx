@@ -38,9 +38,7 @@ export function NavMain({
 
           {items.map((item) => {
             const isActive =
-              item.url === '/'
-                ? pathname === '/'
-                : pathname === item.url || pathname.startsWith(item.url + '/');
+              pathname === item.url || pathname.startsWith(item.url + '/');
             return (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>

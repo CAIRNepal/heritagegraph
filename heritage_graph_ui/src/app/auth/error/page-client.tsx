@@ -26,7 +26,7 @@ export default function AuthErrorPageClient() {
             <Link href="/auth/login">Back to sign in</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/">Home</Link>
+            <Link href="/dashboard">Home</Link>
           </Button>
         </div>
       </div>

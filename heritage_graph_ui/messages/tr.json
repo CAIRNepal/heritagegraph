@@ -156,33 +156,6 @@
     "signOut": "Çıkış yap"
   },
   "platformAdmin": {
-    "title": "Platform yönetimi",
-    "usersTitle": "Kullanıcılar",
-    "userDetailTitle": "Kullanıcı",
-    "searchPlaceholder": "E-posta, kullanıcı adı veya ada göre arayın…",
-    "noUsers": "Aramanızla eşleşen kullanıcı yok.",
-    "loadError": "Kullanıcılar yüklenemedi.",
-    "dateJoined": "Katılma tarihi",
-    "reviewerRole": "İnceleyen rolü",
-    "groups": "Gruplar",
-    "none": "—",
-    "backToUsers": "Kullanıcılara dön",
-    "assignRole": "İnceleyen rolü",
-    "assignLabel": "İnceleyen profilini belirle",
-    "assignSubmit": "Rolü kaydet",
-    "assignSuccess": "İnceleyen rolü güncellendi.",
-    "assignError": "İnceleyen rolü güncellenemedi.",
-    "assignForbidden": "Yalnızca uzman küratörler ve personel rol atayabilir.",
-    "staffBadge": "Personel",
-    "superuserBadge": "Süper kullanıcı",
-    "activeBadge": "Etkin",
-    "inactiveBadge": "Etkin değil",
-    "prev": "Önceki",
-    "next": "Sonraki",
-    "pageStatus": "{from}–{to} / {total}",
-    "roleCommunity": "Topluluk inceleyicisi",
-    "roleDomain": "Alan uzmanı",
-    "roleCurator": "Uzman küratör",
     "usersLead": "Hesabı olan herkes. Bir kişinin çalışmalarını görmek ve inceleyen rolünü belirlemek için adını açın.",
     "loadingUsers": "Kişiler yükleniyor…",
     "loadingUser": "Profil yükleniyor…",
@@ -194,7 +167,25 @@
       "reviewer": "İnceleyenler",
       "curator": "Uzman küratörler",
       "staff": "Personel",
-      "inactive": "Etkin olmayanlar"
+      "inactive": "Etkin olmayanlar",
+      "leftover": "Kalan erişim"
+    },
+    "columns": {
+      "person": "Kişi",
+      "access": "Erişim"
+    },
+    "leftover": {
+      "label": "İlgilenilmesi gerekenler",
+      "message": "{count, plural, one {# kişinin} other {# kişinin}} inceleyen rolü kaldırıldı, ancak bir inceleme grubu üzerinden küratörlük sayfalarını hâlâ açabiliyor.",
+      "show": "{count, plural, one {Bu kişiyi göster} other {Bu kişileri göster}}"
+    },
+    "gate": {
+      "checking": "Erişim denetleniyor…",
+      "signInTitle": "Oturum açmanız gerekiyor",
+      "signInBody": "Platform yönetimini açmak için oturum açın.",
+      "signIn": "Oturum aç",
+      "errorTitle": "Erişiminiz denetlenemedi",
+      "tryAgain": "Yeniden dene"
     },
     "sort": {
       "label": "Kişileri sırala",
@@ -221,12 +212,89 @@
     "viewPublicProfile": "Herkese açık profili görüntüle",
     "roleNow": "{name} için geçerli rol: {role}.",
     "roleNone": "{name} adlı kişinin henüz inceleyen rolü yok.",
-    "confirmTitle": "{name} “{role}” rolüyle inceleyen yapılsın mı?",
+    "setBy": "{date} tarihinde {name} tarafından belirlendi.",
+    "setOn": "{date} tarihinde belirlendi.",
+    "formerRole": "Önceki: {role}",
+    "formerTitle": "Önceki rol: {role}",
+    "formerBody": "Bu rol kapalı. Son değişiklik: {date}. Rolü geri verin veya aşağıdan başka bir rol seçin.",
+    "groupsLeft": "Hâlâ şu {count, plural, one {grupta} other {gruplarda}}: {groups}. Bu üyelik, rol olmasa da küratörlük sayfalarını açar.",
+    "groupsOnly": "İnceleyen rolü yok, ancak şu {count, plural, one {grup} other {gruplar}} küratörlük sayfalarını açıyor: {groups}. Bu erişimi buradan yönetmek için bir rol seçin.",
+    "lock": {
+      "self": "Bu sizin kendi rolünüz; düşüremez veya kaldıramazsınız. Bunu başka bir uzman küratör veya personel yapabilir.",
+      "last_curator": "Bu kişi tek etkin uzman küratör. Bu rolü düşürmeden veya kaldırmadan önce başka birini uzman küratör yapın."
+    },
+    "confirmGrant": "{name} adlı kişiye şu rol verilsin mi: {role}?",
+    "confirmChange": "{name} adlı kişinin rolü değiştirilsin mi? {from} → {to}",
+    "confirmRestore": "{name} adlı kişiye şu rol geri verilsin mi: {role}?",
+    "confirmRemove": "{name} adlı kişiden şu rol kaldırılsın mı: {role}?",
+    "confirmRemoveBody": "Geçmiş incelemeler ve uzmanlık alanları kayıtta kalır; rol daha sonra geri verilebilir.",
+    "confirmGroups": "{name} adlı kişinin kalan erişimi kaldırılsın mı?",
+    "confirmGroupsBody": "Şu {count, plural, one {gruptan} other {gruplardan}} çıkarılır ve küratörlük sayfalarını artık açamaz: {groups}.",
+    "staffKeepsAccess": "Bu kişi personel. Personel, inceleyen rolü ne olursa olsun tüm inceleme araçlarını kullanabilir.",
+    "gains": "Şunları yapabilecek",
+    "loses": "Artık şunları yapamayacak",
+    "accessItems": {
+      "review": "Katkılar hakkında karar vermek: onaylamak, geri göndermek, reddetmek veya uzmana iletmek",
+      "duplicates": "Kimlik kuyruğundaki olası yinelenen kayıtları incelemek",
+      "confidence": "İncelenen bir kaydın güven puanını değiştirmek",
+      "moderation": "Moderatör olarak veri kümesi, sözlük ve proje gönderimleri hakkında karar vermek",
+      "merge": "Aynı şeyi anlatan kayıtları birleştirmek, ayırmak ve kilitlemek",
+      "roles": "Bu sayfayı açmak ve başkalarının inceleyen rollerini belirlemek"
+    },
+    "expertise": {
+      "title": "Uzmanlık alanları",
+      "hint": "İnceleme kuyruğundaki “Alanım” filtresi yalnızca bu türden kayıtları gösterir. Hiçbiri seçilmezse tümünü gösterir.",
+      "saved": "Uzmanlık alanları kaydedildi.",
+      "areas": {
+        "monument": "Anıt",
+        "artifact": "Eser",
+        "ritual": "Ritüel",
+        "festival": "Festival",
+        "tradition": "Gelenek",
+        "document": "Belge",
+        "other": "Diğer"
+      }
+    },
+    "giveRole": "Rolü ver",
+    "changeRole": "Rolü değiştir",
+    "restoreRole": "Rolü geri ver",
+    "removeRole": "Rolü kaldır",
+    "removeGroups": "Erişimi kaldır",
+    "removeSuccess": "{name} adlı kişinin artık inceleyen erişimi yok.",
+    "saveChanges": "Değişiklikleri kaydet",
+    "discard": "Vazgeç",
     "roleHints": {
-      "community_reviewer": "Açık durumları onaylar, değişiklik ister ve zor olanları bir uzmana iletir.",
-      "domain_expert": "Ayrıca iddiaları doğrular, güven düzeyini ayarlar ve çakışmaları çözer. Moderatörler grubuna katılır.",
-      "expert_curator": "Bu sayfa ve başkalarının rollerini belirleme dahil tam küratörlük erişimi."
-    }
+      "community_reviewer": "Katkılar hakkında karar verir ve olası yinelenen kayıtları inceler.",
+      "domain_expert": "Ayrıca güven puanlarını değiştirir; veri kümesi, sözlük ve proje gönderimleri hakkında karar verir. Moderatörler grubuna katılır.",
+      "expert_curator": "Ayrıca yinelenen kayıtları birleştirir, bu sayfayı açar ve başkalarının rollerini belirler."
+    },
+    "title": "Platform yönetimi",
+    "usersTitle": "Kullanıcılar",
+    "userDetailTitle": "Kullanıcı",
+    "searchPlaceholder": "E-posta, kullanıcı adı veya ada göre arayın…",
+    "noUsers": "Aramanızla eşleşen kullanıcı yok.",
+    "loadError": "Kullanıcılar yüklenemedi.",
+    "dateJoined": "Katılma tarihi",
+    "reviewerRole": "İnceleyen rolü",
+    "groups": "Gruplar",
+    "none": "—",
+    "backToUsers": "Kullanıcılara dön",
+    "assignRole": "İnceleyen rolü",
+    "assignLabel": "İnceleyen profilini belirle",
+    "assignSubmit": "Rolü kaydet",
+    "assignSuccess": "İnceleyen rolü güncellendi.",
+    "assignError": "İnceleyen rolü güncellenemedi.",
+    "assignForbidden": "Yalnızca uzman küratörler ve personel rol atayabilir.",
+    "staffBadge": "Personel",
+    "superuserBadge": "Süper kullanıcı",
+    "activeBadge": "Etkin",
+    "inactiveBadge": "Etkin değil",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "pageStatus": "{from}–{to} / {total}",
+    "roleCommunity": "Topluluk inceleyicisi",
+    "roleDomain": "Alan uzmanı",
+    "roleCurator": "Uzman küratör"
   },
   "dashboard": {
     "eyebrow": "Panel",
@@ -1072,15 +1140,6 @@
     }
   },
   "landingHome": {
-    "hero": {
-      "title": "Kültürel Mirası Keşfedin",
-      "subtitle": "Dünyanın kültürel mirasını oluşturan kişileri, yerleri, olayları ve gelenekleri, açık bir bağlantılı veri grafiği üzerinden birbirine bağlı olarak keşfedin."
-    },
-    "search": {
-      "label": "Arşivde arayın",
-      "placeholder": "Anıt, festival, tanrı, kişi, guthi, ritüel arayın",
-      "submit": "Ara"
-    },
     "categories": {
       "title": "Kategoriye göre göz atın",
       "loadError": "Kategori sayıları şu anda yüklenemedi.",
@@ -1092,50 +1151,6 @@
         "persons": "Kişiler",
         "guthis": "Guthiler",
         "rituals": "Ritüeller"
-      }
-    },
-    "featured": {
-      "title": "Öne çıkan kayıtlar",
-      "viewAll": "Tümünü görün",
-      "loadError": "Öne çıkan kayıtlar şu anda yüklenemedi. Lütfen birazdan yeniden deneyin.",
-      "empty": "Henüz yayımlanmış kayıt yok.",
-      "browseMuseum": "Miras Müzesi'ni açın"
-    },
-    "provenance": {
-      "title": "Kaynaklar ve inceleme",
-      "intro1": "HeritageGraph, kültürel miras verilerini bağlantılı açık veri olarak yayımlamak için CAIR-Nepal tarafından geliştirilen bir platformdur. Kayıtlar CIDOC-CRM ontolojisine göre modellenir ve köken bilgisi için PROV‑O ile genişletilir.",
-      "intro2": "Her kayıt verilerinin lisansını belirtir. Yeniden kullanmadan önce kayıttaki lisansı okuyun; bazı kaynaklar ayrıca daha kısıtlayıcı bir erişim düzeyi taşır.",
-      "stepLabel": "Adım",
-      "steps": {
-        "submitted": {
-          "title": "Katkıda bulunanlar gönderir",
-          "body": "Katkıda bulunanlar oturum açar ve kayıtları ontoloji tabanlı formlarla gönderir. Her gönderim, katkıda bulunanın adını taşır ve inceleme bekleyen durumda başlar."
-        },
-        "sourced": {
-          "title": "Kaynak gösterilir ve derecelendirilir",
-          "body": "Her form, bilginin kaynağını (kayıtlı bir veri kaynağı ya da bir atıf) ve katkıda bulunanın güven düzeyini ister. Kaynağı olmayan bir kayıt kabul edilemez."
-        },
-        "reviewed": {
-          "title": "Yayımlanmadan önce incelenir",
-          "body": "İnceleyenler her gönderimi bir inceleme kuyruğunda değerlendirir. Yalnızca kabul edilen kayıtlar yayımlanır; bekleyen ve reddedilen kayıtlar bu sitede gösterilmez."
-        },
-        "revisions": {
-          "title": "Düzenlemeler de incelenir",
-          "body": "Yayımlanmış bir kayıt hiçbir zaman doğrudan düzenlenmez. Değişiklik, inceleme için yeni bir revizyon olarak hazırlanır ve onaylanana kadar kabul edilmiş içerik yayında kalır."
-        }
-      }
-    },
-    "contribute": {
-      "title": "Arşive katkıda bulunun",
-      "body": "Eksik bir anıt, festival, tanrı, kişi, guthi veya ritüel mi biliyorsunuz? Oturum açın, kaydı kaynağıyla birlikte ekleyin; kayıt burada yayımlanmadan önce incelemeye gönderilir.",
-      "cta": "Katkıda bulunmaya başlayın"
-    },
-    "ink": {
-      "pagoda": {
-        "alt": "Katmandu Vadisi'ne özgü bir anıt türü olan, çok çatılı bir Newar pagoda tapınağının mürekkep çizimi."
-      },
-      "stupa": {
-        "alt": "Kubbeli gövdesi ve kademeli kulesiyle, Budist ritüel ve hac yeri olan bir stupanın mürekkep çizimi."
       }
     }
   },
@@ -1877,15 +1892,58 @@
     "quick": {
       "connect": "İki kaydı bağlayın",
       "duplicate": "Aynı şey iki kez mi?",
-      "mySubmissions": "Gönderilerim",
-      "project": "Proje olarak çalışın"
+      "mySubmissions": "Katkılarım",
+      "project": "Proje olarak çalışın",
+      "fieldKit": "Saha araçları",
+      "fieldNotes": "Saha notları",
+      "sightings": "Festival gözlemleri"
     },
     "title": "Katkıda bulunun",
+    "introNew": "Nepal’in miras kaydında eksik olanı ekleyin veya mevcut olanı iyileştirin. Uzman olmanız gerekmez: bildiğinizi anlatın, nereden öğrendiğinizi belirtin; yayımlanmadan önce bir inceleyen kontrol eder.",
+    "enterOpens": "{type} türünü açmak için Enter tuşuna basın.",
+    "work": {
+      "title": "Çalışmalarınız",
+      "loading": "Katkılarınız yükleniyor",
+      "loadFailed": "Katkılarınız yüklenemedi. Yine de yeni bir şey ekleyebilirsiniz.",
+      "retry": "Yeniden dene",
+      "untitled": "Başlıksız",
+      "sentBack": "Size geri gönderilenler",
+      "sentBackOn": "Geri gönderildi: {date}",
+      "reviewerNote": "İnceleyenin notu:",
+      "noNote": "Bir inceleyen değişiklik istedi ama not bırakmadı. Geçmişini görmek için açın.",
+      "checksFailed": "Bu dosya otomatik kontrollerden geçmedi. Neyi düzelteceğinizi görmek için açın.",
+      "revise": "Düzeltip yeniden gönder",
+      "reviseNamed": "Düzeltip yeniden gönder: {title}",
+      "fix": "Düzeltilecekleri gör",
+      "fixNamed": "Düzeltilecekleri gör: {title}",
+      "nothingWaiting": "Şu anda sizi bekleyen bir şey yok.",
+      "drafts": "Devam edilecek taslaklar",
+      "unnamedDraft": "Adsız taslak: {type}",
+      "draftLocal": "{type}, bu tarayıcıya kaydedildi: {date}",
+      "draftServer": "Bağlantı, kaydedildi: {date}",
+      "resume": "Devam et",
+      "resumeNamed": "Devam et: {title}",
+      "discard": "Sil",
+      "discardNamed": "Taslağı sil: {title}",
+      "discardTitle": "Bu taslak silinsin mi?",
+      "discardBody": "“{title}” yalnızca bu tarayıcıda kayıtlı. Silindikten sonra geri getirilemez.",
+      "discardConfirm": "Taslağı sil",
+      "discardCancel": "Taslağı koru",
+      "allDrafts": "Tüm taslakları gör",
+      "inReview": "İncelemede",
+      "published": "Son yayımlananlar",
+      "submittedOn": "Gönderildi: {date}",
+      "updatedOn": "Güncellendi: {date}",
+      "wait": "Genellikle {days, plural, one {# gün} other {# gün}} içinde karara bağlanır; son {sample} kararın ortanca değeri.",
+      "seeAllCount": "Tümünü gör ({count})",
+      "notAccepted": "Katkılarınızın bazıları kabul edilmedi.",
+      "readNotes": "İnceleyenlerin notlarını okuyun"
+    },
     "intro": "Nepal’in miras kaydında eksik olanı ekleyin veya mevcut olanı iyileştirin. Her gönderi, yayımlanmadan önce bir inceleyen tarafından kontrol edilir.",
     "waysLabel": "Katkı yolları",
     "ways": {
       "addBody": "Arşivde henüz bulunmayan bir tapınak, festival, tanrı, kişi veya kaynak.",
-      "quickLabel": "Çoğu kişi şununla başlar",
+      "quickLabel": "Yaygın başlangıç noktaları",
       "allTypes": "{count} türün tümünü gör",
       "updateBody": "Önce kaydı bulun, ardından bir ayrıntıyı düzeltin, kaynak ekleyin veya başka bir kayda bağlayın.",
       "updateCta": "Kayıt bul",
@@ -1903,20 +1961,23 @@
       },
       "review": {
         "title": "Bir inceleyen kontrol eder",
-        "body": "Kabul edilen kayıtlar arşivde yayımlanır. Her birini Gönderilerim sayfasından takip edebilirsiniz."
+        "body": "Kabul edilen kayıtlar arşivde yayımlanır. Her birini Katkılarım sayfasından takip edebilirsiniz."
       }
     },
     "typesIntro": "En yakın eşleşmeyi seçin. Sonrasında kişilere, yerlere ve olaylara bağlayabilirsiniz.",
     "typeCount": "{count, plural, one {# tür} other {# tür}}",
     "showSpecialist": "{count, plural, one {# uzmanlık türünü göster} other {# uzmanlık türünü göster}}",
-    "hideSpecialist": "Uzmanlık türlerini gizle",
-    "matches": "“{query}” ile {count, plural, =0 {eşleşen tür yok} one {# tür eşleşiyor} other {# tür eşleşiyor}}",
+    "hideSpecialist": "{count, plural, one {# uzmanlık türünü gizle} other {# uzmanlık türünü gizle}}",
+    "matches": "“{query}” ile {count, plural, =0 {eşleşen tür yok} one {# tür eşleşiyor} other {# tür eşleşiyor}}.",
     "noMatch": "Eşleşen tür yok. Başka bir kelime deneyin veya kaydın zaten var olup olmadığını kontrol edin.",
     "otherTitle": "Yardım etmenin diğer yolları",
     "otherBodies": {
       "connect": "Mevcut iki kaydın birbiriyle nasıl ilişkili olduğunu belirtin.",
       "duplicate": "Aynı şeyi tanımlayan iki kaydı işaretleyin.",
-      "project": "Katkıları gruplayın ve başkalarıyla birlikte üzerinde çalışın."
+      "project": "Katkıları gruplayın ve başkalarıyla birlikte üzerinde çalışın.",
+      "fieldKit": "Sahada çalışmak için araçlar: eksik bilgiler, yakındaki kayıtlar, ses kaydı ve çevrimdışı notlar.",
+      "fieldNotes": "Kısa bir not kaydedin, sonra katkıya dönüştürün.",
+      "sightings": "Bir festivalin veya ritüelin yapıldığını gördüğünüzü ve tarihini bildirin."
     },
     "loadError": {
       "title": "Katkı seçenekleri yüklenemedi",
@@ -1943,6 +2004,7 @@
       "label": "Göster",
       "all": "Tümü",
       "needs_you": "Sizi bekliyor",
+      "draft": "Taslaklar",
       "in_review": "İncelemede",
       "published": "Yayımlandı",
       "closed": "Kapandı"
@@ -2050,6 +2112,7 @@
       "historyHeading": "Geçmiş",
       "noHistory": "Henüz geçmiş kaydedilmedi.",
       "viewLive": "Yayındaki sayfayı görüntüle",
+      "viewSent": "Gönderdiklerinizi görün",
       "revise": "Düzelt ve yeniden gönder",
       "openDataset": "Veri kümesi sayfasını aç",
       "addAnother": "Daha fazla katkıda bulunun",
@@ -3169,7 +3232,8 @@
     "confirmDescription": "Onu kullanan araç hemen çalışmayı bırakır."
   },
   "staffShortcuts": {
-    "label": "Küratörlük ve yönetim sayfaları"
+    "label": "Küratörlük ve yönetim sayfaları",
+    "menu": "Personel sayfaları"
   },
   "profileTabs": {
     "loading": "Yükleniyor…",
@@ -3279,7 +3343,7 @@
   },
   "reviewWorkspace": {
     "title": "İnceleme çalışma alanı",
-    "lead": "İnceleyen bekleyen kayıtlar. İddialarını ve kaynaklarını kontrol etmek için birini açın veya sekmelerde açmak için birkaçını seçin.",
+    "lead": "İnceleyen bekleyen kayıtlar.",
     "loading": "Kuyruk yükleniyor…",
     "refresh": "Yenile",
     "listLabel": "İncelenecek kayıtlar",
@@ -3314,8 +3378,7 @@
     "submittedOn": "Gönderilme: {date}",
     "waiting": "{days, plural, =0 {Bugün geldi} one {# gündür bekliyor} other {# gündür bekliyor}}",
     "conflict": "Bir kayıtla çakışıyor",
-    "flags": "{count, plural, one {# işaret} other {# işaret}}",
-    "revisionPending": "Düzeltme istendi",
+    "flags": "{count, plural, one {# açık işaret} other {# açık işaret}}",
     "emptyTitle": "Burada bekleyen bir şey yok",
     "emptyBody": {
       "all": "Gönderilen tüm kayıtlar incelendi. Yeni katkılar burada görünecek.",
@@ -3330,7 +3393,296 @@
     "loadFailed": "İnceleme kuyruğu yüklenemedi.",
     "tryAgain": "Yeniden dene",
     "signIn": "Kuyruğu görmek için inceleyen hesabıyla giriş yapın.",
-    "signInAction": "Giriş yap"
+    "signInAction": "Giriş yap",
+    "progress": "Son 7 günde {count, plural, one {# karar} other {# karar}} verdiniz.",
+    "moreFlags": "{count, plural, one {# işaret daha} other {# işaret daha}}",
+    "noSource": "Kaynak yok",
+    "fork": "Alternatif sürüm",
+    "sentBackOn": "Geri gönderilme: {date}",
+    "standing": {
+      "own": "Bunu siz gönderdiniz",
+      "accept": "Bunu onayladınız",
+      "accept_with_edits": "Bunu onayladınız",
+      "request_changes": "Bunu geri gönderdiniz",
+      "reject": "Bunu reddettiniz",
+      "escalate": "Bunu uzmana ilettiniz",
+      "second": "İkinci bir inceleyen gerekiyor"
+    },
+    "states": {
+      "waiting_on_contributor": "Katkıda bulunan bekleniyor",
+      "resubmitted": "Yeniden gönderildi",
+      "revised": "İncelenecek değişiklik"
+    },
+    "notes": {
+      "own": "Bu kaydı siz gönderdiniz; kararı başka bir inceleyen vermelidir.",
+      "approved": "Onayınız kaydedildi. Yayımlanması için ikinci bir inceleyenin de onaylaması gerekir.",
+      "escalated": "Bu kaydı bir uzmana ilettiniz. Biri karar verene kadar kuyrukta kalır.",
+      "waiting": "Bu kayıt {date} tarihinde geri gönderildi. İnceleyeni değil, katkıda bulunanı bekliyor."
+    },
+    "preview": {
+      "label": "Seçili kayıt",
+      "open": "İncele",
+      "loading": "Kayıt yükleniyor…",
+      "details": "{name} ayrıntıları"
+    },
+    "rank": {
+      "title": "Neden bu sırada",
+      "caption": "Bu kaydı kuyrukta yükselten nedenler",
+      "reason": "Neden",
+      "points": "Puan",
+      "value": "{points, number}",
+      "total": "Öncelik",
+      "none": "Bu kaydı diğerlerinin önüne geçiren bir şey yok.",
+      "conflict": "Başka bir kayıtla çelişiyor",
+      "flags": "{count, plural, one {# açık işaret} other {# açık işaret}}",
+      "wait": "{count, plural, one {# gündür bekliyor} other {# gündür bekliyor}}",
+      "noSource": "Kaynak belirtilmemiş",
+      "sourceUnknown": "Güven sırası olmayan kaynak",
+      "sourceTier": "Kaynak türü: {tier}"
+    },
+    "shortcuts": {
+      "button": "Kısayollar",
+      "title": "Klavye kısayolları",
+      "description": "Yazarken devre dışı kalırlar. Ok tuşları, listedeki bir kayıt odaktayken çalışır.",
+      "next": "Sonraki kayıt",
+      "previous": "Önceki kayıt",
+      "open": "Tam incelemeyi aç",
+      "select": "Kaydı seç veya seçimi kaldır",
+      "search": "Kuyrukta ara",
+      "help": "Bu listeyi göster",
+      "toggle": "Tek tuşlu kısayolları kullan"
+    },
+    "verdicts": {
+      "accept": "Kabul et",
+      "accept_with_edits": "Düzenlemelerle kabul et",
+      "request_changes": "Değişiklik iste",
+      "reject": "Reddet",
+      "escalate": "Bir uzmana ilet"
+    },
+    "flagTypes": {
+      "questionable_source": "Şüpheli kaynak",
+      "suspected_duplicate": "Olası yinelenen kayıt",
+      "sensitive_content": "Hassas içerik",
+      "low_confidence": "Düşük güven",
+      "stale_review": "Çok uzun süredir incelemede",
+      "contradiction": "Mevcut verilerle çelişiyor",
+      "other": "Diğer"
+    },
+    "statuses": {
+      "draft": "taslak",
+      "pending_review": "incelemede",
+      "pending_revision": "düzeltmede",
+      "accepted": "yayımlandı",
+      "rejected": "reddedildi",
+      "superseded": "yerini başka kayıt aldı"
+    },
+    "activities": {
+      "submitted": "Gönderildi",
+      "accepted": "Kabul edildi",
+      "rejected": "Reddedildi",
+      "revised": "Düzeltildi",
+      "commented": "Yorum",
+      "escalated": "Uzmana iletildi",
+      "changes_requested": "Değişiklik istendi",
+      "flagged": "İşaretlendi",
+      "conflict_resolved": "Çelişki çözüldü"
+    },
+    "tiers": {
+      "inscription": "yazıt",
+      "archival": "arşiv belgesi",
+      "published": "yayımlanmış kaynak",
+      "field_survey": "saha araştırması",
+      "oral_history": "sözlü tarih",
+      "web": "web sayfası",
+      "certain": "kesin",
+      "likely": "muhtemel",
+      "uncertain": "belirsiz",
+      "speculative": "varsayımsal",
+      "public": "herkese açık"
+    },
+    "record": {
+      "tabs": { "evidence": "Kanıtı incele", "people": "Sor veya çekil", "history": "Geçmiş" },
+      "nav": "İnceleme kuyruğu",
+      "backToQueue": "Kuyruğa dön",
+      "position": "{queue}: {position} / {count}",
+      "previousRecord": "Önceki kayıt",
+      "nextRecord": "Sonraki kayıt",
+      "loading": "Kayıt yükleniyor…",
+      "loadFailed": "Bu kayıt yüklenemedi",
+      "byOn": "{name}, {date}",
+      "flagsTitle": "Çelişkiler ve işaretler",
+      "noFlagReason": "Neden belirtilmedi.",
+      "evidenceTitle": "Kaynak",
+      "sourceKind": "Kaynak türü",
+      "sourceStrength": "Güven sırası",
+      "tier": "{tier} / {count}",
+      "strengthUnknown": "sıralanmamış",
+      "confidence": "Katkıda bulunanın güveni",
+      "notStated": "belirtilmemiş",
+      "sourceOnRecord": "Bu değişiklik kaynağa dokunmuyor. Kayıt mevcut kaynağını koruyor.",
+      "noSourceBody": "Katkıda bulunandan bir kaynak isteyin. Kataloglanmış bir kayıt kaynak olmadan yayımlanamaz.",
+      "claimsTitle": "Ne iddia ediliyor",
+      "claimsAndChanges": "Ne iddia ediliyor, ne değişti",
+      "revisionBy": "Revizyon {number}: {name}, {date}",
+      "noClaims": "Kayıtta addan başka bir şey yok.",
+      "was": "Önceki: {value}",
+      "added": "Bu revizyonda yeni",
+      "removed": "Kaldırıldı",
+      "fieldSource": "Bu alanın kaynağı: {source}",
+      "missingTarget": "Eksik kayıt {id}",
+      "linkPending": "İlgili kayıt yayımlanınca gösterilir",
+      "moreClaims": "Tam incelemede {count, plural, one {# iddia daha} other {# iddia daha}} var.",
+      "emptyFields": "{count, plural, one {# alan} other {# alan}} boş bırakılmış.",
+      "contributorTitle": "Katkıda bulunan",
+      "contributions": "Katkılar",
+      "accepted": "Kabul edilen",
+      "acceptedOf": "{count} (%{rate})",
+      "scoreLabel": "Katkıda bulunan puanı",
+      "decisionsTitle": "Önceki kararlar",
+      "noDecisions": "Bu kayıt hakkında henüz kimse karar vermedi.",
+      "conflictNote": "Çelişki hakkında: {note}",
+      "internalNoteShown": "Yalnızca inceleyenler: {note}",
+      "revisionsTitle": "Revizyonlar",
+      "revisionNumber": "Revizyon {number}",
+      "underReview": "İncelemede",
+      "activityTitle": "Etkinlik",
+      "noActivity": "Henüz etkinlik yok.",
+      "detailsTitle": "Kayıt ayrıntıları",
+      "created": "Oluşturulma",
+      "updated": "Güncellenme",
+      "access": "Erişim",
+      "dualTitle": "İki bağımsız inceleyen gerekiyor",
+      "dualBody": "Nedeni: {reasons}. Şimdiye kadar {needed} onaydan {count} tanesi verildi.",
+      "dualBy": "Onaylayanlar: {names}."
+    },
+    "decision": {
+      "title": "Kararınız",
+      "verdict": "Bir karar seçin",
+      "goTo": "Karara git",
+      "submit": "Kararı gönder",
+      "keep": "Kararı olduğu gibi bırak",
+      "nothingToDo": "Bu kayıt sonuçlandı. Burada karar vermeniz gereken bir şey yok.",
+      "hints": {
+        "accept": "Bu kaydı yayımlar.",
+        "request_changes": "Geri bildiriminizle birlikte katkıda bulunana geri gönderir.",
+        "reject": "Kaydı yayımlamaz.",
+        "escalate": "Kaydı kuyrukta tutar ve bir uzmanın karar vermesi gerektiğini kaydeder."
+      },
+      "withdraw": {
+        "title": "Geri çek",
+        "hint": "Yayımlanmış kaydı yayından kaldırır."
+      },
+      "acceptWithoutSource": "Kaynak belirtilmemiş. Kataloglanmış bir kayıtsa yayımlama reddedilir.",
+      "conflict": {
+        "label": "İki iddia birbiriyle nasıl ilişkili?",
+        "placeholder": "Birini seçin",
+        "refines": "Yeni iddia mevcut olanı ayrıntılandırıyor",
+        "coexist": "İki iddia yan yana duruyor",
+        "supersedes": "Yeni iddia mevcut olanın yerini alıyor",
+        "existing_stands": "Mevcut iddia geçerli",
+        "disputed": "Gerçekten birbiriyle çelişiyorlar",
+        "note": "İlişkiyi açıklayın"
+      },
+      "feedback": {
+        "required": "Katkıda bulunana geri bildirim (zorunlu)",
+        "optional": "Katkıda bulunana geri bildirim",
+        "hint": "Katkıda bulunan bunu görür. Kaydın geçmişinde kalır."
+      },
+      "more": "Diğer seçenekler",
+      "confidence": {
+        "label": "Güven",
+        "keep": "Katkıda bulunanın değerini koru"
+      },
+      "method": {
+        "label": "Nasıl kontrol ettiniz",
+        "unset": "Belirtilmemiş",
+        "source_crosscheck": "Kaynakla karşılaştırıldı",
+        "expert_knowledge": "Uzman bilgisi",
+        "field_verification": "Saha ziyareti",
+        "community_consensus": "Topluluk uzlaşısı"
+      },
+      "internalNote": "Yalnızca inceleyenler için not",
+      "confirmTitle": "Bu karar gönderilsin mi?",
+      "confirm": "Kararı gönder",
+      "cancel": "İptal",
+      "errors": {
+        "verdict": "Önce bir karar seçin.",
+        "conflict": "İki iddianın nasıl ilişkili olduğunu belirtin.",
+        "feedbackReject": "Katkıda bulunana neden reddettiğinizi yazın.",
+        "feedbackChanges": "Katkıda bulunana neyi değiştirmesi gerektiğini yazın.",
+        "submit": "Kararınız kaydedilmedi. Yeniden deneyin."
+      },
+      "outcome": {
+        "published": {
+          "title": "Yayımlandı",
+          "body": "Bu kayıt kabul edildi ve herkese açık grafiğin parçası."
+        },
+        "change_rejected": {
+          "title": "Değişiklik reddedildi",
+          "body": "Önerilen değişiklik reddedildi. Yayımlanmış kayıt değişmedi."
+        },
+        "rejected": {
+          "title": "Reddedildi",
+          "body": "Bu kayıt yayımlanmadı."
+        },
+        "first_approval": {
+          "title": "Onayınız kaydedildi",
+          "body": "Yayımlanması için ikinci bir inceleyenin de onaylaması gerekir."
+        },
+        "sent_back": {
+          "title": "Geri gönderildi",
+          "body": "Geri bildiriminiz katkıda bulunana iletildi. Yanıt verince kayıt kuyruğa döner."
+        },
+        "escalated": {
+          "title": "Uzmana iletildi",
+          "body": "Kayıt, bir uzman karar verene kadar kuyrukta kalır."
+        },
+        "held": {
+          "title": "Uzman küratör bekleniyor",
+          "body": "Başka bir inceleyen bu kaydı onayladı. Anlaşmazlığı artık bir uzman küratör çözecek."
+        },
+        "closed": {
+          "title": "İncelemede değil",
+          "body": "Bu kayıt artık bir inceleyen beklemiyor."
+        }
+      },
+      "refused": {
+        "declared_interest": "Bu kayıtla ilişkinizi bildirdiniz; kararı başka bir inceleyen verecek.",
+        "awaiting_settlement": "İki inceleyen aynı fikirde değil. Başkası karar vermeden önce bir uzman küratör bunu çözecek."
+      },
+      "lastDecision": "Son karar: {name}, {date}",
+      "next": "Sonraki kayıt",
+      "noNext": "Kuyruğun devamında sizi bekleyen bir kayıt yok.",
+      "back": "Kuyruğa dön",
+      "change": "Bu kararı değiştir"
+    },
+    "forkDetails": {
+      "title": "Alternatif sürüm",
+      "original": "Özgün kayıt",
+      "reason": "Neden oluşturuldu",
+      "made": "Oluşturulma",
+      "madeFrom": "{date}{number, plural, =0 {} other {, revizyon #}}",
+      "changed": "{count, plural, one {# alan farklı.} other {# alan farklı.}}",
+      "lineage": "Tüm sürümleri gör",
+      "discussion": "{count, plural, one {Özgün kayıtta # yorum} other {Özgün kayıtta # yorum}}",
+      "comment": "{name}, {date}",
+      "replies": "{count, plural, one {# yanıt} other {# yanıt}}",
+      "allComments": "Özgün kayıttaki tüm yorumlar"
+    },
+    "forkActions": {
+      "title": "Alternatif sürüm",
+      "lead": "Değişikliklerini özgün kayda aktarın, onu ana kayıt yapın veya reddedin.",
+      "merge": "Özgün kayıtla birleştir",
+      "mergeHint": "Özgün kayda bu değişiklikleri içeren bir revizyon ekler.",
+      "promote": "Bunu ana kayıt yap",
+      "promoteHint": "Özgün kayıt, yerini yenisi almış olarak işaretlenir.",
+      "reasonLabel": "Reddetme nedeni",
+      "reject": "Bu sürümü reddet",
+      "mergeDone": "Özgün kayıtla birleştirildi.",
+      "promoteDone": "Ana kayıt artık bu.",
+      "rejectDone": "Sürüm reddedildi.",
+      "failed": "İşlem tamamlanamadı. Yeniden deneyin."
+    }
   },
   "cases": {
     "eyebrow": "Dava dosyaları",
@@ -3413,5 +3765,1611 @@
     "heading": "Diğer veri kümelerinin belirttikleri",
     "note": "Bu ifadeler, her biri kendi lisansına sahip diğer veri kümelerinden gelir. Bu kaydın alanlarının veya veri lisansının parçası değildir.",
     "licence": "Bu metnin lisansı:"
+  },
+  "reviewSupport": {
+    "loading": "Yükleniyor",
+    "retry": "Yeniden dene",
+    "cancel": "Vazgeç",
+    "forbidden": "Bunu yalnızca hakemler kullanabilir.",
+    "interest": {
+      "title": "İlgi beyanı",
+      "description": "Bu kayıtla bir bağınız varsa belirtin. Bu kayıt hakkında karar veremezsiniz.",
+      "reasonLabel": "Gerekçe (isteğe bağlı)",
+      "reasonPrivacy": "Gerekçeyi yalnızca siz ve uzman küratörler okuyabilir.",
+      "declare": "İlgi beyan et",
+      "declareTitle": "Bu kayıtla ilginizi beyan etmek istiyor musunuz?",
+      "declareBody": "Kayıt kuyruğunuzdan çıkar ve hakkında karar veremezsiniz. Beyanı sonradan geri çekebilirsiniz; iki adım da kayda geçer.",
+      "declared": "{date} tarihinde ilgi beyan ettiniz. Bu kayıt hakkında karar veremezsiniz.",
+      "withdraw": "Beyanı geri çek",
+      "withdrawTitle": "Beyanınızı geri çekmek istiyor musunuz?",
+      "withdrawBody": "Bu kayıt hakkında yeniden karar verebileceksiniz. Geri çekme kayda geçer.",
+      "others": "Bu kayıttaki beyanlar",
+      "withdrawnOn": "{date} tarihinde geri çekildi",
+      "madeBefore": "Hakem ilgi beyan etmeden önce verildi"
+    },
+    "escalate": {
+      "title": "Uzmana sor",
+      "description": "Kayıt incelemede kalır; yetkili herkes yine karar verebilir.",
+      "area": "Uzmanlığa göre süz",
+      "areaHint": "Örneğin: ritüel",
+      "expert": "Uzman",
+      "choose": "Bir hakem seçin",
+      "question": "Sorunuz",
+      "questionPrivacy": "Bunu hakemler okuyabilir. Katkıyı yapan okuyamaz.",
+      "send": "Soruyu gönder",
+      "asked": "{sender}, {expert} adlı hakeme sordu",
+      "askedYou": "{sender} size sordu",
+      "noExperts": "Bu kayıt için sorulabilecek başka hakem yok.",
+      "noMatch": "Bu uzmanlığı belirten hakem yok.",
+      "closed": "Bu kayıt artık inceleme beklemiyor."
+    },
+    "roles": {
+      "community_reviewer": "Topluluk hakemi",
+      "domain_expert": "Alan uzmanı",
+      "expert_curator": "Uzman küratör"
+    },
+    "blind": {
+      "title": "Bir ilk inceleme kaydedildi",
+      "body": "Bu kayıt iki hakem gerektiriyor. Siz kendi kararınızı kaydedene kadar ilk karar, geri bildirimi ve sahibi gizli kalır."
+    },
+    "settle": {
+      "title": "Hakemler arasında görüş ayrılığı",
+      "description": "Bir hakem onayladı, diğeri reddetti. İki karardan hiçbirini vermemiş bir uzman küratör sonucu belirler.",
+      "approved": "{name} onayladı",
+      "rejected": "{name} reddetti",
+      "noFeedback": "Geri bildirim yazılmamış.",
+      "internalNote": "İç not: {note}",
+      "unsupported": "Desteklenmiyor olarak işaretlenen: {claims}",
+      "noCurator": "Henüz karar verebilecek uygun bir uzman küratör yok. Kayıt incelemede kalır.",
+      "waiting": "Uygun bir uzman küratör bekleniyor.",
+      "feedback": "Gerekçeniz (katkıyı yapana gönderilir)",
+      "conflict": "Çelişen iddia nasıl ele alınacak?",
+      "conflictChoose": "Seçin",
+      "conflicts": {
+        "supersedes": "Yeni iddia mevcut olanın yerini alır",
+        "coexist": "İki iddia da geçerli kalır",
+        "existing_stands": "Mevcut iddia geçerli kalır",
+        "refines": "Yeni iddia mevcut olanı netleştirir",
+        "disputed": "Gerçekten tartışmalı"
+      },
+      "accept": "Kabul et ve yayımla",
+      "reject": "Reddet",
+      "acceptTitle": "Bu kayıt kabul edilsin mi?",
+      "rejectTitle": "Bu kayıt reddedilsin mi?",
+      "final": "Bu karar kesindir."
+    },
+    "reasons": {
+      "label": "Gerekçe kodu (isteğe bağlı)",
+      "yours": "Sizin gerekçe kodunuz",
+      "none": "Kod yok",
+      "title": "Kararlar ve gerekçeler",
+      "description": "Her kararın yanında saklanan kısa bir kod.",
+      "empty": "Henüz görebileceğiniz bir karar yok.",
+      "codes": {
+        "no_source": "Kaynak yok",
+        "source_unsupported": "Kaynak bunu desteklemiyor",
+        "dating_unclear": "Tarihlendirme belirsiz",
+        "possible_duplicate": "Olası mükerrer kayıt",
+        "sensitive_content": "Hassas içerik",
+        "other": "Diğer"
+      }
+    },
+    "verdicts": {
+      "accept": "Kabul edildi",
+      "accept_with_edits": "Düzeltmelerle kabul edildi",
+      "request_changes": "Değişiklik istendi",
+      "reject": "Reddedildi",
+      "escalate": "Uzmana iletildi"
+    },
+    "claims": {
+      "title": "İddia kontrol listesi",
+      "description": "Bu sürümle ilgili özel notlarınız. Karar yerine geçmez.",
+      "empty": "Bu sürümde kontrol edilecek iddia yok.",
+      "progress": "{total} iddiadan {done} tanesi kontrol edildi",
+      "states": {
+        "supported": "Destekleniyor",
+        "unsupported": "Desteklenmiyor",
+        "not_checked": "Kontrol edilmedi"
+      },
+      "suggestion": "Verilen kaynaklar şu iddiaları desteklemiyor: {claims}.",
+      "suggestedTitle": "Önerilen geri bildirim",
+      "use": "Geri bildirime ekle",
+      "copy": "Metni kopyala",
+      "copied": "Kopyalandı",
+      "loadError": "Kayıt yüklenemedi."
+    },
+    "follow": {
+      "title": "Kanıt uyarıları",
+      "description": "Bu kayda bir çelişki ya da işaret eklendiğinde haber alın.",
+      "following": "Bu kaydı izliyorsunuz.",
+      "start": "Kaydı izle",
+      "stop": "İzlemeyi bırak",
+      "notAccepted": "Yalnızca kabul edilmiş kayıtlar izlenebilir."
+    },
+    "assigned": {
+      "title": "Sizi bekleyenler",
+      "escalated": "Bana iletilenler",
+      "toSettle": "Karara bağlanacaklar",
+      "question": "{sender} soruyor: {question}",
+      "noEscalated": "Görüşünüzü bekleyen yok.",
+      "noSettle": "Kararınızı bekleyen görüş ayrılığı yok.",
+      "untitled": "Adsız kayıt"
+    }
+  },
+  "contributeAids": {
+    "common": {
+      "back": "Saha çantasına dön",
+      "loading": "Yükleniyor",
+      "loadFailed": "Yüklenemedi"
+    },
+    "kinds": {
+      "structure": "Tapınaklar ve yapılar",
+      "monument": "Anıtlar",
+      "festival": "Festivaller",
+      "ritual": "Ritüeller",
+      "person": "Kişiler",
+      "guthi": "Guthiler",
+      "deity": "Tanrılar",
+      "location": "Yerler",
+      "tradition": "Gelenekler",
+      "iconography": "Kutsal tasvirler",
+      "event": "Olaylar",
+      "object": "Nesneler",
+      "manuscript": "El yazmaları",
+      "document": "Belgeler"
+    },
+    "pages": {
+      "kit": {
+        "title": "Saha çantası",
+        "intro": "Telefonunuzla miras bilgisi toplamak ve emeğinizin nereye gittiğini görmek için araçlar."
+      },
+      "gaps": {
+        "title": "Doldurabileceğiniz boşluklar",
+        "intro": "Tarihi, yeri veya açıklaması eksik yayımlanmış kayıtlar."
+      },
+      "nearby": {
+        "title": "Yakınınızda ne var",
+        "intro": "Bulunduğunuz yerin çevresindeki HeritageGraph kayıtları."
+      },
+      "elder": {
+        "title": "Bir büyüğe sorun",
+        "intro": "Hatırlayan birine götürmek için bir soru kâğıdı yazdırın."
+      },
+      "statement": {
+        "title": "Katkı belgesi",
+        "intro": "Yayımlanmış çalışmalarınızın yazdırılabilir listesi."
+      },
+      "used": {
+        "title": "Çalışmanız nerede kullanılıyor",
+        "intro": "Katkılarınıza dayanan yayımlanmış kayıtlar ve hikâyeler."
+      },
+      "thenNow": {
+        "title": "Dün ve bugün",
+        "intro": "Eski bir fotoğrafı kılavuz alarak aynı görüntüyü yeniden çekin."
+      },
+      "offline": {
+        "title": "Çekim yokken notlar",
+        "intro": "Notları ve fotoğrafları bu telefonda saklayın, çekim olunca gönderin."
+      }
+    },
+    "kit": {
+      "gaps": {
+        "title": "Doldurabileceğiniz boşluklar",
+        "hint": "Tarih, yer veya açıklama bekleyen kayıtları bulun"
+      },
+      "nearby": {
+        "title": "Yakınınızda ne var",
+        "hint": "Çevrenizdeki kayıtlar"
+      },
+      "record": {
+        "title": "Sözlü anlatı kaydedin",
+        "hint": "Kaydedilmeyi kabul eden birini kaydedin"
+      },
+      "elder": {
+        "title": "Bir büyüğe sorun",
+        "hint": "Yazdırılacak soru kâğıdı"
+      },
+      "offline": {
+        "title": "Çekim yokken notlar",
+        "hint": "Şimdi saklayın, sonra gönderin"
+      },
+      "thenNow": {
+        "title": "Dün ve bugün",
+        "hint": "Eski bir görüntüyü yeniden çekin"
+      },
+      "used": {
+        "title": "Çalışmanız nerede kullanılıyor",
+        "hint": "Ona dayanan kayıtlar ve hikâyeler"
+      },
+      "statement": {
+        "title": "Katkı belgesi",
+        "hint": "Yayımlanmış çalışmalarınızı yazdırın"
+      },
+      "dateTitle": "Tarih hesaplayın",
+      "dateHint": "Bikram Sambat tarihini veya yaklaşık bir tarihi kaydın kabul ettiği biçime çevirin.",
+      "bookTitle": "Kitap künyesi yazın",
+      "copyThis": "Bunu forma kopyalayın:"
+    },
+    "dates": {
+      "open": {
+        "rough": "Yaklaşık tarih",
+        "bs": "Bikram Sambat tarihi"
+      },
+      "bsYear": "BS yılı",
+      "bsMonth": "Ay",
+      "bsDay": "Gün",
+      "unknown": "Bilinmiyor",
+      "bsReading": "{written} olarak okundu.",
+      "precision": {
+        "day": "Miladi tarih aşağıdadır.",
+        "month": "Bu ay aşağıdaki miladi tarihleri kapsar.",
+        "year": "Bir BS yılı nisan ortasında başlar, bu yüzden iki miladi yıla yayılır."
+      },
+      "monthIgnored": "Bu yıl için ay ve gün çevrilemiyor, yalnızca yıl kullanılıyor.",
+      "bsInvalid": "Bikram Sambat takviminde böyle bir tarih yok. Yılı, ayı ve günü kontrol edin.",
+      "roughLabel": "Ne zaman, kendi sözlerinizle (İngilizce kalıplar)",
+      "roughPlaceholder": "Örneğin: around 1850",
+      "reading": {
+        "exact": "{a} yılı.",
+        "around": "{a} yılı dolayları.",
+        "uncertain": "Belki {a} yılı, kesin değil.",
+        "before": "{a} yılı sonundan önce bir zaman.",
+        "after": "{a} yılından itibaren bir zaman.",
+        "between": "{a} ile {b} arası.",
+        "decade": "{a} ile başlayan on yıl içinde bir zaman.",
+        "century": "{a}. yüzyılda bir zaman."
+      },
+      "fromBs": "Bikram Sambat takviminden çevrildi.",
+      "notUnderstood": "Bu ifade anlaşılamadı, hiçbir şey doldurulmadı. Şunları deneyin: 1850, around 1850, before 1934, after 1900, between 1850 and 1860, the 1850s veya 19th century. Bikram Sambat yılları için BS ekleyin.",
+      "use": "Bu tarihi kullan",
+      "used": "Tarih dolduruldu"
+    },
+    "book": {
+      "open": "Kitap kaynağı yazmama yardım et",
+      "already": "Kitap burada zaten kayıtlı mı?",
+      "alreadyPlaceholder": "Başlığa veya yazara göre arayın",
+      "sourceFailed": "Bu kaynağın ayrıntıları yüklenemedi. Aşağıya yazın.",
+      "title": "Başlık",
+      "author": "Yazar",
+      "year": "Yıl",
+      "page": "Sayfa",
+      "use": "Bu künyeyi kullan",
+      "used": "Künye dolduruldu",
+      "needTitle": "Künyeyi oluşturmak için başlığı yazın."
+    },
+    "audio": {
+      "title": "Sözlü anlatı kaydedin",
+      "agree": "Konuşan kişi kaydedilmeyi ve kaydı paylaşmanızı kabul etmelidir. Başlamadan önce sorun. Herkese açık kaydedilen kayıtlar herkes tarafından listelenebilir.",
+      "record": "Kaydı başlat",
+      "asking": "Mikrofon bekleniyor",
+      "recording": "Kaydediliyor",
+      "stop": "Kaydı durdur",
+      "again": "Yeniden kaydet",
+      "play": "Dinle",
+      "stopPlayback": "Dinlemeyi durdur",
+      "consent": "Konuşan kişi bu kaydın yüklenmesini kabul etti. Eklemek için işaretleyin.",
+      "attached": "Aşağıdaki forma eklendi. Yükle düğmesine bastığınızda gönderilir.",
+      "denied": "Mikrofon engellenmiş. Tarayıcı ayarlarından izin verin veya aşağıdan bir ses dosyası seçin.",
+      "unsupported": "Bu tarayıcı kayıt yapamıyor. Aşağıdan bir ses dosyası seçin.",
+      "failed": "Kayıt çalışmadı. Yeniden deneyin veya aşağıdan bir ses dosyası seçin."
+    },
+    "report": {
+      "open": "Bu yanlış",
+      "title": "Sorun bildirin",
+      "checking": "Kayıt kontrol ediliyor",
+      "what": "Sorun nedir?",
+      "types": {
+        "contradiction": "Burada yazan bir şey yanlış",
+        "questionable_source": "Kaynaktan şüpheliyim",
+        "sensitive_content": "Bu hassas veya herkese açık olmamalı",
+        "suspected_duplicate": "Başka bir kayıtla aynı",
+        "other": "Başka bir şey"
+      },
+      "reason": "İncelemecilere bildiklerinizi anlatın",
+      "send": "İncelemecilere gönder",
+      "sending": "Gönderiliyor",
+      "sent": "Bildiriminiz incelemeciler için kaydedildi. Onlar işlem yapana kadar kayıt değişmez.",
+      "unavailable": "Bu kayıt henüz işaretlenemiyor: içe aktarılmış ve inceleme girişi yok.",
+      "correct": "Kendiniz düzeltin"
+    },
+    "share": {
+      "open": "Paylaş",
+      "text": "HeritageGraph: {title}",
+      "email": "E-posta",
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Bağlantı kopyalandı"
+    },
+    "gaps": {
+      "whatLabel": "Eksik olan",
+      "what": {
+        "date": "Tarih",
+        "place": "Yer",
+        "description": "Açıklama"
+      },
+      "kindLabel": "Kayıt türü",
+      "notRecorded": "Bu kayıt türünde bu bilgi tutulmaz",
+      "none": "Burada boşluk bulunmadı",
+      "noneHint": "Başka bir tür veya bilgi deneyin.",
+      "count": "Bu bilgisi eksik kayıt sayısı: {total}. Gösterilen: {shown}.",
+      "hint": {
+        "edit": "Bu kaydı siz eklediniz veya küratörsünüz, doldurabilirsiniz.",
+        "suggest": "Öneride bulunun: yayımlanmadan önce bir incelemeci değişikliğinizi kontrol eder.",
+        "view": "Şimdilik bu kaydı yalnızca ekleyen kişi veya bir küratör düzenleyebilir."
+      },
+      "action": {
+        "edit": "Doldur",
+        "suggest": "Değişiklik öner",
+        "view": "Kaydı aç"
+      }
+    },
+    "nearby": {
+      "privacy": "Konumunuz yalnızca dokunduğunuzda okunur. Kayıtları istemeden önce yaklaşık 11 km'lik bir alana yuvarlanır ve saklanmaz.",
+      "use": "Konumumu kullan",
+      "again": "Yeniden bak",
+      "locating": "Konum bulunuyor",
+      "denied": "Konum engellenmiş. Yakındakileri görmek için tarayıcı ayarlarından izin verin.",
+      "failed": "Konumunuz bulunamadı. Konumun açık olduğunu kontrol edip yeniden deneyin.",
+      "none": "Yakında haritalanmış kayıt yok",
+      "noneHint": "Buradan bir şey kaydeden ilk kişi siz olabilirsiniz.",
+      "metres": "{n} m",
+      "km": "{n} km",
+      "thenNow": "Dün ve bugün"
+    },
+    "elder": {
+      "kindLabel": "Soru kâğıdı ne hakkında?",
+      "record": "Belirli bir kayıt (isteğe bağlı)",
+      "recordPlaceholder": "Ada göre arayın",
+      "print": "Kâğıdı yazdır",
+      "blankTitle": "Sorular: {kind}",
+      "sheetIntro": "Yanıtları anlatanın kendi sözleriyle yazın. Bir soruyu boş bırakabilirsiniz.",
+      "speaker": "Anlatan kişi ve tarih",
+      "agreed": "Anlatan kişi bu yanıtların paylaşılmasını kabul ediyor (imza veya paraf)",
+      "nameQuestion": "Adı nedir?",
+      "question": "{field}: ne biliyorsunuz?",
+      "missing": "HeritageGraph'te henüz kayıtlı değil",
+      "howKnow": "Bunu nereden biliyorsunuz, size kim anlattı?"
+    },
+    "statement": {
+      "print": "Yazdır veya PDF olarak kaydet",
+      "none": "Henüz yayımlanmış bir şey yok",
+      "noneHint": "Bir incelemeci kabul ettiğinde çalışmanız burada görünür.",
+      "heading": "HeritageGraph'e yapılan yayımlanmış katkılar belgesi",
+      "holder": "Hesap: {name} ({username})",
+      "generated": "Hazırlanma tarihi: {date}. Listelenen öge: {count}.",
+      "kinds": {
+        "entity": "Kayıt",
+        "relationship": "Bağlantı",
+        "dataset": "Veri kümesi",
+        "photo": "Fotoğraf"
+      },
+      "ref": "Referans {ref}",
+      "sent": "Gönderildi: {date}",
+      "accepted": "Kabul edildi: {date}",
+      "truncated": "Çalışmanızın yalnızca en yeni bölümü listelendi.",
+      "certifies": "Bu belge, bu hesaptan HeritageGraph'e gönderilen ve belge hazırlandığında yayımda olan çalışmaları listeler. Hesap sahibinin kimliğini, bilginin kaynağının o olduğunu veya içeriğin doğruluğunu onaylamaz. Yayımlanmış kayıtlar sonradan değişebilir veya geri çekilebilir."
+    },
+    "used": {
+      "none": "Henüz kullanım bulunmadı",
+      "noneHint": "Bir kayıt veya hikâye, kaydettiğiniz bir kaynağa atıf yaptığında, eklediğiniz bir kayda bağlandığında veya onun hikâyesini anlattığında burada görünür.",
+      "records": "Yayımlanmış kayıtlar",
+      "stories": "Hikâyeler",
+      "cites": "Kaynağınıza atıf yapıyor: {sources}",
+      "links": "Eklediğiniz bir kayda bağlanıyor"
+    },
+    "thenNow": {
+      "choose": "Hangi yapı veya tapınak?",
+      "choosePlaceholder": "Ada göre arayın",
+      "fromNearby": "Veya yakınınızdan birini seçin",
+      "noPhoto": "Bu kaydın henüz fotoğrafı yok",
+      "noPhotoHint": "Başka birini seçin veya kayıt sayfasından ilk fotoğrafı ekleyin.",
+      "oldAlt": "{name} için mevcut fotoğraf",
+      "photoLoading": "Fotoğraf yükleniyor",
+      "credit": "Fotoğraf: {credit}",
+      "overlay": "Eski fotoğrafın belirginliği",
+      "open": "Kamerayı aç",
+      "retake": "Yeniden çek",
+      "take": "Fotoğraf çek",
+      "close": "Kamerayı kapat",
+      "denied": "Kamera engellenmiş. Tarayıcı ayarlarından izin verin.",
+      "failed": "Bu cihazda kamera açılamadı.",
+      "yours": "Sizin fotoğrafınız",
+      "saveThenSend": "Önce telefonunuza kaydedin, sonra fotoğraf sayfasında seçin.",
+      "save": "Telefona kaydet",
+      "send": "Bu fotoğrafı gönder"
+    },
+    "offline": {
+      "online": "Çekim var. Gönder'e basmadan hiçbir şey gönderilmez.",
+      "offline": "Çekim yok. Notları şimdi saklayıp sonra gönderin. Bu sayfayı açık bırakın.",
+      "name": "Bu ne hakkında?",
+      "note": "Notlar",
+      "photo": "Fotoğraf (isteğe bağlı)",
+      "keep": "Bu telefonda sakla",
+      "device": "Bu tarayıcıda saklanır, henüz HeritageGraph'te değildir. Oturumu kapatmak bunları silmez; telefonu başkasına vermeden önce silin. Tarayıcı verilerini temizlemek de siler.",
+      "waiting": "Bu telefonda bekleyenler",
+      "empty": "Bekleyen yok",
+      "notSent": "Henüz gönderilmedi",
+      "send": "Gönder",
+      "sending": "Gönderiliyor",
+      "delete": "Sil",
+      "confirmDelete": "Bu not telefondan silinsin mi? Henüz gönderilmedi.",
+      "failed": "Gönderilemedi: {error}",
+      "received": "Sunucu \"{name}\" notunu aldı. Size ve küratörlere görünen bir kaynak olarak kaydedildi.",
+      "others": "Bu telefonda başka bir hesabın notları da var: {count}. Göndermek veya silmek için o hesapla oturum açın.",
+      "captured": "Not tarihi: {date}",
+      "noStorage": "Bu tarayıcı telefonda not saklamıyor. Gizli gezinme bunu çoğu zaman engeller."
+    }
+  },
+  "contributorSupport": {
+    "states": {
+      "loading": "Yükleniyor",
+      "deniedTitle": "Bunu açamazsınız",
+      "denied": "Bunu yalnızca katkıyı yapan kişi veya bir hakem görebilir. Kayıt artık mevcut olmayabilir.",
+      "errorTitle": "Yüklenemedi",
+      "error": "Bağlantınızı kontrol edip yeniden deneyin. Yazdıklarınız gönderilmedi.",
+      "retry": "Yeniden dene",
+      "fix": "İşaretli yanıtları kontrol edin.",
+      "termsAccepted": "Teşekkürler. Göndermek için düğmeye tekrar basın."
+    },
+    "photo": {
+      "add": "Fotoğraf ekle",
+      "change": "Başka bir fotoğraf seç",
+      "remove": "Fotoğrafı kaldır",
+      "type": "JPEG, PNG veya WebP görsel kullanın.",
+      "size": "Bu fotoğraf 20 MB üzerinde.",
+      "locationRemoved": "Telefonunuzun fotoğrafa kaydettiği konum, başkalarının gördüğü kopyalardan silinir.",
+      "unavailable": "Fotoğraf gösterilemiyor",
+      "alt": "Fotoğrafta ne görünüyor",
+      "altHint": "Göremeyenler için tek bir cümle.",
+      "credit": "Fotoğrafı kim çekti",
+      "creditHint": "Adı belirtilecek kişi.",
+      "license": "Başkaları nasıl kullanabilir",
+      "licenseHint": "CC BY-SA, adı belirterek ve aynı koşullarla yeniden kullanıma izin verir.",
+      "consent": "Neden yayımlanabilir"
+    },
+    "visibility": {
+      "title": "Bunu kimler görebilir",
+      "hint": "İstediğiniz zaman kısıtlayabilirsiniz. Yalnızca hakem daha açık hale getirebilir.",
+      "legend": "Bu kaydı kimler görebilir?",
+      "public": {
+        "label": "Herkes",
+        "hint": "Çoğu kayıt gibi incelemeden sonra yayımlanır."
+      },
+      "community": {
+        "label": "Yalnızca topluluk",
+        "hint": "Yayımlanmaz. Topluluk ve hakemler içindir."
+      },
+      "sensitive": {
+        "label": "Hassas",
+        "hint": "Kutsal veya kısıtlı bilgi. Asla yayımlanmaz."
+      },
+      "reason": "Neden herkese açık olmamalı?",
+      "reasonHint": "Hakemler için kısa bir gerekçe.",
+      "onlyStricter": "Daha açık seçenekler kapalı. Açılması gerekiyorsa bir hakeme sorun.",
+      "restrictedNow": "Bu kayıt şu anda kısıtlı.",
+      "save": "Görünürlüğü kaydet",
+      "saving": "Kaydediliyor",
+      "saved": "Kaydedildi. Hemen geçerli."
+    },
+    "oral": {
+      "title": "Size kim anlattı",
+      "hint": "Bir kişiden veya gelenekten edindiğiniz bilgi için.",
+      "reviewTitle": "Sözlü tarih bağlamı",
+      "reviewHint": "Yalnızca katkıcı, hakemler ve küratörler görür.",
+      "reviewersOnly": "Bu ayrıntıları yalnızca katkıcı ve hakemler görebilir.",
+      "none": "Bu kayıt için sözlü kaynak girilmemiş.",
+      "how": "Bunu nereden biliyor?",
+      "howOptions": {
+        "witnessed": "Kendisi gördü",
+        "told": "Kendisine anlatıldı",
+        "family_tradition": "Aile geleneği",
+        "guthi_tradition": "Guthi geleneği"
+      },
+      "howRequired": "Nereden bildiğini seçin.",
+      "name": "Adı",
+      "nameHint": "Yalnızca aşağıdaki iki soruya da onay verdiyse herkese gösterilir.",
+      "place": "Nerede anlattı",
+      "when": "Ne zaman",
+      "whenHint": "Tarih, yıl veya mevsim.",
+      "agreed": "Neye onay verdi?",
+      "agreedOptions": {
+        "publish": "Kayıtla birlikte yayımlanabilir",
+        "review_only": "Yalnızca hakemler görebilir"
+      },
+      "naming": "Adının anılmasını istiyor mu?",
+      "namingOptions": {
+        "named": "Evet, adı anılsın",
+        "anonymous": "Hayır, adı anılmasın"
+      },
+      "unanswered": "Yanıtsız bırakırsanız hiçbir şey yayımlanmaz ve adı asla gösterilmez.",
+      "notAnswered": "Yanıtlanmadı",
+      "mayName": "Adı herkese açık anılabilir",
+      "mayNotName": "Adı herkese açık anılmamalı",
+      "add": "Anlatan kişiyi ekle",
+      "edit": "Düzenle",
+      "withdraw": "Sil",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor",
+      "cancel": "Vazgeç"
+    },
+    "recordPhotos": {
+      "title": "Bu kaydın fotoğrafları",
+      "hint": "Hakem kaydı ve fotoğraflarını kabul edene kadar gizli kalır.",
+      "none": "Henüz fotoğraf yok.",
+      "required": "Bunu yanıtlayın.",
+      "queue": "Listeye ekle",
+      "remove": "Kaldır",
+      "failed": "Yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+      "someFailed": "Bazı fotoğraflar yüklenemedi. Listede duruyorlar.",
+      "send": "{count} fotoğraf yükle",
+      "sending": "Yükleniyor",
+      "retry": "Yüklemeyi yeniden dene",
+      "closed": "Bu kayda buradan fotoğraf eklenemez. Yayımlanmış kayıtlara kendi sayfasından fotoğraf eklenir."
+    },
+    "extras": {
+      "section": "Göndermeden önce",
+      "inscriptionNext": "Bir yazıt var: ardından ekleyeyim",
+      "visibilityTitle": "Bunu kimler görebilir",
+      "toldTitle": "Bunu size biri mi anlattı?",
+      "toldHint": "Kim olduğunu ve neye onay verdiğini yazın.",
+      "addAccount": "Evet, anlatanı ekle",
+      "removeAccount": "Kaldır",
+      "photosTitle": "Fotoğraflar",
+      "photosHint": "İsteğe bağlı. İncelenene kadar gizli.",
+      "needReason": "Neden herkese açık olmaması gerektiğini kısaca yazın.",
+      "needHow": "Kişinin bunu nereden bildiğini seçin.",
+      "unqueuedPhoto": "Seçtiğiniz fotoğrafı listeye ekleyin veya kaldırın."
+    },
+    "care": {
+      "title": "Onay ve fotoğraflar",
+      "intro": "Bu kaydı kimlerin görebileceği, kimin anlattığı ve fotoğrafları.",
+      "partFailed": "Kayıt saklandı ama eklediklerinizin bir kısmı gönderilemedi. Aşağıdan yeniden gönderin.",
+      "inscriptions": "Yazıt ekle",
+      "status": "İnceleme durumu"
+    },
+    "picker": {
+      "search": "Kayıt bul",
+      "hint": "Kendi kayıtlarınız listelenir. Yayımlananlarda aramak için ad yazın.",
+      "none": "Eşleşen kayıt yok. Önce bir katkı ekleyin, sonra geri dönün."
+    },
+    "reviewStatus": {
+      "pending": "İnceleme bekliyor",
+      "approved": "Onaylandı",
+      "rejected": "Onaylanmadı"
+    },
+    "inscription": {
+      "title": "Yazıt ekle",
+      "intro": "Bir fotoğraf, taştaki satırlar ve nesne üzerindeki yeri. Kendi yorumunuz ayrı yazılır.",
+      "pick": "Hangi kayıtta?",
+      "otherRecord": "Başka kayıt seç",
+      "onRecord": "{name} yazıtları",
+      "none": "Henüz yazıt eklenmemiş.",
+      "stone": "Taşta yazan",
+      "readingBy": "{name} yorumu",
+      "approve": "Onayla",
+      "reject": "Onaylama",
+      "addTitle": "Yazıt ekle",
+      "addHint": "Yayımlanmadan önce hakem inceler.",
+      "position": "Nesnenin neresinde",
+      "positionHint": "Örneğin: sütun kaidesi, doğu yüzü.",
+      "lines": "Metni taştaki her satır ayrı olacak şekilde yazın",
+      "linesHint": "Yalnızca yazılı olanı yazın. Okuyamadığınız yere [...] koyun.",
+      "script": "Biliyorsanız yazı veya dil",
+      "scriptHint": "Emin değilseniz boş bırakın.",
+      "reading": "Sizin okumanız veya anlamı (isteğe bağlı)",
+      "readingHint": "Çevriyazıdan ayrı tutulur.",
+      "needPhoto": "Yazıtın fotoğrafını ekleyin.",
+      "needPosition": "Nesnenin neresinde olduğunu yazın.",
+      "needLines": "En az bir satır yazın.",
+      "send": "İncelemeye gönder",
+      "sending": "Gönderiliyor",
+      "sent": "Gönderildi. Bir hakem inceleyecek."
+    },
+    "fieldNote": {
+      "title": "Hızlı saha notu",
+      "intro": "Bir fotoğraf, bir yer ve bir cümle. Sonra kayda dönüştürün.",
+      "open": "Kayda dönüşmeyi bekleyen notlar",
+      "openHint": "Henüz kayda dönüşmemiş tüm notlar. Katkı notu yazana aittir.",
+      "openNone": "Bekleyen yok.",
+      "new": "Yeni not",
+      "mine": "Notlarınız",
+      "private": "Asla yayımlanmaz. Hakemler görebilir.",
+      "none": "Henüz not yok. İlki birkaç saniye sürer.",
+      "sentence": "Ne gördünüz?",
+      "needText": "Bir cümle yazın.",
+      "place": "Yer (isteğe bağlı)",
+      "location": "Bu cihazdan konum",
+      "sharing": {
+        "none": "Ekleme",
+        "rough": "Yaklaşık",
+        "exact": "Tam nokta"
+      },
+      "sharingHint": {
+        "none": "Koordinat kaydedilmez.",
+        "rough": "Yaklaşık bir kilometreye yuvarlanır.",
+        "exact": "Bulunduğunuz noktayı kaydeder."
+      },
+      "locating": "Konum bulunuyor",
+      "locationFailed": "Konum alınamadı. Not konumsuz kaydedilebilir.",
+      "located": "Konum bulundu.",
+      "save": "Notu kaydet",
+      "saving": "Kaydediliyor",
+      "saved": "Not kaydedildi.",
+      "hasExact": "tam konum",
+      "hasRough": "yaklaşık konum",
+      "convert": "Kayda dönüştür",
+      "delete": "Sil",
+      "confirmDelete": "Silmek için tekrar dokunun",
+      "openRecord": "Kaydı aç",
+      "recordName": "Nesnenin adı",
+      "needName": "Bir ad verin.",
+      "category": "Ne tür bir şey?",
+      "categories": {
+        "monument": "Anıt veya türbe",
+        "artifact": "Nesne",
+        "ritual": "Ritüel",
+        "festival": "Festival",
+        "tradition": "Gelenek",
+        "document": "Belge",
+        "other": "Başka bir şey"
+      },
+      "includeLocation": "Konumu kayda ekle",
+      "convertHint": "Cümleniz hesabınızla incelemeye gider. Not fotoğrafı gizli kalır; kayıt fotoğraflarını sonra ekleyin.",
+      "send": "İncelemeye gönder",
+      "cancel": "Vazgeç"
+    },
+    "sighting": {
+      "title": "Bu festivali gördüm",
+      "intro": "Bir günde gördüklerinizi bildirin.",
+      "seen": "Bildirilen gözlemler",
+      "onlyOneDay": "Bir gözlem, bir kişinin tek bir güne ait bildirimidir. Bir geleneğin canlı olduğunu veya sona erdiğini göstermez.",
+      "new": "Yeni gözlem",
+      "mine": "Gözlemleriniz",
+      "none": "Henüz gözlem bildirmediniz.",
+      "noneForRecord": "Henüz onaylanmış gözlem yok.",
+      "which": "Hangi festival veya ritüel?",
+      "noMatch": "Eşleşen yayımlanmış festival veya ritüel yok.",
+      "change": "Değiştir",
+      "day": "Gördüğünüz gün",
+      "place": "Nerede (isteğe bağlı)",
+      "what": "Ne gördünüz?",
+      "needRecord": "Bir festival veya ritüel seçin.",
+      "needDay": "Günü seçin.",
+      "needNote": "Gördüklerinizi yazın.",
+      "send": "İncelemeye gönder",
+      "sending": "Gönderiliyor",
+      "sent": "Gönderildi. Hakem onayından sonra görünür.",
+      "seenOn": "{name}, {day} tarihinde gördü",
+      "queue": "İnceleme bekleyen gözlemler",
+      "queueEmpty": "Bekleyen yok.",
+      "approve": "Onayla",
+      "reject": "Onaylama"
+    }
+  },
+  "adminInsights": {
+    "navLabel": "Yönetici görünümleri",
+    "loading": "Yükleniyor…",
+    "loadError": "Bu sayfa yüklenemedi.",
+    "tryAgain": "Yeniden dene",
+    "all": "Tümü",
+    "forbiddenTitle": "Hesabınıza kapalı",
+    "forbidden": "Rolünüz bu sayfayı kapsamıyor. Gerekiyorsa platform ekibinden birine başvurun.",
+    "categories": {
+      "monument": "Anıtlar",
+      "artifact": "Eserler",
+      "ritual": "Ritüeller",
+      "festival": "Festivaller",
+      "tradition": "Gelenekler",
+      "document": "Belgeler",
+      "other": "Diğer"
+    },
+    "flags": {
+      "nav": "İşaretler",
+      "title": "İşaret kutusu",
+      "lead": "Kayıtlar için bildirilen kaygılar: önce hassas içerik, sonra en eskisi.",
+      "stateLabel": "İşaret durumu",
+      "typeLabel": "İşaret türü",
+      "open": "Açık",
+      "resolved": "Çözüldü",
+      "resolve": "Çöz",
+      "resolvedToast": "İşaret çözüldü",
+      "resolveFailed": "İşaret çözülemedi.",
+      "raisedBy": "{name} tarafından {date} tarihinde bildirildi",
+      "resolvedBy": "{name} tarafından {date} tarihinde çözüldü",
+      "emptyTitle": "Burada işaret yok",
+      "empty": "Bu filtrelere uyan bir şey yok.",
+      "types": {
+        "sensitive_content": "Hassas içerik",
+        "contradiction": "Çelişki",
+        "questionable_source": "Şüpheli kaynak",
+        "suspected_duplicate": "Olası yinelenen kayıt",
+        "low_confidence": "Düşük güven",
+        "stale_review": "Bekleyen inceleme",
+        "other": "Diğer"
+      }
+    },
+    "gaps": {
+      "nav": "Kaynak eksikleri",
+      "title": "Kaynak ve lisans eksikleri",
+      "lead": "Nereden geldiğini veya nasıl yeniden kullanılabileceğini belirtmeyen yayımlanmış içerik.",
+      "kindLabel": "Eksik türü",
+      "kinds": {
+        "records": "Kaynağı olmayan kayıtlar",
+        "sources": "Lisansı olmayan kaynaklar",
+        "images": "Lisansı olmayan görseller"
+      },
+      "notes": {
+        "records": "Kayıtlı kaynağı ve yazılı atfı olmayan yayımlanmış kayıtlar.",
+        "sources": "Boş lisans, katalog varsayılanının geçerli olduğu anlamına gelir. Farklıysa kaynağın kendi lisansını kaydedin.",
+        "images": "Görsel başına sayılır; görseli gösteren kayda göre listelenir."
+      },
+      "missingImages": "{count, plural, one {# görsel} other {# görsel}} lisanssız",
+      "emptyTitle": "Eksik bulunmadı",
+      "empty": "Bu türdeki her şey tamam."
+    },
+    "publication": {
+      "nav": "Yayım sağlığı",
+      "title": "Yayım sağlığı",
+      "lead": "Bir kayıt yayımlanırken veya geri çekilirken bilgi çizgesine ulaşmayan yazımlar.",
+      "stateLabel": "Yazım durumu",
+      "failed": "Denendi, başarısız",
+      "waiting": "Henüz denenmedi",
+      "healthy": "Bekleyen yazım yok. Platformun gönderdiği her değişiklik çizgede.",
+      "behind": "{count, plural, one {# yazım} other {# yazım}} çizgeye ulaşmadı.",
+      "lastOk": "Son başarılı yeniden deneme: {date}.",
+      "retry": "Yeniden dene",
+      "retryOk": "Çizgeye yazıldı",
+      "retryFailed": "Yeniden deneme başarısız oldu. Hata satırda gösteriliyor.",
+      "attempts": "{count, plural, =0 {Denenmedi} one {# deneme} other {# deneme}}",
+      "emptyTitle": "Denenecek bir şey yok",
+      "noSubject": "İfade grubu",
+      "empty": "Bu filtreye uyan yazım yok."
+    },
+    "datasets": {
+      "nav": "Veri kümesi defteri",
+      "title": "Veri kümesi defteri",
+      "lead": "Her veri kümesi gönderimi: lisansı, yükleyeni, çizgesi ve içe aktarmanın ekledikleri. Salt okunur.",
+      "statusLabel": "Gönderim durumu",
+      "institution": "Kurum",
+      "licence": "Lisans",
+      "graph": "Çizge",
+      "size": "Boyut",
+      "none": "İçe aktarılmadı",
+      "counts": "{triples, plural, one {# üçlü} other {# üçlü}}, {rows, plural, one {# katalog satırı} other {# katalog satırı}} oluşturuldu, şu an {supported, plural, one {# satır} other {# satır}} destekleniyor",
+      "sensitive": "Hassas olarak işaretlendi",
+      "history": "Geçmiş ({count})",
+      "system": "Sistem",
+      "emptyTitle": "Henüz veri kümesi yok",
+      "empty": "Bu filtreye uyan gönderim yok.",
+      "statuses": {
+        "SUBMITTED": "Gönderildi",
+        "VALIDATION_FAILED": "Doğrulama başarısız",
+        "PENDING_REVIEW": "İnceleme bekliyor",
+        "CHANGES_REQUESTED": "Değişiklik istendi",
+        "REJECTED": "Reddedildi",
+        "APPROVED": "Onaylandı",
+        "IMPORTED": "İçe aktarıldı",
+        "IMPORT_FAILED": "İçe aktarma başarısız"
+      }
+    },
+    "sources": {
+      "nav": "Kaynak kaldırma",
+      "title": "Kaynak kaldırma önizlemesi",
+      "lead": "Bir kaynak kaldırılmadan önce ona dayanan kayıt ve iddiaları görün.",
+      "search": "Kaynakları başlık, yazar veya atıfa göre arayın",
+      "searchButton": "Ara",
+      "preview": "Kaldırmayı önizle",
+      "previewNamed": "{name} kaynağının kaldırılmasını önizle",
+      "citedBy": "{count, plural, =0 {Atıf yok} one {1 atıf} other {# atıf}}",
+      "removed": "Kaldırıldı",
+      "emptyTitle": "Kaynak bulunamadı",
+      "empty": "Başka bir arama deneyin.",
+      "back": "Tüm kaynaklar",
+      "records": "{count, plural, one {# kayıt} other {# kayıt}}",
+      "claims": "{count, plural, one {# iddia} other {# iddia}}",
+      "proposals": "{count, plural, one {# ilişki önerisi} other {# ilişki önerisi}}",
+      "removedOn": "{date} tarihinde kaldırıldı. {reason}",
+      "howToRemove": "Burada hiçbir şey değişmez. Kaynak, Django yönetim panelinde kaldırıldı olarak işaretlenir (Data Sources, \"Mark selected sources as removed\" işlemi). Kayıtlar atfı korur ve kaynağı kaldırılmış olarak gösterir.",
+      "published": "Yayımlandı",
+      "unpublished": "Yayımlanmadı",
+      "noRecordsTitle": "Hiçbir kayıt atıf yapmıyor",
+      "noRecords": "Hiçbir kayıt bunu kaynak olarak kullanmıyor.",
+      "claimsTitle": "Atıf yapan iddialar",
+      "primary": "Birincil kaynak",
+      "supporting": "Destekleyici kaynak"
+    },
+    "bottlenecks": {
+      "nav": "İnceleme tıkanıklıkları",
+      "title": "İnceleme tıkanıklıkları",
+      "lead": "İnceleyici bekleyen katkılar (en uzun bekleyen önce) ve kimsenin alamayacakları.",
+      "viewLabel": "Hangi katkılar",
+      "views": {
+        "waiting": "Bekleyenlerin tümü",
+        "ageing": "{days} günden uzun",
+        "no_reviewer": "Uygun inceleyici yok"
+      },
+      "truncated": "Burada yalnızca en eski 500 bekleyen kayıt sayılır.",
+      "emptyTitle": "Takılan bir şey yok",
+      "empty": "Bu görünüme uyan katkı yok.",
+      "days": "{count, plural, =0 {Bugün gönderildi} one {# gündür bekliyor} other {# gündür bekliyor}}",
+      "eligible": "{count, plural, =0 {Kimse inceleyemiyor} one {# inceleyici alabilir} other {# inceleyici alabilir}}",
+      "second": "İkinci onay gerekiyor",
+      "by": "Gönderen {name}, {date}"
+    },
+    "coverage": {
+      "nav": "İnceleyici kapsamı",
+      "title": "İnceleyici kapsamı",
+      "lead": "Uzmanlığın eksik olduğu alanlar ve sessizleşen inceleyiciler.",
+      "areasTitle": "Kategoriye göre uzmanlık",
+      "areasLead": "{count, plural, one {# etkin inceleyici} other {# etkin inceleyici}}. Kimsenin yazılmadığı kategoriler önde gelir.",
+      "pending": "{count} bekliyor",
+      "nobody": "Hiçbir etkin inceleyici bu alanı belirtmemiş.",
+      "quietTitle": "Sessiz inceleyiciler",
+      "quietLead": "Son {days} günde inceleme kararı yok.",
+      "lastDecision": "Son karar {date}",
+      "never": "Rol {date} tarihinde verildiğinden beri karar yok",
+      "allActive": "Her inceleyici yakın zamanda karar vermiş.",
+      "noAreasTitle": "Alan kaydedilmemiş"
+    },
+    "history": {
+      "title": "Katkıcı geçmişi",
+      "terms": "Katkıcı koşulları",
+      "accepted": "{version} sürümü {date} tarihinde kabul edildi",
+      "notAccepted": "Kabul edilmedi",
+      "current": "Güncel sürüm {version}",
+      "contributions": "Katkılar",
+      "decisions": "Alınan inceleme kararları",
+      "flags": "İşaretler",
+      "datasets": "Veri kümeleri",
+      "none": "Henüz yok",
+      "openFlags": "Çalışmalarında {count} açık",
+      "allFlags": "toplam {count}",
+      "raised": "kendisinin bildirdiği {count}",
+      "statuses": {
+        "draft": "Taslak",
+        "pending_review": "İnceleme bekliyor",
+        "accepted": "Kabul edildi",
+        "rejected": "Reddedildi",
+        "pending_revision": "Değişiklik bekliyor",
+        "merged": "Birleştirildi",
+        "superseded": "Yerine yenisi geçti"
+      },
+      "verdicts": {
+        "accept": "Kabul",
+        "accept_with_edits": "Düzeltmeyle kabul",
+        "request_changes": "Değişiklik istendi",
+        "reject": "Ret",
+        "escalate": "Üst incelemeye"
+      }
+    },
+    "search": {
+      "nav": "Arama eksikleri",
+      "title": "Arama talebi eksikleri",
+      "lead": "İnsanların arayıp bulamadıkları. Yalnızca toplamlar; kayıt kimin aradığını tutmaz.",
+      "rule": "Son {days} gün. Bir sorgu, en az {minDays} farklı günde {min} sonuçsuz aramadan sonra listelenir.",
+      "emptyTitle": "Yinelenen çıkmaz yok",
+      "searches": "{count} arama",
+      "days": "{count} günde",
+      "last": "son arama {date}"
+    },
+    "ai": {
+      "nav": "Yapay zeka denetimi",
+      "title": "Yapay zeka denetimi",
+      "lead": "Asistanı açıp kapatın ve sınırlarına göre harcamasını görün.",
+      "assistant": "Asistan ve anlatıcı",
+      "anonymous": "Oturum açmamış ziyaretçiler",
+      "on": "Açık",
+      "off": "Kapalı",
+      "turnOn": "Aç",
+      "turnOff": "Kapat",
+      "restrict": "Oturum zorunlu olsun",
+      "allow": "Ziyaretçilere aç",
+      "everyone": "Asistanı kullanabilir",
+      "signedInOnly": "Oturum açmalı",
+      "reasonNow": "Belirtilen gerekçe: {reason}",
+      "forcedOff": "Sunucu yapılandırması kapalı tutuyor. Buradan açılamaz.",
+      "changed": "Son değişiklik {date}",
+      "spendTitle": "Harcama",
+      "assistantToday": "Bugünkü tüm model çağrıları",
+      "storyToday": "Bugünkü öykü anlatıcısı",
+      "pretelling": "Bu ay önceden anlatılan öyküler",
+      "spendOf": "{spent} / {cap}",
+      "noCap": "{spent}, sınır yok",
+      "capsNote": "Günler UTC ile sayılır. Sınırlar sunucu ortamında ayarlanır. Günlük sınıra ulaşmak, biri yeniden açana kadar asistanı kapatır.",
+      "noSharedCache": "Ortak önbellek yapılandırılmamış; bu rakamlar yalnızca tek bir sunucu sürecini kapsar.",
+      "confirmTitle": "Asistan değiştirilsin mi?",
+      "willOff": "Kimse asistanı veya anlatıcıyı kullanamayacak.",
+      "willSignedIn": "Asistan yalnızca oturum açanlara açık olacak.",
+      "willEveryone": "Asistan herkese açık olacak.",
+      "reason": "Gerekçe (isteğe bağlı)",
+      "confirm": "Değiştir",
+      "cancel": "Vazgeç",
+      "saved": "Asistan ayarları kaydedildi",
+      "saveFailed": "Ayarlar kaydedilmedi."
+    }
+  },
+  "reviewAids": {
+    "title": "İnceleme yardımcıları",
+    "state": {
+      "loading": "Yükleniyor",
+      "error": "Bu yardımcı yüklenemedi.",
+      "retry": "Yeniden dene",
+      "forbidden": "Rolünüz bunu okumaya izin vermiyor."
+    },
+    "verdicts": {
+      "accept": "Kabul et",
+      "accept_with_edits": "Düzeltmelerle kabul et",
+      "request_changes": "Değişiklik iste",
+      "reject": "Reddet",
+      "escalate": "Uzmana ilet"
+    },
+    "claimStatus": {
+      "pending": "Bekliyor",
+      "accepted": "Kabul edildi",
+      "disputed": "İhtilaflı",
+      "superseded": "Yerini yenisi aldı"
+    },
+    "recordStatus": {
+      "draft": "Taslak",
+      "pending_review": "İnceleme bekliyor",
+      "accepted": "Kabul edildi",
+      "rejected": "Reddedildi",
+      "pending_revision": "Katkıcıda ya da yeniden gönderildi",
+      "merged": "Birleştirildi",
+      "superseded": "Yerini yenisi aldı"
+    },
+    "sensitivity": {
+      "title": "Dikkatle ele alın",
+      "advisory": "Bu yalnızca bir uyarıdır. Verebileceğiniz kararı değiştirmez.",
+      "twoReviewers": "Bu kayıt yayımlanmadan önce iki ayrı inceleyicinin kabul etmesi gerekir.",
+      "signals": {
+        "record_type": "{detail} kayıtları hassas sayılır.",
+        "access_tier": "Erişim düzeyi: {detail}.",
+        "care_labels": "CARE etiketleri var: {detail}.",
+        "membership": "Bir kast ya da guthi üyeliği bağlantısı öneriyor.",
+        "possibly_living": "Ölüm tarihi kayıtlı değil. Bu, iki yönde de kanıt değildir: bir kaynak aksini söyleyene kadar kişinin hayatta olabileceğini varsayın.",
+        "source_tier": "Gösterilen kaynaklardan biri herkese açık değil.",
+        "flagged": "Biri bu kaydı hassas olarak işaretledi."
+      }
+    },
+    "changes": {
+      "title": "Neler değişti",
+      "summary": "{from}. sürümden {to}. sürüme. @{reviewer}, {date} tarihinde \"{verdict}\" kararı verdi.",
+      "asked": "O sırada söylenen",
+      "none": "O karardan beri gönderilen alanlarda hiçbir değişiklik yok.",
+      "before": "Önce:",
+      "after": "Sonra:",
+      "unchanged": "{count, plural, one {# alan değişmedi.} other {# alan değişmedi.}}",
+      "kinds": {
+        "added": "Eklendi",
+        "removed": "Kaldırıldı",
+        "changed": "Değişti"
+      }
+    },
+    "sources": {
+      "title": "İddia ve kaynak",
+      "hint": "Ne iddia ediliyor ve neye dayanıyor, yan yana.",
+      "claim": "İddia",
+      "evidence": "Kanıt",
+      "typed": "Katkıcının yazdığı biçimiyle",
+      "confidence": "katkıcının güven düzeyi: {value}",
+      "open": "Kaynağı aç (yeni sekme)",
+      "manifest": "Sayfa görüntülerini aç (IIIF, yeni sekme)",
+      "file": "Ekli bir dosya var: {name}. Uygulama henüz kaynak yüklemelerini sunmadığı için burada açılamıyor.",
+      "restricted": "{count, plural, one {Gösterilen # kaynak kısıtlı olduğu için size gösterilmiyor.} other {Gösterilen # kaynak kısıtlı olduğu için size gösterilmiyor.}}",
+      "none": "Hiçbir kaynak belirtilmemiş. Belirtilene kadar kabul reddedilir."
+    },
+    "questions": {
+      "title": "Kaynağa sorulacak sorular",
+      "kinds": {
+        "archival": {
+          "name": "Arşiv kaydı",
+          "first": "Kaydı kim, ne zaman ve hangi amaçla tuttu?",
+          "second": "Başkasının bulabileceği bir yer numarası var mı?",
+          "third": "Bu aslı mı, kopyası mı, yoksa sonraki bir yazım mı?"
+        },
+        "field_survey": {
+          "name": "Saha araştırması",
+          "first": "Araştırmayı kim, hangi tarihte ve hangi yöntemle yaptı?",
+          "second": "Bilgi yerinde mi gözlendi, yoksa araştırmacıya mı aktarıldı?",
+          "third": "Alan o zamandan beri, örneğin 2015 depreminden sonra, değişmiş olabilir mi?"
+        },
+        "oral_history": {
+          "name": "Sözlü tarih",
+          "first": "Kim, kime, ne zaman anlattı?",
+          "second": "Anlatanın kendi anısı mı, yoksa devraldığı bir gelenek mi?",
+          "third": "Anlatan kişi ya da topluluk yayımlanmasını onayladı mı?"
+        },
+        "image": {
+          "name": "Görüntü",
+          "first": "Kim, ne zaman çekti?",
+          "second": "Resmin kendisi iddiayı mı gösteriyor, yoksa yalnızca nesneyi mi?",
+          "third": "Lisans ya da izin belirtilmiş mi?"
+        },
+        "pdf": {
+          "name": "PDF belgesi",
+          "first": "Belge nedir: rapor mu, kitap taraması mı, broşür mü?",
+          "second": "İddia hangi sayfada?",
+          "third": "Kim, ne zaman yayımladı?"
+        },
+        "published": {
+          "name": "Yayımlanmış kaynak",
+          "first": "Bu iddia için bir sayfa ya da bölüm numarası var mı?",
+          "second": "Yazar kendi kanıtını mı sunuyor, yoksa eski bir çalışmayı mı yineliyor?",
+          "third": "Daha yeni bir baskı ya da düzeltme var mı?"
+        },
+        "inscription": {
+          "name": "Yazıt",
+          "first": "Yazıtı kim okudu ve hangi yayımlanmış okumada ya da estampajda?",
+          "second": "Tarih hangi takvim çağında ve nasıl çevrildi?",
+          "third": "Yazıtlı nesne, tarihlemekte kullanıldığı şeyle aynı yaşta mı?"
+        },
+        "web": {
+          "name": "Web sayfası",
+          "first": "Sayfayı kim yayımlıyor ve bilgiyi nereden almış?",
+          "second": "Arkasında basılı ya da arşivlik bir kaynak var mı?",
+          "third": "Bağlantı çalışmaya devam edecek mi, arşivlenmiş bir kopyası var mı?"
+        },
+        "unknown": {
+          "name": "Kaynak türü belirtilmemiş",
+          "first": "Bu ne tür bir kaynak: belge, yazıt, kişi, yerinde ziyaret?",
+          "second": "Başka bir inceleyici burada yazılanlarla onu bulabilir mi?",
+          "third": "Gerçekte hangi iddiaları destekliyor?"
+        }
+      }
+    },
+    "conflicts": {
+      "title": "Çelişen değerler",
+      "hint": "Aynı özellik için kaydedilmiş farklı değerler. Bazı özellikler birden çok değer alabilir.",
+      "value": "Değer",
+      "source": "Kaynak",
+      "tier": "Kaynak düzeyi",
+      "confidence": "Güven",
+      "proposed": "Bu gönderim",
+      "hidden": "Kısıtlı kayıt",
+      "noSource": "Kaynak yok",
+      "unranked": "Sıralanmamış",
+      "unstated": "Belirtilmemiş"
+    },
+    "duplicates": {
+      "title": "Olası yinelenen kayıtlar",
+      "hint": "Ad, tür ve yere göre eşleştirildi. Eşleşme bir bulgu değil, bakmak için bir işarettir.",
+      "published": "Yayımlanmış",
+      "waiting": "İnceleme bekliyor"
+    },
+    "calendar": {
+      "title": "Takvim denetimi",
+      "hint": "BS ve NS yılları bir MS yılının ortasında başlar; bu yüzden bir yıl iki yıl olarak görünebilir.",
+      "names": {
+        "ad": "MS",
+        "bs": "Bikram Sambat",
+        "ns": "Nepal Sambat"
+      },
+      "bce": "MÖ",
+      "assumed": "Takvim yazılmadığı için MS olarak okundu.",
+      "approximate": "Kaynak bu tarihi yaklaşık olarak belirtiyor.",
+      "unread": "Çevrilmedi. Yazıldığı gibi okuyun.",
+      "warnings": {
+        "death_before_birth": "Ölüm tarihi doğum tarihinden önce.",
+        "end_before_start": "Bitiş tarihi başlangıç tarihinden önce.",
+        "lifespan_over_120": "Doğum ile ölüm arasında 120 yıldan fazla var.",
+        "future_date": "{field} gelecekte bir tarih."
+      }
+    },
+    "precedents": {
+      "title": "Benzer durumlar",
+      "hint": "Aynı türden kayıtlara ilişkin kararlar. Her durum yine kendi kanıtına dayanır.",
+      "tally": "{type} kayıtlarında {total, plural, one {# karar} other {# karar}}:",
+      "shared": {
+        "type": "aynı tür",
+        "citation": "aynı kaynak gösterimi",
+        "source_kind": "aynı tür kaynak",
+        "links": "aynı tür bağlantı"
+      }
+    },
+    "dossier": {
+      "title": "Kaynak dosyası",
+      "hint": "Aynı kaynağa dayanan diğer iddialar ve akıbetleri.",
+      "records": "Bu kaynağı gösteren katkılar",
+      "claims": "Kayıt tabanındaki iddialar",
+      "hidden": "Kısıtlı kayıt"
+    },
+    "session": {
+      "title": "30 dakikalık oturum",
+      "hint": "Kayıt başına yaklaşık beş dakika sayılarak altı açık kayıt.",
+      "bySource": "Hepsi bu kayıtla aynı kaynağı gösteriyor.",
+      "byType": "Hepsi {type} kaydı.",
+      "waiting": "{days, plural, =0 {bugün geldi} one {# gün} other {# gün}}"
+    },
+    "agreement": {
+      "title": "İnceleyici uyumu",
+      "observed": "İki inceleyici, ikisinin de karar verdiği {sample} metnin {agreed} tanesinde aynı sonuca vardı.",
+      "caveat": "Hassas kayıtların kör ikinci incelemesi dışında, ikinci inceleyici karar vermeden önce ilk kararı görebilir; bu oran olduğundan yüksek olabilir."
+    },
+    "guide": {
+      "title": "Karar rehberi",
+      "hint": "Her karar neyi gerektirir ve ne yapar.",
+      "when": "Ne zaman kullanılır",
+      "happens": "Ne olur",
+      "fields": "Seçtiğiniz güven düzeyi ve doğrulama yöntemi kararınızla birlikte saklanır; yayımlanan kaydı değiştirmez. Çelişki işlemi açık çelişki işaretlerini kapatır ve notunuzu kayda geçirir; hiçbir iddiayı değiştirmez ya da silmez.",
+      "accept": {
+        "when": "Belirtilen kaynak her iddiayı destekliyor ve olası yinelenen kayıtlarla çelişen değerlere baktınız.",
+        "happens": "İncelenen sürümü yayımlar. Bir kaynak ya da yazılı kaynak gösterimi zorunludur; diğer kayıtlara bağlantılar için ayrıca kaynak türü ve güven düzeyi gerekir. Kendi katkınızı kabul edemezsiniz. Hassas bir kayıt ancak ikinci bir inceleyici de kabul ettikten sonra yayımlanır."
+      },
+      "request_changes": {
+        "when": "Kayıt düzeltilebilir: eksik ya da zayıf kaynak, belirsiz tarih, yanlış bağlantı.",
+        "happens": "Geri bildirim zorunludur. Kayıt bununla birlikte katkıcıya döner ve yayımlanmaz. Daha önce yayımlanmış içerik olduğu gibi kalır. Kendi katkınızı geri gönderemezsiniz."
+      },
+      "reject": {
+        "when": "Değişikliklerle bile yayımlanmamalı: dayanaksız, yanlış ya da yinelenen.",
+        "happens": "Geri bildirim zorunludur. Yayımlanmış bir kaydın düzenlemesinde yalnızca düzenleme reddedilir; diğer durumda kayıt reddedildi olarak işaretlenir. Başka bir inceleyen zaten onayladıysa bir uzman küratörün çözmesini bekler. Kendi katkınızı reddedemezsiniz."
+      },
+      "escalate": {
+        "when": "Kanıt ya da konu, değerlendirebileceğinizin ötesinde.",
+        "happens": "İletimi kayda geçirir ve katkıcıya bildirir. Kayıt sırada kalır ve hiçbir uzmana haber verilmez. Birine ulaşmak için aşağıdaki uzmana sorma bölümünü kullanın: seçtiğiniz kişiye bildirim gider."
+      }
+    }
+  },
+  "stewardship": {
+    "navLabel": "Güvenlik ve erişim sayfaları",
+    "search": "Ara",
+    "all": "Tümü",
+    "loading": "Yükleniyor",
+    "tryAgain": "Yeniden dene",
+    "cancel": "Vazgeç",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor",
+    "reason": "Gerekçe",
+    "note": "Not",
+    "reasonRequired": "Önce bir şeyler yazın. Gerekçe kayıt altında tutulur.",
+    "someone": "Oturum açmamış biri",
+    "deletedAccount": "silinmiş bir hesap",
+    "forbiddenTitle": "Yalnızca hesap yöneticileri",
+    "forbiddenBody": "Rolünüz bu sayfayı kapsamıyor. Burada bir işlem gerekiyorsa bir personel üyesine başvurun.",
+    "tiers": {
+      "restricted_any": "Kısıtlı veya etiketli",
+      "public": "Herkese açık",
+      "restricted": "Kısıtlı",
+      "community_only": "Yalnızca topluluk",
+      "sensitive_indigenous": "Hassas veya yerli",
+      "all": "Tüm kayıtlar"
+    },
+    "tierHelp": {
+      "public": "Kayıt yayımlandıktan sonra herkes okuyabilir.",
+      "restricted": "Kamuya kapalıdır. Personel ve katkıda bulunan okuyabilir.",
+      "community_only": "Kamuya kapalıdır. Personel ve katkıda bulunan okuyabilir.",
+      "sensitive_indigenous": "Kamuya kapalıdır ve en az bir etiket gerektirir."
+    },
+    "pages": {
+      "takedowns": {
+        "nav": "Kaldırma talepleri",
+        "title": "Kaldırma masası",
+        "lead": "Yayımlanmış kayıtlarla ilgili bildirilen kaygılar. Siz karar vermedikçe bir bildirim hiçbir şeyi gizlemez."
+      },
+      "sensitivity": {
+        "nav": "Hassasiyet",
+        "title": "Hassasiyet konsolu",
+        "lead": "Her kaydı kimin okuyabileceği ve taşıdığı özen etiketleri."
+      },
+      "watchlist": {
+        "nav": "Yaşayan kişiler",
+        "title": "Yaşayan kişi izleme listesi",
+        "lead": "Hayatta olabilecek yayımlanmış kişiler ve rızanın en son ne zaman kontrol edildiği."
+      },
+      "community": {
+        "nav": "Topluluk yetkisi",
+        "title": "Topluluk yetkisi",
+        "lead": "Bir kayıt kümesi adına hangi guthi veya kuruluşun konuştuğu ve ne söylediği."
+      },
+      "accounts": {
+        "nav": "Askıya alma",
+        "title": "Hesap askıya alma",
+        "lead": "Bir hesabın oturum açmasını, gerekçesini kaydederek durdurun."
+      },
+      "anonymisation": {
+        "nav": "Anonimleştirme",
+        "title": "Anonimleştirme talepleri",
+        "lead": "Bir kişinin adını, katkıda bulunduğu her şeyde takma adla değiştirin."
+      },
+      "tokens": {
+        "nav": "API belirteçleri",
+        "title": "API belirteçleri",
+        "lead": "Kimin belirteci var, neye izin veriyor ve en son ne zaman kullanıldı."
+      },
+      "signins": {
+        "nav": "Başarısız girişler",
+        "title": "Oturum açma güvenliği",
+        "lead": "Hesaba ve adrese göre başarısız girişler. Burada hiçbir şey değiştirilemez."
+      },
+      "organisations": {
+        "nav": "Kuruluşlar",
+        "title": "Kuruluş doğrulama",
+        "lead": "Kimliğini kontrol ettiğiniz kuruluşları işaretleyin."
+      },
+      "log": {
+        "nav": "İşlem günlüğü",
+        "title": "İşlem günlüğü",
+        "lead": "Kim, kime, ne zaman ve neden ne yaptı. Girdiler düzenlenemez veya kaldırılamaz."
+      }
+    },
+    "log": {
+      "filterLabel": "İşlem türü",
+      "search": "Kişi, kayıt veya gerekçeye göre ara",
+      "emptyTitle": "Henüz kayıt yok",
+      "emptyBody": "Bu sayfalarda yapılan işlemler burada görünür.",
+      "categories": {
+        "account": "Hesaplar",
+        "token": "Belirteçler",
+        "privacy": "Gizlilik",
+        "record": "Kayıtlar",
+        "organisation": "Kuruluşlar",
+        "consent": "Rıza",
+        "community": "Topluluk"
+      },
+      "actions": {
+        "account_suspended": "şu hesabı askıya aldı:",
+        "account_reinstated": "şu hesabı yeniden etkinleştirdi:",
+        "token_revoked": "şu kişinin bir belirtecini iptal etti:",
+        "report_filed": "şu kaydı bildirdi:",
+        "report_open": "şu kayda ait bildirimi yeniden açtı:",
+        "report_reviewing": "şu kayda ait bildirimi incelemeye aldı:",
+        "report_actioned": "şu kayda ait bildirimi işlem yapıldı olarak kapattı:",
+        "report_dismissed": "şu kayda ait bildirimi reddetti:",
+        "record_hidden": "şu kaydı gizledi:",
+        "record_restored": "şu kaydı geri getirdi:",
+        "access_changed": "şu kaydı kimin okuyabileceğini değiştirdi:",
+        "anonymisation_requested": "anonimleştirme istedi:",
+        "anonymisation_cancelled": "anonimleştirme talebini geri çekti:",
+        "anonymisation_previewed": "şu hesap için deneme çalıştırması yaptı:",
+        "account_anonymised": "şu hesabı anonimleştirdi:",
+        "organisation_verified": "şu kuruluşu doğruladı:",
+        "organisation_unverified": "şu kuruluşun doğrulamasını kaldırdı:",
+        "consent_checked": "şu kişi için rızayı kontrol etti:",
+        "authority_added": "şu yetkiliyi ekledi:",
+        "authority_changed": "şu yetkiliyi değiştirdi:",
+        "authority_removed": "şu yetkiliyi kaldırdı:"
+      }
+    },
+    "accounts": {
+      "filterLabel": "Hesap durumu",
+      "states": {
+        "all": "Tüm hesaplar",
+        "active": "Etkin",
+        "suspended": "Askıda"
+      },
+      "search": "Kullanıcı adı veya e-postaya göre ara",
+      "emptyTitle": "Burada hesap yok",
+      "emptyBody": "Bu süzgece uyan hesap yok.",
+      "staff": "Personel",
+      "superuser": "Süper kullanıcı",
+      "you": "Sizin hesabınız",
+      "since": "{date} tarihinde askıya alındı.",
+      "suspend": "Askıya al",
+      "reinstate": "Yeniden etkinleştir",
+      "suspendTitle": "{name} askıya alınsın mı?",
+      "suspendBody": "Oturum açamayacak. {count, plural, =0 {API belirteci yok.} one {# API belirteci iptal edilecek.} other {# API belirteci iptal edilecek.}}",
+      "reinstateTitle": "{name} yeniden etkinleştirilsin mi?",
+      "reinstateBody": "Yeniden oturum açabilecek. İptal edilen API belirteçleri iptal kalır.",
+      "warning": "Askıya alma API belirteçlerini iptal eder ve geri getiremez."
+    },
+    "takedowns": {
+      "filterLabel": "Bildirim durumu",
+      "views": {
+        "open": "Açık",
+        "reviewing": "İnceleniyor",
+        "actioned": "İşlem yapıldı",
+        "dismissed": "İşlem yapılmadı",
+        "hidden": "Gizlenen kayıtlar"
+      },
+      "elsewhere": "Bir kaygı e-postayla veya yüz yüze mi iletildi? İzlenebilmesi için buraya kaydedin.",
+      "add": "Bildirim kaydet",
+      "empty": {
+        "title": "Burada bildirim yok",
+        "body": "Okurların yayımlanmış kayıtlar hakkında gönderdiği kaygılar burada görünür.",
+        "hiddenTitle": "Gizlenen bir şey yok",
+        "hiddenBody": "Kamudan gizlediğiniz kayıtlar geri getirilene kadar burada listelenir."
+      },
+      "from": "{name}, {date}",
+      "noContact": "İletişim bilgisi bırakılmadı",
+      "isHidden": "Gizli",
+      "hiddenBy": "{type}, {name} tarafından {date} tarihinde gizlendi",
+      "start": "İncelemeyi başlat",
+      "startTitle": "{name} incelemeye alınsın mı?",
+      "startBody": "Bildirim inceleme listesine geçer. Kayıt herkese açık kalır.",
+      "hide": "Kaydı gizle",
+      "hideTitle": "{name} gizlensin mi?",
+      "hideBody": "Kayıt geri getirilene kadar sitede, API'de, aramada ve kamuya açık çizgede görünmez.",
+      "restore": "Geri getir",
+      "restoreTitle": "{name} geri getirilsin mi?",
+      "restoreBody": "Kayıt yeniden herkese açık olur.",
+      "done": "İşlem yapıldı olarak işaretle",
+      "doneTitle": "{name} bildirimi kapatılsın mı?",
+      "doneBody": "Kaygı giderildiğinde bunu kullanın.",
+      "dismiss": "İşlem yapma",
+      "dismissTitle": "{name} için işlem yapılmasın mı?",
+      "dismissBody": "Nedenini yazın. Bildirim kayıtta kalır.",
+      "reopen": "Yeniden aç",
+      "reopenTitle": "{name} bildirimi yeniden açılsın mı?",
+      "reopenBody": "Bildirim açık listeye döner.",
+      "warning": "Başkalarının daha önce indirdiği kopyalar geri çağrılamaz."
+    },
+    "report": {
+      "button": "Kaygı bildir",
+      "title": "Bir kayıtla ilgili kaygı bildirin",
+      "lead": "Küratörler her bildirimi okur. Bildirim göndermek tek başına hiçbir şeyi kaldırmaz.",
+      "record": "Kayıt referansı",
+      "concern": "Kaygınız nedir?",
+      "choose": "Birini seçin",
+      "concerns": {
+        "privacy": "Kişisel bilgiler",
+        "cultural": "Kültürel olarak hassas veya kısıtlı",
+        "incorrect": "Yanlış veya zararlı",
+        "rights": "Haklar veya izin",
+        "other": "Başka bir konu"
+      },
+      "explanation": "Neyin yanlış olduğunu anlatın",
+      "contact": "Size nasıl ulaşalım (isteğe bağlı)",
+      "contactHelp": "Bunu yalnızca personel ve uzman küratörler görebilir.",
+      "incomplete": "Bir kaygı seçin ve en az bir cümle yazın.",
+      "send": "Bildirimi gönder",
+      "sending": "Gönderiliyor",
+      "sent": "Teşekkürler. Bir küratör inceleyecek."
+    },
+    "sensitivity": {
+      "filterLabel": "Erişim düzeyi",
+      "labelledOnly": "Özen etiketli",
+      "type": "Kayıt türü",
+      "allTypes": "Tüm kayıt türleri",
+      "search": "Ada göre ara",
+      "emptyTitle": "Burada kayıt yok",
+      "emptyBody": "Bu süzgeçlere uyan kayıt yok. Kısıtlanacak bir kayıt bulmak için Tüm kayıtlar'ı seçin.",
+      "change": "Erişimi değiştir",
+      "changeTitle": "{name} için erişim",
+      "changeBody": "Daha sıkı bir düzey sitede, API'de, aramada ve kamuya açık çizgede geçerli olur.",
+      "tier": "Erişim düzeyi",
+      "labels": "Özen etiketleri",
+      "labelsHelp": "Her satıra bir tane; ad veya Local Contexts bağlantısı."
+    },
+    "anonymisation": {
+      "filterLabel": "Talep durumu",
+      "views": {
+        "pending": "Bekliyor",
+        "done": "Tamamlandı",
+        "cancelled": "Geri çekildi"
+      },
+      "irreversible": "Anonimleştirme geri alınamaz. Eski ad kurtarılamaz.",
+      "emptyTitle": "Burada talep yok",
+      "emptyBody": "Kişiler kendi hesapları için talepte bulunur. Talepleri burada görünür.",
+      "closes": "Hesabı da kapatır",
+      "asked": "{date} tarihinde istendi",
+      "dryRun": "Deneme çalıştırması",
+      "run": "Anonimleştir",
+      "runTitle": "{name} anonimleştirilsin mi?",
+      "typeName": "Onaylamak için {name} yazın",
+      "preview": {
+        "pseudonym": "Yeni ad",
+        "records": "Adı değişecek kayıtlar",
+        "assertions": "Adı değişecek iddialar",
+        "tokens": "İptal edilecek belirteçler"
+      },
+      "mineTitle": "Kendi adınızı kaldırın",
+      "mineBody": "Katkılarınız takma adla kalır, profil bilgileriniz silinir. Bunu bir personel üyesi yapar.",
+      "alsoClose": "Hesabımı da kapat",
+      "ask": "Anonimleştirme iste",
+      "askTitle": "Hesabınızın anonimleştirilmesini istiyor musunuz?",
+      "noteLabel": "Bilmemiz gereken bir şey (isteğe bağlı)",
+      "waiting": "{date} tarihli talebiniz bir personel üyesini bekliyor.",
+      "withdraw": "Talebi geri çek"
+    },
+    "tokens": {
+      "filterLabel": "Belirteç durumu",
+      "views": {
+        "live": "İptal edilmemiş",
+        "revoked": "İptal edilmiş",
+        "all": "Tüm belirteçler"
+      },
+      "search": "Sahip veya belirteç adına göre ara",
+      "emptyTitle": "Burada belirteç yok",
+      "emptyBody": "Bu süzgece uyan belirteç yok.",
+      "usable": "Kullanılabilir",
+      "lapsed": "Süresi dolmuş veya atıl",
+      "revoked": "İptal edildi",
+      "created": "Oluşturma {date}",
+      "used": "Son kullanım {date}",
+      "neverUsed": "Hiç kullanılmadı",
+      "expires": "Bitiş {date}",
+      "revokedOn": "İptal {date}",
+      "revoke": "İptal et",
+      "revokeTitle": "{name} iptal edilsin mi?",
+      "revokeBody": "{owner} kullanıcısına ait bu belirteci kullanan araçlar hemen çalışmaz olur."
+    },
+    "signins": {
+      "periodLabel": "Dönem",
+      "days": "{count, plural, one {Son gün} other {Son # gün}}",
+      "total": "{count, plural, one {# başarısız giriş} other {# başarısız giriş}}",
+      "accountTitle": "Hesaba göre",
+      "ipTitle": "Adrese göre",
+      "accountOthers": "{count, plural, one {# adres} other {# adres}}",
+      "ipOthers": "{count, plural, one {# hesap} other {# hesap}}",
+      "last": "son {date}",
+      "unknown": "Kaydedilmemiş",
+      "emptyTitle": "Başarısız giriş yok",
+      "emptyBody": "Bu dönemde hiçbir şey kaydedilmedi.",
+      "limits": "Süresi dolmuş veya geçersiz belirteçler kaydedilmeden reddedilir; bu nedenle her deneme burada değildir."
+    },
+    "organisations": {
+      "filterLabel": "Doğrulama",
+      "views": {
+        "unverified": "Doğrulanmamış",
+        "verified": "Doğrulanmış",
+        "all": "Tümü"
+      },
+      "search": "Kuruluş ara",
+      "emptyTitle": "Burada kuruluş yok",
+      "emptyBody": "Bu süzgece uyan kuruluş yok.",
+      "meta": "{count, plural, one {# üye} other {# üye}}, sahibi {owner}",
+      "noOwner": "yok",
+      "verify": "Doğrula",
+      "remove": "Doğrulamayı kaldır",
+      "verifyTitle": "{name} doğrulansın mı?",
+      "verifyBody": "Kim olduklarını nasıl kontrol ettiğinizi yazın.",
+      "removeTitle": "{name} doğrulaması kaldırılsın mı?",
+      "removeBody": "Kuruluş kalır, doğrulandı işareti kalkar."
+    },
+    "watchlist": {
+      "caveat": "Ölüm tarihinin olmaması kişinin hayatta olduğu anlamına gelmez; yalnızca ölüm kaydı bulunmadığını gösterir. 120 yıldan önce doğanlar listeye alınmaz.",
+      "filterLabel": "Rıza kontrolü",
+      "views": {
+        "all": "Listedeki herkes",
+        "never": "Hiç kontrol edilmedi",
+        "stale": "Bir yıldan önce kontrol edildi",
+        "current": "Bu yıl kontrol edildi"
+      },
+      "search": "Ada göre ara",
+      "emptyTitle": "Kontrol edilecek kimse yok",
+      "emptyBody": "Bu süzgece uyan yayımlanmış kişi yok.",
+      "born": "Doğum {date}",
+      "noBirth": "Doğum tarihi kayıtlı değil",
+      "noDeath": "ölüm tarihi kayıtlı değil",
+      "lastCheck": "{date} tarihinde {name} kontrol etti:",
+      "check": "Kontrol kaydet",
+      "checkTitle": "{name} için rıza kontrolü",
+      "checkBody": "Bugünün tarihiyle kaydedilir. Kime sorulduğunu ve ne dediğini yazın.",
+      "checkNote": "Not"
+    },
+    "community": {
+      "informationOnly": "Bu, küratörler için bir kayıttır. Yayımlamayı engellemez ve bir kaydı kimin okuyabileceğini değiştirmez.",
+      "filterLabel": "Kayıtlı tutum",
+      "search": "Yetkili ara",
+      "add": "Yetkili ekle",
+      "edit": "Yetkiliyi düzenle",
+      "remove": "Kaldır",
+      "removeTitle": "{name} kaldırılsın mı?",
+      "removeBody": "Bağlı kayıtları ve tutumu bu listeden kaldırılır. İşlem günlüğündeki girdi kalır.",
+      "emptyTitle": "Kayıtlı yetkili yok",
+      "emptyBody": "Bir kayıt kümesi adına konuşan guthi veya kuruluşu ekleyin.",
+      "name": "Ad",
+      "nameRequired": "Guthi veya kuruluşun adını yazın.",
+      "kind": "Tür",
+      "kinds": {
+        "guthi": "Guthi",
+        "organisation": "Kuruluş",
+        "other": "Diğer oluşum"
+      },
+      "stance": "Tutum",
+      "stances": {
+        "not_asked": "Henüz sorulmadı",
+        "consented": "Rıza gösterdi",
+        "objected": "İtiraz etti"
+      },
+      "stanceNote": "Kim, nasıl söyledi",
+      "scope": "Neyin adına konuşuyor",
+      "records": "Kayıtlar",
+      "findRecord": "Ada göre kayıt bulun",
+      "noRecords": "Eşleşen kayıt yok.",
+      "removeRecord": "{name} kaydını kaldır",
+      "noneLinked": "Bağlı kayıt yok"
+    }
+  },
+  "recordActions": {
+    "share": {
+      "button": "Paylaş",
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Bağlantı kopyalandı",
+      "copyFailed": "Kopyalanamadı. Bağlantı:",
+      "email": "E-posta",
+      "facebook": "Facebook",
+      "linkedin": "LinkedIn",
+      "twitter": "X (Twitter)",
+      "text": "HeritageGraph’ta “{name}”",
+      "subject": "HeritageGraph: {name}",
+      "unpublished": "Henüz yayımlanmadı: bu bağlantıyı yalnızca siz ve inceleyenler açabilir."
+    },
+    "fork": {
+      "button": "Çatalla",
+      "title": "“{name}” için kendi sürümünüzü önerin",
+      "intro": "Çatal, değişikliklerinizi içeren ayrı bir kopyadır. Asıl kayıt olduğu gibi kalır; sizinkinin birleştirilip birleştirilmeyeceğine bir inceleyen karar verir.",
+      "reasonHeading": "1. Ne tür bir değişiklik?",
+      "reasons": {
+        "correction": "Bir bilgiyi düzelt",
+        "expansion": "Eksik bilgi ekle",
+        "source_addition": "Kaynak ekle",
+        "translation": "Dil veya çeviri",
+        "dispute": "Bir iddiaya itiraz et",
+        "other": "Başka bir şey"
+      },
+      "changesHeading": "2. Değişikliklerinizi yapın",
+      "changesHint": "Bunlar geçerli değerler. Yalnızca farklı olması gerekenleri değiştirin.",
+      "loading": "Geçerli kayıt yükleniyor…",
+      "loadFailed": "Bu kayıt yüklenemedi. Bu pencereyi kapatıp yeniden deneyin.",
+      "noteHeading": "3. İnceleyene nedenini anlatın (isteğe bağlı)",
+      "notePlaceholder": "Nereden biliyorsunuz? Bir kitap, bir yazıt, bir ziyaret, konuştuğunuz biri.",
+      "licence": "Sürümünüz kullanıcı adınızla anılır ve kabul edilirse CC BY 4.0 ile yayımlanır.",
+      "needReason": "Ne tür bir değişiklik olduğunu seçin.",
+      "needChange": "En az bir alanı değiştirin.",
+      "changeCount": "{count, plural, one {# alan değişti} other {# alan değişti}}",
+      "cancel": "Vazgeç",
+      "submit": "İncelemeye gönder",
+      "sent": "Sürümünüz incelemeye gönderildi.",
+      "failed": "Sürümünüz gönderilmedi",
+      "failedHint": "Hiçbir şey kaybolmadı. Lütfen yeniden deneyin."
+    },
+    "editor": {
+      "changed": "Değişti",
+      "choose": "Seçin",
+      "source": "Bu bilginin kaynağı"
+    },
+    "versions": {
+      "heading": "{count, plural, one {# sürüm} other {# sürüm}}",
+      "current": "Buradasınız",
+      "compare": "Sürümleri karşılaştır",
+      "empty": "Bu kaydı henüz kimse çatallamadı.",
+      "loading": "Sürümler yükleniyor…",
+      "loadFailed": "Bu kaydın sürümleri yüklenemedi.",
+      "tryAgain": "Yeniden dene"
+    },
+    "panel": {
+      "heading": "Bu kaydı geliştirin",
+      "mineHeading": "Katkınız",
+      "track": "İncelemesini izle",
+      "revise": "Düzelt ve yeniden gönder",
+      "edit": "Düzenleme öner",
+      "editHint": "Bu kayıttaki bilgileri düzeltin veya yenilerini ekleyin.",
+      "forkHint": "Aslını koruyup farklı bir sürümünü önerin.",
+      "photos": "Fotoğraf ekle",
+      "photosHint": "Kendinizin veya açık lisanslı.",
+      "discuss": "Sorun veya tartışın",
+      "discussHint": "Emin değil misiniz? Önce bir yorum bırakın.",
+      "process": "Her değişiklik, adınızla yayımlanmadan önce bir inceleyen tarafından denetlenir.",
+      "signIn": "Önce oturum açmanız istenecek."
+    },
+    "view": {
+      "back": "Geri: {type}",
+      "notFound": "Bu kaydı açamadık",
+      "loading": "Kayıt yükleniyor…",
+      "details": "Ayrıntılar",
+      "changes": "Ne değişti",
+      "discussion": "Tartışma",
+      "versions": "Sürümler",
+      "source": "Kaynak",
+      "noFacts": "Bu kayıtta henüz ayrıntı yok. İlk ayrıntıları siz ekleyebilirsiniz.",
+      "forkOf": "Şu kaydın çatalı: <original>{name}</original>",
+      "originalFallback": "başka bir kayıt",
+      "fullRecord": "Kaydın tamamını aç ({type})",
+      "changesLoading": "Aslıyla karşılaştırılıyor…",
+      "changesFailed": "Bu çatal aslıyla karşılaştırılamadı."
+    },
+    "revise": {
+      "breadcrumb": "Bu katkıya dön",
+      "title": "Düzelt: “{name}”",
+      "intro": "İnceleyenin istediğini değiştirip geri gönderin. Önceki sürümünüz geçmişte kalır.",
+      "note": "İnceleyenin notu",
+      "loading": "Katkınız yükleniyor…",
+      "loadFailed": "Bu katkı yüklenemedi.",
+      "notRevisable": "Bu katkı sizden değişiklik beklemiyor.",
+      "submit": "İncelemeye geri gönder",
+      "needChange": "En az bir alanı değiştirin.",
+      "sent": "Düzeltmeniz incelemeye gönderildi.",
+      "failed": "Düzeltmeniz gönderilmedi"
+    }
   }
 }

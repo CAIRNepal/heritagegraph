@@ -59,7 +59,7 @@ import {
 type Entry = { label: string; href: string; icon: React.ComponentType<{ className?: string }>; keywords?: string };
 
 const NAVIGATE: Entry[] = [
-  { label: 'Dashboard', href: '/', icon: IconLayoutDashboard, keywords: 'home' },
+  { label: 'Dashboard', href: '/dashboard', icon: IconLayoutDashboard, keywords: 'home' },
   { label: 'About', href: '/about', icon: IconInfoCircle, keywords: 'discover explore help info mission cair' },
   { label: 'Graph Visualization', href: '/graphview', icon: IconGraph, keywords: 'knowledge graph network' },
   { label: 'Map of Nepal', href: '/heritage-museum?lens=map', icon: IconWorld, keywords: 'atlas map globe geography places where' },

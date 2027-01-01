@@ -26,6 +26,7 @@ import {
   IconInfoCircle,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { AudioRecorder } from "@/components/contribute/aids/audio-recorder";
 import { fadeInUp, glassCard, staggerContainer } from "@/lib/design";
 import {
   ACCESS_TIER_OPTIONS,
@@ -77,6 +78,13 @@ export default function DataSourceUploadPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const acceptedMime = FILE_ACCEPT[sourceType] ?? "*";
+
+  // "Record a spoken account" links here with the type already chosen.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("type");
+    const match = SOURCE_TYPE_OPTIONS.find((o) => o.value === wanted);
+    if (match) setSourceType(match.value);
+  }, []);
 
   const handleDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
@@ -293,6 +301,11 @@ export default function DataSourceUploadPage() {
             {/* ── File upload ── */}
             <motion.section variants={fadeInUp} className={cn(glassCard, "p-6")}>
               <h2 className="text-base font-semibold mb-4">File upload</h2>
+              {sourceType === "oral_history" && (
+                <div className="mb-4">
+                  <AudioRecorder onFile={setFile} />
+                </div>
+              )}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();

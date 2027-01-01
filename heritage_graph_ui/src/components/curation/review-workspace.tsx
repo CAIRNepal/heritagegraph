@@ -7,7 +7,7 @@ import {
   IconExternalLink,
   IconFlag,
   IconInbox,
-  IconPencil,
+  IconKeyboard,
   IconRefresh,
   IconScale,
   IconSearch,
@@ -19,7 +19,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { AccessDenied } from "@/components/access-denied";
@@ -38,19 +38,33 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserRoles } from "@/hooks/use-user-roles";
-import { getPublicApiUrl } from "@/lib/api-base";
 import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
-import { TONE_CLASS, formatDay, type StageTone } from "@/lib/contribution-stage";
+import { dataApiPath, legacyDataApiPath } from "@/lib/api-paths";
+import { formatDay } from "@/lib/contribution-stage";
 import { recordIcon } from "@/lib/record-icon";
 import { archivalSecondaryButton } from "@/lib/shell-styles";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 20;
-/** Matches the backend's cutoff for the "expiring" queue. */
-const LONG_WAIT_DAYS = 14;
+import { personName, type QueueRow } from "./review-data";
+import { RecordSignals, Wait } from "./review-parts";
+import { PreviewSkeleton, ReviewPreview } from "./review-preview";
+import {
+  PAGE_SIZE,
+  QUEUES,
+  SORTS,
+  queueApiQuery,
+  readQueueView,
+  recordHref,
+  type Queue,
+  type Sort,
+} from "./review-queue-params";
+import { ReviewShortcutsDialog } from "./review-shortcuts-dialog";
+import { AssignedToMe } from "./support/assigned-to-me";
+import { useReviewShortcuts, type ReviewShortcut } from "./use-review-shortcuts";
 
-const QUEUES = ["all", "new_claims", "conflicts", "flagged", "expiring"] as const;
-type Queue = (typeof QUEUES)[number];
+/** Room for the list and the preview side by side, beside the sidebar. */
+const SPLIT_QUERY = "(min-width: 1280px)";
+const SPLIT_GRID = "grid grid-cols-[minmax(22rem,5fr)_minmax(0,7fr)] items-start gap-5";
 
 const QUEUE_ICON: Record<Queue, Icon> = {
   all: IconInbox,
@@ -60,32 +74,6 @@ const QUEUE_ICON: Record<Queue, Icon> = {
   expiring: IconClock,
 };
 
-const SORTS = {
-  priority: "-triage_priority",
-  oldest: "created_at",
-  newest: "-created_at",
-  updated: "-updated_at",
-} as const;
-type Sort = keyof typeof SORTS;
-
-interface QueueRow {
-  entity_id: string;
-  name: string;
-  category?: string;
-  record_type?: string | null;
-  status?: string;
-  created_at?: string;
-  contributor?: {
-    username?: string;
-    first_name?: string;
-    last_name?: string;
-    contributor_score?: number;
-  } | null;
-  days_in_review?: number;
-  flag_count?: number;
-  has_conflicts?: boolean;
-}
-
 interface QueuePage {
   count: number;
   results: QueueRow[];
@@ -93,15 +81,26 @@ interface QueuePage {
 
 type QueueCounts = Partial<Record<Exclude<Queue, "all"> | "total", number>>;
 
-function oneOf<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
-  return allowed.includes(value as T) ? (value as T) : fallback;
+function subscribeToSplit(onChange: () => void) {
+  const query = window.matchMedia(SPLIT_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** True where a selected record is shown beside the list instead of on its own page. */
+function useSplitView() {
+  return useSyncExternalStore(
+    subscribeToSplit,
+    () => window.matchMedia(SPLIT_QUERY).matches,
+    () => false,
+  );
 }
 
 /** Placeholder rows with the same layout as queue rows, so nothing shifts on load. */
 export function QueueSkeleton() {
   const t = useTranslations("reviewWorkspace");
   return (
-    <div role="status" className="mx-auto w-full max-w-5xl">
+    <div role="status" className="w-full">
       <span className="sr-only">{t("loading")}</span>
       <ul className="divide-y divide-border border border-border bg-card" aria-hidden="true">
         {["w-2/5", "w-3/5", "w-1/3", "w-1/2", "w-2/5", "w-1/4"].map((width, i) => (
@@ -119,40 +118,32 @@ export function QueueSkeleton() {
   );
 }
 
-function Signal({ icon: SignalIcon, tone, children }: { icon: Icon; tone: StageTone; children: React.ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-6 items-center gap-1.5 border px-2 text-xs font-medium whitespace-nowrap",
-        TONE_CLASS[tone],
-      )}
-    >
-      <SignalIcon aria-hidden className="size-3.5" />
-      {children}
-    </span>
-  );
-}
-
 interface ReviewRowProps {
   row: QueueRow;
+  href: string;
+  /** Shown in the preview now. */
+  active: boolean;
+  split: boolean;
   selected: boolean;
   onToggle: () => void;
+  onPreview: () => void;
 }
 
-function ReviewRow({ row, selected, onToggle }: ReviewRowProps) {
+function ReviewRow({ row, href, active, split, selected, onToggle, onPreview }: ReviewRowProps) {
   const locale = useLocale();
   const t = useTranslations("reviewWorkspace");
   const name = row.name || t("untitled");
   const person = row.contributor;
-  const author = [person?.first_name, person?.last_name].filter(Boolean).join(" ") || person?.username;
-  const days = row.status === "pending_review" ? row.days_in_review : undefined;
-  const flags = row.flag_count ?? 0;
+  const author = personName(person);
+  const waiting = row.review_state === "waiting_on_contributor";
+  const days = waiting ? undefined : row.days_in_review;
 
   return (
     <li
+      data-review-row={row.entity_id}
       className={cn(
-        "group relative flex items-start gap-3 p-4 transition-colors sm:items-center",
-        selected ? "bg-secondary/60" : "hover:bg-muted/50",
+        "group relative flex scroll-mt-20 scroll-mb-4 items-start gap-2 py-3 pr-4 pl-1 transition-colors sm:gap-3 sm:pl-2",
+        active ? "bg-secondary" : selected ? "bg-muted" : "hover:bg-muted/50",
       )}
     >
       {/* Sits above the row link; the label makes the whole 44px square clickable. */}
@@ -161,7 +152,10 @@ function ReviewRow({ row, selected, onToggle }: ReviewRowProps) {
       </label>
       <span
         aria-hidden
-        className="hidden size-11 shrink-0 items-center justify-center border border-border bg-secondary text-secondary-foreground sm:flex"
+        className={cn(
+          "hidden size-11 shrink-0 items-center justify-center border border-border text-secondary-foreground sm:flex",
+          active ? "bg-card" : "bg-secondary",
+        )}
       >
         <HgIcon name={recordIcon(row.record_type, row.category)} className="size-5" />
       </span>
@@ -169,65 +163,53 @@ function ReviewRow({ row, selected, onToggle }: ReviewRowProps) {
       <div className="min-w-0 flex-1 space-y-1">
         <h2 className="font-sans text-base font-medium leading-snug break-words text-foreground">
           <Link
-            href={`/curation/review/${row.entity_id}`}
-            className="after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+            href={href}
+            data-review-row-link
+            aria-current={active ? "true" : undefined}
+            onClick={(e) => {
+              if (!split || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              onPreview();
+            }}
+            className={cn(
+              "line-clamp-3 after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring",
+              active && "text-primary",
+            )}
           >
             {name}
           </Link>
         </h2>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
           <span className="capitalize">{row.record_type || row.category || t("unknownType")}</span>
-          {author ? <span>{t("by", { author })}</span> : null}
-          {typeof person?.contributor_score === "number" ? (
+          {author ? <span className="break-all">{t("by", { author })}</span> : null}
+          {!split && typeof person?.contributor_score === "number" ? (
             <span>{t("score", { score: person.contributor_score })}</span>
           ) : null}
-          {row.created_at ? <span>{t("submittedOn", { date: formatDay(locale, row.created_at) })}</span> : null}
+          {!split && !waiting && row.state_since ? (
+            <span>{t("submittedOn", { date: formatDay(locale, row.state_since) })}</span>
+          ) : null}
+          {waiting && row.state_since ? <span>{t("sentBackOn", { date: formatDay(locale, row.state_since) })}</span> : null}
         </p>
-        {row.has_conflicts || flags > 0 || row.status === "pending_revision" ? (
-          <p className="flex flex-wrap gap-2 pt-1">
-            {row.has_conflicts ? (
-              <Signal icon={IconAlertTriangle} tone="danger">
-                {t("conflict")}
-              </Signal>
-            ) : null}
-            {flags > 0 ? (
-              <Signal icon={IconFlag} tone="action">
-                {t("flags", { count: flags })}
-              </Signal>
-            ) : null}
-            {row.status === "pending_revision" ? (
-              <Signal icon={IconPencil} tone="neutral">
-                {t("revisionPending")}
-              </Signal>
-            ) : null}
-          </p>
-        ) : null}
-        {typeof days === "number" ? <Wait days={days} className="sm:hidden" /> : null}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {typeof days === "number" ? <Wait days={days} className={cn(!split && "lg:hidden")} /> : null}
+          <RecordSignals
+            {...row}
+            flagCount={row.flag_count ?? 0}
+            hasConflicts={Boolean(row.has_conflicts)}
+            isFork={row.is_fork}
+          />
+        </div>
       </div>
 
-      {typeof days === "number" ? <Wait days={days} className="hidden sm:inline-flex" /> : null}
+      {typeof days === "number" && !split ? <Wait days={days} className="hidden self-center lg:inline-flex" /> : null}
       <IconChevronRight
         aria-hidden
-        className="mt-3 size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary sm:mt-0"
+        className={cn(
+          "size-5 shrink-0 self-center transition-colors group-hover:text-primary",
+          active ? "text-primary" : "text-muted-foreground",
+        )}
       />
     </li>
-  );
-}
-
-function Wait({ days, className }: { days: number; className?: string }) {
-  const t = useTranslations("reviewWorkspace");
-  const long = days >= LONG_WAIT_DAYS;
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 text-sm tabular-nums",
-        long ? "font-medium text-warning" : "text-muted-foreground",
-        className,
-      )}
-    >
-      <IconClock aria-hidden className="size-4" />
-      {t("waiting", { days })}
-    </span>
   );
 }
 
@@ -243,10 +225,10 @@ export function ReviewWorkspace() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const queue = oneOf(params.get("queue_type"), QUEUES, "all");
-  const sort = oneOf(params.get("sort"), Object.keys(SORTS) as Sort[], "priority");
-  const search = (params.get("search") ?? "").trim();
-  const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
+  const filters = useMemo(() => readQueueView(params), [params]);
+  const { queue, sort, search, page } = filters;
+  const requested = params.get("record");
+  const split = useSplitView();
 
   const [draft, setDraft] = useState(search);
   const [result, setResult] = useState<{ view: string; data: QueuePage } | null>(null);
@@ -254,18 +236,25 @@ export function ReviewWorkspace() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [reload, setReload] = useState(0);
+  const [decidedThisWeek, setDecidedThisWeek] = useState<number | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const listRef = useRef<HTMLElement>(null);
+  const rowsRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   // Rows from another queue or search are never shown under the current one.
   const view = `${queue}|${search}`;
   const data = result?.view === view ? result.data : null;
   const rows = useMemo(() => data?.results ?? [], [data]);
   const pages = Math.max(1, Math.ceil((data?.count ?? 0) / PAGE_SIZE));
+  // With nothing chosen yet the first record is shown, so the pane is never blank.
+  const activeId = requested ?? (split ? (rows[0]?.entity_id ?? null) : null);
 
   const setQuery = (next: Record<string, string | null>, mode: "push" | "replace" = "replace") => {
     const query = new URLSearchParams(params.toString());
     query.delete("page");
+    query.delete("record");
     for (const [key, value] of Object.entries(next)) {
       if (value) query.set(key, value);
       else query.delete(key);
@@ -276,20 +265,42 @@ export function ReviewWorkspace() {
 
   useEffect(() => setDraft(search), [search]);
 
+  // Picks made in another view would be counted but could not be opened.
+  useEffect(() => setSelected(new Set()), [queue, sort, search, page]);
+
+  // Selecting is local: changing the address directly skips a server round trip
+  // that holding down j would otherwise repeat for every row.
+  const preview = (id: string) => {
+    const query = new URLSearchParams(params.toString());
+    query.set("record", id);
+    window.history.replaceState(null, "", `${pathname}?${query}`);
+  };
+  const focusRow = (id: string) => {
+    const row = [...(rowsRef.current?.children ?? [])].find(
+      (el): el is HTMLElement => el instanceof HTMLElement && el.dataset.reviewRow === id,
+    );
+    row?.querySelector<HTMLElement>("[data-review-row-link]")?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "nearest" });
+  };
+
+  // Coming back from a record returns to its row, once.
+  const returnTo = useRef(requested);
+  useEffect(() => {
+    if (!returnTo.current || !rows.length) return;
+    focusRow(returnTo.current);
+    returnTo.current = null;
+  }, [rows]);
+
   useEffect(() => {
     if (!token || !allowed) return;
     const controller = new AbortController();
-    const query = new URLSearchParams({
-      page: String(page),
-      limit: String(PAGE_SIZE),
-      ordering: SORTS[sort],
-    });
-    if (queue !== "all") query.set("queue_type", queue);
-    if (search) query.set("search", search);
+    const query = queueApiQuery({ queue, sort, search, page });
+    query.set("page", String(page));
+    query.set("limit", String(PAGE_SIZE));
 
     setBusy(true);
     setError(null);
-    apiFetchJson<QueuePage>(`${getPublicApiUrl()}/api/v1/data/review-queue/?${query}`, {
+    apiFetchJson<QueuePage>(`${dataApiPath("review-queue")}/?${query}`, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
       signal: controller.signal,
     })
@@ -309,7 +320,7 @@ export function ReviewWorkspace() {
   useEffect(() => {
     if (!token || !allowed) return;
     let cancelled = false;
-    apiFetchJson<QueueCounts>(`${getPublicApiUrl()}/api/v1/data/review-queue/queue_counts/`, {
+    apiFetchJson<QueueCounts>(`${dataApiPath("review-queue", "queue_counts")}/`, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
     })
       .then((next) => {
@@ -318,6 +329,16 @@ export function ReviewWorkspace() {
       .catch(() => {
         // The tabs work without counts; a stale number would mislead.
         if (!cancelled) setCounts(null);
+      });
+    apiFetchJson<{ resolved_this_week?: number }>(`${legacyDataApiPath("reviewer-dashboard")}/`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    })
+      .then((next) => {
+        if (!cancelled) setDecidedThisWeek(next.resolved_this_week ?? null);
+      })
+      .catch(() => {
+        // A quiet extra: the queue does not depend on it.
+        if (!cancelled) setDecidedThisWeek(null);
       });
     return () => {
       cancelled = true;
@@ -333,6 +354,42 @@ export function ReviewWorkspace() {
     else query.delete("page");
     router.replace(`${pathname}?${query}`, { scroll: false });
   }, [pastEnd, pages, params, pathname, router]);
+
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const focusedRowId = () =>
+    document.activeElement?.closest<HTMLElement>("[data-review-row]")?.dataset.reviewRow ?? null;
+
+  const runShortcut = (command: ReviewShortcut) => {
+    if (command === "help") return setHelpOpen(true);
+    if (command === "search") {
+      searchRef.current?.focus();
+      searchRef.current?.select();
+      return;
+    }
+    const currentId = focusedRowId() ?? activeId;
+    const index = rows.findIndex((r) => r.entity_id === currentId);
+    if (command === "open") {
+      if (currentId) router.push(recordHref(currentId, filters));
+      return;
+    }
+    if (command === "select") {
+      if (index >= 0) toggle(rows[index].entity_id);
+      return;
+    }
+    // From nowhere, j starts at the top. The record already in the preview counts
+    // as the current one.
+    const target = index < 0 ? rows[0] : rows[index + (command === "next" ? 1 : -1)];
+    if (!target) return;
+    if (split) preview(target.entity_id);
+    focusRow(target.entity_id);
+  };
+  const shortcuts = useReviewShortcuts(listRef, runShortcut);
 
   if (sessionStatus === "unauthenticated") {
     return (
@@ -364,7 +421,7 @@ export function ReviewWorkspace() {
   const openChosen = () => {
     const blocked = chosen.filter((r) => {
       // "noopener" would always return null and hide a blocked pop-up, so cut the link here.
-      const tab = window.open(`/curation/review/${r.entity_id}`, "_blank");
+      const tab = window.open(recordHref(r.entity_id, filters), "_blank");
       if (tab) tab.opener = null;
       return !tab;
     });
@@ -379,14 +436,27 @@ export function ReviewWorkspace() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 pb-16">
+    <div className="mx-auto w-full max-w-5xl space-y-5 pb-16 xl:max-w-[100rem]">
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-2">
         <div className="max-w-2xl">
           <h1 className="font-serif text-4xl leading-tight font-semibold tracking-tight text-balance">
             {t("title")}
           </h1>
-          <p className="mt-2 text-base text-pretty text-muted-foreground">{t("lead")}</p>
+          <p className="mt-1 text-base text-pretty text-muted-foreground">
+            {t("lead")}
+            {decidedThisWeek ? ` ${t("progress", { count: decidedThisWeek })}` : null}
+          </p>
         </div>
+        <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className={cn(archivalSecondaryButton, "hidden h-11 gap-2 px-4 md:inline-flex")}
+          onClick={() => setHelpOpen(true)}
+        >
+          <IconKeyboard aria-hidden className="size-4" />
+          {t("shortcuts.button")}
+        </Button>
         <Button
           type="button"
           variant="outline"
@@ -397,7 +467,16 @@ export function ReviewWorkspace() {
           <IconRefresh aria-hidden className={cn("size-4", busy && "animate-spin motion-reduce:animate-none")} />
           {t("refresh")}
         </Button>
+        </div>
       </header>
+      <ReviewShortcutsDialog
+        open={helpOpen}
+        onOpenChange={setHelpOpen}
+        enabled={shortcuts.enabled}
+        onEnabledChange={shortcuts.setEnabled}
+      />
+
+      <AssignedToMe />
 
       <div role="group" aria-label={t("queues.label")} className="flex flex-wrap gap-2">
         {QUEUES.map((q) => {
@@ -415,7 +494,7 @@ export function ReviewWorkspace() {
         })}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 lg:flex-row">
         <form
           role="search"
           className="flex flex-1 gap-2"
@@ -430,6 +509,7 @@ export function ReviewWorkspace() {
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <Input
+              ref={searchRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={t("searchPlaceholder")}
@@ -455,7 +535,7 @@ export function ReviewWorkspace() {
           </Button>
         </form>
         <Select value={sort} onValueChange={(v) => setQuery({ sort: v === "priority" ? null : v })}>
-          <SelectTrigger aria-label={t("sort.label")} className="w-full bg-card data-[size=default]:h-11 sm:w-56">
+          <SelectTrigger aria-label={t("sort.label")} className="w-full bg-card data-[size=default]:h-11 lg:w-56">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -486,7 +566,10 @@ export function ReviewWorkspace() {
 
         {data === null || pastEnd ? (
           error ? null : (
-            <QueueSkeleton />
+            <div className={cn(split && SPLIT_GRID)}>
+              <QueueSkeleton />
+              {split ? <PreviewSkeleton /> : null}
+            </div>
           )
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center gap-3 border border-dashed border-border bg-card px-6 py-14 text-center">
@@ -511,8 +594,9 @@ export function ReviewWorkspace() {
             ) : null}
           </div>
         ) : (
-          <div className={cn("transition-opacity", busy && "opacity-60")}>
-            <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 border border-b-0 border-border bg-muted/50 px-4 py-1.5">
+          <div className={cn(split && SPLIT_GRID)}>
+          <div className={cn("min-w-0 transition-opacity", busy && "opacity-60")}>
+            <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 border border-b-0 border-border bg-muted/50 py-1.5 pr-4 pl-1 sm:pl-2">
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                 <span className="flex w-11 justify-center">
                   <Checkbox
@@ -533,13 +617,17 @@ export function ReviewWorkspace() {
                 </p>
               )}
             </div>
-            <ul className="divide-y divide-border border border-border bg-card">
+            <ul ref={rowsRef} className="divide-y divide-border border border-border bg-card">
               {rows.map((row) => (
                 <ReviewRow
                   key={row.entity_id}
                   row={row}
+                  href={recordHref(row.entity_id, filters)}
+                  active={row.entity_id === activeId}
+                  split={split}
                   selected={selected.has(row.entity_id)}
-                  onToggle={() => setChosen([row.entity_id], !selected.has(row.entity_id))}
+                  onToggle={() => toggle(row.entity_id)}
+                  onPreview={() => preview(row.entity_id)}
                 />
               ))}
             </ul>
@@ -550,6 +638,15 @@ export function ReviewWorkspace() {
               pageSize={PAGE_SIZE}
               busy={busy}
             />
+          </div>
+          {split && activeId ? (
+            <ReviewPreview
+              id={activeId}
+              row={rows.find((r) => r.entity_id === activeId)}
+              token={token}
+              href={recordHref(activeId, filters)}
+            />
+          ) : null}
           </div>
         )}
       </section>

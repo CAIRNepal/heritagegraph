@@ -1,11 +1,14 @@
 'use client';
 
-import { useSession } from 'next-auth/react';
-import { Loader2, LogIn } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { IconAlertTriangle, IconLogin2 } from '@tabler/icons-react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+
 import { AccessDenied } from '@/components/access-denied';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { UserRolesContext, useUserRolesProvider } from '@/hooks/use-user-roles';
 
 export default function PlatformAdminLayout({
@@ -13,15 +16,38 @@ export default function PlatformAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const t = useTranslations('platformAdmin.gate');
   const { data: session, status: sessionStatus } = useSession();
   const roles = useUserRolesProvider();
 
-  if (sessionStatus === 'loading' || roles.isLoading) {
+  const canAccess =
+    roles.isStaff ||
+    (!!roles.reviewerRole?.is_active && !!roles.reviewerRole?.can_manage_roles);
+
+  // Roles are read again whenever the session refreshes, e.g. on returning to
+  // the tab. Unmounting the page for that would throw away unsaved choices.
+  const [admitted, setAdmitted] = useState(false);
+  useEffect(() => {
+    if (sessionStatus === 'unauthenticated') setAdmitted(false);
+    else if (!roles.isLoading && !roles.error) setAdmitted(canAccess);
+  }, [sessionStatus, roles.isLoading, roles.error, canAccess]);
+
+  if (session && admitted) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">Checking access…</p>
+      <UserRolesContext.Provider value={roles}>
+        {children}
+      </UserRolesContext.Provider>
+    );
+  }
+
+  if (sessionStatus === 'loading' || roles.isLoading || (session && canAccess)) {
+    return (
+      <div role="status" className="mx-auto w-full max-w-5xl space-y-5 pt-2">
+        <span className="sr-only">{t('checking')}</span>
+        <div aria-hidden className="space-y-5">
+          <Skeleton className="h-10 w-40 motion-reduce:animate-none" />
+          <Skeleton className="h-11 w-full motion-reduce:animate-none" />
+          <Skeleton className="h-80 w-full motion-reduce:animate-none" />
         </div>
       </div>
     );
@@ -29,40 +55,35 @@ export default function PlatformAdminLayout({
 
   if (!session) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh] px-4">
-        <Card className="max-w-lg w-full border-warning/30 bg-card">
-          <CardContent className="flex flex-col items-center gap-6 py-12 px-8 text-center">
-            <div className="bg-warning-soft p-4">
-              <LogIn className="h-8 w-8 text-warning" />
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold tracking-tight">Sign in required</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-                Sign in to access platform administration.
-              </p>
-            </div>
-            <Button asChild>
-              <Link href="/api/auth/signin">Sign In</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <section className="mx-auto flex max-w-lg flex-col items-center gap-4 border border-border bg-card px-6 py-14 text-center">
+        <IconLogin2 aria-hidden className="size-8 text-muted-foreground" />
+        <h1 className="font-serif text-2xl font-semibold">{t('signInTitle')}</h1>
+        <p className="text-muted-foreground">{t('signInBody')}</p>
+        <Button asChild className="h-11 px-5">
+          <Link href="/api/auth/signin">{t('signIn')}</Link>
+        </Button>
+      </section>
     );
   }
 
-  const canAccess =
-    roles.isStaff ||
-    (!!roles.reviewerRole?.is_active && !!roles.reviewerRole?.can_manage_roles);
-
-  if (!canAccess) {
+  // A failed check says nothing about the person's access, so it is not a refusal.
+  if (roles.error) {
     return (
-      <AccessDenied requiredRole="staff" userEmail={session.user?.email ?? null} />
+      <section
+        role="alert"
+        className="mx-auto flex max-w-lg flex-col items-center gap-4 border border-border bg-card px-6 py-14 text-center"
+      >
+        <IconAlertTriangle aria-hidden className="size-8 text-destructive" />
+        <h1 className="font-serif text-2xl font-semibold">{t('errorTitle')}</h1>
+        <p className="text-muted-foreground">{roles.error}</p>
+        <Button type="button" variant="outline" className="h-11 px-5" onClick={() => void roles.refetch()}>
+          {t('tryAgain')}
+        </Button>
+      </section>
     );
   }
 
   return (
-    <UserRolesContext.Provider value={roles}>
-      {children}
-    </UserRolesContext.Provider>
+    <AccessDenied requiredRole="staff" userEmail={session.user?.email ?? null} />
   );
 }

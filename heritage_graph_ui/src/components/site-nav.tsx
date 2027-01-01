@@ -169,7 +169,7 @@ export function SiteNav({ withSidebarTrigger = false }: { withSidebarTrigger?: b
       </Sheet>
 
       <Link
-        href="/"
+        href="/dashboard"
         aria-label={t('home')}
         className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         onPointerEnter={(e) => replayBrandMotion(e.currentTarget)}

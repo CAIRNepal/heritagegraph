@@ -1,8 +1,8 @@
-import { IconBan, IconScale, IconShieldCheck, IconUserCheck, type Icon } from "@tabler/icons-react";
+import { IconBan, IconHistory, IconScale, IconShieldCheck, IconUserCheck, type Icon } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 
 import { TONE_CLASS, type StageTone } from "@/lib/contribution-stage";
-import { ROLE_LABEL_KEY, type PlatformAdminUser } from "@/lib/platform-admin";
+import { ROLE_LABEL_KEY, reviewGroups, type PlatformAdminUser } from "@/lib/platform-admin";
 import { cn } from "@/lib/utils";
 
 /** What an account can do, as icon-and-word chips. A plain contributor gets one quiet word. */
@@ -25,8 +25,16 @@ export function AccessChips({ user, className }: { user: PlatformAdminUser; clas
       tone: "pending",
     });
   } else {
+    if (user.reviewer_role) {
+      chips.push({
+        key: "former",
+        label: t("formerRole", { role: t(ROLE_LABEL_KEY[user.reviewer_role.role]) }),
+        icon: IconHistory,
+        tone: "neutral",
+      });
+    }
     // Group membership without a reviewer role still opens the curation pages.
-    for (const group of user.groups.filter((name) => name === "Reviewers" || name === "Moderators")) {
+    for (const group of reviewGroups(user)) {
       chips.push({ key: group, label: t("groupChip", { group }), icon: IconUserCheck, tone: "neutral" });
     }
   }

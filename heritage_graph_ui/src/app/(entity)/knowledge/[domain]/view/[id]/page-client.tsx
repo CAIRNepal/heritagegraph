@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ReportRecordButton } from '@/components/stewardship/report-record';
+import { SightingsForRecord } from '@/components/contribute/support/sightings';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OntologyUnavailablePanel } from "@/components/ontology/OntologyUnavailablePanel";
 import { useOntology } from "@/lib/ontology/OntologyProvider";
@@ -270,6 +272,7 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
           <ShareButton
             entityId={culturalEntityId!}
             entityName={displayName}
+            path={`/knowledge/${domain}/view/${encodeURIComponent(id)}`}
             size="sm"
             variant="ghost"
           />
@@ -278,7 +281,13 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
         </>
       ) : (
         <>
-          <ShareButton entityId={id} entityName={displayName} size="sm" variant="ghost" />
+          <ShareButton
+            entityId={id}
+            entityName={displayName}
+            path={`/knowledge/${domain}/view/${encodeURIComponent(id)}`}
+            size="sm"
+            variant="ghost"
+          />
           <EntityQRCode entityId={id} entityName={displayName} size="sm" />
         </>
       )}
@@ -290,6 +299,7 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
         id={String(id)}
         recordRef={`hg-${domain}-${id}`}
       />
+      <ReportRecordButton recordRef={`hg-${domain}-${id}`} />
       <Button
         size="sm"
         onClick={() =>
@@ -502,6 +512,10 @@ function OntologyViewPage({ overviewAbove }: { overviewAbove: boolean }) {
                 />
               </div>
             </motion.div>
+          ) : null}
+
+          {domain === 'festival' || domain === 'ritual' ? (
+            <SightingsForRecord kind={domain} id={Number(id)} />
           ) : null}
 
           <EntityProvenanceCard

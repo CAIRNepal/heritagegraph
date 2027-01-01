@@ -26,6 +26,7 @@ import { Badge } from '@/components/ui/badge';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { getPublicApiUrl } from "@/lib/api-base";
+import { ReviseContribution } from "@/components/contribute/work/revise-contribution";
 import { HeritageDocumentUpload } from "@/components/ocr/heritage-document-upload";
 import type { OcrFieldSuggestion } from "@/hooks/use-heritage-ocr-suggestions";
 
@@ -76,7 +77,19 @@ function useSafeSearchParams() {
   return searchParams;
 }
 
-export default function CulturalEntityContributionPage() {
+const ENTITY_ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+/** `?entity=<id>` is the link My Contributions gives; older links carry the record as JSON. */
+export default function ReviseEntityPage() {
+  const entity = useSafeSearchParams()?.get('entity')?.trim() ?? '';
+  return ENTITY_ID.test(entity) ? (
+    <ReviseContribution entityId={entity} />
+  ) : (
+    <CulturalEntityContributionPage />
+  );
+}
+
+function CulturalEntityContributionPage() {
   const router = useRouter();
   const searchParams = useSafeSearchParams();
   const { data: session, status } = useSession();

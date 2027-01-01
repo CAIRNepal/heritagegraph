@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   GitFork, Search, Loader2, ChevronRight, ExternalLink,
-  ArrowLeftRight, User, Clock, Plus, Minus, Equal, GitMerge,
+  ArrowLeftRight, User, Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -25,6 +25,7 @@ import {
   type ForkLineageNode,
   type CrossEntityDiff,
 } from '@/hooks/use-contributions';
+import { ForkDiffPanel } from '@/components/fork-diff-panel';
 import { FORK_STATUS_COLORS, FORK_REASON_COLORS } from '@/components/fork-button';
 
 const API_BASE = getPublicApiUrl();
@@ -111,64 +112,6 @@ function LineageTreeNode({
               depth={depth + 1}
             />
           ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DiffPanel({ diff }: { diff: CrossEntityDiff }) {
-  const entries = Object.entries(diff.diff);
-  const addedCount = entries.filter(([, v]) => v.old === null || v.old === '' || v.old === undefined).length;
-  const removedCount = entries.filter(([, v]) => v.new === null || v.new === '' || v.new === undefined).length;
-  const changedCount = entries.length - addedCount - removedCount;
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-medium text-sm">
-            Comparing: <span className="text-muted-foreground">{diff.entity_name}</span>
-            {' vs '}
-            <span className="text-muted-foreground">{diff.fork_entity_name}</span>
-          </h3>
-        </div>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1 text-success"><Plus className="h-3 w-3" /> {addedCount} added</span>
-          <span className="flex items-center gap-1 text-destructive"><Minus className="h-3 w-3" /> {removedCount} removed</span>
-          <span className="flex items-center gap-1 text-warning"><Equal className="h-3 w-3" /> {changedCount} changed</span>
-        </div>
-      </div>
-      {entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-4">No differences found.</p>
-      ) : (
-        <div className="border overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-muted/50">
-                <th className="text-left px-3 py-2 font-medium w-1/4">Field</th>
-                <th className="text-left px-3 py-2 font-medium w-[37.5%]">Original</th>
-                <th className="text-left px-3 py-2 font-medium w-[37.5%]">Fork</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map(([field, { old: oldVal, new: newVal }]) => {
-                const isAdded = oldVal === null || oldVal === '' || oldVal === undefined;
-                const isRemoved = newVal === null || newVal === '' || newVal === undefined;
-                return (
-                  <tr key={field} className="border-b last:border-b-0">
-                    <td className="px-3 py-2 font-mono text-xs align-top">{field.replace(/_/g, ' ')}</td>
-                    <td className={cn('px-3 py-2 text-xs align-top break-words', isAdded && 'text-muted-foreground', !isAdded && !isRemoved && 'bg-destructive/10')}>
-                      {isAdded ? <span className="italic">—</span> : typeof oldVal === 'object' ? <pre className="whitespace-pre-wrap font-mono">{JSON.stringify(oldVal, null, 2)}</pre> : String(oldVal)}
-                    </td>
-                    <td className={cn('px-3 py-2 text-xs align-top break-words', isRemoved && 'text-muted-foreground', (isAdded || (!isAdded && !isRemoved)) && 'bg-success/10')}>
-                      {isRemoved ? <span className="italic">—</span> : typeof newVal === 'object' ? <pre className="whitespace-pre-wrap font-mono">{JSON.stringify(newVal, null, 2)}</pre> : String(newVal)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
         </div>
       )}
     </div>
@@ -322,7 +265,7 @@ export default function ForkViewerPage() {
                 </div>
               ) : diff ? (
                 <ScrollArea className="max-h-[600px]">
-                  <DiffPanel diff={diff} />
+                  <ForkDiffPanel diff={diff} />
                 </ScrollArea>
               ) : selectedNodeId && selectedNodeId === lineage.entity_id ? (
                 <p className="text-sm text-muted-foreground text-center py-8">

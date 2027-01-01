@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
-const ACCESS = ["all", "reviewer", "curator", "staff", "inactive"] as const;
+const ACCESS = ["all", "reviewer", "curator", "staff", "inactive", "leftover"] as const;
 type Access = (typeof ACCESS)[number];
 
 const ACCESS_ICON: Record<Access, Icon> = {
@@ -51,6 +51,7 @@ const ACCESS_ICON: Record<Access, Icon> = {
   curator: IconScale,
   staff: IconShieldCheck,
   inactive: IconBan,
+  leftover: IconAlertTriangle,
 };
 
 const SORTS = { newest: "-date_joined", oldest: "date_joined", username: "username" } as const;
@@ -60,6 +61,12 @@ interface UserPage {
   count: number;
   results: PlatformAdminUser[];
 }
+
+/**
+ * Person, access, joined, chevron. Columns follow the list's own width, since the
+ * sidebar can leave a tablet less room than a phone; below that the cells stack.
+ */
+const ROW_GRID = "@2xl:grid @2xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)_8rem_1.25rem]";
 
 export function UserListSkeleton() {
   const t = useTranslations("platformAdmin");
@@ -87,34 +94,47 @@ function UserRow({ user }: { user: PlatformAdminUser }) {
   const t = useTranslations("platformAdmin");
   const name = displayName(user);
   return (
-    <li className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 p-4 transition-colors hover:bg-muted/50 md:grid-cols-[auto_minmax(0,1fr)_16rem_7rem_auto]">
-      <span
-        aria-hidden
-        className="flex size-11 items-center justify-center border border-border bg-secondary text-sm font-medium text-secondary-foreground"
-      >
-        {initials(name)}
-      </span>
-      <div className="min-w-0">
-        <h2 className="truncate font-sans text-base leading-snug font-medium">
-          <Link
-            href={`/platform-admin/users/${user.id}`}
-            className="after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
-          >
-            {name}
-          </Link>
-        </h2>
-        <p className="truncate text-sm text-muted-foreground">@{user.username}</p>
+    <div
+      role="row"
+      className={cn(
+        "group relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-muted/50",
+        ROW_GRID,
+      )}
+    >
+      <div role="cell" className="flex min-w-0 flex-1 basis-4/5 items-center gap-3">
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center border border-border bg-secondary text-sm font-medium text-secondary-foreground"
+        >
+          {initials(name)}
+        </span>
+        <div className="min-w-0">
+          <h2 className="truncate font-sans text-base leading-snug font-medium">
+            <Link
+              href={`/platform-admin/users/${user.id}`}
+              className="after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+            >
+              {name}
+            </Link>
+          </h2>
+          <p className="truncate text-sm text-muted-foreground">@{user.username}</p>
+        </div>
       </div>
-      <AccessChips user={user} className="col-start-2 row-start-2 md:col-start-3 md:row-start-1" />
-      <p className="col-start-2 row-start-3 text-sm text-muted-foreground md:col-start-4 md:row-start-1">
-        <span className="md:sr-only">{t("dateJoined")} </span>
+      <div role="cell" className="order-1 min-w-0 pl-13 @2xl:order-none @2xl:pl-0">
+        <AccessChips user={user} />
+      </div>
+      <p
+        role="cell"
+        className="order-1 ml-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums @2xl:order-none @2xl:ml-0 @2xl:text-sm"
+      >
+        <span className="@2xl:hidden">{t("dateJoined")} </span>
         {formatDay(locale, user.date_joined)}
       </p>
       <IconChevronRight
         aria-hidden
-        className="col-start-3 row-start-1 size-5 text-muted-foreground transition-colors group-hover:text-primary md:col-start-5"
+        className="size-5 shrink-0 justify-self-end text-muted-foreground transition-colors group-hover:text-primary"
       />
-    </li>
+    </div>
   );
 }
 
@@ -137,11 +157,16 @@ export function UserDirectory() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [reload, setReload] = useState(0);
+  const [summary, setSummary] = useState<{ search: string; counts: Record<Access, number> } | null>(null);
   const listRef = useRef<HTMLElement>(null);
 
   // People from another filter are never shown under the current one.
   const view = `${access}|${search}`;
   const data = result?.view === view ? result.data : null;
+  const pages = Math.max(1, Math.ceil((data?.count ?? 0) / PAGE_SIZE));
+
+  // Counts for another search would be wrong here, so they are dropped.
+  const counts = summary?.search === search ? summary.counts : null;
 
   const setQuery = (next: Record<string, string | null>, mode: "push" | "replace" = "replace") => {
     const query = new URLSearchParams(params.toString());
@@ -186,34 +211,91 @@ export function UserDirectory() {
     return () => controller.abort();
   }, [token, access, sort, search, page, view, reload, t]);
 
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    const query = search ? `?${new URLSearchParams({ search })}` : "";
+    apiFetchJson<Record<Access, number>>(`${getPublicApiUrl()}/data/api/platform-admin/users/summary/${query}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      signal: controller.signal,
+    })
+      .then((next) => {
+        if (!controller.signal.aborted) setSummary({ search, counts: next });
+      })
+      .catch(() => {
+        // The filters work without counts; a stale number would mislead.
+        if (!controller.signal.aborted) setSummary(null);
+      });
+    return () => controller.abort();
+  }, [token, search, reload]);
+
+  // An old link can point past the end of a shorter list: step back to its last page.
+  const pastEnd = !busy && data !== null && data.count > 0 && page > pages;
+  useEffect(() => {
+    if (!pastEnd) return;
+    const query = new URLSearchParams(params.toString());
+    if (pages > 1) query.set("page", String(pages));
+    else query.delete("page");
+    const qs = query.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [pastEnd, pages, params, pathname, router]);
+
   const filtered = access !== "all" || Boolean(search);
+  const leftover = access === "all" && !search ? (counts?.leftover ?? 0) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 pb-16">
-      <header className="max-w-2xl pt-2">
-        <h1 className="font-serif text-4xl leading-tight font-semibold tracking-tight">{t("usersTitle")}</h1>
-        <p className="mt-2 text-base text-pretty text-muted-foreground">{t("usersLead")}</p>
+    <div className="mx-auto w-full max-w-5xl space-y-4 pb-16 sm:space-y-5">
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-2">
+        <div className="min-w-0 max-w-2xl">
+          <h1 className="font-serif text-4xl leading-tight font-semibold tracking-tight">{t("usersTitle")}</h1>
+          <p className="mt-1 text-base text-pretty text-muted-foreground max-sm:sr-only">{t("usersLead")}</p>
+        </div>
+        <StaffShortcuts variant="menu" />
       </header>
 
-      <StaffShortcuts />
-
-      <div role="group" aria-label={t("access.label")} className="flex flex-wrap gap-2">
-        {ACCESS.map((a) => (
-          <FilterChip
-            key={a}
-            icon={ACCESS_ICON[a]}
-            active={access === a}
-            onClick={() => setQuery({ access: a === "all" ? null : a })}
+      {leftover > 0 ? (
+        <section
+          aria-label={t("leftover.label")}
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border border-warning bg-warning-soft px-4 py-3 text-warning-on-soft"
+        >
+          <p className="flex min-w-0 flex-1 basis-72 items-start gap-2.5 text-sm">
+            <IconAlertTriangle aria-hidden className="mt-0.5 size-5 shrink-0" />
+            {t("leftover.message", { count: leftover })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className={cn(archivalSecondaryButton, "h-11 border-current px-4 text-warning-on-soft hover:text-warning-on-soft")}
+            onClick={() => setQuery({ access: "leftover" })}
           >
-            {t(`access.${a}`)}
-          </FilterChip>
-        ))}
-      </div>
+            {t("leftover.show", { count: leftover })}
+          </Button>
+        </section>
+      ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="space-y-3">
+        {/* One scrolling line on a phone, so the filters do not push people down the page. */}
+        <div
+          role="group"
+          aria-label={t("access.label")}
+          className="-mx-1 flex gap-2 overflow-x-auto p-1 whitespace-nowrap sm:flex-wrap sm:overflow-visible [&>button]:shrink-0"
+        >
+          {ACCESS.filter((a) => a !== "leftover" || access === a).map((a) => (
+            <FilterChip
+              key={a}
+              icon={ACCESS_ICON[a]}
+              active={access === a}
+              count={counts?.[a]}
+              onClick={() => setQuery({ access: a === "all" ? null : a })}
+            >
+              {t(`access.${a}`)}
+            </FilterChip>
+          ))}
+        </div>
+
         <form
           role="search"
-          className="flex flex-1 gap-2"
+          className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             setQuery({ search: draft.trim() || null });
@@ -229,7 +311,7 @@ export function UserDirectory() {
               onChange={(e) => setDraft(e.target.value)}
               placeholder={t("searchPlaceholder")}
               aria-label={t("searchPlaceholder")}
-              className="h-11 bg-card pr-11 pl-9"
+              className="h-11 bg-card pr-11 pl-9 text-ellipsis"
             />
             {draft ? (
               <button
@@ -245,22 +327,16 @@ export function UserDirectory() {
               </button>
             ) : null}
           </div>
-          <Button type="submit" variant="outline" className={cn(archivalSecondaryButton, "h-11 px-5")}>
-            {t("search")}
+          <Button
+            type="submit"
+            variant="outline"
+            aria-label={t("search")}
+            className={cn(archivalSecondaryButton, "h-11 w-11 bg-card px-0 sm:w-auto sm:px-5")}
+          >
+            <IconSearch aria-hidden className="size-4 sm:hidden" />
+            <span className="max-sm:hidden">{t("search")}</span>
           </Button>
         </form>
-        <Select value={sort} onValueChange={(v) => setQuery({ sort: v === "newest" ? null : v })}>
-          <SelectTrigger aria-label={t("sort.label")} className="w-full bg-card data-[size=default]:h-11 sm:w-52">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(SORTS) as Sort[]).map((s) => (
-              <SelectItem key={s} value={s}>
-                {t(`sort.${s}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
 
       <section ref={listRef} aria-label={t("usersTitle")} aria-busy={busy} className="scroll-mt-24 space-y-4">
@@ -279,7 +355,7 @@ export function UserDirectory() {
           </div>
         ) : null}
 
-        {data === null ? (
+        {data === null || pastEnd ? (
           error ? null : (
             <UserListSkeleton />
           )
@@ -303,17 +379,41 @@ export function UserDirectory() {
           </div>
         ) : (
           <div className={cn("transition-opacity", busy && "opacity-60")}>
-            <p
-              role="status"
-              className="border border-b-0 border-border bg-muted/50 px-4 py-2.5 text-sm text-muted-foreground tabular-nums"
-            >
-              {t("total", { count: data.count })}
-            </p>
-            <ul className="divide-y divide-border border border-border bg-card">
-              {data.results.map((user) => (
-                <UserRow key={user.id} user={user} />
-              ))}
-            </ul>
+            <div className="@container border border-border bg-card">
+              <div className="flex items-center justify-between gap-4 border-b border-border bg-muted/50 pl-4">
+                <p role="status" className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+                  {t("total", { count: data.count })}
+                </p>
+                <Select value={sort} onValueChange={(v) => setQuery({ sort: v === "newest" ? null : v })}>
+                  <SelectTrigger
+                    aria-label={t("sort.label")}
+                    className="w-auto gap-2 border-0 border-l border-border bg-transparent px-4 dark:bg-transparent data-[size=default]:h-11"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    {(Object.keys(SORTS) as Sort[]).map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {t(`sort.${s}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div role="table" aria-label={t("usersTitle")} className="divide-y divide-border">
+                <div
+                  role="row"
+                  className={cn("label-caps gap-x-4 px-4 py-2.5 text-muted-foreground @max-2xl:sr-only", ROW_GRID)}
+                >
+                  <span role="columnheader">{t("columns.person")}</span>
+                  <span role="columnheader">{t("columns.access")}</span>
+                  <span role="columnheader">{t("dateJoined")}</span>
+                </div>
+                {data.results.map((user) => (
+                  <UserRow key={user.id} user={user} />
+                ))}
+              </div>
+            </div>
             <ListPager
               page={page}
               total={data.count}

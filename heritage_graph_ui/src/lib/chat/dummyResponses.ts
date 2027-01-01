@@ -31,7 +31,7 @@ export const DUMMY_RESPONSES: {
   {
     keywords: ['dashboard', 'go to dashboard'],
     response: 'Taking you to your dashboard.',
-    nav: '/',
+    nav: '/dashboard',
   },
   {
     keywords: ['contribute', 'add entity', 'how do i add'],

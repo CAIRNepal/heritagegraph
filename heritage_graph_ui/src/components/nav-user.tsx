@@ -22,13 +22,14 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { apiFetchJson, getApiErrorMessage } from '@/lib/api-client';
 import { dataApiPath } from '@/lib/api-paths';
 import { getPublicApiUrl } from '@/lib/api-base';
+import { signOutToLanding } from '@/lib/sign-out';
 import { toast } from 'sonner';
 
 const API_BASE = getPublicApiUrl();
@@ -97,7 +98,7 @@ export function NavUser({
         confirmVariant="destructive"
         onConfirm={async () => {
           setSignOutConfirmOpen(false);
-          await signOut({ callbackUrl: '/' });
+          await signOutToLanding();
         }}
       />
     <SidebarMenu>
@@ -156,7 +157,7 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link href="/" className="flex items-center gap-2">
+                <Link href="/dashboard" className="flex items-center gap-2">
                   <IconUserCircle />
                   {t('home')}
                 </Link>

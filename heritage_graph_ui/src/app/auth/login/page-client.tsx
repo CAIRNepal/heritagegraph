@@ -37,10 +37,10 @@ export function devSignInErrorMessage(code: string): string {
 }
 
 function safeCallbackUrl(raw: string | null): string {
-  if (!raw) return '/';
+  if (!raw) return '/dashboard';
   const path = raw.trim();
-  if (!path.startsWith('/')) return '/';
-  if (path === '/auth/login' || path.startsWith('/auth/login?')) return '/';
+  if (!path.startsWith('/')) return '/dashboard';
+  if (path === '/auth/login' || path.startsWith('/auth/login?')) return '/dashboard';
   return path;
 }
 
@@ -211,7 +211,7 @@ export default function LoginRedirectPageClient({
 
           {!canSignIn ? (
             <Button className={cn('w-full', archivalSecondaryButton)} type="button" variant="outline" asChild>
-              <Link href="/">Back to home</Link>
+              <Link href="/dashboard">Back to home</Link>
             </Button>
           ) : null}
         </div>

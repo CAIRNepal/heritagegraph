@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSession, signOut } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -19,8 +19,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, KeyRound, MonitorSmartphone } from 'lucide-react';
 
 import { glassCard } from '@/lib/design';
+import { signOutToLanding } from '@/lib/sign-out';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { ApiTokensCard } from '@/components/account/api-tokens-card';
+import { AnonymisationRequestCard } from '@/components/stewardship/anonymisation-page';
 import { ContributorVisibilityCard } from '@/components/account/contributor-visibility-card';
 
 export default function MyAccount() {
@@ -69,7 +71,7 @@ export default function MyAccount() {
         confirmVariant="destructive"
         onConfirm={async () => {
           setSignOutConfirmOpen(false);
-          await signOut({ callbackUrl: '/' });
+          await signOutToLanding();
         }}
       />
       <div>
@@ -121,6 +123,8 @@ export default function MyAccount() {
       <ContributorVisibilityCard token={(session as { accessToken?: string } | null)?.accessToken} />
 
       <ApiTokensCard token={(session as { accessToken?: string } | null)?.accessToken} />
+
+      <AnonymisationRequestCard />
 
       <Card className={glassCard}>
         <CardHeader>

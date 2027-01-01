@@ -62,6 +62,17 @@ function recordPk(data: Record<string, unknown>): string | null {
   return s || null;
 }
 
+/** The typed record a revision is about, from its `_cidoc_*` back-link. */
+export function cidocRecordFromRevision(
+  revision?: { data?: unknown } | null,
+): { domain: string; pk: string } | null {
+  const data = getRevisionData(revision);
+  if (!data || typeof data._cidoc_model !== "string") return null;
+  const domain = CIDOC_MODEL_TO_ONTOLOGY_KEY[data._cidoc_model];
+  const pk = recordPk(data);
+  return domain && pk ? { domain, pk } : null;
+}
+
 /**
  * When `_cidoc_model` is missing, map CulturalEntity.category + revision payload shape
  * to an ontology route (aligned with cidoc_data.views._get_category_for_model).

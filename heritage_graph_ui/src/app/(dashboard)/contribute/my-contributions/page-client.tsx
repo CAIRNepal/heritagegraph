@@ -27,12 +27,13 @@ import { cn } from "@/lib/utils";
 /** The API returns at most 50 rows a page. */
 const PAGE_SIZES = [10, 20, 50] as const;
 
-type Filter = "all" | "needs_you" | "in_review" | "published" | "closed";
-const FILTERS: Filter[] = ["all", "needs_you", "in_review", "published", "closed"];
+type Filter = "all" | "needs_you" | "draft" | "in_review" | "published" | "closed";
+const FILTERS: Filter[] = ["all", "needs_you", "draft", "in_review", "published", "closed"];
 
 const FILTER_STAGES: Record<Exclude<Filter, "all">, ContributionStage[]> = {
   needs_you: ["needs_you"],
-  in_review: ["in_review", "processing", "draft"],
+  draft: ["draft"],
+  in_review: ["in_review", "processing"],
   published: ["published"],
   closed: ["not_accepted", "withdrawn", "superseded", "unknown"],
 };
@@ -233,7 +234,8 @@ export default function MyContributionsClient() {
   const journeyCounts = journeyStages
     ? {
         received: everyStage(journeyStages) - (journeyStages.draft ?? 0),
-        review: sum(journeyStages, ["in_review", "processing", "needs_you"]),
+        // The same stages as the "In review" filter: work sent back is with the contributor.
+        review: sum(journeyStages, FILTER_STAGES.in_review),
         published: journeyStages.published ?? 0,
       }
     : null;
@@ -312,7 +314,7 @@ export default function MyContributionsClient() {
                               : "border-border bg-card text-foreground hover:border-foreground",
                         )}
                       >
-                        {t(`filters.${f}`)}
+                        {t(`filters.${f}`)}{" "}
                         {count !== null ? (
                           <span className="text-xs tabular-nums opacity-85">{count.toLocaleString("en-US")}</span>
                         ) : null}

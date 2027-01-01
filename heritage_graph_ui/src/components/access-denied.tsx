@@ -118,7 +118,7 @@ export function AccessDenied({ requiredRole, userEmail }: AccessDeniedProps) {
 
             <div className="flex items-center gap-3">
               <Button variant="outline" asChild>
-                <Link href="/" className="gap-2">
+                <Link href="/dashboard" className="gap-2">
                   <ArrowLeft className="h-4 w-4" />
                   Back to Dashboard
                 </Link>

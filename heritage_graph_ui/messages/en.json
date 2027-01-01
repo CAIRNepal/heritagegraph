@@ -221,7 +221,25 @@
       "reviewer": "Reviewers",
       "curator": "Expert curators",
       "staff": "Staff",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "leftover": "Leftover access"
+    },
+    "columns": {
+      "person": "Person",
+      "access": "Access"
+    },
+    "leftover": {
+      "label": "Needs attention",
+      "message": "{count, plural, one {# person was} other {# people were}} removed as a reviewer but can still open the curation pages through a review group.",
+      "show": "{count, plural, one {Show this person} other {Show these people}}"
+    },
+    "gate": {
+      "checking": "Checking access…",
+      "signInTitle": "Sign in required",
+      "signInBody": "Sign in to open platform administration.",
+      "signIn": "Sign in",
+      "errorTitle": "Your access could not be checked",
+      "tryAgain": "Try again"
     },
     "sort": {
       "label": "Sort people",
@@ -248,11 +266,61 @@
     "viewPublicProfile": "View public profile",
     "roleNow": "{name} is currently: {role}.",
     "roleNone": "{name} has no reviewer role yet.",
-    "confirmTitle": "Make {name} a reviewer with the role “{role}”?",
+    "setBy": "Set by {name} on {date}.",
+    "setOn": "Set on {date}.",
+    "formerRole": "Was: {role}",
+    "formerTitle": "Was: {role}",
+    "formerBody": "This role is switched off. Last changed on {date}. Restore it, or choose a different role below.",
+    "groupsLeft": "Still in the {groups} {count, plural, one {group, which opens} other {groups, which open}} the curation pages even without a role.",
+    "groupsOnly": "No reviewer role, but the {groups} {count, plural, one {group opens} other {groups open}} the curation pages. Choose a role to manage that access here.",
+    "lock": {
+      "self": "This is your own role, so you cannot lower or remove it. Another expert curator or a staff member can.",
+      "last_curator": "This is the only active expert curator. Make someone else an expert curator before lowering or removing this role."
+    },
+    "confirmGrant": "Give {name} the role {role}?",
+    "confirmChange": "Change {name} from {from} to {to}?",
+    "confirmRestore": "Restore {name} as {role}?",
+    "confirmRemove": "Remove {name} as {role}?",
+    "confirmRemoveBody": "Past reviews and expertise areas stay on record, and the role can be restored later.",
+    "confirmGroups": "Remove the access {name} still has?",
+    "confirmGroupsBody": "They leave the {groups} {count, plural, one {group} other {groups}} and can no longer open the curation pages.",
+    "staffKeepsAccess": "This person is staff, and staff can use every review tool whatever their reviewer role.",
+    "gains": "They will be able to",
+    "loses": "They will no longer be able to",
+    "accessItems": {
+      "review": "Decide contributions: approve, send back, reject or escalate",
+      "duplicates": "Work through possible duplicates in the identity queue",
+      "confidence": "Override the confidence score of a record under review",
+      "moderation": "Decide dataset, vocabulary and project submissions as a moderator",
+      "merge": "Merge, split and lock records that describe the same thing",
+      "roles": "Open this page and set other people’s reviewer roles"
+    },
+    "expertise": {
+      "title": "Expertise areas",
+      "hint": "The “My domain” filter in the review queue shows only these kinds of record. With none selected it shows them all.",
+      "saved": "Expertise areas saved.",
+      "areas": {
+        "monument": "Monument",
+        "artifact": "Artifact",
+        "ritual": "Ritual",
+        "festival": "Festival",
+        "tradition": "Tradition",
+        "document": "Document",
+        "other": "Other"
+      }
+    },
+    "giveRole": "Give role",
+    "changeRole": "Change role",
+    "restoreRole": "Restore role",
+    "removeRole": "Remove role",
+    "removeGroups": "Remove access",
+    "removeSuccess": "{name} no longer has reviewer access.",
+    "saveChanges": "Save changes",
+    "discard": "Discard",
     "roleHints": {
-      "community_reviewer": "Approves clear cases, asks for changes and passes hard ones to an expert.",
-      "domain_expert": "Also verifies claims, adjusts confidence and settles conflicts. Joins the Moderators group.",
-      "expert_curator": "Full curation access, including this page and setting other people’s roles."
+      "community_reviewer": "Decides contributions and works through possible duplicates.",
+      "domain_expert": "Also overrides confidence scores and decides dataset, vocabulary and project submissions. Joins the Moderators group.",
+      "expert_curator": "Also merges duplicate records, opens this page and sets other people’s roles."
     },
     "title": "Platform admin",
     "usersTitle": "Users",
@@ -1126,15 +1194,6 @@
     }
   },
   "landingHome": {
-    "hero": {
-      "title": "Explore Cultural Heritage",
-      "subtitle": "Discover the people, places, events and traditions that make up the world's cultural heritage, connected through an open linked-data graph."
-    },
-    "search": {
-      "label": "Search the archive",
-      "placeholder": "Search monuments, festivals, deities, people, guthis, rituals",
-      "submit": "Search"
-    },
     "categories": {
       "title": "Browse by category",
       "loadError": "Category counts could not be loaded right now.",
@@ -1146,50 +1205,6 @@
         "persons": "People",
         "guthis": "Guthis",
         "rituals": "Rituals"
-      }
-    },
-    "featured": {
-      "title": "Featured records",
-      "viewAll": "View all",
-      "loadError": "Featured records could not be loaded right now. Please try again shortly.",
-      "empty": "No published records are available yet.",
-      "browseMuseum": "Open the Heritage Museum"
-    },
-    "provenance": {
-      "title": "Sources and review",
-      "intro1": "HeritageGraph is a platform by CAIR-Nepal for publishing cultural heritage data as linked open data. Records are modelled on the CIDOC-CRM ontology, extended with PROV‑O for provenance.",
-      "intro2": "Each record names the licence of its data. Read it on the record before reusing it; some resources also carry a more restrictive access tier.",
-      "stepLabel": "Step",
-      "steps": {
-        "submitted": {
-          "title": "Submitted by contributors",
-          "body": "Contributors sign in and submit records through ontology-driven forms. Each submission names its contributor and starts as pending review."
-        },
-        "sourced": {
-          "title": "Sourced and rated",
-          "body": "Every form asks for the source of the information, either a registered data source or a citation, and the contributor confidence. A record with no source cannot be accepted."
-        },
-        "reviewed": {
-          "title": "Reviewed before publication",
-          "body": "Reviewers examine each submission in a review queue. Only accepted records are published; pending and rejected records are not shown on this site."
-        },
-        "revisions": {
-          "title": "Edits stay reviewed",
-          "body": "A published record is never edited in place. A change is staged as a new revision for review, and the accepted content stays live until it is approved."
-        }
-      }
-    },
-    "contribute": {
-      "title": "Contribute to the archive",
-      "body": "Know a monument, festival, deity, person, guthi or ritual that is missing? Sign in, add the record with its source, and it will go to review before it is published here.",
-      "cta": "Start contributing"
-    },
-    "ink": {
-      "pagoda": {
-        "alt": "Ink drawing of a multi-roofed Newar pagoda temple, a monument type of the Kathmandu Valley."
-      },
-      "stupa": {
-        "alt": "Ink drawing of a stupa with a domed body and a tiered spire, a place of Buddhist ritual and pilgrimage."
       }
     }
   },
@@ -1878,7 +1893,8 @@
     }
   },
   "staffShortcuts": {
-    "label": "Curation and admin pages"
+    "label": "Curation and admin pages",
+    "menu": "Staff pages"
   },
   "profileTabs": {
     "loading": "Loading…",
@@ -1988,7 +2004,7 @@
   },
   "reviewWorkspace": {
     "title": "Review workspace",
-    "lead": "Records waiting for a reviewer. Open one to check its claims and sources, or select several to open in tabs.",
+    "lead": "Records waiting for a reviewer.",
     "loading": "Loading queue…",
     "refresh": "Refresh",
     "listLabel": "Records to review",
@@ -2023,8 +2039,7 @@
     "submittedOn": "Submitted {date}",
     "waiting": "{days, plural, =0 {New today} one {# day waiting} other {# days waiting}}",
     "conflict": "Conflicts with a record",
-    "flags": "{count, plural, one {# flag} other {# flags}}",
-    "revisionPending": "Revision requested",
+    "flags": "{count, plural, one {# open flag} other {# open flags}}",
     "emptyTitle": "Nothing waiting here",
     "emptyBody": {
       "all": "Every submitted record has been reviewed. New contributions will appear here.",
@@ -2039,7 +2054,296 @@
     "loadFailed": "Could not load the review queue.",
     "tryAgain": "Try again",
     "signIn": "Sign in with a reviewer account to see the queue.",
-    "signInAction": "Sign in"
+    "signInAction": "Sign in",
+    "progress": "You made {count, plural, one {# decision} other {# decisions}} in the last 7 days.",
+    "moreFlags": "{count, plural, one {# other flag} other {# other flags}}",
+    "noSource": "No source",
+    "fork": "Alternative version",
+    "sentBackOn": "Sent back {date}",
+    "standing": {
+      "own": "You submitted this",
+      "accept": "You approved this",
+      "accept_with_edits": "You approved this",
+      "request_changes": "You sent this back",
+      "reject": "You rejected this",
+      "escalate": "You escalated this",
+      "second": "Needs a second reviewer"
+    },
+    "states": {
+      "waiting_on_contributor": "Waiting on contributor",
+      "resubmitted": "Resubmitted",
+      "revised": "Edit to review"
+    },
+    "notes": {
+      "own": "You submitted this record, so another reviewer has to decide it.",
+      "approved": "Your approval is recorded. A second reviewer has to approve it before it is published.",
+      "escalated": "You passed this record to an expert. It stays in the queue until someone decides it.",
+      "waiting": "This record was sent back on {date}. It is waiting for the contributor, not for a reviewer."
+    },
+    "preview": {
+      "label": "Selected record",
+      "open": "Review",
+      "loading": "Loading record…",
+      "details": "Details of {name}"
+    },
+    "rank": {
+      "title": "Why it ranks here",
+      "caption": "What raises this record in the queue",
+      "reason": "Reason",
+      "points": "Points",
+      "value": "{points, number}",
+      "total": "Priority",
+      "none": "Nothing raises this record above the others.",
+      "conflict": "Contradicts another record",
+      "flags": "{count, plural, one {# open flag} other {# open flags}}",
+      "wait": "{count, plural, one {Waiting # day} other {Waiting # days}}",
+      "noSource": "No source named",
+      "sourceUnknown": "Source of unranked strength",
+      "sourceTier": "Kind of source: {tier}"
+    },
+    "shortcuts": {
+      "button": "Shortcuts",
+      "title": "Keyboard shortcuts",
+      "description": "They pause while you type. Arrow keys work once a record in the list has focus.",
+      "next": "Next record",
+      "previous": "Previous record",
+      "open": "Open the full review",
+      "select": "Select or clear the record",
+      "search": "Search the queue",
+      "help": "Show this list",
+      "toggle": "Use single-key shortcuts"
+    },
+    "verdicts": {
+      "accept": "Accept",
+      "accept_with_edits": "Accept with edits",
+      "request_changes": "Request changes",
+      "reject": "Reject",
+      "escalate": "Escalate to an expert"
+    },
+    "flagTypes": {
+      "questionable_source": "Questionable source",
+      "suspected_duplicate": "Suspected duplicate",
+      "sensitive_content": "Sensitive content",
+      "low_confidence": "Low confidence",
+      "stale_review": "In review too long",
+      "contradiction": "Contradicts existing data",
+      "other": "Other concern"
+    },
+    "statuses": {
+      "draft": "draft",
+      "pending_review": "in review",
+      "pending_revision": "in revision",
+      "accepted": "published",
+      "rejected": "rejected",
+      "superseded": "superseded"
+    },
+    "activities": {
+      "submitted": "Submitted",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "revised": "Revised",
+      "commented": "Comment",
+      "escalated": "Escalated to an expert",
+      "changes_requested": "Changes requested",
+      "flagged": "Flagged",
+      "conflict_resolved": "Conflict resolved"
+    },
+    "tiers": {
+      "inscription": "inscription",
+      "archival": "archival record",
+      "published": "published source",
+      "field_survey": "field survey",
+      "oral_history": "oral history",
+      "web": "web page",
+      "certain": "certain",
+      "likely": "likely",
+      "uncertain": "uncertain",
+      "speculative": "speculative",
+      "public": "public"
+    },
+    "record": {
+      "tabs": { "evidence": "Check the evidence", "people": "Ask or step aside", "history": "History" },
+      "nav": "Review queue",
+      "backToQueue": "Back to queue",
+      "position": "{position} of {count} in {queue}",
+      "previousRecord": "Previous record",
+      "nextRecord": "Next record",
+      "loading": "Loading record…",
+      "loadFailed": "Could not load this record",
+      "byOn": "by {name} on {date}",
+      "flagsTitle": "Conflicts and flags",
+      "noFlagReason": "No reason was given.",
+      "evidenceTitle": "Source",
+      "sourceKind": "Kind of source",
+      "sourceStrength": "Trust tier",
+      "tier": "{tier} of {count}",
+      "strengthUnknown": "not ranked",
+      "confidence": "Contributor's confidence",
+      "notStated": "not stated",
+      "sourceOnRecord": "This change does not touch the source. The record keeps the one it has.",
+      "noSourceBody": "Ask the contributor for one. A catalogued record cannot be published without it.",
+      "claimsTitle": "What is claimed",
+      "claimsAndChanges": "What is claimed and what changed",
+      "revisionBy": "Revision {number} by {name}, {date}",
+      "noClaims": "The record has a name and nothing else.",
+      "was": "Before: {value}",
+      "added": "New in this revision",
+      "removed": "Removed",
+      "fieldSource": "Source for this field: {source}",
+      "missingTarget": "Missing record {id}",
+      "linkPending": "Shown once that record is published",
+      "moreClaims": "{count, plural, one {# more claim is} other {# more claims are}} on the full review.",
+      "emptyFields": "{count, plural, one {# field was} other {# fields were}} left empty.",
+      "contributorTitle": "Contributor",
+      "contributions": "Contributions",
+      "accepted": "Accepted",
+      "acceptedOf": "{count} ({rate}%)",
+      "scoreLabel": "Contributor score",
+      "decisionsTitle": "Earlier decisions",
+      "noDecisions": "Nobody has decided on this record yet.",
+      "conflictNote": "On the conflict: {note}",
+      "internalNoteShown": "Reviewers only: {note}",
+      "revisionsTitle": "Revisions",
+      "revisionNumber": "Revision {number}",
+      "underReview": "Under review",
+      "activityTitle": "Activity",
+      "noActivity": "No activity yet.",
+      "detailsTitle": "Record details",
+      "created": "Created",
+      "updated": "Updated",
+      "access": "Access",
+      "dualTitle": "Needs two independent reviewers",
+      "dualBody": "Because of {reasons}. {count} of {needed} approvals so far.",
+      "dualBy": "Approved by {names}."
+    },
+    "decision": {
+      "title": "Your decision",
+      "verdict": "Choose a decision",
+      "goTo": "Go to decision",
+      "submit": "Submit decision",
+      "keep": "Keep the decision as it is",
+      "nothingToDo": "This record is settled. There is nothing for you to decide here.",
+      "hints": {
+        "accept": "Publishes this record.",
+        "request_changes": "Sends it back to the contributor with your feedback.",
+        "reject": "Does not publish it.",
+        "escalate": "Keeps it in the queue and logs that an expert should decide."
+      },
+      "withdraw": {
+        "title": "Withdraw",
+        "hint": "Takes the published record out of publication."
+      },
+      "acceptWithoutSource": "No source is named. If this is a catalogued record, publishing will be refused.",
+      "conflict": {
+        "label": "How do the two claims relate?",
+        "placeholder": "Choose one",
+        "refines": "The new claim refines the existing one",
+        "coexist": "Both claims stand side by side",
+        "supersedes": "The new claim replaces the existing one",
+        "existing_stands": "The existing claim stands",
+        "disputed": "They truly contradict each other",
+        "note": "Explain the relation"
+      },
+      "feedback": {
+        "required": "Feedback to the contributor (required)",
+        "optional": "Feedback to the contributor",
+        "hint": "The contributor sees this. It stays in the record's history."
+      },
+      "more": "More options",
+      "confidence": {
+        "label": "Confidence",
+        "keep": "Keep the contributor's"
+      },
+      "method": {
+        "label": "How you checked it",
+        "unset": "Not stated",
+        "source_crosscheck": "Checked against the source",
+        "expert_knowledge": "Expert knowledge",
+        "field_verification": "Field visit",
+        "community_consensus": "Community consensus"
+      },
+      "internalNote": "Note for reviewers only",
+      "confirmTitle": "Submit this decision?",
+      "confirm": "Submit decision",
+      "cancel": "Cancel",
+      "errors": {
+        "verdict": "Choose a decision first.",
+        "conflict": "Say how the two claims relate.",
+        "feedbackReject": "Tell the contributor why you are rejecting this.",
+        "feedbackChanges": "Tell the contributor what to change.",
+        "submit": "Your decision was not saved. Try again."
+      },
+      "outcome": {
+        "published": {
+          "title": "Published",
+          "body": "This record was accepted and is part of the public graph."
+        },
+        "change_rejected": {
+          "title": "Change rejected",
+          "body": "The proposed change was turned down. The published record is unchanged."
+        },
+        "rejected": {
+          "title": "Rejected",
+          "body": "This record is not published."
+        },
+        "first_approval": {
+          "title": "Your approval is recorded",
+          "body": "A second reviewer has to approve it before it is published."
+        },
+        "sent_back": {
+          "title": "Sent back",
+          "body": "The contributor has your feedback. The record returns to the queue when they answer."
+        },
+        "escalated": {
+          "title": "Escalated",
+          "body": "The record stays in the queue for an expert to decide."
+        },
+        "held": {
+          "title": "Waiting for an expert curator",
+          "body": "Another reviewer approved this record. An expert curator now settles the disagreement."
+        },
+        "closed": {
+          "title": "Not in review",
+          "body": "This record is no longer waiting for a reviewer."
+        }
+      },
+      "refused": {
+        "declared_interest": "You declared an interest in this record, so another reviewer decides.",
+        "awaiting_settlement": "Two reviewers disagree. An expert curator settles it before anyone else decides."
+      },
+      "lastDecision": "Last decision by {name} on {date}",
+      "next": "Next record",
+      "noNext": "Nothing further down this queue is waiting for you.",
+      "back": "Back to queue",
+      "change": "Change this decision"
+    },
+    "forkDetails": {
+      "title": "Alternative version",
+      "original": "Original record",
+      "reason": "Why it was made",
+      "made": "Made",
+      "madeFrom": "{date}{number, plural, =0 {} other { from revision #}}",
+      "changed": "{count, plural, one {# field differs.} other {# fields differ.}}",
+      "lineage": "See every version",
+      "discussion": "{count, plural, one {# comment on the original} other {# comments on the original}}",
+      "comment": "{name}, {date}",
+      "replies": "{count, plural, one {# reply} other {# replies}}",
+      "allComments": "All comments on the original"
+    },
+    "forkActions": {
+      "title": "Alternative version",
+      "lead": "Bring its changes into the original, make it the main record, or turn it down.",
+      "merge": "Merge into original",
+      "mergeHint": "Adds a revision with these changes to the original record.",
+      "promote": "Make this the main record",
+      "promoteHint": "The original is marked as superseded.",
+      "reasonLabel": "Reason for turning it down",
+      "reject": "Reject this version",
+      "mergeDone": "Merged into the original.",
+      "promoteDone": "This is now the main record.",
+      "rejectDone": "Version rejected.",
+      "failed": "That did not work. Try again."
+    }
   },
   "reviewPhotos": {
     "title": "{count, plural, one {Proposed photograph} other {# proposed photographs}}",
@@ -2095,15 +2399,58 @@
     "quick": {
       "connect": "Connect two records",
       "duplicate": "Same thing twice?",
-      "mySubmissions": "My submissions",
-      "project": "Work as a project"
+      "mySubmissions": "My contributions",
+      "project": "Work as a project",
+      "fieldKit": "Field kit",
+      "fieldNotes": "Field notes",
+      "sightings": "Festival sightings"
     },
     "title": "Contribute",
+    "introNew": "Add what is missing from Nepal’s heritage record, or improve what is already here. You do not need to be an expert: describe what you know, say where you learned it, and a reviewer checks it before it is published.",
+    "enterOpens": "Press Enter to open {type}.",
+    "work": {
+      "title": "Your work",
+      "loading": "Loading your contributions",
+      "loadFailed": "We could not load your contributions. You can still add something new.",
+      "retry": "Try again",
+      "untitled": "Untitled",
+      "sentBack": "Sent back to you",
+      "sentBackOn": "Sent back {date}",
+      "reviewerNote": "Reviewer’s note:",
+      "noNote": "A reviewer asked for changes but left no note. Open it to see its history.",
+      "checksFailed": "This file did not pass the automatic checks. Open it to see what to fix.",
+      "revise": "Revise and resubmit",
+      "reviseNamed": "Revise and resubmit: {title}",
+      "fix": "See what to fix",
+      "fixNamed": "See what to fix: {title}",
+      "nothingWaiting": "Nothing is waiting for you right now.",
+      "drafts": "Drafts to resume",
+      "unnamedDraft": "Unnamed draft: {type}",
+      "draftLocal": "{type}, saved in this browser {date}",
+      "draftServer": "Connection, saved {date}",
+      "resume": "Resume",
+      "resumeNamed": "Resume: {title}",
+      "discard": "Discard",
+      "discardNamed": "Discard draft: {title}",
+      "discardTitle": "Discard this draft?",
+      "discardBody": "“{title}” is saved only in this browser. Once discarded it cannot be recovered.",
+      "discardConfirm": "Discard draft",
+      "discardCancel": "Keep draft",
+      "allDrafts": "See all drafts",
+      "inReview": "In review",
+      "published": "Recently published",
+      "submittedOn": "Submitted {date}",
+      "updatedOn": "Updated {date}",
+      "wait": "Usually decided within {days, plural, one {# day} other {# days}}, the median of the last {sample} decisions.",
+      "seeAllCount": "See all {count}",
+      "notAccepted": "Some of your contributions were not accepted.",
+      "readNotes": "Read the reviewers’ notes"
+    },
     "intro": "Add what is missing from Nepal’s heritage record, or improve what is already here. A reviewer checks every submission before it is published.",
     "waysLabel": "Ways to contribute",
     "ways": {
       "addBody": "A temple, festival, deity, person or source that is not in the archive yet.",
-      "quickLabel": "Most people start with",
+      "quickLabel": "Common starting points",
       "allTypes": "See all {count} types",
       "updateBody": "Find the record first, then correct a detail, add a source or link it to another record.",
       "updateCta": "Find a record",
@@ -2121,20 +2468,23 @@
       },
       "review": {
         "title": "A reviewer checks it",
-        "body": "Accepted records are published to the archive. You can follow each one in My submissions."
+        "body": "Accepted records are published to the archive. You can follow each one in My contributions."
       }
     },
     "typesIntro": "Pick the closest match. You can link it to people, places and events afterwards.",
     "typeCount": "{count, plural, one {# type} other {# types}}",
     "showSpecialist": "Show {count, plural, one {# specialist type} other {# specialist types}}",
-    "hideSpecialist": "Hide specialist types",
-    "matches": "{count, plural, =0 {No types} one {# type} other {# types}} match “{query}”",
+    "hideSpecialist": "Hide {count, plural, one {# specialist type} other {# specialist types}}",
+    "matches": "{count, plural, =0 {No types match} one {# type matches} other {# types match}} “{query}”.",
     "noMatch": "No type matched. Try another word, or check whether the record already exists.",
     "otherTitle": "Other ways to help",
     "otherBodies": {
       "connect": "Say how two existing records relate to each other.",
       "duplicate": "Flag two records that describe the same thing.",
-      "project": "Group contributions and work on them with others."
+      "project": "Group contributions and work on them with others.",
+      "fieldKit": "Tools for working on site: gaps to fill, nearby records, recording and offline notes.",
+      "fieldNotes": "Save a quick note and turn it into a contribution later.",
+      "sightings": "Say that you saw a festival or ritual take place, and when."
     },
     "loadError": {
       "title": "We couldn’t load contribution options",
@@ -2161,6 +2511,7 @@
       "label": "Show",
       "all": "All",
       "needs_you": "Needs you",
+      "draft": "Drafts",
       "in_review": "In review",
       "published": "Published",
       "closed": "Closed"
@@ -2271,6 +2622,7 @@
       "historyHeading": "History",
       "noHistory": "No history has been recorded yet.",
       "viewLive": "View the live page",
+      "viewSent": "See what you sent",
       "revise": "Revise and resubmit",
       "openDataset": "Open the dataset page",
       "addAnother": "Contribute more",
@@ -3413,5 +3765,1611 @@
     "heading": "Also stated by other datasets",
     "note": "These statements come from other datasets, each under its own licence. They are not part of this record's fields or its data licence.",
     "licence": "Licence of this text:"
+  },
+  "recordActions": {
+    "share": {
+      "button": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy. Here is the link:",
+      "email": "Email",
+      "facebook": "Facebook",
+      "linkedin": "LinkedIn",
+      "twitter": "X (Twitter)",
+      "text": "“{name}” on HeritageGraph",
+      "subject": "HeritageGraph: {name}",
+      "unpublished": "Not published yet: only you and reviewers can open this link."
+    },
+    "fork": {
+      "button": "Fork",
+      "title": "Propose your own version of “{name}”",
+      "intro": "A fork is a separate copy with your changes. The original stays as it is, and a reviewer decides whether to merge yours.",
+      "reasonHeading": "1. What kind of change is it?",
+      "reasons": {
+        "correction": "Correct a fact",
+        "expansion": "Add missing information",
+        "source_addition": "Add a source",
+        "translation": "Language or translation",
+        "dispute": "Dispute a claim",
+        "other": "Something else"
+      },
+      "changesHeading": "2. Make your changes",
+      "changesHint": "These are the current values. Change only what should be different.",
+      "loading": "Loading the current record…",
+      "loadFailed": "Could not load this record. Close this window and try again.",
+      "noteHeading": "3. Tell the reviewer why (optional)",
+      "notePlaceholder": "How do you know? A book, an inscription, a visit, someone you spoke to.",
+      "licence": "Your version is credited to your username and, once accepted, published under CC BY 4.0.",
+      "needReason": "Choose what kind of change it is.",
+      "needChange": "Change at least one field.",
+      "changeCount": "{count, plural, one {# field changed} other {# fields changed}}",
+      "cancel": "Cancel",
+      "submit": "Send for review",
+      "sent": "Your version was sent for review.",
+      "failed": "Your version was not sent",
+      "failedHint": "Nothing was lost. Please try again."
+    },
+    "editor": {
+      "changed": "Changed",
+      "choose": "Choose",
+      "source": "Source of this information"
+    },
+    "versions": {
+      "heading": "{count, plural, one {# version} other {# versions}}",
+      "current": "You are here",
+      "compare": "Compare versions",
+      "empty": "No one has forked this record yet.",
+      "loading": "Loading versions…",
+      "loadFailed": "Could not load the versions of this record.",
+      "tryAgain": "Try again"
+    },
+    "panel": {
+      "heading": "Improve this record",
+      "mineHeading": "Your contribution",
+      "track": "Track its review",
+      "revise": "Revise and resubmit",
+      "edit": "Suggest an edit",
+      "editHint": "Fix or add facts on this record.",
+      "forkHint": "Keep the original and propose a different version of it.",
+      "photos": "Add photographs",
+      "photosHint": "Your own, or openly licensed.",
+      "discuss": "Ask or discuss",
+      "discussHint": "Not sure? Leave a comment first.",
+      "process": "A reviewer checks every change before it is published under your name.",
+      "signIn": "You will be asked to sign in first."
+    },
+    "view": {
+      "back": "Back to {type}",
+      "notFound": "We could not open this record",
+      "loading": "Loading record…",
+      "details": "Details",
+      "changes": "What changed",
+      "discussion": "Discussion",
+      "versions": "Versions",
+      "source": "Source",
+      "noFacts": "This record has no details yet. You can add the first ones.",
+      "forkOf": "A fork of <original>{name}</original>",
+      "originalFallback": "another record",
+      "fullRecord": "Open the full {type} record",
+      "changesLoading": "Comparing with the original…",
+      "changesFailed": "Could not compare this fork with the original."
+    },
+    "revise": {
+      "breadcrumb": "Back to this contribution",
+      "title": "Revise “{name}”",
+      "intro": "Change what the reviewer asked for, then send it back. Your earlier version stays in the history.",
+      "note": "What the reviewer said",
+      "loading": "Loading your contribution…",
+      "loadFailed": "Could not load this contribution.",
+      "notRevisable": "This contribution is not waiting for changes from you.",
+      "submit": "Send back for review",
+      "needChange": "Change at least one field.",
+      "sent": "Your revision was sent for review.",
+      "failed": "Your revision was not sent"
+    }
+  },
+  "adminInsights": {
+    "navLabel": "Admin insights",
+    "loading": "Loading…",
+    "loadError": "Could not load this page.",
+    "tryAgain": "Try again",
+    "all": "All",
+    "forbiddenTitle": "Not available to your account",
+    "forbidden": "Your role does not include this page. Ask a platform staff member if you need it.",
+    "categories": {
+      "monument": "Monuments",
+      "artifact": "Artifacts",
+      "ritual": "Rituals",
+      "festival": "Festivals",
+      "tradition": "Traditions",
+      "document": "Documents",
+      "other": "Other"
+    },
+    "flags": {
+      "nav": "Flags",
+      "title": "Flag inbox",
+      "lead": "Concerns raised on records, sensitive content first, then the oldest.",
+      "stateLabel": "Flag state",
+      "typeLabel": "Flag type",
+      "open": "Open",
+      "resolved": "Resolved",
+      "resolve": "Resolve",
+      "resolvedToast": "Flag resolved",
+      "resolveFailed": "The flag was not resolved.",
+      "raisedBy": "Raised by {name} on {date}",
+      "resolvedBy": "Resolved by {name} on {date}",
+      "emptyTitle": "No flags here",
+      "empty": "Nothing matches these filters.",
+      "types": {
+        "sensitive_content": "Sensitive content",
+        "contradiction": "Contradiction",
+        "questionable_source": "Questionable source",
+        "suspected_duplicate": "Suspected duplicate",
+        "low_confidence": "Low confidence",
+        "stale_review": "Stale review",
+        "other": "Other"
+      }
+    },
+    "gaps": {
+      "nav": "Source gaps",
+      "title": "Source and licence gaps",
+      "lead": "Published material that does not say where it came from or how it may be reused.",
+      "kindLabel": "Kind of gap",
+      "kinds": {
+        "records": "Records without a source",
+        "sources": "Sources without a licence",
+        "images": "Images without a licence"
+      },
+      "notes": {
+        "records": "Published records with no registered source and no written citation.",
+        "sources": "A blank licence means the catalog default applies. Record the source's own licence where it differs.",
+        "images": "Counted per image; listed by the record that shows them."
+      },
+      "missingImages": "{count, plural, one {# image} other {# images}} without a licence",
+      "emptyTitle": "No gaps found",
+      "empty": "Everything of this kind is covered."
+    },
+    "publication": {
+      "nav": "Publication health",
+      "title": "Publication health",
+      "lead": "Knowledge graph writes that did not land when a record was published or withdrawn.",
+      "stateLabel": "Write state",
+      "failed": "Retried and failed",
+      "waiting": "Not yet retried",
+      "healthy": "No writes are waiting. The graph has every change the platform tried to send.",
+      "behind": "{count, plural, one {# write has} other {# writes have}} not reached the graph.",
+      "lastOk": "Last successful retry: {date}.",
+      "retry": "Retry",
+      "retryOk": "Written to the graph",
+      "retryFailed": "The retry failed. The error is shown on the row.",
+      "attempts": "{count, plural, =0 {Not retried} one {# retry} other {# retries}}",
+      "emptyTitle": "Nothing to retry",
+      "noSubject": "Batch of statements",
+      "empty": "No write matches this filter."
+    },
+    "datasets": {
+      "nav": "Dataset ledger",
+      "title": "Dataset ledger",
+      "lead": "Every dataset submission: its licence, uploader, graph and what the import added. Read only.",
+      "statusLabel": "Submission status",
+      "institution": "Institution",
+      "licence": "Licence",
+      "graph": "Graph",
+      "size": "Size",
+      "none": "Not imported",
+      "counts": "{triples, plural, one {# triple} other {# triples}}, {rows, plural, one {# catalog row} other {# catalog rows}} created, {supported, plural, one {# row} other {# rows}} supported now",
+      "sensitive": "Marked sensitive",
+      "history": "History ({count})",
+      "system": "System",
+      "emptyTitle": "No datasets yet",
+      "empty": "No submission matches this filter.",
+      "statuses": {
+        "SUBMITTED": "Submitted",
+        "VALIDATION_FAILED": "Failed validation",
+        "PENDING_REVIEW": "Waiting for review",
+        "CHANGES_REQUESTED": "Changes requested",
+        "REJECTED": "Rejected",
+        "APPROVED": "Approved",
+        "IMPORTED": "Imported",
+        "IMPORT_FAILED": "Import failed"
+      }
+    },
+    "sources": {
+      "nav": "Source removal",
+      "title": "Source removal preview",
+      "lead": "See which records and claims rest on a source before it is taken down.",
+      "search": "Search sources by title, author or citation",
+      "searchButton": "Search",
+      "preview": "Preview removal",
+      "previewNamed": "Preview removal of {name}",
+      "citedBy": "{count, plural, =0 {Not cited} one {Cited once} other {Cited # times}}",
+      "removed": "Removed",
+      "emptyTitle": "No sources found",
+      "empty": "Try another search.",
+      "back": "All sources",
+      "records": "{count, plural, one {# record} other {# records}}",
+      "claims": "{count, plural, one {# claim} other {# claims}}",
+      "proposals": "{count, plural, one {# relationship proposal} other {# relationship proposals}}",
+      "removedOn": "Removed on {date}. {reason}",
+      "howToRemove": "Nothing changes here. A source is marked removed in Django admin (Data Sources, action \"Mark selected sources as removed\"). Records keep the citation and show the source as removed.",
+      "published": "Published",
+      "unpublished": "Not published",
+      "noRecordsTitle": "No records cite it",
+      "noRecords": "No record uses this as its source.",
+      "claimsTitle": "Claims citing it",
+      "primary": "Primary source",
+      "supporting": "Supporting source"
+    },
+    "bottlenecks": {
+      "nav": "Review bottlenecks",
+      "title": "Review bottlenecks",
+      "lead": "Contributions waiting on a reviewer, longest first, and those nobody can take.",
+      "viewLabel": "Which contributions",
+      "views": {
+        "waiting": "All waiting",
+        "ageing": "Over {days} days",
+        "no_reviewer": "No eligible reviewer"
+      },
+      "truncated": "Only the oldest 500 pending records are counted here.",
+      "emptyTitle": "Nothing is stuck",
+      "empty": "No contribution matches this view.",
+      "days": "{count, plural, =0 {Submitted today} one {Waiting # day} other {Waiting # days}}",
+      "eligible": "{count, plural, =0 {No one can review it} one {# reviewer can take it} other {# reviewers can take it}}",
+      "second": "Needs a second approval",
+      "by": "From {name}, sent {date}"
+    },
+    "coverage": {
+      "nav": "Reviewer coverage",
+      "title": "Reviewer coverage",
+      "lead": "Where expertise is missing and which reviewers have gone quiet.",
+      "areasTitle": "Expertise by category",
+      "areasLead": "{count, plural, one {# active reviewer} other {# active reviewers}}. Categories with nobody listed come first.",
+      "pending": "{count} waiting",
+      "nobody": "No active reviewer lists this area.",
+      "quietTitle": "Quiet reviewers",
+      "quietLead": "No review decision in the last {days} days.",
+      "lastDecision": "Last decision {date}",
+      "never": "No decision since the role was given on {date}",
+      "allActive": "Every reviewer has decided something recently.",
+      "noAreasTitle": "No areas recorded"
+    },
+    "history": {
+      "title": "Contributor history",
+      "terms": "Contributor terms",
+      "accepted": "Accepted {version} on {date}",
+      "notAccepted": "Not accepted",
+      "current": "Current version {version}",
+      "contributions": "Contributions",
+      "decisions": "Review decisions received",
+      "flags": "Flags",
+      "datasets": "Datasets",
+      "none": "None yet",
+      "openFlags": "{count} open on their work",
+      "allFlags": "{count} in total",
+      "raised": "{count} raised by them",
+      "statuses": {
+        "draft": "Draft",
+        "pending_review": "Waiting for review",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "pending_revision": "Waiting for changes",
+        "merged": "Merged",
+        "superseded": "Superseded"
+      },
+      "verdicts": {
+        "accept": "Accepted",
+        "accept_with_edits": "Accepted with edits",
+        "request_changes": "Changes requested",
+        "reject": "Rejected",
+        "escalate": "Escalated"
+      }
+    },
+    "search": {
+      "nav": "Search gaps",
+      "title": "Search demand gaps",
+      "lead": "What people looked for and did not find. Totals only; the log does not record who searched.",
+      "rule": "Last {days} days. A query is listed after {min} empty searches on at least {minDays} different days.",
+      "emptyTitle": "No repeated dead ends",
+      "searches": "{count} searches",
+      "days": "on {count} days",
+      "last": "last {date}"
+    },
+    "ai": {
+      "nav": "AI controls",
+      "title": "AI controls",
+      "lead": "Turn the assistant on or off and see what it has spent against its limits.",
+      "assistant": "Assistant and narrator",
+      "anonymous": "Visitors who are not signed in",
+      "on": "On",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "restrict": "Require sign in",
+      "allow": "Allow visitors",
+      "everyone": "May use the assistant",
+      "signedInOnly": "Must sign in",
+      "reasonNow": "Reason given: {reason}",
+      "forcedOff": "The server configuration keeps it off. It cannot be turned on from here.",
+      "changed": "Last changed {date}",
+      "spendTitle": "Spend",
+      "assistantToday": "All model calls today",
+      "storyToday": "Story narrator today",
+      "pretelling": "Pre-told stories this month",
+      "spendOf": "{spent} of {cap}",
+      "noCap": "{spent}, no limit set",
+      "capsNote": "Days are counted in UTC. Limits are set in the server environment. Reaching the daily limit turns the assistant off until someone turns it on.",
+      "noSharedCache": "No shared cache is configured, so these figures cover one server process only.",
+      "confirmTitle": "Change the assistant?",
+      "willOff": "Nobody will be able to use the assistant or the house narrator.",
+      "willSignedIn": "The assistant will be on for signed-in people only.",
+      "willEveryone": "The assistant will be on for everyone.",
+      "reason": "Reason (optional)",
+      "confirm": "Change",
+      "cancel": "Cancel",
+      "saved": "Assistant settings saved",
+      "saveFailed": "The settings were not saved."
+    }
+  },
+  "contributeAids": {
+    "common": {
+      "back": "Back to field kit",
+      "loading": "Loading",
+      "loadFailed": "This could not be loaded"
+    },
+    "kinds": {
+      "structure": "Temples and buildings",
+      "monument": "Monuments",
+      "festival": "Festivals",
+      "ritual": "Rituals",
+      "person": "People",
+      "guthi": "Guthis",
+      "deity": "Deities",
+      "location": "Places",
+      "tradition": "Traditions",
+      "iconography": "Sacred images",
+      "event": "Events",
+      "object": "Objects",
+      "manuscript": "Manuscripts",
+      "document": "Documents"
+    },
+    "pages": {
+      "kit": {
+        "title": "Field kit",
+        "intro": "Tools for gathering heritage with your phone, and for seeing where your work goes."
+      },
+      "gaps": {
+        "title": "Gaps you can fill",
+        "intro": "Published records that are missing a date, a place or a description."
+      },
+      "nearby": {
+        "title": "What is nearby",
+        "intro": "Records already on HeritageGraph around where you are standing."
+      },
+      "elder": {
+        "title": "Ask an elder",
+        "intro": "Print a sheet of questions to take to someone who remembers."
+      },
+      "statement": {
+        "title": "Contribution statement",
+        "intro": "A printable list of your published work."
+      },
+      "used": {
+        "title": "Where your work is used",
+        "intro": "Published records and stories that rest on what you contributed."
+      },
+      "thenNow": {
+        "title": "Then and now",
+        "intro": "Take the same view as an old photograph, using it as a guide."
+      },
+      "offline": {
+        "title": "Notes without signal",
+        "intro": "Keep notes and photos on this phone and send them when you have signal."
+      }
+    },
+    "kit": {
+      "gaps": {
+        "title": "Gaps you can fill",
+        "hint": "Find records that need a date, place or description"
+      },
+      "nearby": {
+        "title": "What is nearby",
+        "hint": "Records around you"
+      },
+      "record": {
+        "title": "Record a spoken account",
+        "hint": "Record someone who agrees to be recorded"
+      },
+      "elder": {
+        "title": "Ask an elder",
+        "hint": "A question sheet to print"
+      },
+      "offline": {
+        "title": "Notes without signal",
+        "hint": "Keep now, send later"
+      },
+      "thenNow": {
+        "title": "Then and now",
+        "hint": "Retake an old view"
+      },
+      "used": {
+        "title": "Where your work is used",
+        "hint": "Records and stories that rest on it"
+      },
+      "statement": {
+        "title": "Contribution statement",
+        "hint": "Print your published work"
+      },
+      "dateTitle": "Work out a date",
+      "dateHint": "Turn a Bikram Sambat date or a rough date into the form the record accepts.",
+      "bookTitle": "Write a book citation",
+      "copyThis": "Copy this into the form:"
+    },
+    "dates": {
+      "open": {
+        "rough": "Rough date",
+        "bs": "Bikram Sambat date"
+      },
+      "bsYear": "BS year",
+      "bsMonth": "Month",
+      "bsDay": "Day",
+      "unknown": "Not known",
+      "bsReading": "Read as {written}.",
+      "precision": {
+        "day": "The AD date is below.",
+        "month": "The month covers these AD dates.",
+        "year": "A BS year runs from mid April, so it spans two AD years."
+      },
+      "monthIgnored": "The month and day cannot be converted for this year, so only the year is used.",
+      "bsInvalid": "That date does not exist in the Bikram Sambat calendar. Check the year, month and day.",
+      "roughLabel": "When, in your own words",
+      "roughPlaceholder": "For example: around 1850",
+      "reading": {
+        "exact": "The year {a}.",
+        "around": "Around the year {a}.",
+        "uncertain": "Possibly the year {a}, not certain.",
+        "before": "Some time before the end of {a}.",
+        "after": "Some time from {a} onwards.",
+        "between": "Between {a} and {b}.",
+        "decade": "Some time in the {a}s.",
+        "century": "Some time in century {a}."
+      },
+      "fromBs": "Converted from Bikram Sambat.",
+      "notUnderstood": "That wording is not understood, so nothing has been filled in. Try: 1850, around 1850, before 1934, after 1900, between 1850 and 1860, the 1850s, or 19th century. Add BS for Bikram Sambat years.",
+      "use": "Use this date",
+      "used": "Date filled in"
+    },
+    "book": {
+      "open": "Help me cite a book",
+      "already": "Is the book already registered here?",
+      "alreadyPlaceholder": "Search by title or author",
+      "sourceFailed": "The details of that source could not be loaded. Type them below.",
+      "title": "Title",
+      "author": "Author",
+      "year": "Year",
+      "page": "Page",
+      "use": "Use this citation",
+      "used": "Citation filled in",
+      "needTitle": "Add the title to build the citation."
+    },
+    "audio": {
+      "title": "Record a spoken account",
+      "agree": "The person speaking must agree to be recorded and to you sharing the recording. Ask before you start. Recordings saved as public can be listed by anyone.",
+      "record": "Start recording",
+      "asking": "Waiting for the microphone",
+      "recording": "Recording",
+      "stop": "Stop recording",
+      "again": "Record again",
+      "play": "Play it back",
+      "stopPlayback": "Stop playing",
+      "consent": "The speaker agreed to this recording being uploaded. Tick to attach it.",
+      "attached": "Attached to the form below. It is sent when you press Upload.",
+      "denied": "The microphone is blocked. Allow it in your browser settings, or choose an audio file below.",
+      "unsupported": "This browser cannot record. Choose an audio file below.",
+      "failed": "The recording did not work. Try again, or choose an audio file below."
+    },
+    "report": {
+      "open": "This is wrong",
+      "title": "Report a problem",
+      "checking": "Checking this record",
+      "what": "What is the problem?",
+      "types": {
+        "contradiction": "Something stated here is wrong",
+        "questionable_source": "I doubt the source",
+        "sensitive_content": "This is sensitive or should not be public",
+        "suspected_duplicate": "This is the same as another record",
+        "other": "Something else"
+      },
+      "reason": "Tell reviewers what you know",
+      "send": "Send to reviewers",
+      "sending": "Sending",
+      "sent": "Your report was saved for reviewers. The record is not changed until they act on it.",
+      "unavailable": "This record cannot be flagged yet: it was imported and has no review entry.",
+      "correct": "Correct it yourself"
+    },
+    "share": {
+      "open": "Share",
+      "text": "{title} on HeritageGraph",
+      "email": "Email",
+      "copy": "Copy link",
+      "copied": "Link copied"
+    },
+    "gaps": {
+      "whatLabel": "What is missing",
+      "what": {
+        "date": "Date",
+        "place": "Place",
+        "description": "Description"
+      },
+      "kindLabel": "Kind of record",
+      "notRecorded": "This kind of record does not keep that detail",
+      "none": "No gaps found here",
+      "noneHint": "Try another kind of record or another detail.",
+      "count": "{total} records are missing this. Showing {shown}.",
+      "hint": {
+        "edit": "You added this record, or you are a curator, so you can fill it in.",
+        "suggest": "Suggest it: a reviewer checks your change before it is published.",
+        "view": "Only the person who added it or a curator can edit this record for now."
+      },
+      "action": {
+        "edit": "Fill it in",
+        "suggest": "Suggest a change",
+        "view": "Open record"
+      }
+    },
+    "nearby": {
+      "privacy": "Your location is read only when you tap. It is rounded to an area of about 11 km before we ask for records, and it is not saved.",
+      "use": "Use my location",
+      "again": "Check again",
+      "locating": "Finding you",
+      "denied": "Location is blocked. Allow it in your browser settings to see what is nearby.",
+      "failed": "Your location could not be found. Check that location is on, then try again.",
+      "none": "No mapped records close by",
+      "noneHint": "You may be the first to record something here.",
+      "metres": "{n} m",
+      "km": "{n} km",
+      "thenNow": "Then and now"
+    },
+    "elder": {
+      "kindLabel": "What is the sheet about?",
+      "record": "A particular record (optional)",
+      "recordPlaceholder": "Search by name",
+      "print": "Print the sheet",
+      "blankTitle": "Questions: {kind}",
+      "sheetIntro": "Write the answers in the speaker's own words. It is fine to leave a question blank.",
+      "speaker": "Who is speaking, and the date",
+      "agreed": "The speaker agrees that these answers may be shared (signature or initials)",
+      "nameQuestion": "What is it called?",
+      "question": "{field}: what do you know?",
+      "missing": "Not yet recorded on HeritageGraph",
+      "howKnow": "How do you know this, and who told you?"
+    },
+    "statement": {
+      "print": "Print or save as PDF",
+      "none": "Nothing published yet",
+      "noneHint": "Work appears here once a reviewer has accepted it.",
+      "heading": "Statement of published contributions to HeritageGraph",
+      "holder": "Account: {name} ({username})",
+      "generated": "Prepared on {date}. Items listed: {count}.",
+      "kinds": {
+        "entity": "Record",
+        "relationship": "Connection",
+        "dataset": "Dataset",
+        "photo": "Photograph"
+      },
+      "ref": "Reference {ref}",
+      "sent": "Submitted {date}",
+      "accepted": "Accepted {date}",
+      "truncated": "Only the most recent part of your work is listed.",
+      "certifies": "This lists work sent to HeritageGraph from this account that was published when the page was prepared. It does not confirm the holder's identity, that the holder is the origin of the knowledge, or that the content is correct. Published records can change or be withdrawn later."
+    },
+    "used": {
+      "none": "No uses found yet",
+      "noneHint": "A record or story appears here when it cites a source you registered, links to a record you added, or tells the story of one.",
+      "records": "Published records",
+      "stories": "Stories",
+      "cites": "Cites your source: {sources}",
+      "links": "Links to a record you added"
+    },
+    "thenNow": {
+      "choose": "Which building or temple?",
+      "choosePlaceholder": "Search by name",
+      "fromNearby": "Or pick one near you",
+      "noPhoto": "This record has no photograph yet",
+      "noPhotoHint": "Choose another, or add the first photograph from the record page.",
+      "oldAlt": "Existing photograph of {name}",
+      "photoLoading": "Loading the photograph",
+      "credit": "Photograph: {credit}",
+      "overlay": "Old photo strength",
+      "open": "Open camera",
+      "retake": "Take it again",
+      "take": "Take photo",
+      "close": "Close camera",
+      "denied": "The camera is blocked. Allow it in your browser settings.",
+      "failed": "The camera could not be opened on this device.",
+      "yours": "Your photograph",
+      "saveThenSend": "Save it to your phone first, then choose it on the photo page.",
+      "save": "Save to phone",
+      "send": "Send this photo"
+    },
+    "offline": {
+      "online": "You have signal. Nothing is sent until you press Send.",
+      "offline": "No signal. Keep notes now and send them later. Leave this page open.",
+      "name": "What is this about?",
+      "note": "Notes",
+      "photo": "Photo (optional)",
+      "keep": "Save on this phone",
+      "device": "Kept in this browser, not yet on HeritageGraph. Signing out does not delete them, so delete them before handing the phone to someone else. Clearing browser data removes them.",
+      "waiting": "Waiting on this phone",
+      "empty": "Nothing waiting",
+      "notSent": "Not sent yet",
+      "send": "Send",
+      "sending": "Sending",
+      "delete": "Delete",
+      "confirmDelete": "Delete this note from the phone? It has not been sent.",
+      "failed": "Not sent: {error}",
+      "received": "The server received \"{name}\". It is saved as a source visible to you and curators.",
+      "others": "{count, plural, one {# note from another account is} other {# notes from another account are}} also on this phone. Sign in as that account to send or delete.",
+      "captured": "Noted on {date}",
+      "noStorage": "This browser will not keep notes on the phone. Private browsing often blocks it."
+    }
+  },
+  "reviewAids": {
+    "title": "Review aids",
+    "state": {
+      "loading": "Loading",
+      "error": "This aid could not be loaded.",
+      "retry": "Try again",
+      "forbidden": "Your role does not allow reading this."
+    },
+    "verdicts": {
+      "accept": "Accept",
+      "accept_with_edits": "Accept with edits",
+      "request_changes": "Request changes",
+      "reject": "Reject",
+      "escalate": "Escalate"
+    },
+    "claimStatus": {
+      "pending": "Waiting",
+      "accepted": "Accepted",
+      "disputed": "Disputed",
+      "superseded": "Superseded"
+    },
+    "recordStatus": {
+      "draft": "Draft",
+      "pending_review": "Waiting for review",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "pending_revision": "With the contributor or resubmitted",
+      "merged": "Merged",
+      "superseded": "Superseded"
+    },
+    "sensitivity": {
+      "title": "Handle with care",
+      "advisory": "This is advice only. It does not change what you may decide.",
+      "twoReviewers": "Two different reviewers must accept this record before it is published.",
+      "signals": {
+        "record_type": "{detail} records are treated as sensitive.",
+        "access_tier": "Access tier: {detail}.",
+        "care_labels": "CARE labels are set: {detail}.",
+        "membership": "Proposes a caste or guthi membership link.",
+        "possibly_living": "No death date is recorded. That is not evidence either way: treat this as a possibly living person until a source says otherwise.",
+        "source_tier": "A cited source is not public.",
+        "flagged": "Someone flagged this record as sensitive."
+      }
+    },
+    "changes": {
+      "title": "What changed",
+      "summary": "Revision {from} to revision {to}. @{reviewer} decided \"{verdict}\" on {date}.",
+      "asked": "What was said then",
+      "none": "Nothing in the submitted fields changed since that decision.",
+      "before": "Before:",
+      "after": "After:",
+      "unchanged": "{count, plural, one {# field is unchanged.} other {# fields are unchanged.}}",
+      "kinds": {
+        "added": "Added",
+        "removed": "Removed",
+        "changed": "Changed"
+      }
+    },
+    "sources": {
+      "title": "Claim and source",
+      "hint": "What is claimed, beside what it rests on.",
+      "claim": "The claim",
+      "evidence": "The evidence",
+      "typed": "As the contributor wrote it",
+      "confidence": "contributor says {value}",
+      "open": "Open the source (new tab)",
+      "manifest": "Open the page images (IIIF, new tab)",
+      "file": "A file is attached: {name}. The app does not serve source uploads yet, so it cannot be opened here.",
+      "restricted": "{count, plural, one {# cited source is restricted and not shown to you.} other {# cited sources are restricted and not shown to you.}}",
+      "none": "No source is named. Accepting will be refused until one is."
+    },
+    "questions": {
+      "title": "Questions to ask of the source",
+      "kinds": {
+        "archival": {
+          "name": "Archival record",
+          "first": "Who made the record, when, and for what purpose?",
+          "second": "Is there a shelf mark or call number that lets someone else find it?",
+          "third": "Is this the original, a copy or a later transcription?"
+        },
+        "field_survey": {
+          "name": "Field survey",
+          "first": "Who surveyed, on what date, and by what method?",
+          "second": "Was the fact observed on site or reported to the surveyor?",
+          "third": "Could the site have changed since, for example after the 2015 earthquake?"
+        },
+        "oral_history": {
+          "name": "Oral history",
+          "first": "Who told it, to whom, and when?",
+          "second": "Is it the speaker's own memory or a tradition they received?",
+          "third": "Did the speaker or community agree to it being published?"
+        },
+        "image": {
+          "name": "Image",
+          "first": "Who took it, and when?",
+          "second": "Does the picture itself show the claim, or only the object?",
+          "third": "Is the licence or permission stated?"
+        },
+        "pdf": {
+          "name": "PDF document",
+          "first": "What is the document: a report, a book scan, a leaflet?",
+          "second": "Which page carries the claim?",
+          "third": "Who issued it, and when?"
+        },
+        "published": {
+          "name": "Published source",
+          "first": "Is there a page number or section for this claim?",
+          "second": "Does the author give their own evidence, or repeat an earlier work?",
+          "third": "Is there a later edition or a correction?"
+        },
+        "inscription": {
+          "name": "Inscription",
+          "first": "Who read it, and in which published reading or rubbing?",
+          "second": "Which era is the date in, and how was it converted?",
+          "third": "Is the inscribed object the same age as the thing it is used to date?"
+        },
+        "web": {
+          "name": "Web page",
+          "first": "Who publishes the page, and where did they get the fact?",
+          "second": "Is there a printed or archival source behind it?",
+          "third": "Will the link still work, and is there an archived copy?"
+        },
+        "unknown": {
+          "name": "Kind of source not stated",
+          "first": "What kind of source is this: a document, an inscription, a person, a site visit?",
+          "second": "Could another reviewer find it from what is written here?",
+          "third": "Which of the claims does it actually support?"
+        }
+      }
+    },
+    "conflicts": {
+      "title": "Competing values",
+      "hint": "Different values recorded for the same property. Some properties can hold several.",
+      "value": "Value",
+      "source": "Source",
+      "tier": "Source tier",
+      "confidence": "Confidence",
+      "proposed": "This submission",
+      "hidden": "Restricted record",
+      "noSource": "No source",
+      "unranked": "Not ranked",
+      "unstated": "Not stated"
+    },
+    "duplicates": {
+      "title": "Possible duplicates",
+      "hint": "Matched by name, type and place. A match is a prompt to look, not a finding.",
+      "published": "Published",
+      "waiting": "Waiting for review"
+    },
+    "calendar": {
+      "title": "Calendar check",
+      "hint": "BS and NS years begin part-way through an AD year, so one year can show as two.",
+      "names": {
+        "ad": "AD",
+        "bs": "Bikram Sambat",
+        "ns": "Nepal Sambat"
+      },
+      "bce": "BCE",
+      "assumed": "No calendar is written, so it is read as AD.",
+      "approximate": "The source marks this date as approximate.",
+      "unread": "Not converted. Read it as written.",
+      "warnings": {
+        "death_before_birth": "The death date is earlier than the birth date.",
+        "end_before_start": "The end date is earlier than the start date.",
+        "lifespan_over_120": "More than 120 years lie between birth and death.",
+        "future_date": "{field} is in the future."
+      }
+    },
+    "precedents": {
+      "title": "Similar cases",
+      "hint": "Decisions on records of the same type. Each case still stands on its own evidence.",
+      "tally": "{total, plural, one {# decision} other {# decisions}} on {type} records:",
+      "shared": {
+        "type": "same type",
+        "citation": "same citation",
+        "source_kind": "same kind of source",
+        "links": "same kind of link"
+      }
+    },
+    "dossier": {
+      "title": "Source dossier",
+      "hint": "Other claims resting on the same source, and what became of them.",
+      "records": "Contributions citing it",
+      "claims": "Claims in the record base",
+      "hidden": "Restricted record"
+    },
+    "session": {
+      "title": "30-minute session",
+      "hint": "Six open records, assuming about five minutes each.",
+      "bySource": "All cite the same source as this one.",
+      "byType": "All are {type} records.",
+      "waiting": "{days, plural, =0 {new today} one {# day} other {# days}}"
+    },
+    "agreement": {
+      "title": "Reviewer agreement",
+      "observed": "Two reviewers reached the same outcome on {agreed} of {sample} texts that both decided.",
+      "caveat": "Except in the blind second review of sensitive records, a second reviewer can see the first verdict before deciding, so this figure may be inflated."
+    },
+    "guide": {
+      "title": "Decision guide",
+      "hint": "What each verdict needs, and what it does.",
+      "when": "Use it when",
+      "happens": "What happens",
+      "fields": "The confidence and verification method you pick are stored with your decision; they do not change the published record. Conflict handling closes open contradiction flags and logs your note; it does not change or remove any claim.",
+      "accept": {
+        "when": "The named source supports each claim and you have looked at duplicates and competing values.",
+        "happens": "Publishes the revision under review. A source or typed citation is required; links to other records also need the kind of source and a confidence level. You cannot accept your own contribution. A sensitive record is published only after a second reviewer accepts it too."
+      },
+      "request_changes": {
+        "when": "The record can be fixed: a missing or weak source, an unclear date, a wrong link.",
+        "happens": "Feedback is required. The record goes back to the contributor with it and is not published. Content already published stays as it is. You cannot send back your own contribution."
+      },
+      "reject": {
+        "when": "It should not be published even with changes: unsupported, false, or a duplicate.",
+        "happens": "Feedback is required. For an edit to a published record only the edit is declined; otherwise the record is marked rejected. If another reviewer already approved it, it waits for an expert curator to settle. You cannot reject your own contribution."
+      },
+      "escalate": {
+        "when": "The evidence or the subject is beyond what you can judge.",
+        "happens": "Records the escalation and tells the contributor. The record stays in the queue, and no expert is told. To reach someone, use Ask an expert below: the person you choose is notified."
+      }
+    }
+  },
+  "stewardship": {
+    "navLabel": "Safety and access pages",
+    "search": "Search",
+    "all": "All",
+    "loading": "Loading",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving",
+    "reason": "Reason",
+    "note": "Note",
+    "reasonRequired": "Write something first. It is kept as a record of why.",
+    "someone": "Someone not signed in",
+    "deletedAccount": "a deleted account",
+    "forbiddenTitle": "Account administrators only",
+    "forbiddenBody": "Your role does not include this page. Ask a staff member if you need something done here.",
+    "tiers": {
+      "restricted_any": "Restricted or labelled",
+      "public": "Public",
+      "restricted": "Restricted",
+      "community_only": "Community only",
+      "sensitive_indigenous": "Sensitive or indigenous",
+      "all": "Every record"
+    },
+    "tierHelp": {
+      "public": "Anyone can read the record once it is published.",
+      "restricted": "Kept from the public. Staff and the contributor can still read it.",
+      "community_only": "Kept from the public. Staff and the contributor can still read it.",
+      "sensitive_indigenous": "Kept from the public and needs at least one label."
+    },
+    "pages": {
+      "takedowns": {
+        "nav": "Takedowns",
+        "title": "Takedown desk",
+        "lead": "Concerns raised about published records. A report hides nothing until you decide it should."
+      },
+      "sensitivity": {
+        "nav": "Sensitivity",
+        "title": "Sensitivity console",
+        "lead": "Who may read each record, and the care labels it carries."
+      },
+      "watchlist": {
+        "nav": "Living people",
+        "title": "Living-person watchlist",
+        "lead": "Published people who may be living, and when consent was last checked."
+      },
+      "community": {
+        "nav": "Community authority",
+        "title": "Community authority",
+        "lead": "Which guthi or organisation speaks for a set of records, and what it has said."
+      },
+      "accounts": {
+        "nav": "Suspension",
+        "title": "Account suspension",
+        "lead": "Stop an account from signing in, with the reason on record."
+      },
+      "anonymisation": {
+        "nav": "Anonymisation",
+        "title": "Anonymisation requests",
+        "lead": "Replace a person's name with a pseudonym on everything they contributed."
+      },
+      "tokens": {
+        "nav": "API tokens",
+        "title": "API tokens",
+        "lead": "Who holds a token, what it allows and when it was last used."
+      },
+      "signins": {
+        "nav": "Sign-in failures",
+        "title": "Sign-in security",
+        "lead": "Failed sign-ins by account and by address. Nothing here can be changed."
+      },
+      "organisations": {
+        "nav": "Organisations",
+        "title": "Organisation verification",
+        "lead": "Mark organisations whose identity you have checked."
+      },
+      "log": {
+        "nav": "Action log",
+        "title": "Action log",
+        "lead": "Who did what, to whom, when and why. Entries cannot be edited or removed."
+      }
+    },
+    "log": {
+      "filterLabel": "Kind of action",
+      "search": "Search by person, record or reason",
+      "emptyTitle": "Nothing logged yet",
+      "emptyBody": "Actions taken on these pages appear here.",
+      "categories": {
+        "account": "Accounts",
+        "token": "Tokens",
+        "privacy": "Privacy",
+        "record": "Records",
+        "organisation": "Organisations",
+        "consent": "Consent",
+        "community": "Community"
+      },
+      "actions": {
+        "account_suspended": "suspended",
+        "account_reinstated": "reinstated",
+        "token_revoked": "revoked a token of",
+        "report_filed": "reported",
+        "report_open": "reopened a report on",
+        "report_reviewing": "started reviewing a report on",
+        "report_actioned": "closed a report as acted on for",
+        "report_dismissed": "dismissed a report on",
+        "record_hidden": "hid",
+        "record_restored": "restored",
+        "access_changed": "changed who can read",
+        "anonymisation_requested": "asked to anonymise",
+        "anonymisation_cancelled": "withdrew an anonymisation request for",
+        "anonymisation_previewed": "ran an anonymisation dry run for",
+        "account_anonymised": "anonymised",
+        "organisation_verified": "verified",
+        "organisation_unverified": "removed verification from",
+        "consent_checked": "checked consent for",
+        "authority_added": "added the authority",
+        "authority_changed": "changed the authority",
+        "authority_removed": "removed the authority"
+      }
+    },
+    "accounts": {
+      "filterLabel": "Account state",
+      "states": {
+        "all": "All accounts",
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "search": "Search by username or email",
+      "emptyTitle": "No accounts here",
+      "emptyBody": "No account matches this filter.",
+      "staff": "Staff",
+      "superuser": "Superuser",
+      "you": "Your account",
+      "since": "Suspended {date}.",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "suspendTitle": "Suspend {name}?",
+      "suspendBody": "They will not be able to sign in. {count, plural, =0 {They hold no API tokens.} one {Their # API token will be revoked.} other {Their # API tokens will be revoked.}}",
+      "reinstateTitle": "Reinstate {name}?",
+      "reinstateBody": "They will be able to sign in again. Revoked API tokens stay revoked.",
+      "warning": "A suspension revokes API tokens and cannot bring them back."
+    },
+    "takedowns": {
+      "filterLabel": "Report state",
+      "views": {
+        "open": "Open",
+        "reviewing": "Being reviewed",
+        "actioned": "Acted on",
+        "dismissed": "No action",
+        "hidden": "Hidden records"
+      },
+      "elsewhere": "Received a concern by email or in person? Record it here so it is tracked.",
+      "add": "Record a report",
+      "empty": {
+        "title": "No reports here",
+        "body": "Concerns that readers send about published records appear here.",
+        "hiddenTitle": "Nothing is hidden",
+        "hiddenBody": "Records you hide from the public are listed here until restored."
+      },
+      "from": "From {name} on {date}",
+      "noContact": "No contact left",
+      "isHidden": "Hidden",
+      "hiddenBy": "{type}, hidden by {name} on {date}",
+      "start": "Start review",
+      "startTitle": "Start reviewing {name}?",
+      "startBody": "The report moves to the review list. The record stays public.",
+      "hide": "Hide record",
+      "hideTitle": "Hide {name}?",
+      "hideBody": "The record leaves the public site, the API, search and the public graph until it is restored.",
+      "restore": "Restore",
+      "restoreTitle": "Restore {name}?",
+      "restoreBody": "The record becomes public again.",
+      "done": "Mark acted on",
+      "doneTitle": "Close the report on {name}?",
+      "doneBody": "Use this when the concern has been dealt with.",
+      "dismiss": "No action",
+      "dismissTitle": "Take no action on {name}?",
+      "dismissBody": "Say why. The report stays on record.",
+      "reopen": "Reopen",
+      "reopenTitle": "Reopen the report on {name}?",
+      "reopenBody": "The report returns to the open list.",
+      "warning": "Copies that others have already downloaded cannot be recalled."
+    },
+    "report": {
+      "button": "Report a concern",
+      "title": "Report a concern about a record",
+      "lead": "Curators read every report. Sending one does not remove anything by itself.",
+      "record": "Record reference",
+      "concern": "What is the concern?",
+      "choose": "Choose one",
+      "concerns": {
+        "privacy": "Personal information",
+        "cultural": "Culturally sensitive or restricted",
+        "incorrect": "Wrong or harmful",
+        "rights": "Rights or permission",
+        "other": "Something else"
+      },
+      "explanation": "Tell us what is wrong",
+      "contact": "How to reach you (optional)",
+      "contactHelp": "Only staff and expert curators can see this.",
+      "incomplete": "Choose a concern and write at least a sentence about it.",
+      "send": "Send report",
+      "sending": "Sending",
+      "sent": "Thank you. A curator will look at it."
+    },
+    "sensitivity": {
+      "filterLabel": "Access tier",
+      "labelledOnly": "With care labels",
+      "type": "Record type",
+      "allTypes": "All record types",
+      "search": "Search by name",
+      "emptyTitle": "No records here",
+      "emptyBody": "No record matches these filters. Choose Every record to find one to restrict.",
+      "change": "Change access",
+      "changeTitle": "Access for {name}",
+      "changeBody": "A stricter tier takes effect on the site, the API, search and the public graph.",
+      "tier": "Access tier",
+      "labels": "Care labels",
+      "labelsHelp": "One per line, as a name or a Local Contexts link."
+    },
+    "anonymisation": {
+      "filterLabel": "Request state",
+      "views": {
+        "pending": "Waiting",
+        "done": "Done",
+        "cancelled": "Withdrawn"
+      },
+      "irreversible": "Anonymisation cannot be undone. The old name cannot be recovered.",
+      "emptyTitle": "No requests here",
+      "emptyBody": "People ask for their own account. Their requests appear here.",
+      "closes": "Also closes the account",
+      "asked": "Asked on {date}",
+      "dryRun": "Dry run",
+      "run": "Anonymise",
+      "runTitle": "Anonymise {name}?",
+      "typeName": "Type {name} to confirm",
+      "preview": {
+        "pseudonym": "New name",
+        "records": "Records renamed",
+        "assertions": "Claims renamed",
+        "tokens": "Tokens revoked"
+      },
+      "mineTitle": "Remove your own name",
+      "mineBody": "Your contributions stay, under a pseudonym, and your profile details are cleared. A staff member carries this out.",
+      "alsoClose": "Also close my account",
+      "ask": "Ask to be anonymised",
+      "askTitle": "Ask to have your account anonymised?",
+      "noteLabel": "Anything we should know (optional)",
+      "waiting": "Your request from {date} is waiting for a staff member.",
+      "withdraw": "Withdraw request"
+    },
+    "tokens": {
+      "filterLabel": "Token state",
+      "views": {
+        "live": "Not revoked",
+        "revoked": "Revoked",
+        "all": "All tokens"
+      },
+      "search": "Search by owner or token name",
+      "emptyTitle": "No tokens here",
+      "emptyBody": "No token matches this filter.",
+      "usable": "Usable",
+      "lapsed": "Expired or idle",
+      "revoked": "Revoked",
+      "created": "Created {date}",
+      "used": "Last used {date}",
+      "neverUsed": "Never used",
+      "expires": "Expires {date}",
+      "revokedOn": "Revoked {date}",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "Tools using this token belonging to {owner} stop working at once."
+    },
+    "signins": {
+      "periodLabel": "Period",
+      "days": "{count, plural, one {Last day} other {Last # days}}",
+      "total": "{count, plural, one {# failed sign-in} other {# failed sign-ins}}",
+      "accountTitle": "By account",
+      "ipTitle": "By address",
+      "accountOthers": "{count, plural, one {# address} other {# addresses}}",
+      "ipOthers": "{count, plural, one {# account} other {# accounts}}",
+      "last": "last {date}",
+      "unknown": "Not recorded",
+      "emptyTitle": "No failed sign-ins",
+      "emptyBody": "Nothing was recorded in this period.",
+      "limits": "Expired or invalid tokens are refused without being recorded, so this is not every attempt."
+    },
+    "organisations": {
+      "filterLabel": "Verification",
+      "views": {
+        "unverified": "Not verified",
+        "verified": "Verified",
+        "all": "All"
+      },
+      "search": "Search organisations",
+      "emptyTitle": "No organisations here",
+      "emptyBody": "No organisation matches this filter.",
+      "meta": "{count, plural, one {# member} other {# members}}, owner {owner}",
+      "noOwner": "none",
+      "verify": "Verify",
+      "remove": "Remove verification",
+      "verifyTitle": "Verify {name}?",
+      "verifyBody": "Say how you checked who they are.",
+      "removeTitle": "Remove verification from {name}?",
+      "removeBody": "The organisation stays, without the verified mark."
+    },
+    "watchlist": {
+      "caveat": "A missing death date does not mean someone is alive. It means no death is recorded. People born more than 120 years ago are left out.",
+      "filterLabel": "Consent check",
+      "views": {
+        "all": "Everyone listed",
+        "never": "Never checked",
+        "stale": "Checked over a year ago",
+        "current": "Checked this year"
+      },
+      "search": "Search by name",
+      "emptyTitle": "No one to check",
+      "emptyBody": "No published person matches this filter.",
+      "born": "Born {date}",
+      "noBirth": "No birth date recorded",
+      "noDeath": "no death date recorded",
+      "lastCheck": "Checked {date} by {name}:",
+      "check": "Record a check",
+      "checkTitle": "Consent check for {name}",
+      "checkBody": "Dated today. Note who was asked and what they said.",
+      "checkNote": "Note"
+    },
+    "community": {
+      "informationOnly": "This is a record for curators. It does not block publication or change who can read a record.",
+      "filterLabel": "Recorded stance",
+      "search": "Search authorities",
+      "add": "Add authority",
+      "edit": "Edit authority",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "Its linked records and stance are removed from this list. The action log keeps the entry.",
+      "emptyTitle": "No authorities recorded",
+      "emptyBody": "Add the guthi or organisation that speaks for a set of records.",
+      "name": "Name",
+      "nameRequired": "Give the name of the guthi or organisation.",
+      "kind": "Kind",
+      "kinds": {
+        "guthi": "Guthi",
+        "organisation": "Organisation",
+        "other": "Other body"
+      },
+      "stance": "Stance",
+      "stances": {
+        "not_asked": "Not yet asked",
+        "consented": "Consented",
+        "objected": "Objected"
+      },
+      "stanceNote": "Who said so, and how",
+      "scope": "What they speak for",
+      "records": "Records",
+      "findRecord": "Find a record by name",
+      "noRecords": "No record matches.",
+      "removeRecord": "Remove {name}",
+      "noneLinked": "No records linked"
+    }
+  },
+  "contributorSupport": {
+    "states": {
+      "loading": "Loading",
+      "deniedTitle": "You cannot open this",
+      "denied": "Only the person who contributed it, or a reviewer, can see this. It may also no longer exist.",
+      "errorTitle": "That did not load",
+      "error": "Check your connection and try again. Nothing you typed has been sent.",
+      "retry": "Try again",
+      "fix": "Check the marked answers.",
+      "termsAccepted": "Thank you. Press the button again to send."
+    },
+    "photo": {
+      "add": "Add a photo",
+      "change": "Choose a different photo",
+      "remove": "Remove photo",
+      "type": "Use a JPEG, PNG or WebP image.",
+      "size": "This photo is over 20 MB.",
+      "locationRemoved": "The location your phone stores inside the photo is removed from copies other people see.",
+      "unavailable": "Photo not available",
+      "alt": "What the photo shows",
+      "altHint": "One sentence, for people who cannot see it.",
+      "credit": "Who took it",
+      "creditHint": "The name to credit.",
+      "license": "How others may use it",
+      "licenseHint": "CC BY-SA lets others reuse it with credit, under the same terms.",
+      "consent": "Why it may be published"
+    },
+    "visibility": {
+      "title": "Who may see this",
+      "hint": "You can make it stricter at any time. Only a reviewer can make it more open.",
+      "legend": "Who may see this record?",
+      "public": {
+        "label": "Everyone",
+        "hint": "Published after review, like most records."
+      },
+      "community": {
+        "label": "Community only",
+        "hint": "Not published. For the community and the reviewers."
+      },
+      "sensitive": {
+        "label": "Sensitive",
+        "hint": "Sacred or restricted knowledge. Never published."
+      },
+      "reason": "Why should it not be public?",
+      "reasonHint": "A short reason for the reviewers.",
+      "onlyStricter": "More open choices are off. Ask a reviewer if this should be opened.",
+      "restrictedNow": "This record is restricted now.",
+      "save": "Save who may see it",
+      "saving": "Saving",
+      "saved": "Saved. It applies now."
+    },
+    "oral": {
+      "title": "Who told you",
+      "hint": "For knowledge you got from a person or a tradition.",
+      "reviewTitle": "Oral history context",
+      "reviewHint": "Private to the contributor, reviewers and curators.",
+      "reviewersOnly": "Only the contributor and reviewers can see these details.",
+      "none": "No spoken source has been recorded for this record.",
+      "how": "How do they know it?",
+      "howOptions": {
+        "witnessed": "They saw it",
+        "told": "They were told it",
+        "family_tradition": "A family tradition",
+        "guthi_tradition": "A guthi tradition"
+      },
+      "howRequired": "Say how they know it.",
+      "name": "Their name",
+      "nameHint": "Shown publicly only if they agreed to both questions below.",
+      "place": "Where they told you",
+      "when": "When",
+      "whenHint": "A date, a year or a season.",
+      "agreed": "What did they agree to?",
+      "agreedOptions": {
+        "publish": "It may be published with the record",
+        "review_only": "Only reviewers may see it"
+      },
+      "naming": "Do they want to be named?",
+      "namingOptions": {
+        "named": "Yes, name them",
+        "anonymous": "No, do not name them"
+      },
+      "unanswered": "If you leave these unanswered, nothing is published and their name is never shown.",
+      "notAnswered": "Not answered",
+      "mayName": "May be named publicly",
+      "mayNotName": "Do not name publicly",
+      "add": "Add who told you",
+      "edit": "Edit",
+      "withdraw": "Delete",
+      "save": "Save",
+      "saving": "Saving",
+      "cancel": "Cancel"
+    },
+    "recordPhotos": {
+      "title": "Photos for this record",
+      "hint": "Private until a reviewer accepts the record and its photos.",
+      "none": "No photos yet.",
+      "required": "Answer this.",
+      "queue": "Add to the list",
+      "remove": "Remove",
+      "failed": "Did not upload. Check your connection and try again.",
+      "someFailed": "Some photos were not uploaded. They are still in the list.",
+      "send": "Upload {count, plural, one {# photo} other {# photos}}",
+      "sending": "Uploading",
+      "retry": "Retry the upload",
+      "closed": "This record can no longer take photos here. Published records take new photos from their own page."
+    },
+    "extras": {
+      "section": "Before you send",
+      "inscriptionNext": "There is an inscription: let me cite it next",
+      "visibilityTitle": "Who may see this",
+      "toldTitle": "Did someone tell you this?",
+      "toldHint": "Record who, and what they agreed to.",
+      "addAccount": "Yes, add who told me",
+      "removeAccount": "Remove this",
+      "photosTitle": "Photos",
+      "photosHint": "Optional. Private until reviewed.",
+      "needReason": "Say briefly why this should not be public.",
+      "needHow": "Say how the person knows it.",
+      "unqueuedPhoto": "Add the chosen photo to the list, or remove it."
+    },
+    "care": {
+      "title": "Consent and photos",
+      "intro": "Who may see this record, who told you about it, and its photos.",
+      "partFailed": "The record was saved, but part of what you added was not. Send it again below.",
+      "inscriptions": "Cite an inscription",
+      "status": "Review status"
+    },
+    "picker": {
+      "search": "Find a record",
+      "hint": "Your own records are listed. Type a name to search published ones.",
+      "none": "No record matches. Contribute one first, then come back."
+    },
+    "reviewStatus": {
+      "pending": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Not approved"
+    },
+    "inscription": {
+      "title": "Cite an inscription",
+      "intro": "A photo, the lines as the stone has them, and where they are on the object. Your own reading goes separately.",
+      "pick": "Which record is it on?",
+      "otherRecord": "Choose another record",
+      "onRecord": "Inscriptions of {name}",
+      "none": "No inscription has been cited yet.",
+      "stone": "What the stone says",
+      "readingBy": "Reading by {name}",
+      "approve": "Approve",
+      "reject": "Do not approve",
+      "addTitle": "Add an inscription",
+      "addHint": "A reviewer checks it before it is public.",
+      "position": "Where on the object",
+      "positionHint": "For example: base of the pillar, east face.",
+      "lines": "Copy the text, one line of stone per line",
+      "linesHint": "Write only what is there. Put [...] where you cannot read.",
+      "script": "Script or language, if you know it",
+      "scriptHint": "Leave empty if unsure.",
+      "reading": "Your reading or meaning (optional)",
+      "readingHint": "Kept apart from the transcription.",
+      "needPhoto": "Add a photo of the inscription.",
+      "needPosition": "Say where it is on the object.",
+      "needLines": "Copy at least one line.",
+      "send": "Send for review",
+      "sending": "Sending",
+      "sent": "Sent. A reviewer will check it."
+    },
+    "fieldNote": {
+      "title": "Quick field note",
+      "intro": "A photo, a place and a sentence. Turn it into a record later.",
+      "open": "Notes waiting to become records",
+      "openHint": "Everyone's notes that are not records yet. The author is credited.",
+      "openNone": "Nothing is waiting.",
+      "new": "New note",
+      "mine": "Your notes",
+      "private": "Never public. Reviewers can see them.",
+      "none": "No notes yet. The first one takes a few seconds.",
+      "sentence": "What did you see?",
+      "needText": "Write one sentence.",
+      "place": "Place (optional)",
+      "location": "Location from this device",
+      "sharing": {
+        "none": "Do not add",
+        "rough": "Approximate",
+        "exact": "Exact spot"
+      },
+      "sharingHint": {
+        "none": "No coordinates are saved.",
+        "rough": "Rounded to about a kilometre.",
+        "exact": "Saves where you are standing."
+      },
+      "locating": "Finding your location",
+      "locationFailed": "The location is not available. The note can be saved without it.",
+      "located": "Location found.",
+      "save": "Save note",
+      "saving": "Saving",
+      "saved": "Note saved.",
+      "hasExact": "exact location",
+      "hasRough": "approximate location",
+      "convert": "Turn into a record",
+      "delete": "Delete",
+      "confirmDelete": "Tap again to delete",
+      "openRecord": "Open the record",
+      "recordName": "Name of the thing",
+      "needName": "Give it a name.",
+      "category": "What kind of thing is it?",
+      "categories": {
+        "monument": "A monument or shrine",
+        "artifact": "An object",
+        "ritual": "A ritual",
+        "festival": "A festival",
+        "tradition": "A tradition",
+        "document": "A document",
+        "other": "Something else"
+      },
+      "includeLocation": "Include the location in the record",
+      "convertHint": "Your sentence goes to review under your account. The note photo stays private; add record photos after.",
+      "send": "Send for review",
+      "cancel": "Cancel"
+    },
+    "sighting": {
+      "title": "I saw this festival",
+      "intro": "Report what you saw on one day.",
+      "seen": "Reported sightings",
+      "onlyOneDay": "A sighting is one person's report of one day. It does not show that a tradition is thriving or that it has ended.",
+      "new": "New sighting",
+      "mine": "Your sightings",
+      "none": "You have not reported a sighting yet.",
+      "noneForRecord": "No sightings have been approved yet.",
+      "which": "Which festival or ritual?",
+      "noMatch": "No published festival or ritual matches.",
+      "change": "Change",
+      "day": "Day you saw it",
+      "place": "Where (optional)",
+      "what": "What did you see?",
+      "needRecord": "Choose a festival or ritual.",
+      "needDay": "Choose the day.",
+      "needNote": "Write what you saw.",
+      "send": "Send for review",
+      "sending": "Sending",
+      "sent": "Sent. It appears after a reviewer approves it.",
+      "seenOn": "Seen by {name} on {day}",
+      "queue": "Sightings waiting for review",
+      "queueEmpty": "Nothing is waiting.",
+      "approve": "Approve",
+      "reject": "Do not approve"
+    }
+  },
+  "reviewSupport": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "forbidden": "Only reviewers can use this.",
+    "interest": {
+      "title": "Declare an interest",
+      "description": "If you are connected to this record, say so. You will not be able to decide on it.",
+      "reasonLabel": "Reason (optional)",
+      "reasonPrivacy": "Only you and expert curators can read the reason.",
+      "declare": "Declare an interest",
+      "declareTitle": "Declare an interest in this record?",
+      "declareBody": "It leaves your queue and you cannot decide on it. You can withdraw the declaration later; both steps are logged.",
+      "declared": "You declared an interest on {date}. You cannot decide on this record.",
+      "withdraw": "Withdraw declaration",
+      "withdrawTitle": "Withdraw your declaration?",
+      "withdrawBody": "You will be able to decide on this record again. The withdrawal is logged.",
+      "others": "Declarations on this record",
+      "withdrawnOn": "withdrawn {date}",
+      "madeBefore": "Made before the reviewer declared an interest"
+    },
+    "escalate": {
+      "title": "Ask an expert",
+      "description": "The record stays in review, and anyone eligible can still decide it.",
+      "area": "Filter by expertise",
+      "areaHint": "For example, ritual",
+      "expert": "Expert",
+      "choose": "Choose a reviewer",
+      "question": "Your question",
+      "questionPrivacy": "Reviewers can read this. The contributor cannot.",
+      "send": "Send question",
+      "asked": "{sender} asked {expert}",
+      "askedYou": "{sender} asked you",
+      "noExperts": "No other reviewer can be asked about this record.",
+      "noMatch": "No reviewer lists that expertise.",
+      "closed": "This record is no longer waiting for review."
+    },
+    "roles": {
+      "community_reviewer": "Community reviewer",
+      "domain_expert": "Domain expert",
+      "expert_curator": "Expert curator"
+    },
+    "blind": {
+      "title": "A first review is recorded",
+      "body": "This record needs two reviewers. The first verdict, its feedback and its author stay hidden until you record your own verdict."
+    },
+    "settle": {
+      "title": "Reviewers disagree",
+      "description": "One reviewer approved and another rejected. An expert curator who made neither decision settles it.",
+      "approved": "{name} approved",
+      "rejected": "{name} rejected",
+      "noFeedback": "No feedback was written.",
+      "internalNote": "Internal note: {note}",
+      "unsupported": "Marked unsupported: {claims}",
+      "noCurator": "No expert curator is eligible to settle this yet. The record stays in review.",
+      "waiting": "Waiting for an eligible expert curator.",
+      "feedback": "Your reason (sent to the contributor)",
+      "conflict": "How is the conflicting claim handled?",
+      "conflictChoose": "Choose",
+      "conflicts": {
+        "supersedes": "The new claim replaces the existing one",
+        "coexist": "Both claims stand",
+        "existing_stands": "The existing claim stands",
+        "refines": "The new claim refines the existing one",
+        "disputed": "Genuinely disputed"
+      },
+      "accept": "Accept and publish",
+      "reject": "Reject",
+      "acceptTitle": "Accept this record?",
+      "rejectTitle": "Reject this record?",
+      "final": "This decision is final."
+    },
+    "reasons": {
+      "label": "Reason code (optional)",
+      "yours": "Your reason code",
+      "none": "No code",
+      "title": "Decisions and reasons",
+      "description": "A short code stored beside each decision.",
+      "empty": "No decisions you can see yet.",
+      "codes": {
+        "no_source": "No source",
+        "source_unsupported": "Source does not support this",
+        "dating_unclear": "Dating unclear",
+        "possible_duplicate": "Possible duplicate",
+        "sensitive_content": "Sensitive content",
+        "other": "Other"
+      }
+    },
+    "verdicts": {
+      "accept": "Accepted",
+      "accept_with_edits": "Accepted with edits",
+      "request_changes": "Changes requested",
+      "reject": "Rejected",
+      "escalate": "Escalated"
+    },
+    "claims": {
+      "title": "Claim checklist",
+      "description": "Your private notes on this revision. They do not set a verdict.",
+      "empty": "This revision makes no claims to check.",
+      "progress": "{done} of {total} claims checked",
+      "states": {
+        "supported": "Supported",
+        "unsupported": "Unsupported",
+        "not_checked": "Not checked"
+      },
+      "suggestion": "The sources given do not support these claims: {claims}.",
+      "suggestedTitle": "Suggested feedback",
+      "use": "Add to feedback",
+      "copy": "Copy text",
+      "copied": "Copied",
+      "loadError": "The record could not be loaded."
+    },
+    "follow": {
+      "title": "Evidence alerts",
+      "description": "Hear when a contradiction or flag is added to this record.",
+      "following": "You follow this record.",
+      "start": "Follow record",
+      "stop": "Stop following",
+      "notAccepted": "Only accepted records can be followed."
+    },
+    "assigned": {
+      "title": "Waiting for you",
+      "escalated": "Escalated to me",
+      "toSettle": "To settle",
+      "question": "{sender} asks: {question}",
+      "noEscalated": "Nobody is waiting for your view.",
+      "noSettle": "No disagreement needs your decision.",
+      "untitled": "Untitled record"
+    }
   }
 }

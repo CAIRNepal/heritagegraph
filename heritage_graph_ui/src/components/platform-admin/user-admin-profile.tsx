@@ -6,32 +6,24 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
-import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { AccessChips } from "@/components/platform-admin/access-chips";
 import { PrivateEmail } from "@/components/platform-admin/private-email";
+import { ContributorHistory } from "@/components/platform-admin/insights/contributor-history";
+import { RoleCard } from "@/components/platform-admin/role-card";
 import { StaffShortcuts } from "@/components/platform-admin/staff-shortcuts";
 import { ProfileDetails, ProfileOrganizations, type UserData } from "@/components/profile/profile-details";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserRoles } from "@/hooks/use-user-roles";
 import { getPublicApiUrl } from "@/lib/api-base";
-import { apiFetchJson, getApiErrorMessage, isApiError } from "@/lib/api-client";
+import { apiFetchJson, isApiError } from "@/lib/api-client";
 import { formatDay } from "@/lib/contribution-stage";
-import {
-  REVIEWER_ROLES,
-  ROLE_LABEL_KEY,
-  displayName,
-  initials,
-  type PlatformAdminUser,
-  type ReviewerRoleName,
-} from "@/lib/platform-admin";
+import { displayName, initials, type PlatformAdminUser } from "@/lib/platform-admin";
 import { resolveMediaSrc } from "@/lib/resolve-media-src";
-import { archivalPrimaryButton, archivalSecondaryButton } from "@/lib/shell-styles";
+import { archivalSecondaryButton } from "@/lib/shell-styles";
 import { cn } from "@/lib/utils";
 
 function ProfileSkeleton() {
@@ -59,104 +51,15 @@ function ProfileSkeleton() {
   );
 }
 
-interface RoleCardProps {
-  user: PlatformAdminUser;
-  token: string;
-  onSaved: () => void;
-}
-
-function RoleCard({ user, token, onSaved }: RoleCardProps) {
-  const t = useTranslations("platformAdmin");
-  const tCommon = useTranslations("common");
-  const current = user.reviewer_role?.is_active ? user.reviewer_role.role : null;
-  const [choice, setChoice] = useState<ReviewerRoleName | null>(current);
-  const [confirming, setConfirming] = useState(false);
-  const name = displayName(user);
-
-  const save = async () => {
-    if (!choice) return;
-    try {
-      // expertise_areas is left out on purpose: the API then keeps what is recorded.
-      await apiFetchJson(`${getPublicApiUrl()}/data/api/reviewer-roles/assign/`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: user.id, role: choice }),
-      });
-      toast.success(t("assignSuccess"));
-      setConfirming(false);
-      onSaved();
-    } catch (err) {
-      setConfirming(false);
-      toast.error(getApiErrorMessage(err, t("assignError")));
-    }
-  };
-
-  return (
-    <Card>
-      <CardContent className="space-y-5">
-        <div>
-          <h2 id="role-heading" className="font-serif text-2xl font-semibold">
-            {t("assignRole")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {current ? t("roleNow", { name, role: t(ROLE_LABEL_KEY[current]) }) : t("roleNone", { name })}
-          </p>
-        </div>
-        <RadioGroup
-          aria-labelledby="role-heading"
-          value={choice ?? ""}
-          onValueChange={(value) => setChoice(value as ReviewerRoleName)}
-          className="gap-0 divide-y divide-border border border-border"
-        >
-          {REVIEWER_ROLES.map((role) => (
-            <label
-              key={role}
-              className={cn(
-                "flex cursor-pointer items-start gap-3 p-4 transition-colors",
-                choice === role ? "bg-secondary/60" : "hover:bg-muted/50",
-              )}
-            >
-              <RadioGroupItem value={role} className="mt-0.5" aria-describedby={`${role}-hint`} />
-              <span className="space-y-0.5">
-                <span className="block text-sm font-medium">{t(ROLE_LABEL_KEY[role])}</span>
-                <span id={`${role}-hint`} className="block text-sm text-muted-foreground">
-                  {t(`roleHints.${role}`)}
-                </span>
-              </span>
-            </label>
-          ))}
-        </RadioGroup>
-        <Button
-          type="button"
-          className={cn(archivalPrimaryButton, "h-11 px-5")}
-          disabled={!choice || choice === current}
-          onClick={() => setConfirming(true)}
-        >
-          {t("assignSubmit")}
-        </Button>
-        {choice ? (
-          <ConfirmActionDialog
-            open={confirming}
-            onOpenChange={setConfirming}
-            title={t("confirmTitle", { name, role: t(ROLE_LABEL_KEY[choice]) })}
-            description={t(`roleHints.${choice}`)}
-            confirmLabel={t("assignSubmit")}
-            cancelLabel={tCommon("cancel")}
-            onConfirm={save}
-          />
-        ) : null}
-      </CardContent>
-    </Card>
-  );
-}
-
 export function UserAdminProfile({ id }: { id: string }) {
   const locale = useLocale();
   const t = useTranslations("platformAdmin");
   const { data: session } = useSession();
   const token = session?.accessToken;
   const roles = useUserRoles();
-  const canAssign = roles.isStaff || Boolean(roles.reviewerRole?.can_manage_roles);
+  // The same rule as IsExpertCurator, which guards every role change in the API.
+  const canAssign =
+    roles.isStaff || Boolean(roles.reviewerRole?.is_active && roles.reviewerRole.role === "expert_curator");
 
   const [user, setUser] = useState<PlatformAdminUser | null>(null);
   const [profile, setProfile] = useState<UserData | null>(null);
@@ -243,9 +146,9 @@ export function UserAdminProfile({ id }: { id: string }) {
 
   return (
     <div className="space-y-6 pb-16">
-      <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {back}
-        <StaffShortcuts />
+        <StaffShortcuts variant="menu" />
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">
@@ -310,9 +213,8 @@ export function UserAdminProfile({ id }: { id: string }) {
         </div>
 
         <div className="min-w-0 flex-1 space-y-6">
-          {canAssign ? (
-            <RoleCard key={user.reviewer_role?.role ?? "none"} user={user} token={token} onSaved={retry} />
-          ) : null}
+          {canAssign ? <RoleCard user={user} token={token} onChanged={retry} /> : null}
+          {canAssign ? <ContributorHistory userId={user.id} /> : null}
           <Card>
             <CardContent>
               <ProfileTabs userId={user.id} username={user.username} displayName={name} accessToken={token} />

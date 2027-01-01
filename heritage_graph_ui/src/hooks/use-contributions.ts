@@ -227,7 +227,7 @@ export function useForks() {
       reason: string = "",
       forkReasonTag: string = "other",
       changes: Record<string, any> = {},
-    ) => {
+    ): Promise<ForkInfo> => {
       return apiFetchJson(`${API_BASE_URL}/data/api/forks/`, {
         method: "POST",
         headers: getHeaders(),
@@ -342,6 +342,10 @@ export function useRevisionDiff() {
 
 // ─── useSharing ──────────────────────────────────────────────────────
 
+export type SharePlatform = "twitter" | "facebook" | "linkedin" | "email" | "copy_link";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
 export function useSharing() {
   const { data: session } = useSession();
 
@@ -353,8 +357,11 @@ export function useSharing() {
     };
   }, [session]);
 
+  /** Best effort: a share must never fail because it could not be counted. */
   const trackShare = useCallback(
-    async (entityId: string, platform: string) => {
+    async (entityId: string, platform: SharePlatform) => {
+      // Only contributions are counted; a typed record's id is a plain number.
+      if (!UUID_PATTERN.test(entityId)) return;
       try {
         await fetch(`${API_BASE_URL}/data/api/shares/`, {
           method: "POST",
@@ -368,56 +375,5 @@ export function useSharing() {
     [getHeaders]
   );
 
-  const shareToTwitter = (entityName: string, entityId: string) => {
-    const url = `${window.location.origin}/knowledge/entity/${entityId}`;
-    const text = `Check out "${entityName}" on HeritageGraph`;
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
-      "_blank"
-    );
-    trackShare(entityId, "twitter");
-  };
-
-  const shareToFacebook = (entityId: string) => {
-    const url = `${window.location.origin}/knowledge/entity/${entityId}`;
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-      "_blank"
-    );
-    trackShare(entityId, "facebook");
-  };
-
-  const shareToLinkedIn = (entityId: string) => {
-    const url = `${window.location.origin}/knowledge/entity/${entityId}`;
-    window.open(
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-      "_blank"
-    );
-    trackShare(entityId, "linkedin");
-  };
-
-  const shareViaEmail = (entityName: string, entityId: string) => {
-    const url = `${window.location.origin}/knowledge/entity/${entityId}`;
-    const subject = `HeritageGraph: ${entityName}`;
-    const body = `Check out "${entityName}" on HeritageGraph:\n${url}`;
-    window.open(
-      `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    );
-    trackShare(entityId, "email");
-  };
-
-  const copyLink = async (entityId: string) => {
-    const url = `${window.location.origin}/knowledge/entity/${entityId}`;
-    await navigator.clipboard.writeText(url);
-    trackShare(entityId, "copy_link");
-  };
-
-  return {
-    trackShare,
-    shareToTwitter,
-    shareToFacebook,
-    shareToLinkedIn,
-    shareViaEmail,
-    copyLink,
-  };
+  return { trackShare };
 }

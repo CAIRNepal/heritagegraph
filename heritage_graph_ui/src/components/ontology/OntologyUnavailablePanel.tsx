@@ -130,7 +130,7 @@ export function OntologyUnavailablePanel({ variant, missingKey }: Props) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => router.push("/")}
+                onClick={() => router.push("/dashboard")}
               >
                 Back to dashboard
               </Button>

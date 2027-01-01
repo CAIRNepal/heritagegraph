@@ -7,6 +7,7 @@ import en from "../../../../messages/en.json";
 
 const nav = vi.hoisted(() => ({ query: "", replace: vi.fn(), push: vi.fn() }));
 const roles = vi.hoisted(() => ({ isReviewer: true, isLoading: false, error: null as string | null }));
+const getOntologyClass = vi.hoisted(() => () => undefined);
 const session = vi.hoisted(() => ({ data: { accessToken: "tok-123" }, status: "authenticated" }));
 
 vi.mock("next-auth/react", () => ({ useSession: () => session }));
@@ -16,6 +17,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.query),
 }));
 vi.mock("@/hooks/use-user-roles", () => ({ useUserRoles: () => roles }));
+vi.mock("@/lib/ontology", () => ({ useOntology: () => ({ getOntologyClass }) }));
 
 import { ReviewWorkspace } from "../review-workspace";
 
@@ -33,26 +35,45 @@ const row = (n: number, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+const record = (id: string) => ({
+  ...row(1),
+  entity_id: id,
+  name: id.replace("id-", "Record "),
+  description: "",
+  current_revision: null,
+  revisions: [],
+  activities: [],
+  review_decisions: [],
+  flags: [{ id: "f", flag_type: "contradiction", flagged_by: { username: "ram" }, reason: "Two dates", created_at: "2026-12-01T00:00:00Z" }],
+  contributor_stats: { total_contributions: 4, accepted_contributions: 1, acceptance_rate: 25 },
+  has_source: false,
+});
+
+let wide = false;
 const fetchMock = vi.fn();
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 function serve(list: () => Response) {
-  fetchMock.mockImplementation(async (url: string) =>
-    String(url).includes("queue_counts")
+  fetchMock.mockImplementation(async (url: string) => {
+    const detail = /review-workspace\/([^/]+)\//.exec(String(url));
+    if (detail) return json(record(detail[1]));
+    if (String(url).includes("/review-support/assigned/")) return json({ escalated: [], to_settle: [] });
+    if (String(url).includes("reviewer-dashboard")) return json({ resolved_this_week: 3 });
+    return String(url).includes("queue_counts")
       ? json({ total: 45, new_claims: 4, conflicts: 1, flagged: 2, expiring: 9 })
-      : list(),
-  );
+      : list();
+  });
 }
 const listCalls = () =>
-  fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => !url.includes("queue_counts"));
+  fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes("/review-queue/?"));
 
-const show = () =>
-  render(
-    <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-      <ReviewWorkspace />
-    </NextIntlClientProvider>,
-  );
+const tree = () => (
+  <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+    <ReviewWorkspace />
+  </NextIntlClientProvider>
+);
+const show = () => render(tree());
 
 beforeEach(() => {
   nav.query = "";
@@ -63,6 +84,10 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
   Element.prototype.scrollIntoView = vi.fn();
+  wide = false;
+  window.localStorage.clear();
+  window.history.replaceState(null, "", "/review");
+  vi.stubGlobal("matchMedia", () => ({ matches: wide, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 });
 afterEach(() => {
   cleanup();
@@ -134,5 +159,91 @@ describe("ReviewWorkspace", () => {
     show();
     expect(screen.getByText("Reviewer Access Required")).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("moves, selects and opens from the keyboard, keeping the filters", async () => {
+    nav.query = "queue_type=flagged";
+    serve(() => json({ count: 2, results: [row(1), row(2)] }));
+    show();
+    await screen.findByRole("link", { name: "Record 1" });
+
+    fireEvent.keyDown(document.body, { key: "j" });
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Record 1" }));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Record 2" }));
+    fireEvent.keyDown(document.activeElement!, { key: "x" });
+    expect(screen.getByText("1 selected")).toBeTruthy();
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    expect(nav.push).toHaveBeenCalledWith("/curation/review/id-2?queue_type=flagged");
+
+    fireEvent.keyDown(document.body, { key: "/" });
+    const search = screen.getByRole("textbox");
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "x" });
+    fireEvent.keyDown(document.body, { key: "x", ctrlKey: true });
+    expect(screen.getByText("1 selected")).toBeTruthy();
+  });
+
+  it("lists the shortcuts on ? and can switch them off", async () => {
+    serve(() => json({ count: 1, results: [row(1)] }));
+    show();
+    await screen.findByRole("link", { name: "Record 1" });
+    fireEvent.keyDown(document.body, { key: "?", shiftKey: true });
+    fireEvent.click(await screen.findByRole("switch"));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.keyDown(document.body, { key: "x" });
+    expect(screen.queryByText("1 selected")).toBeNull();
+  });
+
+  it("previews the selected record on a wide screen and puts it in the URL", async () => {
+    wide = true;
+    serve(() => json({ count: 2, results: [row(1), row(2)] }));
+    const view = show();
+    const pane = await screen.findByRole("region", { name: "Selected record" });
+    expect(pane.textContent).toContain("Record 1");
+    expect(await screen.findByText("Two dates")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("link", { name: "Record 2" }));
+    expect(window.location.search).toBe("?record=id-2");
+    nav.query = "record=id-2";
+    view.rerender(tree());
+    const open = await screen.findByRole("link", { name: "Review" });
+    expect(open.getAttribute("href")).toBe("/curation/review/id-2?queue_type=all");
+    expect(screen.getByRole("link", { name: "Record 2" }).getAttribute("aria-current")).toBe("true");
+  });
+
+  it("returns to the record the reviewer came from", async () => {
+    nav.query = "record=id-2";
+    serve(() => json({ count: 2, results: [row(1), row(2)] }));
+    show();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("link", { name: "Record 2" })));
+  });
+
+  it("drops the selection when the view changes", async () => {
+    serve(() => json({ count: 45, results: [row(1)] }));
+    const view = show();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Record 1" }));
+    expect(screen.getByText("1 selected")).toBeTruthy();
+    nav.query = "page=2";
+    view.rerender(tree());
+    await waitFor(() => expect(screen.queryByText("1 selected")).toBeNull());
+  });
+
+  it("marks records that are not this reviewer's to decide", async () => {
+    serve(() =>
+      json({
+        count: 3,
+        results: [
+          row(1, { viewer_is_author: true }),
+          row(2, { viewer_verdict: "escalate" }),
+          row(3, { review_state: "waiting_on_contributor", has_source: false }),
+        ],
+      }),
+    );
+    show();
+    for (const text of ["You submitted this", "You escalated this", "Waiting on contributor", "No source"]) {
+      expect(await screen.findByText(text)).toBeTruthy();
+    }
   });
 });

@@ -258,7 +258,7 @@ export default function ScanContributePage() {
                   <Sparkles className="h-4 w-4 mr-2" />
                   Share More
                 </Button>
-                <Link href="/" className="w-full">
+                <Link href="/dashboard" className="w-full">
                   <Button variant="outline" className="w-full">
                     Visit HeritageGraph
                   </Button>
@@ -486,7 +486,7 @@ export default function ScanContributePage() {
       <div className="max-w-lg mx-auto px-4 pb-8 text-center">
         <p className="text-xs text-muted-foreground">
           Powered by{' '}
-          <Link href="/" className="text-primary font-medium hover:underline">
+          <Link href="/dashboard" className="text-primary font-medium hover:underline">
             HeritageGraph
           </Link>
           {' '}• Preserving Nepal&apos;s Cultural Heritage

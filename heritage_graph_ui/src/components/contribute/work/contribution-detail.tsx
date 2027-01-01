@@ -18,6 +18,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { HgIcon } from "@/components/hg-icon";
+import { ConsentLink } from "@/components/contribute/support/links";
 import { KindTile } from "@/components/contribute/work/kind-tile";
 import { ProgressTimeline } from "@/components/contribute/work/progress-timeline";
 import { StageBadge } from "@/components/contribute/work/stage-badge";
@@ -207,6 +208,8 @@ function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boo
         </div>
       </header>
 
+      {item.kind === "entity" ? <ConsentLink entityId={item.id} /> : null}
+
       <section className="border border-border bg-card px-4 py-6 md:px-8">
         <ProgressTimeline stage={stage} />
       </section>
@@ -310,6 +313,13 @@ function Ready({ item, justSubmitted }: { item: MyWorkDetail; justSubmitted: boo
                 <Link href={item.links.live}>
                   {t("detail.viewLive")}
                   <IconArrowUpRight aria-hidden className="size-4" />
+                </Link>
+              </Button>
+            ) : null}
+            {item.kind === "entity" && !item.links.live ? (
+              <Button asChild variant="outline" className={cn(archivalSecondaryButton, "h-11 w-full gap-2")}>
+                <Link href={`/knowledge/entity/view/${encodeURIComponent(item.id)}`}>
+                  {t("detail.viewSent")}
                 </Link>
               </Button>
             ) : null}

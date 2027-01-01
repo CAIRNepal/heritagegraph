@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import {
   GitFork,
   Loader2,
@@ -23,18 +26,31 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
+import { RecordFieldsEditor } from "@/components/knowledge/record-fields-editor";
 import { cn } from "@/lib/utils";
 import { useForks, type ForkInfo } from "@/hooks/use-contributions";
+import { apiFetchJson, getApiErrorMessage } from "@/lib/api-client";
+import { dataApiPath } from "@/lib/api-paths";
+import {
+  latestRevisionData,
+  proposalChanges,
+  proposalFields,
+  proposalValues,
+  typedRecord,
+  type ProposalField,
+  type ProposalValues,
+} from "@/lib/knowledge/record-proposal";
+import { useOntology } from "@/lib/ontology/OntologyProvider";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
-const FORK_REASON_OPTIONS = [
-  { value: "correction", label: "Factual correction" },
-  { value: "translation", label: "Language / translation variant" },
-  { value: "expansion", label: "Add missing information" },
-  { value: "source_addition", label: "Source citation" },
-  { value: "dispute", label: "Dispute existing claim" },
-  { value: "other", label: "Other" },
+const FORK_REASONS = [
+  "correction",
+  "expansion",
+  "source_addition",
+  "translation",
+  "dispute",
+  "other",
 ] as const;
 
 export const FORK_STATUS_COLORS: Record<string, string> = {
@@ -63,6 +79,11 @@ interface ForkButtonProps {
   size?: "sm" | "default";
 }
 
+/**
+ * Propose another version of a contribution: say what kind of change it is,
+ * change the facts, send it to review. Signed-out visitors are sent to sign in
+ * and come back to the same page.
+ */
 export function ForkButton({
   entityId,
   entityName,
@@ -70,31 +91,25 @@ export function ForkButton({
   variant = "outline",
   size = "sm",
 }: ForkButtonProps) {
-  const { data: session } = useSession();
-  const { forkEntity } = useForks();
+  const t = useTranslations("recordActions.fork");
+  const { status } = useSession();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [forkReasonTag, setForkReasonTag] = useState("other");
-  const [loading, setLoading] = useState(false);
 
-  const handleFork = async () => {
-    setLoading(true);
-    try {
-      await forkEntity(entityId, reason, forkReasonTag);
-      toast.success("Entity forked successfully!", {
-        description: "A new fork has been created. You can now edit it independently.",
-      });
-      setOpen(false);
-      setReason("");
-      setForkReasonTag("other");
-    } catch (err: any) {
-      toast.error("Failed to fork entity", {
-        description: err.message || "Please try again.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const label = (
+    <>
+      <GitFork className="h-3.5 w-3.5" aria-hidden />
+      {t("button")}
+    </>
+  );
+
+  if (status === "unauthenticated") {
+    return (
+      <Button asChild variant={variant} size={size} className={cn("gap-1.5", className)}>
+        <Link href={`/auth/login?callbackUrl=${encodeURIComponent(pathname ?? "/")}`}>{label}</Link>
+      </Button>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -103,66 +118,173 @@ export function ForkButton({
           variant={variant}
           size={size}
           className={cn("gap-1.5", className)}
-          disabled={!session}
+          disabled={status === "loading"}
         >
-          <GitFork className="h-3.5 w-3.5" />
-          Fork
+          {label}
         </Button>
       </DialogTrigger>
-      <DialogContent className="field-scope sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <GitFork className="h-5 w-5" />
-            Fork &ldquo;{entityName}&rdquo;
-          </DialogTitle>
-          <DialogDescription>
-            Create an independent copy of this contribution that you can edit
-            and improve. The original will be linked for provenance tracking.
-          </DialogDescription>
+      <DialogContent className="field-scope flex max-h-[88vh] flex-col gap-0 p-0 sm:max-w-2xl">
+        <DialogHeader className="border-b border-border p-6 pr-12 text-left">
+          <DialogTitle className="text-balance">{t("title", { name: entityName })}</DialogTitle>
+          <DialogDescription>{t("intro")}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="space-y-2">
-            <Label className="text-sm font-medium">Fork reason (required)</Label>
-            <RadioGroup
-              value={forkReasonTag}
-              onValueChange={setForkReasonTag}
-              className="grid grid-cols-1 gap-2"
-            >
-              {FORK_REASON_OPTIONS.map((opt) => (
-                <div key={opt.value} className="flex items-center space-x-2">
-                  <RadioGroupItem value={opt.value} id={`fork-reason-${opt.value}`} />
-                  <Label htmlFor={`fork-reason-${opt.value}`} className="text-sm font-normal cursor-pointer">
-                    {opt.label}
-                  </Label>
-                </div>
-              ))}
-            </RadioGroup>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium">Brief description (optional)</Label>
-            <Textarea
-              placeholder="Why are you forking this?"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="min-h-[80px] resize-none"
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button onClick={handleFork} disabled={loading}>
-            {loading ? (
-              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-            ) : (
-              <GitFork className="mr-1.5 h-4 w-4" />
-            )}
-            Create Fork
-          </Button>
-        </DialogFooter>
+        <ForkForm entityId={entityId} onCancel={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+type ForkFormState =
+  | { phase: "loading" }
+  | { phase: "error"; message: string }
+  | { phase: "ready"; fields: ProposalField[]; original: ProposalValues };
+
+/** Mounted while the dialog is open, so every opening starts from the live record. */
+function ForkForm({ entityId, onCancel }: { entityId: string; onCancel: () => void }) {
+  const t = useTranslations("recordActions.fork");
+  const tEditor = useTranslations("recordActions.editor");
+  const router = useRouter();
+  const formId = useId();
+  const { data: session } = useSession();
+  const token = session?.accessToken;
+  const { getOntologyClass } = useOntology();
+  const { forkEntity } = useForks();
+
+  const [state, setState] = useState<ForkFormState>({ phase: "loading" });
+  const [values, setValues] = useState<ProposalValues>({});
+  const [reasonTag, setReasonTag] = useState("");
+  const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const record = await apiFetchJson<Record<string, unknown>>(
+          `${dataApiPath("cultural-entities", entityId)}/`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+        );
+        if (cancelled) return;
+        const data = { description: record.description, category: record.category, ...latestRevisionData(record) };
+        const cls = getOntologyClass(typedRecord(record)?.domain ?? "entity");
+        const fields = proposalFields(cls, data, tEditor("source"));
+        const original = proposalValues(fields, data);
+        setValues(original);
+        setState({ phase: "ready", fields, original });
+      } catch (err) {
+        if (!cancelled) setState({ phase: "error", message: getApiErrorMessage(err, t("loadFailed")) });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // The form is filled once per opening; a background session refresh must not
+    // overwrite what the contributor has typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entityId]);
+
+  const changes = state.phase === "ready" ? proposalChanges(state.original, values) : {};
+  const count = Object.keys(changes).length;
+  const missing = !reasonTag ? t("needReason") : count === 0 ? t("needChange") : null;
+
+  const submit = async () => {
+    setSending(true);
+    try {
+      const fork = await forkEntity(entityId, note.trim(), reasonTag, changes);
+      toast.success(t("sent"));
+      router.push(`/contribute/my-contributions/entity/${fork.forked_entity_id}?submitted=1`);
+    } catch (err) {
+      toast.error(t("failed"), { description: getApiErrorMessage(err, t("failedHint")) });
+      setSending(false);
+    }
+  };
+
+  return (
+    <form
+      className="flex min-h-0 flex-1 flex-col"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!missing && !sending) void submit();
+      }}
+    >
+      <div className="min-h-0 flex-1 space-y-7 overflow-y-auto p-6">
+        <fieldset className="space-y-3">
+          <legend id={`${formId}-reason`} className="text-sm font-semibold">{t("reasonHeading")}</legend>
+          <RadioGroup
+            value={reasonTag}
+            onValueChange={setReasonTag}
+            aria-labelledby={`${formId}-reason`}
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {FORK_REASONS.map((key) => (
+              <Label
+                key={key}
+                htmlFor={`${formId}-${key}`}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2.5 border p-3 text-sm font-normal transition-colors",
+                  reasonTag === key ? "border-primary bg-primary/5" : "border-border hover:border-foreground",
+                )}
+              >
+                <RadioGroupItem value={key} id={`${formId}-${key}`} />
+                {t(`reasons.${key}`)}
+              </Label>
+            ))}
+          </RadioGroup>
+        </fieldset>
+
+        <section aria-labelledby={`${formId}-changes`} className="space-y-3">
+          <div>
+            <h3 id={`${formId}-changes`} className="text-sm font-semibold">{t("changesHeading")}</h3>
+            <p className="text-sm text-muted-foreground">{t("changesHint")}</p>
+          </div>
+          {state.phase === "loading" ? (
+            <p role="status" className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              {t("loading")}
+            </p>
+          ) : state.phase === "error" ? (
+            <p role="alert" className="border border-destructive/40 bg-destructive/5 p-3 text-sm">
+              {state.message}
+            </p>
+          ) : (
+            <RecordFieldsEditor
+              idPrefix={`${formId}-field`}
+              fields={state.fields}
+              values={values}
+              changed={changes}
+              onChange={(key, value) => setValues((v) => ({ ...v, [key]: value }))}
+              disabled={sending}
+            />
+          )}
+        </section>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`${formId}-message`} className="text-sm font-semibold">{t("noteHeading")}</Label>
+          <Textarea
+            id={`${formId}-message`}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={t("notePlaceholder")}
+            rows={3}
+            disabled={sending}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">{t("licence")}</p>
+      </div>
+
+      <DialogFooter className="items-center border-t border-border p-4 sm:px-6">
+        <p aria-live="polite" className="text-sm text-muted-foreground sm:mr-auto">
+          {state.phase === "ready" ? missing ?? t("changeCount", { count }) : null}
+        </p>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={sending}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" disabled={state.phase !== "ready" || !!missing || sending}>
+          {sending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> : null}
+          {t("submit")}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
 

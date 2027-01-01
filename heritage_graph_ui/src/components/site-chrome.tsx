@@ -24,7 +24,6 @@ import { CommandMenuTrigger } from '@/components/command-menu';
 import { LanguageToggle } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
-import { useHeroSearchInView } from '@/hooks/use-hero-search-in-view';
 import { navCta } from '@/lib/nav-cta';
 import { archivalPrimaryButton } from '@/lib/shell-styles';
 import { cn } from '@/lib/utils';
@@ -47,27 +46,13 @@ const NotificationBell = dynamic(
 export function HeaderControls() {
   const { status } = useSession();
   const authed = status === 'authenticated';
-  // The entry page has its own search; the bar's steps aside while that one is on screen.
-  // The space is kept, so nothing shifts. ⌘K still opens the palette from anywhere.
-  const heroInView = useHeroSearchInView();
-  const stepAside = cn(
-    'transition-opacity duration-200 motion-reduce:transition-none',
-    heroInView && 'pointer-events-none opacity-0',
-  );
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 @[48rem]/header:gap-4">
-      <div
-        inert={heroInView}
-        aria-hidden={heroInView || undefined}
-        className={cn(
-          'hidden min-w-0 flex-1 @[60rem]/header:flex @[60rem]/header:max-w-xl',
-          stepAside,
-        )}
-      >
+      <div className="hidden min-w-0 flex-1 @[60rem]/header:flex @[60rem]/header:max-w-xl">
         <CommandMenuTrigger />
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <div inert={heroInView} aria-hidden={heroInView || undefined} className={cn('@[60rem]/header:hidden', stepAside)}>
+        <div className="@[60rem]/header:hidden">
           <CommandMenuTrigger variant="icon" />
         </div>
         {authed ? <NotificationBell /> : null}
@@ -216,7 +201,7 @@ export function SiteFooter({ variant = 'full' }: { variant?: 'full' | 'compact' 
         <div className="grid gap-x-10 gap-y-10 py-12 md:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
           <div className="max-w-sm">
             <Link
-              href="/"
+              href="/dashboard"
               aria-label={tNav('home')}
               className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
